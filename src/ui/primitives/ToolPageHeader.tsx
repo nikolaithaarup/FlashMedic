@@ -14,6 +14,7 @@ type ToolPageHeaderProps = {
   title: string;
   subtitle?: string;
   onBack: () => void;
+  hideBack?: boolean;
   backLabel?: string;
   action?: ReactNode;
   testID?: string;
@@ -23,13 +24,14 @@ export function ToolPageHeader({
   title,
   subtitle,
   onBack,
+  hideBack = false,
   backLabel = "Tilbage",
   action,
   testID,
 }: ToolPageHeaderProps) {
   return (
     <View style={styles.container} testID={testID}>
-      <Pressable
+      {!hideBack && <Pressable
         accessibilityLabel={backLabel}
         accessibilityRole="button"
         hitSlop={Spacing.xs}
@@ -42,7 +44,7 @@ export function ToolPageHeader({
         <Text style={styles.backSymbol} accessibilityElementsHidden>
           ‹
         </Text>
-      </Pressable>
+      </Pressable>}
 
       <View style={styles.titleGroup}>
         <Text style={styles.title}>{title}</Text>
