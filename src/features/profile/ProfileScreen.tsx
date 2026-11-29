@@ -104,6 +104,7 @@ type Props = {
   cards: readonly Flashcard[];
   setProfile: Dispatch<SetStateAction<UserProfile | null>>;
   onBack: () => void;
+  footer?: React.ReactNode;
 };
 
 export default function ProfileScreen({
@@ -112,6 +113,7 @@ export default function ProfileScreen({
   cards,
   setProfile,
   onBack,
+  footer,
 }: Props) {
   const [nickname, setNickname] = useState(profile?.nickname ?? "");
   const [focused, setFocused] = useState(false);
@@ -324,7 +326,7 @@ export default function ProfileScreen({
   }, [firebaseUid]);
 
   return (
-    <Screen width="wide">
+    <Screen width="wide" footer={footer}>
       <StatusBar style="light" />
       <ToolPageHeader
         backLabel="Tilbage til forsiden"
