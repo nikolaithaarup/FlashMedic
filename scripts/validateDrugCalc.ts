@@ -152,12 +152,13 @@ import {evaluateDrugResponse,parseDrugNumber} from '../src/features/drugCalc/dru
 const formats=new Set<string>();let tested=0;
 for(const topic of DRUG_TOPICS)for(let i=0;i<80;i++){
  const q=generateDrugCalcQuestion([topic.id],'varied');const ex=q.exercise;formats.add(ex?.kind??'number');
- const raw=ex?.kind==='fields'||ex?.kind==='audit'?JSON.stringify({values:ex.fields.map(f=>String(f.answer)),choice:ex.kind==='audit'?ex.correctIndex:null}):String(q.correctAnswer);
+ const raw=ex?.kind==='audit'?JSON.stringify({values:[],choice:ex.correctIndex}):ex?.kind==='fields'?JSON.stringify({values:ex.fields.map(f=>String(f.answer)),choice:null}):String(q.correctAnswer);
  if(evaluateDrugResponse(q,raw)!==true||evaluateDrugResponse(q,'')!==null)throw new Error('Varied response failed '+topic.id);
- if(ex?.kind==='fields'||ex?.kind==='audit'){
+ if(ex?.kind==='audit'){
+  if(evaluateDrugResponse(q,JSON.stringify({values:[],choice:0}))!==false||evaluateDrugResponse(q,JSON.stringify({values:[],choice:null}))!==null||evaluateDrugResponse(q,String(q.correctAnswer))!==null)throw new Error('Audit must accept only a selected line');
+ }else if(ex?.kind==='fields'){
   const values=ex.fields.map(f=>String(f.answer));values[0]=String(ex.fields[0].answer+1);
-  if(evaluateDrugResponse(q,JSON.stringify({values,choice:ex.kind==='audit'?ex.correctIndex:null}))!==false)throw new Error('Partial error accepted');
-  if(ex.kind==='audit'&&evaluateDrugResponse(q,JSON.stringify({values:ex.fields.map(f=>String(f.answer)),choice:0}))!==false)throw new Error('Incorrect error line accepted');
+  if(evaluateDrugResponse(q,JSON.stringify({values,choice:null}))!==false)throw new Error('Partial error accepted');
  }else if(ex?.kind==='dial'){
   if(q.correctAnswer===ex.initial||evaluateDrugResponse(q,String(ex.initial))!==false||evaluateDrugResponse(q,String(ex.max+ex.increment))!==null)throw new Error('Invalid dial');
  }else if(evaluateDrugResponse(q,String(q.correctAnswer+1))!==false)throw new Error('Incorrect reverse answer accepted');
@@ -199,10 +200,16 @@ for(const topic of ['volume','dose','tablets','infusion','multiStep'] as const)f
  if(e.device)devices.add(e.device);
  if(q.correctAnswer<=e.min||q.correctAnswer>e.max||Math.abs((q.correctAnswer-e.min)/e.increment-Math.round((q.correctAnswer-e.min)/e.increment))>1e-8)throw new Error('Unreachable device answer: '+q.text);
  if(evaluateDrugResponse(q,String(q.correctAnswer))!==true||evaluateDrugResponse(q,String(e.initial))!==false)throw new Error('Invalid device grading');
- if(e.device==='bags'&&q.text.includes('Parkland')){parkland++;const m=q.text.match(/Brandsår: (\d+) kg, (\d+) % TBSA.*givet (\d+) mL/);if(!m||Math.ceil((3*Number(m[1])*Number(m[2])/2-Number(m[3]))/500)!==q.correctAnswer)throw new Error('Parkland bag count');}
+ if(e.device==='bags'&&q.text.includes('Parkland')){parkland++;const m=q.text.match(/vejer (\d+) kg og har forbrændinger på (\d+) %.*givet (\d+) mL/);if(!m||Math.ceil((3*Number(m[1])*Number(m[2])/2-Number(m[3]))/500)!==q.correctAnswer)throw new Error('Parkland bag count');}
  if(e.device==='bags'&&q.text.includes('NaCl'))nacl++;
  if(e.device==='wheel'&&q.unit==='J')energy++;
 }
 for(const d of ['syringe','tablets','bags','wheel','pump'])if(!devices.has(d))throw new Error('Missing device '+d);
 if(!reads||!parkland||!nacl||!energy)throw new Error('Missing visual variant');
 console.log('Interactive device reachability and burn bag arithmetic validated.');
+
+import {readFileSync} from 'node:fs';
+const practiceSource=readFileSync('src/features/drugCalc/DrugCalcPracticeScreen.tsx','utf8');
+const syringeSource=readFileSync('src/features/drugCalc/SyringeExercise.web.tsx','utf8');
+if(!practiceSource.includes("exercise?.kind==='audit'?null:fields?")||!practiceSource.includes("device==='bags'?<ObjectTray")||practiceSource.includes('function VisualDial(')||syringeSource.includes('type="range"'))throw new Error('Duplicate answer controls');
+console.log('One answer interaction per question: tablet halves, bags, scale, syringe or choice/number validated.');

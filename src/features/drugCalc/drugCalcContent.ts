@@ -734,7 +734,7 @@ function generateBaseDrugCalcQuestion(
     return {
       id: counter++,
       topic,
-      text: `Ordination: ${prescribedMg} mg. Tabletstyrke: ${tabletStrength} mg.\nHvor mange tabletter svarer dosis til?`,
+      text: `Ordination: ${prescribedMg} mg. Tabletstyrke: ${tabletStrength} mg.\nHvor mange tabletter skal patienten have?`,
       correctAnswer: tabletCount,
       unit: "tabletter",
       hint: "Antal tabletter = ordineret dosis ÷ styrke pr. tablet.",
@@ -834,7 +834,7 @@ function generateBaseDrugCalcQuestion(
     return {
       id: counter++,
       topic,
-      text: `En ${cylinderLiters} L iltflaske viser ${pressureBar} bar. Flowet er ${flowLitersPerMinute} L/min.\nHvor længe rækker flasken beregningsmæssigt uden reserve?`,
+      text: `En ${cylinderLiters} L iltflaske viser ${pressureBar} bar. Flowet er ${flowLitersPerMinute} L/min.\nHvor mange minutter rækker ilten uden reserve?`,
       correctAnswer: durationMinutes,
       unit: "minutter",
       hint: "Varighed = (flaskestørrelse × tryk) ÷ flow.",
@@ -854,7 +854,7 @@ function generateBaseDrugCalcQuestion(
     return {
       id: counter++,
       topic,
-      text: `Patienten vejer ${weight} kg. Ordination: ${doseMgPerKg} mg/kg. Styrke: ${strengthMgMl} mg/mL.\nHvor mange mL svarer dosis til?`,
+      text: `Patienten vejer ${weight} kg. Ordination: ${doseMgPerKg} mg/kg. Styrke: ${strengthMgMl} mg/mL.\nHvor mange mL skal du trække op?`,
       correctAnswer: volumeMl,
       unit: "mL",
       hint: "Beregn først total dosis i mg. Brug derefter V = D / S.",
