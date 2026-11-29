@@ -1,6 +1,9 @@
 import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import StaticEcg from "../../ui/StaticEcg";
+import { HomeBottomBar, type HomeTab } from "../../ui/HomeNavigation";
 import {
   Image,
   Linking,
@@ -30,6 +33,8 @@ import {
 } from "../../ui/primitives";
 
 type HomeScreenProps = {
+  activeTab?: "home" | "favourites";
+  onSelectTab: (tab:HomeTab)=>void;
   headingFont: number;
   subtitleFont: number;
   loadingCards: boolean;
@@ -50,7 +55,6 @@ type HomeScreenProps = {
   onOpenEkgTraining: () => void;
   onOpenBloodGasTraining: () => void;
   onOpenStats: () => void;
-  onOpenContact: () => void;
 };
 
 // Web safe areas are already applied in app/+html.tsx.
@@ -58,6 +62,8 @@ type HomeScreenProps = {
 const ContentSafeArea = Platform.OS === "web" ? View : SafeAreaView;
 
 export default function HomeScreen({
+  activeTab = "home",
+  onSelectTab,
   subtitleFont: _subtitleFont,
   loadingCards,
   loadError,
@@ -74,9 +80,23 @@ export default function HomeScreen({
   onOpenEkgTraining,
   onOpenBloodGasTraining,
   onOpenStats,
-  onOpenContact,
 }: HomeScreenProps) {
   const { width } = useWindowDimensions();
+  const [favourites,setFavourites] = React.useState<string[]>([]);
+  const [favouritesReady,setFavouritesReady] = React.useState(false);
+  React.useEffect(()=>{let active=true;void AsyncStorage.getItem("flashmedic.home-favourites.v1").then(raw=>{if(active&&raw){const data=JSON.parse(raw);if(Array.isArray(data))setFavourites(data.filter((v:unknown)=>typeof v==="string"));}}).catch(()=>{}).finally(()=>{if(active)setFavouritesReady(true);});return()=>{active=false;};},[]);
+  React.useEffect(()=>{if(favouritesReady)void AsyncStorage.setItem("flashmedic.home-favourites.v1",JSON.stringify(favourites)).catch(()=>{});},[favourites,favouritesReady]);
+  const modules: {id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[] = [
+    {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
+    {id:"daily",title:"Daily10",onPress:onStartDailyTen,color:ColorTokens.semantic.success,disabled:dailyTenDisabled},
+    {id:"weekly",title:"Ugens udfordringer",onPress:onOpenWeeklyHome,color:ColorTokens.text.secondary,onLongPress:onOpenWeeklyDev},
+    {id:"cases",title:"Patientcases",onPress:onOpenPatientCases,color:ColorTokens.accent.muted},
+    {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
+    {id:"ekg",title:"EKG-træning",onPress:onOpenEkgTraining,color:ColorTokens.semantic.danger},
+    {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
+  ];
+  const [editingFavourites,setEditingFavourites] = React.useState(false);
+  const toggleFavourite=(id:string)=>setFavourites(old=>old.includes(id)?old.filter(v=>v!==id):[...old,id]);
   const [availableWidth, setAvailableWidth] = React.useState<number | null>(null);
   const layoutWidth = Platform.OS === "web" && availableWidth !== null ? availableWidth : width;
   const isPhone = layoutWidth < 700;
@@ -143,9 +163,10 @@ export default function HomeScreen({
             <Text testID="flash-home-tagline" style={styles.tagline}>
               Korte øvelser. Skarpere faglighed.
             </Text>
+            <StaticEcg color={ColorTokens.accent.focus}/>
           </View>
 
-          {profileIsAnonymous ? (
+          {activeTab==="home" && profileIsAnonymous ? (
             <Pressable
               accessibilityLabel="Log ind med e-mail og synkroniser din fremgang"
               accessibilityRole="button"
@@ -206,52 +227,23 @@ export default function HomeScreen({
             ) : null}
             <SectionHeader
               compact={isPhone}
-              label="TRÆNING"
+              label={activeTab==="favourites"?"FAVORITTER":"TRÆNING"}
               style={styles.trainingHeader}
             />
 
+          {activeTab==="favourites" && <Pressable accessibilityRole="button" onPress={()=>setEditingFavourites(v=>!v)} style={{alignSelf:"flex-end",minHeight:44,justifyContent:"center"}}><Text style={{color:ColorTokens.accent.focus,fontWeight:"700"}}>{editingFavourites?"Færdig":"Redigér favoritter"}</Text></Pressable>}
+          {activeTab==="favourites"&&!editingFavourites&&!favourites.length&&<Text style={{color:ColorTokens.text.secondary,marginBottom:10}}>Vælg dine foretrukne træningsmoduler.</Text>}
           <View style={styles.destinationList}>
-            <NavigationCard
-              onPress={onOpenFlashcardsHome}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="Flashcards"
-            />
-            <NavigationCard
-              disabled={dailyTenDisabled}
-              onPress={onStartDailyTen}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="Daily10"
-            />
-            <NavigationCard
-              delayLongPress={onOpenWeeklyDev ? 800 : undefined}
-              onLongPress={onOpenWeeklyDev}
-              onPress={onOpenWeeklyHome}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="Ugens udfordringer"
-            />
-            <NavigationCard
-              onPress={onOpenPatientCases}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="Patientcases"
-            />
-            <NavigationCard
-              onPress={onOpenDrugCalcHome}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="Lægemiddelregning"
-            />
-            <NavigationCard
-              onPress={onOpenEkgTraining}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="EKG-træning"
-            />
-            <NavigationCard
-              onPress={onOpenBloodGasTraining}
-              style={[styles.destinationCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="VGAS & CRP"
-            />
+            {modules.filter(m=>activeTab==="home"||editingFavourites||favourites.includes(m.id)).map(m=>
+              activeTab==="favourites"&&editingFavourites?
+              <Pressable key={m.id} accessibilityRole="checkbox" accessibilityState={{checked:favourites.includes(m.id)}} disabled={!favouritesReady} onPress={()=>toggleFavourite(m.id)} style={{width:"100%",minHeight:48,paddingHorizontal:12,flexDirection:"row",alignItems:"center",gap:12,borderBottomWidth:1,borderBottomColor:ColorTokens.border.divider}}>
+                <Feather name={favourites.includes(m.id)?"check-square":"square"} size={20} color={ColorTokens.accent.focus}/><Text style={{color:ColorTokens.text.primary,fontSize:16}}>{m.title}</Text>
+              </Pressable>:
+              <NavigationCard key={m.id} accentLine={m.color} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>
+            )}
           </View>
 
-          <SectionHeader label="APP & SUPPORT" compact={isPhone} style={styles.secondaryHeader} />
+          {activeTab==="home"&&<><SectionHeader label="APP & SUPPORT" compact={isPhone} style={styles.secondaryHeader} />
 
           <View style={styles.supportList}>
             <NavigationCard
@@ -260,13 +252,7 @@ export default function HomeScreen({
               style={[styles.supportCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
               title="Statistik"
             />
-            <NavigationCard
-              onPress={onOpenContact}
-              secondary
-              style={[styles.supportCard, { width: cardWidth, flexGrow: Platform.OS === "web" ? 0 : 1 }]}
-              title="Kontakt"
-            />
-          </View>
+          </View></>}
           </View>
 
           <View testID="home-synapsestudio-footer" style={styles.attribution}>
@@ -286,6 +272,7 @@ export default function HomeScreen({
             </Pressable>
           </View>
         </ScrollView>
+        <HomeBottomBar active={activeTab} onSelect={onSelectTab}/>
       </ContentSafeArea>
     </Background>
   );

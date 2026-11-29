@@ -19,6 +19,7 @@ import {
 
 type NavigationCardProps = {
   title: string;
+  accentLine?: string;
   description?: string;
   eyebrow?: string;
   onPress: () => void;
@@ -33,6 +34,7 @@ type NavigationCardProps = {
 
 export function NavigationCard({
   title,
+  accentLine,
   description,
   eyebrow,
   onPress,
@@ -72,7 +74,8 @@ export function NavigationCard({
         style,
       ]}
     >
-      <View style={styles.copy}>
+      {accentLine ? <View pointerEvents="none" accessibilityElementsHidden style={{position:"absolute",left:7,top:8,bottom:8,width:3,borderRadius:2,backgroundColor:accentLine}} /> : null}
+      <View style={[styles.copy, accentLine ? {paddingLeft:5} : undefined]}>
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <Text style={styles.title}>{title}</Text>
         {description ? <Text style={styles.description}>{description}</Text> : null}
