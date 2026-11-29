@@ -1,12 +1,10 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   Borders,
   ColorTokens,
-  Interaction,
-  Radii,
   SemanticStates,
   Spacing,
   Typography,
@@ -34,7 +32,7 @@ function asStatsMap(value: unknown): StatsMap {
 }
 
 export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics, footer }: Props) {
-  const { personalStats, resetPersonalStats, mistakes } = useStats();
+  const { personalStats, mistakes } = useStats();
   const statsMap = useMemo(() => asStatsMap(personalStats), [personalStats]);
   const { totalSeen, totalCorrect, totalIncorrect, accuracy } = useMemo(
     () => getPersonalTotals(statsMap),
@@ -67,10 +65,12 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
     () => selectMistakeReviewCards(mistakes, cards).cards.length,
     [mistakes, cards],
   );
-  const weakTopics = useMemo(
-    () => deriveTopicStats(statsMap, cards).filter(({ dataQuality }) => dataQuality === "usable").slice(0, 3),
-    [statsMap, cards],
-  );
+  const topics = useMemo(() => deriveTopicStats(statsMap, cards), [statsMap, cards]);
+  const weakTopics = topics.filter(({dataQuality}) => dataQuality === "usable").slice(0,3);
+  const recentTopics = [...topics].filter(topic=>topic.lastPracticedAt).sort((a,b)=>(b.lastPracticedAt??"").localeCompare(a.lastPracticedAt??"")).slice(0,4);
+  const [expanded,setExpanded] = useState<string[]>([]);
+  const percent = (value:number)=>Math.round(Math.min(100,Math.max(0,value)));
+  const progress = (value:number) => <View style={styles.track}><View style={[styles.fill,{width:`${percent(value)}%`}]}/></View>;
 
   return (
     <Screen width="wide" footer={footer}>
@@ -78,6 +78,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       <ToolPageHeader
         backLabel="Tilbage til forsiden"
         onBack={onBack}
+        hideBack={Boolean(footer)}
         title="Statistik"
       />
 
@@ -85,8 +86,11 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       <View style={styles.overviewColumn}>
         <Text style={styles.sectionLabel}>SAMLET</Text>
         <Card variant="subtle" style={styles.summaryCard}>
-        <Text style={styles.summaryLabel}>Besvarede spørgsmål</Text>
-        <Text style={styles.summaryValue}>{totalSeen}</Text>
+        <View style={styles.summaryTop}>
+          <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Besvarede spørgsmål</Text><Text style={styles.summaryValue}>{totalSeen}</Text></View>
+          <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Træfsikkerhed</Text><Text style={styles.summaryValue}>{totalSeen>0?percent(safeAccuracy)+"%":"—"}</Text></View>
+        </View>
+        {progress(totalSeen>0?safeAccuracy:0)}
         <View style={styles.metricRow}>
           <View style={styles.metric}>
             <Text style={styles.metricLabel}>Korrekte</Text>
@@ -96,12 +100,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
             <Text style={styles.metricLabel}>Forkerte</Text>
             <Text style={[styles.metricValue, styles.danger]}>{totalIncorrect}</Text>
           </View>
-          <View style={styles.metric}>
-            <Text style={styles.metricLabel}>Træfsikkerhed</Text>
-            <Text style={[styles.metricValue, styles.info]}>
-              {safeAccuracy.toFixed(1)}%
-            </Text>
-          </View>
+          <View style={styles.metric}><Text style={styles.metricLabel}>Øvede emner</Text><Text style={[styles.metricValue,styles.info]}>{topics.length}</Text></View>
         </View>
         </Card>
       </View>
@@ -152,33 +151,26 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
             title="Ingen besvarelser"
           />
         ) : (
-          subjectStats.map((subject) => (
-            <View key={subject.subject} style={styles.subjectRow}>
-              <View style={styles.subjectCopy}>
-                <Text style={styles.subjectTitle}>{subject.subject}</Text>
-                <Text style={styles.subjectMeta}>{subject.seen} besvarelser</Text>
-              </View>
-              <Text style={styles.subjectAccuracy}>
-                {Number.isFinite(subject.accuracy)
-                  ? subject.accuracy.toFixed(1)
-                  : "0.0"}
-                %
-              </Text>
-            </View>
-          ))
+          subjectStats.map((subject) => {
+            const open=expanded.includes(subject.subject);
+            return <View key={subject.subject} style={styles.subjectGroup}>
+              <Pressable accessibilityRole="button" accessibilityState={{expanded:open}} onPress={()=>setExpanded(old=>open?old.filter(v=>v!==subject.subject):[...old,subject.subject])} style={styles.subjectRow}>
+                <View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{subject.subject}</Text><Text style={styles.subjectMeta}>{subject.seen} svar</Text>{progress(subject.accuracy)}</View>
+                <Text style={styles.subjectAccuracy}>{percent(subject.accuracy)}% {open?"⌃":"⌄"}</Text>
+              </Pressable>
+              {open&&topics.filter(topic=>topic.subject===subject.subject).map(topic=><View key={topic.key} style={styles.topicRow}>
+                <View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.attempts} svar · {topic.correct} korrekte</Text></View>
+                <Text style={styles.subjectAccuracy}>{percent(topic.accuracy*100)}%</Text>
+              </View>)}
+            </View>;
+          })
         )}
       </Card>
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={resetPersonalStats}
-        style={({ pressed }) => [
-          styles.resetButton,
-          pressed && styles.resetPressed,
-        ]}
-      >
-        <Text style={styles.resetText}>Nulstil statistik</Text>
-      </Pressable>
+      {recentTopics.length>0&&<>
+        <Text style={[styles.sectionLabel,styles.subjectLabel]}>SENEST ØVET</Text>
+        <Card variant="subtle">{recentTopics.map(topic=><View key={topic.key} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.subject}</Text></View><Text style={styles.subjectMeta}>{new Date(topic.lastPracticedAt!).toLocaleDateString("da-DK",{day:"numeric",month:"short"})}</Text></View>)}</Card>
+      </>}
     </Screen>
   );
 }
@@ -192,20 +184,25 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     marginBottom: Spacing.xs,
   },
-  summaryCard: { padding: Spacing.lg },
+  summaryCard: { padding: Spacing.md, gap:Spacing.sm },
+  summaryTop: {flexDirection:"row",gap:Spacing.md},
+  track:{height:6,borderRadius:3,backgroundColor:ColorTokens.border.divider,overflow:"hidden",marginTop:5},
+  fill:{height:6,borderRadius:3,backgroundColor:ColorTokens.accent.focus},
+  subjectGroup:{borderBottomWidth:Borders.hairline,borderBottomColor:ColorTokens.border.divider,paddingVertical:Spacing.xs},
+  topicRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingLeft:Spacing.md,paddingVertical:Spacing.sm},
   overviewGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.md },
-  overviewColumn: { flexGrow: 1, flexBasis: 340, minWidth: 0 },
+  overviewColumn: { flexGrow: 1, flexBasis: 320, minWidth: 0 },
   summaryLabel: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.label },
   summaryValue: {
     color: ColorTokens.text.primary,
-    fontSize: 40,
-    lineHeight: 48,
+    fontSize: 32,
+    lineHeight: 40,
     fontWeight: Typography.weights.heavy,
   },
-  metricRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm, marginTop: Spacing.md },
+  metricRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm, marginTop: Spacing.xs },
   metric: {
     flex: 1,
-    minWidth: 110,
+    minWidth: 70,
     borderTopWidth: Borders.hairline,
     borderTopColor: ColorTokens.border.divider,
     paddingTop: Spacing.sm,
@@ -217,7 +214,8 @@ const styles = StyleSheet.create({
   info: { color: SemanticStates.info.foreground },
   subjectLabel: { marginTop: Spacing.xl },
   subjectRow: {
-    minHeight: 60,
+    minHeight: 64,
+    gap: Spacing.md,
     flexDirection: "row",
     alignItems: "center",
     borderBottomWidth: Borders.hairline,
@@ -227,22 +225,6 @@ const styles = StyleSheet.create({
   subjectTitle: { color: ColorTokens.text.primary, fontWeight: Typography.weights.semibold },
   subjectMeta: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption },
   subjectAccuracy: { color: ColorTokens.accent.muted, fontWeight: Typography.weights.bold },
-  resetButton: {
-    minHeight: Interaction.minimumTouchTarget,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: "transparent",
-    marginTop: Spacing.xl,
-    marginBottom: Spacing.lg,
-  },
-  resetPressed: {
-    opacity: Interaction.pressedOpacity,
-    transform: [{ scale: Interaction.controlPressedScale }],
-  },
-  resetText: { color: ColorTokens.text.secondary, fontWeight: Typography.weights.semibold },
   learningCard: { gap: Spacing.sm },
   learningRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
   learningButton: { minWidth: 96 },

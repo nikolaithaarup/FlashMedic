@@ -120,3 +120,15 @@ try {
 assert(rejectedCorruptBackup, "A structurally corrupt progress backup must be rejected.");
 
 console.log(`Validated PWA metadata, cache versioning, backup safety, icons, and ${BUNDLED_FLASHCARD_COUNT} bundled cards.`);
+
+const source = (file: string) => readFileSync(path.join(projectRoot, file), "utf8");
+const nav = source("src/ui/HomeNavigation.tsx");
+const settings = source("src/features/profile/ProfileScreen.tsx");
+const stats = source("src/features/stats/StatsScreen.tsx");
+const screen = source("src/ui/primitives/Screen.tsx");
+assert(nav.includes("borderRadius:24") && nav.includes("maxWidth:560") && nav.includes("onLayout"), "Navigation must adapt to measured safe-area width and remain rounded.");
+assert(nav.includes('key:"stats"') && !nav.includes('key:"favourites"'), "Statistics must replace favourites.");
+assert(settings.includes('title="Indstillinger"') && !settings.includes("deriveTopicStats") && settings.includes("Bekræft nulstilling"), "Settings must contain account controls, not learning metrics, and confirm resets.");
+assert(stats.includes("topics.length") && stats.includes("SENEST ØVET") && stats.includes("accessibilityState={{expanded:open}}"), "Statistics must retain topic totals, recent practice, and expandable topics.");
+assert(screen.includes("minHeight: 0") && screen.includes("{footer ? <View style={styles.footer}>"), "Tab navigation must sit inside the bounded screen safe area.");
+console.log("Validated tab destinations, rounded measured-width navigation, consolidated statistics, and confirmed reset.");

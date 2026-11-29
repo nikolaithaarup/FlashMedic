@@ -4,7 +4,6 @@ import React, {
   type SetStateAction,
   useCallback,
   useEffect,
-  useMemo,
   useState,
 } from "react";
 import { onAuthStateChanged } from "firebase/auth";
@@ -15,7 +14,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from "react-native";
 
@@ -40,9 +38,7 @@ import {
   type StoredUserProfile,
 } from "../../services/userService";
 import type { UserProfile } from "./useProfile";
-import type { Flashcard } from "../../types/Flashcard";
 import { useStats } from "../stats/StatsContext";
-import { deriveTopicStats } from "../flashcards/learningSelectors";
 import { updatePendingWeeklyNickname } from "../../storage/weeklyPendingResults";
 import {
   createProgressBackupImportIdentity,
@@ -101,7 +97,6 @@ type Props = {
   buttonFont: number;
   firebaseUid: string | null;
   profile: UserProfile | null;
-  cards: readonly Flashcard[];
   setProfile: Dispatch<SetStateAction<UserProfile | null>>;
   onBack: () => void;
   footer?: React.ReactNode;
@@ -110,7 +105,6 @@ type Props = {
 export default function ProfileScreen({
   firebaseUid,
   profile,
-  cards,
   setProfile,
   onBack,
   footer,
@@ -118,44 +112,19 @@ export default function ProfileScreen({
   const [nickname, setNickname] = useState(profile?.nickname ?? "");
   const [focused, setFocused] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [signedInEmail, setSignedInEmail] = useState<string | null>(
     auth.currentUser && !auth.currentUser.isAnonymous
       ? (auth.currentUser.email ?? "SynapsePortal-konto")
       : null,
   );
-  const { width } = useWindowDimensions();
   const {
-    personalStats,
+    resetPersonalStats,
     progressSyncState,
     retryProgressSync,
   } = useStats();
 
-  const dashboard = useMemo(() => {
-    const entries = Object.values(personalStats);
-    const answered = entries.reduce((total, item) => total + item.seen, 0);
-    const correct = entries.reduce((total, item) => total + item.correct, 0);
-    const topicStats = deriveTopicStats(personalStats, cards);
-    return {
-      answered,
-      accuracy: answered > 0 ? Math.round((correct / answered) * 100) : 0,
-      activeTopics: [...topicStats]
-        .sort((left, right) => right.attempts - left.attempts)
-        .slice(0, width >= 720 ? 6 : 4),
-      weakTopics: topicStats
-        .filter(({ dataQuality }) => dataQuality === "usable")
-        .slice(0, 3),
-      recentTopics: [...topicStats]
-        .filter(({ lastPracticedAt }) => Boolean(lastPracticedAt))
-        .sort((left, right) => (right.lastPracticedAt ?? "").localeCompare(left.lastPracticedAt ?? ""))
-        .slice(0, 4),
-    };
-  }, [cards, personalStats, width]);
-  const syncNeedsAttention = Boolean(
-    signedInEmail &&
-    progressSyncState.status !== "synced" &&
-    progressSyncState.status !== "guest",
-  );
+  const syncNeedsAttention = Boolean(signedInEmail);
 
   useEffect(() => {
     setNickname(profile?.nickname ?? "");
@@ -216,7 +185,6 @@ export default function ProfileScreen({
       await saveStoredProfile(toStore);
       setProfile(updated);
       Alert.alert("Kaldenavn gemt", "Dit kaldenavn er opdateret.");
-      onBack();
     } catch (error) {
       console.warn("Failed to save profile", error);
       Alert.alert(
@@ -326,12 +294,13 @@ export default function ProfileScreen({
   }, [firebaseUid]);
 
   return (
-    <Screen width="wide" footer={footer}>
+    <Screen width="reading" footer={footer} keyboardAware testID="flash-settings">
       <StatusBar style="light" />
       <ToolPageHeader
         backLabel="Tilbage til forsiden"
         onBack={onBack}
-        title="Min læring"
+        hideBack={Boolean(footer)}
+        title="Indstillinger"
       />
 
       {!signedInEmail ? (
@@ -351,11 +320,13 @@ export default function ProfileScreen({
         </>
       ) : null}
 
+      {signedInEmail ? <><Text style={styles.sectionLabel}>KONTO</Text><Card variant="subtle" style={styles.profileCard}><Text style={styles.cardTitle}>{signedInEmail}</Text><SecondaryButton label="Log ud" loading={authBusy} onPress={logout}/></Card></> : null}
       {syncNeedsAttention ? (
         <Card variant="subtle" style={styles.syncNotice}>
           <View style={styles.statusHeader}>
             <View style={[
               styles.statusDot,
+              progressSyncState.status === "synced" && styles.statusDotSuccess,
               (progressSyncState.status === "offline" || progressSyncState.status === "pending") && styles.statusDotWarning,
               progressSyncState.status === "error" && styles.statusDotError,
             ]} />
@@ -374,87 +345,8 @@ export default function ProfileScreen({
         </Card>
       ) : null}
 
-      <Text style={styles.sectionLabel}>OVERBLIK</Text>
-      <View style={styles.metricGrid}>
-        <Card variant="subtle" style={styles.metricCard}>
-          <Text style={styles.metricValue}>{dashboard.answered}</Text>
-          <Text style={styles.metricLabel}>besvarede spørgsmål</Text>
-        </Card>
-        <Card variant="subtle" style={styles.metricCard}>
-          <Text style={styles.metricValue}>{dashboard.answered > 0 ? `${dashboard.accuracy}%` : "—"}</Text>
-          <Text style={styles.metricLabel}>samlet træfsikkerhed</Text>
-        </Card>
-        <Card variant="subtle" style={styles.metricCard}>
-          <Text style={styles.metricValue}>{dashboard.activeTopics.length}</Text>
-          <Text style={styles.metricLabel}>øvede emner</Text>
-        </Card>
-      </View>
-
-      <View style={styles.dashboardGrid}>
-      {dashboard.activeTopics.length ? (
-        <View style={styles.dashboardSection}>
-          <Text style={styles.sectionLabel}>EMNER</Text>
-          <Card variant="subtle" style={styles.profileCard}>
-            {dashboard.activeTopics.map((topic) => (
-          <View key={topic.key} style={styles.topicRow}>
-            <View style={styles.topicCopy}>
-              <Text style={styles.topicTitle}>{topic.topic}</Text>
-              <Text style={styles.topicMeta}>{topic.subject} · {topic.attempts} svar</Text>
-            </View>
-            <Text style={styles.topicAccuracy}>{Math.round(topic.accuracy * 100)}%</Text>
-          </View>
-            ))}
-          </Card>
-        </View>
-      ) : null}
-
-      {dashboard.weakTopics.length ? (
-        <View style={styles.dashboardSection}>
-          <Text style={styles.sectionLabel}>FOKUSOMRÅDER</Text>
-          <Card variant="subtle" style={styles.profileCard}>
-            {dashboard.weakTopics.map((topic) => (
-          <View key={topic.key} style={styles.topicRow}>
-            <View style={styles.topicCopy}>
-              <Text style={styles.topicTitle}>{topic.topic}</Text>
-              <Text style={styles.topicMeta}>{topic.incorrect} af {topic.attempts} svar kan forbedres</Text>
-            </View>
-            <Text style={styles.topicAccuracy}>{Math.round(topic.accuracy * 100)}%</Text>
-          </View>
-            ))}
-          </Card>
-        </View>
-      ) : null}
-
-      {dashboard.recentTopics.length ? (
-        <View style={styles.dashboardSection}>
-          <Text style={styles.sectionLabel}>SENEST ØVET</Text>
-          <Card variant="subtle" style={styles.profileCard}>
-            {dashboard.recentTopics.map((topic) => (
-              <View key={topic.key} style={styles.topicRow}>
-                <View style={styles.topicCopy}>
-                  <Text style={styles.topicTitle}>{topic.topic}</Text>
-                  <Text style={styles.topicMeta}>{formatActivityDate(topic.lastPracticedAt!)}</Text>
-                </View>
-              </View>
-            ))}
-          </Card>
-        </View>
-      ) : null}
-      </View>
-
-      <SecondaryButton
-        label={settingsOpen ? "Skjul indstillinger" : "Konto og indstillinger"}
-        onPress={() => setSettingsOpen((current) => !current)}
-        style={styles.settingsToggle}
-      />
-      {settingsOpen ? (
-        <Card variant="subtle" style={styles.profileCard}>
-          {signedInEmail ? (
-            <>
-              <Text style={styles.inputLabel}>Konto</Text>
-              <Text style={styles.inputHelp}>{signedInEmail}</Text>
-            </>
-          ) : null}
+      <Text style={styles.sectionLabel}>PROFIL</Text>
+      <Card variant="subtle" style={styles.profileCard}>
           <Text style={styles.inputLabel}>Kaldenavn</Text>
           <TextInput
             accessibilityLabel="Kaldenavn"
@@ -470,22 +362,22 @@ export default function ProfileScreen({
           />
           <PrimaryButton label="Gem" onPress={save} />
           <SecondaryButton label="Nulstil kaldenavn" onPress={resetLocalProfile} />
-          <View style={styles.divider} />
-          <Text style={styles.inputLabel}>Backup</Text>
-          <SecondaryButton label="Eksportér backup" onPress={exportProgress} />
-          {Platform.OS === "web" ? (
-            <SecondaryButton label="Importér backup" onPress={importProgress} />
-          ) : null}
-          {signedInEmail ? (
-            <SecondaryButton
-              label="Log ud"
-              loading={authBusy}
-              onPress={logout}
-              style={styles.resetButton}
-            />
-          ) : null}
-        </Card>
-      ) : null}
+      </Card>
+      <Text style={styles.sectionLabel}>DATA & BACKUP</Text>
+      <Card variant="subtle" style={styles.profileCard}>
+        <Text style={styles.topicMeta}>Gem eller flyt din læringsfremgang.</Text>
+        <SecondaryButton label="Eksportér backup" onPress={exportProgress} />
+        {Platform.OS === "web" ? <SecondaryButton label="Importér backup" onPress={importProgress} /> : null}
+      </Card>
+      <Text style={styles.sectionLabel}>NULSTIL</Text>
+      <Card variant="subtle" style={styles.profileCard}>
+        {confirmReset ? <>
+          <Text style={styles.inputLabel}>Nulstil din personlige svarstatistik?</Text>
+          <Text style={styles.topicMeta}>Dette kan ikke fortrydes. Dine øvrige indstillinger ændres ikke.</Text>
+          <SecondaryButton label="Bekræft nulstilling" onPress={()=>{resetPersonalStats();setConfirmReset(false);}} style={styles.resetButton}/>
+          <SecondaryButton label="Annullér" onPress={()=>setConfirmReset(false)}/>
+        </> : <SecondaryButton label="Nulstil statistik" onPress={()=>setConfirmReset(true)} style={styles.resetButton}/>}
+      </Card>
     </Screen>
   );
 }
@@ -516,35 +408,7 @@ const styles = StyleSheet.create({
   statusDotSuccess: { backgroundColor: SemanticStates.success.foreground },
   statusDotWarning: { backgroundColor: SemanticStates.warning.foreground },
   statusDotError: { backgroundColor: SemanticStates.danger.foreground },
-  metricGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm, marginBottom: Spacing.sm },
-  metricCard: { flexGrow: 1, flexBasis: 140, minWidth: 0, padding: Spacing.md },
-  metricValue: { color: ColorTokens.text.primary, fontSize: 26, lineHeight: 32, fontWeight: Typography.weights.heavy },
-  metricLabel: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption, lineHeight: Typography.lineHeights.caption },
-  topicRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md, paddingVertical: Spacing.xs, borderBottomWidth: Borders.hairline, borderBottomColor: ColorTokens.border.divider },
-  topicCopy: { flex: 1 },
-  topicTitle: { color: ColorTokens.text.primary, fontSize: Typography.sizes.body, lineHeight: Typography.lineHeights.body, fontWeight: Typography.weights.semibold },
   topicMeta: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption, lineHeight: Typography.lineHeights.caption },
-  topicAccuracy: { color: ColorTokens.accent.muted, fontSize: Typography.sizes.body, fontWeight: Typography.weights.bold },
-  dashboardGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.md },
-  dashboardSection: { flexGrow: 1, flexBasis: 300, minWidth: 0 },
-  emptyText: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.body, lineHeight: Typography.lineHeights.body },
-  settingsToggle: { marginTop: Spacing.lg, marginBottom: Spacing.md },
-  identityLabel: {
-    color: ColorTokens.text.secondary,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-  },
-  identityValue: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.mono,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.body,
-  },
-  divider: {
-    height: Borders.hairline,
-    backgroundColor: ColorTokens.border.divider,
-    marginVertical: Spacing.xs,
-  },
   inputLabel: {
     color: ColorTokens.text.primary,
     fontSize: Typography.sizes.label,
