@@ -20,6 +20,7 @@ type Props = {
   contactMessage: string;
   setContactMessage: (value: string) => void;
   onBack: () => void;
+  footer?: React.ReactNode;
 };
 
 const SUPPORT_EMAIL = "nikolai_91@live.com";
@@ -35,6 +36,7 @@ export function ContactScreen({
   contactMessage,
   setContactMessage,
   onBack,
+  footer,
 }: Props) {
   const [showDetails, setShowDetails] = useState(false);
   const appName = "FlashMedic";
@@ -96,7 +98,7 @@ export function ContactScreen({
   };
 
   return (
-    <Screen contentContainerStyle={styles.content}>
+    <Screen contentContainerStyle={styles.content} footer={footer}>
       <StatusBar style="light" />
       <ToolPageHeader title="Kontakt & support" backLabel="Tilbage" onBack={onBack} />
 
