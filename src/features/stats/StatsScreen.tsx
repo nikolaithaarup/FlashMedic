@@ -23,6 +23,7 @@ type Props = {
   subtitleFont: number;
   cards: Flashcard[];
   onBack: () => void;
+  footer?: React.ReactNode;
   onTrainMistakes: () => void;
   onTrainWeakTopics: () => void;
 };
@@ -32,7 +33,7 @@ function asStatsMap(value: unknown): StatsMap {
   return value as StatsMap;
 }
 
-export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics }: Props) {
+export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics, footer }: Props) {
   const { personalStats, resetPersonalStats, mistakes } = useStats();
   const statsMap = useMemo(() => asStatsMap(personalStats), [personalStats]);
   const { totalSeen, totalCorrect, totalIncorrect, accuracy } = useMemo(
@@ -72,7 +73,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
   );
 
   return (
-    <Screen width="wide">
+    <Screen width="wide" footer={footer}>
       <StatusBar style="light" />
       <ToolPageHeader
         backLabel="Tilbage til forsiden"
