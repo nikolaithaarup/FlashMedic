@@ -1402,7 +1402,6 @@ export default function Index() {
         buttonFont={buttonFont}
         firebaseUid={auth.currentUser?.uid ?? null}
         profile={profile}
-        cards={cards}
         setProfile={setProfile}
         onBack={() => navigateBack("home")}
       />
