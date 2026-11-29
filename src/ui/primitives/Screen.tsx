@@ -18,6 +18,7 @@ import { Background } from "./Background";
 
 type ScreenProps = {
   children: ReactNode;
+  footer?: ReactNode;
   scroll?: boolean;
   contentContainerStyle?: ViewStyle | ViewStyle[];
   scrollViewProps?: Omit<ScrollViewProps, "contentContainerStyle">;
@@ -32,6 +33,7 @@ const ContentSafeArea = Platform.OS === "web" ? View : SafeAreaView;
 
 export function Screen({
   children,
+  footer,
   scroll = true,
   contentContainerStyle,
   scrollViewProps,
@@ -139,6 +141,7 @@ export function Screen({
         >
           {scroll ? (
             <ScrollView
+              style={styles.scrollArea}
               ref={scrollRef}
               automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
               contentInsetAdjustmentBehavior="automatic"
@@ -167,6 +170,7 @@ export function Screen({
               {children}
             </View>
           )}
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
         </ContentSafeArea>
       </KeyboardAvoidingView>
     </Background>
@@ -176,10 +180,13 @@ export function Screen({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    minHeight: 0,
     width: "100%",
     minWidth: 0,
     backgroundColor: "transparent",
   },
+  footer: { width: "100%", flexShrink: 0, alignItems: "center" },
+  scrollArea: { flex: 1, minHeight: 0 },
   content: {
     width: "100%",
     alignSelf: "center",
