@@ -213,3 +213,19 @@ const practiceSource=readFileSync('src/features/drugCalc/DrugCalcPracticeScreen.
 const syringeSource=readFileSync('src/features/drugCalc/SyringeExercise.web.tsx','utf8');
 if(!practiceSource.includes("exercise?.kind==='audit'?null:fields?")||!practiceSource.includes("device==='bags'?<ObjectTray")||practiceSource.includes('function VisualDial(')||syringeSource.includes('type="range"'))throw new Error('Duplicate answer controls');
 console.log('One answer interaction per question: tablet halves, bags, scale, syringe or choice/number validated.');
+
+// Each fluid topic traverses every family before reusing one, even with changed numbers.
+for(const [topic,count] of [['infusion',10],['time',4]] as const){
+ const seen=new Set<string>();let previous='';
+ for(let i=0;i<count*8;i++){
+  const q=generateDrugCalcQuestion([topic],'mixed');
+  if(q.formula===previous)throw new Error('Repeated fluid question family: '+q.formula);
+  previous=q.formula;seen.add(q.formula);
+  if(i===count*8-1&&seen.size!==count)throw new Error('Missing fluid question families');
+ }
+}
+console.log('Ten infusion and four timing families rotate without immediate repeats.');
+
+import {nextDrugFamily} from '../src/features/drugCalc/drugCalcVariants';
+for(const count of [4,10]){let last=-1;for(let cycle=0;cycle<20;cycle++){const seen=new Set<number>();for(let n=0;n<count;n++){const family=nextDrugFamily('test-deck-'+count,count);if(family===last||seen.has(family))throw new Error('Family shuffle repeated');seen.add(family);last=family;}}}
+console.log('Shuffle deck coverage and cycle boundaries validated.');
