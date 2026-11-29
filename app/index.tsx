@@ -74,6 +74,8 @@ import type {
   ExamSummary,
   FlashcardTrainingMode,
 } from "../src/types/Learning";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ColorTokens } from "../constants/theme";
 import { HomeBottomBar } from "../src/ui/HomeNavigation";
 import HomeScreen from "../src/features/home/HomeScreen";
 import PatientCasesScreen from "../src/features/patientCases/PatientCasesScreen";
@@ -1379,7 +1381,7 @@ export default function Index() {
 
   if (screen === "contact") {
     return (
-      <View style={{flex:1,backgroundColor:"#10161c"}}><ContactScreen
+      <View style={{flex:1,backgroundColor:ColorTokens.background.base}}><ContactScreen
         headingFont={headingFont}
         buttonFont={buttonFont}
         contactName={contactName}
@@ -1389,13 +1391,13 @@ export default function Index() {
         contactMessage={contactMessage}
         setContactMessage={setContactMessage}
         onBack={() => navigateBack("home")}
-      /><HomeBottomBar active="contact" onSelect={setScreen}/></View>
+      /><SafeAreaView edges={Platform.OS==="web"?[]:["bottom"]}><HomeBottomBar active="contact" onSelect={setScreen}/></SafeAreaView></View>
     );
   }
 
   if (screen === "profile") {
     return (
-      <View style={{flex:1,backgroundColor:"#10161c"}}><ProfileScreen
+      <View style={{flex:1,backgroundColor:ColorTokens.background.base}}><ProfileScreen
         headingFont={headingFont}
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
@@ -1404,7 +1406,7 @@ export default function Index() {
         cards={cards}
         setProfile={setProfile}
         onBack={() => navigateBack("home")}
-      /><HomeBottomBar active="profile" onSelect={setScreen}/></View>
+      /><SafeAreaView edges={Platform.OS==="web"?[]:["bottom"]}><HomeBottomBar active="profile" onSelect={setScreen}/></SafeAreaView></View>
     );
   }
 
@@ -1530,7 +1532,6 @@ export default function Index() {
       onOpenEkgTraining={() => setScreen("ekgTrainingHome")}
       onOpenBloodGasTraining={() => setScreen("bloodGasTrainingHome")}
       onOpenStats={() => setScreen("stats")}
-      onOpenContact={() => setScreen("contact")}
     />
   );
 }
