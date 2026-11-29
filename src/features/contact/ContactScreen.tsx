@@ -100,7 +100,7 @@ export function ContactScreen({
   return (
     <Screen contentContainerStyle={styles.content} footer={footer}>
       <StatusBar style="light" />
-      <ToolPageHeader title="Kontakt & support" backLabel="Tilbage" onBack={onBack} />
+      <ToolPageHeader title="Kontakt & support" backLabel="Tilbage" onBack={onBack} hideBack={Boolean(footer)} />
 
       <SupportQuickActions
         onEmail={() => void openSupportEmail()}
