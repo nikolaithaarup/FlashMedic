@@ -1,9 +1,10 @@
+import type { ComponentProps } from "react";
 import { Feather } from "@expo/vector-icons";
 import { Pressable, View, Text } from "react-native";
 import { ColorTokens } from "../../constants/theme";
 export type HomeTab = "home"|"favourites"|"profile"|"contact";
 export function HomeBottomBar({active,onSelect}:{active:HomeTab;onSelect:(tab:HomeTab)=>void}) {
-  const items: {key:HomeTab;icon:React.ComponentProps<typeof Feather>["name"];label:string}[]=[
+  const items: {key:HomeTab;icon:ComponentProps<typeof Feather>["name"];label:string}[]=[
     {key:"home",icon:"home",label:"Hjem"},
     {key:"favourites",icon:"star",label:"Favoritter"},
     {key:"profile",icon:"settings",label:"Indstillinger"},
