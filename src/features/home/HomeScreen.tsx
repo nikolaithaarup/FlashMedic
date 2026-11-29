@@ -55,7 +55,6 @@ type HomeScreenProps = {
   onOpenEkgTraining: () => void;
   onOpenBloodGasTraining: () => void;
   onOpenStats: () => void;
-  onOpenContact: () => void;
 };
 
 // Web safe areas are already applied in app/+html.tsx.
@@ -81,14 +80,13 @@ export default function HomeScreen({
   onOpenEkgTraining,
   onOpenBloodGasTraining,
   onOpenStats,
-  onOpenContact,
 }: HomeScreenProps) {
   const { width } = useWindowDimensions();
   const [favourites,setFavourites] = React.useState<string[]>([]);
   const [favouritesReady,setFavouritesReady] = React.useState(false);
   React.useEffect(()=>{let active=true;void AsyncStorage.getItem("flashmedic.home-favourites.v1").then(raw=>{if(active&&raw){const data=JSON.parse(raw);if(Array.isArray(data))setFavourites(data.filter((v:unknown)=>typeof v==="string"));}}).catch(()=>{}).finally(()=>{if(active)setFavouritesReady(true);});return()=>{active=false;};},[]);
   React.useEffect(()=>{if(favouritesReady)void AsyncStorage.setItem("flashmedic.home-favourites.v1",JSON.stringify(favourites)).catch(()=>{});},[favourites,favouritesReady]);
-  const modules = [
+  const modules: {id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[] = [
     {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
     {id:"daily",title:"Daily10",onPress:onStartDailyTen,color:ColorTokens.semantic.success,disabled:dailyTenDisabled},
     {id:"weekly",title:"Ugens udfordringer",onPress:onOpenWeeklyHome,color:ColorTokens.text.secondary,onLongPress:onOpenWeeklyDev},
