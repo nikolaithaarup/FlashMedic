@@ -20,8 +20,8 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <View style={[styles.container, compact && styles.compact, style]}>
-      <Text style={styles.label}>{label}</Text>
-      {title ? <Text style={styles.title}>{title}</Text> : null}
+      <Text accessibilityRole={title ? undefined : "header"} style={styles.label}>{label}</Text>
+      {title ? <Text accessibilityRole="header" style={styles.title}>{title}</Text> : null}
       {description ? <Text style={styles.description}>{description}</Text> : null}
     </View>
   );
@@ -39,8 +39,8 @@ const styles = StyleSheet.create({
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.75,
+    fontWeight: Typography.weights.semibold,
+    letterSpacing: 0.3,
   },
   title: {
     color: ColorTokens.text.primary,

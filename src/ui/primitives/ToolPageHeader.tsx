@@ -1,5 +1,6 @@
-import React, { type ReactNode } from "react";
+import React, { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { pressMotion, useReducedMotionPreference } from "../motion";
 
 import {
   Borders,
@@ -29,6 +30,8 @@ export function ToolPageHeader({
   action,
   testID,
 }: ToolPageHeaderProps) {
+  const [focused, setFocused] = useState(false);
+  const reducedMotion = useReducedMotionPreference();
   return (
     <View style={styles.container} testID={testID}>
       {!hideBack && <Pressable
@@ -36,9 +39,13 @@ export function ToolPageHeader({
         accessibilityRole="button"
         hitSlop={Spacing.xs}
         onPress={onBack}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={({ pressed }) => [
           styles.backButton,
+          focused && styles.backButtonFocused,
           pressed && styles.backButtonPressed,
+          pressMotion(pressed, reducedMotion),
         ]}
       >
         <Text style={styles.backSymbol} accessibilityElementsHidden>
@@ -47,7 +54,7 @@ export function ToolPageHeader({
       </Pressable>}
 
       <View style={styles.titleGroup}>
-        <Text style={styles.title}>{title}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
 
@@ -74,10 +81,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: ColorTokens.surface.inverse,
+    borderWidth: Borders.hairline,
+    borderColor: ColorTokens.border.divider,
   },
+  backButtonFocused: { borderColor: ColorTokens.accent.focus },
   backButtonPressed: {
     opacity: Interaction.pressedOpacity,
-    transform: [{ scale: Interaction.controlPressedScale }],
   },
   backSymbol: {
     color: ColorTokens.text.primary,
@@ -93,8 +102,9 @@ const styles = StyleSheet.create({
   title: {
     color: ColorTokens.text.primary,
     fontFamily: Typography.families.sans,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: Typography.sizes.pageTitle,
+    lineHeight: Typography.lineHeights.pageTitle,
+    letterSpacing: -0.5,
     fontWeight: Typography.weights.bold,
   },
   subtitle: {

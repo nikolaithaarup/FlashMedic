@@ -1,0 +1,3 @@
+# FlashMedic design
+
+Operate and read modes: a responsive prehospital learning app. Preserve the established teal identity, semantic correct/incorrect colours and all educational content. Shared design truth: `constants/theme.ts`, `src/ui/primitives`, `src/ui/motion.ts`. Use a clear reading hierarchy, short labels, accessible contrast, stable touch targets, visible keyboard focus and restrained motion. Prefer flat surfaces, avoid redundant cards, preserve the current question interaction model and meaningful feedback. Check mobile, desktop and narrow safe-area layouts, reduced motion, keyboard navigation and PWA/content regression checks before release.

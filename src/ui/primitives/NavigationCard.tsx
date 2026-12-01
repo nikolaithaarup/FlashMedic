@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { pressMotion, useReducedMotionPreference } from "../motion";
 
 import {
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -104,23 +103,11 @@ const styles = StyleSheet.create({
     paddingLeft: Spacing.md,
     paddingRight: Spacing.md,
     gap: Spacing.md,
-    ...(Platform.OS === "web"
-      ? ({ boxShadow: "0 2px 8px rgba(0,0,0,0.12)" } as any)
-      : {
-          shadowColor: ColorTokens.shadow.color,
-          shadowOpacity: 0.12,
-          shadowRadius: 8,
-          shadowOffset: { width: 0, height: 2 },
-          elevation: 1,
-        }),
   },
   compact: { minHeight: Interaction.minimumTouchTarget },
   withDescription: { minHeight: 68, paddingVertical: Spacing.sm },
   secondary: {
     backgroundColor: ColorTokens.surface.tool,
-    ...(Platform.OS === "web"
-      ? ({ boxShadow: "0 3px 10px rgba(0,0,0,0.12)" } as any)
-      : { shadowOpacity: 0.1, elevation: 1 }),
   },
   interactive: { backgroundColor: "rgba(15,63,74,0.94)" },
   focused: { borderColor: ColorTokens.accent.focus, borderWidth: 2 },
@@ -146,8 +133,8 @@ const styles = StyleSheet.create({
   },
   description: {
     color: ColorTokens.text.secondary,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: Typography.sizes.label,
+    lineHeight: Typography.lineHeights.label,
     marginTop: 2,
   },
   trailing: {
