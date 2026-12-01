@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { pressMotion, useReducedMotionPreference } from "../motion";
+
 import {
   Platform,
   Pressable,
@@ -46,6 +48,7 @@ export function NavigationCard({
   style,
   testID,
 }: NavigationCardProps) {
+  const reducedMotion = useReducedMotionPreference();
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -70,6 +73,7 @@ export function NavigationCard({
         (hovered || focused) && !disabled && styles.interactive,
         focused && !disabled && styles.focused,
         pressed && !disabled && styles.pressed,
+        pressMotion(pressed && !disabled, reducedMotion, Interaction.cardPressedScale),
         disabled && styles.disabled,
         style,
       ]}

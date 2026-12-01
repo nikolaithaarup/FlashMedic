@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, type ViewStyle } from "react-native";
 
+import { pressMotion, useReducedMotionPreference } from "../motion";
+
 import {
   Borders,
   ColorTokens,
@@ -27,6 +29,7 @@ export function Chip({
   style,
   testID,
 }: ChipProps) {
+  const reducedMotion = useReducedMotionPreference();
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -48,6 +51,7 @@ export function Chip({
         hovered && !disabled && styles.hovered,
         focused && !disabled && styles.focused,
         pressed && !disabled && styles.pressed,
+        pressMotion(pressed && !disabled, reducedMotion, Interaction.controlPressedScale),
         disabled && styles.disabled,
         style,
       ]}

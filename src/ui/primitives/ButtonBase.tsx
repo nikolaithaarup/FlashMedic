@@ -1,4 +1,6 @@
 import React, { type ReactNode, useState } from "react";
+import { pressMotion, useReducedMotionPreference } from "../motion";
+
 import {
   ActivityIndicator,
   Pressable,
@@ -49,6 +51,7 @@ export function ButtonBase({
   indicatorColor,
 }: ButtonBaseProps) {
   const unavailable = disabled || loading;
+  const reducedMotion = useReducedMotionPreference();
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -71,6 +74,7 @@ export function ButtonBase({
         hovered && !unavailable && styles.hovered,
         focused && !unavailable && styles.focused,
         pressed && !unavailable && pressedStyle,
+        pressMotion(pressed && !unavailable, reducedMotion, Interaction.controlPressedScale),
         unavailable && styles.disabled,
         style,
       ]}

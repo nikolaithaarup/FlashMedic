@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 
+import { pressMotion, useReducedMotionPreference } from "../motion";
+
 import {
   Borders,
   ColorTokens,
@@ -40,6 +42,7 @@ export function SelectableChoice({
   style,
   testID,
 }: SelectableChoiceProps) {
+  const reducedMotion = useReducedMotionPreference();
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const selected = state !== "default";
@@ -83,6 +86,7 @@ export function SelectableChoice({
         hovered && !disabled && styles.hovered,
         focused && !disabled && styles.focused,
         pressed && !disabled && styles.pressed,
+        pressMotion(pressed && !disabled, reducedMotion, Interaction.controlPressedScale),
         disabled && dimWhenDisabled && styles.disabled,
         style,
       ]}
