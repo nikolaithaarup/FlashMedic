@@ -23,6 +23,8 @@
     "validate:learning": "tsx scripts/validateLearning.ts",
     "validate:pwa": "node scripts/buildBrandIcons.mjs --flash && tsx scripts/validatePwa.ts",
     "validate:progress-sync": "tsx scripts/validateProgressSync.ts",
+    "test:progress-queue": "tsx scripts/testProgressQueue.ts",
+    "validate:audit": "node scripts/validateAuditRegression.mjs",
     "test:firestore-rules": "firebase emulators:exec --only firestore --project demo-flashmedic \"npx tsx scripts/testFirestoreRules.ts\"",
     "test:weekly-leaderboard": "tsx scripts/testWeeklyCompetition.ts",
     "test:weekly-server": "firebase emulators:exec --only firestore --project demo-flashmedic \"npx tsx scripts/testWeeklyScoreStore.ts\"",

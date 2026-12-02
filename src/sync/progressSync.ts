@@ -4,6 +4,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase/firebase";
 import { loadMistakes, saveMistakes } from "../storage/mistakes";
 import { appStorage } from "../storage/appStorage";
+import { createKeyedSerialExecutor } from "./serialExecutor";
 import { loadStats, saveStats } from "../storage/stats";
 import type { Flashcard } from "../types/Flashcard";
 import type { FlashcardTrainingMode } from "../types/Learning";
@@ -46,18 +47,11 @@ let syncInFlight: Promise<void> | null = null;
 let syncRequested = false;
 let activeAuthenticatedUid: string | null = null;
 let authTransition: Promise<void> = Promise.resolve();
-const queueMutations = new Map<string, Promise<void>>();
+const mutateQueue = createKeyedSerialExecutor();
 let scheduledSync: ReturnType<typeof setTimeout> | null = null;
 
 // Serialize local queue read/modify/write operations so an upload acknowledgment
 // cannot discard an answer recorded while its batch was being committed.
-function mutateQueue(uid: string, operation: () => Promise<void>): Promise<void> {
-  const next = (queueMutations.get(uid) ?? Promise.resolve()).catch(() => undefined).then(operation);
-  queueMutations.set(uid, next);
-  void next.finally(() => { if (queueMutations.get(uid) === next) queueMutations.delete(uid); }).catch(() => undefined);
-  return next;
-}
-
 function scheduleProgressSync() {
   if (scheduledSync !== null) return;
   scheduledSync = setTimeout(() => {

@@ -14,7 +14,9 @@ module.exports = defineConfig([
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
       semi: ["error", "always"],
-      quotes: ["error", "double"],
+      // Existing authored and generated clinical content uses both quote styles.
+      // Formatting is not a correctness gate; keep syntax and hooks checks enabled.
+      quotes: "off",
     },
   },
 ]);

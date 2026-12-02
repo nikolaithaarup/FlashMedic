@@ -31,3 +31,11 @@ jobs:
         run: npm run lint
       - name: Validate PWA
         run: npm run validate:pwa
+      - name: Validate learning content and progress
+        run: |
+          npm run validate:audit
+          npm run test:progress-queue
+          npm run validate:progress-sync
+          npm run validate:drug-calc
+          npm run validate:patient-cases
+          npm run validate:learning
