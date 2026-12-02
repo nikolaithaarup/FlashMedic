@@ -39,6 +39,7 @@ export function ContactScreen({
   footer,
 }: Props) {
   const [showDetails, setShowDetails] = useState(false);
+  const [emailError, setEmailError] = useState(false);
   const appName = "FlashMedic";
   const appVersion = Constants.expoConfig?.version ?? "–";
   const deviceInfo = useMemo(
@@ -48,6 +49,7 @@ export function ContactScreen({
   );
 
   const openSupportEmail = async (report = false) => {
+    setEmailError(false);
     const subject = report ? "[FlashMedic] Fejlrapport" : "[FlashMedic] Kontakt";
     const reportedProblem = report
       ? "Hvor i appen?\n\nHvad skete der?\n\nHvad forventede du?\n\n"
@@ -65,7 +67,7 @@ export function ContactScreen({
     ].filter((item) => item !== null).join("\n");
 
     try {
-      if (await MailComposer.isAvailableAsync()) {
+      if (Platform.OS !== "web" && await MailComposer.isAvailableAsync().catch(() => false)) {
         const result = await MailComposer.composeAsync({
           recipients: [SUPPORT_EMAIL],
           subject,
@@ -83,7 +85,7 @@ export function ContactScreen({
       // A mailto link only opens the mail client. It does not confirm delivery.
     } catch (error) {
       console.warn("Could not open support email", error);
-      Alert.alert("Kunne ikke åbne e-mail", "Du kan skrive direkte til " + SUPPORT_EMAIL + ". Din tekst er bevaret.");
+      setEmailError(true);
     }
   };
 
@@ -98,7 +100,7 @@ export function ContactScreen({
   };
 
   return (
-    <Screen contentContainerStyle={styles.content} footer={footer}>
+    <Screen contentContainerStyle={styles.content} footer={footer} keyboardAware testID="flash-contact-screen">
       <StatusBar style="light" />
       <ToolPageHeader title="Kontakt & support" backLabel="Tilbage" onBack={onBack} hideBack={Boolean(footer)} />
 
@@ -109,6 +111,7 @@ export function ContactScreen({
         onSibling={() => void openExternalPage("https://ambuassist.synapsestudio.dk", "AmbuAssist")}
       />
 
+      {emailError ? <View style={styles.section}><Text accessibilityLiveRegion="polite" style={styles.notice}>Kunne ikke åbne e-mail. Din besked er bevaret. Skriv direkte til:</Text><Text selectable style={styles.description}>{SUPPORT_EMAIL}</Text></View> : null}
       <Text style={styles.notice}>Skriv gerne, hvad der ikke virker. Undlad patientoplysninger.</Text>
 
       <View style={styles.section}>

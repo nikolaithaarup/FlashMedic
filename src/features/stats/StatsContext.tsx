@@ -113,6 +113,7 @@ export function StatsProvider({ children }: PropsWithChildren) {
   // Personal stats
   const [personalStats, setPersonalStats] = useState<StatsMap>({});
   const statsHydratedRef = useRef(false);
+  const receivedSyncedSnapshotRef = useRef(false);
   const pendingOperationsRef = useRef<
     ({ kind: "mark"; cardId: string; known: boolean } | { kind: "reset" })[]
   >([]);
@@ -136,6 +137,7 @@ export function StatsProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     startProgressSync();
     const unsubscribeProgress = subscribeSyncedProgress((progress) => {
+      receivedSyncedSnapshotRef.current = true;
       statsHydratedRef.current = true;
       mistakesHydratedRef.current = true;
       setMistakesHydrated(true);
@@ -153,7 +155,7 @@ export function StatsProvider({ children }: PropsWithChildren) {
     let cancelled = false;
 
     void loadPersonalStats().then((storedStats) => {
-      if (cancelled) return;
+      if (cancelled || receivedSyncedSnapshotRef.current) return;
 
       const hydratedStats = pendingOperationsRef.current.reduce<StatsMap>(
         (current, operation) =>
@@ -180,7 +182,7 @@ export function StatsProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     let cancelled = false;
     void loadMistakes().then((storedMistakes) => {
-      if (cancelled) return;
+      if (cancelled || receivedSyncedSnapshotRef.current) return;
       const hydrated = pendingMistakeOperationsRef.current.reduce<MistakeReviewItem[]>(
         (current, operation) => operation.kind === "clear-understood"
           ? current.filter(({ reviewStatus }) => reviewStatus !== "understood")

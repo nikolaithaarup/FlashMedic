@@ -46,6 +46,25 @@ let syncInFlight: Promise<void> | null = null;
 let syncRequested = false;
 let activeAuthenticatedUid: string | null = null;
 let authTransition: Promise<void> = Promise.resolve();
+const queueMutations = new Map<string, Promise<void>>();
+let scheduledSync: ReturnType<typeof setTimeout> | null = null;
+
+// Serialize local queue read/modify/write operations so an upload acknowledgment
+// cannot discard an answer recorded while its batch was being committed.
+function mutateQueue(uid: string, operation: () => Promise<void>): Promise<void> {
+  const next = (queueMutations.get(uid) ?? Promise.resolve()).catch(() => undefined).then(operation);
+  queueMutations.set(uid, next);
+  void next.finally(() => { if (queueMutations.get(uid) === next) queueMutations.delete(uid); }).catch(() => undefined);
+  return next;
+}
+
+function scheduleProgressSync() {
+  if (scheduledSync !== null) return;
+  scheduledSync = setTimeout(() => {
+    scheduledSync = null;
+    void synchronizeProgress().catch(() => undefined);
+  }, 2000);
+}
 
 function updateSyncState(next: Partial<ProgressSyncState>) {
   lastSyncState = { ...lastSyncState, ...next };
@@ -100,10 +119,12 @@ async function getOrCreateGuestGeneration(): Promise<{
 
 async function appendEvents(uid: string, events: readonly ProgressEvent[]) {
   if (events.length === 0) return;
-  const current = await loadQueue(uid);
-  const byId = new Map(current.map((event) => [event.eventId, event]));
-  for (const event of events) byId.set(event.eventId, event);
-  await appStorage.setItem(queueKey(uid), JSON.stringify([...byId.values()]));
+  await mutateQueue(uid, async () => {
+    const current = await loadQueue(uid);
+    const byId = new Map(current.map((event) => [event.eventId, event]));
+    for (const event of events) byId.set(event.eventId, event);
+    await appStorage.setItem(queueKey(uid), JSON.stringify([...byId.values()]));
+  });
 }
 
 function eventBase(
@@ -181,8 +202,11 @@ async function flushQueue(uid: string) {
     }
     await batch.commit();
     const uploaded = new Set(chunk.map((event) => event.eventId));
-    queue = (await loadQueue(uid)).filter((event) => !uploaded.has(event.eventId));
-    await appStorage.setItem(queueKey(uid), JSON.stringify(queue));
+    await mutateQueue(uid, async () => {
+      const remaining = (await loadQueue(uid)).filter((event) => !uploaded.has(event.eventId));
+      await appStorage.setItem(queueKey(uid), JSON.stringify(remaining));
+    });
+    queue = await loadQueue(uid);
   }
 }
 
@@ -204,6 +228,10 @@ export async function synchronizeProgress(): Promise<void> {
   const user = auth.currentUser;
   if (!user || user.isAnonymous) {
     updateSyncState({ status: "guest", pendingCount: 0, lastSyncedAt: null });
+    return;
+  }
+  if (isOffline()) {
+    updateSyncState({ status: "offline", pendingCount: (await loadQueue(user.uid)).length });
     return;
   }
   if (syncInFlight) {
@@ -262,7 +290,7 @@ export async function queueProgressAttempt(
     status: isOffline() ? "offline" : "pending",
     pendingCount: (await loadQueue(user.uid)).length,
   });
-  void synchronizeProgress().catch(() => undefined);
+  scheduleProgressSync();
 }
 
 export async function queueProgressReset() {
