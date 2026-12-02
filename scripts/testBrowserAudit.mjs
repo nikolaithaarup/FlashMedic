@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import { chromium } from "playwright";
+
+const root = resolve("dist");
+const origin = "http://127.0.0.1:4173";
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
+const server = createServer(async (req, res) => {
+  try {
+    const path = resolve(root, "." + decodeURIComponent(new URL(req.url, origin).pathname));
+    if (path !== root && !path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
+    for (const candidate of [path, path + ".html", resolve(path, "index.html")]) {
+      if (!(await stat(candidate).catch(() => null))?.isFile()) continue;
+      res.writeHead(200, { "Content-Type": types[extname(candidate)] ?? "application/octet-stream" });
+      res.end(await readFile(candidate)); return;
+    }
+    res.writeHead(404).end();
+  } catch { res.writeHead(500).end(); }
+});
+async function assertVisibleInViewport(locator, viewport) {
+  await locator.waitFor({ state: "visible", timeout: 30000 });
+  const box = await locator.boundingBox();
+  assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, JSON.stringify({ box, viewport }));
+}
+async function run() {
+  await new Promise((ok, reject) => { server.once("error", reject); server.listen(4173, "127.0.0.1", ok); });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const viewport of [{ width: 320, height: 640 }, { width: 430, height: 780 }, { width: 1280, height: 800 }]) {
+      const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+      // Exercise genuine offline guest mode; never touch production Firebase or Portal.
+      await context.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      await page.goto(origin);
+      await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
+      const nav = page.getByTestId("flash-bottom-navigation");
+      await assertVisibleInViewport(nav, viewport);
+      await nav.getByRole("tab", { name: "Kontakt", exact: true }).click();
+      await page.getByTestId("flash-contact-details-toggle").click();
+      const message = page.getByRole("textbox", { name: "Besked", exact: true });
+      await message.fill("Lokal browser regressionstest");
+      await assertVisibleInViewport(message, viewport);
+      await nav.getByRole("tab", { name: "Statistik", exact: true }).click();
+      await assertVisibleInViewport(nav, viewport);
+      await nav.getByRole("tab", { name: "Kontakt", exact: true }).click();
+      await page.getByTestId("flash-contact-details-toggle").click();
+      assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
+      await nav.getByRole("tab", { name: "Indstillinger", exact: true }).click();
+      await assertVisibleInViewport(nav, viewport);
+      await nav.getByRole("tab", { name: "Hjem", exact: true }).click();
+      await assertVisibleInViewport(nav, viewport);
+      await context.close();
+    }
+    console.log("Browser smoke tests passed.");
+  } finally { await browser.close(); }
+}
+try { await run(); } finally { server.close(); }
