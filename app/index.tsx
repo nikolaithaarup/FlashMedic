@@ -14,7 +14,7 @@ import {
   DRUG_TOPICS,
   type DrugCalcQuestion as DrugCalcQuestionV2,
   type DrugCalcTopic,
-  generateDrugCalcQuestion,
+  createDrugPracticeGenerator,
 } from "../src/features/drugCalc/drugCalcContent";
 import {evaluateDrugResponse} from "../src/features/drugCalc/drugCalcVariants";
 
@@ -416,6 +416,8 @@ export default function Index() {
   const [currentDrugQuestion, setCurrentDrugQuestion] =
     useState<DrugCalcQuestionV2 | null>(null);
   const drugRecordedRef = useRef(false);
+  const drugGeneratorRef = useRef(createDrugPracticeGenerator());
+  const [drugQuestionNumber, setDrugQuestionNumber] = useState(1);
   const [drugAnswer, setDrugAnswer] = useState("");
   const [drugAnswerStatus, setDrugAnswerStatus] = useState<
     "neutral" | "correct" | "incorrect"
@@ -1150,9 +1152,9 @@ export default function Index() {
     drugRecordedRef.current = false;
     const topicIds = normalizeTopicIds(topics);
     setSelectedDrugTopics(topicIds as unknown as DrugCalcTopic[]);
-    setCurrentDrugQuestion(
-      generateDrugCalcQuestion(topicIds as unknown as DrugCalcTopic[]),
-    );
+    drugGeneratorRef.current = createDrugPracticeGenerator();
+    setDrugQuestionNumber(1);
+    setCurrentDrugQuestion(drugGeneratorRef.current(topicIds as DrugCalcTopic[]));
     setDrugAnswer("");
     setDrugAnswerStatus("neutral");
     setScreen("drugCalcPractice");
@@ -1178,7 +1180,8 @@ export default function Index() {
 
   const nextDrugQuestion = () => {
     drugRecordedRef.current = false;
-    setCurrentDrugQuestion(generateDrugCalcQuestion(selectedDrugTopics));
+    setDrugQuestionNumber(n => n + 1);
+    setCurrentDrugQuestion(drugGeneratorRef.current(selectedDrugTopics));
     setDrugAnswer("");
     setDrugAnswerStatus("neutral");
   };
@@ -1489,6 +1492,7 @@ export default function Index() {
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
         currentDrugQuestion={currentDrugQuestion}
+        questionNumber={drugQuestionNumber}
         drugAnswer={drugAnswer}
         setDrugAnswer={setDrugAnswer}
         drugAnswerStatus={drugAnswerStatus}

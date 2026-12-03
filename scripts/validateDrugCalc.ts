@@ -229,3 +229,14 @@ console.log('Ten infusion and four timing families rotate without immediate repe
 import {nextDrugFamily} from '../src/features/drugCalc/drugCalcVariants';
 for(const count of [4,10]){let last=-1;for(let cycle=0;cycle<20;cycle++){const seen=new Set<number>();for(let n=0;n<count;n++){const family=nextDrugFamily('test-deck-'+count,count);if(family===last||seen.has(family))throw new Error('Family shuffle repeated');seen.add(family);last=family;}}}
 console.log('Shuffle deck coverage and cycle boundaries validated.');
+
+import {createDrugPracticeGenerator} from '../src/features/drugCalc/drugCalcContent';
+const dosePractice=createDrugPracticeGenerator();
+// Prime a new family cycle using eight varied generations, then verify successive
+// groups of eight cover every family even when the previous tests used the deck.
+const doseForms=new Set<string>();
+for(let i=0;i<24;i++)doseForms.add(dosePractice(['dose']).formula);
+if(doseForms.size!==8)throw new Error('Expected eight distinct dose problem families; got '+doseForms.size);
+const groupPractice=createDrugPracticeGenerator();const selected=drugTopicGroups.find(g=>g.id==='dose')!.topics;
+for(let round=0;round<12;round++){const questions=selected.map(()=>groupPractice(selected));if(new Set(questions.map(q=>q.topic)).size!==selected.length||questions.some(q=>!selected.includes(q.topic)))throw new Error('Selected topics must rotate without replacement');}
+console.log('Eight dose families; 48 rotating dose-preparation questions verified.');

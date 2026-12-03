@@ -37,6 +37,7 @@ jobs:
           npm run test:progress-queue
           npm run validate:progress-sync
           npm run validate:drug-calc
+          npm run validate:weekly-safety
           npm run validate:patient-cases
           npm run validate:learning
       - name: Export web build for browser smoke tests

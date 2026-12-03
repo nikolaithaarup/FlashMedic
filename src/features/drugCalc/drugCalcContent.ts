@@ -969,7 +969,7 @@ export function generateDrugCalcQuestion(
   mode: 'mixed'|'classic'|'varied' = 'mixed',
 ): DrugCalcQuestion {
   const question = generateBaseDrugCalcQuestion(selectedTopics);
-  if(mode==='varied'||(mode==='mixed'&&(['infusion','time'].includes(question.topic)||Math.random()<.90)))return generateDrugVariant(question.topic,question.id);
+  if(mode==='varied'||(mode==='mixed'&&(['dose','infusion','time'].includes(question.topic)||Math.random()<.90)))return generateDrugVariant(question.topic,question.id);
   const answerDecimals = getAnswerDecimals(question);
   const calculationSteps = question.explanation
     .split(" → ")
@@ -986,5 +986,33 @@ export function generateDrugCalcQuestion(
     plausibilityCheck: PLAUSIBILITY_BY_TOPIC[question.topic],
     roundingNote: getRoundingNote(answerDecimals),
     answerDecimals,
+  };
+}
+
+// Session-local topic rotation: every selected topic is visited before repeating.
+export function createDrugPracticeGenerator() {
+  let selection = "";
+  let remaining: DrugCalcTopic[] = [];
+  let last: DrugCalcTopic | null = null;
+  const recent = new Map<DrugCalcTopic, string[]>();
+  return (selected: DrugCalcTopic[]): DrugCalcQuestion => {
+    const topics = [...new Set(selected.filter(id => DRUG_TOPICS.some(t => t.id === id)))];
+    if (!topics.length) topics.push(...DRUG_TOPICS.map(t => t.id));
+    const key = topics.slice().sort().join(",");
+    if (key !== selection) { selection = key; remaining = []; }
+    if (!remaining.length) {
+      remaining = topics.slice();
+      for (let i=remaining.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [remaining[i],remaining[j]]=[remaining[j],remaining[i]]; }
+      if(remaining.length>1&&remaining[remaining.length-1]===last) [remaining[0],remaining[remaining.length-1]]=[remaining[remaining.length-1],remaining[0]];
+    }
+    const topic = remaining.pop()!;
+    last = topic;
+    // Dose's own shuffled family deck already prevents repeated structures.
+    let question = generateDrugCalcQuestion([topic]);
+    const signature = (q: DrugCalcQuestion) => JSON.stringify([q.text,q.labelData,q.syringe,q.exercise,q.correctAnswer]);
+    const seen = recent.get(topic) ?? [];
+    for(let i=0;topic!=="dose"&&i<12&&seen.includes(signature(question));i++) question=generateDrugCalcQuestion([topic]);
+    recent.set(topic,[...seen,signature(question)].slice(-8));
+    return question;
   };
 }

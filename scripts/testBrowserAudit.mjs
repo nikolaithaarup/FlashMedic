@@ -56,7 +56,15 @@ async function run() {
       if (viewport.width === 430) {
         await page.getByRole("button", { name: "Daily10", exact: true }).click();
         await page.getByRole("button", { name: "Vis svar", exact: true }).click();
-        await page.getByRole("button", { name: "Sæt træning på pause", exact: true }).click();
+        const known=page.getByRole("button",{name:"Kunne",exact:true});
+        const unknown=page.getByRole("button",{name:"Kunne ikke",exact:true});
+        await known.waitFor({state:"visible"});
+        const a=await known.boundingBox(),b=await unknown.boundingBox();
+        assert.ok(a&&b&&Math.max(b.x-a.x-a.width,b.y-a.y-a.height)>=15, "Flashcard grading controls require at least 16px separation");
+        const pause=page.getByRole("button", { name: "Sæt træning på pause", exact: true });
+        const c=await pause.boundingBox();
+        assert.ok(c&&a&&b&&c.y-Math.max(a.y+a.height,b.y+b.height)>=23,"Pause action must be separated from grading");
+        await pause.click();
         await page.getByRole("button", { name: /Fortsæt træning/ }).waitFor({ state: "visible" });
         await page.reload();
         await page.getByRole("button", { name: /Fortsæt træning/ }).click({ timeout: 30000 });

@@ -39,6 +39,7 @@ type Props = {
   subtitleFont: number;
   buttonFont: number;
   currentDrugQuestion: DrugCalcQuestion | null;
+  questionNumber: number;
   drugAnswer: string;
   setDrugAnswer: (value: string) => void;
   drugAnswerStatus: "neutral" | "correct" | "incorrect";
@@ -62,6 +63,7 @@ function DetailBlock({ label, children }: { label: string; children: string }) {
 
 export function DrugCalcPracticeScreen({
   currentDrugQuestion,
+  questionNumber,
   drugAnswer,
   setDrugAnswer,
   drugAnswerStatus,
@@ -92,7 +94,7 @@ export function DrugCalcPracticeScreen({
         "1 emne valgt"
       );
     }
-    return `${selectedTopics.length} emner valgt`;
+    return selectedTopics.map(topic => shortTopicNames[topic]).join(" · ");
   }, [availableTopics, selectedTopics]);
 
   const toggleTopic = (id: DrugCalcTopic) => {
@@ -146,6 +148,7 @@ export function DrugCalcPracticeScreen({
           </>
       </Accordion>
 
+      {hasStarted ? <Text testID="drug-question-number" style={styles.changeHint}>Opgave {questionNumber} · Træn så længe du vil</Text> : null}
       {currentDrugQuestion ? (
         <>
           <Surface elevated tone="elevated" style={styles.section}>

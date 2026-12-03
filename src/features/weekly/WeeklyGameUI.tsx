@@ -27,11 +27,12 @@ type FrameProps = {
   subtitle: string;
   onBack: () => void;
   children: ReactNode;
+  keyboardAware?: boolean;
 };
 
-export function WeeklyGameFrame({ title, subtitle, onBack, children }: FrameProps) {
+export function WeeklyGameFrame({ title, subtitle, onBack, children, keyboardAware = false }: FrameProps) {
   return (
-    <Screen contentContainerStyle={styles.screen}>
+    <Screen contentContainerStyle={styles.screen} keyboardAware={keyboardAware} testID="weekly-game-screen" scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}>
       <StatusBar style="light" />
       <ToolPageHeader
         backLabel="Tilbage til Ugens udfordringer"
@@ -261,8 +262,8 @@ export const weeklyGameStyles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: Borders.hairline,
     borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.inverse,
-    color: ColorTokens.text.primary,
+    backgroundColor: "#10262e",
+    color: "#f8f9fa",
     fontSize: Typography.sizes.cardTitle,
     lineHeight: Typography.lineHeights.cardTitle,
     fontWeight: Typography.weights.bold,
@@ -270,6 +271,7 @@ export const weeklyGameStyles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
   },
+  inputFocused: { borderColor: ColorTokens.accent.focus, borderWidth: 2 },
 });
 
 const styles = StyleSheet.create({

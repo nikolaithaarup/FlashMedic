@@ -254,7 +254,7 @@ export default function QuizScreen({
                 Dit valg gemmes til den samlede gennemgang. Statistik opdateres først, når eksamen afsluttes.
               </Text>
             ) : null}
-            <View style={styles.assessmentActions}>
+            <View style={[styles.assessmentActions, width < 380 && styles.assessmentActionsNarrow]}>
               <SelectableChoice
                 indicator="✓"
                 label="Kunne"
@@ -272,12 +272,14 @@ export default function QuizScreen({
         )}
 
         {Platform.OS === "web" && width >= 900 && !completed ? <Text style={{ color: ColorTokens.text.secondary, textAlign: "center" }}>{showAnswer ? "1: Kunne · 2: Kunne ikke" : "Mellemrum: Vis svar"}{!isExamMode && historyCount > 0 ? " · ← Forrige" : ""}</Text> : null}
+        <View style={styles.secondaryActions}>
         {onPause && !completed ? <SecondaryButton label="Sæt træning på pause" onPress={onPause} /> : null}
         <SecondaryButton
           label="Rapportér fejl"
           onPress={onReportError}
           style={styles.reportButton}
         />
+        </View>
       </Screen>
 
       {currentCard.image ? (
@@ -368,7 +370,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
   },
   primaryAction: { marginTop: Spacing.lg },
-  assessmentSection: { marginTop: Spacing.xl },
+  assessmentSection: { marginTop: Spacing.xl, gap: Spacing.md },
   assessmentTitle: {
     color: ColorTokens.text.primary,
     fontSize: Typography.sizes.sectionTitle,
@@ -385,14 +387,17 @@ const styles = StyleSheet.create({
   assessmentActions: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: Spacing.sm,
+    gap: 16,
   },
+  assessmentActionsNarrow: { flexDirection: "column", flexWrap: "nowrap" },
   assessmentButton: {
-    flex: 1,
-    flexBasis: 150,
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: 64,
+    minWidth: 0,
   },
+  secondaryActions: { marginTop: 24, gap: 16 },
   reportButton: {
-    marginTop: Spacing.lg,
     marginBottom: Spacing.lg,
     borderColor: "transparent",
     backgroundColor: "transparent",

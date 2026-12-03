@@ -1,8 +1,9 @@
 // src/features/weekly/WeeklyWordScreen.tsx
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   BackHandler,
+  Keyboard,
   Platform,
   Text,
   TextInput,
@@ -21,7 +22,7 @@ import {
   SecondaryButton,
   Surface,
 } from "../../ui/primitives";
-import { scrambleWord } from "./weeklyData";
+import { normalizeWeeklyGuess, scrambleWord } from "./weeklyData";
 import {
   WeeklyGameFrame,
   WeeklyGameIntro,
@@ -136,6 +137,10 @@ export function WeeklyWordScreen({
   const [wordOriginal, setWordOriginal] = useState("");
   const [wordScrambled, setWordScrambled] = useState("");
   const [guess, setGuess] = useState("");
+  const [inputFocused, setInputFocused] = useState(false);
+  const [guessError, setGuessError] = useState(false);
+  const submittedRef = useRef(false);
+  const startingRef = useRef(false);
   const [result, setResult] = useState<"idle" | "correct" | "wrong">("idle");
 
   const [roundScore, setRoundScore] = useState(0);
@@ -217,6 +222,9 @@ export function WeeklyWordScreen({
     if (!started) return;
 
     if (secondsLeft <= 0) {
+      if (submittedRef.current) return;
+      submittedRef.current = true;
+      Keyboard.dismiss();
       setStarted(false);
       setFinished(true);
       setResult("wrong");
@@ -314,6 +322,9 @@ export function WeeklyWordScreen({
 
     if (resetSession) setTotalScore(0);
 
+    submittedRef.current = false;
+    setGuessError(false);
+    setInputFocused(false);
     setRound(roundNumber);
     setWordOriginal(word);
     setWordScrambled(scrambleWord(word).toUpperCase());
@@ -329,6 +340,7 @@ export function WeeklyWordScreen({
   };
 
   const handleStart = async () => {
+    if (startingRef.current) return;
     if (!lock.loaded) {
       Alert.alert("Indlæser", "Tjekker spilstatus...");
       return;
@@ -357,12 +369,14 @@ export function WeeklyWordScreen({
     const firstRound =
       rounds.slice().sort((a, b) => a.round - b.round)[0]?.round ?? 1;
 
+    startingRef.current = true;
     if (!lock.ignoreLocks) {
       setForceLocked(true);
       try {
         await lock.lock();
         onAttemptLocked();
       } catch (err) {
+        startingRef.current = false;
         setForceLocked(false);
         console.error("Failed to lock Word attempt on start", err);
         Alert.alert("Kunne ikke starte", "Forsøget kunne ikke gemmes sikkert. Prøv igen.");
@@ -371,19 +385,17 @@ export function WeeklyWordScreen({
     }
 
     startRound(firstRound, true);
+    startingRef.current = false;
   };
 
-  const handleGuess = () => {
-    if (!started) return;
-    if (secondsLeft <= 0) return;
-
-    const trimmed = guess.trim().toLowerCase();
-    if (!trimmed) {
-      Alert.alert("Manglende gæt", "Skriv dit gæt, før du afleverer.");
-      return;
-    }
-
-    const target = (wordOriginal || "").trim().toLowerCase();
+  const handleGuess = (value = guess) => {
+    if (!started || secondsLeft <= 0 || submittedRef.current) return;
+    const trimmed = normalizeWeeklyGuess(value);
+    if (!trimmed) { setGuessError(true); return; }
+    submittedRef.current = true;
+    setGuess(value);
+    Keyboard.dismiss();
+    const target = normalizeWeeklyGuess(wordOriginal);
     let s = 0;
 
     if (trimmed === target) {
@@ -466,6 +478,7 @@ export function WeeklyWordScreen({
   return (
     <WeeklyGameFrame
       onBack={handleBack}
+      keyboardAware
       subtitle="Find ugens ambulancefaglige ord"
       title="Ugens ord"
     >
@@ -565,22 +578,27 @@ export function WeeklyWordScreen({
                 <Text style={styles.inputLabel}>Skriv dit gæt</Text>
                 <TextInput
                   accessibilityLabel="Dit gæt"
-                  autoCapitalize="characters"
-                  editable={!guessLocked && !isTimeUp}
-                  onChangeText={(text) => {
-                    if (!guessLocked && !isTimeUp) {
-                      setGuess(text.toUpperCase());
-                      setResult("idle");
-                    }
-                  }}
-                  placeholder="FX RESPIRATION"
-                  style={styles.input}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  spellCheck={false}
+                  returnKeyType="done"
+                  editable={started && !guessLocked && !isTimeUp}
+                  onFocus={() => setInputFocused(true)}
+                  onBlur={() => setInputFocused(false)}
+                  onChangeText={(text) => { setGuess(text); setGuessError(false); }}
+                  onSubmitEditing={(event) => handleGuess(event.nativeEvent.text)}
+                  placeholder="Skriv ordet her"
+                  placeholderTextColor="#c5d0d6"
+                  selectionColor="#5eead4"
+                  style={[styles.input, inputFocused && styles.inputFocused]}
+                  testID="weekly-word-guess"
                   value={guess}
                 />
+                {guessError ? <Text accessibilityLiveRegion="polite" style={styles.meta}>Skriv dit gæt først.</Text> : null}
                 <PrimaryButton
-                  disabled={guessLocked || isTimeUp}
+                  disabled={!started || guessLocked || isTimeUp || !normalizeWeeklyGuess(guess)}
                   label={isTimeUp ? "Tiden er gået" : "Gæt ord"}
-                  onPress={handleGuess}
+                  onPress={() => handleGuess()}
                 />
                 {guessLocked || isTimeUp ? (
                   <SecondaryButton
