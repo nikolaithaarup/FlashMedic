@@ -2,7 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import StaticEcg from "../../ui/StaticEcg";
-import { HomeBottomBar, useDesktopNavigation, type HomeTab } from "../../ui/HomeNavigation";
+import { HomeBottomBar, DESKTOP_NAV_WIDTH, useDesktopNavigation, type HomeTab } from "../../ui/HomeNavigation";
 import {
   Image,
   Linking,
@@ -96,7 +96,7 @@ export default function HomeScreen({
     {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
   ];
   const [availableWidth, setAvailableWidth] = React.useState<number | null>(null);
-  const layoutWidth = (Platform.OS === "web" && availableWidth !== null ? availableWidth : width) - (desktopNav ? 204 : 0);
+  const layoutWidth = (Platform.OS === "web" && availableWidth !== null ? availableWidth : width) - (desktopNav ? DESKTOP_NAV_WIDTH : 0);
   const isPhone = layoutWidth < 700;
   const twoColumns = layoutWidth >= 900;
   const [labelWidths, setLabelWidths] = React.useState<Record<string, number>>({});

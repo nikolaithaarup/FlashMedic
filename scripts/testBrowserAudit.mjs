@@ -51,6 +51,17 @@ async function run() {
       await assertVisibleInViewport(nav, viewport);
       await nav.getByRole("tab", { name: "Hjem", exact: true }).click();
       await assertVisibleInViewport(nav, viewport);
+      const navBox = await nav.boundingBox();
+      if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
+      if (viewport.width === 430) {
+        await page.getByRole("button", { name: "Daily10", exact: true }).click();
+        await page.getByRole("button", { name: "Vis svar", exact: true }).click();
+        await page.getByRole("button", { name: "Sæt træning på pause", exact: true }).click();
+        await page.getByRole("button", { name: /Fortsæt træning/ }).waitFor({ state: "visible" });
+        await page.reload();
+        await page.getByRole("button", { name: /Fortsæt træning/ }).click({ timeout: 30000 });
+        await page.getByRole("button", { name: "Kunne", exact: true }).waitFor({ state: "visible" });
+      }
       await context.close();
     }
     console.log("Browser smoke tests passed.");
