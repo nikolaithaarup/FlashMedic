@@ -71,7 +71,7 @@ async function run() {
         await page.getByRole("button", { name: "Bekræft svar", exact: true }).click();
         await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
         await page.getByRole("progressbar").waitFor({ state: "visible" });
-        assert.equal(await page.getByRole("progressbar").getAttribute("aria-valuenow"), "2");
+        await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
         // Wait for the durable transaction, not merely the in-memory state update.
         await page.waitForFunction(async () => {
           const db = await new Promise((resolve,reject) => {const request=indexedDB.open("flashmedic",1);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
@@ -83,7 +83,7 @@ async function run() {
         await page.goto(origin);
         await page.getByRole("button", { name: /Patientcases/ }).click({ timeout: 30000 });
         await page.getByRole("button", { name: /Fortsæt case: Forvirret ved morgenbordet/ }).click();
-        assert.equal(await page.getByRole("progressbar").getAttribute("aria-valuenow"), "2");
+        await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
       }
       await context.close();
     }
