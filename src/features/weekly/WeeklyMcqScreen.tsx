@@ -1,7 +1,7 @@
 // src/features/weekly/WeeklyMcqScreen.tsx
 // ✅ ONLY CHANGE: replace the plain instruction block with the same boxed help card styling.
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   BackHandler,
@@ -31,6 +31,7 @@ import {
   Surface,
 } from "../../ui/primitives";
 import { getWeeklyLockKey, useWeeklyLock } from "./useWeeklyLock";
+import { remainingRoundSeconds, quizAnswerPoints } from "./weeklyRoundLogic";
 import {
   WeeklyGameFrame,
   WeeklyGameIntro,
@@ -56,7 +57,9 @@ function formatSeconds(totalSeconds: number): string {
 }
 
 function shuffle<T>(arr: T[]): T[] {
-  return [...arr].sort(() => Math.random() - 0.5);
+  const copy = [...arr];
+  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+  return copy;
 }
 
 async function ensureAuthUid(): Promise<string> {
@@ -126,7 +129,10 @@ export function WeeklyMcqScreen({
   const [showResults, setShowResults] = useState(false);
   const [timerRunning, setTimerRunning] = useState(false);
 
-  const [shuffledOptions, setShuffledOptions] = useState<WeeklyMcqOption[]>([]);
+  const startedAt = useRef(0);
+  const answeredRef = useRef(false);
+  const advanceRef = useRef(false);
+  const startingRef = useRef(false);
 
   // Use the effective weekKey for lock keys
   const effectiveWeekKey =
@@ -141,6 +147,7 @@ export function WeeklyMcqScreen({
   const isLocked = (lock.locked || forceLocked) && !lock.ignoreLocks;
 
   const currentQuestion = questions[index];
+  const shuffledOptions = useMemo<WeeklyMcqOption[]>(() => currentQuestion ? shuffle(currentQuestion.options) : [], [currentQuestion]);
   const totalQuestions = questions.length;
   const questionNumber = index + 1;
   const timeLabel = formatSeconds(secondsLeft);
@@ -208,31 +215,29 @@ export function WeeklyMcqScreen({
     if (!started) setSecondsLeft(timeLimit);
   }, [timeLimit, started]);
 
+  // Use elapsed wall time, not interval ticks. Finalize a question only once.
+  const expireQuestion = () => {
+    if(answeredRef.current) return;
+    answeredRef.current=true;
+    advanceRef.current=false;
+    setSecondsLeft(0);
+    setSelectedId(null);
+    setTimerRunning(false);
+    setShowFeedback(true);
+    setLastPoints(0);
+    setWrongCount(w=>w+1);
+  };
   useEffect(() => {
-    if (currentQuestion) setShuffledOptions(shuffle(currentQuestion.options));
-    else setShuffledOptions([]);
-  }, [index, started, currentQuestion]);
-
-  // Countdown
-  useEffect(() => {
-    if (!timerRunning) return;
-    if (!started || showFeedback || finished) return;
-
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          setShowFeedback(true);
-          setLastPoints(0);
-          setWrongCount((w) => w + 1);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [timerRunning, started, showFeedback, finished]);
+    if (!timerRunning || !started || showFeedback || finished) return;
+    const tick=()=>{
+      const remaining=remainingRoundSeconds(startedAt.current,timeLimit,Date.now());
+      setSecondsLeft(remaining);
+      if(!remaining) expireQuestion();
+    };
+    tick();
+    const interval=setInterval(tick,200);
+    return ()=>clearInterval(interval);
+  }, [timerRunning, started, showFeedback, finished, timeLimit, index]);
 
   useEffect(() => {
     setForceLocked(false);
@@ -270,6 +275,7 @@ export function WeeklyMcqScreen({
 
   const handleBack = () => {
     if (started && !finished) {
+      if(Platform.OS==="web" && typeof window!=="undefined"){if(window.confirm("Afslut spil? Du har kun én chance pr. uge."))void lockAndExit();return;}
       Alert.alert(
         "Afslut spil?",
         "Er du sikker på, at du vil afslutte spillet? Du har kun én chance pr. uge.",
@@ -301,6 +307,7 @@ export function WeeklyMcqScreen({
   });
 
   const handleStart = async () => {
+    if (startingRef.current) return;
     if (!lock.loaded) {
       Alert.alert("Indlæser", "Tjekker spilstatus...");
       return;
@@ -326,12 +333,14 @@ export function WeeklyMcqScreen({
       return;
     }
 
+    startingRef.current=true;
     if (!lock.ignoreLocks) {
       setForceLocked(true);
       try {
         await lock.lock();
         onAttemptLocked();
       } catch (err) {
+        startingRef.current=false;
         setForceLocked(false);
         console.error("Failed to lock MCQ attempt on start", err);
         Alert.alert("Kunne ikke starte", "Forsøget kunne ikke gemmes sikkert. Prøv igen.");
@@ -339,6 +348,10 @@ export function WeeklyMcqScreen({
       }
     }
 
+    startingRef.current=false;
+    answeredRef.current=false;
+    advanceRef.current=false;
+    startedAt.current=Date.now();
     setStarted(true);
     setFinished(false);
     setIndex(0);
@@ -353,27 +366,21 @@ export function WeeklyMcqScreen({
   };
 
   const handleAnswer = (optionId: string) => {
-    if (!started || showFeedback || !currentQuestion) return;
+    if (!started || showFeedback || !currentQuestion || answeredRef.current) return;
+    const remaining=remainingRoundSeconds(startedAt.current,timeLimit,Date.now());
+    if(!remaining){expireQuestion();return;}
 
     const sourceOptions =
       shuffledOptions.length > 0 ? shuffledOptions : currentQuestion.options;
     const selectedOption = sourceOptions.find((o) => o.id === optionId);
     if (!selectedOption) return;
 
+    answeredRef.current=true;
+    advanceRef.current=false;
+    setSecondsLeft(remaining);
     setSelectedId(optionId);
-
-    const isCorrect = !!selectedOption.isCorrect;
-    let points = 0;
-
-    if (isCorrect) {
-      const elapsed = timeLimit - secondsLeft;
-      const fastWindow = 5;
-      if (elapsed <= fastWindow) points = 1000;
-      else {
-        const extraSeconds = elapsed - fastWindow;
-        points = Math.max(200, 1000 - extraSeconds * 32);
-      }
-    }
+    const isCorrect=!!selectedOption.isCorrect;
+    const points=quizAnswerPoints(isCorrect,remaining,timeLimit);
 
     setLastPoints(points);
     setShowFeedback(true);
@@ -415,6 +422,8 @@ export function WeeklyMcqScreen({
   };
 
   const handleNext = async () => {
+    if(!showFeedback || !answeredRef.current || advanceRef.current) return;
+    advanceRef.current=true;
     const nextIndex = index + 1;
 
     if (nextIndex >= totalQuestions) {
@@ -430,6 +439,8 @@ export function WeeklyMcqScreen({
       return;
     }
 
+    answeredRef.current=false;
+    startedAt.current=Date.now();
     setIndex(nextIndex);
     setSelectedId(null);
     setShowFeedback(false);
@@ -590,7 +601,7 @@ export function WeeklyMcqScreen({
               label: "Korrekte svar",
               value: `${correctCount} / ${totalQuestions}`,
             },
-            { label: "Forkerte svar", value: String(wrongCount) },
+            { label: "Forkerte / ubesvarede", value: String(wrongCount) },
           ]}
           title="Resultat · Ugens quiz"
           value={`${score} point`}

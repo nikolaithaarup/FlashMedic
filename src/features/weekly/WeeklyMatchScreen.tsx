@@ -1,6 +1,6 @@
 // src/features/weekly/WeeklyMatchScreen.tsx
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   BackHandler,
@@ -29,6 +29,7 @@ import {
   Surface,
 } from "../../ui/primitives";
 import { getWeeklyLockKey, useWeeklyLock } from "./useWeeklyLock";
+import { elapsedRoundSeconds, emptyMatchBoard, selectMatchTile, matchRoundPoints } from "./weeklyRoundLogic";
 import {
   WeeklyGameFrame,
   WeeklyGameIntro,
@@ -78,16 +79,7 @@ async function ensureAuthUid(): Promise<string> {
   return cred.user.uid;
 }
 
-const MATCH_COLORS = [
-  "#1971c2",
-  "#2b8a3e",
-  "#e67700",
-  "#9c36b5",
-  "#c2255c",
-  "#5f3dc4",
-  "#0b7285",
-  "#495057",
-];
+
 
 type WeeklyMatchScreenProps = {
   headingFont: number;
@@ -148,14 +140,13 @@ export function WeeklyMatchScreen({
   const [leftItems, setLeftItems] = useState<WeeklyMatchPair[]>([]);
   const [rightItems, setRightItems] = useState<WeeklyMatchPair[]>([]);
 
-  const [selectedLeftId, setSelectedLeftId] = useState<string | null>(null);
-  const [selectedRightId, setSelectedRightId] = useState<string | null>(null);
-  const [matches, setMatches] = useState<Record<string, string>>({}); // leftId -> rightId
-
-  // leftId -> color index, so matched left/right share same color
-  const [matchColorMap, setMatchColorMap] = useState<Record<string, number>>(
-    {},
-  );
+  const [board,setBoard]=useState(emptyMatchBoard);
+  const {left:selectedLeftId,right:selectedRightId,matches}=board;
+  const matchColorMap=Object.fromEntries(leftItems.map((pair,index)=>[pair.id,matches[pair.id]===undefined?undefined:index]));
+  const startedAt=useRef(0);
+  const submittedRef=useRef(false);
+  const startingRef=useRef(false);
+  const advancedRef=useRef(false);
 
   // ---- Rounds + scoring ----
   const [round, setRound] = useState(1);
@@ -197,7 +188,7 @@ export function WeeklyMatchScreen({
         setWeekKey(res.weekKey);
         setResolution(res.resolution);
         setTopicTitle(res.pack.topicTitle || "Ugens emne");
-        setRounds(res.pack.rounds || []);
+        setRounds((res.pack.rounds || []).slice().sort((a,b)=>a.round-b.round));
         setLoadStatus("ready");
       } catch (e) {
         console.error("Failed to load weekly Match pack", e);
@@ -230,9 +221,9 @@ export function WeeklyMatchScreen({
     if (!timerRunning) return;
     if (!started || finished) return;
 
-    const interval = setInterval(() => {
-      setTimerSeconds((prev) => prev + 1);
-    }, 1000);
+    const tick=()=>setTimerSeconds(elapsedRoundSeconds(startedAt.current,Date.now()));
+    tick();
+    const interval = setInterval(tick, 200);
 
     return () => clearInterval(interval);
   }, [timerRunning, started, finished]);
@@ -259,10 +250,7 @@ export function WeeklyMatchScreen({
     setLeftItems([]);
     setRightItems([]);
 
-    setSelectedLeftId(null);
-    setSelectedRightId(null);
-    setMatches({});
-    setMatchColorMap({});
+    setBoard(emptyMatchBoard());
 
     setLastRoundScore(0);
     setTotalScore(0);
@@ -286,7 +274,8 @@ export function WeeklyMatchScreen({
   };
 
   const handleBack = () => {
-    if (started && !finished) {
+    if (started && (!finished || round < maxRounds)) {
+      if(Platform.OS==='web'&&typeof window!=='undefined'){if(window.confirm('Afslut spil? Du har kun én chance pr. uge.'))void lockAndExit();return;}
       Alert.alert(
         "Afslut spil?",
         "Er du sikker på, at du vil afslutte spillet? Du har kun én chance pr. uge.",
@@ -337,10 +326,10 @@ export function WeeklyMatchScreen({
     setStarted(true);
     setFinished(false);
 
-    setMatches({});
-    setMatchColorMap({});
-    setSelectedLeftId(null);
-    setSelectedRightId(null);
+    setBoard(emptyMatchBoard());
+    submittedRef.current=false;
+    advancedRef.current=false;
+    startedAt.current=Date.now();
 
     setCorrectCount(0);
     setWrongCount(0);
@@ -352,6 +341,7 @@ export function WeeklyMatchScreen({
   };
 
   const handleStart = async () => {
+    if(startingRef.current)return;
     if (!lock.loaded) {
       Alert.alert("Indlæser", "Tjekker spilstatus...");
       return;
@@ -377,12 +367,14 @@ export function WeeklyMatchScreen({
       return;
     }
 
+    startingRef.current=true;
     if (!lock.ignoreLocks) {
       setForceLocked(true);
       try {
         await lock.lock();
         onAttemptLocked();
       } catch (err) {
+        startingRef.current=false;
         setForceLocked(false);
         console.error("Failed to lock Match attempt on start", err);
         Alert.alert("Kunne ikke starte", "Forsøget kunne ikke gemmes sikkert. Prøv igen.");
@@ -391,90 +383,16 @@ export function WeeklyMatchScreen({
     }
 
     startRound(1, true);
+    startingRef.current=false;
   };
 
-  const handleSelectLeft = (leftId: string) => {
-    setSelectedLeftId((prev) => (prev === leftId ? null : leftId));
+  const handleSelectLeft = (id:string) => {
+    if(!started||finished||submittedRef.current)return;
+    setBoard(prev=>selectMatchTile(prev,'left',id));
   };
-
-  const handleSelectRight = (rightId: string) => {
-    if (!selectedLeftId) {
-      const existingLeftId = Object.entries(matches).find(
-        ([, r]) => r === rightId,
-      )?.[0];
-
-      if (existingLeftId) {
-        setMatches((prev) => {
-          const next = { ...prev };
-          delete next[existingLeftId];
-          return next;
-        });
-
-        setMatchColorMap((prev) => {
-          const next = { ...prev };
-          delete next[existingLeftId];
-          return next;
-        });
-      }
-
-      setSelectedRightId((prev) => (prev === rightId ? null : rightId));
-      return;
-    }
-
-    const leftId = selectedLeftId;
-
-    setMatches((prev) => {
-      const currentRightForLeft = prev[leftId];
-
-      if (currentRightForLeft === rightId) {
-        const next = { ...prev };
-        delete next[leftId];
-        return next;
-      }
-
-      const next: Record<string, string> = { ...prev };
-
-      const otherLeftId = Object.entries(next).find(
-        ([, r]) => r === rightId,
-      )?.[0];
-
-      if (otherLeftId && otherLeftId !== leftId) {
-        delete next[otherLeftId];
-      }
-
-      next[leftId] = rightId;
-      return next;
-    });
-
-    setMatchColorMap((prev) => {
-      const next = { ...prev };
-
-      const currentRightForLeft = matches[leftId];
-      if (currentRightForLeft === rightId) {
-        delete next[leftId];
-        return next;
-      }
-
-      const otherLeftId = Object.entries(matches).find(
-        ([, r]) => r === rightId,
-      )?.[0];
-      if (otherLeftId && otherLeftId !== leftId) {
-        delete next[otherLeftId];
-      }
-
-      if (next[leftId] == null) {
-        const used = new Set(Object.values(next));
-        const availableIndex = MATCH_COLORS.findIndex(
-          (_, idx) => !used.has(idx),
-        );
-        next[leftId] = availableIndex >= 0 ? availableIndex : 0;
-      }
-
-      return next;
-    });
-
-    setSelectedLeftId(null);
-    setSelectedRightId(null);
+  const handleSelectRight = (id:string) => {
+    if(!started||finished||submittedRef.current)return;
+    setBoard(prev=>selectMatchTile(prev,'right',id));
   };
 
   const finishRun = async (finalScore: number) => {
@@ -508,9 +426,13 @@ export function WeeklyMatchScreen({
   };
 
   const handleSubmit = async () => {
+    if(!started||finished||submittedRef.current)return;
     const pairs = currentPairs;
     const total = pairs.length;
-    if (total === 0) return;
+    if (total === 0 || Object.keys(matches).length===0) return;
+    submittedRef.current=true;
+    const elapsed=elapsedRoundSeconds(startedAt.current,Date.now());
+    setTimerSeconds(elapsed);
 
     let correct = 0;
     pairs.forEach((pair) => {
@@ -520,9 +442,7 @@ export function WeeklyMatchScreen({
 
     const wrong = total - correct;
 
-    const baseScore = correct * 1000;
-    const penalty = timerSeconds * 50;
-    const finalScore = Math.max(0, baseScore - penalty);
+    const finalScore = matchRoundPoints(correct,elapsed);
 
     setCorrectCount(correct);
     setWrongCount(wrong);
@@ -540,7 +460,8 @@ export function WeeklyMatchScreen({
   };
 
   const handleNextRound = () => {
-    if (round >= maxRounds) return;
+    if (!finished || advancedRef.current || round >= maxRounds) return;
+    advancedRef.current=true;
     startRound(round + 1, false);
   };
 
@@ -611,8 +532,8 @@ export function WeeklyMatchScreen({
             locked={isLocked}
             onStart={handleStart}
             rules={[
-              "Tryk først venstre og derefter højre for at danne et par",
-              "Samme nummer viser hvilke to felter der er forbundet",
+              "Vælg et felt i hver kolonne – du kan starte i begge sider",
+              "Samme nummer viser forbindelsen. Vælg samme par igen for at fjerne den.",
               "Tryk Aflever, når alle par er valgt",
               "Hvert korrekt par giver 1000 point",
               "Der trækkes 50 point pr. sekund i hver runde",
@@ -639,7 +560,7 @@ export function WeeklyMatchScreen({
                 <Text style={styles.eyebrow}>{topicTitle}</Text>
                 <Text style={styles.title}>{currentTopic}</Text>
                 <Text style={styles.body}>
-                  Find alle {totalPairs} par, og tryk derefter på Aflever.
+                  {Object.keys(matches).length} af {totalPairs} par forbundet. {finished ? "Runden er afsluttet." : "Tryk Aflever, når du er klar."}
                 </Text>
               </Surface>
               <View style={styles.matchHeader}>
@@ -674,9 +595,11 @@ export function WeeklyMatchScreen({
                               : undefined
                         }
                         label={leftPair.left}
+                        disabled={finished}
+                        dimWhenDisabled={false}
                         onPress={() => handleSelectLeft(leftPair.id)}
                         state={
-                          matchedRightId != null || leftSelected
+                          finished ? (matchedRightId===leftPair.id?"correct":"incorrect") : matchedRightId != null || leftSelected
                             ? "selected"
                             : "default"
                         }
@@ -692,9 +615,11 @@ export function WeeklyMatchScreen({
                                 : undefined
                           }
                           label={rightPair.right}
+                          disabled={finished}
+                          dimWhenDisabled={false}
                           onPress={() => handleSelectRight(rightPair.id)}
                           state={
-                            matchedLeftId || rightSelected
+                            finished ? (matchedLeftId===rightPair.id?"correct":"incorrect") : matchedLeftId || rightSelected
                               ? "selected"
                               : "default"
                           }
@@ -707,10 +632,11 @@ export function WeeklyMatchScreen({
                   );
                 })}
               </View>
-              <PrimaryButton
-                label="Aflever"
+              {finished ? <PrimaryButton label="Se resultat" onPress={()=>setShowResults(true)} /> : <PrimaryButton
+                label={`Aflever (${Object.keys(matches).length}/${totalPairs})`}
+                disabled={Object.keys(matches).length===0}
                 onPress={() => void handleSubmit()}
-              />
+              />}
             </View>
           </>
         ) : null}
@@ -733,6 +659,7 @@ export function WeeklyMatchScreen({
               value: `${timeLabel} (−50 point pr. sekund)`,
             },
             { label: "Samlede point", value: String(totalScore) },
+            ...currentPairs.map(pair=>({label:pair.left,value:pair.right})),
           ]}
           title="Resultat · Match parrene"
           value={`${lastRoundScore} point`}

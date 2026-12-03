@@ -78,6 +78,7 @@ export function WeeklyGameIntro({
           accessibilityHint={
             locked ? "Viser at ugens forsøg allerede er brugt" : undefined
           }
+          disabled={locked}
           label={locked ? "Allerede spillet" : "Start spil"}
           onPress={onStart}
         />
@@ -215,7 +216,7 @@ export const weeklyGameStyles = StyleSheet.create({
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
   },
-  choiceList: { gap: Spacing.sm },
+  choiceList: { gap: 12 },
   feedback: { gap: Spacing.sm },
   matchHeader: { flexDirection: "row", gap: Spacing.sm },
   matchHeaderText: {
@@ -225,8 +226,8 @@ export const weeklyGameStyles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.bold,
   },
-  matchRow: { flexDirection: "row", gap: Spacing.sm },
-  matchChoice: { flex: 1, minWidth: 0 },
+  matchRow: { flexDirection: "row", gap: 12 },
+  matchChoice: { flex: 1, minWidth: 0, minHeight: 60 },
   actionStack: { gap: Spacing.sm },
   wordLetters: {
     flexDirection: "row",

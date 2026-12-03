@@ -192,3 +192,17 @@ storageValidation
 import { normalizeWeeklyGuess, scrambleWord } from '../src/features/weekly/weeklyData';
 if(normalizeWeeklyGuess('  KAPILLÆR  ')!=='kapillær'||normalizeWeeklyGuess('A\u030A')!=='å'||normalizeWeeklyGuess('Ø')!=='ø')throw new Error('Danish word input normalization failed');
 for(const word of ['RESPIRATION','KAPILLÆR','AAAA','']){const result=scrambleWord(word);if([...result].sort().join('')!==[...word].sort().join(''))throw new Error('Scramble changed letters');if(new Set(word).size>1&&result===word)throw new Error('Word not scrambled');}
+
+import {elapsedRoundSeconds,remainingRoundSeconds,quizAnswerPoints,matchRoundPoints,emptyMatchBoard,selectMatchTile} from '../src/features/weekly/weeklyRoundLogic';
+if(remainingRoundSeconds(1000,30,32000)!==0||remainingRoundSeconds(1000,30,6500)!==25||elapsedRoundSeconds(1000,66000)!==65||elapsedRoundSeconds(1000,500)!==0)throw new Error('Round clock must follow elapsed wall time');
+if(quizAnswerPoints(true,25,30)!==1000||quizAnswerPoints(true,24,30)!==968||quizAnswerPoints(true,0,30)!==0||quizAnswerPoints(false,30,30)!==0||quizAnswerPoints(true,1,90)!==200)throw new Error('Quiz scoring changed');
+if(matchRoundPoints(3,10)!==2500||matchRoundPoints(1,100)!==0)throw new Error('Match scoring changed');
+let board=emptyMatchBoard();
+board=selectMatchTile(board,'right','B');board=selectMatchTile(board,'left','A');
+if(board.matches.A!=='B'||board.left!==null||board.right!==null)throw new Error('Right-first pairing failed');
+board=selectMatchTile(board,'left','C');board=selectMatchTile(board,'right','B');
+if(board.matches.A||board.matches.C!=='B')throw new Error('A right item must not belong to two left items');
+board=selectMatchTile(board,'right','B');board=selectMatchTile(board,'left','C');
+if(Object.keys(board.matches).length)throw new Error('Selecting an existing pair must undo it');
+board=selectMatchTile(board,'left','A');board=selectMatchTile(board,'left','A');if(board.left!==null)throw new Error('Selection cannot be cleared');
+console.log('Weekly elapsed clock, unchanged scoring, bidirectional pairing, reassignment and undo validated.');
