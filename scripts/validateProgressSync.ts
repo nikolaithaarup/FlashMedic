@@ -5,6 +5,7 @@ import {
   type ProgressEvent,
 } from "../src/sync/progressEvents";
 import { createProgressBackupImportIdentity } from "../src/storage/progressTransfer";
+import { createProgressEventCache } from "../src/sync/progressEventCache";
 
 function event(overrides: Partial<ProgressEvent>): ProgressEvent {
   return {
@@ -106,7 +107,6 @@ assert.notDeepEqual(
 
 console.log("Validated retries, concurrent merges, reset events, queue preservation, and duplicate-import identity.");
 
-import { createProgressEventCache } from "../src/sync/progressEventCache";
 const cache = createProgressEventCache(60_000);
 assert.equal(cache.needsRefresh("a", 100), true);
 cache.replace("a", [baseline], 100);
@@ -128,14 +128,23 @@ console.log("Progress event cache: confirmed uploads, deduplication, refresh and
 const liveCache = createProgressEventCache(60_000);
 assert.equal(liveCache.confirmLive("a",[baseline],100),true);
 assert.equal(liveCache.needsRefresh("a",120000),false);
+const inFlightRead = liveCache.revision();
 liveCache.acknowledge("a",[concurrent]);
+liveCache.replace("a", [baseline], 120000, inFlightRead);
 assert.equal(liveCache.confirmLive("a",[baseline],120001),false);
 assert.deepEqual(foldProgressEvents(liveCache.withPending("a",[])).stats,merged.stats);
+const readBeforeReset = liveCache.revision();
 assert.equal(liveCache.confirmLive("a",[reset],120002),true);
+liveCache.replace("a", [baseline, concurrent], 120002, readBeforeReset);
 assert.deepEqual(foldProgressEvents(liveCache.withPending("a",[])).stats,{});
 liveCache.disconnect("a");
 assert.equal(liveCache.needsRefresh("a",120003),true);
+liveCache.confirmLive("a",[baseline, concurrent],120003);
+assert.deepEqual(foldProgressEvents(liveCache.withPending("a",[])).stats,{});
+const previousOwnerRead = liveCache.revision();
+liveCache.clear();
 liveCache.confirmLive("b",[incorrect],120004);
+liveCache.replace("a", [baseline], 120005, previousOwnerRead);
 assert.deepEqual(liveCache.withPending("a",[]),[]);
 assert.equal(liveCache.withPending("b",[]).length,1);
 console.log("Live event cache: incremental merges, disconnect and account isolation passed.");

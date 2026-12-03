@@ -4,7 +4,6 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../firebase/firebase";
 import { loadMistakes, saveMistakes } from "../storage/mistakes";
 import { appStorage } from "../storage/appStorage";
-import { createKeyedSerialExecutor } from "./serialExecutor";
 import { createProgressEventCache } from "./progressEventCache";
 import { loadStats, saveStats } from "../storage/stats";
 import type { Flashcard } from "../types/Flashcard";
@@ -55,7 +54,6 @@ let listenerVersion = 0;
 let authSwitchInProgress = false;
 let lastListenerConfirmation = 0;
 let authTransition: Promise<void> = Promise.resolve();
-const mutateQueue = createKeyedSerialExecutor();
 let scheduledSync: ReturnType<typeof setTimeout> | null = null;
 
 // Serialize local queue read/modify/write operations so an upload acknowledgment
@@ -120,9 +118,7 @@ function newId(): string {
 async function getOrCreate(key: string): Promise<string> {
   const existing = await appStorage.getItem(key);
   if (existing) return existing;
-  const created = newId();
-  await appStorage.setItem(key, created);
-  return created;
+  return appStorage.updateItem(key, current => current ?? newId());
 }
 
 function queueKey(uid: string) {
@@ -156,11 +152,11 @@ async function getOrCreateGuestGeneration(): Promise<{
 
 async function appendEvents(uid: string, events: readonly ProgressEvent[]) {
   if (events.length === 0) return;
-  await mutateQueue(uid, async () => {
-    const current = await loadQueue(uid);
+  await appStorage.updateItem(queueKey(uid), raw => {
+    const current = parseProgressQueue(raw);
     const byId = new Map(current.map((event) => [event.eventId, event]));
     for (const event of events) byId.set(event.eventId, event);
-    await appStorage.setItem(queueKey(uid), JSON.stringify([...byId.values()]));
+    return JSON.stringify([...byId.values()]);
   });
 }
 
@@ -193,13 +189,15 @@ function eventBase(
 }
 
 async function ensureGuestBaseline(uid: string) {
-  if ((await appStorage.getItem(LINKED_UID_KEY)) === uid) return;
+  // A legacy projection already associated with an account is never guest data.
+  if (await appStorage.getItem(LINKED_UID_KEY)) return;
   const [deviceId, guestGeneration, stats, mistakes] = await Promise.all([
     getOrCreate(DEVICE_ID_KEY),
     getOrCreateGuestGeneration(),
     loadStats(),
     loadMistakes(),
   ]);
+  if (auth.currentUser?.uid !== uid || authSwitchInProgress) return;
   const mistakeByCard = new Map(mistakes.map((item) => [item.cardId, item]));
   const cardIds = new Set([...Object.keys(stats), ...mistakeByCard.keys()]);
   const events: ProgressEvent[] = [];
@@ -238,14 +236,16 @@ async function flushQueue(uid: string) {
     for (const event of chunk) {
       batch.set(doc(db, "flashmedic_users", uid, "progressEvents", event.eventId), event);
     }
-    if (auth.currentUser?.uid !== uid) throw new Error("Account changed during progress upload");
+    if (auth.currentUser?.uid !== uid || authSwitchInProgress) {
+      throw new Error("Account changed during progress upload");
+    }
     await batch.commit();
     if (auth.currentUser?.uid === uid) remoteEvents.acknowledge(uid, chunk);
     uploadedCount += chunk.length;
     const uploaded = new Set(chunk.map((event) => event.eventId));
-    await mutateQueue(uid, async () => {
-      const remaining = (await loadQueue(uid)).filter((event) => !uploaded.has(event.eventId));
-      await appStorage.setItem(queueKey(uid), JSON.stringify(remaining));
+    await appStorage.updateItem(queueKey(uid), raw => {
+      const remaining = parseProgressQueue(raw).filter(event => !uploaded.has(event.eventId));
+      return JSON.stringify(remaining);
     });
     queue = await loadQueue(uid);
   }
@@ -255,16 +255,17 @@ async function flushQueue(uid: string) {
 async function pullProgress(uid: string, forceRemote: boolean) {
   const refreshRemote = forceRemote || remoteEvents.needsRefresh(uid, Date.now());
   if (refreshRemote) {
+    const revision = remoteEvents.revision();
     const snapshot = await getDocsFromServer(collection(db, "flashmedic_users", uid, "progressEvents"));
-    if (auth.currentUser?.uid !== uid) return false;
-    remoteEvents.replace(uid, snapshot.docs.map(item => item.data() as ProgressEvent), Date.now());
+    if (auth.currentUser?.uid !== uid || authSwitchInProgress) return false;
+    remoteEvents.replace(uid, snapshot.docs.map(item => item.data() as ProgressEvent), Date.now(), revision);
   }
   const pending = await loadQueue(uid);
   const events = remoteEvents.withPending(uid, pending);
   const merged = foldProgressEvents(events);
-  if (auth.currentUser?.uid !== uid) return false;
+  if (auth.currentUser?.uid !== uid || authSwitchInProgress) return false;
   await Promise.all([saveStats(merged.stats), saveMistakes(merged.mistakes)]);
-  if (auth.currentUser?.uid !== uid) return false;
+  if (auth.currentUser?.uid !== uid || authSwitchInProgress) return false;
   lastSnapshot = merged;
   for (const listener of listeners) listener(merged);
   return refreshRemote;
