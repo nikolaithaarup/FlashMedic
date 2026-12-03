@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Spacing } from "../../../constants/theme";
 import { Background } from "./Background";
+import { DESKTOP_NAV_WIDTH, useDesktopNavigation } from "../HomeNavigation";
 
 type ScreenProps = {
   children: ReactNode;
@@ -42,6 +43,7 @@ export function Screen({
   keyboardAware = false,
 }: ScreenProps) {
   const { width } = useWindowDimensions();
+  const desktopNav = useDesktopNavigation() && Boolean(footer);
   const scrollRef = React.useRef<ScrollView>(null);
   const [keyboardSpace, setKeyboardSpace] = React.useState(0);
   React.useEffect(() => {
@@ -113,7 +115,7 @@ export function Screen({
   // On asymmetric foldable displays, the content width can be smaller
   // than the window width due to the right-hand safe-area inset.
   const [availableWidth, setAvailableWidth] = React.useState<number | null>(null);
-  const layoutWidth = Platform.OS === "web" && availableWidth !== null ? availableWidth : width;
+  const layoutWidth = (Platform.OS === "web" && availableWidth !== null ? availableWidth : width) - (desktopNav ? DESKTOP_NAV_WIDTH : 0);
   const horizontalPadding = layoutWidth < 480
     ? Spacing.md
     : layoutWidth < 840
@@ -128,7 +130,7 @@ export function Screen({
         style={styles.fill}
       >
         <ContentSafeArea
-          style={styles.safeArea}
+          style={[styles.safeArea, desktopNav && { flexDirection: "row-reverse" }]}
           testID={testID}
           onLayout={Platform.OS === "web" ? (event) => {
             const measured = event.nativeEvent.layout.width;
@@ -170,7 +172,7 @@ export function Screen({
               {children}
             </View>
           )}
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+          {footer ? <View style={[styles.footer, desktopNav && { width: DESKTOP_NAV_WIDTH }]}>{footer}</View> : null}
         </ContentSafeArea>
       </KeyboardAvoidingView>
     </Background>

@@ -151,3 +151,10 @@ import { selectPersonalDailyTenCards } from "../src/features/daily/dailyTen";
 const dailyPool = Array.from({ length: 20 }, (_, i) => card("daily-" + i, "Emne"));
 const personalDaily = selectPersonalDailyTenCards(dailyPool, { "daily-19": { seen: 4, correct: 0, incorrect: 4, lastSeen: null } }, new Date(2026, 0, 1));
 if (personalDaily.length !== 10 || new Set(personalDaily.map(item => item.id)).size !== 10 || !personalDaily.some(item => item.id === "daily-19")) throw new Error("Personal Daily10 failed.");
+
+import { parseTrainingCheckpoint, restoreTrainingCheckpoint } from "../src/features/flashcards/trainingCheckpoint";
+const checkpointFixture = { version: 1 as const, mode: "daily-10" as const, currentId: "a", historyIds: ["b"], upcomingIds: ["a", "c"], showAnswer: true, savedAt: "2026-01-01T00:00:00.000Z" };
+const parsedCheckpoint = parseTrainingCheckpoint(JSON.stringify(checkpointFixture));
+if (!parsedCheckpoint || restoreTrainingCheckpoint(parsedCheckpoint, cards)?.upcoming.map(item => item.id).join(",") !== "a,c") throw new Error("Checkpoint must preserve repetition order.");
+if (restoreTrainingCheckpoint(checkpointFixture, cards.filter(item => item.id !== "a")) !== null) throw new Error("Missing current card must not restore.");
+try { parseTrainingCheckpoint(JSON.stringify({...checkpointFixture, mode:"exam"})); throw new Error("Exam checkpoint accepted"); } catch (error) { if (String(error).includes("Exam checkpoint accepted")) throw error; }

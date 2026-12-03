@@ -2,7 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import StaticEcg from "../../ui/StaticEcg";
-import { HomeBottomBar, type HomeTab } from "../../ui/HomeNavigation";
+import { HomeBottomBar, useDesktopNavigation, type HomeTab } from "../../ui/HomeNavigation";
 import {
   Image,
   Linking,
@@ -34,6 +34,8 @@ import {
 type HomeScreenProps = {
   onSelectTab: (tab:HomeTab)=>void;
   onResume?: () => void;
+  onDiscardResume?: () => void;
+  resumeError?: boolean;
   headingFont: number;
   subtitleFont: number;
   loadingCards: boolean;
@@ -63,6 +65,8 @@ const ContentSafeArea = Platform.OS === "web" ? View : SafeAreaView;
 export default function HomeScreen({
   onSelectTab,
   onResume,
+  onDiscardResume,
+  resumeError,
   subtitleFont: _subtitleFont,
   loadingCards,
   loadError,
@@ -81,6 +85,7 @@ export default function HomeScreen({
   onOpenBloodGasTraining,
 }: HomeScreenProps) {
   const { width } = useWindowDimensions();
+  const desktopNav = useDesktopNavigation();
   const modules: {id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[] = [
     {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
     {id:"daily",title:"Daily10",onPress:onStartDailyTen,color:ColorTokens.semantic.success,disabled:dailyTenDisabled},
@@ -91,7 +96,7 @@ export default function HomeScreen({
     {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
   ];
   const [availableWidth, setAvailableWidth] = React.useState<number | null>(null);
-  const layoutWidth = Platform.OS === "web" && availableWidth !== null ? availableWidth : width;
+  const layoutWidth = (Platform.OS === "web" && availableWidth !== null ? availableWidth : width) - (desktopNav ? 204 : 0);
   const isPhone = layoutWidth < 700;
   const twoColumns = layoutWidth >= 900;
   const [labelWidths, setLabelWidths] = React.useState<Record<string, number>>({});
@@ -125,7 +130,7 @@ export default function HomeScreen({
     <Background variant="home">
       <StatusBar style="light" />
       <ContentSafeArea
-        style={styles.safeArea}
+        style={[styles.safeArea, desktopNav && { flexDirection: "row-reverse" }]}
         onLayout={Platform.OS === "web" ? (event) => {
           const measured = event.nativeEvent.layout.width;
           if (measured > 0) {
@@ -190,7 +195,9 @@ export default function HomeScreen({
             </View>
           ) : null}
 
-          {onResume ? <Pressable accessibilityRole="button" onPress={onResume} style={styles.guestLoginAction}><Feather name="play-circle" size={20} color={ColorTokens.accent.focus}/><View style={styles.guestLoginCopy}><Text style={styles.guestLoginTitle}>Fortsæt træning</Text><Text style={styles.guestLoginHint}>Din åbne kortsession</Text></View><Feather name="chevron-right" size={20} color={ColorTokens.text.secondary}/></Pressable> : null}
+          {onResume ? <Pressable accessibilityRole="button" onPress={onResume} style={styles.guestLoginAction}><Feather name="play-circle" size={20} color={ColorTokens.accent.focus}/><View style={styles.guestLoginCopy}><Text style={styles.guestLoginTitle}>Fortsæt træning</Text><Text style={styles.guestLoginHint}>Fortsæt hvor du slap</Text></View><Feather name="chevron-right" size={20} color={ColorTokens.text.secondary}/></Pressable> : null}
+          {onDiscardResume ? <Pressable accessibilityRole="button" onPress={onDiscardResume} style={{ minHeight: 44, alignSelf: "center", justifyContent: "center" }}><Text style={styles.guestLoginHint}>Fjern gemt træning</Text></Pressable> : null}
+          {resumeError ? <Text accessibilityLiveRegion="polite" style={styles.statusText}>Gemt træning kunne ikke indlæses eller gemmes på denne enhed.</Text> : null}
           <View
             testID="flash-home-menu"
             style={{ width: Platform.OS === "web" ? webMenuWidth : "100%", maxWidth: "100%", alignSelf: "center" }}
