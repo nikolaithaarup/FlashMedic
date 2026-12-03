@@ -7,6 +7,8 @@ on:
       - 'scripts/testFirestoreRules.ts'
       - 'src/features/stats/moduleProgress.ts'
       - 'src/features/stats/moduleCounters.ts'
+      - 'src/storage/appStorage*'
+      - 'scripts/testAtomicStorage.ts'
       - '.github/workflows/verify-module-firestore-rules.yml'
 permissions:
   contents: read
@@ -27,5 +29,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify atomic storage against IndexedDB
+        run: |
+          npm install --no-save --package-lock=false fake-indexeddb@6.2.4
+          npx tsx scripts/testAtomicStorage.ts
       - name: Test only against isolated Firestore emulator
         run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testFirestoreRules.ts"
