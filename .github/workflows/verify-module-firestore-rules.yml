@@ -1,0 +1,31 @@
+name: Verify module Firestore rules
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
+      - 'scripts/testFirestoreRules.ts'
+      - 'src/features/stats/moduleProgress.ts'
+      - 'src/features/stats/moduleCounters.ts'
+      - '.github/workflows/verify-module-firestore-rules.yml'
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test only against isolated Firestore emulator
+        run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testFirestoreRules.ts"
