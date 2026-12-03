@@ -10,22 +10,37 @@ export type StoredUserProfile = {
 const PROFILE_KEY = "flashmedic_profile";
 const API_BASE_URL = "https://flashmedic-backend.onrender.com";
 
-export async function loadStoredProfile(): Promise<StoredUserProfile | null> {
-  const json = await appStorage.getItem(PROFILE_KEY);
-  if (!json) return null;
+type ProfileIdentity = { uid: string; isAnonymous: boolean } | null;
+const profileKey = (uid: string | null) => uid === null
+  ? "flashmedic:profile:guest" : "flashmedic:profile:account:" + encodeURIComponent(uid);
+
+function parseProfile(raw: string | null): StoredUserProfile | null {
+  if (!raw) return null;
   try {
-    return JSON.parse(json);
+    const profile = JSON.parse(raw) as StoredUserProfile;
+    return profile && typeof profile.nickname === "string" && typeof profile.isAnonymous === "boolean"
+      ? profile : null;
   } catch {
     return null;
   }
 }
 
-export async function saveStoredProfile(p: StoredUserProfile): Promise<void> {
-  await appStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+export async function loadStoredProfile(user: ProfileIdentity): Promise<StoredUserProfile | null> {
+  const owner = user && !user.isAnonymous ? user.uid : null;
+  const key = profileKey(owner);
+  const local = parseProfile(await appStorage.getItem(key));
+  if (local) return local;
+  const legacy = parseProfile(await appStorage.getItem(PROFILE_KEY));
+  const owned = legacy && (owner === null
+    ? legacy.isAnonymous && (legacy.userId === null || legacy.userId === user?.uid)
+    : !legacy.isAnonymous && legacy.userId === owner);
+  if (!owned) return null;
+  return parseProfile(await appStorage.updateItem(key, existing => existing ?? JSON.stringify(legacy)));
 }
 
-export async function clearStoredProfile(): Promise<void> {
-  await appStorage.removeItem(PROFILE_KEY);
+export async function saveStoredProfile(p: StoredUserProfile): Promise<void> {
+  if (!p.isAnonymous && p.userId === null) throw new Error("Missing Firebase profile owner");
+  await appStorage.setItem(profileKey(p.isAnonymous ? null : p.userId), JSON.stringify(p));
 }
 
 export async function registerProfileOnBackend(

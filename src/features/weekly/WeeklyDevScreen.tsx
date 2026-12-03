@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../firebase/firebase";
+import { auth, db } from "../../firebase/firebase";
 
 import { styles } from "../../ui/flashmedicStyles";
 import { Background } from "../../ui/primitives";
@@ -79,15 +79,17 @@ export default function WeeklyDevScreen({
   const [devErr, setDevErr] = useState<string | null>(null);
   const [devLoading, setDevLoading] = useState(false);
   const [devShowJson, setDevShowJson] = useState(false);
+  const user = auth.currentUser;
+  const owner = user && !user.isAnonymous ? user.uid : null;
 
   // ✅ Global dev toggle (ignore locks) — assumes useWeeklyLock shares ignoreLocks globally
   const globalLock = useWeeklyLock("weekly_dev_dummy_key", {
-    allowDevOverride: true,
+    owner, allowDevOverride: true,
   });
 
   const wk = weekKeyFrom(devYear, devWeek);
   const thisKindLock = useWeeklyLock(lockKeyFor(devKind, wk), {
-    allowDevOverride: true,
+    owner, allowDevOverride: true,
   });
   const effectiveLocked = thisKindLock.locked;
 

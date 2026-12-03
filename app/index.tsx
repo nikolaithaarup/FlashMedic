@@ -265,7 +265,11 @@ export default function Index() {
 
   // -------- Screen & profile --------
   const [screen, setScreen] = useState<Screen>("home");
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [storedProfile, setProfile] = useState<UserProfile | null>(null);
+  const firebaseOwner = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : null;
+  const profile = storedProfile && (firebaseOwner === null
+    ? storedProfile.isAnonymous : !storedProfile.isAnonymous && storedProfile.userId === firebaseOwner)
+    ? storedProfile : null;
   const [profileBootstrapReady, setProfileBootstrapReady] = useState(false);
   // Give the FlashMedic welcome screen a calm, consistent minimum display time
   // without cutting short genuinely slow profile restoration.
@@ -362,7 +366,7 @@ export default function Index() {
     return `Behandler ${profile.classId}`;
   }, [profile]);
 
-  const { personalStats, markCard, mistakes, recordMistakeAttempt } = useStats();
+  const { personalStats, mistakes, recordFlashcardAttempt } = useStats();
 
   // -------- Subject selection --------
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
@@ -422,9 +426,14 @@ export default function Index() {
   >("neutral");
 
   // -------- Contact form state --------
-  const [contactName, setContactName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactMessage, setContactMessage] = useState("");
+  type ContactDraft = { name?: string; email?: string; message?: string };
+  const [contactDrafts, setContactDrafts] = useState<Map<string | null, ContactDraft>>(() => new Map());
+  const contactDraft = contactDrafts.get(firebaseOwner);
+  const updateContactDraft = (patch: ContactDraft) => setContactDrafts(current => {
+    const next = new Map(current);
+    next.set(firebaseOwner, { ...current.get(firebaseOwner), ...patch });
+    return next;
+  });
   const [weeklyLockRefreshToken, setWeeklyLockRefreshToken] = useState(0);
 
   const notifyWeeklyLockChanged = () => {
@@ -509,9 +518,10 @@ export default function Index() {
     const fallbackTimer = window.setTimeout(() => {
       if (active) setProfileBootstrapReady(true);
     }, 2500);
-    void loadStoredProfile()
+    const user = auth.currentUser;
+    void loadStoredProfile(user)
       .then((stored) => {
-        if (!active || !stored) return;
+        if (!active || !stored || auth.currentUser !== user) return;
         setProfile((current) => current ?? {
           userId: stored.userId,
           nickname: stored.nickname,
@@ -540,7 +550,14 @@ export default function Index() {
     let active = true;
     setAuthError(null);
 
+    let account: string | null | undefined;
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      const currentAccount = user && !user.isAnonymous ? user.uid : null;
+      if (account !== undefined && account !== currentAccount) {
+        setProfile(null);
+        setScreen("home");
+      }
+      account = currentAccount;
       if (!user) {
         setAuthReady(false);
         if (active && Platform.OS !== "web") setProfileBootstrapReady(false);
@@ -562,14 +579,9 @@ export default function Index() {
       setAuthReady(true);
       if (active && Platform.OS !== "web") setProfileBootstrapReady(false);
       try {
-        const stored = await loadStoredProfile();
+        const stored = await loadStoredProfile(user);
+        if (!active || auth.currentUser !== user) return;
         if (stored) {
-          // A lost signed-in session must not masquerade as an authenticated account.
-          if (user.isAnonymous && !stored.isAnonymous) {
-            setProfile(null);
-            setScreen("auth");
-            return;
-          }
           const patched: StoredUserProfile = {
             ...stored,
             userId: user.uid,
@@ -581,6 +593,7 @@ export default function Index() {
           ) {
             await saveStoredProfile(patched);
           }
+          if (!active || auth.currentUser !== user) return;
           setProfile({
             userId: user.uid,
             nickname: patched.nickname,
@@ -603,6 +616,7 @@ export default function Index() {
             isAnonymous: false,
           };
           await saveStoredProfile(accountProfile);
+          if (!active || auth.currentUser !== user) return;
           setProfile({
             userId: user.uid,
             nickname,
@@ -619,11 +633,12 @@ export default function Index() {
         setProfile(null);
         setScreen("auth");
       } catch (e) {
+        if (!active || auth.currentUser !== user) return;
         console.warn("Failed to bootstrap stored profile", e);
         setProfile(null);
         setScreen("auth");
       } finally {
-        if (active) setProfileBootstrapReady(true);
+        if (active && auth.currentUser === user) setProfileBootstrapReady(true);
       }
     });
 
@@ -1045,7 +1060,7 @@ export default function Index() {
     const mailtoSubject = encodeURIComponent(subject);
     const mailtoBody = encodeURIComponent(body);
     const url = `mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
-    try { await Linking.openURL(url); } catch { setContactMessage(body); setScreen("contact"); }
+    try { await Linking.openURL(url); } catch { updateContactDraft({ message: body }); setScreen("contact"); }
   };
 
   // ---------- Spaced repetition actions ----------
@@ -1062,8 +1077,7 @@ export default function Index() {
       const card = cardById.get(answer.cardId);
       if (!card) continue;
       const known = answer.result === "correct";
-      markCard(card.id, known);
-      recordMistakeAttempt(card, known, "exam");
+      recordFlashcardAttempt(card, known, "exam");
     }
 
     setExamAnswers(uniqueAnswers);
@@ -1106,13 +1120,11 @@ export default function Index() {
 
     if (nextCards.length === 0) {
       quizCompletedRef.current = true;
-      markCard(currentCard.id, true);
-      recordMistakeAttempt(currentCard, true, trainingMode);
+      recordFlashcardAttempt(currentCard, true, trainingMode);
       setQuizCompleted(true);
       return;
     }
-    markCard(currentCard.id, true);
-    recordMistakeAttempt(currentCard, true, trainingMode);
+    recordFlashcardAttempt(currentCard, true, trainingMode);
     advanceToNextCard(nextCards);
   };
 
@@ -1122,8 +1134,7 @@ export default function Index() {
       return;
     }
     if (!currentCard || quizCompletedRef.current) return;
-    markCard(currentCard.id, false);
-    recordMistakeAttempt(currentCard, false, trainingMode);
+    recordFlashcardAttempt(currentCard, false, trainingMode);
 
     // Unknown cards stay in the current session and are shown again.
     advanceToNextCard(
@@ -1185,7 +1196,9 @@ export default function Index() {
 
   // ---------- AuthScreen actions ----------
   const persistAndEnterApp = async (nickname: string, isAnonymous: boolean) => {
-    const uid = auth.currentUser?.uid ?? null;
+    const user = auth.currentUser;
+    const uid = user?.uid ?? null;
+    if (user && !user.isAnonymous && isAnonymous) return;
 
     const newProfile: UserProfile = {
       userId: uid,
@@ -1206,6 +1219,7 @@ export default function Index() {
 
     try {
       await saveStoredProfile(toStore);
+      if (isAnonymous ? Boolean(auth.currentUser && !auth.currentUser.isAnonymous) : auth.currentUser !== user) return;
       setProfile(newProfile);
       setScreen("home");
     } catch (error) {
@@ -1324,7 +1338,7 @@ export default function Index() {
     );
   }
 
-  if (screen === "examSummary" && examSummary) {
+  if (screen === "examSummary" && examSummary && trainingOwner && quizOwner.current === trainingOwner) {
     const incorrectCards = examSummary.incorrectCardIds
       .map((cardId) => examSessionCards.find((card) => card.id === cardId))
       .filter(Boolean) as Flashcard[];
@@ -1370,6 +1384,7 @@ export default function Index() {
   if (screen === "weeklyHome") {
     return (
       <WeeklyHomeScreen
+        key={firebaseOwner ?? "guest"}
         headingFont={headingFont}
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
@@ -1385,6 +1400,7 @@ export default function Index() {
   if (screen === "weeklyMcq") {
     return (
       <WeeklyMcqScreen
+        key={firebaseOwner ?? "guest"}
         headingFont={headingFont}
         buttonFont={buttonFont}
         profileNickname={profile?.nickname}
@@ -1402,6 +1418,7 @@ export default function Index() {
   if (screen === "weeklyMatch") {
     return (
       <WeeklyMatchScreen
+        key={firebaseOwner ?? "guest"}
         headingFont={headingFont}
         buttonFont={buttonFont}
         profileNickname={profile?.nickname}
@@ -1419,6 +1436,7 @@ export default function Index() {
   if (screen === "weeklyWord") {
     return (
       <WeeklyWordScreen
+        key={firebaseOwner ?? "guest"}
         headingFont={headingFont}
         buttonFont={buttonFont}
         profileNickname={profile?.nickname}
@@ -1439,12 +1457,12 @@ export default function Index() {
         footer={<HomeBottomBar active="contact" onSelect={setScreen}/>}
         headingFont={headingFont}
         buttonFont={buttonFont}
-        contactName={contactName}
-        setContactName={setContactName}
-        contactEmail={contactEmail}
-        setContactEmail={setContactEmail}
-        contactMessage={contactMessage}
-        setContactMessage={setContactMessage}
+        contactName={contactDraft?.name ?? ""}
+        setContactName={(name) => updateContactDraft({ name })}
+        contactEmail={contactDraft?.email ?? ""}
+        setContactEmail={(email) => updateContactDraft({ email })}
+        contactMessage={contactDraft?.message ?? ""}
+        setContactMessage={(message) => updateContactDraft({ message })}
         onBack={() => navigateBack("home")}
       />
     );

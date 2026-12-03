@@ -34,6 +34,7 @@ import {
   ToolPageHeader,
 } from "../../ui/primitives";
 import {
+  loadStoredProfile,
   saveStoredProfile,
   type StoredUserProfile,
 } from "../../services/userService";
@@ -44,13 +45,14 @@ import {
   createProgressBackupImportIdentity,
   createProgressBackup,
   parseProgressBackup,
-  rebindProgressBackupUser,
-  restoreProgressBackup,
+  readProgressBackup,
+  restoreProgressBackupDetails,
 } from "../../storage/progressTransfer";
 import { auth } from "../../firebase/firebase";
 import { signOutSynapseAccount } from "../../services/synapseAuth";
 import {
-  prepareImportedProgressForSync,
+  progressOwner,
+  progressSync,
   type ProgressSyncState,
 } from "../../sync/progressSync";
 import { SynapseEmailLogin } from "./SynapseEmailLogin";
@@ -160,7 +162,7 @@ export default function ProfileScreen({
       );
       return;
     }
-    if (!firebaseUid) {
+    if (!firebaseUid || auth.currentUser?.uid !== firebaseUid) {
       Alert.alert("Profilen er ikke klar endnu", "Vent et øjeblik og prøv igen.");
       return;
     }
@@ -183,6 +185,7 @@ export default function ProfileScreen({
     };
     try {
       await saveStoredProfile(toStore);
+      if (auth.currentUser?.uid !== firebaseUid) return;
       setProfile(updated);
       Alert.alert("Kaldenavn gemt", "Dit kaldenavn er opdateret.");
     } catch (error) {
@@ -204,6 +207,7 @@ export default function ProfileScreen({
           text: "Fjern kaldenavn",
           style: "destructive",
           onPress: async () => {
+            if (!firebaseUid || auth.currentUser?.uid !== firebaseUid) return;
             const newNick = makeRandomAnonName();
             const isAnonymous = auth.currentUser?.isAnonymous ?? profile?.isAnonymous ?? true;
             const next: UserProfile = {
@@ -225,6 +229,7 @@ export default function ProfileScreen({
                 await updatePendingWeeklyNickname(firebaseUid, newNick);
               }
               await saveStoredProfile(toStore);
+              if (auth.currentUser?.uid !== firebaseUid) return;
               setProfile(next);
               setNickname(newNick);
               Alert.alert("Kaldenavn fjernet", `Du fortsætter som ${newNick}.`);
@@ -243,7 +248,13 @@ export default function ProfileScreen({
 
   const exportProgress = useCallback(async () => {
     try {
-      const backup = await createProgressBackup();
+      const user = auth.currentUser;
+      const owner = progressOwner(user);
+      const [progress, storedProfile] = await Promise.all([
+        progressSync.exportProgress(owner), loadStoredProfile(user),
+      ]);
+      const backup = await createProgressBackup(owner, progress, storedProfile);
+      if (progressOwner(auth.currentUser) !== owner) throw new Error("Kontoen er ændret.");
       const json = JSON.stringify(backup, null, 2);
       if (Platform.OS === "web") {
         const blob = new Blob([json], { type: "application/json" });
@@ -268,6 +279,7 @@ export default function ProfileScreen({
   const importProgress = useCallback(async () => {
     if (Platform.OS !== "web") return;
     try {
+      const owner = progressOwner(auth.currentUser);
       const input = document.createElement("input");
       input.type = "file";
       input.accept = "application/json,.json";
@@ -276,14 +288,12 @@ export default function ProfileScreen({
         input.click();
       });
       if (!file) return;
-      if (!firebaseUid) {
-        throw new Error("Firebase-profilen er ikke klar endnu. Prøv igen om et øjeblik.");
-      }
       const backup = parseProgressBackup(await file.text());
-      const rebound = rebindProgressBackupUser(backup, firebaseUid);
-      await restoreProgressBackup(rebound);
-      await prepareImportedProgressForSync(createProgressBackupImportIdentity(rebound));
-      window.location.reload();
+      if (progressOwner(auth.currentUser) !== owner) throw new Error("Kontoen er ændret.");
+      const ownedBackup = readProgressBackup(backup, owner);
+      await progressSync.importProgress(owner, ownedBackup.progress, createProgressBackupImportIdentity(backup));
+      await restoreProgressBackupDetails(owner, ownedBackup);
+      if (progressOwner(auth.currentUser) === owner) window.location.reload();
     } catch (error) {
       console.warn("Failed to import FlashMedic progress", error);
       Alert.alert(
@@ -291,7 +301,7 @@ export default function ProfileScreen({
         error instanceof Error ? error.message : "Filen er ugyldig.",
       );
     }
-  }, [firebaseUid]);
+  }, []);
 
   return (
     <Screen width="reading" footer={footer} keyboardAware testID="flash-settings">

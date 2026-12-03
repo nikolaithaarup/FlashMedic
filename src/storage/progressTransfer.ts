@@ -1,4 +1,12 @@
+import { parseStoredMistakes, serializeMistakes } from "./mistakes";
 import { appStorage } from "./appStorage";
+import { scopedWeeklyLockKey } from "../features/weekly/useWeeklyLock";
+import { saveStoredProfile, type StoredUserProfile } from "../services/userService";
+import { LEGACY_MISTAKES, LEGACY_STATS, type ProgressOwner } from "./progressRecords";
+import { parseStoredStats } from "./stats";
+import type { SyncedProgress } from "../sync/progressEvents";
+import { parsePendingWeeklyResults } from "./weeklyPendingModel";
+import { loadPendingWeeklyResults, upsertPendingWeeklyResult } from "./weeklyPendingResults";
 
 const BACKUP_SCHEMA_VERSION = 1;
 const ALLOWED_EXACT_KEYS = new Set([
@@ -14,6 +22,7 @@ export type ProgressBackup = {
   app: "FlashMedic";
   schemaVersion: 1;
   exportedAt: string;
+  owner?: ProgressOwner;
   values: Record<string, string>;
 };
 
@@ -29,6 +38,7 @@ export function createProgressBackupImportIdentity(
     app: backup.app,
     schemaVersion: backup.schemaVersion,
     exportedAt: backup.exportedAt,
+    owner: backup.owner,
     values: Object.entries(backup.values).sort(([left], [right]) =>
       left.localeCompare(right),
     ),
@@ -128,18 +138,30 @@ function isValidStoredValue(key: string, rawValue: string) {
   return false;
 }
 
-export async function createProgressBackup(): Promise<ProgressBackup> {
-  const keys = (await appStorage.getAllKeys()).filter(isAllowedKey);
-  const entries = await Promise.all(
-    keys.map(async (key) => [key, await appStorage.getItem(key)] as const),
-  );
+export async function createProgressBackup(
+  owner: ProgressOwner,
+  progress: SyncedProgress,
+  profile: StoredUserProfile | null,
+): Promise<ProgressBackup> {
+  const lockPrefix = scopedWeeklyLockKey("", owner);
+  const [pending, keys] = await Promise.all([
+    owner === null ? [] : loadPendingWeeklyResults(owner),
+    appStorage.getAllKeys(),
+  ]);
+  const locks = await Promise.all(keys.filter(key => key.startsWith(lockPrefix + "weekly_lock_"))
+    .map(async key => [key.slice(lockPrefix.length), await appStorage.getItem(key)] as const));
   return {
     app: "FlashMedic",
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    values: Object.fromEntries(
-      entries.filter((entry): entry is readonly [string, string] => entry[1] !== null),
-    ),
+    owner,
+    values: {
+      [LEGACY_STATS]: JSON.stringify(progress.stats),
+      [LEGACY_MISTAKES]: serializeMistakes(progress.mistakes),
+      ...Object.fromEntries(locks.filter(([, value]) => value === "1")),
+      ...(profile ? { flashmedic_profile: JSON.stringify(profile) } : {}),
+      ...(pending.length ? { flashmedic_weekly_pending_results_v1: JSON.stringify(pending) } : {}),
+    },
   };
 }
 
@@ -155,6 +177,8 @@ export function parseProgressBackup(raw: string): ProgressBackup {
     !candidate.values ||
     typeof candidate.values !== "object" ||
     Array.isArray(candidate.values) ||
+    (candidate.owner !== undefined && candidate.owner !== null &&
+      (typeof candidate.owner !== "string" || candidate.owner.length === 0)) ||
     typeof candidate.exportedAt !== "string" ||
     Number.isNaN(Date.parse(candidate.exportedAt))
   ) {
@@ -171,32 +195,35 @@ export function parseProgressBackup(raw: string): ProgressBackup {
   return candidate as ProgressBackup;
 }
 
-export function rebindProgressBackupUser(
-  backup: ProgressBackup,
-  userId: string,
-): ProgressBackup {
-  const values = { ...backup.values };
-  for (const key of ["flashmedic_profile", "flashmedic:userProfile:v2"]) {
-    const rawProfile = values[key];
-    if (!rawProfile) continue;
-    const profile = JSON.parse(rawProfile) as Record<string, unknown>;
-    values[key] = JSON.stringify({ ...profile, userId });
+export function readProgressBackup(backup: ProgressBackup, owner: ProgressOwner) {
+  // Old backups did not declare an owner. Only a consistent embedded profile
+  // can identify an account. Weekly submissions alone cannot identify the flashcard projection.
+  const profiles = ["flashmedic_profile", "flashmedic:userProfile:v2"]
+    .flatMap(key => backup.values[key] ? [JSON.parse(backup.values[key]) as StoredUserProfile] : []);
+  const source = backup.owner !== undefined ? backup.owner
+    : profiles.length > 0 ? (profiles[0].isAnonymous ? null : profiles[0].userId) : undefined;
+  if (source !== owner || profiles.some(profile => owner === null
+    ? !profile.isAnonymous : profile.isAnonymous || profile.userId !== owner)) {
+    throw new Error("Backupfilen tilhører en anden konto, eller ejeren kan ikke bekræftes.");
   }
-
-  const rawPending = values.flashmedic_weekly_pending_results_v1;
-  if (rawPending) {
-    const pending = JSON.parse(rawPending) as Record<string, unknown>[];
-    values.flashmedic_weekly_pending_results_v1 = JSON.stringify(
-      pending.map((item) => {
-        const id = `${String(item.resultKey)}:${userId}:${String(item.game)}`;
-        return { ...item, id, attemptId: id, uid: userId };
-      }),
-    );
-  }
-
-  return { ...backup, values };
+  const stats = backup.values[LEGACY_STATS];
+  const mistakes = backup.values[LEGACY_MISTAKES];
+  const weekly = backup.values.flashmedic_weekly_pending_results_v1;
+  return {
+    progress: {
+      stats: parseStoredStats(stats ? JSON.parse(stats) : null),
+      mistakes: parseStoredMistakes(mistakes ? JSON.parse(mistakes) : null),
+    },
+    pending: owner === null || !weekly ? [] : parsePendingWeeklyResults(JSON.parse(weekly)).filter(result => result.uid === owner),
+    profile: profiles[0] ?? null,
+    locks: Object.entries(backup.values).filter(([key, value]) => key.startsWith("weekly_lock_") && value === "1"),
+  };
 }
 
-export async function restoreProgressBackup(backup: ProgressBackup) {
-  await appStorage.setItems(Object.entries(backup.values));
+export async function restoreProgressBackupDetails(owner: ProgressOwner, backup: ReturnType<typeof readProgressBackup>) {
+  await appStorage.setItems(backup.locks.map(([key, value]) => [scopedWeeklyLockKey(key, owner), value]));
+  if (backup.profile) await saveStoredProfile({ ...backup.profile, userId: owner });
+  for (const result of backup.pending) {
+    await upsertPendingWeeklyResult(result, { preserveExisting: true });
+  }
 }

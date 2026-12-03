@@ -1,5 +1,3 @@
-import { appStorage } from "./appStorage";
-
 import type { Flashcard } from "../types/Flashcard";
 import type {
   FlashcardTrainingMode,
@@ -7,8 +5,7 @@ import type {
   MistakeReviewStatus,
 } from "../types/Learning";
 
-export const MISTAKES_STORAGE_KEY = "flashmedic_mistakes_v1";
-const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 1;
 
 type StoredMistakes = {
   schemaVersion: 1;
@@ -106,18 +103,4 @@ export function updateMistakeForAttempt(
     };
   }
   return [...items.filter(({ cardId }) => cardId !== card.id), next];
-}
-
-export async function loadMistakes(): Promise<MistakeReviewItem[]> {
-  try {
-    const raw = await appStorage.getItem(MISTAKES_STORAGE_KEY);
-    return raw ? parseStoredMistakes(JSON.parse(raw)) : [];
-  } catch (error) {
-    console.warn("Failed to load mistake review data; using an empty queue.", error);
-    return [];
-  }
-}
-
-export async function saveMistakes(items: readonly MistakeReviewItem[]): Promise<void> {
-  await appStorage.setItem(MISTAKES_STORAGE_KEY, serializeMistakes(items));
 }
