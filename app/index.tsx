@@ -33,6 +33,7 @@ import StatsScreen from "../src/features/stats/StatsScreen";
 import {
   DAILY_TEN_CARD_COUNT,
   selectDailyTenCards,
+  selectPersonalDailyTenCards,
 } from "../src/features/daily/dailyTen";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
@@ -79,6 +80,7 @@ import HomeScreen from "../src/features/home/HomeScreen";
 import PatientCasesScreen from "../src/features/patientCases/PatientCasesScreen";
 import StartupSplash from "../src/ui/StartupSplash";
 import QuizScreen from "../src/features/quiz/QuizScreen";
+import { recordModuleResult, type TrainingModule } from "../src/features/stats/moduleProgress";
 
 // ---------- Types ----------
 
@@ -372,6 +374,13 @@ export default function Index() {
   const [quizCompleted, setQuizCompleted] = useState(false);
   const quizCompletedRef = useRef(false);
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
+  const [pausedFor, setPausedFor] = useState<string | null>(null);
+  const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
+  const recordModule = (module: TrainingModule, correct: number, total: number) => {
+    if (!trainingOwner) return;
+    void recordModuleResult(trainingOwner, module, correct, total).catch(error => console.warn("Module progress could not be saved", error));
+  };
+  useEffect(() => { if (screen === "quiz" || !trainingOwner || (pausedFor !== null && pausedFor !== trainingOwner)) setPausedFor(null); }, [screen, trainingOwner, pausedFor]);
   const [examSessionCards, setExamSessionCards] = useState<Flashcard[]>([]);
   const [examAnswers, setExamAnswers] = useState<ExamSessionAnswer[]>([]);
   const [examSummary, setExamSummary] = useState<ExamSummary | null>(null);
@@ -383,6 +392,7 @@ export default function Index() {
   );
   const [currentDrugQuestion, setCurrentDrugQuestion] =
     useState<DrugCalcQuestionV2 | null>(null);
+  const drugRecordedRef = useRef(false);
   const [drugAnswer, setDrugAnswer] = useState("");
   const [drugAnswerStatus, setDrugAnswerStatus] = useState<
     "neutral" | "correct" | "incorrect"
@@ -798,7 +808,7 @@ export default function Index() {
       return;
     }
 
-    beginQuizSession(dailyTenCards, "daily-10", { shuffleCards: false });
+    beginQuizSession(selectPersonalDailyTenCards(cards, personalStats ?? {}, new Date()), "daily-10", { shuffleCards: false });
   };
 
   const handleStartExamMode = () => {
@@ -938,6 +948,7 @@ export default function Index() {
   };
 
   const handleHome = () => {
+    setPausedFor(null);
     setScreen("home");
     setCurrentCard(null);
     setShowAnswer(false);
@@ -1004,7 +1015,7 @@ export default function Index() {
     const mailtoSubject = encodeURIComponent(subject);
     const mailtoBody = encodeURIComponent(body);
     const url = `mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
-    Linking.openURL(url);
+    try { await Linking.openURL(url); } catch { setContactMessage(body); setScreen("contact"); }
   };
 
   // ---------- Spaced repetition actions ----------
@@ -1106,6 +1117,7 @@ export default function Index() {
   }
 
   const startDrugCalcPractice = (topics: any[]) => {
+    drugRecordedRef.current = false;
     const topicIds = normalizeTopicIds(topics);
     setSelectedDrugTopics(topicIds as unknown as DrugCalcTopic[]);
     setCurrentDrugQuestion(
@@ -1117,6 +1129,7 @@ export default function Index() {
   };
 
   const checkDrugAnswer = () => {
+    if (drugRecordedRef.current || drugAnswerStatus !== "neutral") return;
     if (!currentDrugQuestion) {
       Alert.alert("Ingen spørgsmål", "Start en opgave først.");
       return;
@@ -1128,10 +1141,13 @@ export default function Index() {
       return;
     }
 
+    drugRecordedRef.current = true;
+    recordModule("drug", isCorrect ? 1 : 0, 1);
     setDrugAnswerStatus(isCorrect ? "correct" : "incorrect");
   };
 
   const nextDrugQuestion = () => {
+    drugRecordedRef.current = false;
     setCurrentDrugQuestion(generateDrugCalcQuestion(selectedDrugTopics));
     setDrugAnswer("");
     setDrugAnswerStatus("neutral");
@@ -1237,6 +1253,7 @@ export default function Index() {
   if (screen === "stats") {
     return (
       <StatsScreen
+        moduleOwner={trainingOwner}
         footer={<HomeBottomBar active="stats" onSelect={setScreen}/>}
         headingFont={headingFont}
         buttonFont={buttonFont}
@@ -1267,6 +1284,7 @@ export default function Index() {
         trainingMode={trainingMode}
         onPrevious={handlePreviousQuestion}
         onHome={handleHome}
+        onPause={trainingMode !== "exam" && !quizCompleted && trainingOwner ? () => { setPausedFor(trainingOwner); setScreen("home"); } : undefined}
         onMarkKnown={handleMarkKnown}
         onMarkUnknown={handleMarkUnknown}
         onReportError={handleReportError}
@@ -1416,7 +1434,7 @@ export default function Index() {
   }
 
   if (screen === "patientCases") {
-    return <PatientCasesScreen key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onBack={() => navigateBack("home")} />;
+    return <PatientCasesScreen key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
   }
 
   if (screen === "drugCalcHome") {
@@ -1489,13 +1507,14 @@ export default function Index() {
   if (screen === "bloodGasValueTrainer") {
     return (
       <BloodGasValueTrainerScreen
+        onResult={(correct, total) => recordModule("vgas", correct, total)}
         onBack={() => navigateBack("bloodGasTrainingHome")}
       />
     );
   }
 
   if (screen === "bloodGasPatternTrainer") {
-    return <BloodGasPatternTrainerScreen onBack={() => navigateBack("bloodGasTrainingHome")} />;
+    return <BloodGasPatternTrainerScreen onResult={(correct, total) => recordModule("vgas", correct, total)} onBack={() => navigateBack("bloodGasTrainingHome")} />;
   }
 
   if (screen === "ekgRhythmTrainer") {
@@ -1505,6 +1524,7 @@ export default function Index() {
   if (screen === "ekgImageDrill") {
     return (
       <EkgImageDrillScreen
+        onResult={(correct, total) => recordModule("ekg", correct, total)}
         cards={cards}
         loadingCards={loadingCards}
         onBack={() => navigateBack("ekgTrainingHome")}
@@ -1515,6 +1535,7 @@ export default function Index() {
   // HOME
   return (
     <HomeScreen
+      onResume={pausedFor && pausedFor === trainingOwner && currentCard && !quizCompleted ? () => setScreen("quiz") : undefined}
       onSelectTab={setScreen}
       headingFont={headingFont}
       subtitleFont={subtitleFont}

@@ -26,7 +26,7 @@ import {
   type BloodGasValueDirection,
 } from "./bloodGasTrainingCases";
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; onResult?: (correct: number, total: number) => void };
 type FeedbackSection = "learning" | "pitfall" | "ambulance" | "limitation";
 const choices = valueDirectionOptions.filter(
   (option) => option.id !== "not-assessed",
@@ -74,18 +74,20 @@ function Detail({
   );
 }
 
-export function BloodGasPatternTrainerScreen({ onBack }: Props) {
+export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
   const [deck, setDeck] = useState(() => buildBloodGasPatternTrainingDeck());
   const [caseIndex, setCaseIndex] = useState(0);
   const [answers, setAnswers] = useState<
     Record<string, BloodGasValueDirection>
   >({});
   const [checked, setChecked] = useState(false);
+  const recorded = React.useRef(false);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<FeedbackSection | null>(null);
   const currentCase = deck[caseIndex];
 
   const reset = () => {
+    recorded.current = false;
     setAnswers({});
     setChecked(false);
     setPrompt(null);
@@ -107,6 +109,9 @@ export function BloodGasPatternTrainerScreen({ onBack }: Props) {
       );
       return;
     }
+    if (recorded.current) return;
+    recorded.current = true;
+    onResult?.(currentCase.valuesToPredict.filter(item => isCorrect(item.analyteId, item.expectedDirection)).length, currentCase.valuesToPredict.length);
     setPrompt(null);
     setChecked(true);
   };

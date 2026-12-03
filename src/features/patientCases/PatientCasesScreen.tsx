@@ -76,7 +76,7 @@ function Question({step,caseId,edition,onNext,last}:{step:Step;caseId:string;edi
 function Chip({label,onPress,selected=false,disabled=false,done=false}:{label:string;onPress:()=>void;selected?:boolean;disabled?:boolean;done?:boolean}){
  return <Pressable accessibilityRole="button" accessibilityState={{selected,disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.selected,disabled&&s.disabled,pressed&&s.pressed]}><Text style={[s.chipText,selected&&s.activeText]}>{label}</Text>{done&&<Feather name="check" color={C.semantic.success} size={14}/>}</Pressable>;
 }
-export default function PatientCasesScreen({onBack,userId=null}:{onBack:()=>void;userId?:string|null}){
+export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack:()=>void;userId?:string|null;onResult?:(correct:number,total:number)=>void}){
  const {progress,status,saveError,complete}=useCaseProgress(userId);
  const [progressFilter,setProgressFilter]=useState<ProgressFilter>("Alle");
  const completionGuard=React.useRef(false);
@@ -152,7 +152,7 @@ export default function PatientCasesScreen({onBack,userId=null}:{onBack:()=>void
   <View style={s.vitals}>{Object.entries(vitals).map(([k,v])=><View key={k} style={s.vital}><Text style={s.meta}>{k}</Text><Text style={s.vitalValue}>{v}</Text></View>)}</View>
   {index>0&&<Pressable accessibilityRole="button" accessibilityState={{expanded:showContext}} onPress={()=>setShowContext(v=>!v)} style={s.smallAction}><Text style={s.link}>{showContext?'Skjul historik':'Patienthistorik'}</Text></Pressable>}
   {(showContext?revealed:revealed.filter(step=>step.id===selected.steps[index]?.id)).map(step=><View key={step.id} style={s.update}><Text style={s.accent}>{step.vitalsUpdate?"REVURDERING":"NY OPLYSNING"}</Text><Text style={s.body}>{step.update}</Text></View>)}
-  </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){if(completionGuard.current)return;completionGuard.current=true;complete(selected,next);}setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
+  </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){if(completionGuard.current)return;completionGuard.current=true;complete(selected,next);onResult?.(next.filter(Boolean).length,next.length);}setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
  </View>}
  </Screen>;
 }

@@ -146,3 +146,8 @@ const nonExamQueueAfterWrong = [cards[1]];
 if (nonExamQueueAfterWrong.length !== 1) throw new Error("Normal non-exam immediate queue behavior fixture failed.");
 
 console.log("Validated mistake persistence, weak-topic selection, exam selection, exam summaries, one-shot exam scoring, and session guards.");
+
+import { selectPersonalDailyTenCards } from "../src/features/daily/dailyTen";
+const dailyPool = Array.from({ length: 20 }, (_, i) => card("daily-" + i, "Emne"));
+const personalDaily = selectPersonalDailyTenCards(dailyPool, { "daily-19": { seen: 4, correct: 0, incorrect: 4, lastSeen: null } }, new Date(2026, 0, 1));
+if (personalDaily.length !== 10 || new Set(personalDaily.map(item => item.id)).size !== 10 || !personalDaily.some(item => item.id === "daily-19")) throw new Error("Personal Daily10 failed.");

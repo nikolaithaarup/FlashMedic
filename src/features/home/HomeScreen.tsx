@@ -33,6 +33,7 @@ import {
 
 type HomeScreenProps = {
   onSelectTab: (tab:HomeTab)=>void;
+  onResume?: () => void;
   headingFont: number;
   subtitleFont: number;
   loadingCards: boolean;
@@ -61,6 +62,7 @@ const ContentSafeArea = Platform.OS === "web" ? View : SafeAreaView;
 
 export default function HomeScreen({
   onSelectTab,
+  onResume,
   subtitleFont: _subtitleFont,
   loadingCards,
   loadError,
@@ -188,6 +190,7 @@ export default function HomeScreen({
             </View>
           ) : null}
 
+          {onResume ? <Pressable accessibilityRole="button" onPress={onResume} style={styles.guestLoginAction}><Feather name="play-circle" size={20} color={ColorTokens.accent.focus}/><View style={styles.guestLoginCopy}><Text style={styles.guestLoginTitle}>Fortsæt træning</Text><Text style={styles.guestLoginHint}>Din åbne kortsession</Text></View><Feather name="chevron-right" size={20} color={ColorTokens.text.secondary}/></Pressable> : null}
           <View
             testID="flash-home-menu"
             style={{ width: Platform.OS === "web" ? webMenuWidth : "100%", maxWidth: "100%", alignSelf: "center" }}

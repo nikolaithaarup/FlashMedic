@@ -1,9 +1,11 @@
 import { Asset } from "expo-asset";
 import { StatusBar } from "expo-status-bar";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import FlipCard from "../flashcards/components/FlipCard";
 import {
   Image,
+  Platform,
+  useWindowDimensions,
   Pressable,
   StyleSheet,
   Text,
@@ -49,6 +51,7 @@ type QuizScreenProps = {
   trainingMode?: FlashcardTrainingMode;
   onPrevious: () => void;
   onHome: () => void;
+  onPause?: () => void;
   onMarkKnown: () => void;
   onMarkUnknown: () => void;
   onReportError: () => void;
@@ -90,6 +93,7 @@ export default function QuizScreen({
   trainingMode = "normal",
   onPrevious,
   onHome,
+  onPause,
   onMarkKnown,
   onMarkUnknown,
   onReportError,
@@ -99,6 +103,19 @@ export default function QuizScreen({
   const currentIndex = historyCount + 1;
   const isExamMode = trainingMode === "exam";
   const isDailyTen = trainingMode === "daily-10";
+  const { width } = useWindowDimensions();
+  useEffect(() => {
+    if (Platform.OS !== "web" || completed || imageModalVisible) return;
+    const handle = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,textarea,select,button,a,[role=button],[role=link],[role=slider],[role=radio],[role=checkbox]"))) return;
+      if (event.code === "Space" && !showAnswer) { event.preventDefault(); setShowAnswer(true); }
+      else if (event.key === "ArrowLeft" && historyCount > 0 && !isExamMode) { event.preventDefault(); onPrevious(); }
+      else if (showAnswer && (event.key === "1" || event.key === "2")) { event.preventDefault(); if (event.key === "1") onMarkKnown(); else onMarkUnknown(); }
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [completed, imageModalVisible, showAnswer, historyCount, isExamMode, onPrevious, onMarkKnown, onMarkUnknown, setShowAnswer]);
   const sessionTitle = isDailyTen
     ? "Daily10"
     : isExamMode
@@ -254,6 +271,8 @@ export default function QuizScreen({
           </View>
         )}
 
+        {Platform.OS === "web" && width >= 900 && !completed ? <Text style={{ color: ColorTokens.text.secondary, textAlign: "center" }}>{showAnswer ? "1: Kunne · 2: Kunne ikke" : "Mellemrum: Vis svar"}{!isExamMode && historyCount > 0 ? " · ← Forrige" : ""}</Text> : null}
+        {onPause && !completed ? <SecondaryButton label="Sæt træning på pause" onPress={onPause} /> : null}
         <SecondaryButton
           label="Rapportér fejl"
           onPress={onReportError}
