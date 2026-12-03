@@ -155,7 +155,7 @@ for(const topic of DRUG_TOPICS)for(let i=0;i<80;i++){
  const raw=ex?.kind==='audit'?JSON.stringify({values:[],choice:ex.correctIndex}):ex?.kind==='fields'?JSON.stringify({values:ex.fields.map(f=>String(f.answer)),choice:null}):String(q.correctAnswer);
  if(evaluateDrugResponse(q,raw)!==true||evaluateDrugResponse(q,'')!==null)throw new Error('Varied response failed '+topic.id);
  if(ex?.kind==='audit'){
-  if(evaluateDrugResponse(q,JSON.stringify({values:[],choice:0}))!==false||evaluateDrugResponse(q,JSON.stringify({values:[],choice:null}))!==null||evaluateDrugResponse(q,String(q.correctAnswer))!==null)throw new Error('Audit must accept only a selected line');
+  if(evaluateDrugResponse(q,JSON.stringify({values:[],choice:(ex.correctIndex+1)%ex.options.length}))!==false||evaluateDrugResponse(q,JSON.stringify({values:[],choice:null}))!==null||evaluateDrugResponse(q,String(q.correctAnswer))!==null)throw new Error('Audit must accept only a selected line');
  }else if(ex?.kind==='fields'){
   const values=ex.fields.map(f=>String(f.answer));values[0]=String(ex.fields[0].answer+1);
   if(evaluateDrugResponse(q,JSON.stringify({values,choice:null}))!==false)throw new Error('Partial error accepted');
@@ -214,19 +214,7 @@ const syringeSource=readFileSync('src/features/drugCalc/SyringeExercise.web.tsx'
 if(!practiceSource.includes("exercise?.kind==='audit'?null:fields?")||!practiceSource.includes("device==='bags'?<ObjectTray")||practiceSource.includes('function VisualDial(')||syringeSource.includes('type="range"'))throw new Error('Duplicate answer controls');
 console.log('One answer interaction per question: tablet halves, bags, scale, syringe or choice/number validated.');
 
-// Each fluid topic traverses every family before reusing one, even with changed numbers.
-for(const [topic,count] of [['infusion',10],['time',4]] as const){
- const seen=new Set<string>();let previous='';
- for(let i=0;i<count*8;i++){
-  const q=generateDrugCalcQuestion([topic],'mixed');
-  if(q.formula===previous)throw new Error('Repeated fluid question family: '+q.formula);
-  previous=q.formula;seen.add(q.formula);
-  if(i===count*8-1&&seen.size!==count)throw new Error('Missing fluid question families');
- }
-}
-console.log('Ten infusion and four timing families rotate without immediate repeats.');
-
-import {nextDrugFamily} from '../src/features/drugCalc/drugCalcVariants';
+import {nextDrugFamily,DRUG_FAMILY_COUNTS} from '../src/features/drugCalc/drugCalcVariants';
 for(const count of [4,10]){let last=-1;for(let cycle=0;cycle<20;cycle++){const seen=new Set<number>();for(let n=0;n<count;n++){const family=nextDrugFamily('test-deck-'+count,count);if(family===last||seen.has(family))throw new Error('Family shuffle repeated');seen.add(family);last=family;}}}
 console.log('Shuffle deck coverage and cycle boundaries validated.');
 
@@ -235,8 +223,26 @@ const dosePractice=createDrugPracticeGenerator();
 // Prime a new family cycle using eight varied generations, then verify successive
 // groups of eight cover every family even when the previous tests used the deck.
 const doseForms=new Set<string>();
-for(let i=0;i<24;i++)doseForms.add(dosePractice(['dose']).formula);
-if(doseForms.size!==8)throw new Error('Expected eight distinct dose problem families; got '+doseForms.size);
+for(let i=0;i<40;i++)doseForms.add(dosePractice(['dose']).formula);
+if(doseForms.size!==10)throw new Error('Expected ten distinct dose problem families; got '+doseForms.size);
 const groupPractice=createDrugPracticeGenerator();const selected=drugTopicGroups.find(g=>g.id==='dose')!.topics;
 for(let round=0;round<12;round++){const questions=selected.map(()=>groupPractice(selected));if(new Set(questions.map(q=>q.topic)).size!==selected.length||questions.some(q=>!selected.includes(q.topic)))throw new Error('Selected topics must rotate without replacement');}
-console.log('Eight dose families; 48 rotating dose-preparation questions verified.');
+console.log('Ten dose families; 48 rotating dose-preparation questions verified.');
+
+// Every family must be visited, no consecutive repeats, and displayed precision must be accepted.
+for (const {id} of DRUG_TOPICS) {
+ const count=DRUG_FAMILY_COUNTS[id], seen=new Set<string>(); let last='';
+ for(let i=0;i<count*12;i++){
+  const q=generateDrugCalcQuestion([id],'mixed');
+  if(!q.familyId||q.familyId===last)throw new Error('Immediate repeat in '+id);
+  last=q.familyId;seen.add(last);
+  const e=q.exercise;
+  const entered=e?.kind==='audit'?JSON.stringify({values:[],choice:e.correctIndex}):e?.kind==='fields'?JSON.stringify({values:e.fields.map(f=>f.answer.toFixed(f.decimals).replace('.',',')),choice:null}):e?.kind==='dial'?String(q.correctAnswer):formatDrugAnswer(q);
+  if(evaluateDrugResponse(q,entered)!==true)throw new Error('Displayed answer rejected: '+q.text+' | '+entered+' | '+q.correctAnswer);
+ }
+ if(seen.size!==count)throw new Error('Family coverage failed for '+id+': '+seen.size+' / '+count);
+ console.log(id+': '+count+' distinct families verified');
+}
+
+const errorPositions=new Set<number>();for(let i=0;i<18;i++){const e=generateDrugCalcQuestion(['errorCheck'],'varied').exercise;if(e?.kind!=='audit')throw new Error('Find regnefejlen must use choices');errorPositions.add(e.correctIndex);}
+if(errorPositions.size!==3)throw new Error('The first error must vary between calculation lines');

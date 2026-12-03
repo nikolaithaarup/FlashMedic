@@ -460,6 +460,7 @@ export const WORKED_EXAMPLES = THEORY.flatMap(
 export type DrugCalcQuestion = {
   id: number;
   topic: DrugCalcTopic;
+  familyId?: string;
   text: string;
   correctAnswer: number;
   unit: string;
@@ -969,7 +970,7 @@ export function generateDrugCalcQuestion(
   mode: 'mixed'|'classic'|'varied' = 'mixed',
 ): DrugCalcQuestion {
   const question = generateBaseDrugCalcQuestion(selectedTopics);
-  if(mode==='varied'||(mode==='mixed'&&(['dose','infusion','time'].includes(question.topic)||Math.random()<.90)))return generateDrugVariant(question.topic,question.id);
+  if(mode!=='classic')return generateDrugVariant(question.topic,question.id);
   const answerDecimals = getAnswerDecimals(question);
   const calculationSteps = question.explanation
     .split(" → ")
@@ -994,7 +995,6 @@ export function createDrugPracticeGenerator() {
   let selection = "";
   let remaining: DrugCalcTopic[] = [];
   let last: DrugCalcTopic | null = null;
-  const recent = new Map<DrugCalcTopic, string[]>();
   return (selected: DrugCalcTopic[]): DrugCalcQuestion => {
     const topics = [...new Set(selected.filter(id => DRUG_TOPICS.some(t => t.id === id)))];
     if (!topics.length) topics.push(...DRUG_TOPICS.map(t => t.id));
@@ -1007,12 +1007,6 @@ export function createDrugPracticeGenerator() {
     }
     const topic = remaining.pop()!;
     last = topic;
-    // Dose's own shuffled family deck already prevents repeated structures.
-    let question = generateDrugCalcQuestion([topic]);
-    const signature = (q: DrugCalcQuestion) => JSON.stringify([q.text,q.labelData,q.syringe,q.exercise,q.correctAnswer]);
-    const seen = recent.get(topic) ?? [];
-    for(let i=0;topic!=="dose"&&i<12&&seen.includes(signature(question));i++) question=generateDrugCalcQuestion([topic]);
-    recent.set(topic,[...seen,signature(question)].slice(-8));
-    return question;
+    return generateDrugCalcQuestion([topic]);
   };
 }

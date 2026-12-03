@@ -70,6 +70,20 @@ async function run() {
         await page.getByRole("button", { name: /Fortsæt træning/ }).click({ timeout: 30000 });
         await page.getByRole("button", { name: "Kunne", exact: true }).waitFor({ state: "visible" });
       }
+      if (viewport.width === 320) {
+        await page.getByRole("button",{name:/Lægemiddelregning/}).click();
+        await page.getByText("Vælg selv emner",{exact:true}).click();
+        await page.getByText("Enheder",{exact:true}).click();
+        await page.getByRole("button",{name:/Start valgte emner/}).click();
+        for(let i=1;i<=12;i++){
+          await page.getByTestId("drug-question-number").filter({hasText:new RegExp("^Opgave "+i+" ·")}).waitFor({state:"visible"});
+          const inputs=page.getByTestId("drug-calc-practice-screen").getByRole("textbox");
+          for(let n=0;n<await inputs.count();n++)await inputs.nth(n).fill("1");
+          await page.getByRole("button",{name:"Tjek svar",exact:true}).click();
+          await page.getByRole("button",{name:"Næste opgave",exact:true}).click();
+        }
+        await page.getByTestId("drug-question-number").filter({hasText:/^Opgave 13 ·/}).waitFor({state:"visible"});
+      }
       if (viewport.width === 1280) {
         await page.getByRole("button", { name: /Patientcases/ }).click();
         await page.getByRole("button", { name: /Elev/ }).click();
