@@ -130,5 +130,5 @@ assert(nav.includes("borderRadius:24") && nav.includes("maxWidth:560") && nav.in
 assert(nav.includes('key:"stats"') && !nav.includes('key:"favourites"'), "Statistics must replace favourites.");
 assert(settings.includes('title="Indstillinger"') && !settings.includes("deriveTopicStats") && settings.includes("Bekræft nulstilling"), "Settings must contain account controls, not learning metrics, and confirm resets.");
 assert(stats.includes("topics.length") && stats.includes("SENEST ØVET") && stats.includes("accessibilityState={{expanded:open}}"), "Statistics must retain topic totals, recent practice, and expandable topics.");
-assert(screen.includes("minHeight: 0") && screen.includes("{footer ? <View style={styles.footer}>"), "Tab navigation must sit inside the bounded screen safe area.");
+assert(screen.includes("minHeight: 0") && screen.includes("{footer ? <View style={[styles.footer, desktopNav && { width: DESKTOP_NAV_WIDTH }]}>{footer}</View>") && screen.includes('flexDirection: "row-reverse"') && nav.includes("desktop?DESKTOP_NAV_WIDTH"), "Tab navigation must sit inside the bounded screen safe area.");
 console.log("Validated tab destinations, rounded measured-width navigation, consolidated statistics, and confirmed reset.");

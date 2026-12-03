@@ -80,6 +80,8 @@ import HomeScreen from "../src/features/home/HomeScreen";
 import PatientCasesScreen from "../src/features/patientCases/PatientCasesScreen";
 import StartupSplash from "../src/ui/StartupSplash";
 import QuizScreen from "../src/features/quiz/QuizScreen";
+import { useTrainingCheckpoint } from "../src/features/flashcards/useTrainingCheckpoint";
+import { restoreTrainingCheckpoint } from "../src/features/flashcards/trainingCheckpoint";
 import { recordModuleResult, type TrainingModule } from "../src/features/stats/moduleProgress";
 
 // ---------- Types ----------
@@ -374,13 +376,34 @@ export default function Index() {
   const [quizCompleted, setQuizCompleted] = useState(false);
   const quizCompletedRef = useRef(false);
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
-  const [pausedFor, setPausedFor] = useState<string | null>(null);
+  const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
   const recordModule = (module: TrainingModule, correct: number, total: number) => {
     if (!trainingOwner) return;
     void recordModuleResult(trainingOwner, module, correct, total).catch(error => console.warn("Module progress could not be saved", error));
   };
-  useEffect(() => { if (screen === "quiz" || !trainingOwner || (pausedFor !== null && pausedFor !== trainingOwner)) setPausedFor(null); }, [screen, trainingOwner, pausedFor]);
+  const checkpoint = useTrainingCheckpoint(trainingOwner);
+  useEffect(() => {
+    if (quizOwner.current !== trainingOwner) {
+      quizOwner.current = null;
+      setCurrentCard(null); setHistory([]); setUpcoming([]); setShowAnswer(false); setQuizCompleted(false);
+      if (screen === "quiz") setScreen("home");
+    }
+  }, [trainingOwner, screen]);
+  useEffect(() => {
+    if (screen !== "quiz" || !currentCard || !trainingOwner || quizOwner.current !== trainingOwner) return;
+    if (quizCompleted || trainingMode === "exam") { checkpoint.clear(); return; }
+    checkpoint.save({ version: 1, mode: trainingMode, currentId: currentCard.id, historyIds: history.map(card => card.id), upcomingIds: upcoming.map(card => card.id), showAnswer, savedAt: new Date().toISOString() });
+  }, [screen, currentCard, trainingOwner, history, upcoming, showAnswer, quizCompleted, trainingMode, checkpoint.save, checkpoint.clear]);
+  const resumeSavedTraining = () => {
+    if (!trainingOwner || !checkpoint.value) return;
+    const restored = restoreTrainingCheckpoint(checkpoint.value, cards);
+    if (!restored) { Alert.alert("Træning kan ikke fortsættes", "Kortene er ikke længere tilgængelige. Start en ny træning."); return; }
+    quizOwner.current = trainingOwner;
+    setCurrentCard(restored.current); setHistory(restored.history); setUpcoming(restored.upcoming);
+    setShowAnswer(restored.showAnswer); setTrainingMode(restored.mode);
+    setQuizCompleted(false); quizCompletedRef.current = false; setScreen("quiz");
+  };
   const [examSessionCards, setExamSessionCards] = useState<Flashcard[]>([]);
   const [examAnswers, setExamAnswers] = useState<ExamSessionAnswer[]>([]);
   const [examSummary, setExamSummary] = useState<ExamSummary | null>(null);
@@ -750,6 +773,8 @@ export default function Index() {
       options?.shuffleCards === false ? sessionCards : shuffle(sessionCards);
     const [first, ...rest] = deck;
     if (!first) return false;
+    quizOwner.current = trainingOwner;
+    checkpoint.clear();
     setHistory([]);
     setUpcoming(rest);
     setCurrentCard(first);
@@ -862,6 +887,8 @@ export default function Index() {
     const deck = shuffle(orderedCards);
     const [first, ...rest] = deck;
 
+    quizOwner.current = trainingOwner;
+    checkpoint.clear();
     setHistory([]);
     setUpcoming(rest);
     setCurrentCard(first);
@@ -891,6 +918,8 @@ export default function Index() {
     const deck = shuffle(orderedCards);
     const [first, ...rest] = deck;
 
+    quizOwner.current = trainingOwner;
+    checkpoint.clear();
     setSelectedSubject(null);
     setSelectedKeys([]);
     setHistory([]);
@@ -948,7 +977,8 @@ export default function Index() {
   };
 
   const handleHome = () => {
-    setPausedFor(null);
+    checkpoint.clear();
+    quizOwner.current = null;
     setScreen("home");
     setCurrentCard(null);
     setShowAnswer(false);
@@ -1188,6 +1218,8 @@ export default function Index() {
   };
 
   const handleBackToFlashcards = () => {
+    checkpoint.clear();
+    quizOwner.current = null;
     setCurrentCard(null);
     setShowAnswer(false);
     setHistory([]);
@@ -1266,7 +1298,7 @@ export default function Index() {
     );
   }
 
-  if (screen === "quiz" && currentCard) {
+  if (screen === "quiz" && currentCard && quizOwner.current === trainingOwner) {
     return (
       <QuizScreen
         currentCard={currentCard}
@@ -1284,7 +1316,7 @@ export default function Index() {
         trainingMode={trainingMode}
         onPrevious={handlePreviousQuestion}
         onHome={handleHome}
-        onPause={trainingMode !== "exam" && !quizCompleted && trainingOwner ? () => { setPausedFor(trainingOwner); setScreen("home"); } : undefined}
+        onPause={trainingMode !== "exam" && !quizCompleted && trainingOwner ? () => setScreen("home") : undefined}
         onMarkKnown={handleMarkKnown}
         onMarkUnknown={handleMarkUnknown}
         onReportError={handleReportError}
@@ -1535,7 +1567,9 @@ export default function Index() {
   // HOME
   return (
     <HomeScreen
-      onResume={pausedFor && pausedFor === trainingOwner && currentCard && !quizCompleted ? () => setScreen("quiz") : undefined}
+      onResume={checkpoint.value && restoreTrainingCheckpoint(checkpoint.value, cards) ? resumeSavedTraining : undefined}
+      resumeError={checkpoint.error}
+      onDiscardResume={checkpoint.value ? checkpoint.clear : undefined}
       onSelectTab={setScreen}
       headingFont={headingFont}
       subtitleFont={subtitleFont}
