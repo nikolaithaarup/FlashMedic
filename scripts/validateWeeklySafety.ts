@@ -188,3 +188,7 @@ storageValidation
     console.error(error);
     process.exitCode = 1;
   });
+
+import { normalizeWeeklyGuess, scrambleWord } from '../src/features/weekly/weeklyData';
+if(normalizeWeeklyGuess('  KAPILLÆR  ')!=='kapillær'||normalizeWeeklyGuess('A\u030A')!=='å'||normalizeWeeklyGuess('Ø')!=='ø')throw new Error('Danish word input normalization failed');
+for(const word of ['RESPIRATION','KAPILLÆR','AAAA','']){const result=scrambleWord(word);if([...result].sort().join('')!==[...word].sort().join(''))throw new Error('Scramble changed letters');if(new Set(word).size>1&&result===word)throw new Error('Word not scrambled');}
