@@ -31,7 +31,7 @@ import {
   type BloodGasValueDirection,
 } from "./bloodGasTrainingCases";
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; onResult?: (correct: number, total: number) => void };
 type DirectionAnswers = Record<string, BloodGasValueDirection>;
 type FeedbackSection =
   | "reasoning"
@@ -144,7 +144,7 @@ function FeedbackAccordion({
   );
 }
 
-export function BloodGasValueTrainerScreen({ onBack }: Props) {
+export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
   const [deck, setDeck] = useState(() => buildBloodGasTrainingDeck());
   const [caseIndex, setCaseIndex] = useState(0);
   const [directions, setDirections] = useState<DirectionAnswers>({});
@@ -153,6 +153,7 @@ export function BloodGasValueTrainerScreen({ onBack }: Props) {
     useState<BloodGasPrimaryProcess | null>(null);
   const [patternId, setPatternId] = useState<BloodGasPatternId | null>(null);
   const [checked, setChecked] = useState(false);
+  const recorded = React.useRef(false);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [contextExpanded, setContextExpanded] = useState(false);
   const [expandedFeedback, setExpandedFeedback] =
@@ -160,6 +161,7 @@ export function BloodGasValueTrainerScreen({ onBack }: Props) {
 
   const currentCase = deck[caseIndex];
   const resetAnswers = () => {
+    recorded.current = false;
     setDirections({});
     setPhStatus(null);
     setPrimaryProcess(null);
@@ -181,6 +183,11 @@ export function BloodGasValueTrainerScreen({ onBack }: Props) {
       );
       return;
     }
+    if (recorded.current) return;
+    recorded.current = true;
+    const correctDirections = currentCase.values.filter(value => directions[value.analyteId] === currentCase.expected.valueDirections[value.analyteId]).length;
+    const correctInterpretation = Number([currentCase.expected.phStatus, ...(currentCase.acceptedAlternatives?.phStatus ?? [])].includes(phStatus)) + Number([currentCase.expected.primaryProcess, ...(currentCase.acceptedAlternatives?.primaryProcess ?? [])].includes(primaryProcess)) + Number([currentCase.expected.patternId, ...(currentCase.acceptedAlternatives?.patternId ?? [])].includes(patternId));
+    onResult?.(correctDirections + correctInterpretation, currentCase.values.length + 3);
     setPrompt(null);
     setChecked(true);
   };

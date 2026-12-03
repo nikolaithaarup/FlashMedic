@@ -48,6 +48,7 @@ type Props = {
   cards: Flashcard[];
   loadingCards: boolean;
   onBack: () => void;
+  onResult?: (correct: number, total: number) => void;
 };
 
 type AnswerMap = Partial<Record<EkgAssessmentStep, string>>;
@@ -178,12 +179,13 @@ function BulletText({ children }: { children: string }) {
   );
 }
 
-export function EkgImageDrillScreen({ cards, loadingCards, onBack }: Props) {
+export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: Props) {
   const { width } = useWindowDimensions();
   const [deckSeed, setDeckSeed] = useState(makeDeckSeed);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [checked, setChecked] = useState(false);
+  const recorded = React.useRef(false);
   const [expandedStep, setExpandedStep] = useState<EkgAssessmentStep | null>(
     null,
   );
@@ -224,6 +226,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack }: Props) {
   };
 
   const resetItemState = () => {
+    recorded.current = false;
     setAnswers({});
     setChecked(false);
     setExpandedStep(null);
@@ -380,7 +383,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack }: Props) {
               {checked ? (
                 <PrimaryButton label="Næste billede" onPress={goNext} />
               ) : (
-                <PrimaryButton label="Tjek svar" onPress={() => setChecked(true)} />
+                <PrimaryButton label="Tjek svar" onPress={() => { if (!assessment || recorded.current) return; recorded.current = true; onResult?.(ekgAssessmentStepOrder.filter(step => answers[step] === assessment.steps[step].correctOptionId).length, ekgAssessmentStepOrder.length); setChecked(true); }} />
               )}
               <SecondaryButton label="Bland igen" onPress={reshuffle} />
               <SecondaryButton label="Tilbage til EKG-træning" onPress={onBack} />
