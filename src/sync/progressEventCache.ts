@@ -7,15 +7,27 @@ export function createProgressEventCache(maxAgeMs: number) {
   let owner: string | null = null;
   let lastFetchedAt: number | null = null;
   let events = new Map<string, ProgressEvent>();
+  let live = false;
   return {
     needsRefresh(uid: string, now: number) {
-      return owner !== uid || lastFetchedAt === null || now < lastFetchedAt || now - lastFetchedAt >= maxAgeMs;
+      return owner !== uid || lastFetchedAt === null || now < lastFetchedAt || (!live && now - lastFetchedAt >= maxAgeMs);
     },
     replace(uid: string, confirmed: readonly ProgressEvent[], now: number) {
+      if (owner !== uid) live = false;
       owner = uid;
       lastFetchedAt = now;
       events = new Map(confirmed.map(event => [event.eventId, event]));
     },
+    // The rules make events immutable and prohibit deletion. A confirmed listener
+    // snapshot can therefore be merged without losing a recently acknowledged write.
+    confirmLive(uid: string, confirmed: readonly ProgressEvent[], now: number) {
+      if (owner !== uid || lastFetchedAt === null) { owner = uid; events = new Map(); }
+      let changed = false;
+      for (const event of confirmed) if (!events.has(event.eventId)) { events.set(event.eventId,event); changed = true; }
+      lastFetchedAt = now; live = true;
+      return changed;
+    },
+    disconnect(uid: string) { if (owner === uid) { live = false; lastFetchedAt = null; } },
     acknowledge(uid: string, confirmed: readonly ProgressEvent[]) {
       // If no authoritative snapshot exists for this account, the next sync must fetch one.
       if (owner !== uid || lastFetchedAt === null) return;
@@ -27,6 +39,7 @@ export function createProgressEventCache(maxAgeMs: number) {
     clear() {
       owner = null;
       lastFetchedAt = null;
+      live = false;
       events = new Map();
     },
   };

@@ -1,4 +1,4 @@
-import { collection, doc, getDocsFromServer, writeBatch } from "firebase/firestore";
+import { collection, doc, getDocsFromServer, onSnapshot, writeBatch, type Unsubscribe } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 
 import { auth, db } from "../firebase/firebase";
@@ -49,6 +49,11 @@ let syncRequested = false;
 let remoteRefreshRequested = false;
 const remoteEvents = createProgressEventCache(60_000);
 let activeAuthenticatedUid: string | null = null;
+let remoteUnsubscribe: Unsubscribe | null = null;
+let listenerUid: string | null = null;
+let listenerVersion = 0;
+let authSwitchInProgress = false;
+let lastListenerConfirmation = 0;
 let authTransition: Promise<void> = Promise.resolve();
 const mutateQueue = createKeyedSerialExecutor();
 let scheduledSync: ReturnType<typeof setTimeout> | null = null;
@@ -63,6 +68,41 @@ function scheduleProgressSync() {
   }, 2000);
 }
 
+function stopRemoteListener() {
+  listenerVersion++;
+  if (listenerUid) remoteEvents.disconnect(listenerUid);
+  remoteUnsubscribe?.();
+  remoteUnsubscribe = null;
+  listenerUid = null;
+  lastListenerConfirmation = 0;
+}
+function ensureRemoteListener(uid: string) {
+  if (listenerUid === uid || authSwitchInProgress || isOffline()) return;
+  stopRemoteListener();
+  listenerUid = uid;
+  const version = listenerVersion;
+  let authoritative = false;
+  remoteUnsubscribe = onSnapshot(collection(db, "flashmedic_users", uid, "progressEvents"), { includeMetadataChanges: true }, snapshot => {
+    if (version !== listenerVersion || auth.currentUser?.uid !== uid || authSwitchInProgress) return;
+    if (snapshot.metadata.fromCache) {
+      authoritative = false;
+      remoteEvents.disconnect(uid);
+      return;
+    }
+    // Never fold unacknowledged client writes as confirmed cloud history.
+    if (snapshot.metadata.hasPendingWrites) { authoritative = false; return; }
+    const wasAuthoritative = authoritative;
+    authoritative = true;
+    const confirmed = (wasAuthoritative ? snapshot.docChanges().filter(change => change.type !== "removed").map(change => change.doc) : snapshot.docs).map(item => item.data() as ProgressEvent);
+    const changed = remoteEvents.confirmLive(uid, confirmed, Date.now());
+    lastListenerConfirmation = Date.now();
+    if (changed || !wasAuthoritative) scheduleProgressSync();
+  }, () => {
+    if (version !== listenerVersion) return;
+    stopRemoteListener();
+    // Existing periodic sync retries using a full authoritative read.
+  });
+}
 function updateSyncState(next: Partial<ProgressSyncState>) {
   lastSyncState = { ...lastSyncState, ...next };
   for (const listener of syncStateListeners) listener(lastSyncState);
@@ -232,11 +272,13 @@ async function pullProgress(uid: string, forceRemote: boolean) {
 
 export async function synchronizeProgress(forceRemote = true): Promise<void> {
   const user = auth.currentUser;
+  if (authSwitchInProgress) return;
   if (!user || user.isAnonymous) {
     updateSyncState({ status: "guest", pendingCount: 0, lastSyncedAt: null });
     return;
   }
   if (isOffline()) {
+    stopRemoteListener();
     updateSyncState({ status: "offline", pendingCount: (await loadQueue(user.uid)).length });
     return;
   }
@@ -254,10 +296,11 @@ export async function synchronizeProgress(forceRemote = true): Promise<void> {
       pendingCount: (await loadQueue(user.uid)).length,
     });
     await ensureGuestBaseline(user.uid);
-    if (auth.currentUser?.uid !== user.uid) return;
+    if (auth.currentUser?.uid !== user.uid || authSwitchInProgress) return;
+    ensureRemoteListener(user.uid);
     const uploadedCount = await flushQueue(user.uid);
     const refreshed = await pullProgress(user.uid, forceRemote);
-    contactedServer = refreshed || uploadedCount > 0;
+    contactedServer = refreshed || uploadedCount > 0 || lastListenerConfirmation > Date.parse(lastSyncState.lastSyncedAt ?? "1970-01-01");
   })();
   try {
     await syncInFlight;
@@ -359,6 +402,7 @@ export function startProgressSync() {
     const previousUid = activeAuthenticatedUid;
     const nextUid = user && !user.isAnonymous ? user.uid : null;
     activeAuthenticatedUid = nextUid;
+    if (previousUid !== nextUid) { stopRemoteListener(); authSwitchInProgress = true; }
     if (!nextUid) {
       updateSyncState({ status: "guest", pendingCount: 0, lastSyncedAt: null });
     }
@@ -369,9 +413,11 @@ export function startProgressSync() {
           await syncInFlight?.catch(() => undefined);
           await prepareForAccountSwitch();
         }
-        if (nextUid) await synchronizeProgress();
+        if (activeAuthenticatedUid !== nextUid) return;
+        authSwitchInProgress = false;
+        if (nextUid) await synchronizeProgress(false);
       })
-      .catch(() => undefined);
+      .catch(() => { if (activeAuthenticatedUid === nextUid) authSwitchInProgress = false; });
   });
   const retry = () => void synchronizeProgress(true).catch(() => undefined);
   if (typeof window !== "undefined") window.addEventListener("online", retry);
@@ -379,6 +425,7 @@ export function startProgressSync() {
 }
 
 export async function prepareForAccountSwitch() {
+  stopRemoteListener();
   remoteEvents.clear();
   const generation = newId();
   const occurredAt = new Date().toISOString();

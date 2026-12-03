@@ -124,3 +124,18 @@ cache.clear();
 assert.equal(cache.needsRefresh("a", 60101), true);
 assert.deepEqual(cache.withPending("a", []), []);
 console.log("Progress event cache: confirmed uploads, deduplication, refresh and account isolation passed.");
+
+const liveCache = createProgressEventCache(60_000);
+assert.equal(liveCache.confirmLive("a",[baseline],100),true);
+assert.equal(liveCache.needsRefresh("a",120000),false);
+liveCache.acknowledge("a",[concurrent]);
+assert.equal(liveCache.confirmLive("a",[baseline],120001),false);
+assert.deepEqual(foldProgressEvents(liveCache.withPending("a",[])).stats,merged.stats);
+assert.equal(liveCache.confirmLive("a",[reset],120002),true);
+assert.deepEqual(foldProgressEvents(liveCache.withPending("a",[])).stats,{});
+liveCache.disconnect("a");
+assert.equal(liveCache.needsRefresh("a",120003),true);
+liveCache.confirmLive("b",[incorrect],120004);
+assert.deepEqual(liveCache.withPending("a",[]),[]);
+assert.equal(liveCache.withPending("b",[]).length,1);
+console.log("Live event cache: incremental merges, disconnect and account isolation passed.");
