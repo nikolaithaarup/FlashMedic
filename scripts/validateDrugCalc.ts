@@ -155,7 +155,7 @@ for(const topic of DRUG_TOPICS)for(let i=0;i<80;i++){
  const raw=ex?.kind==='audit'?JSON.stringify({values:[],choice:ex.correctIndex}):ex?.kind==='fields'?JSON.stringify({values:ex.fields.map(f=>String(f.answer)),choice:null}):String(q.correctAnswer);
  if(evaluateDrugResponse(q,raw)!==true||evaluateDrugResponse(q,'')!==null)throw new Error('Varied response failed '+topic.id);
  if(ex?.kind==='audit'){
-  if(evaluateDrugResponse(q,JSON.stringify({values:[],choice:0}))!==false||evaluateDrugResponse(q,JSON.stringify({values:[],choice:null}))!==null||evaluateDrugResponse(q,String(q.correctAnswer))!==null)throw new Error('Audit must accept only a selected line');
+  if(evaluateDrugResponse(q,JSON.stringify({values:[],choice:(ex.correctIndex+1)%ex.options.length}))!==false||evaluateDrugResponse(q,JSON.stringify({values:[],choice:null}))!==null||evaluateDrugResponse(q,String(q.correctAnswer))!==null)throw new Error('Audit must accept only a selected line');
  }else if(ex?.kind==='fields'){
   const values=ex.fields.map(f=>String(f.answer));values[0]=String(ex.fields[0].answer+1);
   if(evaluateDrugResponse(q,JSON.stringify({values,choice:null}))!==false)throw new Error('Partial error accepted');
@@ -243,3 +243,6 @@ for (const {id} of DRUG_TOPICS) {
  if(seen.size!==count)throw new Error('Family coverage failed for '+id+': '+seen.size+' / '+count);
  console.log(id+': '+count+' distinct families verified');
 }
+
+const errorPositions=new Set<number>();for(let i=0;i<18;i++){const e=generateDrugCalcQuestion(['errorCheck'],'varied').exercise;if(e?.kind!=='audit')throw new Error('Find regnefejlen must use choices');errorPositions.add(e.correctIndex);}
+if(errorPositions.size!==3)throw new Error('The first error must vary between calculation lines');

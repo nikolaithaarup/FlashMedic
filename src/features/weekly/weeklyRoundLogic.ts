@@ -25,3 +25,8 @@ export function selectMatchTile(board: MatchBoard, side: 'left'|'right', id: str
   }
   return {left:null,right:null,matches};
 }
+
+export function wordAnswerPoints(correct:boolean,remaining:number,duration:number):number {
+  if(!correct||remaining<=0)return 0;
+  return Math.max(1000,5000-Math.max(0,duration-remaining-5)*160);
+}

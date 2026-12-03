@@ -87,8 +87,8 @@ export function useWeeklyLock(
   // ✅ In dev mode, locking is a no-op
   const lock = async () => {
     if (effectiveIgnoreLocks) return;
-    setRawLocked(true);
     await persistWeeklyAttemptLock(appStorage, storageKey);
+    setRawLocked(true);
   };
 
   // ✅ Allow unlock always (useful for debugging)

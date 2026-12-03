@@ -39,6 +39,7 @@ import {
 import { WeeklyPackValidationError } from "../../services/weeklyPackValidation";
 import { submitWeeklyResultReliably } from "../../services/weeklyPendingUploadService";
 import { getWeeklyLockKey, useWeeklyLock } from "./useWeeklyLock";
+import { remainingRoundSeconds, wordAnswerPoints } from "./weeklyRoundLogic";
 
 import {
   loadThisWeeksWordPack,
@@ -56,10 +57,6 @@ function formatSeconds(totalSeconds: number): string {
   const mm = minutes.toString().padStart(2, "0");
   const ss = seconds.toString().padStart(2, "0");
   return `${mm}:${ss}`;
-}
-
-function getRound(rounds: WeeklyWordRound[], roundNumber: number) {
-  return rounds.find((r) => r.round === roundNumber) ?? rounds[0] ?? null;
 }
 
 async function ensureAuthUid(): Promise<string> {
@@ -140,6 +137,9 @@ export function WeeklyWordScreen({
   const [inputFocused, setInputFocused] = useState(false);
   const [guessError, setGuessError] = useState(false);
   const submittedRef = useRef(false);
+  const startedAt = useRef(0);
+  const advancedRef = useRef(false);
+  const savingRef = useRef<Promise<void> | null>(null);
   const startingRef = useRef(false);
   const [result, setResult] = useState<"idle" | "correct" | "wrong">("idle");
 
@@ -149,10 +149,7 @@ export function WeeklyWordScreen({
   const [showResults, setShowResults] = useState(false);
 
 
-  const currentRoundData = useMemo(
-    () => getRound(rounds, round),
-    [rounds, round],
-  );
+  const currentRoundData = rounds[round-1] ?? null;
 
   const weeklyTopicsBullets = useMemo(() => {
     // Show ONE weekly topic like MCQ (instead of difficulty/length meta)
@@ -194,7 +191,7 @@ export function WeeklyWordScreen({
         setWeekKey(res.weekKey);
         setResolution(res.resolution);
         setTopicTitle(res.pack.topicTitle || "Ugens emne");
-        setRounds(res.pack.rounds || []);
+        setRounds((res.pack.rounds || []).slice().sort((a,b)=>a.round-b.round));
         setLoadStatus("ready");
       } catch (e) {
         console.error("Failed to load weekly Word pack", e);
@@ -217,27 +214,19 @@ export function WeeklyWordScreen({
     };
   }, [devWeekKey, loadVersion]);
 
-  // ---- Timer ----
+  // Timers continue to reflect elapsed time after browser suspension.
   useEffect(() => {
     if (!started) return;
-
-    if (secondsLeft <= 0) {
-      if (submittedRef.current) return;
-      submittedRef.current = true;
-      Keyboard.dismiss();
-      setStarted(false);
-      setFinished(true);
-      setResult("wrong");
-      setRoundScore(0);
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => prev - 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [started, secondsLeft]);
+    const tick=()=>{
+      if(submittedRef.current)return;
+      const remaining=remainingRoundSeconds(startedAt.current,WEEKLY_WORD_TIME_LIMIT_DEFAULT,Date.now());
+      setSecondsLeft(remaining);
+      if(!remaining) finishRound(0,false);
+    };
+    tick();
+    const interval=setInterval(tick,200);
+    return ()=>clearInterval(interval);
+  }, [started,round]);
 
   const hardResetUi = () => {
     setStarted(false);
@@ -272,7 +261,8 @@ export function WeeklyWordScreen({
   };
 
   const handleBack = () => {
-    if (started && !finished) {
+    if ((started || finished) && (!finished || round < maxRounds)) {
+      if(Platform.OS==='web'&&typeof window!=='undefined'){if(window.confirm('Afslut spil? Du har kun én chance pr. uge.'))void lockAndExit();return;}
       Alert.alert(
         "Afslut spil?",
         "Er du sikker på, at du vil afslutte spillet? Du har kun én chance pr. uge.",
@@ -304,7 +294,7 @@ export function WeeklyWordScreen({
   });
 
   const startRound = (roundNumber: number, resetSession: boolean) => {
-    const rd = getRound(rounds, roundNumber);
+    const rd = rounds[roundNumber-1];
 
     if (!rd) {
       Alert.alert("Intet indhold", "Der er ingen ordrunder til denne uge endnu.");
@@ -323,6 +313,7 @@ export function WeeklyWordScreen({
     if (resetSession) setTotalScore(0);
 
     submittedRef.current = false;
+    startedAt.current=Date.now();
     setGuessError(false);
     setInputFocused(false);
     setRound(roundNumber);
@@ -366,8 +357,8 @@ export function WeeklyWordScreen({
       return;
     }
 
-    const firstRound =
-      rounds.slice().sort((a, b) => a.round - b.round)[0]?.round ?? 1;
+    const firstRound = 1;
+    savingRef.current=null;
 
     startingRef.current = true;
     if (!lock.ignoreLocks) {
@@ -389,32 +380,15 @@ export function WeeklyWordScreen({
   };
 
   const handleGuess = (value = guess) => {
-    if (!started || secondsLeft <= 0 || submittedRef.current) return;
+    if (!started || submittedRef.current) return;
+    const remaining=remainingRoundSeconds(startedAt.current,WEEKLY_WORD_TIME_LIMIT_DEFAULT,Date.now());
+    if(!remaining){setSecondsLeft(0);finishRound(0,false);return;}
     const trimmed = normalizeWeeklyGuess(value);
     if (!trimmed) { setGuessError(true); return; }
-    submittedRef.current = true;
     setGuess(value);
-    Keyboard.dismiss();
-    const target = normalizeWeeklyGuess(wordOriginal);
-    let s = 0;
-
-    if (trimmed === target) {
-      const elapsed = WEEKLY_WORD_TIME_LIMIT_DEFAULT - secondsLeft;
-      if (elapsed <= 5) s = 5000;
-      else {
-        const extraSeconds = elapsed - 5;
-        s = Math.max(1000, 5000 - extraSeconds * 160);
-      }
-      setResult("correct");
-    } else {
-      s = 0;
-      setResult("wrong");
-    }
-
-    setRoundScore(s);
-    setTotalScore((prev) => prev + s);
-    setStarted(false);
-    setFinished(true);
+    setSecondsLeft(remaining);
+    const correct=trimmed===normalizeWeeklyGuess(wordOriginal);
+    finishRound(wordAnswerPoints(correct,remaining,WEEKLY_WORD_TIME_LIMIT_DEFAULT),correct);
   };
 
   const finishRun = async (finalScore: number) => {
@@ -447,13 +421,28 @@ export function WeeklyWordScreen({
     }
   };
 
+  const finishRound=(points:number,correct:boolean)=>{
+    if(submittedRef.current)return;
+    submittedRef.current=true;
+    advancedRef.current=false;
+    Keyboard.dismiss();
+    setResult(correct?"correct":"wrong");
+    setRoundScore(points);
+    setTotalScore(totalScore+points);
+    setStarted(false);
+    setFinished(true);
+    // Queue the final result as soon as the last answer is finalized, not only on dismissal.
+    if(round>=maxRounds&&!savingRef.current)savingRef.current=finishRun(totalScore+points);
+  };
+
   const handleShowResults = () => {
     if (!finished) return;
     setShowResults(true);
   };
 
   const handleNextRound = () => {
-    if (round >= maxRounds) return;
+    if (!finished || advancedRef.current || round >= maxRounds) return;
+    advancedRef.current=true;
     startRound(round + 1, false);
   };
 
@@ -461,7 +450,7 @@ export function WeeklyWordScreen({
     setShowResults(false);
 
     if (round >= maxRounds) {
-      await finishRun(totalScore);
+      await savingRef.current;
       hardResetUi();
       onBack();
       return;

@@ -206,3 +206,6 @@ board=selectMatchTile(board,'right','B');board=selectMatchTile(board,'left','C')
 if(Object.keys(board.matches).length)throw new Error('Selecting an existing pair must undo it');
 board=selectMatchTile(board,'left','A');board=selectMatchTile(board,'left','A');if(board.left!==null)throw new Error('Selection cannot be cleared');
 console.log('Weekly elapsed clock, unchanged scoring, bidirectional pairing, reassignment and undo validated.');
+
+import {wordAnswerPoints} from '../src/features/weekly/weeklyRoundLogic';
+if(wordAnswerPoints(true,25,30)!==5000||wordAnswerPoints(true,24,30)!==4840||wordAnswerPoints(true,0,30)!==0||wordAnswerPoints(false,30,30)!==0)throw new Error('Word scoring changed');

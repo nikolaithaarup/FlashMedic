@@ -221,7 +221,7 @@ export function WeeklyMatchScreen({
     if (!timerRunning) return;
     if (!started || finished) return;
 
-    const tick=()=>setTimerSeconds(elapsedRoundSeconds(startedAt.current,Date.now()));
+    const tick=()=>{if(!submittedRef.current)setTimerSeconds(elapsedRoundSeconds(startedAt.current,Date.now()));};
     tick();
     const interval = setInterval(tick, 200);
 
@@ -328,7 +328,6 @@ export function WeeklyMatchScreen({
 
     setBoard(emptyMatchBoard());
     submittedRef.current=false;
-    advancedRef.current=false;
     startedAt.current=Date.now();
 
     setCorrectCount(0);
@@ -431,6 +430,7 @@ export function WeeklyMatchScreen({
     const total = pairs.length;
     if (total === 0 || Object.keys(matches).length===0) return;
     submittedRef.current=true;
+    advancedRef.current=false;
     const elapsed=elapsedRoundSeconds(startedAt.current,Date.now());
     setTimerSeconds(elapsed);
 
