@@ -12,6 +12,12 @@ async function main(){
  values.set("legacy","4");
  assert.equal(await appStorage.updateItem("legacy",raw=>String(Number(raw)+1)),"5");
  assert.equal(values.has("legacy"),false);
+ values.set("legacy-race","4");
+ await Promise.all([
+   appStorage.getItem("legacy-race"),
+   appStorage.updateItem("legacy-race", raw => String(Number(raw) + 1)),
+ ]);
+ assert.equal(await appStorage.getItem("legacy-race"),"5");
  await assert.rejects(appStorage.updateItem("counter",()=>{throw new Error("invalid");}));
  assert.equal(await appStorage.getItem("counter"),"30");
  console.log("Atomic IndexedDB counter and identity creation passed.");

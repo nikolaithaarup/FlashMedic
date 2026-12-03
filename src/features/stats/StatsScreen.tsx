@@ -71,11 +71,33 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
   const weakTopics = topics.filter(({dataQuality}) => dataQuality === "usable").slice(0,3);
   const recentTopics = [...topics].filter(topic=>topic.lastPracticedAt).sort((a,b)=>(b.lastPracticedAt??"").localeCompare(a.lastPracticedAt??"")).slice(0,4);
   const [expanded,setExpanded] = useState<string[]>([]);
-  const [moduleProgress, setModuleProgress] = useState<ModuleProgress>({});
-  const [moduleError, setModuleError] = useState(false);
-  const [moduleScope, setModuleScope] = useState<"local" | "cloud" | "pending">("local");
+  const [moduleSnapshot, setModuleSnapshot] = useState<{
+    owner: string;
+    progress: ModuleProgress;
+    scope: "local" | "cloud" | "pending";
+    error?: boolean;
+  }>();
   const [moduleRetry, setModuleRetry] = useState(0);
-  useEffect(() => { let active = true; setModuleProgress({}); setModuleError(false); setModuleScope("local"); if (moduleOwner) void loadSyncedModuleProgress(moduleOwner).then(value => { if (active) { setModuleProgress(value.progress); setModuleScope(value.scope); } }).catch(() => { if (active) setModuleError(true); }); return () => { active = false; }; }, [moduleOwner, moduleRetry]);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    const retry = () => setModuleRetry(n => n + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
+  useEffect(() => {
+    if (!moduleOwner) return;
+    let active = true;
+    void loadSyncedModuleProgress(moduleOwner)
+      .then(value => { if (active) setModuleSnapshot({ owner: moduleOwner, ...value }); })
+      .catch(() => {
+        if (active) setModuleSnapshot({ owner: moduleOwner, progress: {}, scope: "local", error: true });
+      });
+    return () => { active = false; };
+  }, [moduleOwner, moduleRetry]);
+  const currentModules = moduleSnapshot?.owner === moduleOwner ? moduleSnapshot : undefined;
+  const moduleProgress = currentModules?.progress ?? {};
+  const moduleScope = currentModules?.scope ?? "local";
+  const moduleError = currentModules?.error ?? false;
   const moduleLabels: Record<TrainingModule, string> = { drug: "Lægemiddelregning", ekg: "EKG-analyse", vgas: "VGAS & CRP", cases: "Patientcases" };
   const percent = (value:number)=>Math.round(Math.min(100,Math.max(0,value)));
   const progress = (value:number) => <View style={styles.track}><View style={[styles.fill,{width:`${percent(value)}%`}]}/></View>;
