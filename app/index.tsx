@@ -33,6 +33,7 @@ import StatsScreen from "../src/features/stats/StatsScreen";
 import {
   DAILY_TEN_CARD_COUNT,
   selectDailyTenCards,
+  selectPersonalDailyTenCards,
 } from "../src/features/daily/dailyTen";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
@@ -372,6 +373,9 @@ export default function Index() {
   const [quizCompleted, setQuizCompleted] = useState(false);
   const quizCompletedRef = useRef(false);
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
+  const [pausedFor, setPausedFor] = useState<string | null>(null);
+  const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
+  useEffect(() => { if (screen === "quiz" || !trainingOwner || (pausedFor !== null && pausedFor !== trainingOwner)) setPausedFor(null); }, [screen, trainingOwner, pausedFor]);
   const [examSessionCards, setExamSessionCards] = useState<Flashcard[]>([]);
   const [examAnswers, setExamAnswers] = useState<ExamSessionAnswer[]>([]);
   const [examSummary, setExamSummary] = useState<ExamSummary | null>(null);
@@ -798,7 +802,7 @@ export default function Index() {
       return;
     }
 
-    beginQuizSession(dailyTenCards, "daily-10", { shuffleCards: false });
+    beginQuizSession(selectPersonalDailyTenCards(cards, personalStats ?? {}, new Date()), "daily-10", { shuffleCards: false });
   };
 
   const handleStartExamMode = () => {
@@ -938,6 +942,7 @@ export default function Index() {
   };
 
   const handleHome = () => {
+    setPausedFor(null);
     setScreen("home");
     setCurrentCard(null);
     setShowAnswer(false);
@@ -1004,7 +1009,7 @@ export default function Index() {
     const mailtoSubject = encodeURIComponent(subject);
     const mailtoBody = encodeURIComponent(body);
     const url = `mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
-    Linking.openURL(url);
+    try { await Linking.openURL(url); } catch { setContactMessage(body); setScreen("contact"); }
   };
 
   // ---------- Spaced repetition actions ----------
@@ -1267,6 +1272,7 @@ export default function Index() {
         trainingMode={trainingMode}
         onPrevious={handlePreviousQuestion}
         onHome={handleHome}
+        onPause={trainingMode !== "exam" && !quizCompleted && trainingOwner ? () => { setPausedFor(trainingOwner); setScreen("home"); } : undefined}
         onMarkKnown={handleMarkKnown}
         onMarkUnknown={handleMarkUnknown}
         onReportError={handleReportError}
@@ -1515,6 +1521,7 @@ export default function Index() {
   // HOME
   return (
     <HomeScreen
+      onResume={pausedFor && pausedFor === trainingOwner && currentCard && !quizCompleted ? () => setScreen("quiz") : undefined}
       onSelectTab={setScreen}
       headingFont={headingFont}
       subtitleFont={subtitleFont}
