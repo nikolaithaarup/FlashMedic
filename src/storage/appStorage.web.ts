@@ -66,7 +66,41 @@ async function setItems(entries: readonly (readonly [string, string])[]) {
   });
 }
 
+/** Migrate legacy values and update the database in the same transaction. */
+async function updateStoredItem<T extends string | null>(
+  key: string,
+  update: (current: string | null) => T,
+): Promise<T> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.get(key);
+    let next: T;
+    let cause: unknown;
+    request.onsuccess = () => {
+      try {
+        const current = typeof request.result === "string" ? request.result : window.localStorage.getItem(key);
+        next = update(current);
+        if (next !== null) store.put(next, key);
+      } catch (error) {
+        cause = error;
+        transaction.abort();
+      }
+    };
+    transaction.oncomplete = () => {
+      database.close();
+      try { window.localStorage.removeItem(key); } catch { /* IndexedDB is authoritative. */ }
+      resolve(next);
+    };
+    transaction.onerror = transaction.onabort = () => {
+      database.close();
+      reject(cause ?? transaction.error ?? new Error("Atomic storage update failed."));
+    };
+  });
+}
 export const appStorage = {
+  updateItem: (key: string, update: (current: string | null) => string) => updateStoredItem(key, update),
   async getItem(key: string): Promise<string | null> {
     const stored = await runRequest<IDBValidKey | string | undefined>(
       "readonly",
@@ -76,12 +110,7 @@ export const appStorage = {
 
     // AsyncStorage for web historically used localStorage. Migrate lazily so
     // existing web users keep their progress when moving to IndexedDB.
-    const legacyValue = window.localStorage.getItem(key);
-    if (legacyValue !== null) {
-      await this.setItem(key, legacyValue);
-      window.localStorage.removeItem(key);
-    }
-    return legacyValue;
+    return updateStoredItem(key, (current) => current);
   },
 
   async setItem(key: string, value: string) {

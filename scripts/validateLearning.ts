@@ -158,3 +158,11 @@ const parsedCheckpoint = parseTrainingCheckpoint(JSON.stringify(checkpointFixtur
 if (!parsedCheckpoint || restoreTrainingCheckpoint(parsedCheckpoint, cards)?.upcoming.map(item => item.id).join(",") !== "a,c") throw new Error("Checkpoint must preserve repetition order.");
 if (restoreTrainingCheckpoint(checkpointFixture, cards.filter(item => item.id !== "a")) !== null) throw new Error("Missing current card must not restore.");
 try { parseTrainingCheckpoint(JSON.stringify({...checkpointFixture, mode:"exam"})); throw new Error("Exam checkpoint accepted"); } catch (error) { if (String(error).includes("Exam checkpoint accepted")) throw error; }
+
+import { deviceCounters, dominates, sumDeviceCounters } from "../src/features/stats/moduleCounters";
+const d1 = deviceCounters("device-1", { drug: { correct: 3, total: 4 } });
+const d2 = deviceCounters("device-2", { drug: { correct: 4, total: 5 }, ekg: { correct: 1, total: 2 } });
+const oldD1 = deviceCounters("device-1", { drug: { correct: 2, total: 3 } });
+if (!dominates(d1, oldD1) || dominates(oldD1, d1)) throw new Error("Module counter monotonicity failed");
+const aggregate = sumDeviceCounters([d1, d2, oldD1, d1]);
+if (aggregate.drug?.correct !== 7 || aggregate.drug.total !== 9 || aggregate.ekg?.total !== 2) throw new Error("Module device aggregation must be idempotent");

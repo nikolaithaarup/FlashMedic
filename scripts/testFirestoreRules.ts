@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 import path from "node:path";
 import {
   assertFails,
@@ -8,11 +9,13 @@ import {
 import {
   collection,
   collectionGroup,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
   setDoc,
 } from "firebase/firestore";
+import { deviceCounters, sumDeviceCounters, type DeviceCounters } from "../src/features/stats/moduleCounters";
 
 async function main() {
   const projectId = "demo-flashmedic";
@@ -83,6 +86,37 @@ try {
   }).firestore();
   const guest = testEnvironment.unauthenticatedContext().firestore();
   const eventRef = doc(alice, "flashmedic_users/alice/progressEvents", event.eventId);
+
+  const deviceId = "device-0123456789abcdef";
+  const devicePath = "flashmedic_users/alice/moduleDevices/" + deviceId;
+  const zero = { correct: 0, total: 0 };
+  const aggregate = { version: 1, deviceId, drug: { correct: 2, total: 3 }, ekg: zero, vgas: zero, cases: zero };
+  await assertSucceeds(setDoc(doc(alice, devicePath), aggregate));
+  await assertSucceeds(setDoc(doc(alice, devicePath), aggregate));
+  await assertSucceeds(setDoc(doc(alice, devicePath), {...aggregate, drug: { correct: 3, total: 4 }}));
+  await assertFails(setDoc(doc(alice, devicePath), aggregate));
+  await assertFails(setDoc(doc(alice, devicePath), {...aggregate, drug: { correct: 5, total: 4 }}));
+  await assertFails(setDoc(doc(alice, devicePath), {...aggregate, privateNote: "unexpected"}));
+  await assertFails(setDoc(doc(bob, devicePath), aggregate));
+  await assertFails(getDoc(doc(bob, devicePath)));
+  await assertFails(getDocs(collection(bob, "flashmedic_users/alice/moduleDevices")));
+  await assertFails(getDoc(doc(guest, devicePath)));
+  await assertFails(setDoc(doc(anonymousUser, "flashmedic_users/anonymous-user/moduleDevices/" + deviceId), aggregate));
+  await assertFails(deleteDoc(doc(alice, devicePath)));
+  await assertSucceeds(getDoc(doc(alice, devicePath)));
+  const secondDevice = testEnvironment.authenticatedContext("alice", {
+    synapse_email_verified: true,
+    synapse_portal_user_id: "alice",
+  }).firestore();
+  const secondId = "device-0123456789fedcba";
+  await assertSucceeds(setDoc(
+    doc(secondDevice, "flashmedic_users/alice/moduleDevices", secondId),
+    deviceCounters(secondId, { drug: { correct: 1, total: 3 } }),
+  ));
+  const devices = await assertSucceeds(getDocs(collection(alice, "flashmedic_users/alice/moduleDevices")));
+  assert.deepEqual(sumDeviceCounters(devices.docs.map(item => item.data() as DeviceCounters)), {
+    drug: { correct: 4, total: 7 },
+  });
 
   await assertSucceeds(setDoc(eventRef, event));
   await assertSucceeds(setDoc(eventRef, event));
