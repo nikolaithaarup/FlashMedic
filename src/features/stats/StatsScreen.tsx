@@ -14,7 +14,7 @@ import { deriveTopicStats, selectMistakeReviewCards } from "../flashcards/learni
 import { Card, EmptyState, PrimaryButton, Screen, SecondaryButton, ToolPageHeader } from "../../ui/primitives";
 import { useStats, type StatsMap } from "./StatsContext";
 import { getPersonalTotals } from "./statsSelectors";
-import { loadModuleProgress, type ModuleProgress, type TrainingModule } from "./moduleProgress";
+import { loadSyncedModuleProgress, type ModuleProgress, type TrainingModule } from "./moduleProgress";
 
 type Props = {
   moduleOwner?: string | null;
@@ -73,7 +73,9 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
   const [expanded,setExpanded] = useState<string[]>([]);
   const [moduleProgress, setModuleProgress] = useState<ModuleProgress>({});
   const [moduleError, setModuleError] = useState(false);
-  useEffect(() => { let active = true; setModuleProgress({}); setModuleError(false); if (moduleOwner) void loadModuleProgress(moduleOwner).then(value => { if (active) setModuleProgress(value); }).catch(() => { if (active) setModuleError(true); }); return () => { active = false; }; }, [moduleOwner]);
+  const [moduleScope, setModuleScope] = useState<"local" | "cloud" | "pending">("local");
+  const [moduleRetry, setModuleRetry] = useState(0);
+  useEffect(() => { let active = true; setModuleProgress({}); setModuleError(false); setModuleScope("local"); if (moduleOwner) void loadSyncedModuleProgress(moduleOwner).then(value => { if (active) { setModuleProgress(value.progress); setModuleScope(value.scope); } }).catch(() => { if (active) setModuleError(true); }); return () => { active = false; }; }, [moduleOwner, moduleRetry]);
   const moduleLabels: Record<TrainingModule, string> = { drug: "Lægemiddelregning", ekg: "EKG-analyse", vgas: "VGAS & CRP", cases: "Patientcases" };
   const percent = (value:number)=>Math.round(Math.min(100,Math.max(0,value)));
   const progress = (value:number) => <View style={styles.track}><View style={[styles.fill,{width:`${percent(value)}%`}]}/></View>;
@@ -174,7 +176,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       </Card>
 
       <Text style={[styles.sectionLabel, styles.subjectLabel]}>ØVRIG TRÆNING</Text>
-      <Card variant="subtle"><Text style={styles.subjectMeta}>Nye resultater på denne enhed · endnu ikke synkroniseret</Text>{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</Card>
+      <Card variant="subtle"><Text style={styles.subjectMeta}>{moduleScope === "cloud" ? "Resultater på tværs af synkroniserede enheder" : moduleScope === "pending" ? "Resultater på denne enhed · synkronisering afventer" : "Resultater på denne enhed"}</Text>{moduleScope === "pending" ? <SecondaryButton label="Prøv synkronisering igen" onPress={() => setModuleRetry(n => n + 1)} /> : null}{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</Card>
       {recentTopics.length>0&&<>
         <Text style={[styles.sectionLabel,styles.subjectLabel]}>SENEST ØVET</Text>
         <Card variant="subtle">{recentTopics.map(topic=><View key={topic.key} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.subject}</Text></View><Text style={styles.subjectMeta}>{new Date(topic.lastPracticedAt!).toLocaleDateString("da-DK",{day:"numeric",month:"short"})}</Text></View>)}</Card>

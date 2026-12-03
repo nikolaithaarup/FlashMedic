@@ -151,3 +151,11 @@ import { selectPersonalDailyTenCards } from "../src/features/daily/dailyTen";
 const dailyPool = Array.from({ length: 20 }, (_, i) => card("daily-" + i, "Emne"));
 const personalDaily = selectPersonalDailyTenCards(dailyPool, { "daily-19": { seen: 4, correct: 0, incorrect: 4, lastSeen: null } }, new Date(2026, 0, 1));
 if (personalDaily.length !== 10 || new Set(personalDaily.map(item => item.id)).size !== 10 || !personalDaily.some(item => item.id === "daily-19")) throw new Error("Personal Daily10 failed.");
+
+import { deviceCounters, dominates, sumDeviceCounters } from "../src/features/stats/moduleCounters";
+const d1 = deviceCounters("device-1", { drug: { correct: 3, total: 4 } });
+const d2 = deviceCounters("device-2", { drug: { correct: 4, total: 5 }, ekg: { correct: 1, total: 2 } });
+const oldD1 = deviceCounters("device-1", { drug: { correct: 2, total: 3 } });
+if (!dominates(d1, oldD1) || dominates(oldD1, d1)) throw new Error("Module counter monotonicity failed");
+const aggregate = sumDeviceCounters([d1, d2, oldD1, d1]);
+if (aggregate.drug?.correct !== 7 || aggregate.drug.total !== 9 || aggregate.ekg?.total !== 2) throw new Error("Module device aggregation must be idempotent");

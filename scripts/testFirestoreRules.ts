@@ -84,6 +84,22 @@ try {
   const guest = testEnvironment.unauthenticatedContext().firestore();
   const eventRef = doc(alice, "flashmedic_users/alice/progressEvents", event.eventId);
 
+  const deviceId = "device-0123456789abcdef";
+  const devicePath = "flashmedic_users/alice/moduleDevices/" + deviceId;
+  const zero = { correct: 0, total: 0 };
+  const aggregate = { version: 1, deviceId, drug: { correct: 2, total: 3 }, ekg: zero, vgas: zero, cases: zero };
+  await assertSucceeds(setDoc(doc(alice, devicePath), aggregate));
+  await assertSucceeds(setDoc(doc(alice, devicePath), aggregate));
+  await assertSucceeds(setDoc(doc(alice, devicePath), {...aggregate, drug: { correct: 3, total: 4 }}));
+  await assertFails(setDoc(doc(alice, devicePath), aggregate));
+  await assertFails(setDoc(doc(alice, devicePath), {...aggregate, drug: { correct: 5, total: 4 }}));
+  await assertFails(setDoc(doc(alice, devicePath), {...aggregate, privateNote: "unexpected"}));
+  await assertFails(setDoc(doc(bob, devicePath), aggregate));
+  await assertFails(getDoc(doc(bob, devicePath)));
+  await assertFails(getDoc(doc(guest, devicePath)));
+  await assertFails(setDoc(doc(anonymousUser, "flashmedic_users/anonymous-user/moduleDevices/" + deviceId), aggregate));
+  await assertSucceeds(getDoc(doc(alice, devicePath)));
+
   await assertSucceeds(setDoc(eventRef, event));
   await assertSucceeds(setDoc(eventRef, event));
   await assertSucceeds(getDoc(eventRef));

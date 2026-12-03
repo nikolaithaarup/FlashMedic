@@ -100,6 +100,84 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Private educational aggregate counters. No question text or clinical data.
+    function validModuleCounter(value) {
+      return value is map && value.keys().hasOnly(['correct', 'total'])
+        && value.keys().hasAll(['correct', 'total'])
+        && value.correct is int && value.total is int
+        && value.correct >= 0 && value.total >= value.correct && value.total <= 10000000;
+    }
+    function counterDoesNotDecrease(old, next) {
+      return next.correct >= old.correct
+        && next.total - next.correct >= old.total - old.correct;
+    }
+    function validModuleDevice(data, deviceId) {
+      return data.keys().hasOnly(['version', 'deviceId', 'drug', 'ekg', 'vgas', 'cases'])
+        && data.keys().hasAll(['version', 'deviceId', 'drug', 'ekg', 'vgas', 'cases'])
+        && data.version == 1 && data.deviceId == deviceId
+        && deviceId.matches('^[a-zA-Z0-9-]{16,128}
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_mcq_packs/{weekKey} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_match_packs/{weekKey} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_word_packs/{weekKey} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_results/{weekKey}/users/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_score_submissions/{submissionId} {
+      allow read, write: if false;
+    }
+    match /weekly_leaderboards/{weekKey}/users/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_leaderboards/{weekKey}/meta/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_all_time/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /weekly_all_time_meta/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{parentPath=**}/cards/{cardId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && validModuleCounter(data.drug) && validModuleCounter(data.ekg)
+        && validModuleCounter(data.vgas) && validModuleCounter(data.cases);
+    }
+    match /flashmedic_users/{uid}/moduleDevices/{deviceId} {
+      allow read: if isVerifiedSynapseUser(uid);
+      allow create: if isVerifiedSynapseUser(uid) && validModuleDevice(request.resource.data, deviceId);
+      allow update: if isVerifiedSynapseUser(uid) && validModuleDevice(request.resource.data, deviceId)
+        && counterDoesNotDecrease(resource.data.drug, request.resource.data.drug)
+        && counterDoesNotDecrease(resource.data.ekg, request.resource.data.ekg)
+        && counterDoesNotDecrease(resource.data.vgas, request.resource.data.vgas)
+        && counterDoesNotDecrease(resource.data.cases, request.resource.data.cases);
+      allow delete: if false;
+    }
+
     match /weekly_index/{docId} {
       allow read: if true;
       allow write: if false;
