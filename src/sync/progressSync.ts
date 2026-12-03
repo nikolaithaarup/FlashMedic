@@ -1,10 +1,11 @@
-import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { collection, doc, getDocsFromServer, writeBatch } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 
 import { auth, db } from "../firebase/firebase";
 import { loadMistakes, saveMistakes } from "../storage/mistakes";
 import { appStorage } from "../storage/appStorage";
 import { createKeyedSerialExecutor } from "./serialExecutor";
+import { createProgressEventCache } from "./progressEventCache";
 import { loadStats, saveStats } from "../storage/stats";
 import type { Flashcard } from "../types/Flashcard";
 import type { FlashcardTrainingMode } from "../types/Learning";
@@ -45,6 +46,8 @@ let lastSyncState: ProgressSyncState = {
 let started = false;
 let syncInFlight: Promise<void> | null = null;
 let syncRequested = false;
+let remoteRefreshRequested = false;
+const remoteEvents = createProgressEventCache(60_000);
 let activeAuthenticatedUid: string | null = null;
 let authTransition: Promise<void> = Promise.resolve();
 const mutateQueue = createKeyedSerialExecutor();
@@ -56,7 +59,7 @@ function scheduleProgressSync() {
   if (scheduledSync !== null) return;
   scheduledSync = setTimeout(() => {
     scheduledSync = null;
-    void synchronizeProgress().catch(() => undefined);
+    void synchronizeProgress(false).catch(() => undefined);
   }, 2000);
 }
 
@@ -187,6 +190,7 @@ async function ensureGuestBaseline(uid: string) {
 }
 
 async function flushQueue(uid: string) {
+  let uploadedCount = 0;
   let queue = await loadQueue(uid);
   while (queue.length > 0) {
     const chunk = queue.slice(0, 200);
@@ -194,7 +198,10 @@ async function flushQueue(uid: string) {
     for (const event of chunk) {
       batch.set(doc(db, "flashmedic_users", uid, "progressEvents", event.eventId), event);
     }
+    if (auth.currentUser?.uid !== uid) throw new Error("Account changed during progress upload");
     await batch.commit();
+    if (auth.currentUser?.uid === uid) remoteEvents.acknowledge(uid, chunk);
+    uploadedCount += chunk.length;
     const uploaded = new Set(chunk.map((event) => event.eventId));
     await mutateQueue(uid, async () => {
       const remaining = (await loadQueue(uid)).filter((event) => !uploaded.has(event.eventId));
@@ -202,23 +209,28 @@ async function flushQueue(uid: string) {
     });
     queue = await loadQueue(uid);
   }
+  return uploadedCount;
 }
 
-async function pullProgress(uid: string) {
-  const snapshot = await getDocs(collection(db, "flashmedic_users", uid, "progressEvents"));
+async function pullProgress(uid: string, forceRemote: boolean) {
+  const refreshRemote = forceRemote || remoteEvents.needsRefresh(uid, Date.now());
+  if (refreshRemote) {
+    const snapshot = await getDocsFromServer(collection(db, "flashmedic_users", uid, "progressEvents"));
+    if (auth.currentUser?.uid !== uid) return false;
+    remoteEvents.replace(uid, snapshot.docs.map(item => item.data() as ProgressEvent), Date.now());
+  }
   const pending = await loadQueue(uid);
-  const events = [
-    ...snapshot.docs.map((item) => item.data() as ProgressEvent),
-    ...pending,
-  ];
+  const events = remoteEvents.withPending(uid, pending);
   const merged = foldProgressEvents(events);
-  if (auth.currentUser?.uid !== uid) return;
+  if (auth.currentUser?.uid !== uid) return false;
   await Promise.all([saveStats(merged.stats), saveMistakes(merged.mistakes)]);
+  if (auth.currentUser?.uid !== uid) return false;
   lastSnapshot = merged;
   for (const listener of listeners) listener(merged);
+  return refreshRemote;
 }
 
-export async function synchronizeProgress(): Promise<void> {
+export async function synchronizeProgress(forceRemote = true): Promise<void> {
   const user = auth.currentUser;
   if (!user || user.isAnonymous) {
     updateSyncState({ status: "guest", pendingCount: 0, lastSyncedAt: null });
@@ -230,17 +242,22 @@ export async function synchronizeProgress(): Promise<void> {
   }
   if (syncInFlight) {
     syncRequested = true;
+    remoteRefreshRequested ||= forceRemote;
     return syncInFlight;
   }
   syncRequested = false;
+  remoteRefreshRequested = false;
+  let contactedServer = false;
   syncInFlight = (async () => {
     updateSyncState({
       status: isOffline() ? "offline" : "syncing",
       pendingCount: (await loadQueue(user.uid)).length,
     });
     await ensureGuestBaseline(user.uid);
-    await flushQueue(user.uid);
-    await pullProgress(user.uid);
+    if (auth.currentUser?.uid !== user.uid) return;
+    const uploadedCount = await flushQueue(user.uid);
+    const refreshed = await pullProgress(user.uid, forceRemote);
+    contactedServer = refreshed || uploadedCount > 0;
   })();
   try {
     await syncInFlight;
@@ -255,14 +272,16 @@ export async function synchronizeProgress(): Promise<void> {
   }
   if (syncRequested) {
     syncRequested = false;
-    await synchronizeProgress();
+    const refresh = remoteRefreshRequested;
+    remoteRefreshRequested = false;
+    await synchronizeProgress(refresh);
     return;
   }
   if (auth.currentUser?.uid === user.uid && !auth.currentUser.isAnonymous) {
     updateSyncState({
       status: "synced",
       pendingCount: (await loadQueue(user.uid)).length,
-      lastSyncedAt: new Date().toISOString(),
+      lastSyncedAt: contactedServer ? new Date().toISOString() : lastSyncState.lastSyncedAt,
     });
   }
 }
@@ -354,12 +373,13 @@ export function startProgressSync() {
       })
       .catch(() => undefined);
   });
-  const retry = () => void synchronizeProgress().catch(() => undefined);
+  const retry = () => void synchronizeProgress(true).catch(() => undefined);
   if (typeof window !== "undefined") window.addEventListener("online", retry);
-  setInterval(retry, 30_000);
+  setInterval(() => void synchronizeProgress(false).catch(() => undefined), 30_000);
 }
 
 export async function prepareForAccountSwitch() {
+  remoteEvents.clear();
   const generation = newId();
   const occurredAt = new Date().toISOString();
   await Promise.all([

@@ -105,3 +105,22 @@ assert.notDeepEqual(
 );
 
 console.log("Validated retries, concurrent merges, reset events, queue preservation, and duplicate-import identity.");
+
+import { createProgressEventCache } from "../src/sync/progressEventCache";
+const cache = createProgressEventCache(60_000);
+assert.equal(cache.needsRefresh("a", 100), true);
+cache.replace("a", [baseline], 100);
+cache.acknowledge("a", [concurrent]);
+assert.equal(cache.needsRefresh("a", 101), false);
+assert.deepEqual(foldProgressEvents(cache.withPending("a", [concurrent])).stats, merged.stats);
+assert.equal(cache.needsRefresh("a", 60100), true);
+assert.equal(cache.needsRefresh("b", 101), true);
+assert.deepEqual(cache.withPending("b", []), []);
+cache.acknowledge("b", [incorrect]);
+assert.deepEqual(cache.withPending("b", []), []);
+cache.replace("a", [baseline, concurrent, reset], 60100);
+assert.deepEqual(foldProgressEvents(cache.withPending("a", [])).stats, {});
+cache.clear();
+assert.equal(cache.needsRefresh("a", 60101), true);
+assert.deepEqual(cache.withPending("a", []), []);
+console.log("Progress event cache: confirmed uploads, deduplication, refresh and account isolation passed.");
