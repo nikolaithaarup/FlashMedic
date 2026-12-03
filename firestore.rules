@@ -100,7 +100,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Private educational aggregate counters. No question text or clinical data.
+    // Private educational aggregate counters.
     function validModuleCounter(value) {
       return value is map && value.keys().hasOnly(['correct', 'total'])
         && value.keys().hasAll(['correct', 'total'])
@@ -115,55 +115,7 @@ service cloud.firestore {
       return data.keys().hasOnly(['version', 'deviceId', 'drug', 'ekg', 'vgas', 'cases'])
         && data.keys().hasAll(['version', 'deviceId', 'drug', 'ekg', 'vgas', 'cases'])
         && data.version == 1 && data.deviceId == deviceId
-        && deviceId.matches('^[a-zA-Z0-9-]{16,128}
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_mcq_packs/{weekKey} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_match_packs/{weekKey} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_word_packs/{weekKey} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_results/{weekKey}/users/{uid} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_score_submissions/{submissionId} {
-      allow read, write: if false;
-    }
-    match /weekly_leaderboards/{weekKey}/users/{uid} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_leaderboards/{weekKey}/meta/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_all_time/{uid} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /weekly_all_time_meta/{docId} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /{parentPath=**}/cards/{cardId} {
-      allow read: if true;
-      allow write: if false;
-    }
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
+        && deviceId.matches('^[a-zA-Z0-9-]{16,128}$')
         && validModuleCounter(data.drug) && validModuleCounter(data.ekg)
         && validModuleCounter(data.vgas) && validModuleCounter(data.cases);
     }
