@@ -137,11 +137,16 @@ try {
     mistakeIncorrectCount: null, mistakeReviewStatus: null,
   };
   const sharedStats = JSON.stringify({ "shared-private-snapshot": { seen: 1, correct: 0, incorrect: 1, lastSeen: null } });
+  const unverifiedBaseline = {
+    ...oldAttempt, eventId: "baseline-from-shared-projection", type: "baseline", cardId: "shared-private-baseline",
+    known: null, mode: null, seen: 3, correct: 2, incorrect: 1,
+  };
+  const legacyQueue = JSON.stringify([oldAttempt, unverifiedBaseline]);
   const a = await open(primary, [
     ["flashmedic_card_stats", sharedStats],
     ["flashmedic_sync_linked_uid_v1", alice],
     ["flashmedic_profile", JSON.stringify({ userId: alice, isAnonymous: false, nickname: "Fixture" })],
-    ["flashmedic_sync_queue_v1:" + alice, JSON.stringify([oldAttempt])],
+    ["flashmedic_sync_queue_v1:" + alice, legacyQueue],
   ]);
   const tab = await open(primary);
   const device = await open(secondDevice);
@@ -163,6 +168,8 @@ try {
   await flush(a);
   await waitCard(tab, alice, "legacy-queued", 1);
   assert.equal((await view(a)).progress.stats["shared-private-snapshot"], undefined);
+  assert.equal((await view(a)).progress.stats["shared-private-baseline"], undefined);
+  assert.equal(await a.evaluate(uid => window.progressTest.raw("flashmedic_sync_queue_v1:" + uid), alice), legacyQueue);
   assert.equal((await view(a)).progress.stats["guest-card"], undefined);
   await a.evaluate(() => window.progressTest.saveProfile("Alice private nickname"));
   const aliceBackup = await a.evaluate(uid => window.progressTest.backup(uid), alice);

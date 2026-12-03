@@ -64,8 +64,11 @@ export function createProgressRecords(storage: ProgressStorage) {
       version: 1, revision: 0, local: emptyProgress(), confirmed: null, pending: [], guestImports: [],
     };
     if (owner !== null) {
-      // The old queue was already keyed by Firebase UID. Retain the source for older clients and retries.
-      record.pending = parseProgressQueue(await storage.getItem(LEGACY_QUEUE + owner));
+      // Attempts and controls captured the signed-in UID. An old baseline could
+      // have been assembled from a shared projection during an account switch.
+      // Keep that source intact and recover confirmed baselines from Firestore.
+      const legacy = parseProgressQueue(await storage.getItem(LEGACY_QUEUE + owner));
+      record.pending = legacy.filter(event => event.type !== "baseline");
       return record;
     }
 
