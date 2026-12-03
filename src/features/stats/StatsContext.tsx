@@ -6,8 +6,8 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import {
@@ -19,32 +19,13 @@ import { loadMatchPackByWeekKey } from "../../services/weeklyMatchService";
 import { loadMcqPackByWeekKey } from "../../services/weeklyMcqService";
 import { loadWordPackByWeekKey } from "../../services/weeklyWordService";
 import { flushPendingWeeklyResults } from "../../services/weeklyPendingUploadService";
-import {
-  loadPersonalStats,
-  savePersonalStats,
-} from "./statsService";
-import { updateStatsForCard } from "../../storage/stats";
-import {
-  loadMistakes,
-  saveMistakes,
-  updateMistakeForAttempt,
-} from "../../storage/mistakes";
 import type { Flashcard } from "../../types/Flashcard";
 import type {
   FlashcardTrainingMode,
   MistakeReviewItem,
 } from "../../types/Learning";
 import type { StatsMap } from "../../types/Stats";
-import {
-  queueMistakeClear,
-  queueProgressAttempt,
-  queueProgressReset,
-  startProgressSync,
-  subscribeProgressSyncState,
-  subscribeSyncedProgress,
-  synchronizeProgress,
-  type ProgressSyncState,
-} from "../../sync/progressSync";
+import { progressSync, type ProgressSyncState } from "../../sync/progressSync";
 
 export type { CardStats, StatsMap } from "../../types/Stats";
 
@@ -75,11 +56,10 @@ type WeeklyGlobalState = {
 type StatsContextValue = {
   // Personal stats (flashcards / quiz)
   personalStats: StatsMap;
-  markCard: (cardId: string, known: boolean) => void;
   resetPersonalStats: () => void;
   mistakes: MistakeReviewItem[];
   mistakesHydrated: boolean;
-  recordMistakeAttempt: (
+  recordFlashcardAttempt: (
     card: Flashcard,
     known: boolean,
     mode: FlashcardTrainingMode,
@@ -110,161 +90,23 @@ function safeText(v: unknown): string | null {
 // Provider
 // --------------------
 export function StatsProvider({ children }: PropsWithChildren) {
-  // Personal stats
-  const [personalStats, setPersonalStats] = useState<StatsMap>({});
-  const statsHydratedRef = useRef(false);
-  const receivedSyncedSnapshotRef = useRef(false);
-  const pendingOperationsRef = useRef<
-    ({ kind: "mark"; cardId: string; known: boolean } | { kind: "reset" })[]
-  >([]);
-  const persistenceQueueRef = useRef<Promise<void>>(Promise.resolve());
-  const [mistakes, setMistakes] = useState<MistakeReviewItem[]>([]);
-  const [mistakesHydrated, setMistakesHydrated] = useState(false);
-  const mistakesHydratedRef = useRef(false);
-  const pendingMistakeOperationsRef = useRef<
-    (
-      | { kind: "attempt"; card: Flashcard; known: boolean; mode: FlashcardTrainingMode }
-      | { kind: "clear-understood" }
-    )[]
-  >([]);
-  const mistakesPersistenceQueueRef = useRef<Promise<void>>(Promise.resolve());
-  const [progressSyncState, setProgressSyncState] = useState<ProgressSyncState>({
-    status: "guest",
-    pendingCount: 0,
-    lastSyncedAt: null,
-  });
-
   useEffect(() => {
-    startProgressSync();
-    const unsubscribeProgress = subscribeSyncedProgress((progress) => {
-      receivedSyncedSnapshotRef.current = true;
-      statsHydratedRef.current = true;
-      mistakesHydratedRef.current = true;
-      setMistakesHydrated(true);
-      setPersonalStats(progress.stats);
-      setMistakes(progress.mistakes);
-    });
-    const unsubscribeState = subscribeProgressSyncState(setProgressSyncState);
-    return () => {
-      unsubscribeProgress();
-      unsubscribeState();
-    };
+    progressSync.start();
+    return progressSync.stop;
   }, []);
+  const local = useSyncExternalStore(progressSync.subscribe, progressSync.view, progressSync.initialView);
+  const { owner, progress: { stats: personalStats, mistakes }, ready: mistakesHydrated, sync: progressSyncState } = local;
 
-  useEffect(() => {
-    let cancelled = false;
-
-    void loadPersonalStats().then((storedStats) => {
-      if (cancelled || receivedSyncedSnapshotRef.current) return;
-
-      const hydratedStats = pendingOperationsRef.current.reduce<StatsMap>(
-        (current, operation) =>
-          operation.kind === "reset"
-            ? {}
-            : updateStatsForCard(
-                current,
-                operation.cardId,
-                operation.known,
-              ),
-        storedStats,
-      );
-
-      pendingOperationsRef.current = [];
-      statsHydratedRef.current = true;
-      setPersonalStats(hydratedStats);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void loadMistakes().then((storedMistakes) => {
-      if (cancelled || receivedSyncedSnapshotRef.current) return;
-      const hydrated = pendingMistakeOperationsRef.current.reduce<MistakeReviewItem[]>(
-        (current, operation) => operation.kind === "clear-understood"
-          ? current.filter(({ reviewStatus }) => reviewStatus !== "understood")
-          : updateMistakeForAttempt(current, operation.card, operation.known, operation.mode),
-        storedMistakes,
-      );
-      pendingMistakeOperationsRef.current = [];
-      mistakesHydratedRef.current = true;
-      setMistakesHydrated(true);
-      setMistakes(hydrated);
-    });
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    if (!mistakesHydratedRef.current) return;
-    const snapshot = mistakes;
-    mistakesPersistenceQueueRef.current = mistakesPersistenceQueueRef.current
-      .catch(() => undefined)
-      .then(() => saveMistakes(snapshot))
-      .catch((error: unknown) => {
-        console.warn("Failed to persist mistakes; keeping in-memory review data.", error);
-      });
-  }, [mistakes]);
-
-  useEffect(() => {
-    if (!statsHydratedRef.current) return;
-
-    const snapshot = personalStats;
-    persistenceQueueRef.current = persistenceQueueRef.current
-      .catch(() => undefined)
-      .then(() => savePersonalStats(snapshot))
-      .catch((error: unknown) => {
-        console.warn(
-          "Failed to persist flashcard stats; keeping in-memory progress.",
-          error,
-        );
-      });
-  }, [personalStats]);
-
-  const markCard = (cardId: string, known: boolean) => {
-    if (!cardId) return;
-
-    if (!statsHydratedRef.current) {
-      pendingOperationsRef.current.push({ kind: "mark", cardId, known });
-    }
-    setPersonalStats((prev) => updateStatsForCard(prev, cardId, known));
-  };
-
-  const resetPersonalStats = () => {
-    if (!statsHydratedRef.current) {
-      pendingOperationsRef.current.push({ kind: "reset" });
-    }
-    setPersonalStats({});
-    void queueProgressReset();
-  };
-
-  const recordMistakeAttempt = (
-    card: Flashcard,
-    known: boolean,
-    mode: FlashcardTrainingMode,
-  ) => {
-    if (!mistakesHydratedRef.current) {
-      pendingMistakeOperationsRef.current.push({ kind: "attempt", card, known, mode });
-    }
-    setMistakes((current) => updateMistakeForAttempt(current, card, known, mode));
-    void queueProgressAttempt(card, known, mode);
-  };
-
-  const clearUnderstoodMistakes = () => {
-    if (!mistakesHydratedRef.current) {
-      pendingMistakeOperationsRef.current.push({ kind: "clear-understood" });
-    }
-    setMistakes((current) => {
-      void queueMistakeClear(
-        current
-          .filter(({ reviewStatus }) => reviewStatus === "understood")
-          .map(({ cardId }) => cardId),
-      );
-      return current.filter(({ reviewStatus }) => reviewStatus !== "understood");
-    });
-  };
+  const recordFlashcardAttempt = useCallback((card: Flashcard, known: boolean, mode: FlashcardTrainingMode) => {
+    void progressSync.recordAttempt(owner, card, known, mode).catch(() => undefined);
+  }, [owner]);
+  const resetPersonalStats = useCallback(() => {
+    void progressSync.reset(owner).catch(() => undefined);
+  }, [owner]);
+  const clearUnderstoodMistakes = useCallback(() => {
+    const ids = mistakes.filter(item => item.reviewStatus === "understood").map(item => item.cardId);
+    if (ids.length > 0) void progressSync.clearMistakes(owner, ids).catch(() => undefined);
+  }, [mistakes, owner]);
 
   // Weekly global
   const [weeklyGlobal, setWeeklyGlobal] = useState<WeeklyGlobalState | null>(
@@ -272,15 +114,16 @@ export function StatsProvider({ children }: PropsWithChildren) {
   );
   const [loadingWeekly, setLoadingWeekly] = useState(false);
   const [weeklyError, setWeeklyError] = useState<string | null>(null);
-  const [pendingWeeklyUploads, setPendingWeeklyUploads] = useState(0);
+  const [weeklyPending, setWeeklyPending] = useState<{ owner: string | null; count: number }>();
+  const pendingWeeklyUploads = weeklyPending?.owner === owner ? weeklyPending.count : 0;
 
   const refreshWeeklyGlobal = useCallback(async () => {
     setLoadingWeekly(true);
     setWeeklyError(null);
 
     try {
-      const uploadResult = await flushPendingWeeklyResults();
-      setPendingWeeklyUploads(uploadResult.remaining.length);
+      const uploadResult = await flushPendingWeeklyResults(owner);
+      if (progressSync.view().owner === owner) setWeeklyPending({ owner, count: uploadResult.remaining.length });
       const resolution = await resolveWeeklyBundle();
 
       if (!resolution) {
@@ -342,19 +185,18 @@ export function StatsProvider({ children }: PropsWithChildren) {
     } finally {
       setLoadingWeekly(false);
     }
-  }, []);
+  }, [owner]);
 
   const value = useMemo<StatsContextValue>(
     () => ({
       personalStats,
-      markCard,
       resetPersonalStats,
       mistakes,
       mistakesHydrated,
-      recordMistakeAttempt,
+      recordFlashcardAttempt,
       clearUnderstoodMistakes,
       progressSyncState,
-      retryProgressSync: synchronizeProgress,
+      retryProgressSync: progressSync.synchronize,
 
       weeklyGlobal,
       loadingWeekly,
@@ -367,6 +209,9 @@ export function StatsProvider({ children }: PropsWithChildren) {
       mistakes,
       mistakesHydrated,
       progressSyncState,
+      recordFlashcardAttempt,
+      resetPersonalStats,
+      clearUnderstoodMistakes,
       weeklyGlobal,
       loadingWeekly,
       weeklyError,

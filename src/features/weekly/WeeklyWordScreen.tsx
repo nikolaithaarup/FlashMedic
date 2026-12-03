@@ -9,7 +9,6 @@ import {
   View,
 } from "react-native";
 
-import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 
 import {
   EmptyState,
@@ -61,22 +60,6 @@ function getRound(rounds: WeeklyWordRound[], roundNumber: number) {
   return rounds.find((r) => r.round === roundNumber) ?? rounds[0] ?? null;
 }
 
-async function ensureAuthUid(): Promise<string> {
-  const existing = auth.currentUser?.uid;
-  if (existing) return existing;
-
-  const hydrated = await new Promise<string | null>((resolve) => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      unsub();
-      resolve(u?.uid ?? null);
-    });
-  });
-  if (hydrated) return hydrated;
-
-  const cred = await signInAnonymously(auth);
-  return cred.user.uid;
-}
-
 type WeeklyWordScreenProps = {
   headingFont: number;
   buttonFont: number;
@@ -120,7 +103,9 @@ export function WeeklyWordScreen({
   const lockKey = effectiveWeekKey
     ? getWeeklyLockKey("word", effectiveWeekKey)
     : "weekly_lock_word_unknown";
-  const lock = useWeeklyLock(lockKey);
+  const user = auth.currentUser;
+  const owner = user && !user.isAnonymous ? user.uid : null;
+  const lock = useWeeklyLock(lockKey, { owner });
   const [forceLocked, setForceLocked] = useState(false);
   const isLocked = (lock.locked || forceLocked) && !lock.ignoreLocks;
 
@@ -406,6 +391,7 @@ export function WeeklyWordScreen({
   };
 
   const finishRun = async (finalScore: number) => {
+    if (auth.currentUser !== user && (owner !== null || (auth.currentUser && !auth.currentUser.isAnonymous))) return;
     setForceLocked(true);
     if (!lock.ignoreLocks) {
       try {
@@ -417,12 +403,12 @@ export function WeeklyWordScreen({
     }
 
     try {
-      const uid = await ensureAuthUid();
+      if (owner === null || auth.currentUser !== user) return;
       const activeResolution =
         resolution ??
         createDirectWeeklyBundle(effectiveWeekKey ?? "unknown", "word");
       const upload = await submitWeeklyResultReliably({
-        uid,
+        uid: owner,
         nickname: profileNickname ?? "Ukendt",
         resolution: activeResolution,
         game: "word",

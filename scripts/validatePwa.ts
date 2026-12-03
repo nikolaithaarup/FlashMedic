@@ -4,7 +4,7 @@ import path from "node:path";
 import { BUNDLED_FLASHCARD_COUNT } from "../src/data/bundledFlashcards";
 import {
   parseProgressBackup,
-  rebindProgressBackupUser,
+  readProgressBackup,
 } from "../src/storage/progressTransfer";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -80,6 +80,7 @@ assert(
 const pendingBackup = parseProgressBackup(JSON.stringify({
   app: "FlashMedic",
   schemaVersion: 1,
+  owner: "native-user",
   exportedAt: "2026-11-05T12:00:00.000Z",
   values: {
     flashmedic_weekly_pending_results_v1: JSON.stringify([{
@@ -96,15 +97,15 @@ const pendingBackup = parseProgressBackup(JSON.stringify({
     }]),
   },
 }));
-const reboundPending = JSON.parse(
-  rebindProgressBackupUser(pendingBackup, "web-user")
-    .values.flashmedic_weekly_pending_results_v1,
-) as { uid: string; id: string }[];
-assert(
-  reboundPending[0]?.uid === "web-user" &&
-    reboundPending[0]?.id === "2026-W45:web-user:mcq",
-  "Imported pending results must be rebound to the current browser user.",
-);
+const ownPending = readProgressBackup(pendingBackup, "native-user").pending;
+assert(ownPending[0]?.uid === "native-user", "Same-account backups must retain pending results.");
+let rejectedDifferentOwner = false;
+try {
+  readProgressBackup(pendingBackup, "web-user");
+} catch {
+  rejectedDifferentOwner = true;
+}
+assert(rejectedDifferentOwner, "A backup cannot be reassigned to another account.");
 
 let rejectedCorruptBackup = false;
 try {

@@ -1,56 +1,42 @@
 import { appStorage } from "./appStorage";
-
-import {
-  parsePendingWeeklyResults,
-  replacePendingWeeklyNickname,
-  type PendingWeeklyResult,
-} from "./weeklyPendingModel";
+import { parsePendingWeeklyResults, replacePendingWeeklyNickname, type PendingWeeklyResult } from "./weeklyPendingModel";
 
 export * from "./weeklyPendingModel";
 
-const STORAGE_KEY = "flashmedic_weekly_pending_results_v1";
+const LEGACY_KEY = "flashmedic_weekly_pending_results_v1";
+const keyFor = (uid: string) => "flashmedic:weekly-pending:v2:" + encodeURIComponent(uid);
+const parse = (raw: string | null, uid: string) =>
+  raw ? parsePendingWeeklyResults(JSON.parse(raw)).filter(result => result.uid === uid) : [];
 
-export async function loadPendingWeeklyResults(): Promise<PendingWeeklyResult[]> {
-  try {
-    const raw = await appStorage.getItem(STORAGE_KEY);
-    return raw ? parsePendingWeeklyResults(JSON.parse(raw) as unknown) : [];
-  } catch (error) {
-    console.warn("Failed to load pending weekly results", error);
-    return [];
-  }
+export async function loadPendingWeeklyResults(uid: string): Promise<PendingWeeklyResult[]> {
+  const key = keyFor(uid);
+  const raw = await appStorage.getItem(key);
+  if (raw !== null) return parse(raw, uid);
+  const legacy = parse(await appStorage.getItem(LEGACY_KEY), uid);
+  return parse(await appStorage.updateItem(key, existing => existing ?? JSON.stringify(legacy)), uid);
 }
 
-async function saveAll(results: PendingWeeklyResult[]): Promise<void> {
-  await appStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+async function change(uid: string, update: (items: PendingWeeklyResult[]) => PendingWeeklyResult[]) {
+  await loadPendingWeeklyResults(uid);
+  await appStorage.updateItem(keyFor(uid), raw => JSON.stringify(update(parse(raw, uid))));
 }
 
 export async function upsertPendingWeeklyResult(
   result: PendingWeeklyResult,
+  { preserveExisting = false } = {},
 ): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  const next = current.filter((item) => item.id !== result.id);
-  next.push(result);
-  await saveAll(next);
+  await change(result.uid, items => (preserveExisting && items.some(item => item.id === result.id))
+    ? items : [...items.filter(item => item.id !== result.id), result]);
 }
 
-export async function removePendingWeeklyResult(id: string): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  await saveAll(current.filter((item) => item.id !== id));
+export async function removePendingWeeklyResult(uid: string, id: string): Promise<void> {
+  await change(uid, items => items.filter(item => item.id !== id));
 }
 
-export async function markPendingWeeklyResultFailed(id: string): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  await saveAll(
-    current.map((item) =>
-      item.id === id ? { ...item, status: "failed" } : item,
-    ),
-  );
+export async function markPendingWeeklyResultFailed(uid: string, id: string): Promise<void> {
+  await change(uid, items => items.map(item => item.id === id ? { ...item, status: "failed" } : item));
 }
 
-export async function updatePendingWeeklyNickname(
-  uid: string,
-  nickname: string,
-): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  await saveAll(replacePendingWeeklyNickname(current, uid, nickname));
+export async function updatePendingWeeklyNickname(uid: string, nickname: string): Promise<void> {
+  await change(uid, items => replacePendingWeeklyNickname(items, uid, nickname));
 }

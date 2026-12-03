@@ -13,6 +13,7 @@ import {
   getWeeklyLockKey,
   persistWeeklyAttemptLock,
   readWeeklyAttemptLock,
+  scopedWeeklyLockKey,
   shouldIgnoreWeeklyLocks,
 } from "../src/features/weekly/useWeeklyLock";
 import {
@@ -76,6 +77,13 @@ const storageValidation = (async () => {
     (await readWeeklyAttemptLock(simulatedStorage, lockKeys[3]))
   ) {
     throw new Error("Attempt lock leaked to another game or ISO week.");
+  }
+  const aliceLock = scopedWeeklyLockKey(lockKeys[0], "alice");
+  await persistWeeklyAttemptLock(simulatedStorage, aliceLock);
+  if (!(await readWeeklyAttemptLock(simulatedStorage, aliceLock)) ||
+      await readWeeklyAttemptLock(simulatedStorage, scopedWeeklyLockKey(lockKeys[0], "bob")) ||
+      await readWeeklyAttemptLock(simulatedStorage, scopedWeeklyLockKey(lockKeys[0], null))) {
+    throw new Error("An account's weekly lock must remain private to that account.");
   }
   if (shouldIgnoreWeeklyLocks(false, true)) {
     throw new Error("Normal weekly gameplay must never honor the dev bypass.");

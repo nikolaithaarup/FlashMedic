@@ -28,6 +28,7 @@ import {
   type LeaderboardScope,
 } from "../../services/weeklyLeaderboardService";
 import { getWeeklyLockKey, useWeeklyLock } from "./useWeeklyLock";
+import { auth } from "../../firebase/firebase";
 
 type WeeklyHomeScreenProps = {
   headingFont: number;
@@ -124,14 +125,16 @@ export function WeeklyHomeScreen({
 
   const weekId = weeklyGlobal?.week?.weekId ?? null;
   const lockWeekKey = weekId ?? "unknown";
+  const user = auth.currentUser;
+  const owner = user && !user.isAnonymous ? user.uid : null;
   const mcqLock = useWeeklyLock(getWeeklyLockKey("mcq", lockWeekKey), {
-    refreshToken: lockRefreshToken,
+    owner, refreshToken: lockRefreshToken,
   });
   const matchLock = useWeeklyLock(getWeeklyLockKey("match", lockWeekKey), {
-    refreshToken: lockRefreshToken,
+    owner, refreshToken: lockRefreshToken,
   });
   const wordLock = useWeeklyLock(getWeeklyLockKey("word", lockWeekKey), {
-    refreshToken: lockRefreshToken,
+    owner, refreshToken: lockRefreshToken,
   });
   const topics = weeklyGlobal?.week?.topics ?? null;
   const leaderboard = useWeeklyLeaderboard(scope, weekId);

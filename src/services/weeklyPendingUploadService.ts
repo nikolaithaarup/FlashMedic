@@ -58,30 +58,31 @@ export async function submitWeeklyResultReliably(
   await upsertPendingWeeklyResult(pending);
   try {
     if (await uploadPendingResult(pending)) {
-      await removePendingWeeklyResult(pending.id);
+      await removePendingWeeklyResult(pending.uid, pending.id);
       return { status: "uploaded", result: pending };
     }
   } catch {
-    await markPendingWeeklyResultFailed(pending.id);
+    await markPendingWeeklyResultFailed(pending.uid, pending.id);
   }
   return { status: "pending", result: pending };
 }
 
-export async function flushPendingWeeklyResults(): Promise<{
+export async function flushPendingWeeklyResults(uid: string | null): Promise<{
   uploaded: number;
   remaining: PendingWeeklyResult[];
 }> {
-  const pending = await loadPendingWeeklyResults();
+  if (uid === null || auth.currentUser?.uid !== uid || auth.currentUser.isAnonymous) return { uploaded: 0, remaining: [] };
+  const pending = await loadPendingWeeklyResults(uid);
   let uploaded = 0;
   for (const result of pending) {
     try {
       if (await uploadPendingResult(result)) {
-        await removePendingWeeklyResult(result.id);
+        await removePendingWeeklyResult(uid, result.id);
         uploaded += 1;
       }
     } catch {
-      await markPendingWeeklyResultFailed(result.id);
+      await markPendingWeeklyResultFailed(uid, result.id);
     }
   }
-  return { uploaded, remaining: await loadPendingWeeklyResults() };
+  return { uploaded, remaining: await loadPendingWeeklyResults(uid) };
 }

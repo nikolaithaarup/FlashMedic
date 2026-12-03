@@ -10,7 +10,6 @@ import {
   View,
 } from "react-native";
 
-import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 
 import { auth } from "../../firebase/firebase";
 import {
@@ -57,22 +56,6 @@ function formatSeconds(totalSeconds: number): string {
 
 function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
-}
-
-async function ensureAuthUid(): Promise<string> {
-  const existing = auth.currentUser?.uid;
-  if (existing) return existing;
-
-  const hydrated = await new Promise<string | null>((resolve) => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      unsub();
-      resolve(u?.uid ?? null);
-    });
-  });
-  if (hydrated) return hydrated;
-
-  const cred = await signInAnonymously(auth);
-  return cred.user.uid;
 }
 
 type WeeklyMcqScreenProps = {
@@ -135,7 +118,9 @@ export function WeeklyMcqScreen({
   const lockKey = effectiveWeekKey
     ? getWeeklyLockKey("mcq", effectiveWeekKey)
     : "weekly_lock_mcq_unknown";
-  const lock = useWeeklyLock(lockKey);
+  const user = auth.currentUser;
+  const owner = user && !user.isAnonymous ? user.uid : null;
+  const lock = useWeeklyLock(lockKey, { owner });
   const [forceLocked, setForceLocked] = useState(false);
 
   const isLocked = (lock.locked || forceLocked) && !lock.ignoreLocks;
@@ -385,6 +370,7 @@ export function WeeklyMcqScreen({
   };
 
   const finishRun = async (finalScore: number) => {
+    if (auth.currentUser !== user && (owner !== null || (auth.currentUser && !auth.currentUser.isAnonymous))) return;
     setForceLocked(true);
     if (!lock.ignoreLocks) {
       try {
@@ -396,12 +382,12 @@ export function WeeklyMcqScreen({
     }
 
     try {
-      const uid = await ensureAuthUid();
+      if (owner === null || auth.currentUser !== user) return;
       const activeResolution =
         resolution ??
         createDirectWeeklyBundle(effectiveWeekKey ?? "unknown", "mcq");
       const upload = await submitWeeklyResultReliably({
-        uid,
+        uid: owner,
         nickname: profileNickname ?? "Ukendt",
         resolution: activeResolution,
         game: "mcq",

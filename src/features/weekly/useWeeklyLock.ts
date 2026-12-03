@@ -8,6 +8,7 @@ const DEV_IGNORE_KEY = "weekly_dev_ignoreLocks";
 type WeeklyLockOptions = {
   allowDevOverride?: boolean;
   refreshToken?: number;
+  owner?: string | null;
 };
 
 export type WeeklyLockStorage = Pick<
@@ -20,6 +21,11 @@ export type WeeklyAttemptEvent = "view" | "start" | "complete" | "abandon";
 
 export function getWeeklyLockKey(kind: WeeklyLockKind, weekKey: string) {
   return `weekly_lock_${kind}_${weekKey}`;
+}
+
+export function scopedWeeklyLockKey(storageKey: string, owner: string | null) {
+  const scope = owner === null ? "guest" : "account:" + encodeURIComponent(owner);
+  return "flashmedic:weekly-lock:v2:" + scope + ":" + storageKey;
 }
 
 export function applyWeeklyAttemptEvent(
@@ -52,32 +58,33 @@ export async function persistWeeklyAttemptLock(
 
 export function useWeeklyLock(
   storageKey: string,
-  { allowDevOverride = false, refreshToken = 0 }: WeeklyLockOptions = {},
+  { allowDevOverride = false, refreshToken = 0, owner = null }: WeeklyLockOptions = {},
 ) {
-  const [rawLocked, setRawLocked] = useState(false);
+  const scopedKey = scopedWeeklyLockKey(storageKey, owner);
+  const [result, setResult] = useState<{ key: string; locked: boolean }>();
   const [ignoreLocks, setIgnoreLocks] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const loaded = result?.key === scopedKey;
+  const rawLocked = loaded ? result.locked : false;
 
   useEffect(() => {
     let active = true;
-    setLoaded(false);
     (async () => {
       try {
         const [v, ig] = await Promise.all([
-          readWeeklyAttemptLock(appStorage, storageKey),
+          readWeeklyAttemptLock(appStorage, scopedKey),
           appStorage.getItem(DEV_IGNORE_KEY),
         ]);
         if (!active) return;
-        setRawLocked(v);
+        setResult({ key: scopedKey, locked: v });
         setIgnoreLocks(ig === "1");
-      } finally {
-        if (active) setLoaded(true);
+      } catch {
+        if (active) setResult({ key: scopedKey, locked: false });
       }
     })();
     return () => {
       active = false;
     };
-  }, [refreshToken, storageKey]);
+  }, [refreshToken, scopedKey]);
 
   const effectiveIgnoreLocks = shouldIgnoreWeeklyLocks(
     allowDevOverride,
@@ -87,14 +94,14 @@ export function useWeeklyLock(
   // ✅ In dev mode, locking is a no-op
   const lock = async () => {
     if (effectiveIgnoreLocks) return;
-    setRawLocked(true);
-    await persistWeeklyAttemptLock(appStorage, storageKey);
+    setResult({ key: scopedKey, locked: true });
+    await persistWeeklyAttemptLock(appStorage, scopedKey);
   };
 
   // ✅ Allow unlock always (useful for debugging)
   const unlock = async () => {
-    setRawLocked(false);
-    await appStorage.removeItem(storageKey);
+    setResult({ key: scopedKey, locked: false });
+    await appStorage.removeItem(scopedKey);
   };
 
   const setIgnore = async (on: boolean) => {

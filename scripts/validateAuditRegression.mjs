@@ -6,6 +6,6 @@ assert.match(index, /\[authError, setAuthError\]/);
 assert.match(index, /authError=\{authError\}/);
 assert.match(index, /onRetryContent=/);
 assert.match(read("src/features/contact/ContactScreen.tsx"), /footer=\{footer\} keyboardAware/);
-assert.match(read("src/features/stats/StatsContext.tsx"), /cancelled \|\| receivedSyncedSnapshotRef\.current/);
-assert.match(read("src/sync/progressSync.ts"), /await mutateQueue\(uid,/);
+assert.match(read("src/features/stats/StatsContext.tsx"), /useSyncExternalStore\(progressSync\.subscribe,/);
+assert.match(read("src/storage/progressRecords.ts"), /storage\.updateItem\(progressRecordKey\(owner\),/);
 console.log("Audit wiring checks passed (source-level; browser and concurrency tests still required).");
