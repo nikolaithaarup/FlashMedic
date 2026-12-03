@@ -1,4 +1,6 @@
 import {useCaseProgress} from './useCaseProgress';
+import {useCaseCheckpoint} from './useCaseCheckpoint';
+import {createCaseCheckpoint,restoreCaseCheckpoint} from './caseCheckpoint';
 import {filterProgress,progressFilters,summarizeProgress,progressForMonth,subjectProgress,recommendedCase,type ProgressFilter} from './caseProgress';
 import { curriculumMap } from './curriculumMap';
 import React, { useState } from 'react';
@@ -77,7 +79,9 @@ function Chip({label,onPress,selected=false,disabled=false,done=false}:{label:st
  return <Pressable accessibilityRole="button" accessibilityState={{selected,disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.selected,disabled&&s.disabled,pressed&&s.pressed]}><Text style={[s.chipText,selected&&s.activeText]}>{label}</Text>{done&&<Feather name="check" color={C.semantic.success} size={14}/>}</Pressable>;
 }
 export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack:()=>void;userId?:string|null;onResult?:(correct:number,total:number)=>void}){
- const {progress,status,saveError,complete}=useCaseProgress(userId);
+ const owner=userId??'local-guest';
+ const {progress,status,saveError,complete}=useCaseProgress(owner);
+ const checkpoint=useCaseCheckpoint(owner);
  const [progressFilter,setProgressFilter]=useState<ProgressFilter>("Alle");
  const completionGuard=React.useRef(false);
  const [month,setMonth]=useState(()=>monthEdition().key);
@@ -99,16 +103,20 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  const filteredPool=levelPool.filter(c=>(category==='Alle'||c.category===category)&&(subject==='Alle'||c.subjects.some(t=>t===subject))&&(!query.trim()||`${c.title} ${c.category} ${c.subjects.join(' ')}`.toLocaleLowerCase('da-DK').includes(query.trim().toLocaleLowerCase('da-DK'))));
  const pool=filterProgress(filteredPool,monthlyProgress,progressFilter);
 
- const start=(c:PatientCase,keepEdition=false)=>{if(status==='loading')return;completionGuard.current=false;const now=new Date();const edition=monthEdition(now).key;setMonth(edition);setSelected(keepEdition?c:{...monthlyCase(c,now),edition});setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
+ const start=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;completionGuard.current=false;const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[]));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
+ const recovered=checkpoint.value?restoreCaseCheckpoint(checkpoint.value,patientCases):null;
+ const resume=()=>{if(!recovered||status==='loading'||checkpoint.loading)return;completionGuard.current=false;setDifficulty(recovered.case.difficulty);setSelected(recovered.case);setPrevious(recovered.case.id);setIndex(recovered.results.length);setResults(recovered.results);setShowContext(false);setShowReview(false);setOnlyMissed(true);setAttempt(a=>a+1);};
  const back=()=>{if(selected){setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
  React.useEffect(()=>{setVisibleCount(12);},[category,difficulty,subject,query,progressFilter]);
  const done=!!selected&&index>=selected.steps.length;
  const revealed=selected?.steps.slice(0,index+1).filter(step=>step.update)??[];
  const vitals=selected?currentVitals(selected,index):{};
  return <Screen key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={back}/>
- {!difficulty?<View style={s.library}>
+ {!selected&&checkpoint.value?<View style={s.stack}>{recovered?<><Button primary label={`Fortsæt case: ${recovered.case.title} (${recovered.results.length+1}/${recovered.case.steps.length})`} onPress={resume} disabled={status==='loading'||checkpoint.loading}/><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>:<><Text style={s.meta}>Den gemte case er ændret siden sidste forsøg. Start en ny case.</Text><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>}</View>:null}
+  {checkpoint.error?<View style={s.stack}><Text style={s.meta} accessibilityLiveRegion="polite">Den gemte case kunne ikke indlæses eller gemmes.</Text>{!selected&&<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/>}</View>:null}
+  {!difficulty?<View style={s.library}>
   <Text style={s.accent}>VÆLG NIVEAU</Text>
-  {levels.map(level=>{const cases=patientCases.filter(c=>c.difficulty===level);const count=cases.filter(c=>monthlyProgress[c.id]).length;return <Pressable key={level} accessibilityRole="button" onPress={()=>{resetFilters();setDifficulty(level);}} style={({pressed})=>[s.levelChoice,pressed&&s.pressed]}><View style={s.grow}><Text style={s.question}>{level}</Text><Text style={s.caption}>{count}/{cases.length} gennemført</Text></View><Feather name="chevron-right" size={20} color={C.accent.focus}/></Pressable>;})}
+  {levels.map(level=>{const cases=patientCases.filter(c=>c.difficulty===level);const count=cases.filter(c=>monthlyProgress[c.id]).length;return <Pressable key={level} accessibilityRole="button" disabled={checkpoint.loading} onPress={()=>{resetFilters();setDifficulty(level);}} style={({pressed})=>[s.levelChoice,pressed&&s.pressed]}><View style={s.grow}><Text style={s.question}>{level}</Text><Text style={s.caption}>{count}/{cases.length} gennemført</Text></View><Feather name="chevron-right" size={20} color={C.accent.focus}/></Pressable>;})}
   <Text style={s.educationNote}>Fiktive undervisningscases. Ikke fagligt godkendte kliniske instrukser.</Text>
  </View>:!selected?<View style={s.library}>
   <View style={s.summaryRow}>
@@ -152,7 +160,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
   <View style={s.vitals}>{Object.entries(vitals).map(([k,v])=><View key={k} style={s.vital}><Text style={s.meta}>{k}</Text><Text style={s.vitalValue}>{v}</Text></View>)}</View>
   {index>0&&<Pressable accessibilityRole="button" accessibilityState={{expanded:showContext}} onPress={()=>setShowContext(v=>!v)} style={s.smallAction}><Text style={s.link}>{showContext?'Skjul historik':'Patienthistorik'}</Text></Pressable>}
   {(showContext?revealed:revealed.filter(step=>step.id===selected.steps[index]?.id)).map(step=><View key={step.id} style={s.update}><Text style={s.accent}>{step.vitalsUpdate?"REVURDERING":"NY OPLYSNING"}</Text><Text style={s.body}>{step.update}</Text></View>)}
-  </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){if(completionGuard.current)return;completionGuard.current=true;complete(selected,next);onResult?.(next.filter(Boolean).length,next.length);}setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
+  </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){if(completionGuard.current)return;completionGuard.current=true;complete(selected,next);onResult?.(next.filter(Boolean).length,next.length);checkpoint.write(null);}else{checkpoint.write(createCaseCheckpoint(selected,next));}setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
  </View>}
  </Screen>;
 }
