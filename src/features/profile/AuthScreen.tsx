@@ -1,9 +1,10 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   Spacing,
+  ColorTokens,
 } from "../../../constants/theme";
 import {
   BrandLockup,
@@ -22,12 +23,16 @@ type Props = {
   subtitleFont: number;
   buttonFont: number;
   suggestedAnonName?: string;
+  authError?: string | null;
+  onRetryAuth?: () => void;
   onContinueAnonymous: (nickname: string) => void;
   onAuthenticated: (nickname: string, syncConfirmed: boolean) => void | Promise<void>;
 };
 
 export default function AuthScreen({
   suggestedAnonName,
+  authError,
+  onRetryAuth,
   onContinueAnonymous,
   onAuthenticated,
 }: Props) {
@@ -36,7 +41,7 @@ export default function AuthScreen({
     [suggestedAnonName],
   );
   return (
-    <Screen contentContainerStyle={styles.content}>
+    <Screen contentContainerStyle={styles.content} keyboardAware>
       <StatusBar style="light" />
 
       <View style={styles.hero}>
@@ -48,6 +53,8 @@ export default function AuthScreen({
           onAuthenticated={({ syncConfirmed }) => onAuthenticated(defaultAnon, syncConfirmed)}
         />
       </View>
+
+      {authError ? <View style={styles.form}><Text accessibilityLiveRegion="polite" style={{ color: ColorTokens.text.secondary }}>{authError}</Text>{onRetryAuth ? <SecondaryButton label="Prøv forbindelsen igen" onPress={onRetryAuth} /> : null}</View> : null}
 
       <SecondaryButton
         label="Fortsæt som gæst"

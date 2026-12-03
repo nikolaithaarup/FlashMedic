@@ -37,6 +37,7 @@ type HomeScreenProps = {
   subtitleFont: number;
   loadingCards: boolean;
   loadError: string | null;
+  onRetryContent?: () => void;
   profileNickname: string | null;
   profileIsAnonymous: boolean;
   classLabel: string;
@@ -63,6 +64,7 @@ export default function HomeScreen({
   subtitleFont: _subtitleFont,
   loadingCards,
   loadError,
+  onRetryContent,
   profileNickname,
   profileIsAnonymous,
   onOpenProfile,
@@ -181,7 +183,8 @@ export default function HomeScreen({
             </View>
           ) : loadError ? (
             <View style={[styles.statusSurface, styles.errorSurface]}>
-              <Text style={styles.errorText}>{loadError}</Text>
+              <Text accessibilityLiveRegion="polite" style={styles.errorText}>{loadError}</Text>
+              {onRetryContent ? <Pressable accessibilityRole="button" onPress={onRetryContent} style={{ minHeight: 44, justifyContent: "center" }}><Text style={{ color: ColorTokens.accent.focus, fontWeight: "700" }}>Prøv igen</Text></Pressable> : null}
             </View>
           ) : null}
 

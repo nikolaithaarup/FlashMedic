@@ -244,7 +244,8 @@ const offlineFlashcards = hydrateCardImages(bundledFlashcards);
 export default function Index() {
   const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(Platform.OS !== "web");
   const [authReady, setAuthReady] = useState(false);
-  const [, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [contentRetry, setContentRetry] = useState(0);
 
   // ✅ Dev override MUST be inside component (hooks rule)
   const [weeklyDevOverride, setWeeklyDevOverride] = useState<WeeklyDevOverride>(
@@ -642,7 +643,7 @@ export default function Index() {
         }
       } catch (err: any) {
         console.warn("Using bundled flashcards because Firestore is unavailable", err);
-        if (!cancelled) setLoadError(null);
+        if (!cancelled) setLoadError("Kunne ikke hente opdaterede kort. Du kan stadig træne med de gemte kort.");
       } finally {
         if (!cancelled) setLoadingCards(false);
       }
@@ -653,7 +654,7 @@ export default function Index() {
     return () => {
       cancelled = true;
     };
-  }, [authReady]);
+  }, [authReady, contentRetry]);
 
   // -------- Subjects, topics, etc. --------
   const subjects = useMemo(() => {
@@ -1194,6 +1195,12 @@ export default function Index() {
   if (screen === "auth" || !profile) {
     return (
       <AuthScreen
+        authError={authError}
+        onRetryAuth={() => {
+          if (auth.currentUser) return;
+          setAuthError(null);
+          void signInAnonymously(auth).catch(() => setAuthError("Forbindelsen kunne ikke oprettes. Du kan fortsætte som gæst og træne offline."));
+        }}
         headingFont={headingFont}
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
@@ -1512,7 +1519,14 @@ export default function Index() {
       headingFont={headingFont}
       subtitleFont={subtitleFont}
       loadingCards={loadingCards}
-      loadError={loadError}
+      loadError={loadError ?? authError}
+      onRetryContent={() => {
+        if (auth.currentUser) setContentRetry((value) => value + 1);
+        else {
+          setAuthError(null);
+          void signInAnonymously(auth).catch(() => setAuthError("Forbindelsen kunne ikke oprettes. Du kan stadig træne offline."));
+        }
+      }}
       profileNickname={profile?.nickname ?? null}
       profileIsAnonymous={auth.currentUser?.isAnonymous ?? !!profile?.isAnonymous}
       classLabel={classLabel}
