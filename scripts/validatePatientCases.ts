@@ -171,3 +171,16 @@ console.log('Targeted expansion: 18 cases, 108 questions; conventional MCQ share
 
 check(targetedCases.every(c=>new Set(c.steps.map(s=>s.id)).size===c.steps.length),'Duplicate targeted exercise ID');
 check(targetedCases.flatMap(c=>c.steps).filter(s=>s.kind==='number').every(s=>s.answer>=0),'Numeric keypad inaccessible negative answer');
+
+import {createCaseCheckpoint,parseCaseCheckpoint,restoreCaseCheckpoint} from '../src/features/patientCases/caseCheckpoint';
+const savedEdition='2026-12';
+const caseFixture={...monthlyCase(patientCases[0],new Date(savedEdition+'-15T12:00:00Z')),edition:savedEdition};
+const caseCheckpoint=createCaseCheckpoint(caseFixture,[true,false].slice(0,caseFixture.steps.length-1));
+const decodedCase=parseCaseCheckpoint(JSON.stringify(caseCheckpoint));
+check(decodedCase!==null,'Checkpoint decode');
+const recoveredCase=restoreCaseCheckpoint(caseCheckpoint,patientCases);
+check(recoveredCase?.case.edition===savedEdition&&JSON.stringify(recoveredCase.results)===JSON.stringify(caseCheckpoint.results),'Case resume must preserve edition and graded steps');
+check(restoreCaseCheckpoint(caseCheckpoint,[{...patientCases[0],intro:'Changed case'}])===null,'Changed content must not resume');
+check(restoreCaseCheckpoint({...caseCheckpoint,results:caseFixture.steps.map(()=>true)},patientCases)===null,'Completed case must not resume');
+check(restoreCaseCheckpoint(caseCheckpoint,[])===null,'Missing case must not resume');
+console.log('Case checkpoints: edition, completed steps and content validation passed.');

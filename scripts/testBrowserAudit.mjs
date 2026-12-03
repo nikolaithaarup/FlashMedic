@@ -62,6 +62,29 @@ async function run() {
         await page.getByRole("button", { name: /Fortsæt træning/ }).click({ timeout: 30000 });
         await page.getByRole("button", { name: "Kunne", exact: true }).waitFor({ state: "visible" });
       }
+      if (viewport.width === 1280) {
+        await page.getByRole("button", { name: /Patientcases/ }).click();
+        await page.getByRole("button", { name: /Elev/ }).click();
+        await page.getByRole("textbox").fill("Forvirret ved morgenbordet");
+        await page.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
+        await page.getByRole("textbox", { name: "Skriv kort fagligt svar" }).fill("Blodsukker");
+        await page.getByRole("button", { name: "Bekræft svar", exact: true }).click();
+        await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
+        await page.getByRole("progressbar").waitFor({ state: "visible" });
+        await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
+        // Wait for the durable transaction, not merely the in-memory state update.
+        await page.waitForFunction(async () => {
+          const db = await new Promise((resolve,reject) => {const request=indexedDB.open("flashmedic",1);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+          try {
+            const values=await new Promise((resolve,reject)=>{const request=db.transaction("key-value","readonly").objectStore("key-value").getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+            return values.some(raw=>{try {const saved=JSON.parse(raw);return saved?.caseId==="glucose-01"&&saved.results?.length===1&&saved.results[0]===true;} catch{return false;}});
+          } finally {db.close();}
+        });
+        await page.goto(origin);
+        await page.getByRole("button", { name: /Patientcases/ }).click({ timeout: 30000 });
+        await page.getByRole("button", { name: /Fortsæt case: Forvirret ved morgenbordet/ }).click();
+        await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
+      }
       await context.close();
     }
     console.log("Browser smoke tests passed.");
