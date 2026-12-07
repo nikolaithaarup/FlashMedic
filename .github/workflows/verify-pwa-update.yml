@@ -3,7 +3,7 @@ name: Verify FlashMedic PWA updates
 on:
   push:
     branches:
-      - ux/centered-update-modal-20261116
+      - main
   pull_request:
     branches:
       - main
