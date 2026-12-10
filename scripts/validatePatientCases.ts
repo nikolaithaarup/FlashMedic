@@ -184,3 +184,24 @@ check(restoreCaseCheckpoint(caseCheckpoint,[{...patientCases[0],intro:'Changed c
 check(restoreCaseCheckpoint({...caseCheckpoint,results:caseFixture.steps.map(()=>true)},patientCases)===null,'Completed case must not resume');
 check(restoreCaseCheckpoint(caseCheckpoint,[])===null,'Missing case must not resume');
 console.log('Case checkpoints: edition, completed steps and content validation passed.');
+
+import {monitorReadings, measuredRate, monitorRhythm} from '../src/features/patientCases/patientMonitorModel';
+import { currentVitals } from '../src/features/patientCases/caseEngine';
+const monitorFixture=monitorReadings({'SpO₂':'94 %','EtCO₂':'4,5 kPa',Puls:'120/min',BT:'108/66 mmHg mellem episoder',RF:'22/min',Temp:'38,2 °C',Glukose:'4 mmol/L'});
+check(monitorFixture.saturation==='94 %'&&monitorFixture.co2==='4,5 kPa'&&monitorFixture.pulse==='120/min','Monitor must retain case values and units');
+check(monitorFixture.pressure==='108/66 mmHg mellem episoder','Monitor must retain measurement qualifiers');
+check(monitorReadings({}).pulse===undefined&&monitorReadings({}).co2===undefined,'Monitor must not invent missing observations');
+check(measuredRate('120/min')===120&&measuredRate('22,5/min')===22.5&&measuredRate('0/min')===undefined&&measuredRate('120–140/min')===undefined,'Only exact positive rates drive curves');
+check(monitorReadings({Puls:'80/min',HR:'90/min'}).pulse==='90/min','Later recognized alias must win');
+for(const c of patientCases)for(const [i,step] of c.steps.entries()){
+ const before=JSON.stringify(c);
+ const observed=currentVitals(c,i);
+ const readings=monitorReadings(observed);
+ for(const value of Object.values(readings))check(value===undefined||Object.values(observed).some(raw=>raw.trim()===value),'Monitor may only show current case observations');
+ if(step.id==='mobitz-reference')check(monitorRhythm(c.id,step)===undefined,'Comparison strip must not become patient rhythm');
+ check(JSON.stringify(c)===before,'Monitor must not mutate case data');
+}
+const rhythmCase=patientCases.find(c=>c.id==='arrest-01');
+const rhythmStep=rhythmCase?.steps.find(s=>s.id==='q2');
+check(rhythmStep&&monitorRhythm('arrest-01',rhythmStep)==='vf','Known case rhythm must remain available');
+console.log('Patient monitor: observation integrity, missing values, and rhythm mapping checks passed.');
