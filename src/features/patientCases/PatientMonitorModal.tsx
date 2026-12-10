@@ -79,6 +79,7 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
   const pleth=Boolean(definition?.pulse==='assumed'&&measuredRate(values.pulse)&&values.saturation&&/^\d+(?:[.,]\d+)?\s*%$/.test(values.saturation));
   const breaths=values.co2&&/^\d+(?:[.,]\d+)?\s*(mmHg|kPa)$/i.test(values.co2)?measuredRate(values.respiration):undefined;
   useEffect(()=>{
+    if(Platform.OS==='web')return;
     let active=true;
     AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(active&&v)setPaused(true);}).catch(()=>{});
     const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',v=>{if(v)setPaused(true);});
@@ -87,7 +88,7 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
   return <Modal transparent animationType="fade" visible onRequestClose={onClose}>
     <View style={s.overlay}>
       {Platform.OS==='web'&&<div aria-hidden="true" style={{position:'absolute',inset:0,backdropFilter:'blur(8px)',WebkitBackdropFilter:'blur(8px)',pointerEvents:'none'}}/>}
-      <View style={[s.shell,{maxHeight:Math.max(180,height-28)}]} accessibilityViewIsModal>
+      <View testID="patient-monitor-shell" style={[s.shell,{maxHeight:Math.max(180,height-28)}]} accessibilityViewIsModal>
         <View style={s.header}>
           <Feather name="activity" size={20} color={colors.bp}/>
           <Text style={s.title}>Patientmonitor</Text>
