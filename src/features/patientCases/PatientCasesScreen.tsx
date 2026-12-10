@@ -13,7 +13,7 @@ import { patientCases } from './cases';
 import { type Answer, type PatientCase, type Step, correctText, grade, parseNumber, pickCase, ready, levels, subjects, assignPair, currentVitals, type Level } from './caseEngine';
 import CaseScale from './CaseScale';
 import PatientMonitorModal from './PatientMonitorModal';
-import { monitorRhythm } from './patientMonitorModel';
+import { monitorRhythm, otherCaseObservations } from './patientMonitorModel';
 import { EkgLiveMonitor } from '../ekgTraining/game/EkgLiveMonitor';
 import { liveRhythmForStep, caseRhythmSeed } from './caseRhythms';
 import {VisualExercise,ChainExercise} from './VisualExercise';
@@ -114,6 +114,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  const done=!!selected&&index>=selected.steps.length;
  const revealed=selected?.steps.slice(0,index+1).filter(step=>step.update)??[];
  const vitals=selected?currentVitals(selected,index):{};
+ const otherObservations=otherCaseObservations(vitals);
  return <Screen key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={back}/>
  {!selected&&checkpoint.value?<View style={s.stack}>{recovered?<><Button primary label={`Fortsæt case: ${recovered.case.title} (${recovered.results.length+1}/${recovered.case.steps.length})`} onPress={resume} disabled={status==='loading'||checkpoint.loading}/><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>:<><Text style={s.meta}>Den gemte case er ændret siden sidste forsøg. Start en ny case.</Text><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>}</View>:null}
   {checkpoint.error?<View style={s.stack}><Text style={s.meta} accessibilityLiveRegion="polite">Den gemte case kunne ikke indlæses eller gemmes.</Text>{!selected&&<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/>}</View>:null}
@@ -160,9 +161,9 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
   <Text style={s.title}>{selected.title}</Text>
   <View style={s.caseLayout}><View style={s.contextPanel}>
   {(index===0||showContext)&&<Text style={s.body}>{selected.intro}</Text>}
-  <View style={s.summaryRow}><Text style={s.accent}>VITALE VÆRDIER</Text><Pressable testID="patient-case-defi" accessibilityRole="button" accessibilityLabel="Defi – åbn patientmonitor" onPress={()=>setOpenMonitor(`${attempt}:${index}`)} style={({pressed})=>[s.monitorAction,s.filterAction,pressed&&s.pressed]}><Feather name="activity" size={17} color={C.accent.focus}/><Text style={s.chipText}>Defi</Text></Pressable></View>
+  <Pressable testID="patient-case-defi" accessibilityRole="button" accessibilityLabel="Defi – åbn patientmonitor" onPress={()=>setOpenMonitor(`${attempt}:${index}`)} style={({pressed})=>[s.quick,{flexBasis:'auto',flexGrow:0},pressed&&s.pressed]}><Feather name="activity" size={23} color={C.accent.focus}/><View style={s.grow}><Text style={s.rowTitle}>Defi</Text><Text style={s.caption}>Åbn patientmonitor</Text></View><Feather name="chevron-right" size={17} color={C.text.secondary}/></Pressable>
   {openMonitor===`${attempt}:${index}`&&<PatientMonitorModal vitals={vitals} rhythm={monitorRhythm(selected.id,selected.steps[index])} seed={caseRhythmSeed(selected.id,selected.steps[index].id,selected.edition)} onClose={()=>setOpenMonitor(null)}/>}
-  <View style={s.vitals}>{Object.entries(vitals).map(([k,v])=><View key={k} style={s.vital}><Text style={s.meta}>{k}</Text><Text style={s.vitalValue}>{v}</Text></View>)}</View>
+  {otherObservations.length>0&&<View testID="patient-case-other-observations" style={s.stack}><Text style={s.accent}>ØVRIGE MÅLINGER</Text><View style={s.vitals}>{otherObservations.map(([k,v])=><View key={k} style={s.vital}><Text style={s.meta}>{k}</Text><Text style={s.vitalValue}>{v}</Text></View>)}</View></View>}
   {index>0&&<Pressable accessibilityRole="button" accessibilityState={{expanded:showContext}} onPress={()=>setShowContext(v=>!v)} style={s.smallAction}><Text style={s.link}>{showContext?'Skjul historik':'Patienthistorik'}</Text></Pressable>}
   {(showContext?revealed:revealed.filter(step=>step.id===selected.steps[index]?.id)).map(step=><View key={step.id} style={s.update}><Text style={s.accent}>{step.vitalsUpdate?"REVURDERING":"NY OPLYSNING"}</Text><Text style={s.body}>{step.update}</Text></View>)}
   </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){if(completionGuard.current)return;completionGuard.current=true;complete(selected,next);onResult?.(next.filter(Boolean).length,next.length);checkpoint.write(null);}else{checkpoint.write(createCaseCheckpoint(selected,next));}setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
