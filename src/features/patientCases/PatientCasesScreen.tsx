@@ -12,6 +12,8 @@ import { Screen, ToolPageHeader } from '../../ui/primitives';
 import { patientCases } from './cases';
 import { type Answer, type PatientCase, type Step, correctText, grade, parseNumber, pickCase, ready, levels, subjects, assignPair, currentVitals, type Level } from './caseEngine';
 import CaseScale from './CaseScale';
+import PatientMonitorModal from './PatientMonitorModal';
+import { monitorRhythm } from './patientMonitorModel';
 import { EkgLiveMonitor } from '../ekgTraining/game/EkgLiveMonitor';
 import { liveRhythmForStep, caseRhythmSeed } from './caseRhythms';
 import {VisualExercise,ChainExercise} from './VisualExercise';
@@ -88,6 +90,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  React.useEffect(()=>{const timer=setInterval(()=>setMonth(monthEdition().key),30000);return()=>clearInterval(timer);},[]);
  const monthlyProgress=progressForMonth(progress,month);
  const [selected,setSelected]=useState<PatientCase|null>(null);const [category,setCategory]=useState('Alle');const [difficulty,setDifficulty]=useState<Level|null>(null);const [index,setIndex]=useState(0);const [results,setResults]=useState<boolean[]>([]);const [previous,setPrevious]=useState<string>();const [attempt,setAttempt]=useState(0);
+ const [openMonitor,setOpenMonitor]=useState<string|null>(null);
  const [showContext,setShowContext]=useState(false);const [showReview,setShowReview]=useState(false);const [onlyMissed,setOnlyMissed]=useState(true);const [showLearning,setShowLearning]=useState(false);const [visibleCount,setVisibleCount]=useState(12);
  const [subject,setSubject]=useState('Alle');const [query,setQuery]=useState('');const [showFilters,setShowFilters]=useState(false);
  const levelPool=patientCases.filter(c=>c.difficulty===difficulty);
@@ -106,7 +109,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  const start=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;completionGuard.current=false;const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[]));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
  const recovered=checkpoint.value?restoreCaseCheckpoint(checkpoint.value,patientCases):null;
  const resume=()=>{if(!recovered||status==='loading'||checkpoint.loading)return;completionGuard.current=false;setDifficulty(recovered.case.difficulty);setSelected(recovered.case);setPrevious(recovered.case.id);setIndex(recovered.results.length);setResults(recovered.results);setShowContext(false);setShowReview(false);setOnlyMissed(true);setAttempt(a=>a+1);};
- const back=()=>{if(selected){setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
+ const back=()=>{setOpenMonitor(null);if(selected){setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
  React.useEffect(()=>{setVisibleCount(12);},[category,difficulty,subject,query,progressFilter]);
  const done=!!selected&&index>=selected.steps.length;
  const revealed=selected?.steps.slice(0,index+1).filter(step=>step.update)??[];
@@ -157,6 +160,8 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
   <Text style={s.title}>{selected.title}</Text>
   <View style={s.caseLayout}><View style={s.contextPanel}>
   {(index===0||showContext)&&<Text style={s.body}>{selected.intro}</Text>}
+  <View style={s.summaryRow}><Text style={s.accent}>VITALE VÆRDIER</Text><Pressable testID="patient-case-defi" accessibilityRole="button" accessibilityLabel="Defi – åbn patientmonitor" onPress={()=>setOpenMonitor(`${attempt}:${index}`)} style={({pressed})=>[s.monitorAction,s.filterAction,pressed&&s.pressed]}><Feather name="activity" size={17} color={C.accent.focus}/><Text style={s.chipText}>Defi</Text></Pressable></View>
+  {openMonitor===`${attempt}:${index}`&&<PatientMonitorModal vitals={vitals} rhythm={monitorRhythm(selected.id,selected.steps[index])} seed={caseRhythmSeed(selected.id,selected.steps[index].id,selected.edition)} onClose={()=>setOpenMonitor(null)}/>}
   <View style={s.vitals}>{Object.entries(vitals).map(([k,v])=><View key={k} style={s.vital}><Text style={s.meta}>{k}</Text><Text style={s.vitalValue}>{v}</Text></View>)}</View>
   {index>0&&<Pressable accessibilityRole="button" accessibilityState={{expanded:showContext}} onPress={()=>setShowContext(v=>!v)} style={s.smallAction}><Text style={s.link}>{showContext?'Skjul historik':'Patienthistorik'}</Text></Pressable>}
   {(showContext?revealed:revealed.filter(step=>step.id===selected.steps[index]?.id)).map(step=><View key={step.id} style={s.update}><Text style={s.accent}>{step.vitalsUpdate?"REVURDERING":"NY OPLYSNING"}</Text><Text style={s.body}>{step.update}</Text></View>)}
