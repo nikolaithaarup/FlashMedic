@@ -15,7 +15,7 @@ const normalize = (key: string) => key.normalize('NFKC').trim().toLowerCase();
 export function monitorReadings(vitals: Record<string, string>): Record<MonitorField, string | undefined> {
   const values = Object.entries(vitals);
   return Object.fromEntries(Object.entries(aliases).map(([field, names]) => [
-    field, values.filter(([key]) => names.includes(normalize(key))).at(-1)?.[1]?.trim() || undefined,
+    field, [...values].reverse().find(([key]) => names.includes(normalize(key)))?.[1]?.trim() || undefined,
   ])) as Record<MonitorField, string | undefined>;
 }
 // Do not turn a separate comparison ECG into the patient's rhythm.
