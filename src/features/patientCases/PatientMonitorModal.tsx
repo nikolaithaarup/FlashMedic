@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { createTimeline, ecgAmplitude, getRhythm, pulseAmplitude, type RhythmId } from '../ekgTraining/game/rhythmModel';
-import { measuredRate, monitorReadings } from './patientMonitorModel';
+import { measuredRate, monitorReadings, monitorReadout, type MonitorField } from './patientMonitorModel';
 
 const colors = { ecg:'#89ed72', spo:'#f3dc65', co2:'#dc98f2', bp:'#67d5f6', text:'#dce4e8' };
 type Props = { vitals: Record<string,string>; rhythm?: RhythmId; seed: number; onClose: () => void };
 type TraceProps = { rhythm?: RhythmId; seed:number; paused:boolean; pleth:boolean; breaths?:number; };
 
 function Traces({rhythm,seed,paused,pleth,breaths}:TraceProps) {
+  const traceHeight = 126 + (pleth?48:0) + (breaths?48:0);
   const ref = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
   useEffect(() => { elapsed.current=0; }, [rhythm,seed,breaths]);
@@ -23,7 +24,7 @@ function Traces({rhythm,seed,paused,pleth,breaths}:TraceProps) {
       previous=now;
       if(now-lastPaint>=32){
         lastPaint=now;
-        const w=Math.max(1,canvas.clientWidth), h=186, dpr=Math.min(2,window.devicePixelRatio||1);
+        const w=Math.max(1,canvas.clientWidth), h=traceHeight, dpr=Math.min(2,window.devicePixelRatio||1);
         if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
           canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
         }
@@ -31,27 +32,26 @@ function Traces({rhythm,seed,paused,pleth,breaths}:TraceProps) {
         const t=elapsed.current, start=t-4.8;
         if(def&&t+8>=end){end=t+185;trace=createTimeline(def,seed,-18,end);}
         const visible=trace?{beats:trace.beats.filter(b=>b.time>=start-1.2&&b.time<=t+.7),pTimes:trace.pTimes.filter(p=>p.time>=start-.2&&p.time<=t+.2)}:undefined;
-        const lane=(i:number,label:string,color:string,fn?:((time:number)=>number))=>{
-          const top=i*62;
-          ctx.strokeStyle='#25322d';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(0,top+61);ctx.lineTo(w,top+61);ctx.stroke();
+        const lane=(top:number,laneHeight:number,label:string,color:string,fn?:((time:number)=>number))=>{
+          ctx.strokeStyle='#25322d';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(0,top+laneHeight-1);ctx.lineTo(w,top+laneHeight-1);ctx.stroke();
           ctx.font='10px sans-serif';ctx.fillStyle=color;ctx.fillText(label,5,top+12);
-          if(!fn){ctx.fillStyle='#87938e';ctx.font='11px sans-serif';ctx.fillText('Kurve ikke angivet',5,top+39);return;}
-          ctx.save();ctx.beginPath();ctx.rect(0,top+15,w,46);ctx.clip();
+          if(!fn){ctx.fillStyle='#87938e';ctx.font='11px sans-serif';ctx.fillText('Kurve ikke angivet',5,top+laneHeight/2);return;}
+          ctx.save();ctx.beginPath();ctx.rect(0,top+15,w,laneHeight-16);ctx.clip();
           ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.beginPath();
           const samples=Math.max(1200,Math.ceil(w*4));
           for(let j=0;j<=samples;j++){
             const x=j/samples*w, v=fn(start+j/samples*4.8);
-            const y=top+44-Math.max(-1,Math.min(1.3,v))*23;
+            const y=top+15+(laneHeight-16)*.64-Math.max(-1,Math.min(1.3,v))*(laneHeight-16)*.42;
             if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
           }
           ctx.stroke();ctx.restore();
         };
-        lane(0,'EKG · II',colors.ecg,def&&visible?(x)=>ecgAmplitude(x,visible,def):undefined);
-        lane(1,'SpO₂ · pleth',colors.spo,pleth&&def&&visible?(x)=>pulseAmplitude(x,visible,def):undefined);
-        lane(2,'CO₂ · kapnografi',colors.co2,breaths?(x)=>{
+        lane(0,126,'EKG · II',colors.ecg,def&&visible?(x)=>ecgAmplitude(x,visible,def):undefined);
+        if(pleth&&def&&visible)lane(126,48,'SpO₂ · pleth',colors.spo,(x)=>pulseAmplitude(x,visible,def));
+        if(breaths)lane(126+(pleth?48:0),48,'CO₂ · kapnografi',colors.co2,(x)=>{
           const phase=((x*breaths/60)%1+1)%1;
           return phase<.12?0:phase<.22?(phase-.12)*8:phase<.66?.8+(phase-.22)*.2:phase<.73?(.73-phase)*12.6:0;
-        }:undefined);
+        });
       }
       if(!paused)frame=window.requestAnimationFrame(render);
     };
@@ -59,15 +59,20 @@ function Traces({rhythm,seed,paused,pleth,breaths}:TraceProps) {
     const observer=typeof ResizeObserver==='undefined'?undefined:new ResizeObserver(()=>{if(paused){window.cancelAnimationFrame(frame);lastPaint=-Infinity;frame=window.requestAnimationFrame(render);}});
     observer?.observe(canvas);
     return ()=>{observer?.disconnect();window.cancelAnimationFrame(frame);};
-  },[rhythm,seed,paused,pleth,breaths]);
-  return <canvas ref={ref} role="img" aria-label="Syntetiske kurver; ikke diagnostiske målinger" style={{width:'100%',height:186,display:'block'}}/>;
+  },[rhythm,seed,paused,pleth,breaths,traceHeight]);
+  return <canvas ref={ref} role="img" aria-label="Syntetiske kurver; ikke diagnostiske målinger" style={{width:'100%',height:traceHeight,display:'block'}}/>;
 }
 
-function Reading({label,value,color}:{label:string;value?:string;color:string}){
-  // Keep the original value and unit, including qualifiers such as "mellem episoder".
-  return <View style={s.reading} accessible accessibilityLabel={label+': '+(value??'Ikke angivet')}>
-    <Text style={[s.label,{color}]}>{label}</Text>
-    <Text style={[s.value,{color}]}>{value??'—'}</Text>
+function Reading({field,label,value,color}:{field:MonitorField;label:string;value?:string;color:string}){
+  const readout=monitorReadout(field,value);
+  return <View style={s.reading} testID={'defi-reading-'+field} accessible accessibilityLabel={label+': '+(value??'Ikke angivet')}>
+    <View style={[s.band,{backgroundColor:color}]}><Text style={s.label}>{label}</Text></View>
+    <View style={s.digits}>
+      <Text style={[s.value,{color},readout.primary.length>5&&s.longValue]}>{readout.primary}</Text>
+      {readout.secondary!==undefined&&<><View style={[s.pressureLine,{backgroundColor:color}]}/><Text style={[s.value,{color}]}>{readout.secondary}</Text></>}
+      {!!readout.unit&&<Text style={[s.unit,{color}]}>{readout.unit}</Text>}
+      {!!readout.qualifier&&<Text style={[s.qualifier,{color}]}>{readout.qualifier}</Text>}
+    </View>
   </View>;
 }
 
@@ -97,21 +102,18 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
         <ScrollView bounces={false} contentContainerStyle={s.body}>
           <View style={s.screen}>
             <View style={s.top}><Text style={s.caption}>FLASHMEDIC · SIMULATION</Text><Text style={s.caption}>{paused?'PAUSE':'CASE'}</Text></View>
-            <View style={s.main}>
-              <View style={s.traces}>
-                {Platform.OS==='web'?<Traces rhythm={rhythm} seed={seed} paused={paused} pleth={pleth} breaths={breaths}/>:<View style={s.nativeNote}><Text style={s.caption}>Animerede kurver vises i webappen.</Text></View>}
+            {Platform.OS==='web'?<Traces rhythm={rhythm} seed={seed} paused={paused} pleth={pleth} breaths={breaths}/>:<View style={s.nativeNote}><Text style={s.caption}>Animerede kurver vises i webappen.</Text></View>}
+            <View style={s.bottom} testID="defi-reading-strip">
+              <Reading field="pulse" label="Puls" value={values.pulse} color={colors.ecg}/>
+              <View style={s.pressureColumn}><Reading field="pressure" label="NIBP" value={values.pressure} color={colors.bp}/></View>
+              <View style={s.respColumn}>
+                <Reading field="co2" label="EtCO₂" value={values.co2} color={colors.co2}/>
+                <View style={s.rfLine}><Text style={[s.rfLabel,{color:colors.co2}]}>RF</Text><Text testID="defi-reading-respiration" accessibilityLabel={'RF: '+(values.respiration??'Ikke angivet')} style={[s.rfValue,{color:colors.co2}]}>{monitorReadout('respiration',values.respiration).primary}</Text><Text style={[s.unit,{color:colors.co2}]}>{monitorReadout('respiration',values.respiration).unit}</Text></View>
+                {!!monitorReadout('respiration',values.respiration).qualifier&&<Text style={[s.qualifier,{color:colors.co2}]}>{monitorReadout('respiration',values.respiration).qualifier}</Text>}
               </View>
-              <View style={s.side}>
-                <Reading label="Puls" value={values.pulse} color={colors.ecg}/>
-                <Reading label="SpO₂" value={values.saturation} color={colors.spo}/>
-                <Reading label="EtCO₂" value={values.co2} color={colors.co2}/>
-              </View>
+              <Reading field="saturation" label="SpO₂" value={values.saturation} color={colors.spo}/>
             </View>
-            <View style={s.bottom}>
-              <Reading label="NIBP" value={values.pressure} color={colors.bp}/>
-              <Reading label="RF" value={values.respiration} color={colors.co2}/>
-              <Reading label="Temp" value={values.temperature} color={colors.text}/>
-            </View>
+            {!!values.temperature&&<View style={s.temperature}><Text style={s.caption}>Temp</Text><Text testID="defi-reading-temperature" style={s.temperatureValue}>{values.temperature}</Text></View>}
           </View>
           <Text style={s.caption}>Kun værdier fra den aktuelle case. — = ikke angivet. Kurver er skematiske rytmeeksempler, ikke præcise målinger eller bevis for perfusion.</Text>
           {Platform.OS==='web'&&<Pressable onPress={()=>setPaused(v=>!v)} accessibilityRole="button" accessibilityLabel={paused?'Afspil kurver':'Sæt kurver på pause'} style={s.pause}>
@@ -130,10 +132,19 @@ const s=StyleSheet.create({
  title:{flex:1,color:'#f2f6f7',fontSize:16,fontWeight:'700'},action:{width:48,height:48,alignItems:'center',justifyContent:'center'},
  body:{padding:10,gap:10},screen:{backgroundColor:'#060908',borderColor:'#50585d',borderWidth:1,borderRadius:8,overflow:'hidden'},
  top:{flexDirection:'row',justifyContent:'space-between',padding:8,gap:4},caption:{fontSize:11,lineHeight:15,color:'#aeb9c1'},
- main:{flexDirection:'row',alignItems:'stretch',minWidth:0},traces:{flex:1,minWidth:0},side:{width:'32%',minWidth:94,maxWidth:168,borderLeftWidth:1,borderColor:'#25322d'},
- reading:{flex:1,minWidth:0,paddingHorizontal:7,paddingVertical:5,justifyContent:'center',gap:2},label:{fontSize:11,fontWeight:'600'},
- value:{fontSize:20,fontWeight:'800',fontVariant:['tabular-nums'],flexShrink:1},
- bottom:{flexDirection:'row',flexWrap:'wrap',borderTopWidth:1,borderColor:'#25322d'},nativeNote:{height:186,justifyContent:'center',padding:8},
+ bottom:{flexDirection:'row',alignItems:'stretch',borderTopWidth:1,borderColor:'#25322d'},
+ reading:{flex:1,minWidth:0},pressureColumn:{flex:1.35,minWidth:0,borderLeftWidth:1,borderColor:'#25322d'},
+ respColumn:{flex:1.3,minWidth:0,borderLeftWidth:1,borderRightWidth:1,borderColor:'#25322d'},
+ band:{paddingHorizontal:3,paddingVertical:3},label:{fontSize:10,fontWeight:'800',color:'#060908',textAlign:'center'},
+ digits:{paddingHorizontal:3,paddingTop:5,paddingBottom:3,alignItems:'center',gap:1},
+ value:{fontSize:28,lineHeight:31,fontWeight:'800',fontVariant:['tabular-nums'],textAlign:'center'},
+ longValue:{fontSize:13,lineHeight:17},unit:{fontSize:10,fontWeight:'600',textAlign:'center'},
+ qualifier:{fontSize:10,lineHeight:13,textAlign:'center'},pressureLine:{height:1,width:30,opacity:.8},
+ rfLine:{flexDirection:'row',alignItems:'center',justifyContent:'center',flexWrap:'wrap',gap:3,paddingHorizontal:3,paddingBottom:5},
+ rfLabel:{fontSize:10,fontWeight:'700'},rfValue:{fontSize:17,fontWeight:'800',fontVariant:['tabular-nums']},
+ temperature:{flexDirection:'row',alignItems:'center',justifyContent:'flex-end',gap:7,padding:7,borderTopWidth:1,borderColor:'#25322d'},
+ temperatureValue:{color:colors.text,fontSize:13,fontWeight:'700'},
+ nativeNote:{height:126,justifyContent:'center',padding:8},
  pause:{minHeight:44,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,borderRadius:9,backgroundColor:'#414b54'},
  controlText:{fontSize:13,fontWeight:'600',color:colors.text},
 });
