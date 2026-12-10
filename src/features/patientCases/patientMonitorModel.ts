@@ -18,6 +18,22 @@ export function monitorReadings(vitals: Record<string, string>): Record<MonitorF
     field, [...values].reverse().find(([key]) => names.includes(normalize(key)))?.[1]?.trim() || undefined,
   ])) as Record<MonitorField, string | undefined>;
 }
+// Keep observations not supported by the defibrillator (e.g. glucose) in the case.
+export function otherCaseObservations(vitals: Record<string,string>): [string,string][] {
+  return Object.entries(vitals).filter(([key]) => !Object.values(aliases).some(names => names.includes(normalize(key))));
+}
+export type MonitorReadout = { primary:string; secondary?:string; unit?:string; qualifier?:string };
+export function monitorReadout(field:MonitorField,value?:string):MonitorReadout {
+  const defaultUnits:Partial<Record<MonitorField,string>>={pulse:'/min',pressure:'mmHg',saturation:'%',respiration:'/min',temperature:'°C'};
+  if(!value) return {primary:'—',unit:defaultUnits[field]};
+  if(field==='pressure'){
+    const match=value.match(/^(\d+)\s*\/\s*(\d+)(?:\s*(mmHg))?(?:\s+(.+))?$/i);
+    if(match) return {primary:match[1],secondary:match[2],unit:match[3],qualifier:match[4]};
+  }
+  const match=value.match(/^(\d+(?:[.,]\d+)?)\s*(\/\s*min|bpm|min⁻¹|%|mmHg|kPa|°C)(?:\s+(.+))?$/i);
+  if(match) return {primary:match[1],unit:match[2],qualifier:match[3]};
+  return {primary:value};
+}
 // Do not turn a separate comparison ECG into the patient's rhythm.
 export function monitorRhythm(caseId: string, step: Step): RhythmId | undefined {
   if (step.id === 'mobitz-reference') return undefined;
