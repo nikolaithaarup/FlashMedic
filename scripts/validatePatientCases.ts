@@ -185,7 +185,7 @@ check(restoreCaseCheckpoint({...caseCheckpoint,results:caseFixture.steps.map(()=
 check(restoreCaseCheckpoint(caseCheckpoint,[])===null,'Missing case must not resume');
 console.log('Case checkpoints: edition, completed steps and content validation passed.');
 
-import {monitorReadings, measuredRate, monitorRhythm} from '../src/features/patientCases/patientMonitorModel';
+import {monitorReadings, measuredRate, monitorRhythm, otherCaseObservations, monitorReadout} from '../src/features/patientCases/patientMonitorModel';
 const monitorFixture=monitorReadings({'SpO₂':'94 %','EtCO₂':'4,5 kPa',Puls:'120/min',BT:'108/66 mmHg mellem episoder',RF:'22/min',Temp:'38,2 °C',Glukose:'4 mmol/L'});
 check(monitorFixture.saturation==='94 %'&&monitorFixture.co2==='4,5 kPa'&&monitorFixture.pulse==='120/min','Monitor must retain case values and units');
 check(monitorFixture.pressure==='108/66 mmHg mellem episoder','Monitor must retain measurement qualifiers');
@@ -204,3 +204,12 @@ const rhythmCase=patientCases.find(c=>c.id==='arrest-01');
 const rhythmStep=rhythmCase?.steps.find(s=>s.id==='q2');
 check(rhythmStep&&monitorRhythm('arrest-01',rhythmStep)==='vf','Known case rhythm must remain available');
 console.log('Patient monitor: observation integrity, missing values, and rhythm mapping checks passed.');
+
+const displayFixture={'Puls':'120/min','BT':'108/66 mmHg mellem episoder','SpO₂':'94 %','RF':'22/min','EtCO₂':'4,5 kPa','Temp':'38,2 °C','Glukose':'4 mmol/L','GCS':'14'};
+check(JSON.stringify(otherCaseObservations(displayFixture))===JSON.stringify([['Glukose','4 mmol/L'],['GCS','14']]),'Only non-monitor observations remain on case page');
+check(otherCaseObservations({'SpO₂':'94 %','HR':'90/min','NIBP':'120/80 mmHg'}).length===0,'All monitor aliases must be hidden');
+const displayedPressure=monitorReadout('pressure',displayFixture.BT);
+check(displayedPressure.primary==='108'&&displayedPressure.secondary==='66'&&displayedPressure.unit==='mmHg'&&displayedPressure.qualifier==='mellem episoder','Stacked pressure must retain both values and qualifiers');
+check(monitorReadout('co2',displayFixture.EtCO₂).primary==='4,5'&&monitorReadout('co2',displayFixture.EtCO₂).unit==='kPa','Capnography must retain original unit and decimal');
+check(monitorReadout('pulse','120–140/min').primary==='120–140/min'&&monitorReadout('saturation').primary==='—','Unusual values and absent readings must remain intact');
+console.log('ZOLL layout: reading format, missing measurements and monitor-only visibility checks passed.');
