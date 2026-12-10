@@ -186,7 +186,6 @@ check(restoreCaseCheckpoint(caseCheckpoint,[])===null,'Missing case must not res
 console.log('Case checkpoints: edition, completed steps and content validation passed.');
 
 import {monitorReadings, measuredRate, monitorRhythm} from '../src/features/patientCases/patientMonitorModel';
-import { currentVitals } from '../src/features/patientCases/caseEngine';
 const monitorFixture=monitorReadings({'SpO₂':'94 %','EtCO₂':'4,5 kPa',Puls:'120/min',BT:'108/66 mmHg mellem episoder',RF:'22/min',Temp:'38,2 °C',Glukose:'4 mmol/L'});
 check(monitorFixture.saturation==='94 %'&&monitorFixture.co2==='4,5 kPa'&&monitorFixture.pulse==='120/min','Monitor must retain case values and units');
 check(monitorFixture.pressure==='108/66 mmHg mellem episoder','Monitor must retain measurement qualifiers');
