@@ -90,6 +90,12 @@ async function run() {
         await page.getByRole("textbox").fill("Forvirret ved morgenbordet");
         await page.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
         await page.getByRole("textbox", { name: "Skriv kort fagligt svar" }).fill("Blodsukker");
+        await page.getByTestId("patient-case-defi").click();
+        await page.getByText("Patientmonitor",{exact:true}).waitFor({state:"visible"});
+        await page.getByText("FLASHMEDIC · SIMULATION",{exact:true}).waitFor({state:"visible"});
+        await page.getByRole("button",{name:"Luk Defi"}).click();
+        await page.getByText("Patientmonitor",{exact:true}).waitFor({state:"hidden"});
+        if(await page.getByRole("textbox",{name:"Skriv kort fagligt svar"}).inputValue()!=="Blodsukker")throw new Error("Defi changed the learner's answer");
         await page.getByRole("button", { name: "Bekræft svar", exact: true }).click();
         await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
         await page.getByRole("progressbar").waitFor({ state: "visible" });
