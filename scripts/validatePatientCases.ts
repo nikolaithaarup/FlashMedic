@@ -210,6 +210,6 @@ check(JSON.stringify(otherCaseObservations(displayFixture))===JSON.stringify([['
 check(otherCaseObservations({'SpO₂':'94 %','HR':'90/min','NIBP':'120/80 mmHg'}).length===0,'All monitor aliases must be hidden');
 const displayedPressure=monitorReadout('pressure',displayFixture.BT);
 check(displayedPressure.primary==='108'&&displayedPressure.secondary==='66'&&displayedPressure.unit==='mmHg'&&displayedPressure.qualifier==='mellem episoder','Stacked pressure must retain both values and qualifiers');
-check(monitorReadout('co2',displayFixture.EtCO₂).primary==='4,5'&&monitorReadout('co2',displayFixture.EtCO₂).unit==='kPa','Capnography must retain original unit and decimal');
+check(monitorReadout('co2',displayFixture['EtCO₂']).primary==='4,5'&&monitorReadout('co2',displayFixture['EtCO₂']).unit==='kPa','Capnography must retain original unit and decimal');
 check(monitorReadout('pulse','120–140/min').primary==='120–140/min'&&monitorReadout('saturation').primary==='—','Unusual values and absent readings must remain intact');
 console.log('ZOLL layout: reading format, missing measurements and monitor-only visibility checks passed.');
