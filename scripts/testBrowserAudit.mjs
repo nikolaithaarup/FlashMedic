@@ -90,6 +90,18 @@ async function run() {
         await page.getByRole("textbox").fill("Forvirret ved morgenbordet");
         await page.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
         await page.getByRole("textbox", { name: "Skriv kort fagligt svar" }).fill("Blodsukker");
+        await page.getByTestId("patient-case-defi").click();
+        await page.getByText("Patientmonitor",{exact:true}).waitFor({state:"visible"});
+        await page.getByText("FLASHMEDIC · SIMULATION",{exact:true}).waitFor({state:"visible"});
+        await assertVisibleInViewport(page.getByTestId("patient-monitor-shell"),viewport);
+        await page.setViewportSize({width:320,height:640});
+        await assertVisibleInViewport(page.getByTestId("patient-monitor-shell"),{width:320,height:640});
+        await page.getByRole("button",{name:"Sæt kurver på pause"}).click();
+        await page.getByRole("button",{name:"Afspil kurver"}).waitFor({state:"visible"});
+        await page.setViewportSize(viewport);
+        await page.getByRole("button",{name:"Luk Defi"}).click();
+        await page.getByText("Patientmonitor",{exact:true}).waitFor({state:"hidden"});
+        if(await page.getByRole("textbox",{name:"Skriv kort fagligt svar"}).inputValue()!=="Blodsukker")throw new Error("Defi changed the learner's answer");
         await page.getByRole("button", { name: "Bekræft svar", exact: true }).click();
         await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
         await page.getByRole("progressbar").waitFor({ state: "visible" });
