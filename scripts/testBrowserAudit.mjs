@@ -105,8 +105,14 @@ async function run() {
         await page.getByTestId("defi-reading-pulse").getByText("108",{exact:true}).waitFor({state:"visible"});
         await page.getByTestId("defi-reading-pressure").getByText("132",{exact:true}).waitFor({state:"visible"});
         await page.getByTestId("defi-reading-pressure").getByText("78",{exact:true}).waitFor({state:"visible"});
-        await page.getByRole("button",{name:"Sæt kurver på pause"}).click();
-        await page.getByRole("button",{name:"Afspil kurver"}).waitFor({state:"visible"});
+        assert.equal(await page.getByRole("button",{name:/Sæt kurver på pause|Afspil kurver/}).count(),0);
+        await page.getByText("Patientmonitor",{exact:true}).click();
+        await page.getByTestId("patient-monitor-shell").waitFor({state:"visible"});
+        await page.getByTestId("patient-monitor-backdrop").click({position:{x:5,y:5}});
+        await page.getByTestId("patient-monitor-shell").waitFor({state:"hidden"});
+        assert.equal(await page.getByRole("textbox",{name:"Skriv kort fagligt svar"}).inputValue(),"Blodsukker");
+        await page.getByTestId("patient-case-defi").click();
+        await page.getByTestId("patient-monitor-shell").waitFor({state:"visible"});
         await page.setViewportSize(viewport);
         await page.getByRole("button",{name:"Luk Defi"}).click();
         await page.getByText("Patientmonitor",{exact:true}).waitFor({state:"hidden"});
