@@ -93,6 +93,7 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
   return <Modal transparent animationType="fade" visible onRequestClose={onClose}>
     <View style={s.overlay}>
       {Platform.OS==='web'&&<div aria-hidden="true" style={{position:'absolute',inset:0,backdropFilter:'blur(8px)',WebkitBackdropFilter:'blur(8px)',pointerEvents:'none'}}/>}
+      <Pressable testID="patient-monitor-backdrop" accessible={false} importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFillObject}/>
       <View testID="patient-monitor-shell" style={[s.shell,{maxHeight:Math.max(180,height-28)}]} accessibilityViewIsModal>
         <View style={s.header}>
           <Feather name="activity" size={20} color={colors.bp}/>
@@ -101,7 +102,7 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
         </View>
         <ScrollView bounces={false} contentContainerStyle={s.body}>
           <View style={s.screen}>
-            <View style={s.top}><Text style={s.caption}>FLASHMEDIC · SIMULATION</Text><Text style={s.caption}>{paused?'PAUSE':'CASE'}</Text></View>
+            <View style={s.top}><Text style={s.caption}>FLASHMEDIC · SIMULATION</Text><Text style={s.caption}>{paused?'STATISK':'CASE'}</Text></View>
             {Platform.OS==='web'?<Traces rhythm={rhythm} seed={seed} paused={paused} pleth={pleth} breaths={breaths}/>:<View style={s.nativeNote}><Text style={s.caption}>Animerede kurver vises i webappen.</Text></View>}
             <View style={s.bottom} testID="defi-reading-strip">
               <Reading field="pulse" label="Puls" value={values.pulse} color={colors.ecg}/>
@@ -116,9 +117,6 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
             {!!values.temperature&&<View style={s.temperature}><Text style={s.caption}>Temp</Text><Text testID="defi-reading-temperature" style={s.temperatureValue}>{values.temperature}</Text></View>}
           </View>
           <Text style={s.caption}>Kun værdier fra den aktuelle case. — = ikke angivet. Kurver er skematiske rytmeeksempler, ikke præcise målinger eller bevis for perfusion.</Text>
-          {Platform.OS==='web'&&<Pressable onPress={()=>setPaused(v=>!v)} accessibilityRole="button" accessibilityLabel={paused?'Afspil kurver':'Sæt kurver på pause'} style={s.pause}>
-            <Feather name={paused?'play':'pause'} color={colors.text} size={16}/><Text style={s.controlText}>{paused?'Afspil':'Pause'}</Text>
-          </Pressable>}
         </ScrollView>
       </View>
     </View>
@@ -127,7 +125,7 @@ export default function PatientMonitorModal({vitals,rhythm,seed,onClose}:Props){
 
 const s=StyleSheet.create({
  overlay:{flex:1,backgroundColor:'rgba(5,10,15,.70)',justifyContent:'center',alignItems:'center',padding:12},
- shell:{width:'100%',maxWidth:680,backgroundColor:'#252c32',borderColor:'#4b555e',borderWidth:1,borderRadius:18,overflow:'hidden'},
+ shell:{zIndex:1,width:'100%',maxWidth:680,backgroundColor:'#252c32',borderColor:'#4b555e',borderWidth:1,borderRadius:18,overflow:'hidden'},
  header:{flexDirection:'row',alignItems:'center',gap:9,paddingLeft:14,paddingRight:5},
  title:{flex:1,color:'#f2f6f7',fontSize:16,fontWeight:'700'},action:{width:48,height:48,alignItems:'center',justifyContent:'center'},
  body:{padding:10,gap:10},screen:{backgroundColor:'#060908',borderColor:'#50585d',borderWidth:1,borderRadius:8,overflow:'hidden'},
@@ -145,6 +143,4 @@ const s=StyleSheet.create({
  temperature:{flexDirection:'row',alignItems:'center',justifyContent:'flex-end',gap:7,padding:7,borderTopWidth:1,borderColor:'#25322d'},
  temperatureValue:{color:colors.text,fontSize:13,fontWeight:'700'},
  nativeNote:{height:126,justifyContent:'center',padding:8},
- pause:{minHeight:44,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,borderRadius:9,backgroundColor:'#414b54'},
- controlText:{fontSize:13,fontWeight:'600',color:colors.text},
 });
