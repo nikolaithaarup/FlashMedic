@@ -20,5 +20,6 @@ export const lupSubjects: Record<Category, { subject: string; pages: readonly nu
   "Geriatri og komplekse patienter": {subject:"Sundheds- og sygdomslære 5–6",pages:[44,47],focus:"Geriatri, kompleksitet og ændret funktionsniveau"},
   "Beredskab og skadested": {subject:"Beredskabet 1–3",pages:[32,35,36,47],focus:"Sikkerhed, koordinering og triage"},
   "Patientsikkerhed og lovgivning": {subject:"Samfundslære 1–4",pages:[31,35,39,45],focus:"Journalføring, samtykke og patientsikkerhed"},
-  "Hjertestop og genoplivning": {subject:"Sundheds- og sygdomslære 2; Præhospitalt virke",pages:[34,38,47],focus:"Hjertestoprytmer, HLR og teamarbejde"}
+  "Hjertestop og genoplivning": {subject:"Sundheds- og sygdomslære 2; Præhospitalt virke",pages:[34,38,47],focus:"Hjertestoprytmer, HLR og teamarbejde"},
+  "Udstyr og patienttransport": {subject:"Præhospitalt virke",pages:[30,34,38,43,47,49],focus:"Udstyr, forflytning, ergonomi og transport"}
 };
