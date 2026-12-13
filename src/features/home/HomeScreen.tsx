@@ -48,9 +48,7 @@ type HomeScreenProps = {
   onOpenProfile: () => void;
   onOpenWeeklyHome: () => void;
   onOpenWeeklyDev?: () => void;
-  onStartDailyTen: () => void;
-  dailyTenDisabled: boolean;
-  dailyTenCount: number;
+  onOpenQuestionBank: () => void;
   onOpenFlashcardsHome: () => void;
   onOpenPatientCases: () => void;
   onOpenDrugCalcHome: () => void;
@@ -76,8 +74,7 @@ export default function HomeScreen({
   onOpenProfile,
   onOpenWeeklyHome,
   onOpenWeeklyDev,
-  onStartDailyTen,
-  dailyTenDisabled,
+  onOpenQuestionBank,
   onOpenFlashcardsHome,
   onOpenPatientCases,
   onOpenDrugCalcHome,
@@ -88,7 +85,7 @@ export default function HomeScreen({
   const desktopNav = useDesktopNavigation();
   const modules: {id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[] = [
     {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
-    {id:"daily",title:"Daily10",onPress:onStartDailyTen,color:ColorTokens.semantic.success,disabled:dailyTenDisabled},
+    {id:"question-bank",title:"Spørgsmålsbank",onPress:onOpenQuestionBank,color:ColorTokens.semantic.success},
     {id:"weekly",title:"Ugens udfordringer",onPress:onOpenWeeklyHome,color:ColorTokens.text.secondary,onLongPress:onOpenWeeklyDev},
     {id:"cases",title:"Patientcases",onPress:onOpenPatientCases,color:ColorTokens.accent.muted},
     {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
@@ -101,7 +98,7 @@ export default function HomeScreen({
   const twoColumns = layoutWidth >= 900;
   const [labelWidths, setLabelWidths] = React.useState<Record<string, number>>({});
   const navigationLabels = [
-    "Flashcards", "Daily10", "Ugens udfordringer", "Lægemiddelregning",
+    "Flashcards", "Spørgsmålsbank", "Ugens udfordringer", "Lægemiddelregning",
     "EKG-træning", "VGAS & CRP", "Patientcases",
   ];
   // Measure real label widths rather than estimating from character counts.

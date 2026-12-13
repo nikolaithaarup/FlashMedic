@@ -54,7 +54,16 @@ async function run() {
       const navBox = await nav.boundingBox();
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
       if (viewport.width === 430) {
-        await page.getByRole("button", { name: "Daily10", exact: true }).click();
+        await page.getByRole("button", { name: "Spørgsmålsbank", exact: true }).click();
+        await page.getByRole("button", { name: "Hurtig træning · 10 spørgsmål", exact: true }).click();
+        await page.getByTestId("question-bank-choice-0").click();
+        await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+        await page.getByTestId("question-bank-feedback").waitFor({state:"visible"});
+        await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
+        await page.getByRole("button", { name: "Afslut træning", exact: true }).click();
+        await page.getByRole("button", { name: "Til forsiden", exact: true }).click();
+        await page.getByRole("button", { name: "Flashcards", exact: true }).click();
+        await page.getByRole("button", { name: /Blandede kort/ }).click();
         await page.getByRole("button", { name: "Vis svar", exact: true }).click();
         const known=page.getByRole("button",{name:"Kunne",exact:true});
         const unknown=page.getByRole("button",{name:"Kunne ikke",exact:true});
