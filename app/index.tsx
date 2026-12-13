@@ -1444,7 +1444,7 @@ export default function Index() {
   }
 
   if (screen === "questionBank" && trainingOwner) {
-    return <QuestionBankScreen key={trainingOwner} owner={trainingOwner} onBack={() => navigateBack("home")} />;
+    return <QuestionBankScreen key={trainingOwner} owner={trainingOwner} onBack={() => navigateBack("home")} onOpenTraining={module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
   }
 
   if (screen === "patientCases") {

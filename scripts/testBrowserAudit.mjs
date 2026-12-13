@@ -56,6 +56,8 @@ async function run() {
       if (viewport.width === 430) {
         for (const id of ["core","specialised","challenges"]) await page.getByTestId("flash-home-group-"+id).waitFor({state:"visible"});
         await page.getByRole("button", { name: "Spørgsmålsbank", exact: true }).click();
+        await page.getByRole("button",{name:"Emner. Vis",exact:true}).click();
+        await page.getByRole("button",{name:"Emner. Skjul",exact:true}).click();
         await page.getByRole("button", { name: "Hurtig træning · 10 spørgsmål", exact: true }).click();
         await page.getByTestId("question-bank-choice-0").click();
         await page.getByRole("button", { name: "Tjek svar", exact: true }).click();

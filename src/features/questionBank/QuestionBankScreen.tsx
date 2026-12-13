@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
-import { PrimaryButton, SecondaryButton, SelectableChoice, Screen, Surface, ToolPageHeader, ProgressHeader } from "../../ui/primitives";
+import { Accordion, Chip, MenuGroup, PrimaryButton, SecondaryButton, SelectableChoice, Screen, SectionHeader, Surface, ToolPageHeader, ProgressHeader } from "../../ui/primitives";
 import { appStorage } from "../../storage/appStorage";
 import { categories, questions, type Category, type Level } from "./questions";
-import { lupSubjects } from "./lupSubjects";
 import { applyAnswers, decodeProgress, eligible, makeSession, type Answer, type Mode, type Progress, type SessionQuestion } from "./model";
 
 const keyFor=(owner:string)=>"flashmedic:question-bank:v1:"+encodeURIComponent(owner);
@@ -15,7 +14,10 @@ const modes: {id:Mode;label:string;description:string}[]=[
   {id:"exam",label:"Eksamen",description:"Samlet gennemgang til sidst"},
   {id:"review",label:"Repetition",description:"Spørgsmål du sidst svarede forkert på"}
 ];
-export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:()=>void}){
+type Recommendation = "ekg" | "vgas" | "flashcards";
+export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:string;onBack:()=>void;onOpenTraining?:(module:Recommendation)=>void}){
+  const [expanded,setExpanded]=useState<"topics"|"stats"|null>(null);
+  const [showReview,setShowReview]=useState(false);
   const [progress,setProgress]=useState<Progress>({});
   const [ready,setReady]=useState(false),[error,setError]=useState(false),[retry,setRetry]=useState(0);
   const [selected,setSelected]=useState<Category[]>([...categories]);
@@ -35,7 +37,7 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
   const current=deck[index];
   const total=Object.values(progress).reduce((sum,p)=>sum+p.attempts,0);
   const correct=Object.values(progress).reduce((sum,p)=>sum+p.correct,0);
-  const reset=()=>{setDeck([]);setIndex(0);setAnswers([]);setSelectedAnswer(null);setConfirmed(false);setDone(false);setReviewIndex(null);setSaveError(false);};
+  const reset=()=>{setDeck([]);setIndex(0);setAnswers([]);setSelectedAnswer(null);setConfirmed(false);setDone(false);setReviewIndex(null);setShowReview(false);setSaveError(false);};
   const start=(quick=false)=>{
     if(!ready||lock.current)return;
     const nextMode=quick?"training":mode;
@@ -71,12 +73,18 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
   if(done){
     const n=answers.filter(a=>a.correct).length;
     const q=reviewIndex===null?null:deck[reviewIndex];
+    const bySubject=categories.map(category=>{const items=deck.map((question,i)=>({question,answer:answers[i]})).filter(x=>x.question.category===category);return {category,total:items.length,correct:items.filter(x=>x.answer?.correct).length};}).filter(x=>x.total>0);
+    const targets: {category:Category;module:Recommendation;title:string}[]=[{category:"EKG",module:"ekg",title:"EKG-træning"},{category:"VGAS og biokemi",module:"vgas",title:"VGAS & CRP"},{category:"Farmakologi",module:"flashcards",title:"Flashcards"}];
+    const recommendations=targets.filter(t=>bySubject.some(x=>x.category===t.category&&x.correct<x.total));
     return <Screen><ToolPageHeader title="Resultat" onBack={reset}/><View style={styles.stack}>
       <Surface tone="elevated" style={styles.stack}><Text style={styles.heading}>{n} / {deck.length} korrekte</Text><Text style={styles.body}>{Math.round(100*n/deck.length)} % · {mode==="exam"?"Eksamen":"Træning"}</Text></Surface>
       <PrimaryButton label="Ny træning" onPress={reset}/>
-      <Text style={styles.heading}>Gennemgå svar</Text>
-      {deck.map((question,i)=><SelectableChoice key={question.id} label={question.prompt} description={answers[i]?.correct?"Korrekt":"Forkert"} state={reviewIndex===i?"selected":"default"} onPress={()=>setReviewIndex(reviewIndex===i?null:i)}/>)}
-      {q&&reviewIndex!==null?<View style={styles.stack}><Text style={styles.heading}>{q.prompt}</Text><Text style={styles.body}>Dit svar: {q.choices[answers[reviewIndex].option]}</Text><Text style={styles.body}>Korrekt svar: {q.choices[q.correct]}</Text>{feedback(q,answers[reviewIndex].correct)}</View>:null}
+      <SectionHeader compact label="RESULTAT PR. EMNE"/>
+      <Surface style={styles.statsList}>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</Surface>
+      {onOpenTraining&&recommendations.length>0?<><SectionHeader compact label="TRÆN VIDERE"/><MenuGroup items={recommendations.map(r=>({id:r.module,title:r.title,description:r.category,onPress:()=>onOpenTraining(r.module)}))}/></>:null}
+      <SecondaryButton label={showReview?"Skjul gennemgang":"Gennemgå svar"} onPress={()=>{setShowReview(v=>!v);setReviewIndex(null);}}/>
+      {showReview&&deck.map((question,i)=><SelectableChoice key={question.id} label={question.prompt} description={answers[i]?.correct?"Korrekt":"Forkert"} state={reviewIndex===i?"selected":"default"} onPress={()=>setReviewIndex(reviewIndex===i?null:i)}/>)}
+      {showReview&&q&&reviewIndex!==null?<View style={styles.stack}><Text style={styles.heading}>{q.prompt}</Text><Text style={styles.body}>Dit svar: {q.choices[answers[reviewIndex].option]}</Text><Text style={styles.body}>Korrekt svar: {q.choices[q.correct]}</Text>{feedback(q,answers[reviewIndex].correct)}</View>:null}
     </View></Screen>;
   }
   if(current)return <Screen key={current.id} testID="question-bank-session"><ToolPageHeader title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)reset();}} backLabel="Tilbage til opsætning"/>
@@ -97,18 +105,26 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
       <Text style={styles.body}>{Object.keys(progress).length} / {questions.length} prøvet · {total?Math.round(100*correct/total)+" % korrekte":"Ingen besvarelser endnu"}</Text>
       <PrimaryButton label="Hurtig træning · 10 spørgsmål" onPress={()=>start(true)}/>
     </Surface>
-    <Text style={styles.heading}>Niveau</Text>
-    <View style={styles.wrap}>{levels.map(v=><SelectableChoice key={v} label={v} state={v===level?"selected":"default"} onPress={()=>setLevel(v)} style={styles.chip}/>)}</View>
-    <Text style={styles.heading}>Emner</Text><Text style={styles.meta}>Emnerne tager udgangspunkt i ambulancebehandleruddannelsens LUP (U/NORD, 2024). Supplerende klinisk viden indgår også.</Text>
-    <SecondaryButton label={selected.length===categories.length?"Fravælg alle":"Vælg alle"} onPress={()=>setSelected(selected.length===categories.length?[]:[...categories])}/>
-    <View style={styles.wrap}>{categories.map(v=><SelectableChoice key={v} label={v} description={lupSubjects[v].focus} state={selected.includes(v)?"selected":"default"} onPress={()=>setSelected(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])} style={styles.chip}/>)}</View>
-    <Text style={styles.heading}>Tilstand</Text>
-    {modes.map(m=><SelectableChoice key={m.id} label={m.label} description={m.description} state={mode===m.id?"selected":"default"} onPress={()=>setMode(m.id)}/>)}
-    <Text style={styles.heading}>Antal spørgsmål</Text>
-    <View style={styles.wrap}>{counts.map(v=><SelectableChoice key={v} label={String(v)} state={count===v?"selected":"default"} onPress={()=>setCount(v)} disabled={v>pool.length} style={styles.chip}/>)}</View>
-    <Text style={styles.meta}>{pool.length} tilgængelige · {Math.min(count,pool.length)} i næste træning</Text>
+    <SectionHeader compact label="TILPAS TRÆNING"/>
+    <Text style={styles.meta}>Niveau</Text>
+    <View style={styles.wrap}>{levels.map(v=><Chip key={v} label={v} selected={v===level} onPress={()=>setLevel(v)}/>)}</View>
+    <Accordion title="Emner" subtitle={selected.length===categories.length?"Alle emner":selected.length+" af "+categories.length+" valgt"} expanded={expanded==="topics"} onToggle={()=>setExpanded(old=>old==="topics"?null:"topics")}>
+      <View style={styles.stack}>
+        <SecondaryButton label={selected.length===categories.length?"Fravælg alle":"Vælg alle"} onPress={()=>setSelected(selected.length===categories.length?[]:[...categories])}/>
+        <View style={styles.wrap}>{categories.map(v=><Chip key={v} label={v} selected={selected.includes(v)} onPress={()=>setSelected(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])}/>)}</View>
+      </View>
+    </Accordion>
+    <Text style={styles.meta}>Tilstand</Text>
+    <View style={styles.wrap}>{modes.map(m=><Chip key={m.id} label={m.label} selected={mode===m.id} onPress={()=>setMode(m.id)}/>)}</View>
+    <Text style={styles.meta}>{modes.find(m=>m.id===mode)?.description}</Text>
+    <Text style={styles.meta}>Antal spørgsmål</Text>
+    <View style={styles.wrap}>{counts.map(v=><Chip key={v} label={String(v)} selected={count===v} onPress={()=>setCount(v)} disabled={v>pool.length}/>)}</View>
+    <Text style={styles.meta}>{pool.length} tilgængelige</Text>
     <PrimaryButton label={pool.length?"Start "+Math.min(count,pool.length)+" spørgsmål":"Ingen spørgsmål til valget"} disabled={!pool.length} onPress={()=>start()}/>
-    <Text style={styles.heading}>Dine emner</Text>{categories.map(category=>{const items=questions.filter(q=>q.category===category);const entries=items.map(q=>progress[q.id]).filter(Boolean);const attempts=entries.reduce((n,p)=>n+p.attempts,0);const correct=entries.reduce((n,p)=>n+p.correct,0);return <Text key={category} style={styles.meta}>{category} · {entries.length}/{items.length} prøvet{attempts?" · "+Math.round(100*correct/attempts)+" % korrekte":""}</Text>;})}<Text style={styles.meta}>Niveauer angiver faglig kompleksitet. Statistik gemmes lokalt for din profil. Faglige kilder følger spørgsmålene; lokale instrukser har forrang.</Text>
+    <Accordion title="Dine emner" subtitle={Object.keys(progress).length+" / "+questions.length+" prøvet"} expanded={expanded==="stats"} onToggle={()=>setExpanded(old=>old==="stats"?null:"stats")}>
+      <View style={styles.statsList}>{categories.map(category=>{const items=questions.filter(q=>q.category===category);const entries=items.map(q=>progress[q.id]).filter(Boolean);const attempts=entries.reduce((n,p)=>n+p.attempts,0);const correct=entries.reduce((n,p)=>n+p.correct,0);return <View key={category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{category}</Text><Text style={styles.meta}>{entries.length}/{items.length}{attempts?" · "+Math.round(100*correct/attempts)+" %":""}</Text></View>;})}</View>
+    </Accordion>
+    <Text style={styles.meta}>Baseret på LUP (U/NORD, 2024) og supplerende faglig viden. Statistik gemmes lokalt.</Text>
   </View></Screen>;
 }
-const styles=StyleSheet.create({stack:{gap:Spacing.md},wrap:{flexDirection:"row",flexWrap:"wrap",gap:Spacing.sm},chip:{flexGrow:1,flexShrink:1},heading:{color:ColorTokens.text.primary,fontSize:Typography.sizes.sectionTitle,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.sectionTitle},body:{color:ColorTokens.text.primary,fontSize:Typography.sizes.label,lineHeight:Typography.lineHeights.label},meta:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,lineHeight:Typography.lineHeights.caption}});
+const styles=StyleSheet.create({stack:{gap:Spacing.md},wrap:{flexDirection:"row",flexWrap:"wrap",gap:Spacing.sm},grow:{flex:1,minWidth:0},statsList:{gap:Spacing.xs},statRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingVertical:Spacing.xs},heading:{color:ColorTokens.text.primary,fontSize:Typography.sizes.sectionTitle,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.sectionTitle},body:{color:ColorTokens.text.primary,fontSize:Typography.sizes.label,lineHeight:Typography.lineHeights.label},meta:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,lineHeight:Typography.lineHeights.caption}});
