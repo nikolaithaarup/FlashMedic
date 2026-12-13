@@ -10,6 +10,7 @@ import {
   PrimaryButton,
   Screen,
   SectionHeader,
+  SetupDialog,
   SecondaryButton,
   Surface,
   ToolPageHeader,
@@ -93,7 +94,7 @@ export default function FlashcardsHomeScreen({
     [selectedSubject, topicGroupsForSelectedSubject],
   );
   const [setupView, setSetupView] = useState<SetupView>(
-    selectedSubject ? "topics" : "modes",
+    "modes",
   );
   const toggleKey = (key: string) => {
     setSelectedKeys((current) =>
@@ -103,28 +104,18 @@ export default function FlashcardsHomeScreen({
     );
   };
 
-  const handleBack = () => {
-    if (setupView === "topics") {
-      setSetupView("subjects");
-      return;
-    }
-    if (setupView === "subjects") {
-      setSetupView("modes");
-      return;
-    }
-    onBack();
-  };
+  const handleBack = onBack;
 
   return (
     <Screen width="wide">
       <StatusBar style="light" />
       <ToolPageHeader
-        backLabel={setupView === "modes" ? "Tilbage til forsiden" : "Tilbage"}
+        backLabel="Tilbage til forsiden"
         onBack={handleBack}
         title="Flashcards"
       />
 
-      {setupView === "modes" ? (
+      {(
         <>
           <SectionHeader
             label="VÆLG TRÆNING"
@@ -136,13 +127,11 @@ export default function FlashcardsHomeScreen({
             {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
           ]}/>
         </>
-      ) : null}
+      )}
 
+      <SetupDialog visible={setupView !== "modes"} title={setupView==="subjects"?"Vælg fag":"Vælg emner"} onClose={()=>setSetupView("modes")} testID="flashcards-setup-dialog" footer={setupView==="topics"&&selectedSubject?<PrimaryButton disabled={loadingCards||!selectedKeys.length} label="Træn valgte emner" onPress={()=>{setSetupView("modes");onStartQuiz();}}/>:undefined}>
       {setupView === "subjects" ? (
         <>
-          <SectionHeader
-            label="VÆLG FAG"
-          />
           <Surface style={styles.sectionCard}>
             <View style={styles.chipList}>
               {subjects.map((subject) => (
@@ -166,9 +155,6 @@ export default function FlashcardsHomeScreen({
 
       {setupView === "topics" && selectedSubject ? (
         <>
-          <SectionHeader
-            label="VÆLG EMNER"
-          />
           <Surface tone="accent" style={styles.subjectSummary}>
             <View style={styles.subjectSummaryCopy}>
               <Text style={styles.cardTitle}>{selectedSubject}</Text>
@@ -203,14 +189,6 @@ export default function FlashcardsHomeScreen({
                     style={styles.selectAllButton}
                   />
                 </View>
-                {selectedKeys.length > 0 ? (
-                  <PrimaryButton
-                    disabled={loadingCards}
-                    label="Træn valgte emner"
-                    loading={loadingCards}
-                    onPress={onStartQuiz}
-                  />
-                ) : null}
                 <View style={styles.chipList}>
                   {topicChips.map((chip) => (
                     <Chip
@@ -239,6 +217,7 @@ export default function FlashcardsHomeScreen({
           />
         </Surface>
       ) : null}
+      </SetupDialog>
     </Screen>
   );
 }

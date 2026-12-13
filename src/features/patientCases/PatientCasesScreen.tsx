@@ -8,7 +8,7 @@ import { Image, Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextIn
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
 import { ColorTokens as C, Spacing, Radii } from '../../../constants/theme';
-import { MenuGroup, Screen, ToolPageHeader } from '../../ui/primitives';
+import { MenuGroup, Screen, SetupDialog, ToolPageHeader } from '../../ui/primitives';
 import { patientCases } from './cases';
 import { type Answer, type PatientCase, type Step, correctText, grade, parseNumber, pickCase, ready, levels, subjects, assignPair, currentVitals, type Level } from './caseEngine';
 import CaseScale from './CaseScale';
@@ -140,12 +140,11 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
    <View style={s.searchField}><Feather name="search" size={18} color={C.text.secondary}/><TextInput accessibilityLabel="Søg i patientcases" value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" returnKeyType="search" placeholder="Søg cases" placeholderTextColor={C.text.secondary} style={s.searchInput}/>{!!query&&<Pressable accessibilityRole="button" accessibilityLabel="Ryd søgning" onPress={()=>setQuery('')} style={s.iconAction}><Feather name="x" size={18} color={C.text.secondary}/></Pressable>}</View>
    <Pressable accessibilityRole="button" accessibilityLabel="Filtre" accessibilityState={{expanded:showFilters}} onPress={()=>setShowFilters(v=>!v)} style={[s.filterAction,(showFilters||extraCount>0)&&s.selected]}><Feather name="sliders" size={17} color={C.accent.focus}/><Text style={s.chipText}>Filtre{extraCount>0?` (${extraCount})`:''}</Text></Pressable>
   </View>
-  {showFilters&&<View style={s.filterPanel}>
+  <SetupDialog visible={showFilters} title="Filtre" onClose={()=>setShowFilters(false)} testID="patient-case-filter-dialog" footer={<View style={s.summaryRow}><Chip label="Nulstil" onPress={resetFilters}/><Chip label="Vis cases" selected onPress={()=>setShowFilters(false)}/></View>}>
    <Text style={s.accent}>STATUS</Text><View style={s.filters}>{progressFilters.map(f=><Chip key={f} label={f} selected={progressFilter===f} onPress={()=>setProgressFilter(f)}/>)}</View>
    <Text style={s.accent}>FAG</Text><View style={s.filters}>{['Alle',...subjects].map(t=><Chip key={t} label={t} selected={subject===t} onPress={()=>setSubject(t)}/>)}</View>
    <Text style={s.accent}>EMNE</Text><View style={s.filters}>{['Alle',...new Set(patientCases.map(c=>c.category))].map(c=><Chip key={c} label={c} selected={category===c} onPress={()=>setCategory(c)}/>)}</View>
-   <View style={s.summaryRow}><Chip label="Nulstil" onPress={resetFilters}/><Chip label="Vis cases" selected onPress={()=>setShowFilters(false)}/></View>
-  </View>}
+  </SetupDialog>
   <View style={s.summaryRow}><Text style={s.accent}>CASES · {pool.length}</Text>{hasFilters&&<Pressable accessibilityRole="button" onPress={resetFilters} style={s.smallReset}><Text style={s.caption}>Nulstil filtre</Text></Pressable>}</View>
   <View style={s.caseGrid}>{pool.slice(0,visibleCount).map(c=>{const completed=!!monthlyProgress[c.id];return <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={`${c.title}${completed?', gennemført denne måned':''}`} disabled={status==='loading'} onPress={()=>start(c)} style={({pressed})=>[s.caseRow,s.singleCase,completed&&s.completedCase,status==='loading'&&s.disabled,pressed&&s.pressed]}><View style={s.grow}><Text style={s.rowTitle}>{c.title}</Text><Text style={s.caption}>{c.category} · {c.steps.length} spørgsmål</Text></View><Feather name={completed?"check-circle":"chevron-right"} size={19} color={completed?C.semantic.success:C.text.secondary}/></Pressable>;})}</View>
   {pool.length>visibleCount&&<Button label={`Vis flere (${pool.length-visibleCount})`} onPress={()=>setVisibleCount(v=>v+12)}/>}

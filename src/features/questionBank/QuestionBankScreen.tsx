@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
-import { Accordion, Chip, MenuGroup, PrimaryButton, SecondaryButton, SelectableChoice, Screen, SectionHeader, Surface, ToolPageHeader, ProgressHeader } from "../../ui/primitives";
+import { Accordion, Chip, MenuGroup, PrimaryButton, SecondaryButton, SelectableChoice, Screen, SectionHeader, SetupDialog, Surface, ToolPageHeader, ProgressHeader } from "../../ui/primitives";
 import { appStorage } from "../../storage/appStorage";
 import { categories, questions, type Category, type Level } from "./questions";
 import { applyAnswers, decodeProgress, eligible, makeSession, type Answer, type Mode, type Progress, type SessionQuestion } from "./model";
@@ -16,7 +16,7 @@ const modes: {id:Mode;label:string;description:string}[]=[
 ];
 type Recommendation = "ekg" | "vgas" | "flashcards";
 export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:string;onBack:()=>void;onOpenTraining?:(module:Recommendation)=>void}){
-  const [expanded,setExpanded]=useState<"topics"|"stats"|null>(null);
+  const [dialog,setDialog]=useState<"setup"|"topics"|"stats"|null>(null);
   const [showReview,setShowReview]=useState(false);
   const [progress,setProgress]=useState<Progress>({});
   const [ready,setReady]=useState(false),[error,setError]=useState(false),[retry,setRetry]=useState(0);
@@ -43,7 +43,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
     const nextMode=quick?"training":mode;
     const list=makeSession(quick?eligible([...categories],"Alle",nextMode,progress):pool,quick?10:count,nextMode,progress);
     if(!list.length)return;
-    reset();setMode(nextMode);setDeck(list);
+    reset();setDialog(null);setMode(nextMode);setDeck(list);
   };
   async function persist(items:Answer[]){
     const raw=await appStorage.updateItem(keyFor(owner),old=>JSON.stringify(applyAnswers(decodeProgress(old),items)));
@@ -105,26 +105,30 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
       <Text style={styles.body}>{Object.keys(progress).length} / {questions.length} prøvet · {total?Math.round(100*correct/total)+" % korrekte":"Ingen besvarelser endnu"}</Text>
       <PrimaryButton label="Hurtig træning · 10 spørgsmål" onPress={()=>start(true)}/>
     </Surface>
-    <SectionHeader compact label="TILPAS TRÆNING"/>
-    <Text style={styles.meta}>Niveau</Text>
-    <View style={styles.wrap}>{levels.map(v=><Chip key={v} label={v} selected={v===level} onPress={()=>setLevel(v)}/>)}</View>
-    <Accordion title="Emner" subtitle={selected.length===categories.length?"Alle emner":selected.length+" af "+categories.length+" valgt"} expanded={expanded==="topics"} onToggle={()=>setExpanded(old=>old==="topics"?null:"topics")}>
-      <View style={styles.stack}>
+    <MenuGroup items={[
+      {id:"setup",title:"Tilpas træning",onPress:()=>setDialog("setup")},
+      {id:"stats",title:"Dine emner",description:Object.keys(progress).length+" / "+questions.length+" prøvet",onPress:()=>setDialog("stats")},
+    ]}/>
+    <SetupDialog visible={dialog==="setup"||dialog==="topics"} title={dialog==="topics"?"Vælg emner":"Tilpas træning"} onClose={()=>setDialog(null)} testID="question-bank-dialog" footer={dialog==="topics"?<PrimaryButton label="Bekræft emner" onPress={()=>setDialog("setup")}/>:<PrimaryButton label={pool.length?"Start "+Math.min(count,pool.length)+" spørgsmål":"Ingen spørgsmål til valget"} disabled={!pool.length} onPress={()=>start()}/>}>
+      {dialog==="topics"?<>
         <SecondaryButton label={selected.length===categories.length?"Fravælg alle":"Vælg alle"} onPress={()=>setSelected(selected.length===categories.length?[]:[...categories])}/>
         <View style={styles.wrap}>{categories.map(v=><Chip key={v} label={v} selected={selected.includes(v)} onPress={()=>setSelected(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])}/>)}</View>
-      </View>
-    </Accordion>
-    <Text style={styles.meta}>Tilstand</Text>
-    <View style={styles.wrap}>{modes.map(m=><Chip key={m.id} label={m.label} selected={mode===m.id} onPress={()=>setMode(m.id)}/>)}</View>
-    <Text style={styles.meta}>{modes.find(m=>m.id===mode)?.description}</Text>
-    <Text style={styles.meta}>Antal spørgsmål</Text>
-    <View style={styles.wrap}>{counts.map(v=><Chip key={v} label={String(v)} selected={count===v} onPress={()=>setCount(v)} disabled={v>pool.length}/>)}</View>
-    <Text style={styles.meta}>{pool.length} tilgængelige</Text>
-    <PrimaryButton label={pool.length?"Start "+Math.min(count,pool.length)+" spørgsmål":"Ingen spørgsmål til valget"} disabled={!pool.length} onPress={()=>start()}/>
-    <Accordion title="Dine emner" subtitle={Object.keys(progress).length+" / "+questions.length+" prøvet"} expanded={expanded==="stats"} onToggle={()=>setExpanded(old=>old==="stats"?null:"stats")}>
+      </>:<>
+        <Text style={styles.meta}>Niveau</Text>
+        <View style={styles.wrap}>{levels.map(v=><Chip key={v} label={v} selected={v===level} onPress={()=>setLevel(v)}/>)}</View>
+        <MenuGroup items={[{id:"topics",title:"Emner",description:selected.length===categories.length?"Alle emner":selected.length+" af "+categories.length+" valgt",onPress:()=>setDialog("topics")}]}/>
+        <Text style={styles.meta}>Tilstand</Text>
+        <View style={styles.wrap}>{modes.map(m=><Chip key={m.id} label={m.label} selected={mode===m.id} onPress={()=>setMode(m.id)}/>)}</View>
+        <Text style={styles.meta}>{modes.find(m=>m.id===mode)?.description}</Text>
+        <Text style={styles.meta}>Antal spørgsmål</Text>
+        <View style={styles.wrap}>{counts.map(v=><Chip key={v} label={String(v)} selected={count===v} onPress={()=>setCount(v)} disabled={v>pool.length}/>)}</View>
+        <Text style={styles.meta}>{pool.length} tilgængelige</Text>
+      </>}
+    </SetupDialog>
+    <SetupDialog visible={dialog==="stats"} title="Dine emner" onClose={()=>setDialog(null)} testID="question-bank-stats-dialog">
       <View style={styles.statsList}>{categories.map(category=>{const items=questions.filter(q=>q.category===category);const entries=items.map(q=>progress[q.id]).filter(Boolean);const attempts=entries.reduce((n,p)=>n+p.attempts,0);const correct=entries.reduce((n,p)=>n+p.correct,0);return <View key={category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{category}</Text><Text style={styles.meta}>{entries.length}/{items.length}{attempts?" · "+Math.round(100*correct/attempts)+" %":""}</Text></View>;})}</View>
-    </Accordion>
-    <Text style={styles.meta}>Baseret på LUP (U/NORD, 2024) og supplerende faglig viden. Statistik gemmes lokalt.</Text>
+      <Text style={styles.meta}>Baseret på LUP (U/NORD, 2024). Statistik gemmes lokalt.</Text>
+    </SetupDialog>
   </View></Screen>;
 }
 const styles=StyleSheet.create({stack:{gap:Spacing.md},wrap:{flexDirection:"row",flexWrap:"wrap",gap:Spacing.sm},grow:{flex:1,minWidth:0},statsList:{gap:Spacing.xs},statRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingVertical:Spacing.xs},heading:{color:ColorTokens.text.primary,fontSize:Typography.sizes.sectionTitle,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.sectionTitle},body:{color:ColorTokens.text.primary,fontSize:Typography.sizes.label,lineHeight:Typography.lineHeights.label},meta:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,lineHeight:Typography.lineHeights.caption}});

@@ -68,8 +68,19 @@ async function run() {
         await page.getByRole("button",{name:"Tilbage til VGAS & CRP",exact:true}).click();
         await page.getByRole("button",{name:"Tilbage til forsiden",exact:true}).click();
         await page.getByRole("button", { name: "Spørgsmålsbank", exact: true }).click();
-        await page.getByRole("button",{name:"Emner. Vis",exact:true}).click();
-        await page.getByRole("button",{name:"Emner. Skjul",exact:true}).click();
+        await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
+        const setup=page.getByTestId("question-bank-dialog");
+        await assertVisibleInViewport(setup,viewport);
+        await setup.getByRole("button",{name:/^Emner/}).click();
+        await setup.getByRole("button",{name:"Bekræft emner",exact:true}).click();
+        await setup.getByRole("button",{name:"Luk",exact:true}).click();
+        await setup.waitFor({state:"hidden"});
+        await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
+        await page.getByTestId("question-bank-dialog-backdrop").click({position:{x:4,y:4}});
+        await setup.waitFor({state:"hidden"});
+        await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
+        await page.keyboard.press("Escape");
+        await setup.waitFor({state:"hidden"});
         await page.getByRole("button", { name: "Hurtig træning · 10 spørgsmål", exact: true }).click();
         await page.getByTestId("question-bank-choice-0").click();
         await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
@@ -105,7 +116,8 @@ async function run() {
       }
       if (viewport.width === 320) {
         await page.getByRole("button",{name:/Lægemiddelregning/}).click();
-        await page.getByText("Vælg selv emner",{exact:true}).click();
+        await page.getByRole("button",{name:"Vælg selv emner",exact:true}).click();
+        await assertVisibleInViewport(page.getByTestId("drug-setup-dialog"),viewport);
         await page.getByText("Enheder",{exact:true}).click();
         await page.getByRole("button",{name:/Start valgte emner/}).click();
         for(let i=1;i<=12;i++){

@@ -21,3 +21,4 @@ export { Surface } from "./Surface";
 export { ToolPageHeader } from "./ToolPageHeader";
 export type { ButtonProps } from "./ButtonBase";
 export { MenuGroup, type MenuItem } from "./MenuGroup";
+export { SetupDialog } from "./SetupDialog";

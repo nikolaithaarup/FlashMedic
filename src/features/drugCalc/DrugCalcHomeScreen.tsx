@@ -2,7 +2,7 @@ import {StatusBar} from 'expo-status-bar';
 import React,{useState} from 'react';
 import {StyleSheet,Text,View} from 'react-native';
 import {ColorTokens,Spacing,Typography} from '../../../constants/theme';
-import {Accordion,Chip,MenuGroup,PrimaryButton,Screen,SectionHeader,ToolPageHeader} from '../../ui/primitives';
+import {Chip,MenuGroup,PrimaryButton,Screen,SectionHeader,SetupDialog,ToolPageHeader} from '../../ui/primitives';
 import {drugTopicGroups,shortTopicNames} from './drugCalcMenu';
 import type {DrugCalcTopic} from './drugCalcContent';
 type Props={headingFont:number;subtitleFont:number;buttonFont:number;onBackHome:()=>void;onStartPractice:(topicIds:string[])=>void;onOpenTheory?:()=>void};
@@ -16,10 +16,11 @@ export default function DrugCalcHomeScreen({onBackHome,onStartPractice,onOpenThe
  <PrimaryButton label="Start blandet træning" onPress={()=>onStartPractice([])}/>
  <SectionHeader compact label="TRÆN EFTER EMNE"/>
  <MenuGroup items={drugTopicGroups.map(group=>({id:group.id,title:group.title,description:group.description,onPress:()=>onStartPractice(group.topics),testID:"drug-topic-"+group.id}))}/>
- <Accordion title="Vælg selv emner" subtitle={selected.length?selected.length+' valgt':'13 emner'} expanded={expanded} onToggle={()=>setExpanded(v=>!v)}>
+ <MenuGroup items={[{id:"custom",title:"Vælg selv emner",onPress:()=>setExpanded(true)}]}/>
+ <SetupDialog visible={expanded} title="Vælg selv emner" onClose={()=>setExpanded(false)} testID="drug-setup-dialog" footer={<PrimaryButton disabled={!selected.length} label={'Start valgte emner'+(selected.length?' ('+selected.length+')':'')} onPress={()=>{setExpanded(false);onStartPractice(selected);}}/>}>
  <View style={styles.picker}>{drugTopicGroups.map(group=><View key={group.id} style={styles.pickGroup}><Text style={styles.groupLabel}>{group.title}</Text><View style={styles.chips}>{group.topics.map(topic=><Chip key={topic} label={shortTopicNames[topic]} selected={selected.includes(topic)} onPress={()=>toggle(topic)}/>)}</View></View>)}
- <PrimaryButton disabled={!selected.length} label={'Start valgte emner'+(selected.length?' ('+selected.length+')':'')} onPress={()=>onStartPractice(selected)}/></View>
- </Accordion>
+ </View>
+ </SetupDialog>
  {onOpenTheory&&<><SectionHeader compact label="TEORI"/><MenuGroup items={[{id:"theory",title:"Formler og eksempler",onPress:onOpenTheory}]}/></>}
  </Screen>;
 }
