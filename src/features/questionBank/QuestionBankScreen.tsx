@@ -4,6 +4,7 @@ import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
 import { PrimaryButton, SecondaryButton, SelectableChoice, Screen, Surface, ToolPageHeader, ProgressHeader } from "../../ui/primitives";
 import { appStorage } from "../../storage/appStorage";
 import { categories, questions, type Category, type Level } from "./questions";
+import { lupSubjects } from "./lupSubjects";
 import { applyAnswers, decodeProgress, eligible, makeSession, type Answer, type Mode, type Progress, type SessionQuestion } from "./model";
 
 const keyFor=(owner:string)=>"flashmedic:question-bank:v1:"+encodeURIComponent(owner);
@@ -98,9 +99,9 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
     </Surface>
     <Text style={styles.heading}>Niveau</Text>
     <View style={styles.wrap}>{levels.map(v=><SelectableChoice key={v} label={v} state={v===level?"selected":"default"} onPress={()=>setLevel(v)} style={styles.chip}/>)}</View>
-    <Text style={styles.heading}>Emner</Text>
+    <Text style={styles.heading}>Emner</Text><Text style={styles.meta}>Emnerne tager udgangspunkt i ambulancebehandleruddannelsens LUP (U/NORD, 2024). Supplerende klinisk viden indgår også.</Text>
     <SecondaryButton label={selected.length===categories.length?"Fravælg alle":"Vælg alle"} onPress={()=>setSelected(selected.length===categories.length?[]:[...categories])}/>
-    <View style={styles.wrap}>{categories.map(v=><SelectableChoice key={v} label={v} state={selected.includes(v)?"selected":"default"} onPress={()=>setSelected(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])} style={styles.chip}/>)}</View>
+    <View style={styles.wrap}>{categories.map(v=><SelectableChoice key={v} label={v} description={lupSubjects[v].focus} state={selected.includes(v)?"selected":"default"} onPress={()=>setSelected(old=>old.includes(v)?old.filter(x=>x!==v):[...old,v])} style={styles.chip}/>)}</View>
     <Text style={styles.heading}>Tilstand</Text>
     {modes.map(m=><SelectableChoice key={m.id} label={m.label} description={m.description} state={mode===m.id?"selected":"default"} onPress={()=>setMode(m.id)}/>)}
     <Text style={styles.heading}>Antal spørgsmål</Text>

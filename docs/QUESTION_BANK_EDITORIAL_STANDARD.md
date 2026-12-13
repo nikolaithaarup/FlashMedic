@@ -13,3 +13,6 @@ Alle 54 første spørgsmål er gennemgået og omformuleret i denne revision. 88 
 
 ## Næste udvidelse
 77 nye spørgsmål er gennemgået redaktionelt. Banken omfatter nu 219 spørgsmål. Der er lagt vægt på kliniske mekanismer, målefejl, EKG, syre-base, kredsløb og relevante differencer mellem tilstande. Kilder er fortsat kandidater til fuld klinisk kildekontrol; ingen selvstændig klinisk godkendelse er påstået.
+
+## LUP-forankring (2026-12-13)
+Kilde: U/NORD, LUP Ambulancebehandler af 01.08.2024, vers. 1.0, hovedforløb s. 29–49 (brugerens dokument). Den eksisterende patientcase-mapping er sammenholdt med LUP. Alle emner har en tematisk kobling i lupSubjects.ts; dette er ikke en officiel godkendelse af hvert spørgsmål eller en påstand om at VGAS er et selvstændigt fag. Paramedicinerniveau er supplerende, ikke et formelt niveau i LUP. 48 nye spørgsmål med fokus på underrepræsenterede ambulancefag. Kilder til nye spørgsmål om journalføring, samtykke, UTH, hygiejne, psykiatri, delirium, ABCDE og ALS er identificeret i officielle faglige kilder. Detaljer om tvang, konkrete regionale kompetencer og procedurer afventer særskilt kilde- og klinisk gennemgang. Resterende huller: SINE/REFIL detaljer, hjælpemidler/ergonomi, palliativ transport, bariatri, akut obstetrik, flere forgiftninger, sektorovergange, teori og metode.
