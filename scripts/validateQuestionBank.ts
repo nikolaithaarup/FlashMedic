@@ -7,7 +7,10 @@ for(const category of categories)assert.ok(questions.some(q=>q.category===catego
 for(const q of questions){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.ok(q.correct>=0&&q.correct<4);assert.ok(q.explanation&&q.reference.startsWith("https://"));}
 const all=eligible(categories,"Alle","training",{});
 const session=makeSession(all,100,"training",{},0,()=>0.5);
-assert.equal(session.length,questions.length);
+assert.equal(session.length,Math.min(100,questions.length));
+const fullSession=makeSession(all,questions.length,"training",{},0,()=>0.5);
+assert.equal(fullSession.length,questions.length);
+assert.equal(new Set(fullSession.map(q=>q.id)).size,questions.length);
 assert.equal(new Set(session.map(q=>q.id)).size,session.length);
 for(const q of session)assert.deepEqual([...q.order].sort(),[0,1,2,3]);
 const id=questions[0].id;

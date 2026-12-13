@@ -10,3 +10,6 @@
 
 ## Redaktionel status
 Alle 54 første spørgsmål er gennemgået og omformuleret i denne revision. 88 nye spørgsmål er skrevet efter samme standard. Uafhængig klinisk gennemgang og fuld kontrol af de enkelte kilder er endnu ikke afsluttet.
+
+## Næste udvidelse
+77 nye spørgsmål er gennemgået redaktionelt. Banken omfatter nu 219 spørgsmål. Der er lagt vægt på kliniske mekanismer, målefejl, EKG, syre-base, kredsløb og relevante differencer mellem tilstande. Kilder er fortsat kandidater til fuld klinisk kildekontrol; ingen selvstændig klinisk godkendelse er påstået.
