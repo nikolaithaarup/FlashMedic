@@ -22,3 +22,6 @@ Kilde: U/NORD, LUP Ambulancebehandler af 01.08.2024, vers. 1.0, hovedforløb s. 
 
 ## Klinisk ræsonnering (13.12.2026)
 22 nye spørgsmål om akutte differentialdiagnoser, neurologi, respiration, kredsløb, pædiatri og obstetrik. Kilder er konkrete opslag i Lægehåndbogen fundet ved opslag 13.12.2026. Spørgsmålene træner klinisk mønstergenkendelse og fortolkning af enkeltfund; de er ikke komplette patientcases eller behandlingsinstrukser. Ingen nye regionale doser eller visitationsregler. Uafhængig klinisk gennemgang afventer.
+
+## Avanceret fysiologi og professionel praksis
+26 nye spørgsmål om ilttransport, ventilation/perfusion, hæmodynamik, farmakokinetik, psykiatri, abstinenser, selvmordsrisikovurdering, kommunikation og indsatsledelse. De anvendte webkilder blev fundet 13.12.2026: OpenStax Anatomy & Physiology 2e, MSD Manual, Lægehåndbogen, AHRQ TeamSTEPPS og Beredskabsstyrelsens REFIL 2023 / indsatsledelse. Ingen lokale SINE-talegrupper, medicindoser eller tvangsprocedurer tilføjet. Kildetekster skal fortsat gennemgås for fuld spørgsmålsvis dokumentation og uafhængig klinisk godkendelse.
