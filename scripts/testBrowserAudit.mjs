@@ -54,6 +54,7 @@ async function run() {
       const navBox = await nav.boundingBox();
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
       if (viewport.width === 430) {
+        for (const id of ["core","specialised","challenges"]) await page.getByTestId("flash-home-group-"+id).waitFor({state:"visible"});
         await page.getByRole("button", { name: "Spørgsmålsbank", exact: true }).click();
         await page.getByRole("button", { name: "Hurtig træning · 10 spørgsmål", exact: true }).click();
         await page.getByTestId("question-bank-choice-0").click();

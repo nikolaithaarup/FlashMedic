@@ -31,6 +31,7 @@ type NavigationCardProps = {
   trailing?: string;
   style?: ViewStyle | ViewStyle[];
   testID?: string;
+  grouped?: boolean;
 };
 
 export function NavigationCard({
@@ -46,6 +47,7 @@ export function NavigationCard({
   trailing = "›",
   style,
   testID,
+  grouped = false,
 }: NavigationCardProps) {
   const reducedMotion = useReducedMotionPreference();
   const [focused, setFocused] = useState(false);
@@ -69,6 +71,7 @@ export function NavigationCard({
         styles.base,
         description ? styles.withDescription : styles.compact,
         secondary && styles.secondary,
+        grouped && styles.grouped,
         (hovered || focused) && !disabled && styles.interactive,
         focused && !disabled && styles.focused,
         pressed && !disabled && styles.pressed,
@@ -104,6 +107,7 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.md,
     gap: Spacing.md,
   },
+  grouped: { borderWidth: 0, borderRadius: 0, minHeight: 50, paddingVertical: Spacing.xs },
   compact: { minHeight: Interaction.minimumTouchTarget },
   withDescription: { minHeight: 68, paddingVertical: Spacing.sm },
   secondary: {

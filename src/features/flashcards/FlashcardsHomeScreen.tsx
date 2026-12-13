@@ -6,7 +6,7 @@ import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
 import {
   Chip,
   EmptyState,
-  NavigationCard,
+  MenuGroup,
   PrimaryButton,
   Screen,
   SectionHeader,
@@ -129,41 +129,12 @@ export default function FlashcardsHomeScreen({
           <SectionHeader
             label="VÆLG TRÆNING"
           />
-          <View style={styles.modeList}>
-            <NavigationCard
-              disabled={disableAllSubjectsQuiz}
-              onPress={onStartAllSubjectsQuiz}
-              style={styles.modeCard}
-              title="Blandede kort"
-            />
-            <NavigationCard
-              description={
-                pendingMistakeCount === 0
-                  ? "Ingen kort venter på repetition."
-                  : `${pendingMistakeCount} kort venter på repetition.`
-              }
-              disabled={pendingMistakeCount === 0 || loadingCards}
-              onPress={onStartMistakeReview}
-              style={styles.modeCard}
-              title="Forkerte svar"
-            />
-            <NavigationCard
-              description={
-                weakestTopics.length === 0
-                  ? "Ikke nok data endnu."
-                  : `${weakestTopics.length} svage emner er klar.`
-              }
-              disabled={weakestTopics.length === 0 || loadingCards}
-              onPress={onStartWeakTopics}
-              style={styles.modeCard}
-              title="Svage emner"
-            />
-            <NavigationCard
-              onPress={() => setSetupView(selectedSubject ? "topics" : "subjects")}
-              style={styles.modeCard}
-              title="Vælg selv"
-            />
-          </View>
+          <MenuGroup items={[
+            {id:"mixed",title:"Blandede kort",disabled:disableAllSubjectsQuiz,onPress:onStartAllSubjectsQuiz},
+            {id:"mistakes",title:"Forkerte svar",description:pendingMistakeCount===0?"Ingen kort venter på repetition.":pendingMistakeCount+" kort venter på repetition.",disabled:pendingMistakeCount===0||loadingCards,onPress:onStartMistakeReview},
+            {id:"weak",title:"Svage emner",description:weakestTopics.length===0?"Ikke nok data endnu.":weakestTopics.length+" svage emner er klar.",disabled:weakestTopics.length===0||loadingCards,onPress:onStartWeakTopics},
+            {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
+          ]}/>
         </>
       ) : null}
 

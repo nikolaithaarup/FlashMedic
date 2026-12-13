@@ -8,7 +8,7 @@ import { Image, Keyboard, Linking, Platform, Pressable, StyleSheet, Text, TextIn
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
 import { ColorTokens as C, Spacing, Radii } from '../../../constants/theme';
-import { Screen, ToolPageHeader } from '../../ui/primitives';
+import { MenuGroup, Screen, ToolPageHeader } from '../../ui/primitives';
 import { patientCases } from './cases';
 import { type Answer, type PatientCase, type Step, correctText, grade, parseNumber, pickCase, ready, levels, subjects, assignPair, currentVitals, type Level } from './caseEngine';
 import CaseScale from './CaseScale';
@@ -120,7 +120,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
   {checkpoint.error?<View style={s.stack}><Text style={s.meta} accessibilityLiveRegion="polite">Den gemte case kunne ikke indlæses eller gemmes.</Text>{!selected&&<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/>}</View>:null}
   {!difficulty?<View style={s.library}>
   <Text style={s.accent}>VÆLG NIVEAU</Text>
-  {levels.map(level=>{const cases=patientCases.filter(c=>c.difficulty===level);const count=cases.filter(c=>monthlyProgress[c.id]).length;return <Pressable key={level} accessibilityRole="button" disabled={checkpoint.loading} onPress={()=>{resetFilters();setDifficulty(level);}} style={({pressed})=>[s.levelChoice,pressed&&s.pressed]}><View style={s.grow}><Text style={s.question}>{level}</Text><Text style={s.caption}>{count}/{cases.length} gennemført</Text></View><Feather name="chevron-right" size={20} color={C.accent.focus}/></Pressable>;})}
+  <MenuGroup items={levels.map(level=>{const cases=patientCases.filter(c=>c.difficulty===level);const count=cases.filter(c=>monthlyProgress[c.id]).length;return {id:level,title:level,description:count+"/"+cases.length+" gennemført",disabled:checkpoint.loading,onPress:()=>{resetFilters();setDifficulty(level);}};})}/>
   <Text style={s.educationNote}>Fiktive undervisningscases. Ikke fagligt godkendte kliniske instrukser.</Text>
  </View>:!selected?<View style={s.library}>
   <View style={s.summaryRow}>

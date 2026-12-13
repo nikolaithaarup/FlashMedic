@@ -12,7 +12,8 @@ import {
 } from "../../../constants/theme";
 import {
   Card,
-  NavigationCard,
+  MenuGroup,
+  SectionHeader,
   PrimaryButton,
   ProgressHeader,
   Screen,
@@ -192,31 +193,16 @@ export function BloodGasTrainingHomeScreen({
       {view === "landing" ? (
         <>
           <View style={styles.secondaryList}>
-            <NavigationCard
-              onPress={onStartValueTrainer}
-              style={styles.destinationCard}
-              testID="start-blood-gas-value-trainer"
-              title="Tolk en blodgas"
-            />
-            <NavigationCard
-              onPress={onStartPatternTrainer}
-              style={styles.destinationCard}
-              testID="start-blood-gas-pattern-trainer"
-              title="Forudsig værdier"
-            />
-            <NavigationCard
-              onPress={() => {
-                setMethodStep(0);
-                setView("method");
-              }}
-              style={styles.destinationCard}
-              title="Syre-base-metoden"
-            />
-            <NavigationCard
-              onPress={() => setView("reference")}
-              style={styles.destinationCard}
-              title="Opslagsværk"
-            />
+            <SectionHeader compact label="TRÆNING"/>
+            <MenuGroup items={[
+              {id:"value",title:"Tolk en blodgas",description:"Værdier og kliniske fund",testID:"start-blood-gas-value-trainer",onPress:onStartValueTrainer},
+              {id:"pattern",title:"Forudsig værdier",description:"Syre-base-forstyrrelser",testID:"start-blood-gas-pattern-trainer",onPress:onStartPatternTrainer},
+            ]}/>
+            <SectionHeader compact label="TEORI"/>
+            <MenuGroup items={[
+              {id:"method",title:"Syre-base-metoden",onPress:()=>{setMethodStep(0);setView("method");}},
+              {id:"reference",title:"Opslagsværk",onPress:()=>setView("reference")},
+            ]}/>
           </View>
         </>
       ) : null}

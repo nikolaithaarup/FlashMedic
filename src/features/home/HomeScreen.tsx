@@ -83,14 +83,20 @@ export default function HomeScreen({
 }: HomeScreenProps) {
   const { width } = useWindowDimensions();
   const desktopNav = useDesktopNavigation();
-  const modules: {id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[] = [
-    {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
-    {id:"question-bank",title:"Spørgsmålsbank",onPress:onOpenQuestionBank,color:ColorTokens.semantic.success},
-    {id:"weekly",title:"Ugens udfordringer",onPress:onOpenWeeklyHome,color:ColorTokens.text.secondary,onLongPress:onOpenWeeklyDev},
-    {id:"cases",title:"Patientcases",onPress:onOpenPatientCases,color:ColorTokens.accent.muted},
-    {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
-    {id:"ekg",title:"EKG-træning",onPress:onOpenEkgTraining,color:ColorTokens.semantic.danger},
-    {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
+  const groups: {id:string;label:string;modules:{id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[]}[] = [
+    {id:"core",label:"FAGLIG TRÆNING",modules:[
+      {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
+      {id:"question-bank",title:"Spørgsmålsbank",onPress:onOpenQuestionBank,color:ColorTokens.semantic.success},
+      {id:"cases",title:"Patientcases",onPress:onOpenPatientCases,color:ColorTokens.accent.muted},
+    ]},
+    {id:"specialised",label:"SPECIALISERET TRÆNING",modules:[
+      {id:"ekg",title:"EKG-træning",onPress:onOpenEkgTraining,color:ColorTokens.semantic.danger},
+      {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
+      {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
+    ]},
+    {id:"challenges",label:"UDFORDRINGER",modules:[
+      {id:"weekly",title:"Ugens udfordringer",onPress:onOpenWeeklyHome,color:ColorTokens.text.secondary,onLongPress:onOpenWeeklyDev},
+    ]},
   ];
   const [availableWidth, setAvailableWidth] = React.useState<number | null>(null);
   const layoutWidth = (Platform.OS === "web" && availableWidth !== null ? availableWidth : width) - (desktopNav ? DESKTOP_NAV_WIDTH : 0);
@@ -225,17 +231,12 @@ export default function HomeScreen({
                 ))}
               </View>
             ) : null}
-            <SectionHeader
-              compact={isPhone}
-              label="TRÆNING"
-              style={styles.trainingHeader}
-            />
-
-          <View style={styles.destinationList}>
-            {modules.map(m=>
-              <NavigationCard key={m.id} accentLine={m.color} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>
-            )}
-          </View>
+            {groups.map(group=><View key={group.id} testID={"flash-home-group-"+group.id}>
+              <SectionHeader compact label={group.label} style={styles.trainingHeader}/>
+              <View style={styles.destinationList}>
+                {group.modules.map(m=><NavigationCard key={m.id} accentLine={m.color} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>)}
+              </View>
+            </View>)}
 
 
           </View>

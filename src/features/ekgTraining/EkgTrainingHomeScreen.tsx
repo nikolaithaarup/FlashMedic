@@ -15,7 +15,8 @@ import { additionalEkgReferences } from "./ekgReferenceExtras";
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import {
   Accordion,
-  NavigationCard,
+  MenuGroup,
+  SectionHeader,
   Screen,
   ToolPageHeader,
 } from "../../ui/primitives";
@@ -224,23 +225,13 @@ export function EkgTrainingHomeScreen({
 
         {view === "landing" ? (
           <View style={styles.secondaryList}>
-            <NavigationCard
-              onPress={() => setView("game")}
-              style={styles.destinationCard}
-              title="Rytmespil"
-            />
-            <NavigationCard
-              disabled={imageDrillLoading || imageDrillCount === 0}
-              onPress={onStartImageDrill}
-              style={styles.destinationCard}
-              testID="start-ekg-image-drill-button"
-              title="EKG-analyse"
-            />
-            <NavigationCard
-              onPress={() => setView("reference")}
-              style={styles.destinationCard}
-              title="Opslagsværk"
-            />
+            <SectionHeader compact label="TRÆNING"/>
+            <MenuGroup items={[
+              {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
+              {id:"analysis",title:"EKG-analyse",description:"Fortolk EKG",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
+            ]}/>
+            <SectionHeader compact label="TEORI"/>
+            <MenuGroup items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
           </View>
         ) : null}
 
