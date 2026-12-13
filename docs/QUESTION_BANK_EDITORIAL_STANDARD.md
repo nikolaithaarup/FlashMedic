@@ -19,3 +19,6 @@ Kilde: U/NORD, LUP Ambulancebehandler af 01.08.2024, vers. 1.0, hovedforløb s. 
 
 ## Udvidelse: ambulancefaglig praksis
 38 nye spørgsmål med fokus på medicinhåndtering, forgiftninger, palliativ og bariatrisk problematik, forflytning og transport, skadested, genoplivning og traumefysiologi. Tilføjet Udstyr og patienttransport som særskilt kategori. Juridiske spørgsmål om 15-årsgrænsen, akut behandlingsbehov, journalføring, tavshedspligt og underretningspligt er udarbejdet på grundlag af Styrelsen for Patientsikkerheds aktuelle webvejledninger (tilgået 13.12.2026). Andre kilder inkluderer Arbejdstilsynet, Beredskabsstyrelsen og Lægehåndbogen. Doser, lokale instrukser, tvangsprocedurer og SINE-talekoder er bevidst ikke medtaget uden særskilt versionskontrol. Redaktionel gennemgang udført; uafhængig klinisk godkendelse afventer.
+
+## Klinisk ræsonnering (13.12.2026)
+22 nye spørgsmål om akutte differentialdiagnoser, neurologi, respiration, kredsløb, pædiatri og obstetrik. Kilder er konkrete opslag i Lægehåndbogen fundet ved opslag 13.12.2026. Spørgsmålene træner klinisk mønstergenkendelse og fortolkning af enkeltfund; de er ikke komplette patientcases eller behandlingsinstrukser. Ingen nye regionale doser eller visitationsregler. Uafhængig klinisk gennemgang afventer.
