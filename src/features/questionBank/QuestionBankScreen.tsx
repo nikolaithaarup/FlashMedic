@@ -96,7 +96,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
     <View style={styles.session}>
       <View style={styles.progress} accessibilityRole="progressbar" accessibilityLabel={"Spørgsmål "+(index+1)+" af "+deck.length} accessibilityValue={{min:0,max:deck.length,now:index+1}}>
         <View style={styles.progressLabels}><Text style={[styles.meta,styles.grow]}>{current.category} · {current.level}</Text><Text style={styles.counter}>{index+1}<Text style={styles.meta}> / {deck.length}</Text></Text></View>
-        <View style={styles.progressTrack}><View style={[styles.progressFill,{width:((index+1)/deck.length*100)+"%"}]}/></View>
+        <View style={styles.progressTrack}><View style={[styles.progressFill,{width:`${(index+1)/deck.length*100}%`}]}/></View>
       </View>
       <Text accessibilityRole="header" style={styles.question} testID="question-bank-prompt">{current.prompt}</Text>
       <View style={styles.answerGroup} testID="question-bank-options">

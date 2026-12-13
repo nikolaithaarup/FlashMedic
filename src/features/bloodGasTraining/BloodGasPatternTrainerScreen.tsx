@@ -123,12 +123,12 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
 
   if (!currentCase)
     return (
-      <Screen
+      <Screen backgroundVariant="quiet"
         contentContainerStyle={styles.content}
         testID="blood-gas-pattern-trainer-empty"
       >
         <StatusBar style="light" />
-        <ToolPageHeader
+        <ToolPageHeader compact
           title="Forudsig værdier"
           subtitle="VGAS & CRP"
           onBack={onBack}
@@ -156,12 +156,12 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
     isCorrect(item.analyteId, item.expectedDirection),
   ).length;
   return (
-    <Screen
+    <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
       testID="blood-gas-pattern-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         title="Forudsig værdier"
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
@@ -169,7 +169,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
       <NoticeCard title="Til faglig træning" tone="info">
         Brug resultatet som træning og ikke som grundlag for patientbehandling.
       </NoticeCard>
-      <Card variant="subtle" style={styles.caseCard}>
+      <Card variant="flat" style={styles.caseCard}>
         <View style={styles.badges}>
           <Text style={styles.badge}>
             {currentCase.neutralTitle} {caseIndex + 1}
@@ -187,7 +187,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
           return (
             <Card
               key={item.analyteId}
-              variant="subtle"
+              variant="section"
               style={styles.valueCard}
             >
               <View style={styles.valueHeader}>
@@ -333,15 +333,15 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
 const styles = StyleSheet.create({
   content: { gap: Spacing.sm, paddingBottom: Spacing.xl },
   list: { gap: Spacing.xs },
-  caseCard: { gap: Spacing.xs, padding: Spacing.sm },
+  caseCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   badge: {
     color: ColorTokens.accent.muted,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.accent.border,
+    borderColor: "transparent",
     borderRadius: Radii.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
+    paddingHorizontal: 0,
+    paddingVertical: 2,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
     fontWeight: Typography.weights.bold,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.label,
     lineHeight: Typography.lineHeights.label,
   },
-  valueCard: { gap: Spacing.xs, padding: Spacing.sm },
+  valueCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
   valueHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -386,8 +386,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: Radii.sm,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.inverse,
+    borderColor: ColorTokens.border.divider,
+    backgroundColor: ColorTokens.surface.subtle,
     paddingHorizontal: 2,
   },
   selected: {

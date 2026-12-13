@@ -29,6 +29,7 @@ type SurfaceProps = {
   elevated?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  presentation?: "panel" | "flat";
 };
 
 const toneStyles: Record<SurfaceTone, ViewStyle> = {
@@ -72,6 +73,7 @@ export function Surface({
   elevated = false,
   style,
   testID,
+  presentation = "panel",
 }: SurfaceProps) {
   return (
     <View
@@ -79,7 +81,8 @@ export function Surface({
         styles.base,
         toneStyles[tone],
         paddingStyles[padding],
-        elevated && styles.elevated,
+        elevated && presentation === "panel" && styles.elevated,
+        presentation === "flat" && styles.flat,
         style,
       ]}
       testID={testID}
@@ -94,6 +97,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     borderWidth: Borders.hairline,
   },
+  flat: {backgroundColor:"transparent",borderWidth:0,borderRadius:0,paddingHorizontal:0,paddingVertical:Spacing.xs},
   elevated: {
     ...(Platform.OS === "web"
       ? ({ boxShadow: "0 5px 16px rgba(0,0,0,0.18)" } as any)
