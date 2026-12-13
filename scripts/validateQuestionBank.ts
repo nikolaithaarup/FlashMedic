@@ -4,7 +4,7 @@ import { lupSubjects } from "../src/features/questionBank/lupSubjects";
 import { applyAnswers, decodeProgress, eligible, makeSession } from "../src/features/questionBank/model";
 assert.equal(new Set(questions.map(q=>q.id)).size,questions.length);
 assert.equal(new Set(questions.map(q=>q.prompt)).size,questions.length);
-for(const category of categories){assert.ok(questions.some(q=>q.category===category));assert.ok(lupSubjects[category].pages.length>0);}
+for(const category of categories){assert.ok(questions.some(q=>q.category===category));assert.ok(questions.filter(q=>q.category===category&&q.level==="Elev").length>=4,`For få introduktionsspørgsmål i ${category}`);assert.ok(lupSubjects[category].pages.length>0);}
 assert.deepEqual(Object.keys(lupSubjects).sort(),[...categories].sort());
 for(const q of questions){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.ok(q.correct>=0&&q.correct<4);assert.ok(q.explanation&&q.reference.startsWith("https://"));}
 const all=eligible(categories,"Alle","training",{});
