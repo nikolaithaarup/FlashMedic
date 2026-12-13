@@ -96,9 +96,9 @@ export function SelectableChoice({
         style,
       ]}
     >
-      {row && glyph ? <View style={[styles.rowIndicator, state === "selected" && styles.rowIndicatorSelected, state === "correct" && styles.rowIndicatorCorrect, state === "incorrect" && styles.rowIndicatorIncorrect]}><Text style={[styles.rowLetter,selected&&styles.rowLetterActive]}>{state==="correct"?"✓":state==="incorrect"?"×":glyph}</Text></View> : null}
+      {row ? <View style={[styles.rowIndicator, state === "selected" && styles.rowIndicatorSelected, state === "correct" && styles.rowIndicatorCorrect, state === "incorrect" && styles.rowIndicatorIncorrect]}><Text style={[styles.rowLetter,selected&&styles.rowLetterActive]}>{state==="correct"?"✓":state==="incorrect"?"×":glyph}</Text></View> : null}
       <View style={styles.copy}>
-        <Text style={[styles.label, row && styles.rowLabel, selected && styles.strongLabel]}>{label}</Text>
+        <Text style={[styles.label, row && styles.rowLabel, !row && selected && styles.strongLabel]}>{label}</Text>
         {description ? <Text style={styles.description}>{description}</Text> : null}
       </View>
       {!row && glyph ? (

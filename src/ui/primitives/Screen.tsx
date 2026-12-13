@@ -48,6 +48,8 @@ export function Screen({
 }: ScreenProps) {
   const { width } = useWindowDimensions();
   const desktopNav = useDesktopNavigation() && Boolean(footer) && footerPlacement === "navigation";
+  const bottomAction = footerPlacement === "bottom" ? footer : null;
+  const navigationFooter = footerPlacement === "navigation" ? footer : null;
   const scrollRef = React.useRef<ScrollView>(null);
   const [keyboardSpace, setKeyboardSpace] = React.useState(0);
   React.useEffect(() => {
@@ -176,7 +178,8 @@ export function Screen({
               {children}
             </View>
           )}
-          {footer ? <View style={[styles.footer, desktopNav && { width: DESKTOP_NAV_WIDTH }]}>{footerPlacement === "bottom" ? <View style={{width:"100%",maxWidth,paddingHorizontal:horizontalPadding}}>{footer}</View> : footer}</View> : null}
+          {navigationFooter ? <View style={[styles.footer, desktopNav && { width: DESKTOP_NAV_WIDTH }]}>{navigationFooter}</View> : null}
+          {bottomAction ? <View style={styles.footer}><View style={{width:"100%",maxWidth,paddingHorizontal:horizontalPadding}}>{bottomAction}</View></View> : null}
         </ContentSafeArea>
       </KeyboardAvoidingView>
     </Background>
