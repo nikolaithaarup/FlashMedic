@@ -82,9 +82,14 @@ async function run() {
         await page.keyboard.press("Escape");
         await setup.waitFor({state:"hidden"});
         await page.getByRole("button", { name: "Hurtig træning · 10 spørgsmål", exact: true }).click();
+        const actions=page.getByTestId("question-bank-actions");
+        await assertVisibleInViewport(actions,viewport);
+        await page.getByTestId("question-bank-prompt").waitFor({state:"visible"});
+        await page.getByTestId("question-bank-options").waitFor({state:"visible"});
         await page.getByTestId("question-bank-choice-0").click();
         await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
         await page.getByTestId("question-bank-feedback").waitFor({state:"visible"});
+        await assertVisibleInViewport(actions,viewport);
         await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
         for(let i=1;i<10;i++){
           await page.getByTestId("question-bank-choice-0").click();
