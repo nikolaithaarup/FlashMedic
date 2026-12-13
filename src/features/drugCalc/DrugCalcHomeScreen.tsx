@@ -10,9 +10,9 @@ export default function DrugCalcHomeScreen({onBackHome,onStartPractice,onOpenThe
  const [expanded,setExpanded]=useState(false);
  const [selected,setSelected]=useState<DrugCalcTopic[]>([]);
  const toggle=(id:DrugCalcTopic)=>setSelected(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
- return <Screen contentContainerStyle={styles.content} testID="drug-calc-home-screen">
+ return <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="drug-calc-home-screen">
  <StatusBar style="light"/>
- <ToolPageHeader backLabel="Tilbage til forsiden" onBack={onBackHome} title="Lægemiddelregning"/>
+ <ToolPageHeader compact backLabel="Tilbage til forsiden" onBack={onBackHome} title="Lægemiddelregning"/>
  <PrimaryButton label="Start blandet træning" onPress={()=>onStartPractice([])}/>
  <SectionHeader compact label="TRÆN EFTER EMNE"/>
  <MenuGroup items={drugTopicGroups.map(group=>({id:group.id,title:group.title,description:group.description,onPress:()=>onStartPractice(group.topics),testID:"drug-topic-"+group.id}))}/>

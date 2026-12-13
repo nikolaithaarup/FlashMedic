@@ -211,9 +211,9 @@ export function EkgTrainingHomeScreen({
 
   return (
     <>
-      <Screen contentContainerStyle={styles.content} testID="ekg-training-screen">
+      <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="ekg-training-screen">
         <StatusBar style="light" />
-        <ToolPageHeader
+        <ToolPageHeader compact
           backLabel={
             view === "landing"
               ? "Tilbage til forsiden"

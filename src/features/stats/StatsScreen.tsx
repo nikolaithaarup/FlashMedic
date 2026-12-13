@@ -103,9 +103,9 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
   const progress = (value:number) => <View style={styles.track}><View style={[styles.fill,{width:`${percent(value)}%`}]}/></View>;
 
   return (
-    <Screen width="wide" footer={footer}>
+    <Screen backgroundVariant="quiet" width="wide" footer={footer}>
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til forsiden"
         onBack={onBack}
         hideBack={Boolean(footer)}
