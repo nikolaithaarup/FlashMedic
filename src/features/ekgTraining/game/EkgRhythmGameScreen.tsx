@@ -1,21 +1,16 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
-  findNodeHandle,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
-  type ViewStyle,
   useWindowDimensions,
 } from "react-native";
 
 import { ColorTokens, Spacing, Typography } from "../../../../constants/theme";
-import { Screen, ToolPageHeader } from "../../../ui/primitives";
+import { Screen, SetupDialog, ToolPageHeader } from "../../../ui/primitives";
 import { EkgLiveMonitor } from "./EkgLiveMonitor";
 import { createAnswerOptions, type RhythmGameDifficulty } from "./ekgRhythmGameLogic";
 import { RHYTHMS, getRhythm, type RhythmId } from "./rhythmModel";
@@ -78,17 +73,6 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   const queue = useRef<RhythmId[]>([]);
   const deadline = useRef<number | null>(null);
   const feedbackOpenedAt = useRef<number | null>(null);
-  const setupHeading = useRef<View>(null);
-
-  useEffect(() => {
-    if (!setupVisible) return;
-    const timeout = setTimeout(() => {
-      const node = findNodeHandle(setupHeading.current);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
-    }, 100);
-    return () => clearTimeout(timeout);
-  }, [setupVisible]);
-
   useEffect(() => {
     if (phase !== "playing" || mode !== "timed") return;
     const interval = setInterval(() => {
@@ -267,39 +251,16 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
           </View>
         </View>
       ) : null}
-      <Modal
-        visible={phase === "intro" && setupVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={closeSetup}
-      >
-        <Pressable
-          accessible={false}
-          onPress={closeSetup}
-          style={[styles.setupOverlay, setupBackdropBlur]}
-          testID="difficulty-modal-backdrop"
-        >
-          <Pressable
-            accessibilityViewIsModal
-            onPress={(event) => event.stopPropagation()}
-            style={styles.setupDialog}
-            testID="difficulty-modal"
-          >
-            <View style={styles.setupHeader}>
-              <View ref={setupHeading} accessible accessibilityRole="header" style={styles.setupTitleWrap}>
-                <Text style={styles.setupTitle}>Vælg sværhedsgrad</Text>
-                <Text style={styles.setupModeLabel}>{setupMode === "timed" ? "60 sekunder" : "10 rytmer"}</Text>
-              </View>
-              <Pressable
-                accessibilityLabel="Luk"
-                accessibilityRole="button"
-                hitSlop={8}
-                onPress={closeSetup}
-                style={styles.closeButton}
-              >
-                <Text style={styles.closeText}>×</Text>
-              </Pressable>
-            </View>
+      <SetupDialog visible={phase==="intro"&&setupVisible} title="Vælg sværhedsgrad" subtitle={setupMode==="timed"?"60 sekunder":"10 rytmer"} onClose={closeSetup} testID="difficulty-modal" backdropTestID="difficulty-modal-backdrop" footer={<Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: difficulty === null }}
+              disabled={difficulty === null}
+              onPress={startSelectedGame}
+              style={({ pressed }) => [styles.startButton, difficulty === null && styles.startButtonDisabled, pressed && styles.pressed]}
+              testID="difficulty-start"
+            >
+              <Text style={[styles.startButtonText, difficulty === null && styles.startButtonTextDisabled]}>Start spil</Text>
+            </Pressable>}>
             <View style={styles.levelBar}>
               {(["behandler", "paramediciner"] as const).map((value) => (
                 <Pressable
@@ -320,19 +281,7 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
                 </Pressable>
               ))}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: difficulty === null }}
-              disabled={difficulty === null}
-              onPress={startSelectedGame}
-              style={({ pressed }) => [styles.startButton, difficulty === null && styles.startButtonDisabled, pressed && styles.pressed]}
-              testID="difficulty-start"
-            >
-              <Text style={[styles.startButtonText, difficulty === null && styles.startButtonTextDisabled]}>Start spil</Text>
-            </Pressable>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      </SetupDialog>
       <Modal
         visible={phase === "playing" && selected !== null}
         transparent
@@ -364,11 +313,6 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
 }
 
 const font = Typography.families.sans;
-type WebBackdropStyle = ViewStyle & { backdropFilter?: string; WebkitBackdropFilter?: string };
-const setupBackdropBlur = Platform.select<WebBackdropStyle>({
-  web: { backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)" },
-  default: {},
-});
 const styles = StyleSheet.create({
   page: { paddingBottom: Spacing.xl, gap: 12 },
   startWrap: { width: "100%", gap: 13 },
@@ -415,14 +359,6 @@ const styles = StyleSheet.create({
   answerCorrect: { backgroundColor: "rgba(41,169,119,0.30)", borderColor: "#67efd4" },
   answerWrong: { backgroundColor: "rgba(184,58,55,0.3)", borderColor: "#ff9c90" },
   answerText: { fontFamily: font, fontSize: 14, lineHeight: 18, fontWeight: "700", color: "#fff" },
-  setupOverlay: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16, backgroundColor: "rgba(0, 13, 20, 0.76)" },
-  setupDialog: { width: "100%", maxWidth: 520, gap: 18, padding: 20, borderRadius: 18, borderWidth: 1, borderColor: "rgba(119,225,214,0.52)", backgroundColor: "#092c35" },
-  setupHeader: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
-  setupTitleWrap: { flex: 1, minWidth: 0, gap: 3 },
-  setupTitle: { fontFamily: font, color: "#fff", fontSize: 22, fontWeight: "800" },
-  setupModeLabel: { fontFamily: font, color: "#9fc8ca", fontSize: 13, fontWeight: "600" },
-  closeButton: { width: 44, height: 44, marginTop: -8, marginRight: -8, alignItems: "center", justifyContent: "center", borderRadius: 22 },
-  closeText: { fontFamily: font, color: "#d7e8e9", fontSize: 30, lineHeight: 32 },
   startButton: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: "#1099a9" },
   startButtonDisabled: { backgroundColor: "rgba(159,200,202,0.15)" },
   startButtonText: { fontFamily: font, color: "#fff", fontSize: 15, fontWeight: "800" },

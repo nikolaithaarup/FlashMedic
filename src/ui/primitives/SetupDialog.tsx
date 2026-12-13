@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, type ReactNode } from "react";
 import { Feather } from "@expo/vector-icons";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Borders, ColorTokens, Interaction, Radii, Spacing, Typography } from "../../../constants/theme";
 import { useReducedMotionPreference } from "../motion";
 
-type Props={visible:boolean;title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;testID:string;subtitle?:string};
-export function SetupDialog({visible,title,onClose,children,footer,testID,subtitle}:Props){
+type Props={visible:boolean;title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;testID:string;subtitle?:string;backdropTestID?:string};
+export function SetupDialog({visible,title,onClose,children,footer,testID,subtitle,backdropTestID}:Props){
   const {height}=useWindowDimensions();
   const reduced=useReducedMotionPreference();
+  const headingRef=useRef<View>(null);
   const closeRef=useRef(onClose);
   closeRef.current=onClose;
   useEffect(()=>{
@@ -17,13 +18,18 @@ export function SetupDialog({visible,title,onClose,children,footer,testID,subtit
     document.addEventListener("keydown",key,true);
     return ()=>{document.removeEventListener("keydown",key,true);if(previous?.isConnected)previous.focus();};
   },[visible]);
+  useEffect(()=>{
+    if(!visible||Platform.OS==="web")return;
+    const timeout=setTimeout(()=>{const node=findNodeHandle(headingRef.current);if(node)AccessibilityInfo.setAccessibilityFocus(node);},100);
+    return ()=>clearTimeout(timeout);
+  },[visible]);
   return <Modal visible={visible} transparent animationType={reduced?"none":"fade"} onRequestClose={onClose}>
     <View style={styles.overlay}>
       {Platform.OS==="web"&&<div aria-hidden="true" style={{position:"absolute",inset:0,backdropFilter:"blur(8px)",WebkitBackdropFilter:"blur(8px)",pointerEvents:"none"}}/>}
-      <Pressable testID={testID+"-backdrop"} accessible={false} importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFillObject}/>
+      <Pressable testID={backdropTestID??testID+"-backdrop"} accessible={false} importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFillObject}/>
       <View accessibilityViewIsModal testID={testID} style={[styles.shell,{maxHeight:Math.max(160,height-32)}]}>
         <View style={styles.header}>
-          <View style={styles.copy}><Text accessibilityRole="header" style={styles.title}>{title}</Text>{subtitle?<Text style={styles.subtitle}>{subtitle}</Text>:null}</View>
+          <View ref={headingRef} style={styles.copy}><Text accessibilityRole="header" style={styles.title}>{title}</Text>{subtitle?<Text style={styles.subtitle}>{subtitle}</Text>:null}</View>
           <Pressable accessibilityRole="button" accessibilityLabel="Luk" onPress={onClose} style={({pressed})=>[styles.close,pressed&&{opacity:Interaction.pressedOpacity}]}><Feather name="x" size={23} color={ColorTokens.text.primary}/></Pressable>
         </View>
         <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" bounces={false} contentContainerStyle={styles.body}>{children}</ScrollView>

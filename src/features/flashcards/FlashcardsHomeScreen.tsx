@@ -115,8 +115,7 @@ export default function FlashcardsHomeScreen({
         title="Flashcards"
       />
 
-      {(
-        <>
+      <>
           <SectionHeader
             label="VÆLG TRÆNING"
           />
@@ -126,13 +125,12 @@ export default function FlashcardsHomeScreen({
             {id:"weak",title:"Svage emner",description:weakestTopics.length===0?"Ikke nok data endnu.":weakestTopics.length+" svage emner er klar.",disabled:weakestTopics.length===0||loadingCards,onPress:onStartWeakTopics},
             {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
           ]}/>
-        </>
-      )}
+      </>
 
       <SetupDialog visible={setupView !== "modes"} title={setupView==="subjects"?"Vælg fag":"Vælg emner"} onClose={()=>setSetupView("modes")} testID="flashcards-setup-dialog" footer={setupView==="topics"&&selectedSubject?<PrimaryButton disabled={loadingCards||!selectedKeys.length} label="Træn valgte emner" onPress={()=>{setSetupView("modes");onStartQuiz();}}/>:undefined}>
       {setupView === "subjects" ? (
         <>
-          <Surface style={styles.sectionCard}>
+          <View style={styles.sectionCard}>
             <View style={styles.chipList}>
               {subjects.map((subject) => (
                 <Chip
@@ -149,13 +147,13 @@ export default function FlashcardsHomeScreen({
                 />
               ))}
             </View>
-          </Surface>
+          </View>
         </>
       ) : null}
 
       {setupView === "topics" && selectedSubject ? (
         <>
-          <Surface tone="accent" style={styles.subjectSummary}>
+          <View style={styles.subjectSummary}>
             <View style={styles.subjectSummaryCopy}>
               <Text style={styles.cardTitle}>{selectedSubject}</Text>
             </View>
@@ -164,8 +162,8 @@ export default function FlashcardsHomeScreen({
               onPress={() => setSetupView("subjects")}
               style={styles.changeSubjectButton}
             />
-          </Surface>
-          <Surface style={styles.sectionCard}>
+          </View>
+          <View style={styles.sectionCard}>
             {topicGroupsForSelectedSubject.length === 0 ? (
               <EmptyState
                 message="Der er endnu ingen emner tilgængelige i dette fag."
@@ -201,7 +199,7 @@ export default function FlashcardsHomeScreen({
                 </View>
               </>
             )}
-          </Surface>
+          </View>
         </>
       ) : null}
 
