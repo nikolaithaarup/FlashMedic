@@ -6,10 +6,11 @@ import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
 import {
   Chip,
   EmptyState,
-  NavigationCard,
+  MenuGroup,
   PrimaryButton,
   Screen,
   SectionHeader,
+  SetupDialog,
   SecondaryButton,
   Surface,
   ToolPageHeader,
@@ -93,7 +94,7 @@ export default function FlashcardsHomeScreen({
     [selectedSubject, topicGroupsForSelectedSubject],
   );
   const [setupView, setSetupView] = useState<SetupView>(
-    selectedSubject ? "topics" : "modes",
+    "modes",
   );
   const toggleKey = (key: string) => {
     setSelectedKeys((current) =>
@@ -103,76 +104,33 @@ export default function FlashcardsHomeScreen({
     );
   };
 
-  const handleBack = () => {
-    if (setupView === "topics") {
-      setSetupView("subjects");
-      return;
-    }
-    if (setupView === "subjects") {
-      setSetupView("modes");
-      return;
-    }
-    onBack();
-  };
+  const handleBack = onBack;
 
   return (
     <Screen width="wide">
       <StatusBar style="light" />
       <ToolPageHeader
-        backLabel={setupView === "modes" ? "Tilbage til forsiden" : "Tilbage"}
+        backLabel="Tilbage til forsiden"
         onBack={handleBack}
         title="Flashcards"
       />
 
-      {setupView === "modes" ? (
-        <>
+      <>
           <SectionHeader
             label="VÆLG TRÆNING"
           />
-          <View style={styles.modeList}>
-            <NavigationCard
-              disabled={disableAllSubjectsQuiz}
-              onPress={onStartAllSubjectsQuiz}
-              style={styles.modeCard}
-              title="Blandede kort"
-            />
-            <NavigationCard
-              description={
-                pendingMistakeCount === 0
-                  ? "Ingen kort venter på repetition."
-                  : `${pendingMistakeCount} kort venter på repetition.`
-              }
-              disabled={pendingMistakeCount === 0 || loadingCards}
-              onPress={onStartMistakeReview}
-              style={styles.modeCard}
-              title="Forkerte svar"
-            />
-            <NavigationCard
-              description={
-                weakestTopics.length === 0
-                  ? "Ikke nok data endnu."
-                  : `${weakestTopics.length} svage emner er klar.`
-              }
-              disabled={weakestTopics.length === 0 || loadingCards}
-              onPress={onStartWeakTopics}
-              style={styles.modeCard}
-              title="Svage emner"
-            />
-            <NavigationCard
-              onPress={() => setSetupView(selectedSubject ? "topics" : "subjects")}
-              style={styles.modeCard}
-              title="Vælg selv"
-            />
-          </View>
-        </>
-      ) : null}
+          <MenuGroup items={[
+            {id:"mixed",title:"Blandede kort",disabled:disableAllSubjectsQuiz,onPress:onStartAllSubjectsQuiz},
+            {id:"mistakes",title:"Forkerte svar",description:pendingMistakeCount===0?"Ingen kort venter på repetition.":pendingMistakeCount+" kort venter på repetition.",disabled:pendingMistakeCount===0||loadingCards,onPress:onStartMistakeReview},
+            {id:"weak",title:"Svage emner",description:weakestTopics.length===0?"Ikke nok data endnu.":weakestTopics.length+" svage emner er klar.",disabled:weakestTopics.length===0||loadingCards,onPress:onStartWeakTopics},
+            {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
+          ]}/>
+      </>
 
+      <SetupDialog visible={setupView !== "modes"} title={setupView==="subjects"?"Vælg fag":"Vælg emner"} onClose={()=>setSetupView("modes")} testID="flashcards-setup-dialog" footer={setupView==="topics"&&selectedSubject?<PrimaryButton disabled={loadingCards||!selectedKeys.length} label="Træn valgte emner" onPress={()=>{setSetupView("modes");onStartQuiz();}}/>:undefined}>
       {setupView === "subjects" ? (
         <>
-          <SectionHeader
-            label="VÆLG FAG"
-          />
-          <Surface style={styles.sectionCard}>
+          <View style={styles.sectionCard}>
             <View style={styles.chipList}>
               {subjects.map((subject) => (
                 <Chip
@@ -189,16 +147,13 @@ export default function FlashcardsHomeScreen({
                 />
               ))}
             </View>
-          </Surface>
+          </View>
         </>
       ) : null}
 
       {setupView === "topics" && selectedSubject ? (
         <>
-          <SectionHeader
-            label="VÆLG EMNER"
-          />
-          <Surface tone="accent" style={styles.subjectSummary}>
+          <View style={styles.subjectSummary}>
             <View style={styles.subjectSummaryCopy}>
               <Text style={styles.cardTitle}>{selectedSubject}</Text>
             </View>
@@ -207,8 +162,8 @@ export default function FlashcardsHomeScreen({
               onPress={() => setSetupView("subjects")}
               style={styles.changeSubjectButton}
             />
-          </Surface>
-          <Surface style={styles.sectionCard}>
+          </View>
+          <View style={styles.sectionCard}>
             {topicGroupsForSelectedSubject.length === 0 ? (
               <EmptyState
                 message="Der er endnu ingen emner tilgængelige i dette fag."
@@ -232,14 +187,6 @@ export default function FlashcardsHomeScreen({
                     style={styles.selectAllButton}
                   />
                 </View>
-                {selectedKeys.length > 0 ? (
-                  <PrimaryButton
-                    disabled={loadingCards}
-                    label="Træn valgte emner"
-                    loading={loadingCards}
-                    onPress={onStartQuiz}
-                  />
-                ) : null}
                 <View style={styles.chipList}>
                   {topicChips.map((chip) => (
                     <Chip
@@ -252,7 +199,7 @@ export default function FlashcardsHomeScreen({
                 </View>
               </>
             )}
-          </Surface>
+          </View>
         </>
       ) : null}
 
@@ -268,6 +215,7 @@ export default function FlashcardsHomeScreen({
           />
         </Surface>
       ) : null}
+      </SetupDialog>
     </Screen>
   );
 }

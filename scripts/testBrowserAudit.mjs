@@ -54,7 +54,51 @@ async function run() {
       const navBox = await nav.boundingBox();
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
       if (viewport.width === 430) {
-        await page.getByRole("button", { name: "Daily10", exact: true }).click();
+        for (const id of ["core","specialised","challenges"]) await page.getByTestId("flash-home-group-"+id).waitFor({state:"visible"});
+        await page.getByRole("button", { name: "EKG-træning", exact: true }).click();
+        await assertVisibleInViewport(page.getByTestId("ekg-training-menu"),viewport);
+        await page.getByTestId("ekg-theory-menu").getByRole("button",{name:/Opslagsværk/}).click();
+        await page.getByRole("textbox",{name:"Søg i EKG-opslagsværket"}).waitFor({state:"visible"});
+        await page.getByRole("button",{name:"Tilbage til EKG-træning",exact:true}).click();
+        await page.getByRole("button",{name:"Tilbage til forsiden",exact:true}).click();
+        await page.getByRole("button",{name:"VGAS & CRP",exact:true}).click();
+        await assertVisibleInViewport(page.getByTestId("vgas-training-menu"),viewport);
+        await page.getByTestId("vgas-theory-menu").getByRole("button",{name:"Syre-base-metoden",exact:true}).click();
+        await page.getByRole("button",{name:"Næste trin",exact:true}).waitFor({state:"visible"});
+        await page.getByRole("button",{name:"Tilbage til VGAS & CRP",exact:true}).click();
+        await page.getByRole("button",{name:"Tilbage til forsiden",exact:true}).click();
+        await page.getByRole("button", { name: "Spørgsmålsbank", exact: true }).click();
+        await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
+        const setup=page.getByTestId("question-bank-dialog");
+        await assertVisibleInViewport(setup,viewport);
+        await setup.getByRole("button",{name:/^Emner/}).click();
+        await setup.getByRole("button",{name:"Bekræft emner",exact:true}).click();
+        await setup.getByRole("button",{name:"Luk",exact:true}).click();
+        await setup.waitFor({state:"hidden"});
+        await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
+        await page.getByTestId("question-bank-dialog-backdrop").click({position:{x:4,y:4}});
+        await setup.waitFor({state:"hidden"});
+        await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
+        await page.keyboard.press("Escape");
+        await setup.waitFor({state:"hidden"});
+        await page.getByRole("button", { name: "Hurtig træning · 10 spørgsmål", exact: true }).click();
+        await page.getByTestId("question-bank-choice-0").click();
+        await page.getByRole("button", { name: "Tjek svar", exact: true }).click();
+        await page.getByTestId("question-bank-feedback").waitFor({state:"visible"});
+        await page.getByRole("button", { name: "Næste spørgsmål", exact: true }).click();
+        for(let i=1;i<10;i++){
+          await page.getByTestId("question-bank-choice-0").click();
+          await page.getByRole("button",{name:"Tjek svar",exact:true}).click();
+          await page.getByTestId("question-bank-feedback").waitFor({state:"visible"});
+          await page.getByRole("button",{name:i===9?"Se resultat":"Næste spørgsmål",exact:true}).click();
+        }
+        await page.getByText("RESULTAT PR. EMNE",{exact:true}).waitFor({state:"visible"});
+        await page.getByRole("button",{name:"Gennemgå svar",exact:true}).click();
+        await page.getByRole("button",{name:"Skjul gennemgang",exact:true}).click();
+        await page.getByRole("button",{name:"Ny træning",exact:true}).click();
+        await page.getByRole("button", { name: "Til forsiden", exact: true }).click();
+        await page.getByRole("button", { name: "Flashcards", exact: true }).click();
+        await page.getByRole("button", { name: /Blandede kort/ }).click();
         await page.getByRole("button", { name: "Vis svar", exact: true }).click();
         const known=page.getByRole("button",{name:"Kunne",exact:true});
         const unknown=page.getByRole("button",{name:"Kunne ikke",exact:true});
@@ -72,7 +116,8 @@ async function run() {
       }
       if (viewport.width === 320) {
         await page.getByRole("button",{name:/Lægemiddelregning/}).click();
-        await page.getByText("Vælg selv emner",{exact:true}).click();
+        await page.getByRole("button",{name:"Vælg selv emner",exact:true}).click();
+        await assertVisibleInViewport(page.getByTestId("drug-setup-dialog"),viewport);
         await page.getByText("Enheder",{exact:true}).click();
         await page.getByRole("button",{name:/Start valgte emner/}).click();
         for(let i=1;i<=12;i++){

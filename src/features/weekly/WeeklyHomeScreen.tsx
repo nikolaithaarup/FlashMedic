@@ -15,7 +15,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
-  NavigationCard,
+  MenuGroup,
   NoticeCard,
   PrimaryButton,
   Screen,
@@ -39,26 +39,6 @@ type WeeklyHomeScreenProps = {
   onOpenMatch: () => void;
   onOpenWord: () => void;
 };
-
-type GameCardProps = {
-  title: string;
-  locked: boolean;
-  onPress: () => void;
-};
-
-function GameCard({ title, locked, onPress }: GameCardProps) {
-  return (
-    <NavigationCard
-      description={locked ? "Gennemført" : undefined}
-      disabled={locked}
-      onPress={onPress}
-      secondary
-      style={styles.gameCard}
-      title={title}
-      trailing={locked ? "✓" : "›"}
-    />
-  );
-}
 
 function RankMarker({ rank }: { rank: number }) {
   const medalColor = rank === 1 ? "#D4A017" : rank === 2 ? "#9AA0A6" : "#B87333";
@@ -154,23 +134,11 @@ export function WeeklyHomeScreen({
           Gemmes på enheden.
         </NoticeCard>
       ) : null}
-      <View style={styles.gameList}>
-        <GameCard
-          locked={mcqLock.locked}
-          onPress={onOpenMcq}
-          title="Ugens quiz"
-        />
-        <GameCard
-          locked={matchLock.locked}
-          onPress={onOpenMatch}
-          title="Match parrene"
-        />
-        <GameCard
-          locked={wordLock.locked}
-          onPress={onOpenWord}
-          title="Ugens ord"
-        />
-      </View>
+      <MenuGroup items={[
+        {id:"quiz",title:"Ugens quiz",disabled:mcqLock.locked,description:mcqLock.locked?"Gennemført":undefined,trailing:mcqLock.locked?"✓":"›",onPress:onOpenMcq},
+        {id:"match",title:"Match parrene",disabled:matchLock.locked,description:matchLock.locked?"Gennemført":undefined,trailing:matchLock.locked?"✓":"›",onPress:onOpenMatch},
+        {id:"word",title:"Ugens ord",disabled:wordLock.locked,description:wordLock.locked?"Gennemført":undefined,trailing:wordLock.locked?"✓":"›",onPress:onOpenWord},
+      ]}/>
 
       <View style={styles.leaderboardHeader}>
         <Text style={styles.sectionTitle}>Rangliste</Text>

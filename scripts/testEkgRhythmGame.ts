@@ -35,9 +35,14 @@ for (const required of [
   "gameMode === \"timed\" ? Date.now() + DURATION * 1000 : null",
   "const narrow = width < 350",
   "const compactSetup = width < 350",
-  "backdropFilter: \"blur(3px)\"",
+  "<SetupDialog",
+  'backdropTestID="difficulty-modal-backdrop"',
+  "onClose={closeSetup}",
 ]) {
   assert.ok(screen.includes(required), `Manglende rytmespil-regression: ${required}`);
 }
 
-console.log("EKG-rytmespil: fokuserede regressioner bestået.");
+const dialog=readFileSync(resolve(process.cwd(),"src/ui/primitives/SetupDialog.tsx"),"utf8");
+assert.match(dialog,/backdropFilter:\s*["']blur\(\d+px\)["']/,"Setupdialog skal have sløret baggrund på web");
+for(const required of ["onRequestClose={onClose}",'accessibilityLabel="Luk"',"onPress={onClose}",'e.key==="Escape"',"backdropTestID??testID"])assert.ok(dialog.includes(required),"Manglende setupdialog-regression: "+required);
+console.log("EKG-rytmespil og fælles setupdialog: fokuserede regressioner bestået.");

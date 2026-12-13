@@ -30,11 +30,7 @@ import { auth, db } from "../src/firebase/firebase";
 import { useStats } from "../src/features/stats/StatsContext";
 import StatsScreen from "../src/features/stats/StatsScreen";
 
-import {
-  DAILY_TEN_CARD_COUNT,
-  selectDailyTenCards,
-  selectPersonalDailyTenCards,
-} from "../src/features/daily/dailyTen";
+import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
   createExamAnswer,
@@ -119,6 +115,7 @@ type Screen =
   | "drugCalcHome"
   | "drugCalcPractice"
   | "drugCalcTheory"
+  | "questionBank"
   | "patientCases";
 
 const SCREEN_PATHS: Record<Screen, string> = {
@@ -145,6 +142,7 @@ const SCREEN_PATHS: Record<Screen, string> = {
   drugCalcPractice: "/#/drug-calculation/practice",
   drugCalcTheory: "/#/drug-calculation/theory",
   patientCases: "/#/patient-cases",
+  questionBank: "/#/question-bank",
 };
 
 const PATH_SCREENS = new Map(
@@ -445,6 +443,7 @@ export default function Index() {
           case "profile":
           case "contact":
           case "weeklyHome":
+          case "questionBank":
           case "patientCases":
           case "drugCalcHome":
           case "ekgTrainingHome":
@@ -796,10 +795,6 @@ export default function Index() {
 
   // ---------- Quiz control ----------
 
-  const dailyTenCards = useMemo(
-    () => selectDailyTenCards(cards),
-    [cards],
-  );
   const examCandidateCards = useMemo(
     () =>
       selectExamCards({
@@ -817,26 +812,6 @@ export default function Index() {
       }).length,
     [cards],
   );
-
-  const handleStartDailyTen = () => {
-    if (loadingCards) {
-      Alert.alert(
-        "Henter kort…",
-        "Vent et øjeblik, mens kortene hentes.",
-      );
-      return;
-    }
-
-    if (dailyTenCards.length === 0) {
-      Alert.alert(
-        "Ingen kort",
-        "Der er ingen kort klar til Dagens 10 endnu.",
-      );
-      return;
-    }
-
-    beginQuizSession(selectPersonalDailyTenCards(cards, personalStats ?? {}, new Date()), "daily-10", { shuffleCards: false });
-  };
 
   const handleStartExamMode = () => {
     if (loadingCards) {
@@ -1468,6 +1443,10 @@ export default function Index() {
     );
   }
 
+  if (screen === "questionBank" && trainingOwner) {
+    return <QuestionBankScreen key={trainingOwner} owner={trainingOwner} onBack={() => navigateBack("home")} onOpenTraining={module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
+  }
+
   if (screen === "patientCases") {
     return <PatientCasesScreen key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
   }
@@ -1593,9 +1572,7 @@ export default function Index() {
       onOpenProfile={() => setScreen("profile")}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
-      onStartDailyTen={handleStartDailyTen}
-      dailyTenDisabled={loadingCards || dailyTenCards.length === 0}
-      dailyTenCount={Math.min(DAILY_TEN_CARD_COUNT, dailyTenCards.length)}
+      onOpenQuestionBank={() => setScreen("questionBank")}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
       onOpenPatientCases={() => setScreen("patientCases")}
       onOpenDrugCalcHome={() => setScreen("drugCalcHome")}
