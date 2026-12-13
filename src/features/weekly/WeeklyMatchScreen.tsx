@@ -556,7 +556,7 @@ export function WeeklyMatchScreen({
               value={`Tid brugt: ${timeLabel}`}
             />
             <View style={styles.gameStack}>
-              <Surface elevated tone="elevated" style={styles.questionCard}>
+              <Surface presentation="flat" style={styles.questionCard}>
                 <Text style={styles.eyebrow}>{topicTitle}</Text>
                 <Text style={styles.title}>{currentTopic}</Text>
                 <Text style={styles.body}>

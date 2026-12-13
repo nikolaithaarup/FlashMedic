@@ -124,6 +124,7 @@ function StepCard({
               const isWrongSelected = checked && selected && !isCorrectOption;
               return (
                 <SelectableChoice
+                  variant="row"
                   disabled={checked}
                   dimWhenDisabled={false}
                   key={option.id}
@@ -251,12 +252,12 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
 
   return (
     <>
-      <Screen
+      <Screen backgroundVariant="quiet"
         contentContainerStyle={styles.content}
         testID="ekg-image-drill-screen"
       >
         <StatusBar style="light" />
-        <ToolPageHeader
+        <ToolPageHeader compact
           backLabel="Tilbage til EKG-træning"
           onBack={onBack}
           title="EKG-analyse"
@@ -267,14 +268,14 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
         </Text>
 
         {loadingCards ? (
-          <Card variant="subtle" style={styles.sectionCard}>
+          <Card variant="flat" style={styles.sectionCard}>
             <EmptyState
               message="EKG-billederne hentes."
               title="Indlæser EKG-billeder"
             />
           </Card>
         ) : deck.length === 0 ? (
-          <Card variant="subtle" style={styles.sectionCard}>
+          <Card variant="flat" style={styles.sectionCard}>
             <EmptyState
               message="Der er ingen EKG-billeder tilgængelige i billedtræningen lige nu."
               title="Ingen EKG-billeder klar"
@@ -282,7 +283,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
             <SecondaryButton label="Tilbage til EKG-træning" onPress={onBack} />
           </Card>
         ) : isComplete ? (
-          <Card variant="subtle" style={styles.sectionCard}>
+          <Card variant="flat" style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Runden er færdig</Text>
             <Text style={styles.bodyText}>
               Du har været gennem alle {deck.length} interaktive EKG-billeder i
@@ -295,7 +296,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
         ) : currentCard && assessment ? (
           <>
             <Surface
-              elevated
+              presentation="flat"
               tone="elevated"
               style={styles.imageCard}
               testID={`ekg-case-${currentCard.id}`}
@@ -501,7 +502,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   optionGrid: {
-    gap: Spacing.xs,
+    gap: 1, backgroundColor:ColorTokens.surface.inverse,borderRadius:Radii.md,overflow:"hidden",
   },
   optionButton: {
     width: "100%",
@@ -537,8 +538,8 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.heavy,
   },
   feedbackBox: {
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
+    borderRadius: 0,
+    borderLeftWidth: 3,
     padding: Spacing.md,
     gap: Spacing.xs,
   },

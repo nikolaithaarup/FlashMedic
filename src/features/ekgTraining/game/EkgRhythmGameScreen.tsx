@@ -184,9 +184,9 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   const progress = mode === "rounds" ? (round - (selected ? 0 : 1)) / ROUND_LIMIT : (DURATION - remaining) / DURATION;
 
   return (
-    <Screen contentContainerStyle={styles.page} width="wide" testID="ekg-rhythm-game-screen">
+    <Screen backgroundVariant="quiet" contentContainerStyle={styles.page} width="wide" testID="ekg-rhythm-game-screen">
       <StatusBar style="light" />
-      <ToolPageHeader backLabel="Tilbage til EKG-træning" onBack={onBack} title="Rytmespil" />
+      <ToolPageHeader compact backLabel="Tilbage til EKG-træning" onBack={onBack} title="Rytmespil" />
 
       {phase === "intro" ? (
         <View style={styles.startWrap}>
@@ -354,12 +354,12 @@ const styles = StyleSheet.create({
   answerGridCompact: { flexDirection: "column", alignItems: "stretch" },
   optionHint: { fontFamily: font, color: "#c2d6d8", fontSize: 12 },
   optionScroll: { width: "100%", maxHeight: 310 },
-  answer: { flexGrow: 1, flexBasis: "47%", minWidth: 0, minHeight: 44, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.29)", backgroundColor: "rgba(4,29,37,0.69)", paddingHorizontal: 12, paddingVertical: 9 },
+  answer: { flexGrow: 1, flexBasis: "47%", minWidth: 0, minHeight: 44, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: ColorTokens.border.divider, backgroundColor: ColorTokens.surface.inverse, paddingHorizontal: 12, paddingVertical: 9 },
   answerMany: { flexBasis: "30%" },
   answerCompact: { flexGrow: 0, flexBasis: "auto", width: "100%" },
   answerCorrect: { backgroundColor: "rgba(41,169,119,0.30)", borderColor: "#67efd4" },
   answerWrong: { backgroundColor: "rgba(184,58,55,0.3)", borderColor: "#ff9c90" },
-  answerText: { fontFamily: font, fontSize: 14, lineHeight: 18, fontWeight: "700", color: "#fff" },
+  answerText: { fontFamily: font, fontSize: 14, lineHeight: 18, fontWeight: "600", color: "#fff" },
   startButton: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: "#1099a9" },
   startButtonDisabled: { backgroundColor: "rgba(159,200,202,0.15)" },
   startButtonText: { fontFamily: font, color: "#fff", fontSize: 15, fontWeight: "800" },

@@ -534,11 +534,11 @@ export function WeeklyMcqScreen({
               value={`Tid tilbage: ${timeLabel}`}
             />
             <View style={styles.gameStack}>
-              <Surface elevated tone="elevated" style={styles.questionCard}>
+              <Surface presentation="flat" style={styles.questionCard}>
                 <Text style={styles.eyebrow}>{topicTitle}</Text>
                 <Text style={styles.title}>{currentQuestion.text}</Text>
               </Surface>
-              <View style={styles.choiceList}>
+              <View style={styles.quizChoices}>
                 {(shuffledOptions.length > 0
                   ? shuffledOptions
                   : currentQuestion.options
@@ -546,6 +546,7 @@ export function WeeklyMcqScreen({
                   const isSelected = selectedId === opt.id;
                   return (
                     <SelectableChoice
+                      variant="row"
                       dimWhenDisabled={false}
                       disabled={showFeedback}
                       key={opt.id}
