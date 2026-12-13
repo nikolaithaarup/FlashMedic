@@ -72,7 +72,6 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
   if(!ready)return <Screen><ToolPageHeader title="Spørgsmålsbank" onBack={onBack}/><Text style={styles.body}>{error?"Statistik kunne ikke indlæses. Dine data er ikke nulstillet.":"Indlæser din træning…"}</Text>{error?<PrimaryButton label="Prøv igen" onPress={()=>setRetry(x=>x+1)}/>:null}</Screen>;
   if(done){
     const n=answers.filter(a=>a.correct).length;
-    const q=reviewIndex===null?null:deck[reviewIndex];
     const bySubject=categories.map(category=>{const items=deck.map((question,i)=>({question,answer:answers[i]})).filter(x=>x.question.category===category);return {category,total:items.length,correct:items.filter(x=>x.answer?.correct).length};}).filter(x=>x.total>0);
     const targets: {category:Category;module:Recommendation;title:string}[]=[{category:"EKG",module:"ekg",title:"EKG-træning"},{category:"VGAS og biokemi",module:"vgas",title:"VGAS & CRP"},{category:"Farmakologi",module:"flashcards",title:"Flashcards"}];
     const recommendations=targets.filter(t=>bySubject.some(x=>x.category===t.category&&x.correct<x.total));
@@ -83,8 +82,9 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
       <Surface style={styles.statsList}>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</Surface>
       {onOpenTraining&&recommendations.length>0?<><SectionHeader compact label="TRÆN VIDERE"/><MenuGroup items={recommendations.map(r=>({id:r.module,title:r.title,description:r.category,onPress:()=>onOpenTraining(r.module)}))}/></>:null}
       <SecondaryButton label={showReview?"Skjul gennemgang":"Gennemgå svar"} onPress={()=>{setShowReview(v=>!v);setReviewIndex(null);}}/>
-      {showReview&&deck.map((question,i)=><SelectableChoice key={question.id} label={question.prompt} description={answers[i]?.correct?"Korrekt":"Forkert"} state={reviewIndex===i?"selected":"default"} onPress={()=>setReviewIndex(reviewIndex===i?null:i)}/>)}
-      {showReview&&q&&reviewIndex!==null?<View style={styles.stack}><Text style={styles.heading}>{q.prompt}</Text><Text style={styles.body}>Dit svar: {q.choices[answers[reviewIndex].option]}</Text><Text style={styles.body}>Korrekt svar: {q.choices[q.correct]}</Text>{feedback(q,answers[reviewIndex].correct)}</View>:null}
+      {showReview&&deck.map((question,i)=><Accordion key={question.id} title={question.prompt} subtitle={answers[i]?.correct?"Korrekt":"Forkert"} expanded={reviewIndex===i} onToggle={()=>setReviewIndex(reviewIndex===i?null:i)}>
+        <View style={styles.stack}><Text style={styles.body}>Dit svar: {question.choices[answers[i].option]}</Text>{!answers[i].correct?<Text style={styles.body}>Korrekt svar: {question.choices[question.correct]}</Text>:null}<Text style={styles.body}>{question.explanation}</Text>{source(question)}</View>
+      </Accordion>)}
     </View></Screen>;
   }
   if(current)return <Screen key={current.id} testID="question-bank-session"><ToolPageHeader title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)reset();}} backLabel="Tilbage til opsætning"/>

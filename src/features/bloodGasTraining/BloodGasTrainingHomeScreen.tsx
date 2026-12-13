@@ -194,12 +194,12 @@ export function BloodGasTrainingHomeScreen({
         <>
           <View style={styles.secondaryList}>
             <SectionHeader compact label="TRÆNING"/>
-            <MenuGroup items={[
+            <MenuGroup testID="vgas-training-menu" items={[
               {id:"value",title:"Tolk en blodgas",description:"Værdier og kliniske fund",testID:"start-blood-gas-value-trainer",onPress:onStartValueTrainer},
               {id:"pattern",title:"Forudsig værdier",description:"Syre-base-forstyrrelser",testID:"start-blood-gas-pattern-trainer",onPress:onStartPatternTrainer},
             ]}/>
             <SectionHeader compact label="TEORI"/>
-            <MenuGroup items={[
+            <MenuGroup testID="vgas-theory-menu" items={[
               {id:"method",title:"Syre-base-metoden",onPress:()=>{setMethodStep(0);setView("method");}},
               {id:"reference",title:"Opslagsværk",onPress:()=>setView("reference")},
             ]}/>
@@ -445,8 +445,7 @@ export default BloodGasTrainingHomeScreen;
 const styles = StyleSheet.create({
   content: { paddingBottom: Spacing.xl },
   trainerCard: { gap: Spacing.md, marginBottom: Spacing.md },
-  secondaryList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
-  destinationCard: { flexGrow: 1, flexBasis: 300, minWidth: 0 },
+  secondaryList: { width: "100%", gap: Spacing.sm },
   eyebrow: {
     color: ColorTokens.accent.muted,
     fontFamily: Typography.families.sans,

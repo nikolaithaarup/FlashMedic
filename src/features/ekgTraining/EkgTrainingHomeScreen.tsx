@@ -226,12 +226,12 @@ export function EkgTrainingHomeScreen({
         {view === "landing" ? (
           <View style={styles.secondaryList}>
             <SectionHeader compact label="TRÆNING"/>
-            <MenuGroup items={[
+            <MenuGroup testID="ekg-training-menu" items={[
               {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
-              {id:"analysis",title:"EKG-analyse",description:"Fortolk EKG",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
+              {id:"analysis",title:"EKG-analyse",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
             ]}/>
             <SectionHeader compact label="TEORI"/>
-            <MenuGroup items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
+            <MenuGroup testID="ekg-theory-menu" items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
           </View>
         ) : null}
 
@@ -330,7 +330,6 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   secondaryList: { flexDirection: "column", width: "100%", gap: Spacing.sm },
-  destinationCard: { width: "100%" },
   methodCard: {
     marginTop: Spacing.md,
     marginBottom: Spacing.md,
