@@ -21,7 +21,7 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
   const [level,setLevel]=useState<Level|"Alle">("Alle");
   const [count,setCount]=useState(20),[mode,setMode]=useState<Mode>("training");
   const [deck,setDeck]=useState<SessionQuestion[]>([]),[index,setIndex]=useState(0);
-  const [answers,setAnswers]=useState<Answer[]>([]),[selectedAnswer,setSelectedAnswer]=useState<number|null>(null);
+  const [answers,setAnswers]=useState<(Answer & { option: number })[]>([]),[selectedAnswer,setSelectedAnswer]=useState<number|null>(null);
   const [confirmed,setConfirmed]=useState(false),[done,setDone]=useState(false),[reviewIndex,setReviewIndex]=useState<number|null>(null);
   const [busy,setBusy]=useState(false),[saveError,setSaveError]=useState(false);
   const lock=useRef(false),active=useRef(true);
@@ -38,7 +38,7 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
   const start=(quick=false)=>{
     if(!ready||lock.current)return;
     const nextMode=quick?"training":mode;
-    const list=makeSession(quick?eligible([...categories],level,nextMode,progress):pool,quick?10:count,nextMode,progress);
+    const list=makeSession(quick?eligible([...categories],"Alle",nextMode,progress):pool,quick?10:count,nextMode,progress);
     if(!list.length)return;
     reset();setMode(nextMode);setDeck(list);
   };
@@ -49,7 +49,7 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
   async function submit(){
     if(!current||selectedAnswer===null||confirmed||lock.current)return;
     lock.current=true;setBusy(true);setSaveError(false);
-    const item={id:current.id,correct:selectedAnswer===current.correct};
+    const item={id:current.id,correct:selectedAnswer===current.correct,option:selectedAnswer};
     const next=[...answers,item];
     try{
       if(mode!=="exam")await persist([item]);
@@ -75,10 +75,10 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
       <PrimaryButton label="Ny træning" onPress={reset}/>
       <Text style={styles.heading}>Gennemgå svar</Text>
       {deck.map((question,i)=><SelectableChoice key={question.id} label={question.prompt} description={answers[i]?.correct?"Korrekt":"Forkert"} state={reviewIndex===i?"selected":"default"} onPress={()=>setReviewIndex(reviewIndex===i?null:i)}/>)}
-      {q&&reviewIndex!==null?<View style={styles.stack}><Text style={styles.heading}>{q.prompt}</Text><Text style={styles.body}>Korrekt svar: {q.choices[q.correct]}</Text>{feedback(q,answers[reviewIndex].correct)}</View>:null}
+      {q&&reviewIndex!==null?<View style={styles.stack}><Text style={styles.heading}>{q.prompt}</Text><Text style={styles.body}>Dit svar: {q.choices[answers[reviewIndex].option]}</Text><Text style={styles.body}>Korrekt svar: {q.choices[q.correct]}</Text>{feedback(q,answers[reviewIndex].correct)}</View>:null}
     </View></Screen>;
   }
-  if(current)return <Screen key={current.id} testID="question-bank-session"><ToolPageHeader title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)reset();}} backLabel="Afslut træning"/>
+  if(current)return <Screen key={current.id} testID="question-bank-session"><ToolPageHeader title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)reset();}} backLabel="Tilbage til opsætning"/>
     <View style={styles.stack}>
       <ProgressHeader current={index+1} total={deck.length} label="SPØRGSMÅL"/>
       <Text style={styles.meta}>{current.category} · {current.level}</Text>
@@ -107,7 +107,7 @@ export default function QuestionBankScreen({owner,onBack}:{owner:string;onBack:(
     <View style={styles.wrap}>{counts.map(v=><SelectableChoice key={v} label={String(v)} state={count===v?"selected":"default"} onPress={()=>setCount(v)} disabled={v>pool.length} style={styles.chip}/>)}</View>
     <Text style={styles.meta}>{pool.length} tilgængelige · {Math.min(count,pool.length)} i næste træning</Text>
     <PrimaryButton label={pool.length?"Start "+Math.min(count,pool.length)+" spørgsmål":"Ingen spørgsmål til valget"} disabled={!pool.length} onPress={()=>start()}/>
-    <Text style={styles.meta}>Niveauer angiver faglig kompleksitet. Statistik gemmes lokalt for din profil. Faglige kilder følger spørgsmålene; lokale instrukser har forrang.</Text>
+    <Text style={styles.heading}>Dine emner</Text>{categories.map(category=>{const items=questions.filter(q=>q.category===category);const entries=items.map(q=>progress[q.id]).filter(Boolean);const attempts=entries.reduce((n,p)=>n+p.attempts,0);const correct=entries.reduce((n,p)=>n+p.correct,0);return <Text key={category} style={styles.meta}>{category} · {entries.length}/{items.length} prøvet{attempts?" · "+Math.round(100*correct/attempts)+" % korrekte":""}</Text>;})}<Text style={styles.meta}>Niveauer angiver faglig kompleksitet. Statistik gemmes lokalt for din profil. Faglige kilder følger spørgsmålene; lokale instrukser har forrang.</Text>
   </View></Screen>;
 }
 const styles=StyleSheet.create({stack:{gap:Spacing.md},wrap:{flexDirection:"row",flexWrap:"wrap",gap:Spacing.sm},chip:{flexGrow:1,flexShrink:1},heading:{color:ColorTokens.text.primary,fontSize:Typography.sizes.sectionTitle,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.sectionTitle},body:{color:ColorTokens.text.primary,fontSize:Typography.sizes.label,lineHeight:Typography.lineHeights.label},meta:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,lineHeight:Typography.lineHeights.caption}});
