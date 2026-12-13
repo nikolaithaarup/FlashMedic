@@ -40,9 +40,9 @@ export default function ExamSummaryScreen({
   onTrainMistakes,
 }: ExamSummaryScreenProps) {
   return (
-    <Screen>
+    <Screen backgroundVariant="quiet">
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til flashcards"
         onBack={onBackToFlashcards}
         subtitle="Feedback vises samlet efter din besvarelse"

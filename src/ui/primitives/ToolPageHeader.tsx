@@ -19,6 +19,7 @@ type ToolPageHeaderProps = {
   backLabel?: string;
   action?: ReactNode;
   testID?: string;
+  compact?: boolean;
 };
 
 export function ToolPageHeader({
@@ -29,11 +30,12 @@ export function ToolPageHeader({
   backLabel = "Tilbage",
   action,
   testID,
+  compact = false,
 }: ToolPageHeaderProps) {
   const [focused, setFocused] = useState(false);
   const reducedMotion = useReducedMotionPreference();
   return (
-    <View style={styles.container} testID={testID}>
+    <View style={[styles.container, compact && styles.compactContainer]} testID={testID}>
       {!hideBack && <Pressable
         accessibilityLabel={backLabel}
         accessibilityRole="button"
@@ -43,6 +45,7 @@ export function ToolPageHeader({
         onBlur={() => setFocused(false)}
         style={({ pressed }) => [
           styles.backButton,
+          compact && styles.compactBack,
           focused && styles.backButtonFocused,
           pressed && styles.backButtonPressed,
           pressMotion(pressed, reducedMotion),
@@ -53,8 +56,8 @@ export function ToolPageHeader({
         </Text>
       </Pressable>}
 
-      <View style={styles.titleGroup}>
-        <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+      <View style={[styles.titleGroup, compact && styles.compactTitleGroup]}>
+        <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
 
@@ -74,6 +77,10 @@ const styles = StyleSheet.create({
     borderBottomColor: ColorTokens.border.divider,
     marginBottom: Spacing.md,
   },
+  compactContainer: { alignItems:"center", paddingBottom:0, borderBottomWidth:0, marginBottom:Spacing.sm, gap:Spacing.xs },
+  compactBack: {backgroundColor:"transparent",borderColor:"transparent",width:44,height:44},
+  compactTitleGroup:{paddingTop:0},
+  compactTitle:{fontSize:Typography.sizes.sectionTitle,lineHeight:Typography.lineHeights.sectionTitle,letterSpacing:-0.35,fontWeight:Typography.weights.semibold},
   backButton: {
     width: Interaction.minimumTouchTarget,
     height: Interaction.minimumTouchTarget,

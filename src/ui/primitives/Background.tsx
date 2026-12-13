@@ -11,7 +11,7 @@ import {
 import { ColorTokens } from "../../../constants/theme";
 
 type BackgroundProps = PropsWithChildren<{
-  variant?: "default" | "home";
+  variant?: "default" | "home" | "quiet";
   style?: StyleProp<ViewStyle>;
 }>;
 
@@ -24,15 +24,15 @@ export function Background({
     <View style={[styles.root, style]}>
       <LinearGradient
         colors={[
-          ColorTokens.background.top,
-          ColorTokens.background.center,
+          variant === "quiet" ? ColorTokens.background.center : ColorTokens.background.top,
+          variant === "quiet" ? ColorTokens.background.base : ColorTokens.background.center,
           ColorTokens.background.bottom,
         ]}
         end={{ x: 0.82, y: 1 }}
         start={{ x: 0, y: 0 }}
         style={[StyleSheet.absoluteFillObject, styles.decorativeLayer]}
       />
-      <View
+      {variant !== "quiet" && <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={[styles.swirlLayer, variant === "home" && styles.homeSwirls]}
@@ -40,7 +40,7 @@ export function Background({
         <View style={[styles.swirl, styles.swirlOne]} />
         <View style={[styles.swirl, styles.swirlTwo]} />
         <View style={[styles.swirl, styles.swirlThree]} />
-      </View>
+      </View>}
       <View style={styles.content}>{children}</View>
     </View>
   );

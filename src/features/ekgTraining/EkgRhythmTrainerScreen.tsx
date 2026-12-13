@@ -73,19 +73,19 @@ export function EkgRhythmTrainerScreen({ onBack }: Props) {
   };
 
   return (
-    <Screen
+    <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
       testID="ekg-rhythm-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til EKG-træning"
         onBack={onBack}
         subtitle="Guidet rytmeanalyse uden scoring."
         title="Rytmeanalyse"
       />
 
-      <Card variant="subtle" style={styles.exampleCard}>
+      <Card variant="flat" style={styles.exampleCard}>
         <View style={styles.exampleHeader}>
           <View style={styles.exampleTitleGroup}>
             <Text style={styles.eyebrow}>RYTME {exampleIndex + 1}</Text>
@@ -99,7 +99,7 @@ export function EkgRhythmTrainerScreen({ onBack }: Props) {
       </Card>
 
       {isSummary ? (
-        <Card variant="subtle" style={styles.sectionCard}>
+        <Card variant="flat" style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Opsummering</Text>
           <Text style={styles.summaryRhythm}>{example.likelyRhythm}</Text>
 
@@ -127,7 +127,7 @@ export function EkgRhythmTrainerScreen({ onBack }: Props) {
           </View>
         </Card>
       ) : currentStep ? (
-        <Card variant="subtle" style={styles.sectionCard}>
+        <Card variant="flat" style={styles.sectionCard}>
           <Text style={styles.eyebrow}>TRIN {stepIndex + 1}</Text>
           <Text style={styles.sectionTitle}>{currentStep.title}</Text>
           <Text style={styles.bodyText}>{currentStep.prompt}</Text>
@@ -246,11 +246,11 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.body,
   },
   thinkBox: {
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
+    borderRadius: 0,
+    borderLeftWidth: 2,
     borderColor: ColorTokens.border.divider,
-    backgroundColor: ColorTokens.surface.subtle,
-    padding: Spacing.xs,
+    backgroundColor: "transparent",
+    paddingLeft: Spacing.sm,
     gap: Spacing.xs,
   },
   thinkLabel: {
@@ -261,10 +261,10 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
   },
   revealBox: {
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.accent.border,
-    backgroundColor: ColorTokens.accent.surface,
+    borderRadius: 0,
+    borderLeftWidth: 3,
+    borderColor: ColorTokens.accent.focus,
+    backgroundColor: "transparent",
     padding: Spacing.md,
     gap: Spacing.xs,
   },

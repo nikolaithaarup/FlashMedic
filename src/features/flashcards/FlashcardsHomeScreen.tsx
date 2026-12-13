@@ -107,9 +107,9 @@ export default function FlashcardsHomeScreen({
   const handleBack = onBack;
 
   return (
-    <Screen width="wide">
+    <Screen backgroundVariant="quiet" width="wide">
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til forsiden"
         onBack={handleBack}
         title="Flashcards"

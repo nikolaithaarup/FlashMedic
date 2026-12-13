@@ -121,9 +121,9 @@ export function WeeklyHomeScreen({
     : false;
 
   return (
-    <Screen>
+    <Screen backgroundVariant="quiet">
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til forsiden"
         onBack={onBackToHome}
         title="Ugens udfordringer"

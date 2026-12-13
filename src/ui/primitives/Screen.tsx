@@ -20,6 +20,8 @@ import { DESKTOP_NAV_WIDTH, useDesktopNavigation } from "../HomeNavigation";
 type ScreenProps = {
   children: ReactNode;
   footer?: ReactNode;
+  footerPlacement?: "navigation" | "bottom";
+  backgroundVariant?: "default" | "quiet";
   scroll?: boolean;
   contentContainerStyle?: ViewStyle | ViewStyle[];
   scrollViewProps?: Omit<ScrollViewProps, "contentContainerStyle">;
@@ -35,6 +37,8 @@ const ContentSafeArea = Platform.OS === "web" ? View : SafeAreaView;
 export function Screen({
   children,
   footer,
+  footerPlacement = "navigation",
+  backgroundVariant = "default",
   scroll = true,
   contentContainerStyle,
   scrollViewProps,
@@ -43,7 +47,9 @@ export function Screen({
   keyboardAware = false,
 }: ScreenProps) {
   const { width } = useWindowDimensions();
-  const desktopNav = useDesktopNavigation() && Boolean(footer);
+  const desktopNav = useDesktopNavigation() && Boolean(footer) && footerPlacement === "navigation";
+  const bottomAction = footerPlacement === "bottom" ? footer : null;
+  const navigationFooter = footerPlacement === "navigation" ? footer : null;
   const scrollRef = React.useRef<ScrollView>(null);
   const [keyboardSpace, setKeyboardSpace] = React.useState(0);
   React.useEffect(() => {
@@ -124,7 +130,7 @@ export function Screen({
   const maxWidth = contentWidth === "wide" ? 1120 : 900;
 
   return (
-    <Background>
+    <Background variant={backgroundVariant}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.fill}
@@ -172,7 +178,8 @@ export function Screen({
               {children}
             </View>
           )}
-          {footer ? <View style={[styles.footer, desktopNav && { width: DESKTOP_NAV_WIDTH }]}>{footer}</View> : null}
+          {navigationFooter ? <View style={[styles.footer, desktopNav && { width: DESKTOP_NAV_WIDTH }]}>{navigationFooter}</View> : null}
+          {bottomAction ? <View style={styles.footer}><View style={{width:"100%",maxWidth,paddingHorizontal:horizontalPadding}}>{bottomAction}</View></View> : null}
         </ContentSafeArea>
       </KeyboardAvoidingView>
     </Background>

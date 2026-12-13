@@ -135,9 +135,9 @@ export default function QuizScreen({
 
   return (
     <>
-      <Screen>
+      <Screen backgroundVariant="quiet">
         <StatusBar style="light" />
-        <ToolPageHeader
+        <ToolPageHeader compact
           action={
             historyCount > 0 && !completed && !isExamMode ? (
               <SecondaryButton
@@ -188,7 +188,7 @@ export default function QuizScreen({
         </View>
 
         <FlipCard key={`${currentCard.id}:${currentIndex}`} revealed={showAnswer} front={(
-        <Surface elevated tone="elevated" style={styles.questionCard}>
+        <Surface tone="elevated" padding="lg" style={styles.questionCard}>
           {currentCard.image ? (
             <Pressable
               accessibilityLabel="Åbn EKG-billede i fuld skærm"
@@ -217,7 +217,7 @@ export default function QuizScreen({
           </Text>
         </Surface>
         )} back={(
-            <Surface tone="accent" style={[styles.questionCard,styles.answerCard]}>
+            <Surface tone="default" padding="lg" style={[styles.questionCard,styles.answerCard]}>
             <Text style={styles.semanticLabel}>SVAR</Text>
             <Text style={[styles.backQuestion,{fontSize:metaFont}]}>{currentCard.question}</Text>
             <Text
@@ -295,7 +295,7 @@ export default function QuizScreen({
 
 const styles = StyleSheet.create({
   previousButton: { minWidth: 104 },
-  progress: { marginBottom: Spacing.lg },
+  progress: { marginBottom: Spacing.md },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.9,
     marginBottom: Spacing.xs,
   },
-  questionCard: { minHeight: 150, justifyContent: "center" },
+  questionCard: { minHeight: 150, justifyContent: "center",borderColor:ColorTokens.border.divider,borderRadius:Radii.md },
   imageButton: { alignItems: "center", marginBottom: Spacing.md },
   imagePressed: { opacity: Interaction.pressedOpacity },
   questionImage: { width: "100%", height: 210 },
@@ -350,12 +350,12 @@ const styles = StyleSheet.create({
   },
   question: {
     color: ColorTokens.text.primary,
-    fontWeight: Typography.weights.bold,
+    fontWeight: Typography.weights.semibold,
     textAlign: "left",
   },
   backQuestion: { color: ColorTokens.text.secondary, fontStyle: "italic", marginBottom: Spacing.md },
   backImageLink: {minHeight:44,justifyContent:"center"},
-  answerCard: { justifyContent: "center" },
+  answerCard: { justifyContent: "center",borderLeftWidth:3,borderLeftColor:ColorTokens.accent.focus },
   completionCard: { marginTop: Spacing.lg },
   answer: {
     color: ColorTokens.text.primary,

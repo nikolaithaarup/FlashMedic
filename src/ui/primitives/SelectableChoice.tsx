@@ -29,6 +29,7 @@ type SelectableChoiceProps = {
   indicator?: string;
   style?: ViewStyle | ViewStyle[];
   testID?: string;
+  variant?: "card" | "row";
 };
 
 export function SelectableChoice({
@@ -41,11 +42,13 @@ export function SelectableChoice({
   indicator,
   style,
   testID,
+  variant = "card",
 }: SelectableChoiceProps) {
   const reducedMotion = useReducedMotionPreference();
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const selected = state !== "default";
+  const row = variant === "row";
   const accessibilityStatus =
     state === "correct"
       ? "Korrekt"
@@ -80,22 +83,25 @@ export function SelectableChoice({
       testID={testID}
       style={({ pressed }) => [
         styles.base,
+        row && styles.row,
         state === "selected" && styles.selected,
         state === "correct" && styles.correct,
         state === "incorrect" && styles.incorrect,
         hovered && !disabled && styles.hovered,
         focused && !disabled && styles.focused,
+        row && focused && !disabled && styles.rowFocus,
         pressed && !disabled && styles.pressed,
         pressMotion(pressed && !disabled, reducedMotion, Interaction.controlPressedScale),
         disabled && dimWhenDisabled && styles.disabled,
         style,
       ]}
     >
+      {row ? <View style={[styles.rowIndicator, state === "selected" && styles.rowIndicatorSelected, state === "correct" && styles.rowIndicatorCorrect, state === "incorrect" && styles.rowIndicatorIncorrect]}><Text style={[styles.rowLetter,selected&&styles.rowLetterActive]}>{state==="correct"?"✓":state==="incorrect"?"×":glyph}</Text></View> : null}
       <View style={styles.copy}>
-        <Text style={[styles.label, selected && styles.strongLabel]}>{label}</Text>
+        <Text style={[styles.label, row && styles.rowLabel, !row && selected && styles.strongLabel]}>{label}</Text>
         {description ? <Text style={styles.description}>{description}</Text> : null}
       </View>
-      {glyph ? (
+      {!row && glyph ? (
         <View style={styles.indicator}>
           <Text style={styles.indicatorText}>{glyph}</Text>
         </View>
@@ -117,6 +123,15 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     gap: Spacing.sm,
   },
+  row:{minHeight:50,borderRadius:0,borderWidth:1,borderColor:"transparent",backgroundColor:"transparent",paddingHorizontal:Spacing.sm,paddingVertical:Spacing.xs,gap:Spacing.sm},
+  rowFocus:{borderWidth:1},
+  rowLabel:{fontSize:Typography.sizes.body,lineHeight:Typography.lineHeights.body,fontWeight:Typography.weights.medium},
+  rowIndicator:{width:28,height:28,borderRadius:Radii.circular,borderWidth:1,borderColor:ColorTokens.border.default,alignItems:"center",justifyContent:"center"},
+  rowIndicatorSelected:{backgroundColor:ColorTokens.accent.primary,borderColor:ColorTokens.accent.focus},
+  rowIndicatorCorrect:{backgroundColor:ColorTokens.surface.success,borderColor:ColorTokens.semantic.success},
+  rowIndicatorIncorrect:{backgroundColor:ColorTokens.surface.danger,borderColor:ColorTokens.semantic.danger},
+  rowLetter:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,fontWeight:Typography.weights.semibold},
+  rowLetterActive:{color:ColorTokens.text.primary},
   selected: {
     borderColor: ColorTokens.accent.selectedBorder,
     backgroundColor: ColorTokens.accent.selected,

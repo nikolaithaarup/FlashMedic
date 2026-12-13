@@ -175,12 +175,12 @@ export function BloodGasTrainingHomeScreen({
   };
 
   return (
-    <Screen
+    <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
       testID="blood-gas-training-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel={
           view === "landing"
             ? "Tilbage til forsiden"

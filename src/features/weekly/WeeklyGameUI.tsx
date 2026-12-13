@@ -32,9 +32,9 @@ type FrameProps = {
 
 export function WeeklyGameFrame({ title, subtitle, onBack, children, keyboardAware = false }: FrameProps) {
   return (
-    <Screen contentContainerStyle={styles.screen} keyboardAware={keyboardAware} testID="weekly-game-screen" scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}>
+    <Screen backgroundVariant="quiet" contentContainerStyle={styles.screen} keyboardAware={keyboardAware} testID="weekly-game-screen" scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}>
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til Ugens udfordringer"
         onBack={onBack}
         subtitle={subtitle}
@@ -70,7 +70,7 @@ export function WeeklyGameIntro({
 
   return (
     <View style={styles.introStack}>
-      <Surface elevated tone="accent" style={styles.introCard}>
+      <Surface presentation="flat" style={styles.introCard}>
         <Text style={styles.eyebrow}>{eyebrow}</Text>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>{description}</Text>
@@ -98,7 +98,7 @@ export function WeeklyGameIntro({
           ))}
         </View>
       </Accordion>
-      <Surface style={styles.topicCard}>
+      <Surface presentation="flat" style={styles.topicCard}>
         <Text style={styles.eyebrow}>{topicLabel}</Text>
         <Text style={styles.topicText}>{topic}</Text>
       </Surface>
@@ -115,7 +115,7 @@ type StatusProps = {
 
 export function WeeklyGameStatus({ label, value, current, total }: StatusProps) {
   return (
-    <Surface tone="accent" style={styles.status}>
+    <Surface presentation="flat" style={styles.status}>
       {current != null && total != null ? (
         <ProgressHeader current={current} label={label} total={total} />
       ) : (
@@ -217,6 +217,7 @@ export const weeklyGameStyles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
   },
   choiceList: { gap: 12 },
+  quizChoices: { gap: 1, borderRadius:Radii.md, backgroundColor:ColorTokens.surface.inverse,overflow:"hidden" },
   feedback: { gap: Spacing.sm },
   matchHeader: { flexDirection: "row", gap: Spacing.sm },
   matchHeaderText: {
@@ -277,7 +278,7 @@ export const weeklyGameStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   screen: { paddingBottom: Spacing.xxl },
-  introStack: { gap: Spacing.sm },
+  introStack: { gap: Spacing.md },
   introCard: { gap: Spacing.sm },
   topicCard: { gap: Spacing.xs },
   eyebrow: {
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.body,
     fontWeight: Typography.weights.semibold,
   },
-  status: { gap: Spacing.xs, marginBottom: Spacing.md },
+  status: { gap: Spacing.xs, marginBottom: Spacing.sm },
   statusValue: {
     color: ColorTokens.text.primary,
     fontSize: Typography.sizes.cardTitle,

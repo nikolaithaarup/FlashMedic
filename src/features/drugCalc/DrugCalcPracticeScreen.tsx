@@ -106,14 +106,14 @@ export function DrugCalcPracticeScreen({
   };
 
   return (
-    <Screen
+    <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
       keyboardAware
       scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}
       testID="drug-calc-practice-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til Lægemiddelregning"
         onBack={onBack}
           title="Træn beregninger"
@@ -151,7 +151,7 @@ export function DrugCalcPracticeScreen({
       {hasStarted ? <Text testID="drug-question-number" style={styles.changeHint}>Opgave {questionNumber} · Træn så længe du vil</Text> : null}
       {currentDrugQuestion ? (
         <>
-          <Surface elevated tone="elevated" style={styles.section}>
+          <Surface presentation="flat" style={styles.section}>
             <Text style={styles.eyebrow}>{shortTopicNames[currentDrugQuestion.topic]} · {currentDrugQuestion.syringe?"Aflæs sprøjten":exercise?.kind==='fields'?"Flere trin":exercise?.kind==='audit'?"Find fejlen":exercise?.kind==='dial'?exercise.device==='syringe'?"Indstil sprøjten":exercise.device==='tablets'?"Vælg tabletter":exercise.device==='bags'?"Vælg poser":exercise.device==='wheel'?"Indstil drejehjulet":"Indstil hastighed":"Beregn"}</Text>
             <Text style={styles.questionText}>{currentDrugQuestion.text}</Text>
             {currentDrugQuestion.labelData&&<View style={styles.vialLabel}><Text style={styles.vialName}>{currentDrugQuestion.labelData.title}</Text><Text style={styles.vialStrength}>{currentDrugQuestion.labelData.strength}</Text><Text style={styles.vialDetail}>{currentDrugQuestion.labelData.detail}</Text></View>}
@@ -218,7 +218,7 @@ export function DrugCalcPracticeScreen({
           ) : null}
         </>
       ) : (
-        <Surface style={styles.section}>
+        <Surface presentation="flat" style={styles.section}>
           <Text style={styles.bodyText}>Vælg emner, og start træningen.</Text>
         </Surface>
       )}
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   questionText: {
     color: ColorTokens.text.primary,
     fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.cardTitle,
+    fontSize: Typography.sizes.sectionTitle,
     lineHeight: Typography.lineHeights.sectionTitle,
     fontWeight: Typography.weights.semibold,
   },
@@ -299,10 +299,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.accent.border,
-    backgroundColor: ColorTokens.accent.surface,
+    borderRadius: Radii.sm,
+    borderWidth: 0,
+    borderLeftWidth: 2,
+    borderColor: ColorTokens.accent.focus,
+    backgroundColor: ColorTokens.surface.inverse,
     padding: Spacing.md,
     gap: Spacing.md,
   },

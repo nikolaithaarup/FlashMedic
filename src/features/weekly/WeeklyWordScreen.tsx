@@ -544,7 +544,7 @@ export function WeeklyWordScreen({
               value={`Tid tilbage: ${timeLabel}`}
             />
             <View style={styles.gameStack}>
-              <Surface elevated tone="elevated" style={styles.questionCard}>
+              <Surface presentation="flat" style={styles.questionCard}>
                 <Text style={styles.eyebrow}>
                   {currentRoundData?.topic ?? topicTitle}
                 </Text>
@@ -563,7 +563,7 @@ export function WeeklyWordScreen({
                   )}
                 </View>
               </Surface>
-              <Surface style={styles.questionCard}>
+              <Surface presentation="flat" style={styles.questionCard}>
                 <Text style={styles.inputLabel}>Skriv dit gæt</Text>
                 <TextInput
                   accessibilityLabel="Dit gæt"

@@ -66,7 +66,7 @@ function ChoiceGroup<T extends string>({
   const correct =
     checked && selected !== null && [expected, ...accepted].includes(selected);
   return (
-    <Card variant="subtle" style={styles.answerCard}>
+    <Card variant="flat" style={styles.answerCard}>
       <Text style={styles.answerTitle}>{label}</Text>
       <View style={styles.optionList}>
         {options.map((option) => (
@@ -205,12 +205,12 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
 
   if (!currentCase) {
     return (
-      <Screen
+      <Screen backgroundVariant="quiet"
         contentContainerStyle={styles.content}
         testID="blood-gas-value-trainer-empty"
       >
         <StatusBar style="light" />
-        <ToolPageHeader
+        <ToolPageHeader compact
           title="Tolk en blodgas"
           subtitle="VGAS & CRP"
           onBack={onBack}
@@ -232,12 +232,12 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
   }
 
   return (
-    <Screen
+    <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
       testID="blood-gas-value-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         title="Tolk en blodgas"
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
@@ -247,7 +247,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
         Brug resultatet som træning og ikke som grundlag for patientbehandling.
       </NoticeCard>
 
-      <Card variant="subtle" style={styles.caseCard}>
+      <Card variant="flat" style={styles.caseCard}>
         <View style={styles.badgeRow}>
           <Text style={styles.badge}>Venøs prøve</Text>
           <Text style={styles.badge}>{levelLabels[currentCase.level]}</Text>
@@ -279,7 +279,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
           return (
             <Card
               key={value.analyteId}
-              variant="subtle"
+              variant="section"
               style={styles.valueCard}
             >
               <View style={styles.valueHeader}>
@@ -462,7 +462,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
 
 const styles = StyleSheet.create({
   content: { gap: Spacing.sm, paddingBottom: Spacing.xl },
-  caseCard: { gap: Spacing.xs, padding: Spacing.sm },
+  caseCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   badge: {
     color: ColorTokens.accent.muted,
@@ -471,10 +471,10 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.bold,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.accent.border,
+    borderColor: "transparent",
     borderRadius: Radii.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
+    paddingHorizontal: 0,
+    paddingVertical: 2,
   },
   caseTitle: {
     color: ColorTokens.text.primary,
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.cardTitle,
     fontWeight: Typography.weights.bold,
   },
-  valueCard: { gap: Spacing.sm, padding: Spacing.sm },
+  valueCard: { gap: Spacing.sm, paddingVertical: Spacing.sm },
   valueHeader: {
     flexDirection: "row",
     alignItems: "baseline",
@@ -540,8 +540,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: Radii.sm,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.inverse,
+    borderColor: ColorTokens.border.divider,
+    backgroundColor: ColorTokens.surface.subtle,
     paddingHorizontal: 4,
     paddingVertical: Spacing.xs,
   },
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.semibold,
   },
-  answerCard: { gap: Spacing.xs, padding: Spacing.sm },
+  answerCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
   answerTitle: {
     color: ColorTokens.text.primary,
     fontFamily: Typography.families.sans,

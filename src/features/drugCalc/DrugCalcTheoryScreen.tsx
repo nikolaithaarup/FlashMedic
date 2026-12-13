@@ -89,9 +89,9 @@ export function DrugCalcTheoryScreen({ onBack }: Props) {
   };
 
   return (
-    <Screen contentContainerStyle={styles.content} testID="drug-calc-theory-screen">
+    <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="drug-calc-theory-screen">
       <StatusBar style="light" />
-      <ToolPageHeader
+      <ToolPageHeader compact
         backLabel="Tilbage til Lægemiddelregning"
         onBack={onBack}
         subtitle="Formler, enhedskontrol og gennemregnede eksempler."
