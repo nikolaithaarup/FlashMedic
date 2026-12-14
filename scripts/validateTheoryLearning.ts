@@ -27,7 +27,11 @@ try {
   localRequire.extensions[".png"] = (module, filename) => { module.exports = filename; };
   localRequire.extensions[".jpg"] = localRequire.extensions[".png"];
   illustrations = (localRequire("./src/features/theory/learning/illustrations.ts") as { illustrations: Record<IllustrationId, MedicalIllustration> }).illustrations;
-  foundationIntegrity = localRequire("./src/features/theory/learning/foundationIllustrations.ts").foundationIllustrationIntegrity;
+  foundationIntegrity = {
+    ...localRequire("./src/features/theory/learning/foundationIllustrations.ts").foundationIllustrationIntegrity,
+    ...localRequire("./src/features/theory/learning/maternalChildIllustrations.ts").maternalChildIllustrationIntegrity,
+    ...localRequire("./src/features/theory/learning/traumaEnvironmentIllustrations.ts").traumaEnvironmentIllustrationIntegrity,
+  };
 } finally {
   if (previousPngLoader) localRequire.extensions[".png"] = previousPngLoader;
   else delete localRequire.extensions[".png"];
@@ -204,7 +208,13 @@ for (const subject of learningSubjects) {
       }
       if (step.model) {
         assert.ok(step.model.task.trim(), step.id + " uses a model without a learning task");
-        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance"].includes(step.model.kind), step.id + " uses an unsupported model");
+        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk"].includes(step.model.kind), step.id + " uses an unsupported model");
+      }
+      if (step.diagram) {
+        assert.ok(["sequence", "comparison"].includes(step.diagram.kind));
+        assert.ok(step.diagram.title.trim() && step.diagram.items.length >= 2 && step.diagram.items.length <= 4, step.id + " needs a small, meaningful diagram");
+        unique(step.diagram.items.map(item => item.label), step.id + " diagram labels");
+        for (const item of step.diagram.items) assert.ok(item.detail.trim());
       }
       if (step.terms) for (const term of step.terms) assert.ok(term.term.trim() && term.definition.trim(), step.id + " contains an empty glossary entry");
       if (step.check) validateQuestion(step.check, topic);

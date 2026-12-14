@@ -7,9 +7,9 @@ import { chromium } from "playwright";
 import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
 
 const viewports = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
-const clinicalIds = new Set(["assessment", "cardiology", "respiratory-emergencies", "resuscitation", "infection"]);
+const foundationalSubjectIds = new Set(["foundations", "skin", "heart", "musculoskeletal", "respiration", "neuro", "endocrine", "renal", "digestion"]);
 
-async function settledMetrics(page, rootTestId = "learning-step") {
+export async function settledMetrics(page, rootTestId = "learning-step") {
   let previous, result;
   for (let frame = 0; frame < 20; frame++) {
     result = await page.evaluate(async testId => {
@@ -29,7 +29,7 @@ async function settledMetrics(page, rootTestId = "learning-step") {
 
 // These answers advance the actual UI to inspect every authored question. Medical
 // answer validity is checked independently in the clinical content fixtures.
-async function answerForLayout(page, question, measure) {
+export async function answerForLayout(page, question, measure, advance = true) {
   const scope = page.getByTestId("learning-question-" + question.kind);
   const choose = text => scope.getByRole("button", { name: text, exact: true }).click();
   switch (question.kind) {
@@ -76,7 +76,7 @@ async function answerForLayout(page, question, measure) {
   const next = page.getByTestId("learning-next");
   const bounds = await next.boundingBox();
   assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= page.viewportSize().height + 1, question.id + ": next stays visible after feedback");
-  await next.click();
+  if (advance) await next.click();
 }
 
 async function assertImageGeometry(page, frameId, label) {
@@ -136,8 +136,18 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
         const entry = { viewport: viewport.width, subject: subject.id, topic: topic.id, step: step.id, ...measured };
         metrics.push(entry);
         if (!measured.client || measured.content > measured.client + 2 || measured.horizontal > 1 || measured.actionTop < 0 || measured.actionBottom > measured.height + 1) failures.push(entry);
+        if (step.id === "pharm-groups-check" && step.check) {
+          // Four completed pair rows and reassignment hints take more room than
+          // the empty board. Exercise this formative check without starting its test.
+          await answerForLayout(page, step.check, async state => {
+            const measured = await settledMetrics(page);
+            const filled = { viewport: viewport.width, subject: subject.id, topic: topic.id, step: step.id, state, ...measured };
+            metrics.push(filled);
+            if (!measured.client || measured.content > measured.client + 2 || measured.horizontal > 1 || measured.actionTop < 0 || measured.actionBottom > measured.height + 1) failures.push(filled);
+          }, false);
+        }
       }
-      for (const subject of subjects.filter(item => clinicalIds.has(item.id))) for (const topic of subject.topics) {
+      for (const subject of subjects.filter(item => !foundationalSubjectIds.has(item.id))) for (const topic of subject.topics) {
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&test=1`);
         if (viewportIndex === 0) {
           await page.getByRole("button", { name: "Start emnetest", exact: true }).click();
@@ -162,6 +172,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
         await page.getByTestId("learning-result").waitFor({ state: "visible" });
       }
       await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
+      console.log(`Theory curriculum at ${viewport.width}px: all ${subjects.length} subjects, ${metrics.filter(item => item.viewport === viewport.width).length} lesson views and ${assessmentMetrics.filter(item => item.viewport === viewport.width).length} assessment states checked; ${failures.filter(item => item.viewport === viewport.width).length} fit failures.`);
       const lung = subjects.find(subject => subject.id === "respiration");
       const lungTopic = lung.topics.find(topic => topic.steps.some(step => step.model?.kind === "ventilation"));
       const modelStep = lungTopic.steps.find(step => step.model?.kind === "ventilation");

@@ -11,11 +11,14 @@ import { Illustration } from "./Illustration";
 import { LearningQuestionView } from "./Question";
 import { PhysiologyModel } from "./PhysiologyModel";
 import { EcgTeachingTrace } from "./EcgTeachingTrace";
+import { TeachingDiagram } from "./TeachingDiagram";
 import { ProgressCircle, progressLabels } from "./ProgressCircle";
 import { latestFinished, revisionSteps, topicFraction, topicState, unfinishedAttempt } from "./progress";
 import type { LearningRoute } from "./catalogue";
-import type { LearningSubject, LearningTopic, QuestionResult } from "./types";
+import type { LearningSubject, LearningTopic, QuestionResult, Source } from "./types";
 import type { useLearningProgress } from "./useLearningProgress";
+
+const sourceScopeLabels: Record<Source["scope"], string> = { anatomy: "Almen anatomi", physiology: "Almen fysiologi", clinical: "Kliniske principper", national: "National vejledning", regional: "Regional instruks", methodology: "Metode og evidens", law: "Dansk lovgivning", professional: "Professionel praksis" };
 
 type Props = { subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
   navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>;
@@ -171,14 +174,15 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={answer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
-      </View> : <View style={[s.lesson, wide && (step.illustration || step.model || step.trace) && s.lessonColumns]} testID="learning-step">
-        <View style={[s.copy, wide && (step.illustration || step.model || step.trace) && s.copyColumn]}>
+      </View> : <View style={[s.lesson, !wide && step.check && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram) && s.lessonColumns]} testID="learning-step">
+        <View style={[s.copy, wide && (step.illustration || step.model || step.trace || step.diagram) && s.copyColumn]}>
           <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
           {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
           {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
         </View>
         {step.illustration && <View style={[s.visual, wide && s.visualColumn]}><Illustration key={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.min(390, height - 250) : short ? 155 : 200} /></View>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
+        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram diagram={step.diagram} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
         {step.check && <View style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></View>}
       </View>}
@@ -189,7 +193,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         {termList.length > 0 && <SecondaryButton label="Emnets begreber" onPress={() => setDialog("terms")} />}
         <Text style={s.note}>{Platform.OS === "web" ? "Brug piletasterne mellem trin, når et felt eller en knap ikke er valgt. " : ""}Fremgangen gemmes på denne enhed.</Text></>
         : dialog === "terms" ? termList.map(term => <View key={term.term} style={s.term}><Text style={s.termTitle}>{term.term}</Text><Text style={s.body}>{term.definition}</Text></View>) : <>
-          {topic.sources.map(source => <Pressable key={source.id} accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(source.url).catch(() => setLinkError(true)); }} style={s.sourceLink}><Text style={s.linkText}>{source.title} ↗</Text><Text style={s.note}>{source.scope === "regional" ? "Regional instruks" : source.scope === "national" ? "National vejledning" : source.scope === "clinical" ? "Kliniske principper" : source.scope === "anatomy" ? "Almen anatomi" : "Almen fysiologi"} · kontrolleret {source.checked}</Text></Pressable>)}
+          {topic.sources.map(source => <Pressable key={source.id} accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(source.url).catch(() => setLinkError(true)); }} style={s.sourceLink}><Text style={s.linkText}>{source.title} ↗</Text><Text style={s.note}>{sourceScopeLabels[source.scope]} · kontrolleret {source.checked}</Text></Pressable>)}
           {linkError && <Text style={s.note}>Linket kunne ikke åbnes. Prøv igen, når der er forbindelse.</Text>}
           <Text style={s.body}>{subject.curriculum.subject} · U/NORD LUP, 01.08.2024, s. {subject.curriculum.pages.join(", ")}.</Text><Text style={s.note}>{subject.curriculum.note}</Text>
           <Text style={s.termTitle}>Uafhængig faglig gennemgang udestår</Text>{topic.review.notes.map(note => <Text key={note} style={s.note}>{note}</Text>)}
@@ -203,7 +207,7 @@ const s = StyleSheet.create({
   progressInfo: { flexDirection: "row", justifyContent: "space-between", gap: 10, paddingVertical: 4, alignItems: "center" }, topicLabel: { color: C.accent.focus, fontSize: 12, lineHeight: 18, flexShrink: 1 }, counter: { color: "#ACC1CC", fontSize: 11, lineHeight: 17, fontVariant: ["tabular-nums"] },
   segments: { flexDirection: "row", gap: 4, paddingBottom: 8, paddingTop: 2 }, segment: { flex: 1, height: 4, backgroundColor: "#304650", borderRadius: 2 }, segmentDone: { backgroundColor: "#56BCA9" }, segmentActive: { backgroundColor: "#97E6D8" },
   scroller: { flex: 1, minHeight: 0 }, stage: { flexGrow: 1, paddingTop: 10, paddingBottom: 18, gap: 16 }, desktopStage: { paddingTop: 26, paddingBottom: 22, justifyContent: "center" },
-  lesson: { gap: 16, width: "100%", maxWidth: 1120, alignSelf: "center" }, lessonColumns: { flexDirection: "row", alignItems: "center", gap: 44 }, copy: { gap: 13, minWidth: 0 }, copyColumn: { flex: 1.05, maxWidth: 540 },
+  lesson: { gap: 16, width: "100%", maxWidth: 1120, alignSelf: "center" }, checkLesson: { gap: 8 }, lessonColumns: { flexDirection: "row", alignItems: "center", gap: 44 }, copy: { gap: 13, minWidth: 0 }, copyColumn: { flex: 1.05, maxWidth: 540 },
   title: { fontSize: 30, lineHeight: 37, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.6 },
   phoneTitle: { fontSize: 23, lineHeight: 29, letterSpacing: -.3 }, body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 }, note: { color: "#A4BBC8", fontSize: 12, lineHeight: 19 }, eyebrow: { color: C.accent.focus, fontSize: 11, lineHeight: 17, fontWeight: "600", letterSpacing: .7 },
   clinical: { gap: 5, borderLeftWidth: 2, borderColor: C.accent.focus, paddingLeft: 12 }, termLink: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 40, alignSelf: "flex-start" }, linkText: { color: C.accent.focus, fontSize: 14, lineHeight: 21, flexShrink: 1 },

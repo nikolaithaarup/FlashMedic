@@ -16,6 +16,7 @@ export async function assertTheoryLearningOffline(browser, origin) {
     assert.equal(matches.length, 1, "Exactly one exported original is required: " + original);
     return "/assets/" + matches[0];
   });
+  const expectedSizes = await Promise.all(originals.map(original => readFile(resolve("assets/theory", original)).then(data => data.length)));
   const worker = await readFile(resolve("dist/sw.js"), "utf8");
   for (const asset of assets) assert.ok(worker.includes(asset), "The offline manifest contains " + asset);
   const used = new Map();
@@ -42,7 +43,7 @@ export async function assertTheoryLearningOffline(browser, origin) {
       const response = await fetch(url);
       return { status: response.status, size: (await response.arrayBuffer()).byteLength };
     })), assets);
-    assert.ok(sizes.every(result => result.status === 200 && result.size > 10000));
+    assert.ok(sizes.every((result, index) => result.status === 200 && result.size === expectedSizes[index]), "Every offline response must contain the complete registered local asset");
     await page.waitForFunction(async urls => (await Promise.all(urls.map(url => caches.match(url)))).every(Boolean), assets);
     await context.setOffline(true);
     for (const [asset, subject, topic, step] of views) {

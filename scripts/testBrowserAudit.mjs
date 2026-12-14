@@ -2,20 +2,22 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, stat, mkdir } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { assertTheoryStorage } from "./testTheoryStorage.mjs";
 import { assertTheoryLearningStorage } from "./testTheoryLearningStorage.mjs";
 import { assertTheoryLearningBrowser } from "./testTheoryLearningBrowser.mjs";
 import { assertTheoryLearningOffline } from "./testTheoryLearningOffline.mjs";
 import { assertTheoryInteractionBrowser } from "./testTheoryInteractionBrowser.mjs";
 import { assertTheoryCurriculumBrowser } from "./testTheoryCurriculumBrowser.mjs";
+import { assertTheoryExpansionBrowser } from "./testTheoryExpansionBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
-const origin = "http://127.0.0.1:4173";
+const port = Number(process.env.BROWSER_AUDIT_PORT || 4173);
+const origin = `http://127.0.0.1:${port}`;
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
 const server = createServer(async (req, res) => {
   try {
@@ -35,7 +37,7 @@ async function assertVisibleInViewport(locator, viewport) {
   assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, JSON.stringify({ box, viewport }));
 }
 async function run() {
-  await new Promise((ok, reject) => { server.once("error", reject); server.listen(4173, "127.0.0.1", ok); });
+  await new Promise((ok, reject) => { server.once("error", reject); server.listen(port, "127.0.0.1", ok); });
   const browser = await chromium.launch({ headless: true });
   try {
     for (const viewport of [{ width: 320, height: 640 }, { width: 430, height: 780 }, { width: 1280, height: 800 }]) {
@@ -281,9 +283,15 @@ async function run() {
       await assertTheoryLearningBrowser(browser, origin);
       await assertTheoryInteractionBrowser(browser, origin);
       await assertTheoryCurriculumBrowser(browser, origin);
+      await assertTheoryExpansionBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertDesktopBrowser(browser, origin);
+    if (theoryPreview) {
+      const safariEngine = await webkit.launch({ headless: true });
+      try { await assertTheoryExpansionBrowser(safariEngine, origin, "webkit"); }
+      finally { await safariEngine.close(); }
+    }
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
 }

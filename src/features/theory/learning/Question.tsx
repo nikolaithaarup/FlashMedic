@@ -33,7 +33,7 @@ export function LearningQuestionView({ question: q, answer, submitted, correct, 
     {...(Platform.OS === "web" ? checkBox ? { "aria-checked": selected } : { "aria-pressed": selected } : {})}
     {...(Platform.OS === "web" && extra?.note ? { "aria-describedby": "learning-choice-note-" + q.id + "-" + id } : {})}
     testID={extra?.testID}
-    disabled={submitted} onPress={press} style={({ pressed }) => [s.option, selected && s.selected, pressed && { opacity: .8 }]}>
+    disabled={submitted} onPress={press} style={({ pressed }) => [s.option, compact && extra?.note && s.compactNotedOption, selected && s.selected, pressed && { opacity: .8 }]}>
     <View style={s.optionCopy}><Text style={s.optionText}>{text}</Text>{extra?.note && <Text nativeID={"learning-choice-note-" + q.id + "-" + id} style={s.optionNote}>{extra.note}</Text>}</View><Feather name={checkBox ? selected ? "check-square" : "square" : selected ? "check-circle" : "circle"} size={18} color={selected ? C.accent.focus : "#6E8797"} />
   </Pressable>;
   let exercise: React.ReactNode;
@@ -175,6 +175,7 @@ const s = StyleSheet.create({
   wrap: { gap: 12, width: "100%", maxWidth: 720, alignSelf: "center" }, prompt: { fontSize: 23, lineHeight: 31, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.3 },
   body: { color: "#BFCDD5", fontSize: 16, lineHeight: 23 }, hint: { color: "#A7BBC8", fontSize: 12, lineHeight: 18 },
   options: { gap: 3 }, option: { minHeight: 48, paddingVertical: 9, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: Radii.sm, borderWidth: 1, borderColor: "transparent", backgroundColor: "rgba(255,255,255,.025)" },
+  compactNotedOption: { paddingVertical: 7 },
   optionCopy: { flex: 1, minWidth: 0 }, optionText: { color: "#D8E3E9", fontSize: 15, lineHeight: 21 }, optionNote: { color: "#A7BBC8", fontSize: 11, lineHeight: 16, marginTop: 1 }, selected: { backgroundColor: C.accent.selected, borderColor: "rgba(94,234,212,.45)" },
   chain: { flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center", minHeight: 48 }, chainItem: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, padding: 8, backgroundColor: C.accent.selected, borderRadius: 8, maxWidth: "100%" },
   chainIndex: { color: C.accent.focus, fontSize: 13, fontWeight: "700" }, chainText: { color: "#D8E3E9", fontSize: 14, lineHeight: 20, flexShrink: 1 },

@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { courses, courseLessons, lessons } from "../src/features/theory/lessons";
 import { curriculumCoverage, curriculumSource } from "../src/features/theory/curriculum";
+import { learningSubjects, learningTopics } from "../src/features/theory/learning/catalogue";
 import { questions } from "../src/features/questionBank/questions";
 
 const levelCount = (level: string) => lessons.filter(item => (item.level ?? "Elev") === level).length;
@@ -20,6 +21,9 @@ const report = [
   "- [ ] Uafhængig klinisk/didaktisk gennemgang og navngiven godkendelse af hver indholdsfamilie.",
   "- [ ] Særskilt juridisk gennemgang af lovstoffet og lokal kontrol af instrukser, kompetencefordeling, visitation og lægemiddelvalg.",
   "- [ ] Praktiske færdigheder, kørekort, certifikater og uddannelsens prøver gennemføres og vurderes uden for FlashMedic.", "",
+  "## Guidede forløb under udvikling", "",
+  `${learningSubjects.length} fag, ${learningTopics.length} emner og ${learningTopics.reduce((sum, topic) => sum + topic.steps.length, 0)} læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.`, "",
+  "Den præcise emnedækning, spørgsmål, kilder og resterende integrationshuller findes i [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md). Tallene nedenfor beskriver det bevarede lektionsbibliotek, ikke en ny færdighedsgodkendelse.", "",
   "## Fagområder i teoribiblioteket", "",
   "| Fag | LUP-sider | Elev / Behandler / Paramediciner | Lektioner og øvelser |",
   "| --- | --- | --- | --- |",
