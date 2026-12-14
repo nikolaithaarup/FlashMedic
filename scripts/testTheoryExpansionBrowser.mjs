@@ -46,23 +46,60 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
     assert.ok(entry, "Missing interactive model " + kind);
     sampleMap.set(entry.step.id, entry);
   }
-  const context = await browser.newContext({ viewport: sizes[0], serviceWorkers: "block", reducedMotion: "reduce", hasTouch: true });
-  await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-  const page = await context.newPage();
   const errors = [], metrics = [];
-  page.on("pageerror", error => errors.push(error.message));
-  page.setDefaultTimeout(15000);
-  const go = async entry => {
-    await page.goto(`${origin}/#/theory?subject=${entry.subject.id}&topic=${entry.topic.id}&step=${entry.step.id}`);
-    await page.getByTestId("learning-step").getByRole("heading", { name: entry.step.title, exact: true }).waitFor({ state: "visible" });
-  };
-  try {
-    await mkdir("artifacts", { recursive: true });
+  let context, page;
+  const openViewport = async viewport => {
+    // Each viewport is a separate learner session. Rapidly navigating hundreds
+    // of fragments in one document can exceed WebKit's history API quota; that
+    // synthetic burst is unrelated to the layout/interaction assertions here.
+    // https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/History.cpp
+    if (context) await context.close();
+    context = await browser.newContext({ viewport: sizes[0], serviceWorkers: "block", reducedMotion: "reduce", hasTouch: true });
+    await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await context.addInitScript(() => {
+      window.theoryNavigationTrace = [];
+      const record = (kind, detail = {}) => {
+        window.theoryNavigationTrace.push({ kind, hash: location.hash, at: performance.now(), ...detail });
+        if (window.theoryNavigationTrace.length > 40) window.theoryNavigationTrace.shift();
+      };
+      for (const kind of ["popstate", "hashchange"]) window.addEventListener(kind, () => record(kind));
+      for (const method of ["pushState", "replaceState"]) {
+        const original = history[method].bind(history);
+        history[method] = (...args) => {
+          try { const result = original(...args); record(method); return result; }
+          catch (error) { record(method + "-error", { message: String(error) }); throw error; }
+        };
+      }
+    });
+    page = await context.newPage();
+    page.on("pageerror", error => errors.push(error.message));
+    page.setDefaultTimeout(15000);
     await page.goto(origin);
     await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
     await page.getByTestId("flash-home-menu").waitFor({ state: "visible" });
+    await page.setViewportSize(viewport);
+  };
+  const go = async entry => {
+    try {
+      await page.goto(`${origin}/#/theory?subject=${entry.subject.id}&topic=${entry.topic.id}&step=${entry.step.id}`);
+      await page.getByTestId("learning-step").getByRole("heading", { name: entry.step.title, exact: true }).waitFor({ state: "visible" });
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        hash: location.hash,
+        headings: [...document.querySelectorAll('[data-testid="learning-step"] [role="heading"]')].map(element => ({
+          text: element.textContent, visibility: getComputedStyle(element).visibility,
+          rect: element.getBoundingClientRect().toJSON(),
+        })),
+        trace: window.theoryNavigationTrace,
+      })).catch(() => null);
+      console.error("Theory expansion navigation failure", JSON.stringify({ engine, viewport: page.viewportSize(), expected: entry.step.id, completed: metrics.length, errors, state }));
+      throw error;
+    }
+  };
+  try {
+    await mkdir("artifacts", { recursive: true });
     for (const viewport of sizes) {
-      await page.setViewportSize(viewport);
+      await openViewport(viewport);
       for (const entry of sampleMap.values()) {
         await go(entry);
         metrics.push({ engine, viewport, step: entry.step.id, ...await safeLayout(page, entry.step.id) });
@@ -108,6 +145,6 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
     console.log(`Theory expansion ${engine}: ${metrics.length} responsive/model states; 320/375/430/tablet/large/short screens, keyboard controls and 200% teaching text passed.`);
   } finally {
     await writeFile(`artifacts/theory-expansion-${engine}.json`, JSON.stringify(metrics, null, 2));
-    await context.close();
+    await context?.close();
   }
 }
