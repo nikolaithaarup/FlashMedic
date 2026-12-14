@@ -7,6 +7,8 @@ import { assertTheoryStorage } from "./testTheoryStorage.mjs";
 import { assertTheoryLearningStorage } from "./testTheoryLearningStorage.mjs";
 import { assertTheoryLearningBrowser } from "./testTheoryLearningBrowser.mjs";
 import { assertTheoryLearningOffline } from "./testTheoryLearningOffline.mjs";
+import { assertTheoryInteractionBrowser } from "./testTheoryInteractionBrowser.mjs";
+import { assertTheoryCurriculumBrowser } from "./testTheoryCurriculumBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
@@ -14,7 +16,7 @@ import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
 const origin = "http://127.0.0.1:4173";
-const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
 const server = createServer(async (req, res) => {
   try {
     const path = resolve(root, "." + decodeURIComponent(new URL(req.url, origin).pathname));
@@ -277,6 +279,8 @@ async function run() {
       await assertTheoryBrowser(browser, origin);
       await assertTheoryProgressBrowser(browser, origin);
       await assertTheoryLearningBrowser(browser, origin);
+      await assertTheoryInteractionBrowser(browser, origin);
+      await assertTheoryCurriculumBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertDesktopBrowser(browser, origin);

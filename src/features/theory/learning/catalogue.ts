@@ -1,8 +1,15 @@
 import { skinSubject } from "./skinContent";
 import { heartSubject } from "./heartContent";
+import { foundationsLearningSubject } from "./foundationsLearningContent";
+import { musculoskeletalSubject } from "./musculoskeletalContent";
+import { respirationSubject } from "./respirationContent";
+import { neuroSubject } from "./neuroContent";
+import { endocrineSubject } from "./endocrineContent";
+import { renalSubject } from "./renalContent";
+import { digestionSubject } from "./digestionContent";
 import type { LearningSubject } from "./types";
 
-export const learningSubjects: readonly LearningSubject[] = [skinSubject, heartSubject];
+export const learningSubjects: readonly LearningSubject[] = [foundationsLearningSubject, skinSubject, heartSubject, musculoskeletalSubject, respirationSubject, neuroSubject, endocrineSubject, renalSubject, digestionSubject];
 export const learningTopics = learningSubjects.flatMap(subject => subject.topics);
 export const subjectById = (id?: string | null) => learningSubjects.find(subject => subject.id === id);
 export const topicById = (id?: string | null) => learningTopics.find(topic => topic.id === id);

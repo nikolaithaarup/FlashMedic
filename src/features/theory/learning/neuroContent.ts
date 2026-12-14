@@ -1,0 +1,606 @@
+import type { LearningSubject, Source } from "./types";
+
+const checked = "2026-12-14";
+const ap = "https://openstax.org/books/anatomy-and-physiology-2e/pages/";
+const references = {
+  organisation: { id: "neuro-organisation-book", title: "OpenStax · Nervesystemets opbygning, 12.1", url: ap + "12-1-basic-structure-and-function-of-the-nervous-system", scope: "anatomy", checked },
+  tissue: { id: "neuro-tissue-book", title: "OpenStax · Nervevæv, 12.2", url: ap + "12-2-nervous-tissue", scope: "anatomy", checked },
+  potential: { id: "neuro-potential-book", title: "OpenStax · Aktionspotentialet, 12.4", url: ap + "12-4-the-action-potential", scope: "physiology", checked },
+  synapses: { id: "neuro-synapses-book", title: "OpenStax · Kommunikation mellem neuroner, 12.5", url: ap + "12-5-communication-between-neurons", scope: "physiology", checked },
+  cns: { id: "neuro-cns-book", title: "OpenStax · Centralnervesystemet, 13.2", url: ap + "13-2-the-central-nervous-system", scope: "anatomy", checked },
+  circulation: { id: "neuro-circulation-book", title: "OpenStax · CNS, blodforsyning og cerebrospinalvæske, 13.3", url: ap + "13-3-circulation-and-the-central-nervous-system", scope: "physiology", checked },
+  motor: { id: "neuro-motor-book", title: "OpenStax · Motoriske baner og reflekser, 14.3", url: ap + "14-3-motor-responses", scope: "physiology", checked },
+  autonomic: { id: "neuro-autonomic-book", title: "OpenStax · Det autonome nervesystem, 15.1", url: ap + "15-1-divisions-of-the-autonomic-nervous-system", scope: "physiology", checked },
+  reflexes: { id: "neuro-autonomic-reflexes", title: "OpenStax · Autonome reflekser og homeostase, 15.2", url: ap + "15-2-autonomic-reflexes-and-homeostasis", scope: "physiology", checked },
+  consciousness: { id: "neuro-consciousness-dk", title: "Lægehåndbogen · Bevidsthedspåvirkning", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/symptomer-og-tegn/bevidsthedspaavirkning/", scope: "clinical", checked },
+  examination: { id: "neuro-rcuk-assessment", title: "Resuscitation Council UK · The ABCDE Approach", url: "https://www.resus.org.uk/library/abcde-approach", scope: "clinical", checked },
+  gcs: { id: "neuro-gcs-assessment", title: "Glasgow Coma Scale · Structured Assessment", url: "https://www.glasgowcomascale.org/", scope: "clinical", checked },
+  stroke: { id: "neuro-stroke-dk", title: "Lægehåndbogen · Apopleksi, akut", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/foerstehjaelp/akutte-medicinske-tilstande/apopleksi-akut", scope: "clinical", checked },
+  strokeSigns: { id: "neuro-stroke-signs", title: "NINDS · Stroke: Signs and Symptoms", url: "https://www.ninds.nih.gov/health-information/stroke/signs-and-symptoms", scope: "clinical", checked },
+  strokeHistory: { id: "neuro-stroke-history", title: "Canadian Stroke Best Practices · EMS Management of Acute Stroke", url: "https://www.strokebestpractices.ca/recommendations/acute-stroke-management/emergency-medical-services-management-of-acute-stroke-patients", scope: "clinical", checked },
+} as const satisfies Record<string, Source>;
+
+const sources = (...keys: (keyof typeof references)[]): readonly Source[] => keys.map(key => references[key]);
+
+/** Original Danish teaching text. Claim checks and outstanding review: docs/theory-neuro-sources.md. */
+export const neuroSubject: LearningSubject = {
+  id: "nervous",
+  title: "Nervesystemet",
+  description: "Forbind nervecellens signal med bevægelse, bevidsthed og de udfald, du undersøger hos patienten.",
+  area: "Kroppen og dens funktion",
+  illustration: "neuro-brain",
+  curriculum: {
+    subject: "Sundheds- og sygdomslære 3–4",
+    pages: [25, 38, 39, 41],
+    note: "Tematisk kobling til U/NORD LUP. Grundlæggende neuroanatomi og klinisk observation; praktiske undersøgelser og regionale handleveje kræver særskilt undervisning.",
+  },
+  topics: [
+    {
+      id: "neuro-structure",
+      title: "Find vej i nervesystemet",
+      objective: "Skeln mellem CNS og perifere nerver, og forbind hjernens hoveddele med deres funktioner.",
+      minutes: 6,
+      level: "Elev",
+      legacyLessonIds: ["neuro-organisation"],
+      steps: [
+        {
+          id: "neuro-central-peripheral",
+          title: "Et centrum og forbindelser til kroppen",
+          body: [
+            "Centralnervesystemet, CNS, består af hjernen og rygmarven. Perifere nerver forbinder CNS med blandt andet hud, muskler og organer.",
+            "En nerve er et bundt af nervefibre, ikke én enkelt nervecelle. Et fund i en hånd kan opstå flere steder langs forbindelsen: i hjernen, rygmarven, en nerverod eller en perifer nerve.",
+          ],
+          sourceIds: ["neuro-organisation-book", "neuro-tissue-book"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["cerebrum", "brainstem", "spinal-cord"], caption: "Hjernen fortsætter gennem hjernestammen til rygmarven." },
+        },
+        {
+          id: "neuro-cerebrum",
+          title: "Storhjernen arbejder i netværk",
+          body: [
+            "Storhjernens bark medvirker til bevidste sanseindtryk, sprog, planlægning og viljestyrede handlinger. Under barken forbinder baner og dybere strukturer de forskellige områder.",
+            "Hjernebjælken, corpus callosum, forbinder de to hemisfærer. En funktion som sprog eller bevægelse afhænger af samarbejde mellem flere områder; den ligger ikke isoleret i én lille ‘boks’.",
+          ],
+          sourceIds: ["neuro-cns-book"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["cerebrum", "corpus-callosum"] },
+        },
+        {
+          id: "neuro-lobes",
+          title: "Fire lapper som orientering",
+          body: [
+            "Frontallappen fortil bidrager til planlægning og bevægelse. Parietallappen øverst og bagtil bearbejder blandt andet kropssans og rumlig information. Temporallappen ved siden har roller i hørelse og hukommelse. Occipitallappen bagest bearbejder syn.",
+            "Denne inddeling hjælper dig med at forstå funktioner. Den kan ikke afgøre skadens præcise placering ud fra ét symptom.",
+          ],
+          sourceIds: ["neuro-cns-book"],
+          illustration: { id: "neuro-brain", focus: ["cerebrum"], caption: "Sidebillede af hjernen. De enkelte lapper er ikke farveinddelt i dette billede." },
+        },
+        {
+          id: "neuro-cerebellum-brainstem",
+          title: "Koordination og grundfunktioner",
+          body: [
+            "Lillehjernen sammenholder planlagte bevægelser med information fra sanserne. Den hjælper med timing, præcision og balance. Nedsat koordination er derfor noget andet end nedsat muskelkraft.",
+            "Hjernestammen forbinder hjernen med rygmarven og rummer netværk for blandt andet respiration og vågenhed. Den indeholder også kerner til flere kranienerver.",
+          ],
+          sourceIds: ["neuro-cns-book"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["cerebellum", "brainstem", "spinal-cord"] },
+        },
+        {
+          id: "neuro-protection-supply",
+          title: "Beskyttet, men afhængig af forsyning",
+          body: [
+            "Kranium, rygsøjle og hinder beskytter CNS. Cerebrospinalvæske, også kaldet liquor, findes omkring hjerne og rygmarv og i hjernens ventrikler. Den bidrager blandt andet til mekanisk beskyttelse.",
+            "Nervevæv har samtidig brug for en vedvarende blodforsyning. Knogler og væske kan ikke erstatte ilt og næringsstoffer, når blodgennemstrømningen svigter.",
+          ],
+          sourceIds: ["neuro-circulation-book"],
+        },
+        {
+          id: "neuro-structure-check",
+          title: "Find lillehjernen",
+          body: [],
+          sourceIds: ["neuro-cns-book"],
+          check: {
+            id: "theory-neuro-cerebellum-location", kind: "anatomy",
+            prompt: "Vælg lillehjernen på billedet. Du skal kun vælge én struktur.",
+            illustration: "neuro-brain", regions: ["cerebrum", "cerebellum", "brainstem"], correct: "cerebellum",
+            explanation: "Lillehjernen ligger bag hjernestammen og under den bageste del af storhjernen. Den bidrager til koordination og balance.",
+            concept: "Lillehjernens placering", revisitStepId: "neuro-cerebellum-brainstem", sourceIds: ["neuro-cns-book"],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-cns-classify", kind: "classify",
+          prompt: "Placér strukturerne i centralnervesystemet eller det perifere nervesystem.",
+          items: [{ id: "cord", text: "Rygmarven" }, { id: "median", text: "Nervus medianus i underarmen" }, { id: "cerebellum", text: "Lillehjernen" }],
+          categories: [{ id: "central", text: "CNS" }, { id: "peripheral", text: "Perifert nervesystem" }],
+          correct: { cord: "central", median: "peripheral", cerebellum: "central" },
+          explanation: "CNS omfatter hjernen og rygmarven. En navngiven nerve ude i armen hører til det perifere nervesystem.",
+          concept: "CNS og perifere nerver", revisitStepId: "neuro-central-peripheral", sourceIds: ["neuro-organisation-book"],
+        },
+        {
+          id: "theory-neuro-regions-match", kind: "match",
+          prompt: "Forbind området med den funktion, det er særligt knyttet til i dette overblik.",
+          left: [{ id: "occipital", text: "Occipitallap" }, { id: "cerebellum", text: "Lillehjerne" }, { id: "brainstem", text: "Hjernestamme" }],
+          right: [{ id: "coordination", text: "Koordination af bevægelser" }, { id: "vision", text: "Bearbejdning af syn" }, { id: "breathing", text: "Netværk for respirationsrytme" }],
+          correct: { occipital: "vision", cerebellum: "coordination", brainstem: "breathing" },
+          explanation: "Funktionerne er gode orienteringspunkter, men områderne arbejder sammen i netværk. Ét udfald er ikke nok til præcis lokalisation.",
+          concept: "Hovedområder og funktion", revisitStepId: "neuro-cerebellum-brainstem", sourceIds: ["neuro-cns-book"],
+        },
+        {
+          id: "theory-neuro-structure-oral", kind: "oral",
+          prompt: "En patient kan løfte armen, men rammer upræcist ved en målrettet bevægelse. Forklar forskellen på kraft og koordination uden at stille en diagnose.",
+          points: [
+            "Kraft beskriver evnen til at udvikle muskelkraft; koordination beskriver blandt andet timing og præcision.",
+            "Lillehjernen indgår i koordination, men fundet skal ses sammen med øvrige motoriske og sensoriske oplysninger.",
+            "Beskriv den konkrete bevægelse og eventuelle sideforskelle frem for at konkludere et bestemt skadested.",
+          ],
+          explanation: "Et neurologisk fund bliver mere brugbart, når du beskriver den funktion, der svigter.",
+          concept: "Kraft er ikke det samme som koordination", revisitStepId: "neuro-cerebellum-brainstem", sourceIds: ["neuro-cns-book", "neuro-motor-book"],
+        },
+      ],
+      sources: sources("organisation", "tissue", "cns", "circulation", "motor"),
+      review: { status: "independent-review-required", notes: ["Neuroanatomiske markører, funktionel forenkling og sondringen mellem kraft og koordination kræver uafhængig gennemgang."] },
+    },
+    {
+      id: "neuro-nerve-signals",
+      title: "Fra sanseindtryk til svar",
+      objective: "Følg et nervesignal, og forbind nervecellens dele med sensoriske og motoriske funktioner.",
+      minutes: 7,
+      level: "Elev",
+      legacyLessonIds: ["neuro-signals"],
+      prerequisites: ["neuro-structure"],
+      steps: [
+        {
+          id: "neuro-neuron-parts",
+          title: "Nervecellens forbindelser",
+          body: [
+            "Et neuron har en cellekrop, dendritter og et axon. Dendritter modtager mange af cellens indgående påvirkninger. Axonet leder aktionspotentialer til cellens nerveender.",
+            "Cellekroppen rummer kernen og meget af cellens stofskifte. Gliaceller støtter blandt andet miljøet omkring neuronerne; nogle danner myelin.",
+          ],
+          sourceIds: ["neuro-tissue-book"],
+          illustration: { id: "neuro-neuron", focus: ["dendrites", "soma", "axon", "terminals"] },
+        },
+        {
+          id: "neuro-action-potential",
+          title: "Spændingen over membranen ændres",
+          body: [
+            "Et aktionspotentiale er en kort ændring i spændingen over neuronets membran. I et typisk axon åbner spændingsstyrede natriumkanaler, så Na⁺ strømmer ind. Senere bidrager K⁺-udstrømning til at bringe spændingen tilbage.",
+            "Ændringen aktiverer naboområder af membranen. Signalet udbredes derfor langs axonet uden at være en strøm af væske inde i nerven.",
+          ],
+          sourceIds: ["neuro-potential-book"],
+          illustration: { id: "neuro-neuron", focus: ["axon"] },
+        },
+        {
+          id: "neuro-myelin",
+          title: "Myelin gør ledningen hurtigere",
+          body: [
+            "Myelin isolerer dele af axonet. Mellem segmenterne ligger Ranvierske indsnøringer, hvor aktionspotentialet gendannes. Det gør ledningen hurtigere end i et tilsvarende umyeliniseret axon.",
+            "Myelin er ikke selve nervesignalet. Skade på isoleringen kan forstyrre signalets ledning, selv om axonet stadig er til stede.",
+          ],
+          sourceIds: ["neuro-tissue-book", "neuro-potential-book"],
+          illustration: { id: "neuro-neuron", focus: ["myelin", "node"] },
+        },
+        {
+          id: "neuro-synapse",
+          title: "Signalet passerer til næste celle",
+          body: [
+            "Ved en kemisk synapse får et aktionspotentiale nerveenden til at frigive neurotransmitter. Stoffet binder til receptorer på den næste celle og ændrer dens aktivitet.",
+            "Påvirkningen kan fremme eller hæmme et nyt aktionspotentiale. Et neuron modtager mange påvirkninger; en enkelt synapse udløser derfor ikke nødvendigvis et nyt signal.",
+          ],
+          sourceIds: ["neuro-synapses-book"],
+          illustration: { id: "neuro-neuron", focus: ["terminals"], caption: "Nerveenderne er stedet, hvor signalet kan overføres til andre celler." },
+        },
+        {
+          id: "neuro-afferent-efferent",
+          title: "Ind mod CNS eller ud til kroppen",
+          body: [
+            "Afferente fibre fører information ind mod CNS, eksempelvis om berøring af en finger. Efferente fibre fører signaler ud fra CNS, eksempelvis til en muskel, der skal kontrahere.",
+            "En perifer nerve kan indeholde begge typer fibre. Derfor skal følesans og motorik undersøges hver for sig: bevaret følesans beviser ikke, at motorikken er normal.",
+          ],
+          sourceIds: ["neuro-organisation-book", "neuro-motor-book"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["spinal-cord"], caption: "Rygmarven indgår i forbindelsen mellem perifere signaler og hjernen." },
+        },
+        {
+          id: "neuro-reflex",
+          title: "Et hurtigt svar kan dannes i rygmarven",
+          body: [
+            "En tilbagetrækningsrefleks kan begynde, før du bevidst har besluttet at flytte dig. Et sanseinput når rygmarven, hvor kredsløb aktiverer motoriske neuroner til en bevægelse.",
+            "Information føres også videre til hjernen. At et svar kan udløses i rygmarven betyder derfor ikke, at hjernen aldrig modtager sanseindtrykket.",
+          ],
+          sourceIds: ["neuro-motor-book", "neuro-cns-book"],
+        },
+        {
+          id: "neuro-direction-check",
+          title: "Hvilken vej går signalet?",
+          body: [],
+          sourceIds: ["neuro-organisation-book", "neuro-motor-book"],
+          check: {
+            id: "theory-neuro-direction-classify", kind: "classify",
+            prompt: "Placér signalerne efter deres retning i forhold til CNS.",
+            items: [
+              { id: "touch", text: "Berøringsinformation fra fingeren til rygmarven" },
+              { id: "motor", text: "Et motorisk signal fra rygmarven til en håndmuskel" },
+              { id: "stretch", text: "Information fra en muskelten til rygmarven" },
+            ],
+            categories: [{ id: "afferent", text: "Afferent · ind mod CNS" }, { id: "efferent", text: "Efferent · ud fra CNS" }],
+            correct: { touch: "afferent", motor: "efferent", stretch: "afferent" },
+            explanation: "Afferent og efferent beskriver retning i forhold til CNS. Den samme perifere nerve kan rumme fibre med begge retninger.",
+            concept: "Afferent og efferent", revisitStepId: "neuro-afferent-efferent", sourceIds: ["neuro-organisation-book", "neuro-motor-book"],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-myelin-location", kind: "anatomy",
+          prompt: "Vælg myelinen, der ligger som isolerende segmenter omkring axonet.",
+          illustration: "neuro-neuron", regions: ["soma", "axon", "myelin", "terminals"], correct: "myelin",
+          explanation: "Myelin ligger omkring dele af axonet. Mellem segmenterne ligger indsnøringer, hvor aktionspotentialet gendannes.",
+          concept: "Myelin omkring axonet", revisitStepId: "neuro-myelin", sourceIds: ["neuro-tissue-book", "neuro-potential-book"],
+        },
+        {
+          id: "theory-neuro-synapse-order", kind: "order",
+          prompt: "Sæt den kemiske signaloverførsel i rækkefølge. Der er ikke garanti for, at den næste celle danner et nyt aktionspotentiale.",
+          options: [
+            { id: "receptor", text: "Neurotransmitter binder til receptorer" },
+            { id: "arrival", text: "Aktionspotentialet når nerveenden" },
+            { id: "response", text: "Den næste celles aktivitet påvirkes" },
+            { id: "release", text: "Neurotransmitter frigives" },
+          ],
+          correct: ["arrival", "release", "receptor", "response"],
+          explanation: "Det elektriske signal udløser kemisk overførsel. Receptorpåvirkningen kan fremme eller hæmme aktivitet afhængigt af receptor og målcellens tilstand.",
+          concept: "Kemisk synapse", revisitStepId: "neuro-synapse", sourceIds: ["neuro-synapses-book"],
+        },
+        {
+          id: "theory-neuro-nerve-injury-oral", kind: "oral",
+          prompt: "En patient mærker berøring i hånden, men har svært ved at strække fingrene. Hvorfor kan du ikke erklære nervefunktionen normal ud fra berøringen alene?",
+          points: [
+            "Sensoriske og motoriske fibre har forskellige opgaver, selv når de ligger i samme perifere nerve.",
+            "Berøringsrespons undersøger ikke alle motoriske forbindelser.",
+            "Beskriv kraft og følesans særskilt og sammenlign siderne; fundet alene fastslår ikke årsagen.",
+          ],
+          explanation: "En bevaret funktion kan godt eksistere sammen med et udfald i en anden. Undersøgelsen skal afspejle begge.",
+          concept: "Sensorisk og motorisk funktion", revisitStepId: "neuro-afferent-efferent", sourceIds: ["neuro-organisation-book", "neuro-motor-book"],
+        },
+      ],
+      sources: sources("tissue", "potential", "synapses", "organisation", "motor", "cns"),
+      review: { status: "independent-review-required", notes: ["Neurontegningens markører, aktionspotentialets forenkling og den sensoriske/motoriske vignette kræver uafhængig gennemgang. Praktisk nerveundersøgelse er ikke certificeret her."] },
+    },
+    {
+      id: "neuro-autonomic-control",
+      title: "Regulering uden at tænke over det",
+      objective: "Forbind sympatikus og parasympatikus med organfunktion uden at bruge enkeltfund som diagnose.",
+      minutes: 5,
+      level: "Elev",
+      legacyLessonIds: ["neuro-autonomic"],
+      prerequisites: ["neuro-nerve-signals"],
+      steps: [
+        {
+          id: "neuro-somatic-autonomic",
+          title: "Forskellige mål for signalet",
+          body: [
+            "Det somatiske motoriske system aktiverer skeletmuskler. Det autonome nervesystem påvirker hjertemuskulatur, glat muskulatur og kirtler.",
+            "Autonom regulering tilpasser blandt andet puls, kar, fordøjelse og pupiller. Hypothalamus og hjernestammen indgår i den overordnede regulering; mange svar dannes gennem reflekser.",
+          ],
+          sourceIds: ["neuro-autonomic-book", "neuro-autonomic-reflexes", "neuro-cns-book"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["hypothalamus", "brainstem"] },
+        },
+        {
+          id: "neuro-sympathetic",
+          title: "Sympatikus ændrer organernes aktivitet",
+          body: [
+            "Sympatisk aktivering kan øge sinusknudens frekvens og hjertets kontraktionskraft. Den kan også ændre blodets fordeling og øge svedsekretionen.",
+            "Virkningen afhænger af målorgan og receptor. Sympatikus betyder derfor ikke, at alle organer blot bliver ‘hurtigere’; fordøjelsesaktivitet og kar kan reagere anderledes end hjertet.",
+          ],
+          sourceIds: ["neuro-autonomic-book", "neuro-autonomic-reflexes"],
+          illustration: { id: "heart-conduction", focus: ["sa"], caption: "Sinusknudens aktivitet påvirkes af det autonome nervesystem." },
+        },
+        {
+          id: "neuro-parasympathetic",
+          title: "Vagus kan sænke sinusfrekvensen",
+          body: [
+            "Parasympatisk påvirkning af hjertet sker især via nervus vagus og sænker normalt sinusknudens frekvens. Parasympatikus understøtter også blandt andet sekretion og bevægelse i fordøjelseskanalen.",
+            "De to dele reguleres løbende; de er ikke en kontakt, hvor kun én kan være tændt. Mange organer har begge påvirkninger, men ikke alle autonome mål har samme dobbelte forsyning.",
+          ],
+          sourceIds: ["neuro-autonomic-book", "neuro-autonomic-reflexes"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["brainstem"] },
+        },
+        {
+          id: "neuro-reflex-balance",
+          title: "Regulering sker gennem feedback",
+          body: [
+            "Når receptorer registrerer en ændring, kan CNS ændre det autonome signal til et organ. Ved et pludseligt fald i arterielt blodtryk bidrager barorefleksen normalt til øget sympatisk og mindre parasympatisk påvirkning af hjertet.",
+            "Det kan øge pulsen og hjælpe med at bevare kredsløbet. Reaktionen afhænger også af blandt andet medicin og den underliggende sygdom.",
+          ],
+          sourceIds: ["neuro-autonomic-reflexes"],
+          illustration: { id: "heart-conduction", focus: ["sa", "av"], caption: "Autonome signaler påvirker sinusfrekvens og AV-overledning." },
+        },
+        {
+          id: "neuro-autonomic-observation",
+          title: "Sved og puls fortæller ikke hele historien",
+          body: [
+            "Smerte, frygt, hypoglykæmi og kredsløbspåvirkning kan alle ledsages af sved og hurtig puls. De autonome tegn viser en reaktion, men kan ikke alene afgøre, hvad der udløser den.",
+            "En langsom puls kan heller ikke automatisk forklares med vagus. Beskriv fundene, se på forløbet, og sammenhold dem med patientens øvrige tilstand.",
+          ],
+          sourceIds: ["neuro-autonomic-book", "neuro-autonomic-reflexes", "neuro-consciousness-dk", "neuro-rcuk-assessment"],
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-targets-classify", kind: "classify",
+          prompt: "Placér funktionen ved det motoriske system, der direkte påvirker vævet.",
+          items: [
+            { id: "hand", text: "Kontraktion af håndens skeletmuskel" },
+            { id: "sinus", text: "Nervøs regulering af sinusknudens frekvens" },
+            { id: "sweat", text: "Nervøs regulering af svedsekretion" },
+          ],
+          categories: [{ id: "somatic", text: "Somatisk motorisk" }, { id: "autonomic", text: "Autonomt" }],
+          correct: { hand: "somatic", sinus: "autonomic", sweat: "autonomic" },
+          explanation: "Skeletmusklen modtager somatisk motorisk innervation. Hjertet og kirtler reguleres autonomt.",
+          concept: "Somatiske og autonome mål", revisitStepId: "neuro-somatic-autonomic", sourceIds: ["neuro-autonomic-book"],
+        },
+        {
+          id: "theory-neuro-vagus-effect", kind: "choice",
+          prompt: "Den parasympatiske påvirkning af sinusknuden øges isoleret. Hvad forventer du normalt?",
+          options: [
+            { id: "faster", text: "Sinusknuden danner impulser hyppigere" },
+            { id: "slower", text: "Sinusknuden danner impulser langsommere" },
+            { id: "unchanged", text: "Sinusknuden er uændret; kun overledningen gennem AV-knuden bremses" },
+          ],
+          correct: "slower",
+          explanation: "Parasympatisk aktivitet via vagus sænker normalt sinusknudens frekvens. En faktisk patients puls afhænger samtidig af flere andre forhold.",
+          concept: "Parasympatisk påvirkning af hjertet", revisitStepId: "neuro-parasympathetic", sourceIds: ["neuro-autonomic-book", "neuro-autonomic-reflexes"],
+        },
+        {
+          id: "theory-neuro-sweating-oral", kind: "oral",
+          prompt: "En patient er svedig og har hurtig puls. Din makker foreslår angst som forklaring. Hvordan bruger du fundene uden at låse dig fast på den forklaring?",
+          points: [
+            "Fundene kan passe med sympatisk aktivering, men de er ikke specifikke for angst.",
+            "Smerte, hypoglykæmi og kredsløbspåvirkning er blandt andre mulige sammenhænge.",
+            "Anamnese, øvrig ABCDE-vurdering, relevante målinger og udvikling må afgøre den videre forståelse.",
+          ],
+          explanation: "Genkend mekanismen, men bevar flere mulige forklaringer, indtil patientens samlede oplysninger understøtter en vurdering.",
+          concept: "Autonome tegn er uspecifikke", revisitStepId: "neuro-autonomic-observation", sourceIds: ["neuro-autonomic-book", "neuro-consciousness-dk", "neuro-rcuk-assessment"],
+        },
+      ],
+      sources: sources("autonomic", "reflexes", "cns", "consciousness", "examination"),
+      review: { status: "independent-review-required", notes: ["Kontrollér autonom terminologi, barorefleksens forenkling og kliniske eksempler. Der gives ingen lægemiddel- eller behandlingsanvisning."] },
+    },
+    {
+      id: "neuro-consciousness",
+      title: "Vågenhed, kontakt og ændringer",
+      objective: "Beskriv patientens respons konkret, og bevar en bred vurdering ved akut bevidsthedspåvirkning.",
+      minutes: 7,
+      level: "Elev",
+      legacyLessonIds: ["neuro-awareness"],
+      prerequisites: ["neuro-structure", "neuro-nerve-signals"],
+      steps: [
+        {
+          id: "neuro-awake-aware",
+          title: "Åbne øjne er ikke hele bevidstheden",
+          body: [
+            "Bevidsthed omfatter både vågenhed og evnen til at forstå og reagere på omgivelserne. En person kan have åbne øjne og alligevel være nytilkommet konfus.",
+            "Spørg, hvordan patienten normalt fungerer. En pårørende kan fortælle, om samtalen, adfærden eller kontakten er ændret. Det er ændringen fra udgangspunktet, du skal få beskrevet.",
+          ],
+          sourceIds: ["neuro-consciousness-dk", "neuro-rcuk-assessment"],
+          illustration: { id: "neuro-brain", caption: "Bevidsthed afhænger af flere samarbejdende netværk; vågenhed alene beskriver ikke alle deres funktioner." },
+        },
+        {
+          id: "neuro-response-language",
+          title: "Beskriv det, du faktisk ser",
+          body: [
+            "AVPU samler respons i fire niveauer: spontant vågen, reaktion på tiltale, reaktion på smertestimulus eller ingen reaktion. ACVPU tilføjer ny konfusion som et selvstændigt fund.",
+            "Skriv også selve observationen, eksempelvis: ‘Åbner øjnene ved tiltale, svarer med få ord og falder hen igen.’ Stimuli og den praktiske undersøgelse læres med instruktør efter gældende instruktion.",
+          ],
+          sourceIds: ["neuro-rcuk-assessment", "neuro-consciousness-dk"],
+        },
+        {
+          id: "neuro-gcs-components",
+          title: "En score skal kunne forklares",
+          body: [
+            "Glasgow Coma Scale beskriver øjenåbning, verbal respons og motorisk respons. Delresultater og observationer viser mere end en totalscore alene, især når noget ændrer sig.",
+            "Sprog, hørelse, skader og andre forhold kan begrænse en test. Registrér begrænsningen frem for at lade et manglende svar blive en sikker forklaring på patientens bevidsthed.",
+          ],
+          sourceIds: ["neuro-gcs-assessment"],
+        },
+        {
+          id: "neuro-global-causes",
+          title: "Hjernen afhænger af resten af kroppen",
+          body: [
+            "Hypoksi, CO₂-ophobning, lav cerebral perfusion og hypoglykæmi kan ændre bevidstheden. Forgiftning, infektion og sygdom eller skade i CNS er andre mulige forklaringer.",
+            "Undersøg derfor ABCDE og blodglukose ved akut bevidsthedspåvirkning. Alkoholduft eller en kendt neurologisk diagnose må ikke erstatte vurderingen af den aktuelle situation.",
+          ],
+          sourceIds: ["neuro-consciousness-dk", "neuro-rcuk-assessment"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["cerebrum", "brainstem"], caption: "Både tilført ilt og glukose, blodgennemstrømning og selve nervevævet har betydning." },
+        },
+        {
+          id: "neuro-reassess-course",
+          title: "Udviklingen er et fund",
+          body: [
+            "Synkope er et kortvarigt bevidsthedstab ved global cerebral hypoperfusion med spontan restitution. Sløvhed efter et epileptisk anfald kan have en anden mekanisme og et andet forløb.",
+            "Du kan ikke afgøre årsagen alene, fordi patienten er vågen igen eller har kendt epilepsi. Beskriv hændelsen, oplysninger fra vidner og ændringer ved gentagen vurdering.",
+          ],
+          sourceIds: ["neuro-consciousness-dk", "neuro-rcuk-assessment"],
+        },
+        {
+          id: "neuro-observation-check",
+          title: "Vælg en brugbar beskrivelse",
+          body: [],
+          sourceIds: ["neuro-gcs-assessment", "neuro-rcuk-assessment"],
+          check: {
+            id: "theory-neuro-observation-choice", kind: "choice",
+            prompt: "En patient åbner øjnene ved tiltale, siger sit navn og falder hen igen. Hvilken overlevering holder observation og forklaring adskilt?",
+            options: [
+              { id: "tired", text: "Patienten sover almindeligt og er derfor neurologisk upåvirket" },
+              { id: "response", text: "Åbner øjnene ved tiltale, oplyser navn og falder hen igen" },
+              { id: "oriented", text: "Patienten er fuldt orienteret, fordi navnet er korrekt" },
+            ],
+            correct: "response",
+            explanation: "En konkret respons kan sammenlignes over tid. At sige sit navn viser ikke alene normal orientering eller forklarer, hvorfor patienten falder hen.",
+            concept: "Observation før fortolkning", revisitStepId: "neuro-response-language", sourceIds: ["neuro-gcs-assessment", "neuro-rcuk-assessment"],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-gcs-match", kind: "match",
+          prompt: "Forbind observationen med den del af GCS, den beskriver. Du skal ikke beregne en totalscore.",
+          left: [{ id: "opens", text: "Øjnene åbnes ved lyd" }, { id: "words", text: "Svarer med ord" }, { id: "obeys", text: "Udfører en enkel bevægelse på opfordring" }],
+          right: [{ id: "motor", text: "Motorisk respons" }, { id: "eye", text: "Øjenåbning" }, { id: "verbal", text: "Verbal respons" }],
+          correct: { opens: "eye", words: "verbal", obeys: "motor" },
+          explanation: "GCS beskriver tre forskellige responsområder. Et svar med ord skal uddybes, før det kan få en bestemt verbal score.",
+          concept: "GCS-delkomponenter", revisitStepId: "neuro-gcs-components", sourceIds: ["neuro-gcs-assessment"],
+        },
+        {
+          id: "theory-neuro-glucose-term", kind: "short",
+          prompt: "Hvilken hurtig måling kan afdække hypoglykæmi som medvirkende årsag til akut konfusion? Skriv navnet på målingen.",
+          correct: "blodglukose", accepted: ["blodsukker", "blodsukkermåling", "blodglukosemåling", "glukose", "kapillært blodsukker", "kapillær blodglukose", "b-glukose", "p-glukose"],
+          explanation: "Blodglukose indgår i vurderingen af akut bevidsthedspåvirkning. Fundet ses sammen med ABCDE og forløbet; det er ikke den eneste mulige forklaring.",
+          concept: "Hypoglykæmi ved ændret bevidsthed", revisitStepId: "neuro-global-causes", sourceIds: ["neuro-consciousness-dk", "neuro-rcuk-assessment"],
+        },
+        {
+          id: "theory-neuro-awareness-oral", kind: "oral",
+          prompt: "En patient med kendt epilepsi er sløv. Ingen har set et anfald. Hvad vil du afklare, før du kalder tilstanden postiktal?",
+          points: [
+            "Aktuel ABCDE og blodglukose samt mulige påvirkninger som medicin, forgiftning eller traume.",
+            "Patientens normale tilstand, hændelsesforløb og oplysninger fra eventuelle vidner.",
+            "Om responsen bedres eller forværres ved gentagen vurdering; den kendte diagnose beviser ikke årsagen.",
+          ],
+          explanation: "Postiktal sløvhed er én mulighed. Vedvarende eller forværret påvirkning kræver en fortsat bred vurdering.",
+          concept: "Bred vurdering ved kendt diagnose", revisitStepId: "neuro-reassess-course", sourceIds: ["neuro-consciousness-dk", "neuro-rcuk-assessment"],
+        },
+      ],
+      sources: sources("consciousness", "examination", "gcs"),
+      review: { status: "independent-review-required", notes: ["Bevidsthedsvurdering, terminologi og vignetter kræver uafhængig klinisk gennemgang. Praktiske stimuli, scoring og lokale observationsskemaer skal trænes og godkendes særskilt."] },
+    },
+    {
+      id: "neuro-focal-deficits",
+      title: "Pludseligt tab af en funktion",
+      objective: "Genkend fokale udfald, dokumentér tidsforløbet, og forstå begrænsningerne ved en præhospital vurdering.",
+      minutes: 7,
+      level: "Elev",
+      legacyLessonIds: ["neuro-stroke"],
+      prerequisites: ["neuro-consciousness"],
+      steps: [
+        {
+          id: "neuro-focal-function",
+          title: "Vågenhed og funktion er forskellige",
+          body: [
+            "Et fokalt udfald er tab eller svækkelse af en afgrænset funktion, eksempelvis kraft i én side, sprog eller en del af synsfeltet. Pludselig debut giver mistanke om akut neurologisk sygdom.",
+            "Patienten kan være helt vågen og stadig have et alvorligt udfald. Spørgsmålet er derfor både, om der er kontakt, og om bestemte funktioner er ændret.",
+          ],
+          sourceIds: ["neuro-stroke-dk", "neuro-stroke-signs"],
+          illustration: { id: "neuro-brain", focus: ["cerebrum"] },
+        },
+        {
+          id: "neuro-crossed-pathways",
+          title: "Mange motoriske baner krydser",
+          body: [
+            "En stor del af banerne fra den motoriske hjernebark til arm og ben krydser over til modsatte side. En skade i venstre storhjernehalvdel kan derfor give nedsat kraft i højre side af kroppen.",
+            "Dette er et orienteringsprincip. Sideforskelle, sprog, syn, balance og forløb skal stadig beskrives; mønstret kan være mere sammensat end ‘én side giver én diagnose’.",
+          ],
+          sourceIds: ["neuro-motor-book", "neuro-stroke-dk"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["brainstem", "spinal-cord"], caption: "Motoriske baner løber gennem hjernestammen til rygmarven. Selve krydsningen er ikke tegnet her." },
+        },
+        {
+          id: "neuro-ischaemia-bleeding",
+          title: "Blodprop og blødning kan ligne hinanden",
+          body: [
+            "Ved iskæmisk apopleksi får et område utilstrækkelig blodforsyning, ofte fordi en arterie er blokeret. Ved hæmoragisk apopleksi er der blødning i eller omkring hjernen.",
+            "Begge kan give akut tab af funktion. Du kan ikke sikkert skelne mekanismerne ud fra tale, kraft eller hovedpine alene; billeddiagnostik indgår i afklaringen.",
+          ],
+          sourceIds: ["neuro-stroke-dk", "neuro-circulation-book"],
+        },
+        {
+          id: "neuro-onset-time",
+          title: "Debut er ikke altid opdagelsestidspunktet",
+          body: [
+            "Notér både, hvornår symptomerne blev opdaget, og hvornår patienten sidst med sikkerhed var uden de nye symptomer. Ved en opvågningssituation kan de tidspunkter ligge mange timer fra hinanden.",
+            "Spørg, hvem der så patienten, og hvad vedkommende konkret observerede. Bevar usikkerheden i overleveringen frem for at gætte et præcist debuttidspunkt.",
+          ],
+          sourceIds: ["neuro-stroke-history"],
+        },
+        {
+          id: "neuro-mimics-and-change",
+          title: "Symptomer kan ændre sig eller forsvinde",
+          body: [
+            "Hypoglykæmi og epileptiske anfald kan give symptomer, der ligner apopleksi. Glukose, forløb og vidneoplysninger er derfor relevante også ved tydelige fokale udfald.",
+            "At symptomerne forsvinder gør ikke episoden ligegyldig. Forbigående iskæmi kan give kortvarige udfald. Notér, hvad der var påvirket, og hvor længe det varede.",
+          ],
+          sourceIds: ["neuro-stroke-dk", "neuro-stroke-signs", "neuro-stroke-history"],
+        },
+        {
+          id: "neuro-stroke-handover",
+          title: "Overlevér funktion, tid og udvikling",
+          body: [
+            "Beskriv de konkrete udfald, side, debut eller sidste kendte symptomfri tidspunkt, glukose og ændringer undervejs. Oplys også relevant medicin, især antikoagulerende behandling, og hvem der kan uddybe forløbet.",
+            "Symptomgenkendelsen er generel viden. Valg af skala, kontaktvej og transportmål ved mistænkt apopleksi følger den aktuelle regionale instruks.",
+          ],
+          sourceIds: ["neuro-stroke-history", "neuro-stroke-dk"],
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-awake-stroke", kind: "choice",
+          prompt: "En vågen patient får pludselig svært ved at tale og kan ikke holde højre arm løftet. Hvad betyder den bevarede vågenhed?",
+          options: [
+            { id: "excludes", text: "Den taler stærkt imod apopleksi, fordi større hjerneskader sænker bevidstheden" },
+            { id: "does-not-exclude", text: "Den udelukker ikke apopleksi; de fokale udfald skal fortsat tages alvorligt" },
+            { id: "separates", text: "Den afgør, at årsagen er iskæmi frem for blødning" },
+          ],
+          correct: "does-not-exclude",
+          explanation: "Apopleksi giver ofte fokale udfald uden tab af bevidsthed. Vågenhed afgør heller ikke, om årsagen er blodprop eller blødning.",
+          concept: "Fokale udfald trods vågenhed", revisitStepId: "neuro-focal-function", sourceIds: ["neuro-stroke-dk"],
+        },
+        {
+          id: "theory-neuro-last-known-well", kind: "choice",
+          prompt: "En partner ser patienten tale og bruge begge arme som vanligt kl. 22.30. Kl. 06.45 vågner patienten med ny armkraftnedsættelse. Hvilken tidsoplysning er korrekt?",
+          options: [
+            { id: "wake", text: "Sikker symptomdebut kl. 06.45" },
+            { id: "sleep", text: "Sikker symptomdebut kl. 22.30" },
+            { id: "uncertain", text: "Sidst kendt uden symptomet kl. 22.30; opdaget kl. 06.45; debut ukendt" },
+          ],
+          correct: "uncertain",
+          explanation: "Der er ingen observation af selve debuten. De to kendte tidspunkter skal bevares hver for sig, så opdagelsen ikke bliver til en opdigtet sikker debut.",
+          concept: "Sidste kendte symptomfri tidspunkt", revisitStepId: "neuro-onset-time", sourceIds: ["neuro-stroke-history"],
+        },
+        {
+          id: "theory-neuro-stroke-mechanisms", kind: "classify",
+          prompt: "Placér de beskrevne mekanismer. Opgaven handler om mekanismen, ikke om at diagnosticere ud fra symptomer.",
+          items: [
+            { id: "embolus", text: "En embolus afbryder blodflow i en hjernearterie" },
+            { id: "bleed", text: "Et blodkar brister, og blod trænger ud i hjernevævet" },
+            { id: "thrombus", text: "En lokalt dannet trombe lukker en hjernearterie" },
+          ],
+          categories: [{ id: "ischaemic", text: "Iskæmisk" }, { id: "haemorrhagic", text: "Hæmoragisk" }],
+          correct: { embolus: "ischaemic", bleed: "haemorrhagic", thrombus: "ischaemic" },
+          explanation: "Trombe og embolus kan afbryde blodforsyningen og give iskæmi. Ved hæmoragi forlader blodet karret. Symptomerne kan overlappe.",
+          concept: "Iskæmi og blødning", revisitStepId: "neuro-ischaemia-bleeding", sourceIds: ["neuro-stroke-dk", "neuro-circulation-book"],
+        },
+        {
+          id: "theory-neuro-crossed-side", kind: "choice",
+          prompt: "En læsion rammer venstre motoriske hjernebark. Hvilket fund i arm og ben passer bedst med de krydsede motoriske baner?",
+          options: [
+            { id: "right", text: "Nedsat kraft i højre arm og ben" },
+            { id: "left", text: "Nedsat kraft i venstre arm og ben" },
+            { id: "equal", text: "Overvejende føletab i højre arm og ben med bevaret kraft" },
+          ],
+          correct: "right",
+          explanation: "De fleste af de relevante motoriske fibre krydser, så en venstresidig kortikal læsion ofte påvirker modsatte kropsside. Det er en anatomisk sammenhæng, ikke en fuld klinisk lokalisation.",
+          concept: "Krydsede motoriske baner", revisitStepId: "neuro-crossed-pathways", sourceIds: ["neuro-motor-book"],
+        },
+        {
+          id: "theory-neuro-transient-oral", kind: "oral",
+          prompt: "En ensidig kraftnedsættelse varede 10 minutter og er nu væk. Hvad vil du bevare i vurderingen og overleveringen?",
+          points: [
+            "Hvilke funktioner og hvilken side der var påvirket, samt varighed og tidsoplysninger.",
+            "Glukose, ledsagende fund, relevant medicin og oplysninger fra patient eller vidner.",
+            "Symptomophør udelukker ikke iskæmi; den regionale akutte vurderingsvej er fortsat relevant.",
+          ],
+          explanation: "Et forbigående udfald er stadig en klinisk vigtig hændelse. En normal undersøgelse bagefter sletter ikke forløbet.",
+          concept: "Forbigående neurologiske udfald", revisitStepId: "neuro-mimics-and-change", sourceIds: ["neuro-stroke-signs", "neuro-stroke-history", "neuro-stroke-dk"],
+        },
+      ],
+      sources: sources("stroke", "strokeSigns", "strokeHistory", "motor", "circulation"),
+      review: { status: "independent-review-required", notes: ["Prioritér uafhængig klinisk gennemgang af symptomgenkendelse, mimics, krydsede baner og tidsoplysninger. Ingen regional skala, visitation, transportgrænse eller behandlingsindikation er fastlagt i forløbet."] },
+    },
+  ],
+};

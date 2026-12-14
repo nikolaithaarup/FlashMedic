@@ -12,7 +12,7 @@ const desktop = { width: 1280, height: 800 };
 
 // The UI is exercised through the exported app. The answer fixture comes from
 // its real content, so changing a question cannot silently leave a stale key.
-async function loadSubjects() {
+export async function loadSubjects() {
   const result = await build({
     stdin: { contents: 'export {learningSubjects} from "./src/features/theory/learning/catalogue";', resolveDir: resolve("."), loader: "ts" },
     bundle: true, write: false, format: "iife", globalName: "LearningBrowserData", platform: "node",
@@ -340,6 +340,7 @@ export async function assertTheoryLearningBrowser(browser, origin) {
       }
       case "number": {
         const input = page.getByTestId("learning-number");
+        assert.equal(await scope.getByTestId("learning-number-sign").isVisible(), true, "Every numerical task exposes the same sign control, regardless of its correct answer");
         const answer = String(question.answer).replace(".", ",");
         await input.fill(answer + " ml");
         assert.equal(await submit.isEnabled(), false, "A number with a trailing unit must not be partially parsed");
@@ -556,7 +557,7 @@ export async function assertTheoryLearningBrowser(browser, origin) {
 // an ephemeral localhost port so the repository's normal :4173 audit can run too.
 async function runStandalone() {
   const root = resolve("dist");
-  const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
+  const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
   const server = createServer(async (request, response) => {
     try {
       const path = resolve(root, "." + decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname));

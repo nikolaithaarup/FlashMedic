@@ -1,7 +1,8 @@
 import type { Step } from "../../patientCases/caseEngine";
 import type { Level } from "../../questionBank/questions";
 
-export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction";
+export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId;
+export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance";
 export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional"; checked: string };
 type ExistingQuestion = Extract<Step, { kind: "choice" | "multi" | "number" | "scale" | "match" | "order" | "short" | "classify" }>;
 type QuestionContext = {
@@ -25,7 +26,7 @@ export type LearningStep = {
   body: readonly string[];
   sourceIds: readonly string[];
   illustration?: { id: IllustrationId; focus?: readonly string[]; caption?: string };
-  model?: { kind: "cardiac" | "oxygenTransport"; task: string };
+  model?: { kind: LearningModelKind; task: string };
   trace?: "sinus-components";
   check?: LearningQuestion;
   /** A brief connection, not a second summary of the body. */

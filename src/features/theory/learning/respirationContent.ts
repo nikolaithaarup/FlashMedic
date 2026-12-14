@@ -1,0 +1,597 @@
+import type { LearningSubject, Source } from "./types";
+
+const checked = "2026-12-14";
+const ap = "https://openstax.org/books/anatomy-and-physiology-2e/pages/";
+const references = {
+  airways: { id: "resp-airway-anatomy", title: "OpenStax · Respirationsorganer, 22.1", url: ap + "22-1-organs-and-structures-of-the-respiratory-system", scope: "anatomy", checked },
+  lungs: { id: "resp-lung-anatomy", title: "OpenStax · Lungerne og pleura, 22.2", url: ap + "22-2-the-lungs", scope: "anatomy", checked },
+  breathing: { id: "resp-breathing-physiology", title: "OpenStax · Respirationsmekanik og regulering, 22.3", url: ap + "22-3-the-process-of-breathing", scope: "physiology", checked },
+  deadSpace: { id: "resp-dead-space-physiology", title: "StatPearls / NCBI Bookshelf · Physiology, Lung Dead Space", url: "https://www.ncbi.nlm.nih.gov/books/NBK482501/", scope: "physiology", checked },
+  exchange: { id: "resp-gas-exchange", title: "OpenStax · Gasudveksling, 22.4", url: ap + "22-4-gas-exchange", scope: "physiology", checked },
+  transport: { id: "resp-gas-transport", title: "OpenStax · Transport af ilt og CO₂, 22.5", url: ap + "22-5-transport-of-gases", scope: "physiology", checked },
+  nhlbiSystem: { id: "resp-nhlbi-system", title: "NHLBI · The Respiratory System", url: "https://www.nhlbi.nih.gov/health/lungs/respiratory-system", scope: "anatomy", checked },
+  nhlbiBreathing: { id: "resp-nhlbi-breathing", title: "NHLBI · What Breathing Does for the Body", url: "https://www.nhlbi.nih.gov/health/lungs/breathing-benefits", scope: "physiology", checked },
+  nhlbiControl: { id: "resp-nhlbi-control", title: "NHLBI · How Your Body Controls Breathing", url: "https://www.nhlbi.nih.gov/health/lungs/body-controls-breathing", scope: "physiology", checked },
+  examination: { id: "resp-rcuk-assessment", title: "Resuscitation Council UK · The ABCDE Approach", url: "https://www.resus.org.uk/library/abcde-approach", scope: "clinical", checked },
+  oximetry: { id: "resp-fda-oximetry", title: "FDA · Pulse Oximeter Basics", url: "https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics", scope: "clinical", checked },
+} as const satisfies Record<string, Source>;
+
+const sources = (...keys: (keyof typeof references)[]): readonly Source[] => keys.map(key => references[key]);
+
+/** Original Danish teaching text. Claim checks and outstanding review: docs/theory-respiration-sources.md. */
+export const respirationSubject: LearningSubject = {
+  id: "respiration",
+  title: "Respiration",
+  description: "Følg luften til alveolerne, afprøv ventilationen, og forstå, hvad dine observationer viser.",
+  area: "Kroppen og dens funktion",
+  illustration: "resp-lungs",
+  curriculum: {
+    subject: "Sundheds- og sygdomslære 1–2",
+    pages: [31, 35],
+    note: "Tematisk kobling til U/NORD LUP. Anatomi, fysiologi og observation; regionale iltmål, procedurer og behandling er ikke fastlagt her.",
+  },
+  topics: [
+    {
+      id: "resp-airway-structure",
+      title: "Fra luftvej til alveole",
+      objective: "Følg luftens vej, og skeln mellem luftledning, gasudveksling og pleura.",
+      minutes: 6,
+      level: "Elev",
+      legacyLessonIds: ["airway-anatomy"],
+      steps: [
+        {
+          id: "resp-airway-route",
+          title: "Luftens vej gennem halsen",
+          body: [
+            "Luft kommer ind gennem næse eller mund og passerer svælget. Den fortsætter gennem strubehovedet, larynx, til luftrøret, trachea. Stemmebåndene sidder i larynx.",
+            "Luft og føde deler noget af passagen gennem svælget. Ved synkning koordineres bevægelser, der beskytter indgangen til de nedre luftveje.",
+          ],
+          sourceIds: ["resp-airway-anatomy"],
+          illustration: { id: "resp-airways", focus: ["nasal-cavity", "oral-cavity", "pharynx", "larynx", "trachea"], caption: "Følg den sammenhængende luftvej fra næse og mund mod trachea." },
+        },
+        {
+          id: "resp-airway-branches",
+          title: "Et forgrenet system",
+          body: [
+            "Trachea deler sig i to hovedbronkier. Inde i lungerne forgrenes de i mindre bronkier og bronkioler. De ledende luftveje transporterer, opvarmer, fugter og renser luften.",
+            "Brusk støtter trachea og bronkierne. Bronkioler har ikke brusk; glat muskulatur i deres væg kan ændre åbningens størrelse og dermed luftvejsmodstanden.",
+          ],
+          sourceIds: ["resp-airway-anatomy", "resp-nhlbi-system"],
+          illustration: { id: "resp-lungs", focus: ["trachea", "main-bronchi", "right-lung", "left-lung"], caption: "Forgreningerne fordeler luften til begge lunger." },
+        },
+        {
+          id: "resp-alveolar-surface",
+          title: "Her mødes luft og blod",
+          body: [
+            "Alveolerne er små luftfyldte rum omgivet af kapillærer. Deres tynde væg og store samlede overflade giver gasser en kort vej mellem luft og blod.",
+            "Ilt passerer normalt fra alveolen til blodet. CO₂ passerer fra blodet til alveolen og forlader kroppen med udåndingsluften. Blodet løber i kapillærerne, ikke frit inde i alveolen.",
+          ],
+          sourceIds: ["resp-airway-anatomy", "resp-gas-exchange"],
+          illustration: { id: "resp-alveoli", focus: ["bronchiole", "alveoli", "capillary-bed"], caption: "Skeln mellem det luftfyldte rum og de omgivende blodkar." },
+        },
+        {
+          id: "resp-pleura-layers",
+          title: "Lungen følger brystkassen",
+          body: [
+            "Pleura har to blade: ét på lungen og ét langs brystvæggens inderside. Mellem dem ligger normalt en tynd væskefilm, som mindsker friktionen.",
+            "Trykforhold og kontakten mellem bladene hjælper lungen med at følge brystkassens bevægelser. Ved indånding strømmer luft ind i luftveje og alveoler, ikke i pleurahulen.",
+          ],
+          sourceIds: ["resp-lung-anatomy", "resp-nhlbi-system"],
+          illustration: { id: "resp-pleura", focus: ["visceral-pleura", "parietal-pleura", "pleural-space"], caption: "Pleuras to blade og mellemrummet." },
+        },
+        {
+          id: "resp-airway-observation",
+          title: "Passage og gasudveksling er forskellige",
+          body: [
+            "En patient, der taler, får luft forbi stemmebåndene. Det fortæller noget om luftpassagen i det øjeblik. Det fortæller ikke, hvor godt alveolerne udveksler gasser, eller hvor længe patienten kan holde arbejdet ud.",
+            "Lyt til talen, og se på åndedrættet. Korte sætninger, øget arbejde eller en ændring undervejs giver oplysninger, som en fri luftvej alene ikke giver.",
+          ],
+          sourceIds: ["resp-rcuk-assessment", "resp-gas-exchange"],
+          illustration: { id: "resp-airways", focus: ["larynx", "trachea"] },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-resp-air-route-order", kind: "order",
+          prompt: "Luften har passeret svælget. Sæt de næste strukturer i rækkefølge frem mod gasudvekslingen.",
+          options: [
+            { id: "bronchi", text: "Hovedbronkier" }, { id: "alveoli", text: "Alveoler" },
+            { id: "larynx", text: "Larynx" }, { id: "bronchioles", text: "Bronkioler" }, { id: "trachea", text: "Trachea" },
+          ],
+          correct: ["larynx", "trachea", "bronchi", "bronchioles", "alveoli"],
+          explanation: "Larynx leder videre til trachea. Trachea deler sig i bronkier, som forgrener sig i bronkioler. De respiratoriske dele indeholder alveoler.",
+          concept: "Luftens vej", revisitStepId: "resp-airway-route", sourceIds: ["resp-airway-anatomy"],
+        },
+        {
+          id: "theory-resp-trachea-location", kind: "anatomy",
+          prompt: "Vælg trachea på billedet. Du skal vælge det fælles luftrør før delingen i hovedbronkierne.",
+          illustration: "resp-lungs", regions: ["pharynx", "trachea", "main-bronchi"], correct: "trachea",
+          explanation: "Trachea forbinder larynx med hovedbronkierne. Den ligger neden for svælget og deler sig først længere nede mod lungerne.",
+          concept: "Tracheas placering", revisitStepId: "resp-airway-branches", sourceIds: ["resp-airway-anatomy"],
+        },
+        {
+          id: "theory-resp-airway-oral", kind: "oral",
+          prompt: "Din makker siger: ‘Patienten kan tale, så lungerne fungerer.’ Forklar, hvad observationen fortæller, og hvad I stadig mangler at vurdere.",
+          points: [
+            "Tale kræver luftpassage forbi stemmebåndene i det øjeblik.",
+            "Luftpassage alene viser ikke, om ventilation og gasudveksling er tilstrækkelige.",
+            "Respirationsarbejde, talens længde og udviklingen skal indgå sammen med øvrige observationer og målinger.",
+          ],
+          explanation: "Et godt enkeltfund skal sættes sammen med resten af respirationen. Det gælder også, når patienten kan svare dig.",
+          concept: "Fri luftvej og respirationsfunktion", revisitStepId: "resp-airway-observation", sourceIds: ["resp-rcuk-assessment", "resp-gas-exchange"],
+        },
+      ],
+      sources: sources("airways", "lungs", "exchange", "nhlbiSystem", "examination"),
+      review: { status: "independent-review-required", notes: ["Anatomisk terminologi, pleuraforklaring og klinisk fortolkning af tale kræver uafhængig faglig gennemgang."] },
+    },
+    {
+      id: "resp-breathing-mechanics",
+      title: "Tryk, bevægelse og arbejde",
+      objective: "Forklar, hvorfor luft strømmer ind og ud, og hvad der øger respirationsarbejdet.",
+      minutes: 6,
+      level: "Elev",
+      legacyLessonIds: ["breathing-mechanics"],
+      prerequisites: ["resp-airway-structure"],
+      steps: [
+        {
+          id: "resp-inspiration-muscles",
+          title: "Diafragma skaber plads",
+          body: [
+            "Diafragma er en kuppelformet muskel under lungerne. Når den kontraherer, flades den ud og bevæger sig nedad. Brysthulens volumen øges. De ydre interkostalmuskler hjælper med at løfte ribbenene.",
+            "Lungerne udvider sig sammen med brystkassen. De pumper ikke luften ind ved selv at trække sig sammen som en muskel.",
+          ],
+          sourceIds: ["resp-breathing-physiology", "resp-nhlbi-breathing"],
+          illustration: { id: "resp-pleura", focus: ["diaphragm", "intercostal-muscles"], caption: "Diafragma danner grænsen mellem brysthulen og bughulen." },
+        },
+        {
+          id: "resp-pressure-gradient",
+          title: "Trykforskellen flytter luften",
+          body: [
+            "Når alveolerne udvides, falder trykket i dem kortvarigt under trykket ved mund og næse. Luft strømmer mod det lavere tryk.",
+            "Når trykkene er udlignet ved slutningen af indåndingen, stopper luftstrømmen et øjeblik. En udvidet brystkasse betyder derfor ikke, at luft stadig strømmer ind.",
+          ],
+          sourceIds: ["resp-breathing-physiology"],
+          illustration: { id: "resp-alveoli", focus: ["alveoli"], caption: "Alveolernes volumen ændres, når lungen udvides og trækker sig tilbage." },
+        },
+        {
+          id: "resp-expiration-recoil",
+          title: "Udånding i hvile",
+          body: [
+            "Når inspirationsmusklerne afslappes, trækker lungernes elastiske væv sig tilbage. Alveoletrykket bliver kortvarigt højere end trykket udenfor, og luft strømmer ud.",
+            "Rolig udånding er overvejende passiv. Ved fysisk arbejde eller øget modstand kan bugmuskler og andre eksspirationsmuskler hjælpe med at presse luften ud.",
+          ],
+          sourceIds: ["resp-breathing-physiology", "resp-nhlbi-breathing"],
+          illustration: { id: "resp-pleura", focus: ["diaphragm", "lung"] },
+        },
+        {
+          id: "resp-resistance",
+          title: "En smallere luftvej koster kræfter",
+          body: [
+            "Når en luftvej snævres ind, stiger modstanden mod luftstrømmen. Hævet slimhinde, sekret og sammentrækning af bronkiolernes glatte muskulatur kan alle mindske passagen.",
+            "Patienten kan få brug for større trykforskelle for at flytte luften. Se derfor både på frekvens, dybde, eksspirationens længde og brug af ekstra respirationsmuskler.",
+          ],
+          sourceIds: ["resp-airway-anatomy", "resp-breathing-physiology", "resp-rcuk-assessment"],
+          illustration: { id: "resp-alveoli", focus: ["bronchiole"], caption: "En forsnævring i de små luftveje gør luftens passage vanskeligere." },
+        },
+        {
+          id: "resp-surfactant",
+          title: "Overfladen skal kunne udvides",
+          body: [
+            "Alveolernes inderside er fugtig. Væskens overfladespænding trækker overfladen sammen. Surfactant, som dannes af type II-alveoleceller, sænker denne overfladespænding.",
+            "Det gør alveolerne lettere at udvide og modvirker sammenfald. Respirationsarbejde afhænger altså både af luftvejenes modstand og af, hvor let lunger og brystkasse kan udvides.",
+          ],
+          sourceIds: ["resp-airway-anatomy", "resp-breathing-physiology", "resp-nhlbi-system"],
+          illustration: { id: "resp-alveolar-wall", focus: ["alveolus", "type-2"], caption: "Type II-cellen danner surfactant til alveolens indvendige overflade." },
+        },
+        {
+          id: "resp-mechanics-check",
+          title: "Følg en indånding",
+          body: [],
+          sourceIds: ["resp-breathing-physiology"],
+          check: {
+            id: "theory-resp-inspiration-order", kind: "order",
+            prompt: "Sæt hændelserne i rækkefølge under starten af en rolig indånding.",
+            options: [
+              { id: "air", text: "Luft strømmer ind" }, { id: "muscle", text: "Diafragma kontraherer" },
+              { id: "pressure", text: "Alveoletrykket falder under trykket udenfor" }, { id: "volume", text: "Brysthulen og lungerne udvides" },
+            ],
+            correct: ["muscle", "volume", "pressure", "air"],
+            explanation: "Musklernes bevægelse øger volumen. Trykket falder, og først derefter driver trykforskellen luften ind.",
+            concept: "Mekanismen bag inspiration", revisitStepId: "resp-pressure-gradient", sourceIds: ["resp-breathing-physiology"],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-resp-pressure-choice", kind: "choice",
+          prompt: "Luft strømmer ud gennem en åben luftvej. Hvilket trykforhold forklarer luftstrømmen?",
+          options: [
+            { id: "lower", text: "Alveoletrykket er lavere end trykket ved munden" },
+            { id: "equal", text: "Alveoletrykket er det samme som trykket ved munden" },
+            { id: "higher", text: "Alveoletrykket er højere end trykket ved munden" },
+          ],
+          correct: "higher",
+          explanation: "Luft strømmer fra højere mod lavere tryk. Under udånding er alveoletrykket derfor kortvarigt højere end trykket ved mund og næse.",
+          concept: "Tryk under eksspiration", revisitStepId: "resp-expiration-recoil", sourceIds: ["resp-breathing-physiology"],
+        },
+        {
+          id: "theory-resp-work-classify", kind: "classify",
+          prompt: "Placér hver ændring ved den mekanisme, den direkte påvirker.",
+          items: [
+            { id: "mucus", text: "Sekret forsnævrer en bronkie" },
+            { id: "surfactant", text: "Mindre surfactant øger overfladespændingen" },
+            { id: "bronchospasm", text: "Bronkiolernes muskulatur kontraherer" },
+          ],
+          categories: [{ id: "resistance", text: "Modstand mod luftstrøm" }, { id: "expansion", text: "Modstand mod udvidelse" }],
+          correct: { mucus: "resistance", surfactant: "expansion", bronchospasm: "resistance" },
+          explanation: "Sekret og bronkokonstriktion begrænser luftpassagen. Øget overfladespænding gør alveolerne sværere at udvide. Begge kan øge arbejdet.",
+          concept: "To årsager til øget respirationsarbejde", revisitStepId: "resp-surfactant", sourceIds: ["resp-airway-anatomy", "resp-breathing-physiology"],
+        },
+        {
+          id: "theory-resp-work-oral", kind: "oral",
+          prompt: "To patienter har samme respirationsfrekvens. Den ene taler ubesværet, den anden bruger halsmuskler og stopper efter få ord. Hvorfor er frekvensen ikke nok til at sammenligne dem?",
+          points: [
+            "Frekvensen tæller åndedrag; den beskriver ikke kraftforbruget eller luftmængden i hvert åndedrag.",
+            "Ekstra muskelbrug og korte sætninger giver oplysninger om belastning og respirationens funktion.",
+            "Dybde, mønster og udvikling skal ses sammen med øvrige kliniske fund og målinger.",
+          ],
+          explanation: "Samme antal åndedrag kan ledsages af meget forskelligt arbejde og forskellig effektiv ventilation.",
+          concept: "Respirationsarbejde ved samme frekvens", revisitStepId: "resp-resistance", sourceIds: ["resp-rcuk-assessment", "resp-breathing-physiology"],
+        },
+      ],
+      sources: sources("breathing", "nhlbiBreathing", "airways", "nhlbiSystem", "examination"),
+      review: { status: "independent-review-required", notes: ["Trykforklaring, surfactant og kobling mellem synligt arbejde og klinisk belastning skal gennemgås af fagperson."] },
+    },
+    {
+      id: "resp-effective-ventilation",
+      title: "Hvor meget luft når frem?",
+      objective: "Beregn minutventilation og alveolær ventilation, og forklar betydningen af dødt rum.",
+      minutes: 7,
+      level: "Elev",
+      legacyLessonIds: ["ventilation"],
+      prerequisites: ["resp-breathing-mechanics"],
+      steps: [
+        {
+          id: "resp-tidal-minute",
+          title: "Dybde gange frekvens",
+          body: [
+            "Tidalvolumen er luftmængden i ét almindeligt åndedrag. Minutventilation er tidalvolumen ganget med respirationsfrekvensen.",
+            "I et regneeksempel giver 10 åndedrag/min med 600 ml hver i alt 6.000 ml/min, altså 6 l/min. Tallet beskriver den samlede luftbevægelse, ikke hvor meget der deltager i gasudvekslingen.",
+          ],
+          sourceIds: ["resp-breathing-physiology"],
+          illustration: { id: "resp-lungs" },
+        },
+        {
+          id: "resp-dead-space",
+          title: "Noget af luften bliver i luftvejene",
+          body: [
+            "Luften i de ledende luftveje deltager ikke direkte i gasudvekslingen. Dette volumen kaldes anatomisk dødt rum. Det har stadig en funktion: at føre, varme og fugte luften.",
+            "I modellen bruger vi 150 ml som et valgt undervisningseksempel. Dødt rum varierer med blandt andet kropsstørrelse og er ikke 150 ml hos alle patienter.",
+          ],
+          sourceIds: ["resp-breathing-physiology", "resp-airway-anatomy"],
+          illustration: { id: "resp-airways", focus: ["pharynx", "larynx", "trachea"], caption: "Luft i de ledende luftveje er en del af hvert åndedrags volumen." },
+        },
+        {
+          id: "resp-alveolar-equation",
+          title: "Træk dødt rum fra først",
+          body: [
+            "Alveolær ventilation er (tidalvolumen − dødt rum) × frekvens. Med 600 ml, 150 ml dødt rum og 10/min bliver det 4,5 l/min.",
+            "Her er dødt rum den samlede fysiologiske størrelse: anatomisk plus alveolært dødt rum. Den alveolære del øges, når ventilerede alveoler har utilstrækkelig blodgennemstrømning.",
+          ],
+          sourceIds: ["resp-breathing-physiology", "resp-gas-exchange", "resp-dead-space-physiology"],
+          illustration: { id: "resp-alveoli", focus: ["alveoli", "capillary-bed"] },
+        },
+        {
+          id: "resp-ventilation-model",
+          title: "Afprøv dødt rum",
+          body: ["Sammenlign to vejrtrækningsmønstre med samme minutventilation."],
+          sourceIds: ["resp-breathing-physiology", "resp-dead-space-physiology"],
+          model: { kind: "ventilation", task: "Sammenlign 10/min × 600 ml med 20/min × 300 ml. Bevar dødt rum på 150 ml." },
+        },
+        {
+          id: "resp-minute-check",
+          title: "Regn selv",
+          body: [],
+          sourceIds: ["resp-breathing-physiology"],
+          check: {
+            id: "theory-resp-minute-calculate", kind: "number",
+            prompt: "Et undervisningseksempel har frekvens 16/min og tidalvolumen 400 ml. Hvad er minutventilationen i l/min?",
+            answer: 6.4, tolerance: 0.01, unit: "l/min",
+            explanation: "16 × 400 ml = 6.400 ml/min. Divider med 1.000 for at få 6,4 l/min. Dødt rum trækkes kun fra, når du beregner alveolær ventilation.",
+            concept: "Minutventilation og enheder", revisitStepId: "resp-tidal-minute", sourceIds: ["resp-breathing-physiology"],
+          },
+        },
+        {
+          id: "resp-ventilation-observation",
+          title: "Brug regnestykket til at forstå patienten",
+          body: [
+            "Du måler ikke tidalvolumen ved blot at se på brystkassen. Men en ændring mod små, hurtige åndedrag kan forklare, hvorfor flere åndedrag ikke nødvendigvis giver bedre ventilation.",
+            "Hold derfor frekvens, dybde og mønster adskilt i din beskrivelse. Beregningen er en forklaringsmodel og giver ikke en ventilationsindstilling til en patient.",
+          ],
+          sourceIds: ["resp-breathing-physiology", "resp-rcuk-assessment"],
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-resp-alveolar-calculate", kind: "number",
+          prompt: "Brug modellen: tidalvolumen 350 ml, dødt rum 150 ml og frekvens 20/min. Hvad er den alveolære ventilation i l/min?",
+          answer: 4, tolerance: 0.01, unit: "l/min",
+          explanation: "(350 − 150) ml × 20/min = 4.000 ml/min = 4 l/min. De 7 l/min, der fås uden at trække dødt rum fra, er minutventilationen.",
+          concept: "Alveolær ventilation", revisitStepId: "resp-alveolar-equation", sourceIds: ["resp-breathing-physiology", "resp-dead-space-physiology"],
+        },
+        {
+          id: "theory-resp-pattern-compare", kind: "choice",
+          prompt: "Model A: 10/min × 600 ml. Model B: 20/min × 300 ml. Begge har 150 ml dødt rum. Hvilken sammenligning er korrekt?",
+          options: [
+            { id: "a-higher", text: "Samme minutventilation; A har større alveolær ventilation" },
+            { id: "same-both", text: "Samme minutventilation og samme alveolære ventilation" },
+            { id: "b-higher", text: "Samme minutventilation; B har større alveolær ventilation" },
+          ],
+          correct: "a-higher",
+          explanation: "Begge flytter 6 l/min. A giver 10 × (600 − 150) = 4,5 l/min alveolært. B giver 20 × (300 − 150) = 3 l/min.",
+          concept: "Dødt rum ved hurtig, overfladisk respiration", revisitStepId: "resp-ventilation-model", sourceIds: ["resp-breathing-physiology", "resp-dead-space-physiology"],
+        },
+        {
+          id: "theory-resp-deadspace-types", kind: "classify",
+          prompt: "Hvilken form for dødt rum beskrives?",
+          items: [
+            { id: "trachea", text: "Luft i trachea" },
+            { id: "unperfused", text: "Luft i en ventileret alveole uden blodgennemstrømning" },
+            { id: "bronchus", text: "Luft i en hovedbronkie" },
+          ],
+          categories: [{ id: "anatomical", text: "Anatomisk dødt rum" }, { id: "alveolar", text: "Alveolært dødt rum" }],
+          correct: { trachea: "anatomical", unperfused: "alveolar", bronchus: "anatomical" },
+          explanation: "Ledende luftveje bidrager til anatomisk dødt rum. En ventileret alveole kan også bidrage til dødt rum, hvis den mangler perfusion.",
+          concept: "Dødt rum og modellens grænse", revisitStepId: "resp-alveolar-equation", sourceIds: ["resp-breathing-physiology", "resp-gas-exchange", "resp-dead-space-physiology"],
+        },
+        {
+          id: "theory-resp-ventilation-oral", kind: "oral",
+          prompt: "Forklar uden at regne, hvorfor en fordobling af frekvensen ikke nødvendigvis forbedrer ventilationen.",
+          points: [
+            "Luftmængden pr. åndedrag kan samtidig falde.",
+            "En del af hvert åndedrag bliver i de ledende luftveje, så dødt rum fylder relativt mere ved små åndedrag.",
+            "Frekvensen skal derfor vurderes sammen med dybde og øvrig respirationsfunktion.",
+          ],
+          explanation: "Det er luftmængden, der når de deltagende alveoler pr. minut, som er relevant for CO₂-udskillelsen; antal åndedrag alene beskriver den ikke.",
+          concept: "Frekvens er ikke effektiv ventilation", revisitStepId: "resp-ventilation-observation", sourceIds: ["resp-breathing-physiology", "resp-rcuk-assessment"],
+        },
+      ],
+      sources: sources("breathing", "deadSpace", "airways", "exchange", "examination"),
+      review: { status: "independent-review-required", notes: ["Kontrollér modelantagelser, regneeksempler og formulering om anatomisk kontra alveolært dødt rum. Modellen må ikke læses som patienttilpasset ventilation."] },
+    },
+    {
+      id: "resp-gas-exchange",
+      title: "Luft og blod skal mødes",
+      objective: "Skeln mellem ventilation, diffusion og perfusion i en enkel klinisk situation.",
+      minutes: 6,
+      level: "Elev",
+      legacyLessonIds: ["gas-exchange"],
+      prerequisites: ["resp-effective-ventilation"],
+      steps: [
+        {
+          id: "resp-diffusion-gradient",
+          title: "Gasser følger deres partialtryk",
+          body: [
+            "Partialtryk beskriver den enkelte gas' bidrag til trykket i en blanding. Over alveole-kapillærmembranen bevæger ilt sig mod lavere iltpartialtryk; CO₂ følger sin egen gradient.",
+            "Normalt går ilt fra alveoleluften til det tilstrømmende blod. CO₂ går den modsatte vej. Det er diffusion, ikke en pumpe i alveolevæggen.",
+          ],
+          sourceIds: ["resp-gas-exchange"],
+          illustration: { id: "resp-alveolar-wall", focus: ["alveolus", "capillary", "erythrocyte"] },
+        },
+        {
+          id: "resp-diffusion-distance",
+          title: "Kort afstand, stor overflade",
+          body: [
+            "Gasudvekslingen lettes af en tynd barriere og en stor tilgængelig overflade. Hvis barrieren bliver tykkere, eller mindre af overfladen kan bruges, kan iltoptagelsen hæmmes.",
+            "Væske og sygdom i lungevævet kan påvirke flere led samtidig. Mekanismerne hjælper dig med at forklare fund; de er ikke diagnoser, der kan vælges ud fra ét saturationstal.",
+          ],
+          sourceIds: ["resp-gas-exchange", "resp-airway-anatomy"],
+          illustration: { id: "resp-alveolar-wall", focus: ["type-1", "capillary"], caption: "Ilt skal passere både alveolens væg og kapillærets væg." },
+        },
+        {
+          id: "resp-perfusion-route",
+          title: "Blodet skal også frem",
+          body: [
+            "Højre ventrikel sender blod gennem lungearterierne til kapillærerne omkring alveolerne. Efter gasudvekslingen løber blodet gennem lungevenerne til venstre atrium.",
+            "Denne blodgennemstrømning kaldes perfusion. En alveole kan være fyldt med frisk luft og alligevel bidrage meget lidt til gasudvekslingen, hvis der ikke kommer blod forbi.",
+          ],
+          sourceIds: ["resp-lung-anatomy", "resp-nhlbi-breathing", "resp-gas-exchange"],
+          illustration: { id: "heart-internal", focus: ["rv", "pulmonary-artery", "pulmonary-veins", "la"], caption: "Blodets vej fra højre hjerte til lungerne og tilbage til venstre hjerte." },
+        },
+        {
+          id: "resp-vq-balance",
+          title: "Ubalance mellem luft og blod",
+          body: [
+            "Ved nedsat lufttilførsel til et område kan blodet passere uden at blive tilstrækkeligt iltet. Ved nedsat blodtilførsel bliver noget af ventilationen dårligere udnyttet.",
+            "Ventilation og perfusion skal derfor passe sammen lokalt i lungen. En fri central luftvej udelukker hverken dårlig fordeling af luften, nedsat diffusion eller problemer med blodgennemstrømningen.",
+          ],
+          sourceIds: ["resp-gas-exchange"],
+          illustration: { id: "resp-lungs", focus: ["right-lung", "left-lung"], caption: "Forholdet mellem luft og blod kan variere fra område til område." },
+        },
+        {
+          id: "resp-vq-check",
+          title: "Hvilket led rammes direkte?",
+          body: [],
+          sourceIds: ["resp-gas-exchange", "resp-airway-anatomy"],
+          check: {
+            id: "theory-resp-vq-classify", kind: "classify",
+            prompt: "Placér ændringen ved det led, der rammes direkte i eksemplet.",
+            items: [
+              { id: "blocked-airway", text: "Sekret lukker luftvejen til et lungeområde" },
+              { id: "blocked-vessel", text: "En embolus stopper blodflow til et ventileret område" },
+              { id: "thick-wall", text: "Barrieren mellem alveole og kapillær bliver tykkere" },
+            ],
+            categories: [{ id: "ventilation", text: "Ventilation" }, { id: "diffusion", text: "Diffusion" }, { id: "perfusion", text: "Perfusion" }],
+            correct: { "blocked-airway": "ventilation", "blocked-vessel": "perfusion", "thick-wall": "diffusion" },
+            explanation: "Luftpassage, passage gennem membranen og blodgennemstrømning er tre forskellige led. Hos en patient kan flere af dem være påvirket samtidig.",
+            concept: "Ventilation, diffusion og perfusion", revisitStepId: "resp-vq-balance", sourceIds: ["resp-gas-exchange", "resp-airway-anatomy"],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-resp-gas-direction", kind: "choice",
+          prompt: "Hvad bestemmer retningen for ilts diffusion over alveole-kapillærmembranen?",
+          options: [
+            { id: "total", text: "Forskellen i samlet blodtryk mellem højre og venstre hjerte" },
+            { id: "partial", text: "Forskellen i iltpartialtryk mellem alveoleluft og blod" },
+            { id: "rate", text: "Respirationsfrekvensen uafhængigt af iltpartialtrykket" },
+          ],
+          correct: "partial",
+          explanation: "Ilt bevæger sig ved diffusion mod lavere iltpartialtryk. Hjerte og ventilation vedligeholder betingelserne, men ilts passage gennem membranen følger dens egen gradient.",
+          concept: "Drivkraft for diffusion", revisitStepId: "resp-diffusion-gradient", sourceIds: ["resp-gas-exchange"],
+        },
+        {
+          id: "theory-resp-exchange-match", kind: "match",
+          prompt: "Forbind hvert begreb med det, der flyttes.",
+          left: [{ id: "v", text: "Ventilation" }, { id: "d", text: "Diffusion" }, { id: "p", text: "Perfusion" }],
+          right: [{ id: "blood", text: "Blod gennem lungekapillærer" }, { id: "air", text: "Luft ind og ud af lungerne" }, { id: "gas", text: "Gasser over alveole-kapillærmembranen" }],
+          correct: { v: "air", d: "gas", p: "blood" },
+          explanation: "Ventilation fornyer alveoleluften. Diffusion fører gasser over barrieren. Perfusion bringer blod til og fra gasudvekslingen.",
+          concept: "De tre processer", revisitStepId: "resp-vq-balance", sourceIds: ["resp-gas-exchange"],
+        },
+        {
+          id: "theory-resp-unperfused-oral", kind: "oral",
+          prompt: "En alveole får luft, men dens kapillærnet får ikke blod. Forklar, hvorfor mere luft til netop den alveole ikke i sig selv løser problemet.",
+          points: [
+            "Frisk luft sikrer ikke, at der er blod til at optage ilten og afgive CO₂.",
+            "Det direkte problem i eksemplet er manglende perfusion.",
+            "Ventilationen til området bidrager til alveolært dødt rum, så længe blodgennemstrømningen mangler.",
+          ],
+          explanation: "Gasudveksling kræver både en luftside, en brugbar membran og en blodside. Én fungerende del kan ikke erstatte de andre.",
+          concept: "Ventilation uden perfusion", revisitStepId: "resp-perfusion-route", sourceIds: ["resp-gas-exchange", "resp-breathing-physiology"],
+        },
+      ],
+      sources: sources("exchange", "airways", "lungs", "nhlbiBreathing", "breathing"),
+      review: { status: "independent-review-required", notes: ["Gennemgå V/Q-eksempler, diffusion og afgrænsning fra klinisk diagnostik. Figuren bruges til anatomi, ikke til at afgøre årsagen hos en patient."] },
+    },
+    {
+      id: "resp-oxygen-carbon-dioxide",
+      title: "SpO₂, CO₂ og patienten",
+      objective: "Forklar, hvad saturation beskriver, og hvorfor CO₂ og respirationsarbejde skal vurderes særskilt.",
+      minutes: 7,
+      level: "Elev",
+      legacyLessonIds: ["oxygenation"],
+      prerequisites: ["resp-gas-exchange"],
+      steps: [
+        {
+          id: "resp-oxygen-binding",
+          title: "Ilt transporteres især på hæmoglobin",
+          body: [
+            "Når ilt er diffunderet ind i blodet, bindes størstedelen til hæmoglobin i erytrocytterne. En mindre del findes opløst i plasma.",
+            "Saturation beskriver, hvor stor en andel af hæmoglobinets iltbindingssteder der er besat. Den siger ikke, hvor meget hæmoglobin der er, eller hvor meget blod hjertet pumper til vævene.",
+          ],
+          sourceIds: ["resp-gas-transport"],
+          illustration: { id: "resp-alveolar-wall", focus: ["capillary", "erythrocyte"], caption: "Erytrocytternes hæmoglobin binder størstedelen af den ilt, blodet optager." },
+        },
+        {
+          id: "resp-carbon-dioxide",
+          title: "CO₂ skal ud med ventilationen",
+          body: [
+            "CO₂ dannes ved cellernes stofskifte. Blodet fører det til lungerne, især i form af bikarbonat. I lungerne omdannes bikarbonat igen til CO₂, som kan udåndes.",
+            "Hvis CO₂-produktionen er uændret, vil lavere effektiv alveolær ventilation øge blodets CO₂ over tid. Det afhænger af luftmængden, der udveksles, ikke kun af antallet af åndedrag.",
+          ],
+          sourceIds: ["resp-gas-transport", "resp-breathing-physiology"],
+          illustration: { id: "resp-lungs" },
+        },
+        {
+          id: "resp-breathing-control",
+          title: "Hjernestammen tilpasser åndedrættet",
+          body: [
+            "Netværk i hjernestammen danner og tilpasser respirationsrytmen. Kemoreceptorer giver information om blandt andet CO₂, pH og ilt, så ventilationen kan ændres efter behov.",
+            "Respirationsmønstret afhænger derfor også af nervesystem, stofskifte og påvirkende stoffer. Hurtig eller langsom respiration er et fund, som kan have flere forklaringer.",
+          ],
+          sourceIds: ["resp-breathing-physiology", "resp-nhlbi-control"],
+          illustration: { id: "neuro-brain-sagittal", focus: ["brainstem", "spinal-cord"], caption: "Hjernestammen forbinder hjernen med rygmarven og rummer netværk for respirationsregulering." },
+        },
+        {
+          id: "resp-oximeter-limit",
+          title: "SpO₂ er én del af billedet",
+          body: [
+            "Et pulsoximeter bruger lys til at estimere arteriel iltsaturation. Det måler ikke CO₂. Ved ilttilskud kan SpO₂ fortsat se normal ud, selv om ventilationen er utilstrækkelig og CO₂ stiger.",
+            "En tilfredsstillende SpO₂ kan derfor ikke stå alene som bevis på tilstrækkelig respiration. Beskriv også respirationsarbejde, dybde, frekvens og bevidsthed.",
+          ],
+          sourceIds: ["resp-rcuk-assessment", "resp-fda-oximetry"],
+        },
+        {
+          id: "resp-oximeter-quality",
+          title: "Passer målingen til patienten?",
+          body: [
+            "Bevægelse, kolde fingre og dårlig perifer perfusion kan gøre målingen usikker. Hudpigmentering kan også påvirke nøjagtigheden; et tilsyneladende beroligende tal må ikke tilsidesætte tegn på sygdom.",
+            "Vurdér signalets stabilitet og målebetingelserne. Sammenhold tallet med patienten og udviklingen frem for at vælge den pæneste enkeltmåling.",
+          ],
+          sourceIds: ["resp-fda-oximetry"],
+        },
+        {
+          id: "resp-measurement-check",
+          title: "Når tal og observationer peger forskelligt",
+          body: [],
+          sourceIds: ["resp-rcuk-assessment", "resp-fda-oximetry"],
+          check: {
+            id: "theory-resp-oxygen-mask-check", kind: "choice",
+            prompt: "En patient får ilt og har SpO₂ 98 %, men bliver mere sløv og trækker vejret langsommere og overfladisk. Hvilken slutning kan du drage?",
+            options: [
+              { id: "co2-excluded", text: "CO₂-ophobning er usandsynlig, så længe SpO₂ er 98 %" },
+              { id: "reassess", text: "Ventilationen kan være utilstrækkelig trods SpO₂ 98 %" },
+              { id: "trend-safe", text: "Lavere frekvens viser mindre respirationsarbejde og dermed bedring" },
+            ],
+            correct: "reassess",
+            explanation: "Pulsoximeteret kan ikke afkræfte CO₂-ophobning. Tiltagende sløvhed og ændret respiration kræver samlet, fornyet vurdering.",
+            concept: "Normal SpO₂ udelukker ikke hypoventilation", revisitStepId: "resp-oximeter-limit", sourceIds: ["resp-rcuk-assessment"],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-resp-spo2-missing", kind: "multi",
+          prompt: "Et pulsoximeter viser SpO₂ 97 %. Hvilke to oplysninger kan tallet ikke give dig?",
+          options: [
+            { id: "co2", text: "Blodets CO₂-niveau" },
+            { id: "saturation", text: "Et estimat af arteriel iltsaturation" },
+            { id: "hb", text: "Koncentrationen af hæmoglobin" },
+          ],
+          correct: ["co2", "hb"],
+          explanation: "SpO₂ estimerer saturation. Det er hverken en CO₂-måling eller en bestemmelse af hæmoglobinkoncentrationen.",
+          concept: "Hvad pulsoximetri måler", revisitStepId: "resp-oximeter-limit", sourceIds: ["resp-gas-transport", "resp-rcuk-assessment", "resp-fda-oximetry"],
+        },
+        {
+          id: "theory-resp-co2-trend", kind: "choice",
+          prompt: "CO₂-produktionen er uændret, men den effektive alveolære ventilation falder. Hvad forventer du over tid?",
+          options: [
+            { id: "falls", text: "Blodets CO₂ falder" },
+            { id: "same", text: "Blodets CO₂ er uændret, hvis frekvensen er den samme" },
+            { id: "rises", text: "Blodets CO₂ stiger" },
+          ],
+          correct: "rises",
+          explanation: "Når samme mængde CO₂ dannes, men mindre kan udskilles via alveolerne, ophobes CO₂. Uændret frekvens hjælper ikke, hvis luftmængden pr. åndedrag er faldet tilstrækkeligt.",
+          concept: "Ventilation og CO₂", revisitStepId: "resp-carbon-dioxide", sourceIds: ["resp-gas-transport", "resp-breathing-physiology"],
+        },
+        {
+          id: "theory-resp-oximetry-quality", kind: "choice",
+          prompt: "SpO₂ svinger mellem 92 og 98 % på en kold hånd i bevægelse. Signalstyrken er lav. Hvilken beskrivelse er bedst underbygget?",
+          options: [
+            { id: "uncertain", text: "Målingen er usikker; bevægelse og perifer perfusion skal vurderes" },
+            { id: "highest", text: "Saturationen er 98 %, fordi den højeste måling viser den bedste iltning" },
+            { id: "average", text: "Saturationen er 95 %, fordi gennemsnittet udligner målefejlene" },
+          ],
+          correct: "uncertain",
+          explanation: "Bevægelse og svagt perifert signal kan gøre målingen ustabil. Målebetingelserne skal vurderes, samtidig med at patientens kliniske tilstand følges.",
+          concept: "Pulsoximeterets målebetingelser", revisitStepId: "resp-oximeter-quality", sourceIds: ["resp-fda-oximetry"],
+        },
+        {
+          id: "theory-resp-handover-oral", kind: "oral",
+          prompt: "Overlevér en respirationsvurdering til din makker uden at nøjes med ‘saturationen er fin’. Hvilke oplysninger vil du samle?",
+          points: [
+            "Frekvens, dybde, mønster og synligt respirationsarbejde samt evnen til at tale.",
+            "SpO₂, målekvalitet og om patienten får ilttilskud.",
+            "Bevidsthed og ændringer over tid; normal SpO₂ udelukker ikke utilstrækkelig ventilation.",
+          ],
+          explanation: "En samlet beskrivelse viser både patientens arbejde, observationernes udvikling og målingens begrænsninger.",
+          concept: "Samlet respirationsvurdering", revisitStepId: "resp-oximeter-limit", sourceIds: ["resp-rcuk-assessment", "resp-fda-oximetry"],
+        },
+      ],
+      sources: sources("transport", "breathing", "nhlbiControl", "examination", "oximetry"),
+      review: { status: "independent-review-required", notes: ["Pulsoximetribegrænsninger, CO₂-fortolkning og kliniske vignetter kræver uafhængig gennemgang. Lokale iltmål, kapnografiprocedurer og handlekompetence fastlægges ikke af dette forløb."] },
+    },
+  ],
+};

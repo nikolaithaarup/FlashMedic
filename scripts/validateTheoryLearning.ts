@@ -13,19 +13,26 @@ import { theoryProgressKey } from "../src/features/theory/progress";
 import { questions as bankQuestions } from "../src/features/questionBank/questions";
 import { assignPair, normalizeShortAnswer, parseNumber, type Answer } from "../src/features/patientCases/caseEngine";
 import { modelOutput } from "../src/features/patientCases/visualModels";
-import { relativeOxygenDelivery } from "../src/features/theory/theoryModels";
+import { measuredFluidBalance, relativeOxygenDelivery } from "../src/features/theory/theoryModels";
+import { ventilationVolumes } from "../src/features/theory/learning/modelCalculations";
 
 // Node does not render Metro's static PNG imports. Resolve them to their real paths
 // for byte/dimension checks; do not mock React Native or change application modules.
 const localRequire = createRequire(resolve("package.json"));
 const previousPngLoader = localRequire.extensions[".png"];
+const previousJpgLoader = localRequire.extensions[".jpg"];
 let illustrations: Record<IllustrationId, MedicalIllustration>;
+let foundationIntegrity: Record<string, { sha256: string; width: number; height: number; bytes: number }>;
 try {
   localRequire.extensions[".png"] = (module, filename) => { module.exports = filename; };
+  localRequire.extensions[".jpg"] = localRequire.extensions[".png"];
   illustrations = (localRequire("./src/features/theory/learning/illustrations.ts") as { illustrations: Record<IllustrationId, MedicalIllustration> }).illustrations;
+  foundationIntegrity = localRequire("./src/features/theory/learning/foundationIllustrations.ts").foundationIllustrationIntegrity;
 } finally {
   if (previousPngLoader) localRequire.extensions[".png"] = previousPngLoader;
   else delete localRequire.extensions[".png"];
+  if (previousJpgLoader) localRequire.extensions[".jpg"] = previousJpgLoader;
+  else delete localRequire.extensions[".jpg"];
 }
 
 const unique = (values: readonly string[], label: string) => {
@@ -130,6 +137,7 @@ function validateQuestion(question: LearningQuestion, topic: LearningTopic) {
     case "anatomy": {
       const image = illustrations[question.illustration];
       assert.ok(image, question.id + " has no local illustration");
+      assert.notEqual(image.assessmentUse, "exploration-only", question.id + " uses a labelled teaching image as an identification question");
       unique(question.regions, question.id + " answer regions");
       assert.ok(question.regions.length >= 2 && question.regions.includes(question.correct), question.id + " has no identifiable correct region");
       for (const id of question.regions) assert.ok(image.regions.some(region => region.id === id), question.id + " uses unknown anatomical region " + id);
@@ -194,7 +202,10 @@ for (const subject of learningSubjects) {
         unique(step.illustration.focus ?? [], step.id + " illustration focus");
         for (const id of step.illustration.focus ?? []) assert.ok(image.regions.some(region => region.id === id), step.id + " references unknown anatomical region " + id);
       }
-      if (step.model) assert.ok(step.model.task.trim(), step.id + " uses a model without a learning task");
+      if (step.model) {
+        assert.ok(step.model.task.trim(), step.id + " uses a model without a learning task");
+        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance"].includes(step.model.kind), step.id + " uses an unsupported model");
+      }
       if (step.terms) for (const term of step.terms) assert.ok(term.term.trim() && term.definition.trim(), step.id + " contains an empty glossary entry");
       if (step.check) validateQuestion(step.check, topic);
     }
@@ -274,24 +285,62 @@ close(modelOutput("co", 70, 80), 5.6, "80/min × 70 ml/slag");
 close(modelOutput("co", 40, 100), 4, "100/min × 40 ml/slag");
 close(relativeOxygenDelivery(50, 98, 100), 50, "Half Hb with unchanged saturation and flow");
 close(relativeOxygenDelivery(50, 98, 50), 25, "Half Hb and half flow");
+assert.deepEqual(ventilationVolumes(12, 500, 150), { minute: 6, alveolar: 4.2, deadSpace: 1.8 });
+assert.deepEqual(ventilationVolumes(24, 250, 150), { minute: 6, alveolar: 2.4, deadSpace: 3.6 }, "Equal minute ventilation does not imply equal alveolar ventilation");
+assert.deepEqual(ventilationVolumes(12, 100, 150), { minute: 1.2, alveolar: 0, deadSpace: 1.2 }, "Teaching model must never show negative alveolar volume");
+assert.deepEqual(ventilationVolumes(40, 1000, 50), { minute: 40, alveolar: 38, deadSpace: 2 });
+for (const value of [-1, NaN, Infinity]) {
+  assert.throws(() => ventilationVolumes(value, 500, 150));
+  assert.throws(() => ventilationVolumes(12, value, 150));
+  assert.throws(() => ventilationVolumes(12, 500, value));
+}
+assert.equal(measuredFluidBalance(1500, 1000 + 300), 200);
+assert.equal(measuredFluidBalance(0, 3000 + 2000), -5000);
+assert.equal(measuredFluidBalance(3000, 0), 3000);
+
+expectAnswer("body-final-laterality", "viewer-right", true);
+expectAnswer("body-final-laterality", "viewer-left", false);
+expectAnswer("body-check-osmosis", "out", true);
+expectAnswer("body-check-osmosis", "in", false);
+expectAnswer("body-final-transport-sort", { oxygen: "diffusion", water: "osmosis", pump: "active" }, true);
+expectAnswer("body-final-cell-jobs", { membrane: "boundary", nucleus: "dna", ribosome: "protein" }, true);
+expectAnswer("move-final-bone-periosteum", "periosteum", true);
+expectAnswer("move-final-work-types", { lift: "concentric", hold: "isometric", lower: "eccentric" }, true);
+expectAnswer("move-final-work-types", { lift: "eccentric", hold: "isometric", lower: "concentric" }, false);
+expectAnswer("move-check-pulse", "not-exclude", true);
+expectAnswer("move-check-pulse", "exclude", false);
 
 // Preserve factual originals: asset replacement requires an intentional register update.
-const assetHashes: Record<IllustrationId, string> = {
+const assetHashes: Record<string, string> = {
   "skin-servier": "6609cc621f38566f98faf6ed485adaa17fa2d2190032af70437d94eb47aa1187",
   "skin-epidermis": "9ef76c2c8a0472ac2a091b189ecff6e60150c7863732439fa443004726104f46",
   "heart-internal": "be3921e58a52f7999e444aa63a6824fb9a7787ebae490f1a486ff123ad45edb7",
   "heart-conduction": "a3a34aee5a77a0db32cb6c7927ea3f17839a40ab9b8864ff6b3f45e31df5480a",
+  ...Object.fromEntries(Object.entries(foundationIntegrity).map(([id, value]) => [id, value.sha256])),
 };
+function dimensions(data: Buffer) {
+  if (data.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
+  assert.equal(data.subarray(0, 2).toString("hex"), "ffd8", "Original must be PNG or JPEG");
+  for (let offset = 2; offset + 8 < data.length;) {
+    assert.equal(data[offset], 0xff, "Invalid JPEG marker");
+    while (data[offset] === 0xff) offset++;
+    const marker = data[offset++];
+    const length = data.readUInt16BE(offset);
+    if ([0xc0, 0xc1, 0xc2].includes(marker)) return { width: data.readUInt16BE(offset + 5), height: data.readUInt16BE(offset + 3) };
+    assert.ok(length >= 2, "Invalid JPEG segment length");
+    offset += length;
+  }
+  throw new Error("JPEG dimensions were not found");
+}
 let assetBytes = 0;
 for (const asset of Object.values(illustrations)) {
   const data = readFileSync(asset.image as unknown as string);
   assetBytes += data.length;
-  assert.equal(data.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-  assert.equal(data.readUInt32BE(16), asset.width, asset.id + " width breaks marker placement");
-  assert.equal(data.readUInt32BE(20), asset.height, asset.id + " height breaks marker placement");
+  assert.deepEqual(dimensions(data), { width: asset.width, height: asset.height }, asset.id + " dimensions break marker placement");
+  if (foundationIntegrity[asset.id]) assert.equal(data.length, foundationIntegrity[asset.id].bytes, asset.id + " byte count differs from the original");
   assert.equal(createHash("sha256").update(data).digest("hex"), assetHashes[asset.id], asset.id + " differs from its verified original");
   assert.ok(asset.alt.trim() && asset.attribution.creator.trim() && asset.attribution.title.trim() && asset.attribution.changes.trim());
-  assert.ok(["CC BY 4.0", "Public domain"].includes(asset.attribution.license));
+  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "Public domain"].includes(asset.attribution.license));
   assert.equal(new URL(asset.attribution.sourceUrl).protocol, "https:");
   assert.equal(new URL(asset.attribution.licenseUrl).protocol, "https:");
   unique(asset.regions.map(region => region.id), asset.id + " anatomical region IDs");

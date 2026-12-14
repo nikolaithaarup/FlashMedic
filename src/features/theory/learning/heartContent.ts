@@ -179,8 +179,8 @@ export const heartSubject: LearningSubject = {
             id: "theory-heart-valve-pressure-check", kind: "choice",
             prompt: "Trykket i venstre ventrikel er stigende, men stadig lavere end i aorta. Hvad sker der med aortaklappen?",
             options: [
-              { id: "waits", text: "Den forbliver lukket, indtil ventrikeltrykket overstiger aortatrykket." },
               { id: "muscle", text: "Den åbner, så snart ventrikelmusklen begynder at kontrahere." },
+              { id: "waits", text: "Den forbliver lukket, indtil ventrikeltrykket overstiger aortatrykket." },
               { id: "signal", text: "Den åbner, når impulsen når AV-knuden." },
             ],
             correct: "waits",
@@ -290,9 +290,9 @@ export const heartSubject: LearningSubject = {
             id: "theory-heart-vessel-direction-check", kind: "choice",
             prompt: "Hvorfor er lungearterien en arterie, selv om den normalt fører relativt iltfattigt blod?",
             options: [
-              { id: "away", text: "Den fører blod væk fra hjertet." },
               { id: "pressure", text: "Trykket er højere end i kroppens arterier." },
               { id: "later", text: "Blodet bliver iltet senere i karrets forløb." },
+              { id: "away", text: "Den fører blod væk fra hjertet." },
             ],
             correct: "away",
             explanation: "Arterie og vene beskriver retningen i forhold til hjertet. Iltindholdet afhænger af, hvilket kredsløb blodet befinder sig i.",
@@ -428,9 +428,9 @@ export const heartSubject: LearningSubject = {
             id: "theory-heart-electrical-mechanical-check", kind: "choice",
             prompt: "Monitoren viser en regelmæssig rytme på 90/min. Hvilken oplysning giver rytmen alene?",
             options: [
-              { id: "electric", text: "Ventriklerne aktiveres elektrisk omtrent 90 gange i minuttet." },
               { id: "flow", text: "Hjertets minutvolumen er tilstrækkeligt til vævenes behov." },
               { id: "valves", text: "Klapperne åbner og lukker normalt ved hvert slag." },
+              { id: "electric", text: "Ventriklerne aktiveres elektrisk omtrent 90 gange i minuttet." },
             ],
             correct: "electric",
             explanation: "Rytmen fortæller om elektrisk aktivitet. Puls, bevidsthed, hud og øvrige fund må bidrage til vurderingen af den mekaniske cirkulation.",
@@ -575,8 +575,8 @@ export const heartSubject: LearningSubject = {
           id: "theory-heart-output-afterload", kind: "choice",
           prompt: "Trykket i aorta stiger. Fyldning, kontraktilitet og frekvens holdes ens i modellen. Hvordan kan det påvirke slagvolumen?",
           options: [
-            { id: "falls", text: "Det kan falde, fordi ventriklen arbejder mod større belastning." },
             { id: "rises", text: "Det stiger, fordi det højere aortatryk hjælper med at tømme ventriklen." },
+            { id: "falls", text: "Det kan falde, fordi ventriklen arbejder mod større belastning." },
             { id: "same", text: "Det er uændret, fordi frekvensen er den samme." },
           ],
           correct: "falls",
@@ -763,9 +763,9 @@ export const heartSubject: LearningSubject = {
             id: "theory-heart-perfusion-trend-check", kind: "choice",
             prompt: "En tilskadekommen bliver mere uklar og kold perifert. Pulsen stiger, mens blodtrykket fortsat er 118/76 mmHg. Hvilken forklaring passer til kredsløbets fysiologi?",
             options: [
-              { id: "compensation", text: "Kompensation kan bevare trykket, selv om perfusionen er påvirket." },
               { id: "normal-flow", text: "Blodtrykket viser, at organernes blodflow er bevaret." },
               { id: "pulse-flow", text: "Den højere puls viser, at minutvolumen nødvendigvis er steget." },
+              { id: "compensation", text: "Kompensation kan bevare trykket, selv om perfusionen er påvirket." },
             ],
             correct: "compensation",
             explanation: "Tryk kan bevares gennem øget karmodstand og sympatisk aktivitet. Kombinationen af fund kræver fortsat vurdering; den bestemmer ikke årsagen alene.",
