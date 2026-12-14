@@ -6,6 +6,8 @@ import { learningSubjects, learningTopics } from "../src/features/theory/learnin
 const target = "docs/THEORY_COURSE_COVERAGE.md";
 const allQuestions = learningTopics.flatMap(topic => [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])]);
 const sources = new Set(learningTopics.flatMap(topic => topic.sources.map(source => source.url)));
+const diagramCount = learningTopics.reduce((sum, topic) => sum + topic.steps.filter(step => step.diagram).length, 0);
+const modelKinds = [...new Set(learningTopics.flatMap(topic => topic.steps.flatMap(step => step.model ? [step.model.kind] : [])))].sort();
 const unmappedLessons = lessons.filter(lesson => !learningTopics.some(topic => topic.legacyLessonIds.includes(lesson.id)));
 const supportingSkinLinks = new Set(["clinical-trauma-pattern", "clinical-temperature", "clinical-burns"]);
 const supportingOnly = lessons.filter(lesson => supportingSkinLinks.has(lesson.id) && !learningSubjects.some(subject => subject.id === lesson.course && subject.topics.some(topic => topic.legacyLessonIds.includes(lesson.id))));
@@ -25,17 +27,18 @@ const lines = [
   "- [ ] Explicit owner approval before any public theory release.", "",
   "## Implemented guided material", "",
   `${learningSubjects.length} subjects, ${learningTopics.length} topics, ${learningTopics.reduce((sum, topic) => sum + topic.steps.length, 0)} learning steps, ${allQuestions.length} distinct questions, ${sources.size} source URLs. Counts describe authored material, not proof of educational or clinical approval.`, "",
-  "| Subject / topic | Steps | Final tasks | Formats, including formative checks | Illustration references | Review |",
+  `${diagramCount} accessible mechanism/comparison diagrams. Interactive model families: ${modelKinds.join(", ")}. Anatomical image records and original graph assets are listed separately in the illustration registers.`, "",
+  "| Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |",
   "| --- | ---: | ---: | --- | --- | --- |",
   ...learningSubjects.flatMap(subject => subject.topics.map(topic => {
     const questions = [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])];
     const formats = [...new Set(questions.map(question => question.kind))].sort().join(", ");
-    const art = [...new Set([...topic.steps.flatMap(step => step.illustration ? [step.illustration.id] : []), ...questions.flatMap(question => question.kind === "anatomy" ? [question.illustration] : [])])].join(", ") || "—";
+    const art = [...new Set([...topic.steps.flatMap(step => step.illustration ? [step.illustration.id] : step.model ? [`model: ${step.model.kind}`] : step.trace ? [`trace: ${step.trace}`] : []), ...questions.flatMap(question => question.kind === "anatomy" ? [question.illustration] : [])]), ...topic.steps.filter(step => step.diagram).length ? [`${topic.steps.filter(step => step.diagram).length} diagrams`] : []].join(", ") || "—";
     return `| ${subject.title} / ${topic.title} | ${topic.steps.length} | ${topic.assessment.length} | ${formats} | ${art} | Independent review required |`;
   })), "",
   "## Remaining curriculum", "",
   "A mapped lesson is not proof that every LUP learning objective is covered. All original material remains available in the retained library, including Behandler and Paramediciner material. Clinical procedure and practical-skill review are separate from step-based teaching coverage.", "",
-  `Skin topics provide background links to trauma mechanisms and temperature illness, and substantial teaching on burn depth and area. Such links do not replace dedicated Traumatologi and Miljøskader courses. There are ${unmappedLessons.length} lessons without any guided link and ${supportingOnly.length} additional clinical lessons awaiting dedicated subject coverage/integration: ${remainingDedicated.length} topics across ${new Set(remainingDedicated.map(lesson => lesson.course)).size} subjects still need that work.`, "",
+  `Background links to related subjects are distinguished from dedicated guided courses. There are ${unmappedLessons.length} lessons without any guided link and ${supportingOnly.length} additional clinical lessons awaiting dedicated subject coverage/integration: ${remainingDedicated.length} topics across ${new Set(remainingDedicated.map(lesson => lesson.course)).size} subjects still need that work.`, "",
   "| Existing subject | Retained lessons | Lessons linked to guided topics | Unmapped lessons | Next work |",
   "| --- | ---: | ---: | --- | --- |",
   ...courses.map(course => {
@@ -46,8 +49,8 @@ const lines = [
     return `| ${course.title} | ${existing.length} | ${mapped.length}/${existing.length} | ${unmapped.map(lesson => lesson.title).join("; ") || "—"} | ${next} |`;
   }), "",
   "## Evidence and limits", "",
-  "- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md).",
-  "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md) and [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md).",
+  "- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [research and quality](theory-research-sources.md).",
+  "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) and [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md).",
   "- Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.",
   "- Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).",
   "- Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.", "",

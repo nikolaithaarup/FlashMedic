@@ -6,10 +6,14 @@ import { modelOutput } from "../../patientCases/visualModels";
 import { relativeOxygenDelivery } from "../theoryModels";
 import { SetupDialog } from "../../../ui/primitives";
 import { BalanceModels } from "./BalanceModels";
+import { HalfLifeModel } from "./HalfLifeModel";
+import { EvidenceModel } from "./EvidenceModel";
 import type { LearningModelKind } from "./types";
 
 const fmt = (value: number) => value.toLocaleString("da-DK", { maximumFractionDigits: 2 });
 export function PhysiologyModel({ kind, task }: { kind: LearningModelKind; task: string }) {
+  if (kind === "halfLife") return <HalfLifeModel task={task} />;
+  if (kind === "diagnosticTest" || kind === "absoluteRisk") return <EvidenceModel key={kind} kind={kind} task={task} />;
   return kind === "ventilation" || kind === "fluidBalance" ? <BalanceModels key={kind} kind={kind} task={task} /> : <CirculationModel key={kind} kind={kind} task={task} />;
 }
 function CirculationModel({ kind, task }: { kind: "cardiac" | "oxygenTransport"; task: string }) {

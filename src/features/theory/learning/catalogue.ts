@@ -12,13 +12,22 @@ import { cardiologySubject } from "./cardiologyContent";
 import { respiratoryEmergenciesSubject } from "./respiratoryEmergenciesContent";
 import { resuscitationSubject } from "./resuscitationContent";
 import { infectionSubject } from "./infectionContent";
+import { traumaSubject } from "./traumaContent";
+import { environmentSubject } from "./environmentContent";
+import { pharmacologySubject } from "./pharmacologyContent";
+import { poisoningSubject } from "./poisoningContent";
+import { paediatricsSubject } from "./paediatricsContent";
+import { obstetricsSubject } from "./obstetricsContent";
+import { researchSubject } from "./researchContent";
 import type { LearningSubject } from "./types";
 
 export const learningSubjects: readonly LearningSubject[] = [
   foundationsLearningSubject, skinSubject, heartSubject, musculoskeletalSubject,
   respirationSubject, neuroSubject, endocrineSubject, renalSubject, digestionSubject,
   assessmentSubject, cardiologySubject, respiratoryEmergenciesSubject,
-  resuscitationSubject, infectionSubject,
+  resuscitationSubject, infectionSubject, traumaSubject, environmentSubject,
+  pharmacologySubject, poisoningSubject, paediatricsSubject, obstetricsSubject,
+  researchSubject,
 ];
 export const learningTopics = learningSubjects.flatMap(subject => subject.topics);
 export const subjectById = (id?: string | null) => learningSubjects.find(subject => subject.id === id);

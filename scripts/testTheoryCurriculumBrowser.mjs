@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
 
 const viewports = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
-const clinicalIds = new Set(["assessment", "cardiology", "respiratory-emergencies", "resuscitation", "infection"]);
+const foundationalSubjectIds = new Set(["foundations", "skin", "heart", "musculoskeletal", "respiration", "neuro", "endocrine", "renal", "digestion"]);
 
 async function settledMetrics(page, rootTestId = "learning-step") {
   let previous, result;
@@ -137,7 +137,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
         metrics.push(entry);
         if (!measured.client || measured.content > measured.client + 2 || measured.horizontal > 1 || measured.actionTop < 0 || measured.actionBottom > measured.height + 1) failures.push(entry);
       }
-      for (const subject of subjects.filter(item => clinicalIds.has(item.id))) for (const topic of subject.topics) {
+      for (const subject of subjects.filter(item => !foundationalSubjectIds.has(item.id))) for (const topic of subject.topics) {
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&test=1`);
         if (viewportIndex === 0) {
           await page.getByRole("button", { name: "Start emnetest", exact: true }).click();

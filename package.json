@@ -38,7 +38,7 @@
     "release:build": "eas build --platform all --profile production",
     "release:submit": "eas build --platform all --profile production --auto-submit",
     "release": "npm run release:check && npm run release:submit",
-    "validate:theory-learning": "tsx scripts/validateTheoryLearning.ts && tsx scripts/testTheorySystemsContent.ts && tsx scripts/testTheoryEndocrineContent.ts && tsx scripts/testTheoryRenalDigestiveContent.ts && tsx scripts/testTheoryAssessmentInfectionContent.ts && tsx scripts/testTheoryCardiacResuscitationContent.ts && tsx scripts/testTheoryRespiratoryEmergenciesContent.ts && tsx scripts/testTheoryEcgTrace.ts && tsx scripts/testTheoryPracticeNavigation.ts && node scripts/testTheoryReleaseGuard.mjs && tsx scripts/reportTheoryLearning.ts --check",
+    "validate:theory-learning": "tsx scripts/validateTheoryLearning.ts && tsx scripts/testTheorySystemsContent.ts && tsx scripts/testTheoryEndocrineContent.ts && tsx scripts/testTheoryRenalDigestiveContent.ts && tsx scripts/testTheoryAssessmentInfectionContent.ts && tsx scripts/testTheoryCardiacResuscitationContent.ts && tsx scripts/testTheoryRespiratoryEmergenciesContent.ts && tsx scripts/testTheoryTraumaEnvironmentContent.ts && tsx scripts/testTheoryPharmacologyPoisoningContent.ts && tsx scripts/testTheoryPaediatricsContent.ts && tsx scripts/testTheoryObstetricsContent.ts && tsx scripts/testTheoryResearchContent.ts && tsx scripts/testTheoryHalfLifeModel.ts && tsx scripts/testTheoryEcgTrace.ts && tsx scripts/testTheoryPracticeNavigation.ts && node scripts/testTheoryReleaseGuard.mjs && tsx scripts/reportTheoryLearning.ts --check",
     "report:theory-learning": "tsx scripts/reportTheoryLearning.ts"
   },
   "dependencies": {

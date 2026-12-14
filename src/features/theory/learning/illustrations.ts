@@ -1,6 +1,8 @@
 import type { ImageSourcePropType } from "react-native";
 import type { IllustrationId } from "./types";
 import { foundationIllustrations } from "./foundationIllustrations";
+import { maternalChildIllustrations } from "./maternalChildIllustrations";
+import { traumaEnvironmentIllustrations } from "./traumaEnvironmentIllustrations";
 
 export type MedicalIllustration = {
   id: string;
@@ -50,6 +52,8 @@ const servierCredit = (title: string, sourceUrl: string) => ({
  */
 export const illustrations: Record<IllustrationId, MedicalIllustration> = {
   ...foundationIllustrations,
+  ...maternalChildIllustrations,
+  ...traumaEnvironmentIllustrations,
   "skin-servier": {
     id: "skin-servier",
     title: "Hudens lag og strukturer",

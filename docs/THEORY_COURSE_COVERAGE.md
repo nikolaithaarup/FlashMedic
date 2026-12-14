@@ -16,23 +16,25 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-14 subjects, 61 topics, 314 learning steps, 274 distinct questions, 163 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+21 subjects, 103 topics, 541 learning steps, 485 distinct questions, 260 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-| Subject / topic | Steps | Final tasks | Formats, including formative checks | Illustration references | Review |
+33 accessible mechanism/comparison diagrams. Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, ventilation. Anatomical image records and original graph assets are listed separately in the illustration registers.
+
+| Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
 | Kroppens grundprincipper / Find vej i kroppen | 4 | 3 | choice, match, oral | body-orientation, skin-epidermis | Independent review required |
 | Kroppens grundprincipper / Fra celle til organ | 4 | 3 | match, order, short | body-cell, heart-internal | Independent review required |
 | Kroppens grundprincipper / Transport over cellemembranen | 5 | 3 | choice, classify, oral | body-membrane, body-cell | Independent review required |
-| Kroppens grundprincipper / Homeostase og kompensation | 4 | 3 | choice, oral, order | body-cell, skin-servier, heart-internal | Independent review required |
+| Kroppens grundprincipper / Homeostase og kompensation | 4 | 3 | choice, oral, order | body-cell, skin-servier, heart-internal, model: cardiac | Independent review required |
 | Hud og væv / Hudens lag og væv | 5 | 4 | anatomy, match, oral, order | skin-servier, skin-epidermis | Independent review required |
 | Hud og væv / Sansning, blodforsyning og varme | 4 | 4 | anatomy, choice, multi, oral, short | skin-servier, skin-epidermis | Independent review required |
 | Hud og væv / Når væv bliver skadet | 4 | 4 | choice, match, multi, oral | skin-servier, skin-epidermis | Independent review required |
 | Hud og væv / Forbrænding: fra lag til fund | 5 | 4 | choice, classify, multi, oral, order | skin-epidermis, skin-servier | Independent review required |
 | Hjerte og kredsløb / Hjertets anatomi | 6 | 4 | anatomy, choice, match, oral, short | heart-internal | Independent review required |
 | Hjerte og kredsløb / Blodets vej | 5 | 4 | choice, classify, oral, order | heart-internal, resp-alveoli | Independent review required |
-| Hjerte og kredsløb / Fra impuls til hjerteslag | 6 | 4 | anatomy, choice, match, oral, order | heart-conduction, heart-internal | Independent review required |
-| Hjerte og kredsløb / Slagvolumen og minutvolumen | 6 | 4 | choice, match, number, oral | — | Independent review required |
-| Hjerte og kredsløb / Blodet som transportmiddel | 5 | 4 | match, multi, oral, scale | resp-alveolar-wall, body-cell | Independent review required |
+| Hjerte og kredsløb / Fra impuls til hjerteslag | 6 | 4 | anatomy, choice, match, oral, order | heart-conduction, trace: sinus-components, heart-internal | Independent review required |
+| Hjerte og kredsløb / Slagvolumen og minutvolumen | 6 | 4 | choice, match, number, oral | model: cardiac | Independent review required |
+| Hjerte og kredsløb / Blodet som transportmiddel | 5 | 4 | match, multi, oral, scale | resp-alveolar-wall, model: oxygenTransport, body-cell | Independent review required |
 | Hjerte og kredsløb / Blodtryk og vævenes perfusion | 5 | 4 | choice, multi, oral, order | skin-servier | Independent review required |
 | Bevægeapparatet / Knoglen er levende væv | 4 | 3 | anatomy, multi, oral | body-orientation, locomotor-bone | Independent review required |
 | Bevægeapparatet / Led, ledbånd og sener | 4 | 3 | anatomy, match, short | locomotor-joint, locomotor-muscle, body-orientation | Independent review required |
@@ -40,7 +42,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Bevægeapparatet / Den skadede ekstremitet | 4 | 3 | choice, classify, oral | body-orientation, skin-servier, locomotor-muscle | Independent review required |
 | Respiration / Fra luftvej til alveole | 5 | 3 | anatomy, oral, order | resp-airways, resp-lungs, resp-alveoli, resp-pleura | Independent review required |
 | Respiration / Tryk, bevægelse og arbejde | 6 | 3 | choice, classify, oral, order | resp-pleura, resp-alveoli, resp-alveolar-wall | Independent review required |
-| Respiration / Hvor meget luft når frem? | 6 | 4 | choice, classify, number, oral | resp-lungs, resp-airways, resp-alveoli | Independent review required |
+| Respiration / Hvor meget luft når frem? | 6 | 4 | choice, classify, number, oral | resp-lungs, resp-airways, resp-alveoli, model: ventilation | Independent review required |
 | Respiration / Luft og blod skal mødes | 5 | 3 | choice, classify, match, oral | resp-alveolar-wall, heart-internal, resp-lungs | Independent review required |
 | Respiration / SpO₂, CO₂ og patienten | 6 | 4 | choice, multi, oral | resp-alveolar-wall, resp-lungs, neuro-brain-sagittal | Independent review required |
 | Nervesystemet / Find vej i nervesystemet | 6 | 3 | anatomy, classify, match, oral | neuro-brain-sagittal, neuro-brain | Independent review required |
@@ -54,7 +56,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Hormoner og blodsukker / Hyperglykæmi og ketoacidose | 6 | 4 | choice, multi, oral, order | renal-nephron, gi-liver, resp-alveoli | Independent review required |
 | Hormoner og blodsukker / Thyroidea og binyrer | 5 | 4 | choice, match, oral, short | endocrine-thyroid, endocrine-adrenal | Independent review required |
 | Nyrer, væske og elektrolytter / Fra blod til urin | 6 | 4 | anatomy, classify, multi, oral, order | renal-kidney, renal-nephron | Independent review required |
-| Nyrer, væske og elektrolytter / Væske ind, væske ud | 5 | 4 | choice, classify, number, oral | body-cell, skin-servier, renal-kidney | Independent review required |
+| Nyrer, væske og elektrolytter / Væske ind, væske ud | 5 | 4 | choice, classify, number, oral | body-cell, skin-servier, model: fluidBalance, renal-kidney | Independent review required |
 | Nyrer, væske og elektrolytter / Natrium, kalium og elektrisk funktion | 5 | 4 | choice, match, multi, oral | body-cell, body-membrane, renal-kidney, heart-conduction | Independent review required |
 | Nyrer, væske og elektrolytter / ADH og renin-angiotensin-aldosteron | 6 | 4 | choice, match, oral, order, short | renal-nephron, neuro-brain-sagittal, renal-kidney, endocrine-adrenal | Independent review required |
 | Nyrer, væske og elektrolytter / Nyrepåvirkning og syre-base-balance | 6 | 4 | choice, classify, oral | renal-kidney, renal-nephron, resp-alveolar-wall | Independent review required |
@@ -65,14 +67,14 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Patientvurdering / ABCDE: vurder, handl, vurder igen | 5 | 4 | choice, match, multi, oral, order | resp-airways, neuro-brain | Independent review required |
 | Patientvurdering / Anamnesen: få forløbet frem | 5 | 4 | choice, classify, multi, oral | gi-digestive, neuro-brain | Independent review required |
 | Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli | Independent review required |
-| Patientvurdering / Fordybelse: ilt hele vejen til vævene | 5 | 4 | choice, classify, number, oral | resp-alveolar-wall, heart-internal | Independent review required |
+| Patientvurdering / Fordybelse: ilt hele vejen til vævene | 5 | 4 | choice, classify, number, oral | resp-alveolar-wall, heart-internal, model: oxygenTransport | Independent review required |
 | Akut hjertesygdom / Koronar iskæmi og akut koronart syndrom | 5 | 4 | choice, match, multi, oral | heart-internal, resp-lungs, resp-alveolar-wall | Independent review required |
 | Akut hjertesygdom / Hjertesvigt og lungestase | 5 | 4 | choice, multi, oral, order | heart-internal, resp-alveolar-wall, neuro-brain | Independent review required |
-| Akut hjertesygdom / Fra elektrisk rytme til klinisk tilstand | 5 | 4 | choice, classify, number, oral | heart-internal, heart-conduction | Independent review required |
+| Akut hjertesygdom / Fra elektrisk rytme til klinisk tilstand | 5 | 4 | choice, classify, number, oral | heart-internal, trace: sinus-components, heart-conduction, model: cardiac | Independent review required |
 | Akut hjertesygdom / Fordybelse: fire veje til shock | 5 | 4 | choice, classify, oral | neuro-brain, heart-internal, skin-servier, resp-pleura | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Øvre og nedre luftvejsobstruktion | 5 | 4 | anatomy, choice, match, multi, oral | resp-airways, resp-lungs | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Astma og KOL ved akut forværring | 5 | 4 | choice, multi, oral, order | resp-lungs, resp-alveoli | Independent review required |
-| Akutte luftvejs- og lungesygdomme / Fordybelse: alveoler eller perfusion? | 6 | 4 | choice, classify, number, oral, short | resp-alveolar-wall, heart-internal, resp-alveoli | Independent review required |
+| Akutte luftvejs- og lungesygdomme / Fordybelse: alveoler eller perfusion? | 6 | 4 | choice, classify, number, oral, short | resp-alveolar-wall, heart-internal, resp-alveoli, model: ventilation | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Anafylaksi: mere end et udslæt | 5 | 4 | choice, classify, match, oral | resp-airways, skin-servier | Independent review required |
 | Hjertestop og genoplivning / Erkend hjertestop | 5 | 4 | choice, classify, multi, oral | neuro-brain, resp-airways | Independent review required |
 | Hjertestop og genoplivning / Hvad gør HLR effektiv? | 5 | 4 | choice, multi, oral, scale | heart-internal, resp-lungs | Independent review required |
@@ -81,12 +83,54 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Infektion og hygiejne / Mikroorganismer møder kroppens forsvar | 6 | 4 | choice, classify, multi, oral | body-cell, skin-epidermis, resp-alveolar-wall | Independent review required |
 | Infektion og hygiejne / Bryd smittekæden under arbejdet | 5 | 4 | choice, classify, multi, oral, order | skin-servier, resp-airways | Independent review required |
 | Infektion og hygiejne / Infektion med tegn på organpåvirkning | 6 | 4 | choice, match, multi, oral | neuro-brain, renal-kidney | Independent review required |
+| Traumatologi / Fra hændelse til mulig skade | 5 | 4 | choice, match, number, oral | trauma-energy-graph, skin-servier, resp-alveoli, body-orientation | Independent review required |
+| Traumatologi / Blødning og truet perfusion | 5 | 4 | choice, multi, oral, order | trauma-bleeding-flow, skin-servier, body-orientation, skin-epidermis | Independent review required |
+| Traumatologi / Thorax: luft, blod og tryk | 5 | 4 | choice, match, multi, oral, order | resp-pleura, trauma-pleural-comparison, heart-internal, resp-alveolar-wall | Independent review required |
+| Traumatologi / Hovedtraume og sekundær skade | 5 | 4 | choice, classify, match, multi, oral | neuro-brain, neuro-brain-sagittal | Independent review required |
+| Traumatologi / Fordybelse: rygmarv, respiration og kredsløb | 5 | 4 | choice, classify, multi, oral | body-orientation, neuro-brain-sagittal, heart-conduction, resp-airways | Independent review required |
+| Traumatologi / Frakturer, kar og nerver | 5 | 4 | choice, classify, multi, oral | locomotor-bone, body-orientation, skin-servier, locomotor-fibers | Independent review required |
+| Traumatologi / Indre skader i abdomen og bækken | 5 | 4 | choice, match, multi, oral | endocrine-pancreas, gi-digestive, body-orientation, gi-liver | Independent review required |
+| Miljøskader / Forbrænding og røg | 6 | 4 | choice, classify, multi, oral | skin-servier, skin-epidermis, body-orientation, resp-airways, environment-heat-balance | Independent review required |
+| Miljøskader / Når kroppen taber varme | 5 | 4 | choice, match, multi, oral | environment-heat-balance, locomotor-muscle, neuro-brain-sagittal, skin-servier | Independent review required |
+| Miljøskader / Overophedning og hedeslag | 5 | 4 | choice, match, multi, oral | environment-heat-balance, skin-servier, neuro-brain, 1 diagrams | Independent review required |
+| Miljøskader / Drukning: respirationen svigter | 5 | 4 | choice, multi, oral, order | environment-drowning-flow, resp-alveolar-wall, resp-airways, resp-lungs | Independent review required |
+| Miljøskader / Elektriske skader | 5 | 4 | choice, classify, multi, oral | heart-conduction, locomotor-fibers, body-orientation, 1 diagrams | Independent review required |
+| Miljøskader / Crush-skade og rabdomyolyse | 5 | 4 | choice, match, multi, oral | locomotor-fibers, environment-crush-flow, renal-kidney, body-orientation | Independent review required |
+| Farmakologi / Lægemidlets vej gennem kroppen | 6 | 4 | choice, match, multi, oral, order | gi-digestive, body-membrane, renal-nephron, resp-lungs, 1 diagrams | Independent review required |
+| Farmakologi / Receptorer, virkning og bivirkning | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, heart-conduction, resp-alveoli, 2 diagrams | Independent review required |
+| Farmakologi / Halveringstid og gentagne doser | 6 | 4 | choice, multi, number, oral, scale | renal-kidney, model: halfLife, gi-liver, 1 diagrams | Independent review required |
+| Farmakologi / Administration, interaktioner og opfølgning | 6 | 4 | choice, classify, multi, number, oral | resp-airways, neuro-brain-sagittal, 1 diagrams | Independent review required |
+| Farmakologi / Lægemiddelgrupper: mål og observation | 8 | 4 | choice, classify, match, multi, oral | neuro-brain, resp-alveoli, heart-internal, neuro-neuron, gi-liver, 1 diagrams | Independent review required |
+| Farmakologi / Fordybelse: clearance og fordelingsvolumen | 6 | 4 | choice, match, number, oral | renal-kidney, body-cell, gi-liver, 1 diagrams | Independent review required |
+| Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
+| Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |
+| Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |
+| Forgiftninger / Toksidromer og andre forklaringer | 7 | 5 | choice, classify, multi, oral | neuro-brain, skin-servier, locomotor-fibers, endocrine-pancreas, 1 diagrams | Independent review required |
+| Forgiftninger / Fordybelse: antidot, tilbagefald og forsinket skade | 6 | 4 | choice, match, multi, oral | neuro-brain-sagittal, gi-liver, 1 diagrams | Independent review required |
+| Det syge barn / Barnets størrelse ændrer fysiologien | 5 | 4 | choice, match, multi, oral, order | resp-airways, resp-alveoli, skin-servier | Independent review required |
+| Det syge barn / Førsteindtryk, ABCDE og forældrenes viden | 5 | 4 | choice, classify, multi, oral | skin-servier, resp-lungs | Independent review required |
+| Det syge barn / Feber og tegn på alvorlig sygdom | 5 | 4 | choice, match, multi, oral | neuro-brain-sagittal, skin-servier | Independent review required |
+| Det syge barn / Kramper: tid, årsag og opvågning | 5 | 4 | choice, match, multi, number, oral | neuro-brain, resp-airways | Independent review required |
+| Det syge barn / Væskemangel: fra tab til perfusion | 5 | 4 | choice, classify, multi, number, oral | gi-digestive, renal-kidney | Independent review required |
+| Det syge barn / Fordybelse: stridor, bronkiolitis og udtrætning | 5 | 4 | choice, classify, match, multi, oral | resp-airways, resp-alveoli | Independent review required |
+| Graviditet og fødsel / Graviditetens ændringer hos moderen | 5 | 4 | choice, match, multi, oral, order | obstetric-fetus, heart-internal, resp-pleura, 1 diagrams | Independent review required |
+| Graviditet og fødsel / Placenta og fosterets kredsløb | 5 | 4 | anatomy, choice, match, oral | obstetric-placenta, obstetric-fetal-circulation | Independent review required |
+| Graviditet og fødsel / Smerter, blødning og præeklampsi | 6 | 4 | choice, match, multi, oral | obstetric-uterus, obstetric-fetus, obstetric-placenta, 2 diagrams | Independent review required |
+| Graviditet og fødsel / Fødslens faser og forberedelse | 5 | 4 | anatomy, choice, multi, oral, order | obstetric-uterus, obstetric-fetus, obstetric-placenta, 1 diagrams | Independent review required |
+| Graviditet og fødsel / Blødning efter fødslen | 5 | 4 | choice, match, multi, oral, order | obstetric-uterus, obstetric-placenta, 2 diagrams | Independent review required |
+| Graviditet og fødsel / Fordybelse: den nyfødtes omstilling | 6 | 4 | choice, classify, multi, oral, order | resp-alveoli, obstetric-fetal-circulation, skin-servier, 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fra undren til et undersøgeligt spørgsmål | 5 | 4 | choice, classify, match, multi, oral | 3 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Sammenhæng, årsag og usikkerhed | 5 | 4 | choice, classify, multi, oral | 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Nævnere, risiko og klinisk betydning | 5 | 4 | match, number, oral | model: absoluteRisk, 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fordybelse: hvad fortæller en positiv test? | 5 | 4 | choice, classify, number, oral | model: diagnosticTest, 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fra utilsigtet hændelse til læring | 5 | 4 | choice, match, multi, oral | 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Afprøv en forbedring og lær af resultatet | 5 | 4 | choice, classify, oral, order | 2 diagrams | Independent review required |
 
 ## Remaining curriculum
 
 A mapped lesson is not proof that every LUP learning objective is covered. All original material remains available in the retained library, including Behandler and Paramediciner material. Clinical procedure and practical-skill review are separate from step-based teaching coverage.
 
-Skin topics provide background links to trauma mechanisms and temperature illness, and substantial teaching on burn depth and area. Such links do not replace dedicated Traumatologi and Miljøskader courses. There are 45 lessons without any guided link and 3 additional clinical lessons awaiting dedicated subject coverage/integration: 48 topics across 13 subjects still need that work.
+Background links to related subjects are distinguished from dedicated guided courses. There are 22 lessons without any guided link and 0 additional clinical lessons awaiting dedicated subject coverage/integration: 22 topics across 6 subjects still need that work.
 
 | Existing subject | Retained lessons | Lessons linked to guided topics | Unmapped lessons | Next work |
 | --- | ---: | ---: | --- | --- |
@@ -103,24 +147,24 @@ Skin topics provide background links to trauma mechanisms and temperature illnes
 | Akutte luftvejs- og lungesygdomme | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
 | Hjertestop og genoplivning | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
 | Infektion og hygiejne | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
-| Traumatologi | 4 | 1/4 | Blødning og truet perfusion; Thoraxtraumer påvirker både B og C; Fordybelse: hoved og rygmarv | Develop the dedicated clinical course, including background-linked lessons |
-| Miljøskader | 4 | 2/4 | Drukning begynder med respirationspåvirkning; Fordybelse: elektrisk skade og knust muskel | Develop the dedicated clinical course, including background-linked lessons |
-| Farmakologi | 4 | 0/4 | Lægemidlets vej gennem kroppen; Receptorer, virkning og bivirkning; Dosis, styrke og sikker administration; Fordybelse: clearance og fordelingsvolumen | Develop the remaining lesson mappings and check LUP objectives |
-| Forgiftninger | 3 | 0/3 | Forgiftning: patient først, eksponering præcist; Fordybelse: opioider og respirationsdepression; Kulilte: når SpO₂ kan vildlede | Develop the remaining lesson mappings and check LUP objectives |
-| Det syge barn | 4 | 0/4 | Et barn er ikke en lille voksen; Kontakt, respiration og kredsløb; Feber, kramper og væskemangel; Stridor og det udtrættede barn | Develop the remaining lesson mappings and check LUP objectives |
-| Graviditet og fødsel | 4 | 0/4 | Mor, placenta og foster; Smerter, blødning og hovedpine; Fødslens faser og blødning bagefter; Den nyfødtes første vejrtrækninger | Develop the remaining lesson mappings and check LUP objectives |
+| Traumatologi | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
+| Miljøskader | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
+| Farmakologi | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
+| Forgiftninger | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
+| Det syge barn | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
+| Graviditet og fødsel | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
 | Ældre og komplekse patienter | 4 | 0/4 | Det sædvanlige funktionsniveau; Delirium kan være stille; Medicin som del af forklaringen; Lindring og behandlingsønsker | Develop the remaining lesson mappings and check LUP objectives |
 | Psykiatri | 3 | 0/3 | Beskriv symptomet før diagnosen; Når adfærden ændrer sig akut; Kontakt, utryghed og selvmordsfare | Develop the remaining lesson mappings and check LUP objectives |
 | Kommunikation og psykologi | 4 | 0/4 | En samtale patienten kan bruge; Alder, sprog og forskellige behov; Krise, sorg og belastning; Et fælles billede af patienten | Develop the remaining lesson mappings and check LUP objectives |
 | Samtykke og patientrettigheder | 5 | 0/5 | Information, samtykke og afslag; Børn, unge og underretning; § 19 og grænserne for tvang; Fortrolighed og en brugbar journal; Kompetence, delegation og nødsituationer | Develop the remaining lesson mappings and check LUP objectives |
 | Beredskab og skadested | 3 | 0/3 | Et sikkert arbejdssted; Hvem leder hvilken indsats?; Triage og korte meldinger | Develop the remaining lesson mappings and check LUP objectives |
 | Udstyr og patienttransport | 3 | 0/3 | Planlæg forflytningen; Klar til hele transporten; Den bariatriske patient | Develop the remaining lesson mappings and check LUP objectives |
-| Læring, evidens og kvalitet | 3 | 0/3 | Fra læsning til et fagligt spørgsmål; Når et resultat ser overbevisende ud; Lær af hændelser og prøv forbedringer af | Develop the remaining lesson mappings and check LUP objectives |
+| Læring, evidens og kvalitet | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
 
 ## Evidence and limits
 
-- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md).
-- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md) and [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md).
+- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [research and quality](theory-research-sources.md).
+- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) and [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md).
 - Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.
 - Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).
 - Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.

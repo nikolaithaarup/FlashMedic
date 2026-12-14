@@ -1,9 +1,16 @@
 import type { Step } from "../../patientCases/caseEngine";
 import type { Level } from "../../questionBank/questions";
 
-export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId;
-export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance";
-export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional"; checked: string };
+export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./traumaEnvironmentIllustrations").TraumaEnvironmentIllustrationId;
+export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance" | "halfLife" | "diagnosticTest" | "absoluteRisk";
+export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional" | "methodology" | "law" | "professional"; checked: string };
+export type TeachingDiagramData = {
+  kind: "sequence" | "comparison";
+  title: string;
+  items: readonly { label: string; detail: string }[];
+  /** Explain the figure's limits, not a second copy of the lesson. */
+  caption?: string;
+};
 type ExistingQuestion = Extract<Step, { kind: "choice" | "multi" | "number" | "scale" | "match" | "order" | "short" | "classify" }>;
 type QuestionContext = {
   /** One concept, used for specific revision recommendations rather than a competence score. */
@@ -27,6 +34,7 @@ export type LearningStep = {
   sourceIds: readonly string[];
   illustration?: { id: IllustrationId; focus?: readonly string[]; caption?: string };
   model?: { kind: LearningModelKind; task: string };
+  diagram?: TeachingDiagramData;
   trace?: "sinus-components";
   check?: LearningQuestion;
   /** A brief connection, not a second summary of the body. */
