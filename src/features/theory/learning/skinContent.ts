@@ -240,7 +240,7 @@ export const skinSubject: LearningSubject = {
             "Høj luftfugtighed kan begrænse fordampningen. Meget våd hud betyder derfor ikke nødvendigvis, at kroppen afgiver varme effektivt.",
           ],
           sourceIds: [S.accessories.id, S.functions.id, S.heat.id],
-          illustration: { id: "skin-servier", focus: ["sweat-gland", "sweat-duct"] },
+          illustration: { id: "skin-epidermis", caption: "Til venstre fører den snoede svedkirtel sit sekret op gennem en gang til hudens overflade." },
           terms: [{ term: "Ekkrin svedkirtel", definition: "En kirtel, som udskiller vandholdig sved direkte til hudens overflade." }],
         },
         {
@@ -369,6 +369,7 @@ export const skinSubject: LearningSubject = {
             "Reparation kræver ilt, næringsstoffer og levende celler. Dårlig blodforsyning, vedvarende tryk eller infektion kan derfor hæmme helingen, selv om såret ser lille ud.",
           ],
           sourceIds: [S.repair.id, S.healing.id, S.infection.id],
+          illustration: { id: "skin-epidermis", focus: ["basal-layer", "dermis"], caption: "Se epidermis' cellelag over bindevævet i dermis: væv, som skal repareres efter en skade." },
           terms: [{ term: "Fibroblast", definition: "En bindevævscelle, som blandt andet producerer kollagen." }],
         },
         {
@@ -487,7 +488,7 @@ export const skinSubject: LearningSubject = {
             "Forskellen handler om, hvilke levende strukturer der er bevaret. Et større sår kan rumme flere dybder, og vurderingen kan ændre sig i timerne efter skaden.",
           ],
           sourceIds: [S.layers.id, S.burns.id, S.evolution.id],
-          illustration: { id: "skin-servier", focus: ["epidermis", "dermis", "subcutis"], caption: "Normal anatomi: Følg lagene, som en tiltagende dyb skade kan omfatte." },
+          illustration: { id: "skin-epidermis", focus: ["epidermis", "dermis", "subcutis"], caption: "Sammenlign de normale hudlag, epidermis og dermis, med underhuden nedenunder." },
           terms: [{ term: "Fuldhudsforbrænding", definition: "En forbrænding, hvor hele hudens tykkelse, inklusive dermis, er ødelagt." }],
         },
         {
