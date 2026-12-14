@@ -1,8 +1,8 @@
 // app/index.tsx
 import * as Linking from "expo-linking";
 import * as MailComposer from "expo-mail-composer";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, BackHandler, Platform, View, useWindowDimensions } from "react-native";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Alert, BackHandler, Platform, useWindowDimensions } from "react-native";
 
 import {
   loadStoredProfile,
@@ -33,6 +33,8 @@ import StatsScreen from "../src/features/stats/StatsScreen";
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
 import TheoryScreen from "../src/features/theory/TheoryScreen";
 import { lessonById } from "../src/features/theory/lessons";
+import { lessonPracticePath, questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
+import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
   createExamAnswer,
@@ -155,7 +157,7 @@ const PATH_SCREENS = new Map(
 
 function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
-  const route = window.location.hash ? `/${window.location.hash}` : "/";
+  const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
   return exact ?? "home";
@@ -267,6 +269,9 @@ export default function Index() {
 
   // -------- Screen & profile --------
   const [screen, setScreen] = useState<Screen>("home");
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const [, refreshBrowserRoute] = useState(0);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileBootstrapReady, setProfileBootstrapReady] = useState(false);
   // Give the FlashMedic welcome screen a calm, consistent minimum display time
@@ -290,11 +295,12 @@ export default function Index() {
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
+    const restoreHistory = preserveHashHistoryMetadata();
     const initialScreen = screenForBrowserLocation();
     window.history.replaceState(
       { flashMedic: true, screen: initialScreen, depth: 0 },
       "",
-      SCREEN_PATHS[initialScreen],
+      initialScreen === "theory" || initialScreen === "questionBank" ? window.location.pathname + window.location.hash : SCREEN_PATHS[initialScreen],
     );
     historyReadyRef.current = true;
     if (initialScreen !== "home") {
@@ -304,47 +310,35 @@ export default function Index() {
 
     const handlePopState = (event: PopStateEvent) => {
       const state = event.state as { flashMedic?: boolean; screen?: Screen; depth?: number } | null;
-      const nextScreen = state?.flashMedic && state.screen && Object.prototype.hasOwnProperty.call(SCREEN_PATHS, state.screen)
-        ? state.screen
-        : screenForBrowserLocation();
+      const ownedState = state?.flashMedic && state.screen && Object.prototype.hasOwnProperty.call(SCREEN_PATHS, state.screen);
+      const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
+      const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
+      const ownedRoute = appPath && (ownedState || knownHash);
+      const nextScreen = ownedState ? state.screen! : screenForBrowserLocation();
+      // These hash entries belong to this screen router. Letting Expo Router
+      // reset the root for them would remount Index and erase route/filter state.
+      // Keep pathname navigation with Expo, and notify our nested hash router.
+      if (ownedRoute) {
+        event.stopImmediatePropagation();
+        // A pasted/in-page hash link has no app history marker. Adopt that
+        // known route without pretending it has an app-owned Back destination.
+        if (!ownedState) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: 0 }, "", window.location.href);
+      }
       historyDepthRef.current = state?.depth ?? 0;
-      suppressHistoryPushRef.current = true;
+      suppressHistoryPushRef.current = screenRef.current !== nextScreen;
+      refreshBrowserRoute(value => value + 1);
       setScreen(nextScreen);
+      if (ownedRoute) window.dispatchEvent(new Event(HASH_ROUTE_EVENT));
     };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    const stopListening = listenToHashHistory(handlePopState);
+    return () => { stopListening(); restoreHistory(); };
   }, []);
-
-  useEffect(() => {
-    if (Platform.OS !== "web" || !historyReadyRef.current) return;
-    if (suppressHistoryPushRef.current) {
-      suppressHistoryPushRef.current = false;
-      return;
-    }
-    const nextPath = SCREEN_PATHS[screen];
-    if (`${window.location.pathname}${window.location.hash}` === nextPath) return;
-    // The welcome screen is a gate, not an additional Back destination.
-    if (screen === "auth") {
-      window.history.replaceState(
-        { flashMedic: true, screen, depth: historyDepthRef.current },
-        "",
-        nextPath,
-      );
-      return;
-    }
-    historyDepthRef.current += 1;
-    window.history.pushState(
-      { flashMedic: true, screen, depth: historyDepthRef.current },
-      "",
-      nextPath,
-    );
-  }, [screen]);
 
   const navigateBack = useCallback((fallback: Screen) => {
     if (
       Platform.OS === "web" &&
       historyReadyRef.current &&
-      historyDepthRef.current > 0
+      (window.history.state?.depth ?? historyDepthRef.current) > 0
     ) {
       window.history.back();
       return;
@@ -381,7 +375,40 @@ export default function Index() {
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
   const [lessonPractice,setLessonPractice] = useState<{owner:string;lessonId:string}|null>(null);
-  const activeTheoryLesson = lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined;
+  const explicitBankRoute = Platform.OS === "web" && typeof window !== "undefined" && screen === "questionBank" && window.location.hash.split("?")[0] === "#/question-bank";
+  const activeTheoryLesson = explicitBankRoute ? questionBankLessonFromHash(window.location.hash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined;
+  const returnFromQuestionBank = () => {
+    if (activeTheoryLesson && trainingOwner) {
+      setLessonPractice({ owner: trainingOwner, lessonId: activeTheoryLesson.id });
+      if (Platform.OS === "web" && (window.history.state?.depth ?? historyDepthRef.current) === 0) {
+        // A reloaded focused quiz has no app-owned parent. Replace it with the
+        // lesson so its library exit cannot loop back into the quiz.
+        window.history.replaceState({ flashMedic: true, screen: "theory", depth: 0 }, "", theoryPath({ course: activeTheoryLesson.course, lesson: activeTheoryLesson.id }));
+        setScreen("theory");
+        return;
+      }
+    }
+    navigateBack(activeTheoryLesson ? "theory" : "home");
+  };
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !historyReadyRef.current) return;
+    if (suppressHistoryPushRef.current) {
+      suppressHistoryPushRef.current = false;
+      return;
+    }
+    const basePath = SCREEN_PATHS[screen];
+    if (`${window.location.pathname}${window.location.hash.split("?")[0]}` === basePath) return;
+    const nextPath = activeTheoryLesson && screen === "questionBank" ? lessonPracticePath(activeTheoryLesson)
+      : activeTheoryLesson && screen === "theory" ? theoryPath({ course: activeTheoryLesson.course, lesson: activeTheoryLesson.id }) : basePath;
+    historyDepthRef.current = window.history.state?.depth ?? historyDepthRef.current;
+    // The welcome screen is a gate, not an additional Back destination.
+    if (screen === "auth") {
+      window.history.replaceState({ flashMedic: true, screen, depth: historyDepthRef.current }, "", nextPath);
+      return;
+    }
+    historyDepthRef.current += 1;
+    window.history.pushState({ flashMedic: true, screen, depth: historyDepthRef.current }, "", nextPath);
+  }, [screen, activeTheoryLesson]);
   const recordModule = (module: TrainingModule, correct: number, total: number) => {
     if (!trainingOwner) return;
     void recordModuleResult(trainingOwner, module, correct, total).catch(error => console.warn("Module progress could not be saved", error));
@@ -449,13 +476,15 @@ export default function Index() {
           case "profile":
           case "contact":
           case "weeklyHome":
-          case "theory":
           case "patientCases":
           case "drugCalcHome":
           case "ekgTrainingHome":
           case "bloodGasTrainingHome":
             setScreen("home");
             return true;
+          case "theory":
+            // The theory screen owns course/lesson Back navigation.
+            return false;
           case "questionBank":
             setScreen(activeTheoryLesson?"theory":"home");
             return true;
@@ -1456,7 +1485,7 @@ export default function Index() {
     return <TheoryScreen key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} onBack={()=>navigateBack("home")} onPractice={lesson=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
-    return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={() => navigateBack(activeTheoryLesson?"theory":"home")} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
+    return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={returnFromQuestionBank} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
   }
 
   if (screen === "patientCases") {

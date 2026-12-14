@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, mkdir } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { chromium } from "playwright";
+import { assertTheoryStorage } from "./testTheoryStorage.mjs";
+import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
+import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 
 const root = resolve("dist");
 const origin = "http://127.0.0.1:4173";
@@ -32,7 +35,16 @@ async function run() {
       const context = await browser.newContext({ viewport, serviceWorkers: "block" });
       // Exercise genuine offline guest mode; never touch production Firebase or Portal.
       await context.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      await context.addInitScript(() => {
+        window.auditHistory = [];
+        for (const method of ["pushState", "replaceState"]) {
+          const original = window.history[method].bind(window.history);
+          window.history[method] = (...args) => { window.auditHistory.push({ method, url: args[2], state: args[0] }); return original(...args); };
+        }
+        window.addEventListener("popstate", event => window.auditHistory.push({ method: "pop", url: window.location.hash, state: event.state }), true);
+      });
       const page = await context.newPage();
+      try {
       await page.goto(origin);
       await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
       const nav = page.getByTestId("flash-bottom-navigation");
@@ -63,7 +75,7 @@ async function run() {
       await page.getByTestId("theory-lesson").waitFor({state:"visible"});
       await page.getByTestId("theory-model-output").scrollIntoViewIfNeeded();
       assert.match(await page.getByTestId("theory-model-output").innerText(),/5,6/);
-      await page.getByRole("slider",{name:"Vælg værdi i /min"}).focus();
+      await page.getByRole("slider",{name:"Puls"}).focus();
       await page.keyboard.press("ArrowRight");
       assert.match(await page.getByTestId("theory-model-output").innerText(),/5,95/);
       await page.getByRole("button",{name:"Vis nøglepunkter",exact:true}).click();
@@ -82,6 +94,12 @@ async function run() {
       await page.getByRole("button",{name:"Tilbage til lektioner",exact:true}).click();
       await page.getByRole("button",{name:"Tilbage til fag",exact:true}).click();
       await page.getByRole("button",{name:"Til forsiden",exact:true}).click();
+      await page.getByTestId("flash-home-group-core").waitFor({state:"visible"});
+      await page.goForward();
+      await page.getByTestId("theory-library").waitFor({state:"visible"});
+      assert.equal(await page.getByTestId("theory-lesson").count(),0,"Forward to the library must not reopen a stale focused lesson");
+      await page.goBack();
+      await page.getByTestId("flash-home-group-core").waitFor({state:"visible"});
       if (viewport.width === 430) {
         for (const id of ["core","specialised","challenges"]) await page.getByTestId("flash-home-group-"+id).waitFor({state:"visible"});
         await page.getByRole("button", { name: "EKG-træning", exact: true }).click();
@@ -213,8 +231,18 @@ async function run() {
         await page.getByRole("button", { name: /Fortsæt case: Forvirret ved morgenbordet/ }).click();
         await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
       }
-      await context.close();
+      console.log("Browser baseline passed:", viewport.width);
+      } catch (error) {
+        await mkdir("artifacts", {recursive:true});
+        await page.screenshot({path:"artifacts/browser-failure-"+viewport.width+".png",fullPage:true}).catch(()=>undefined);
+        console.error("Browser failure", viewport, page.url(), (await page.locator("body").innerText().catch(()=>"")).slice(0,1600));
+        console.error("History trace", JSON.stringify(await page.evaluate(() => window.auditHistory)));
+        throw error;
+      } finally { await context.close(); }
     }
+    await assertTheoryStorage(browser, origin);
+    await assertTheoryBrowser(browser, origin);
+    await assertTheoryProgressBrowser(browser, origin);
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
 }

@@ -1,3 +1,6 @@
+import { foundationQuestions } from "./foundationsQuestions";
+import { clinicalQuestions } from "./clinicalQuestions";
+import { professionalQuestions } from "./professionalQuestions";
 export const categories = ["Anatomi", "Fysiologi", "Patofysiologi", "Farmakologi", "EKG", "VGAS og biokemi", "Akut medicin", "Traumatologi", "Pædiatri og obstetrik", "Mikrobiologi", "Præhospital vurdering", "Psykiatri og psykologi", "Kommunikation og teamsamarbejde", "Hygiejne og smitteforebyggelse", "Geriatri og komplekse patienter", "Beredskab og skadested", "Patientsikkerhed og lovgivning", "Hjertestop og genoplivning", "Udstyr og patienttransport"] as const;
 export type Category = typeof categories[number];
 export type Level = "Elev" | "Behandler" | "Paramediciner";
@@ -14,6 +17,9 @@ function group(category: Category, rows: Seed[]): Question[] {
 // Original Danish learning questions. Levels describe complexity, not clinical authorisation.
 // The first release is a review candidate; references support theory, not local treatment directives.
 export const questions: readonly Question[] = [
+  ...foundationQuestions,
+  ...clinicalQuestions,
+  ...professionalQuestions,
   ...group("Anatomi", [
     ["ana-22","Elev","Hvilken knogle ligger på lillefingersiden af underarmen i anatomisk grundstilling?","Ulna","Radius","Humerus","Scapula","Ulna ligger medialt, mens radius ligger på tommelfingersiden.","https://openstax.org/books/anatomy-and-physiology-2e/pages/index"],
     ["ana-23","Elev","Hvilken struktur forbinder en skeletmuskel med en knogle?","En sene","Et ledbånd","En ledbrusk","En ledkapsel","Sener overfører musklens træk til knoglen. Ledbånd stabiliserer typisk forbindelsen mellem knogler.","https://openstax.org/books/anatomy-and-physiology-2e/pages/index"],

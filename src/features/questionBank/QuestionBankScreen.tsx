@@ -15,7 +15,7 @@ const modes: {id:Mode;label:string;description:string}[]=[
   {id:"review",label:"Repetition",description:"Spørgsmål du sidst svarede forkert på"}
 ];
 type Recommendation = "ekg" | "vgas" | "flashcards";
-type LessonFocus={id:string;title:string;questionIds:readonly string[]};
+type LessonFocus={id:string;title:string;questionIds:readonly string[];level?:Level};
 export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFocus}:{owner:string;onBack:()=>void;onOpenTraining?:(module:Recommendation)=>void;lessonFocus?:LessonFocus}){
   const [dialog,setDialog]=useState<"setup"|"topics"|"stats"|null>(null);
   const [showReview,setShowReview]=useState(false);
@@ -77,7 +77,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
     const bySubject=categories.map(category=>{const items=deck.map((question,i)=>({question,answer:answers[i]})).filter(x=>x.question.category===category);return {category,total:items.length,correct:items.filter(x=>x.answer?.correct).length};}).filter(x=>x.total>0);
     const targets: {category:Category;module:Recommendation;title:string}[]=[{category:"EKG",module:"ekg",title:"EKG-træning"},{category:"VGAS og biokemi",module:"vgas",title:"VGAS & CRP"},{category:"Farmakologi",module:"flashcards",title:"Flashcards"}];
     const recommendations=targets.filter(t=>bySubject.some(x=>x.category===t.category&&x.correct<x.total));
-    return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Resultat" onBack={lessonFocus?onBack:reset} backLabel={lessonFocus?"Tilbage til lektion":"Tilbage"}/><View style={styles.stack}>
+    return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Resultat" onBack={lessonFocus?onBack:reset} backLabel={lessonFocus?"Forlad resultat":"Tilbage"}/><View style={styles.stack}>
       <View style={styles.scoreBlock}><Text style={styles.score}>{Math.round(100*n/deck.length)}<Text style={styles.scoreUnit}> %</Text></Text><Text style={styles.body}>{n} af {deck.length} korrekte · {mode==="exam"?"Eksamen":"Træning"}</Text></View>
       <PrimaryButton label={lessonFocus?"Tilbage til lektion":"Ny træning"} onPress={lessonFocus?onBack:reset}/>
       {lessonFocus&&<SecondaryButton label="Træn igen" onPress={()=>start()}/> }
@@ -110,7 +110,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
       {mode==="exam"?<Text style={styles.meta}>Resultater gemmes først, når eksamen gennemføres.</Text>:null}
     </View>
   </Screen>;
-  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · Elev</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
+  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Elev"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
   return <Screen testID="question-bank-setup" backgroundVariant="quiet"><ToolPageHeader compact title="Spørgsmålsbank" onBack={onBack} backLabel="Til forsiden"/><View style={styles.stack}>
     <View style={styles.scoreBlock}>
       <Text style={styles.score}>{questions.length}</Text><Text style={styles.heading}>Faglige spørgsmål</Text>
