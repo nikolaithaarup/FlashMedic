@@ -78,7 +78,15 @@ export async function assertTheoryBrowser(browser, origin) {
       assert.equal(await page.locator('[data-testid^="theory-result-"]').count(), 1);
 
       await openLessonUrl("found-tissue-skin");
+      assert.equal(await page.getByTestId("visual-area-selection").innerText(), "Intet område valgt");
       await page.getByRole("button", { name: "Område B", exact: true }).click();
+      assert.equal(await page.getByTestId("visual-area-selection").innerText(), "Dit valg: område B");
+      await button("Fjern valgt område").click();
+      assert.equal(await button("Tjek placering").isEnabled(), false, "Clearing a legacy anatomy choice removes the draft");
+      await button("Vælg område B").focus();
+      await page.keyboard.press("Space");
+      assert.equal(await button("Område B").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.getByTestId("visual-area-selection").innerText(), "Dit valg: område B");
       await button("Tjek placering").click();
       await page.getByTestId("theory-anatomy-legend").waitFor({ state: "visible" });
       assert.match(await page.getByTestId("theory-anatomy-legend").innerText(), /[Dd]ermis|[Ll]æderhud/);

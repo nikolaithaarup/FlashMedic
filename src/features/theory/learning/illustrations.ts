@@ -1,13 +1,18 @@
 import type { ImageSourcePropType } from "react-native";
 import type { IllustrationId } from "./types";
+import { foundationIllustrations } from "./foundationIllustrations";
 
 export type MedicalIllustration = {
-  id: IllustrationId;
+  id: string;
   title: string;
   image: ImageSourcePropType;
   width: number;
   height: number;
   alt: string;
+  /** Source labels may be useful for teaching but would reveal identification answers. */
+  assessmentUse?: "exploration-only";
+  /** Display background only; source pixels and their transparency stay unchanged. */
+  canvasColor?: string;
   attribution: {
     creator: string;
     title: string;
@@ -44,6 +49,7 @@ const servierCredit = (title: string, sourceUrl: string) => ({
  * docs/THEORY_ILLUSTRATIONS.md. Never use these locations to infer clinical injury depth.
  */
 export const illustrations: Record<IllustrationId, MedicalIllustration> = {
+  ...foundationIllustrations,
   "skin-servier": {
     id: "skin-servier",
     title: "Hudens lag og strukturer",

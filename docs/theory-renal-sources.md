@@ -1,0 +1,35 @@
+# Nyrer, væske og elektrolytter: sources and review record
+
+Checked 14 December 2026. All five retained renal lessons are mapped to guided topics. The first three retain Elev level; hormonal control and kidney injury retain Behandler level. New course evidence does not replace legacy read flags, existing QBank statistics or practical assessment.
+
+## Topic and claim mapping
+
+| Guided topic | Retained lesson | Source basis | New assessment emphasis |
+| --- | --- | --- | --- |
+| Fra blod til urin | `renal-nephron` | [NIDDK: kidney function](https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work), [urinary tract](https://www.niddk.nih.gov/health-information/urologic-diseases/urinary-tract-how-it-works), OpenStax [gross anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney), [nephron anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-4-microscopic-anatomy-of-the-kidney), [formation](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-5-physiology-of-urine-formation) and [tubular transport](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-6-tubular-reabsorption) | Locate glomerulus; follow tubules; distinguish filtration, reabsorption and secretion; distinguish urine formation from voiding |
+| Væske ind, væske ud | `renal-water` | OpenStax [fluid compartments](https://openstax.org/books/anatomy-and-physiology-2e/pages/26-1-body-fluids-and-fluid-compartments), [water balance](https://openstax.org/books/anatomy-and-physiology-2e/pages/26-2-water-balance), [Lægehåndbogen: AKI](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/nyrer-og-urinveje/tilstande-og-sygdomme/nyresygdomme/nyresvigt-akut/) | Signed measured balance; intracellular/interstitial/plasma distinction; oedema does not establish organ perfusion; accounting is not a fluid prescription |
+| Natrium, kalium og elektrisk funktion | `renal-electrolytes` | OpenStax [electrolyte balance](https://openstax.org/books/anatomy-and-physiology-2e/pages/26-3-electrolyte-balance); MedlinePlus [potassium](https://medlineplus.gov/lab-tests/potassium-blood-test/) and [sodium](https://medlineplus.gov/lab-tests/sodium-blood-test/); Lægehåndbogen [hypokalaemia](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hypokaliaemi/) and [hyperkalaemia](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/) | Concentration versus total-body content; potassium redistribution; renal and gastrointestinal mechanisms; few symptoms do not exclude an important disturbance |
+| ADH og renin-angiotensin-aldosteron | `renal-regulation` | OpenStax [renal hormones](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function), [renal blood flow](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-7-regulation-of-renal-blood-flow), [adrenals](https://openstax.org/books/anatomy-and-physiology-2e/pages/17-6-the-adrenal-glands), [fluid regulation](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-9-regulation-of-fluid-volume-and-composition) | Distinguish water permeability from ion transport; order a deliberately shortened RAAS chain; explain limits of compensation |
+| Nyrepåvirkning og syre-base-balance | `renal-injury-acid-base` | [Lægehåndbogen: AKI](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/nyrer-og-urinveje/tilstande-og-sygdomme/nyresygdomme/nyresvigt-akut/), [NICE NG148](https://www.nice.org.uk/guidance/ng148/chapter/Recommendations), OpenStax [acid-base regulation](https://openstax.org/books/anatomy-and-physiology-2e/pages/26-4-acid-base-balance) | Pre-/intra-/postrenal mechanisms; preserved diuresis does not exclude injury; creatinine can lag; respiratory compensation does not repair renal dysfunction |
+
+Every step and question carries resolvable source IDs. The source definitions include the exact checked URL, scope and check date. The new prose, vignettes and questions are original Danish material; no textbook passages or proprietary exam items were reproduced.
+
+## Visual and model decisions
+
+- The kidney overview separates blood vessels from urine drainage. The nephron view adds a different anatomical scale. The glomerulus identification task uses three well-separated markers, avoiding a close glomerulus/Bowman choice on a small phone image.
+- Cell and membrane views explain fluid compartments and electrolyte distribution. They are not presented as measured ion maps. Normal cardiac conduction anatomy illustrates why cell electrical properties matter; it does not purport to show an electrolyte-specific ECG.
+- Hypothalamus/pituitary, adrenal cortex and kidney views show different parts of the hormonal pathway. RAAS is taught as a mechanism, not a simulator of a particular patient's blood pressure.
+- The existing `fluidBalance` model is reused. Its task is restricted to matched time periods and recorded inputs/outputs. It explicitly omits unmeasured loss and the distribution of fluid. The numerical assessment asks for −800 **ml**, including the negative sign; 800 ml and −0.8 ml are incorrect.
+- All nine renal/GI topics have at least two complementary illustration IDs. Asset provenance, original hashes, overlays and licences are recorded in `THEORY_FOUNDATION_ILLUSTRATIONS.md` and `THEORY_ILLUSTRATIONS.md`.
+
+## Clinical and editorial boundaries
+
+NICE is used for AKI risk, observation and the limitations of individual findings; its UK care pathways are not converted into Danish regional instructions. Danish Lægehåndbogen supports terminology and clinical mechanisms. Specific treatment thresholds, electrolyte correction rates, catheterisation, dialysis indications, drug changes and regional destinations are outside the course.
+
+The endocrine sources are used for their named physiological mechanisms. The text does not claim that all ADH release is osmotic, that aldosterone directly creates water channels, or that activation of RAAS guarantees adequate perfusion. The RAAS ordering task explicitly omits intermediate reactions rather than reversing them.
+
+## Verification and independent review
+
+`scripts/testTheoryRenalDigestiveContent.ts` checks complete legacy mappings and preserved levels, source/revision links, complementary illustrations and independent factual answer fixtures. It rejects reversed reabsorption/secretion, reversed tubule order, sign/unit errors, a total-body interpretation of potassium, interchanged ADH/aldosterone effects, and exclusion of AKI solely from urine production. Oral answers remain explicitly self-assessed.
+
+An anatomy educator should review the nephron and endocrine marker placements. A renal/ambulance clinician should review oedema language, AKI scenarios, sodium/water interpretation and acid-base wording. An educator should assess whether the tasks demand useful explanation without overloading early learners. Source checking and automated fixtures do not satisfy that independent review.

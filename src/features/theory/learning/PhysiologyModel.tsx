@@ -5,9 +5,14 @@ import CaseScale from "../../patientCases/CaseScale";
 import { modelOutput } from "../../patientCases/visualModels";
 import { relativeOxygenDelivery } from "../theoryModels";
 import { SetupDialog } from "../../../ui/primitives";
+import { BalanceModels } from "./BalanceModels";
+import type { LearningModelKind } from "./types";
 
 const fmt = (value: number) => value.toLocaleString("da-DK", { maximumFractionDigits: 2 });
-export function PhysiologyModel({ kind, task }: { kind: "cardiac" | "oxygenTransport"; task: string }) {
+export function PhysiologyModel({ kind, task }: { kind: LearningModelKind; task: string }) {
+  return kind === "ventilation" || kind === "fluidBalance" ? <BalanceModels key={kind} kind={kind} task={task} /> : <CirculationModel key={kind} kind={kind} task={task} />;
+}
+function CirculationModel({ kind, task }: { kind: "cardiac" | "oxygenTransport"; task: string }) {
   const [values, setValues] = useState(kind === "cardiac" ? [80, 70] : [100, 100]);
   const [details, setDetails] = useState(false);
   const cardiac = kind === "cardiac";

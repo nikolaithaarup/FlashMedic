@@ -12,7 +12,7 @@ Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW
 
 ## Architecture
 
-The new hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. The first subjects are Hud og væv and Hjerte og kredsløb. The implemented inventory and remaining subjects are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the original LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
+The new hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. The original Hud og væv and Hjerte og kredsløb pilots are joined by Kroppens grundprincipper, Bevægeapparatet, Respiration, Nervesystemet, Hormoner og blodsukker, Nyrer, væske og elektrolytter, and Fordøjelse og abdomen. This completes the guided body-system expansion; the remaining clinical and professional subjects are still in the retained library. The implemented inventory and remaining subjects are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the original LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
 `TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. Old `?lesson=` and `?course=` URLs still resolve to their original content in an enabled preview. The full legacy catalogue remains available from “Alle øvrige lektioner”. Original lessons are not silently converted into passed new topics.
 
@@ -28,11 +28,17 @@ Normal phone and desktop layouts are intended to fit one teaching step without s
 
 ## Illustrations and models
 
-Four unchanged originals are bundled locally: detailed skin and heart anatomy/conduction from Servier Medical Art (CC BY 4.0), and NIH BioArt's skin cross-section by Ryan Kissinger (public domain). Per-asset source pages, original hashes, licences, modifications, limits and region positions are in [THEORY_ILLUSTRATIONS.md](THEORY_ILLUSTRATIONS.md).
+The four original skin/heart illustrations remain unchanged. The foundational expansion adds 23 individually licensed originals, with different scales and perspectives for cells, skeleton, muscle, lungs, nervous system, glands, kidneys and digestive organs. Per-asset source pages, exact hashes, licences, original dimensions, limits and overlay positions are in [the original register](THEORY_ILLUSTRATIONS.md) and [the expansion register](THEORY_FOUNDATION_ILLUSTRATIONS.md). Images with source labels that would disclose identification answers are restricted to exploration. No downloaded original is repainted, mirrored or recompressed.
 
-Danish markers and functional explanations are UI overlays. During identification tasks, names and explanations stay hidden until submission; the enlarged view retains its selectable markers. Text buttons provide keyboard access and neutral positional descriptions. Source credit is visible below each learning figure, with full source/licence information in its dialog. Heart source resolution is limited; enlargement does not invent detail.
+Danish markers and functional explanations are UI overlays. During identification tasks, names and explanations stay hidden until submission; the enlarged view retains its selectable markers. The image's accessible description and enlargement text also use neutral assessment wording before submission, so teaching descriptions cannot disclose the answer. Full teaching descriptions return after submission. Text buttons provide keyboard access and neutral positional descriptions. Picture frames account for canvas padding and preserve the original aspect ratio, keeping markers aligned with the actual image. Source credit is visible below each learning figure, with full source/licence information in its dialog. Heart source resolution is limited; enlargement does not invent detail.
 
 Cardiac-output and relative oxygen-delivery models reuse existing calculations. Each adds a task, baseline comparison, visual response and explicit assumptions. Inputs are independent teaching variables, not a validated patient simulation or treatment targets. The oxygen model holds saturation at 98% and omits dissolved oxygen and abnormal haemoglobin.
+
+The ventilation model separates total minute ventilation from alveolar ventilation and the physiological dead-space component, including anatomical and alveolar dead space. It accepts independently adjustable frequency, tidal volume and dead space; volumes cannot become negative. It does not predict saturation, PaCO₂, fatigue or treatment needs. The fluid-balance model reuses measured input minus measured output, explicitly excluding unmeasured losses and inference of intravascular volume. Their compact controls preserve 44 px touch targets and keyboard range controls; existing training controls keep their previous default size. Web range values use the shared sans-serif font and tabular digits.
+
+Matching and classification show the current item and every selected pair. Reusing a one-to-one answer makes the move explicit, and the last change can be undone. Classification can assign multiple findings to the same category. Anatomy questions confirm a selected letter, allow clearing and changing it, and keep the same selection when the enlarged image is closed. Historical attempts display stored outcomes and the answer key without fabricating original draft choices.
+
+The subject library uses responsive pagination rather than compressing every subject into one desktop row. Saved topics and revision topics are paginated independently. Topic and subject circles retain their established meanings. All courses remain reachable when switching between phone and desktop dimensions.
 
 Comparison bars share a fixed scale covering the complete permitted input range. Their proportions continue to change at high slider values rather than flattening before the numerical output reaches its maximum.
 
@@ -42,7 +48,7 @@ The static P/QRS/T trace samples the existing ECG game's sinus model without cha
 
 Choices, multiple selection, ordering, matching, classification, numerical input, scales and short terminology reuse `patientCases/caseEngine.ts`. Theory adds licensed-image identification and explicit oral self-assessment. There is no AI answer evaluator, transcription, recording or paid API.
 
-Short answers use explicit synonyms and shared normalisation, avoiding substring matches that accept negated answers. Numerical questions accept Danish decimal commas and their stated tolerances. Open explanations use self-assessment against key points. Oral results remain labelled and counted separately from automatically graded answers.
+Short answers use explicit synonyms and shared normalisation, avoiding substring matches that accept negated answers. Numerical questions accept Danish decimal commas and their stated tolerances. Every numerical question includes the same sign toggle, allowing negative fluid-balance answers on mobile decimal keyboards without hinting which questions expect a negative answer. An unfinished minus sign is not a valid submission. Open explanations use self-assessment against key points. Oral results remain labelled and counted separately from automatically graded answers.
 
 Progress uses circles plus text/icons:
 
@@ -69,9 +75,9 @@ The existing cloud synchronisation code was inspected. Its event schema covers f
 
 Content is original Danish teaching text, not copied textbook passages. It explains mechanisms and misconceptions before clinical connections. Elev is the starting point; Behandler/Paramediciner material remains in the original library. Existing QBank exercises are reused through retained lesson links; new theory tasks provide additional formats.
 
-Per-step and per-question source IDs resolve to verified URLs. Claim/review notes are in [skin sources](theory-pilot-skin-sources.md) and [heart sources](theory-pilot-heart-sources.md). Fundamental anatomy/physiology, clinical principles and national/regional material have separate scope labels. The pilots introduce no regional treatment instructions, medication doses or treatment authorisation.
+Per-step and per-question source IDs resolve to verified URLs. Claim/review records for all guided courses are linked from [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md). Fundamental anatomy/physiology, clinical principles and national/regional material have separate scope labels. The expansion introduces no medication doses, regional treatment permissions or locally specific transport rules.
 
-Independent review is still required for anatomical placement, clinical interpretations, Danish terminology, question validity and usefulness. Source checking, another AI review and automated answer-key tests are not independent professional approval. Evaluate these two pilots with ambulance educators and learners before applying the pattern throughout the remaining curriculum.
+Independent review is still required for anatomical placement, clinical interpretations, Danish terminology, question validity and usefulness. Source checking, another AI review and automated answer-key tests are not independent professional approval. The owner reviewed the pilots on 14 December 2026 and authorised continuing the curriculum with more visual variety and clearer interaction. That authorisation is not a clinical sign-off or permission to expose theory publicly. Wider educator/learner evaluation remains outstanding.
 
 ## Verification
 
@@ -89,6 +95,8 @@ EXPO_PUBLIC_THEORY_PREVIEW=false node scripts/testBrowserAudit.mjs
 ```
 
 `validateTheoryLearning.ts` checks content links, IDs, every grading family, independent known-answer fixtures, progress semantics and original asset hashes. `testTheoryEcgTrace.ts` checks signal reuse/alignment. `testTheoryPracticeNavigation.ts` checks validated topic returns and owner isolation. `testTheoryReleaseGuard.mjs` exercises the production hold.
+
+`testTheorySystemsContent.ts` adds independently stated foundation, musculoskeletal, respiratory and neurological answer fixtures. `testTheoryEndocrineContent.ts` and `testTheoryRenalDigestiveContent.ts` cover the remaining new body systems. All three are included in `validate:theory-learning`, so PWA CI runs them. `testTheoryInteractionBrowser.mjs` exercises correction, undo, one-to-one and many-to-one pairing, anatomy selection, enlargement and keyboard use in the real exported player. `testTheoryCurriculumBrowser.mjs` measures every expanded learning step at 390×844 and 1280×800, exercises responsive subject pagination and changes model inputs. `testTheoryLearningOffline.mjs` now derives the complete illustration inventory and real lesson views instead of checking only the four pilot files. These join the existing account isolation, history, QBank return, legacy training and public-release guards.
 
 Browser checks cover layouts, question formats, resizing with an answer in progress, keyboard/focus, Back/Forward/reload, bookmarks/resume, retry history, two-account/guest race fixtures and actual service-worker/offline image loading. Existing public-app and legacy-theory checks remain. PWA CI runs both visibility modes. The module Firestore workflow is triggered by new progress/hook fixture changes, using only the isolated emulator. No production Firebase rules are changed or deployed.
 
