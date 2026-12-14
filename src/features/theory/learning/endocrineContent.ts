@@ -49,8 +49,8 @@ export const endocrineSubject: LearningSubject = {
         {
           id: "endo-hormones-two-routes", title: "To veje ud af samme kirtel",
           body: [
-            "Pancreas, bugspytkirtlen, har to opgaver. Fordøjelsessekret føres gennem en udførselsgang til tolvfingertarmen. Det er den eksokrine funktion.",
-            "Hormoner fra pancreas frigives til blodet. Det er den endokrine funktion. Følg udførselsgangen på figuren: den leder fordøjelsessekret, mens hormonerne transporteres med blodet.",
+            "Pancreas, bugspytkirtlen, sender fordøjelsessekret gennem en udførselsgang til tolvfingertarmen. Det er den eksokrine funktion.",
+            "Hormoner frigives direkte til blodet: den endokrine funktion. Følg sekretets vej gennem udførselsgangen på figuren.",
           ],
           sourceIds: ["endo-pancreas-physiology"],
           illustration: { id: "endocrine-pancreas", focus: ["pancreas", "pancreatic-duct", "duodenum"], caption: "Find kirtlen, udførselsgangen og dens forbindelse til tarmen." },
@@ -310,11 +310,11 @@ export const endocrineSubject: LearningSubject = {
         {
           id: "endo-dka-ketones", title: "Insulinmangel ændrer brændstoffet",
           body: [
-            "Ved udtalt insulinmangel bremses fedtnedbrydningen utilstrækkeligt. Flere frie fedtsyrer når leveren, som øger ketondannelsen. Modregulerende hormoner bidrager til forstyrrelsen.",
-            "Når ketonsyrer dannes hurtigere, end kroppen kan håndtere dem, udvikles en metabolisk acidose. DKA er derfor mere end høj glukose: ketoner og syre-base-forstyrrelse er centrale dele af tilstanden.",
+            "Ved udtalt insulinmangel øges fedtnedbrydningen, så flere frie fedtsyrer når leveren og omdannes til ketoner. Modregulerende hormoner forstærker processen.",
+            "Ophobning af ketonsyrer giver metabolisk acidose. DKA omfatter derfor både ketose og syre-base-forstyrrelse; glukosen alene afgør ikke tilstanden.",
           ],
           sourceIds: ["endo-hyperglycaemic-consensus", "endo-des-dka-2026"],
-          illustration: { id: "gi-liver", focus: ["liver"], caption: "Leveren omdanner fedtsyreprodukter til ketonstoffer; figuren viser organet, ikke selve reaktionsvejen." },
+          illustration: { id: "gi-liver", focus: ["liver"], caption: "Leveren omdanner fedtsyreprodukter til ketonstoffer." },
         },
         {
           id: "endo-dka-breathing", title: "Dyb respiration kan være kompensation",
