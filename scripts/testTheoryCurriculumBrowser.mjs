@@ -7,24 +7,76 @@ import { chromium } from "playwright";
 import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
 
 const viewports = [{ width: 390, height: 844 }, { width: 1280, height: 800 }];
-const newSubjects = subjects => subjects.filter(subject => !["skin", "heart"].includes(subject.id));
+const clinicalIds = new Set(["assessment", "cardiology", "respiratory-emergencies", "resuscitation", "infection"]);
 
-async function settledMetrics(page) {
+async function settledMetrics(page, rootTestId = "learning-step") {
   let previous, result;
   for (let frame = 0; frame < 20; frame++) {
-    result = await page.evaluate(async () => {
+    result = await page.evaluate(async testId => {
       await new Promise(resolveFrame => requestAnimationFrame(resolveFrame));
-      const step = document.querySelector('[data-testid="learning-step"]');
+      const step = document.querySelector(`[data-testid="${testId}"]`);
       let scroll = step?.parentElement;
       while (scroll && !["auto", "scroll"].includes(getComputedStyle(scroll).overflowY)) scroll = scroll.parentElement;
       const action = document.querySelector('[data-testid="learning-submit"]') ?? document.querySelector('[data-testid="learning-next"]');
       const bounds = action?.getBoundingClientRect();
-      return { client: scroll?.clientHeight, content: scroll?.scrollHeight, horizontal: document.documentElement.scrollWidth - innerWidth, actionTop: bounds?.top, actionBottom: bounds?.bottom, height: innerHeight };
-    });
+      return { client: scroll?.clientHeight, content: scroll?.scrollHeight, rootHeight: step?.getBoundingClientRect().height, horizontal: document.documentElement.scrollWidth - innerWidth, actionTop: bounds?.top, actionBottom: bounds?.bottom, height: innerHeight };
+    }, rootTestId);
     if (frame >= 3 && JSON.stringify(result) === JSON.stringify(previous)) return result;
     previous = result;
   }
   return result;
+}
+
+// These answers advance the actual UI to inspect every authored question. Medical
+// answer validity is checked independently in the clinical content fixtures.
+async function answerForLayout(page, question, measure) {
+  const scope = page.getByTestId("learning-question-" + question.kind);
+  const choose = text => scope.getByRole("button", { name: text, exact: true }).click();
+  switch (question.kind) {
+    case "choice": await choose(question.options.find(option => option.id === question.correct).text); break;
+    case "multi":
+      for (const id of question.correct) await scope.getByRole("checkbox", { name: question.options.find(option => option.id === id).text, exact: true }).click();
+      break;
+    case "order":
+      for (const id of question.correct) await choose(question.options.find(option => option.id === id).text);
+      break;
+    case "match": case "classify":
+      for (const item of question.kind === "match" ? question.left : question.items) {
+        await scope.getByTestId("learning-pair-row-" + item.id).click();
+        await scope.getByTestId("learning-pair-choice-" + question.correct[item.id]).click();
+        await measure("assigned-" + item.id);
+        if (question.id === "theory-cardiology-shock-volume-pump" && item.id === "bleed") {
+          await page.screenshot({ path: `artifacts/theory-clinical-shock-${page.viewportSize().width}.png` });
+        }
+      }
+      break;
+    case "number": await scope.getByTestId("learning-number").fill(String(question.answer).replace(".", ",")); break;
+    case "short": await scope.getByTestId("learning-short").fill(question.correct); break;
+    case "anatomy": await scope.getByTestId("anatomy-label-" + question.correct).click(); break;
+    case "scale": {
+      const slider = scope.getByRole("slider", { name: "Indstil dit svar", exact: true });
+      await slider.focus(); await slider.press("Home");
+      const steps = Math.round((question.answer - question.min) / question.step);
+      for (let i = 0; i < steps; i++) await slider.press("ArrowRight");
+      if (!steps) await slider.press("Enter");
+      break;
+    }
+    case "oral":
+      await choose("Vis vurderingspunkter");
+      await measure("rubric");
+      for (const point of question.points) await scope.getByRole("checkbox", { name: point, exact: true }).click();
+      break;
+    default: assert.fail("Unsupported clinical question: " + question.kind);
+  }
+  await measure("answered");
+  const submit = page.getByTestId("learning-submit");
+  assert.equal(await submit.isEnabled(), true, question.id + ": all required inputs are reachable");
+  await submit.click();
+  await page.getByTestId("learning-feedback").getByText(question.kind === "oral" ? "Din vurdering: punkterne er dækket" : "Korrekt", { exact: true }).waitFor({ state: "visible" });
+  const next = page.getByTestId("learning-next");
+  const bounds = await next.boundingBox();
+  assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= page.viewportSize().height + 1, question.id + ": next stays visible after feedback");
+  await next.click();
 }
 
 async function assertImageGeometry(page, frameId, label) {
@@ -49,7 +101,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
   await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
-  const errors = [], failures = [], metrics = [];
+  const errors = [], failures = [], metrics = [], assessmentMetrics = [];
   page.on("pageerror", error => errors.push(error.message));
   const go = async (subject, topic, step) => {
     await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
@@ -61,7 +113,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
     await page.getByTestId("flash-home-menu").waitFor({ state: "visible" });
     await page.evaluate(() => document.fonts.ready);
-    for (const viewport of viewports) {
+    for (const [viewportIndex, viewport] of viewports.entries()) {
       await page.setViewportSize(viewport);
       await page.goto(`${origin}/#/theory`);
       const grid = page.getByTestId("learning-subject-grid");
@@ -76,15 +128,40 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
         await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, old);
       }
       assert.equal(seen.size, subjects.length, "Pagination must keep every subject reachable at " + viewport.width);
-      for (const subject of newSubjects(subjects)) for (const topic of subject.topics) for (const step of topic.steps) {
+      for (const subject of subjects) for (const topic of subject.topics) for (const step of topic.steps) {
         await go(subject, topic, step);
         const measured = await settledMetrics(page);
         if (step.illustration) await assertImageGeometry(page, "theory-art-frame", step.id);
+        if (step.id === "acute-anaphylaxis-airway") await page.screenshot({ path: `artifacts/theory-clinical-airway-${viewport.width}.png` });
         const entry = { viewport: viewport.width, subject: subject.id, topic: topic.id, step: step.id, ...measured };
         metrics.push(entry);
         if (!measured.client || measured.content > measured.client + 2 || measured.horizontal > 1 || measured.actionTop < 0 || measured.actionBottom > measured.height + 1) failures.push(entry);
       }
-      await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, failures }, null, 2));
+      for (const subject of subjects.filter(item => clinicalIds.has(item.id))) for (const topic of subject.topics) {
+        await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&test=1`);
+        if (viewportIndex === 0) {
+          await page.getByRole("button", { name: "Start emnetest", exact: true }).click();
+        } else {
+          // Wait for persisted history to load before beginning the second
+          // viewport's attempt; the initial loading shell can briefly show Start.
+          await page.getByTestId("learning-result").waitFor({ state: "visible" });
+          await page.getByRole("button", { name: "Prøv emnetesten igen", exact: true }).click();
+        }
+        for (const question of topic.assessment) {
+          const rootTestId = "learning-question-" + question.kind;
+          await page.getByTestId(rootTestId).getByRole("heading", { name: question.prompt, exact: true }).waitFor({ state: "visible" });
+          const measure = async state => {
+            const measured = await settledMetrics(page, rootTestId);
+            const entry = { viewport: viewport.width, subject: subject.id, topic: topic.id, question: question.id, state, ...measured };
+            assessmentMetrics.push(entry);
+            if (!measured.client || measured.content > measured.client + 2 || measured.horizontal > 1 || measured.actionTop < 0 || measured.actionBottom > measured.height + 1) failures.push(entry);
+          };
+          await measure("empty");
+          await answerForLayout(page, question, measure);
+        }
+        await page.getByTestId("learning-result").waitFor({ state: "visible" });
+      }
+      await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
       const lung = subjects.find(subject => subject.id === "respiration");
       const lungTopic = lung.topics.find(topic => topic.steps.some(step => step.model?.kind === "ventilation"));
       const modelStep = lungTopic.steps.find(step => step.model?.kind === "ventilation");
@@ -151,11 +228,14 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     await page.getByRole("button", { name: "Forrige fag", exact: true }).focus();
     await page.keyboard.press("Enter");
     await page.getByTestId("learning-subject-" + subjects[0].id).waitFor({ state: "visible" });
-    await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, failures }, null, 2));
+    await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
     assert.deepEqual(errors, [], "No runtime errors in the expanded curriculum");
     assert.deepEqual(failures, [], "Routine learning steps must fit on phone and desktop: " + JSON.stringify(failures));
-    console.log(`Theory curriculum: ${metrics.length} actual step/viewport combinations, all subjects reachable, ventilation and fluid-balance controls, figures and fixed navigation passed.`);
-  } finally { await context.close(); }
+    console.log(`Theory curriculum: ${metrics.length} actual step/viewport combinations and ${assessmentMetrics.length} clinical question states, all subjects reachable, model controls, figures and fixed navigation passed.`);
+  } finally {
+    await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
+    await context.close();
+  }
 }
 
 async function standalone() {

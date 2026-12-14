@@ -269,7 +269,7 @@ export const heartSubject: LearningSubject = {
             "Lungevenerne fører blodet til venstre atrium. Karbetegnelsen ændres ikke, fordi blodet nu er mere iltrigt: vener fører blod mod hjertet.",
           ],
           sourceIds: ["heart-nhlbi-flow", "heart-pathways", "heart-vessels"],
-          illustration: { id: "heart-internal", focus: ["rv", "la", "pulmonary-veins"], caption: "Lungerne forbinder højre ventrikels udløb med venstre atriums indløb." },
+          illustration: { id: "resp-alveoli", focus: ["pulmonary-arteriole", "capillary-bed", "pulmonary-venule"], caption: "Følg blodets vej gennem kapillærnettet tæt omkring alveolerne." },
         },
         {
           id: "blood-flow-body",
@@ -631,6 +631,7 @@ export const heartSubject: LearningSubject = {
             "Saturation beskriver, hvor stor en andel af hæmoglobinets iltbindingssteder der er besat. Den fortæller ikke, hvor meget hæmoglobin der findes i en liter blod.",
           ],
           sourceIds: ["heart-erythrocytes", "heart-oxygen"],
+          illustration: { id: "resp-alveolar-wall", focus: ["erythrocyte", "capillary"], caption: "Ilt fra alveolen kan bindes til hæmoglobinet i kapillærens erytrocytter." },
           terms: [{ term: "Saturation", definition: "Andelen af hæmoglobinets tilgængelige bindingssteder, der er besat af ilt." }],
         },
         {
@@ -658,6 +659,7 @@ export const heartSubject: LearningSubject = {
             "Vævene skal også kunne trække ilten ud og bruge den. Et samlet regnetal kan derfor ikke afgøre, om hvert organ får eller udnytter den ilt, det har brug for.",
           ],
           sourceIds: ["heart-oxygen", "heart-regulation"],
+          illustration: { id: "body-cell", focus: ["mitochondrion"], caption: "Vævenes celler skal også kunne udnytte den ilt, blodet leverer." },
         },
       ],
       assessment: [
@@ -734,6 +736,7 @@ export const heartSubject: LearningSubject = {
             "Den øgede karmodstand kan hjælpe med at holde blodtrykket oppe, mens blodflowet til huden falder. Derfor kan kold, bleg hud og tiltagende uro være betydningsfulde, selv før et tydeligt blodtryksfald.",
           ],
           sourceIds: ["heart-regulation", "heart-pressure-flow"],
+          illustration: { id: "skin-servier", focus: ["capillaries"], caption: "De små kar i dermis forbinder kredsløbets fordeling med hudens blodforsyning." },
         },
         {
           id: "perfusion-observations",

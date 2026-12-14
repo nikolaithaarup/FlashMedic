@@ -7,9 +7,19 @@ import { neuroSubject } from "./neuroContent";
 import { endocrineSubject } from "./endocrineContent";
 import { renalSubject } from "./renalContent";
 import { digestionSubject } from "./digestionContent";
+import { assessmentSubject } from "./assessmentContent";
+import { cardiologySubject } from "./cardiologyContent";
+import { respiratoryEmergenciesSubject } from "./respiratoryEmergenciesContent";
+import { resuscitationSubject } from "./resuscitationContent";
+import { infectionSubject } from "./infectionContent";
 import type { LearningSubject } from "./types";
 
-export const learningSubjects: readonly LearningSubject[] = [foundationsLearningSubject, skinSubject, heartSubject, musculoskeletalSubject, respirationSubject, neuroSubject, endocrineSubject, renalSubject, digestionSubject];
+export const learningSubjects: readonly LearningSubject[] = [
+  foundationsLearningSubject, skinSubject, heartSubject, musculoskeletalSubject,
+  respirationSubject, neuroSubject, endocrineSubject, renalSubject, digestionSubject,
+  assessmentSubject, cardiologySubject, respiratoryEmergenciesSubject,
+  resuscitationSubject, infectionSubject,
+];
 export const learningTopics = learningSubjects.flatMap(subject => subject.topics);
 export const subjectById = (id?: string | null) => learningSubjects.find(subject => subject.id === id);
 export const topicById = (id?: string | null) => learningTopics.find(topic => topic.id === id);
