@@ -32,6 +32,7 @@ import StatsScreen from "../src/features/stats/StatsScreen";
 
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
 import TheoryScreen from "../src/features/theory/TheoryScreen";
+import { THEORY_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
 import { lessonById } from "../src/features/theory/lessons";
 import { lessonPracticePath, questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
 import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
@@ -175,6 +176,7 @@ function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
   const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
+  if (!THEORY_PREVIEW_ENABLED && exact === "theory") return "home";
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
   return exact ?? "home";
 }
@@ -316,7 +318,7 @@ export default function Index() {
     window.history.replaceState(
       { flashMedic: true, screen: initialScreen, depth: 0 },
       "",
-      initialScreen === "theory" || initialScreen === "questionBank" ? window.location.pathname + window.location.hash : SCREEN_PATHS[initialScreen],
+      initialScreen === "theory" || initialScreen === "questionBank" ? window.location.pathname + publicLearningHash(window.location.hash) : SCREEN_PATHS[initialScreen],
     );
     historyReadyRef.current = true;
     if (initialScreen !== "home") {
@@ -330,7 +332,7 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const nextScreen = ownedState ? state.screen! : screenForBrowserLocation();
+      const nextScreen = ownedState && (THEORY_PREVIEW_ENABLED || state.screen !== "theory") ? state.screen! : screenForBrowserLocation();
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
@@ -338,7 +340,9 @@ export default function Index() {
         event.stopImmediatePropagation();
         // A pasted/in-page hash link has no app history marker. Adopt that
         // known route without pretending it has an app-owned Back destination.
-        if (!ownedState) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: 0 }, "", window.location.href);
+        const safeHash = publicLearningHash(window.location.hash);
+        if (safeHash !== window.location.hash) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: state?.depth ?? 0 }, "", window.location.pathname + safeHash);
+        else if (!ownedState) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: 0 }, "", window.location.href);
       }
       historyDepthRef.current = state?.depth ?? 0;
       suppressHistoryPushRef.current = screenRef.current !== nextScreen;
@@ -393,6 +397,7 @@ export default function Index() {
   const [lessonPractice,setLessonPractice] = useState<{owner:string;lessonId:string}|null>(null);
   const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
   const navigateDesktop = (destination: DesktopDestination) => {
+    if (!THEORY_PREVIEW_ENABLED && destination === "theory") return;
     const target = DESKTOP_ROUTES[destination];
     if (target === screen && ["home", "stats", "profile", "contact"].includes(target)) return;
     setLessonPractice(null);
@@ -405,7 +410,7 @@ export default function Index() {
     setScreen(target);
   };
   const explicitBankRoute = Platform.OS === "web" && typeof window !== "undefined" && screen === "questionBank" && window.location.hash.split("?")[0] === "#/question-bank";
-  const activeTheoryLesson = explicitBankRoute ? questionBankLessonFromHash(window.location.hash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined;
+  const activeTheoryLesson = THEORY_PREVIEW_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(window.location.hash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
   const returnFromQuestionBank = () => {
     if (activeTheoryLesson && trainingOwner) {
       setLessonPractice({ owner: trainingOwner, lessonId: activeTheoryLesson.id });
@@ -1511,7 +1516,7 @@ export default function Index() {
     );
   }
 
-  if (screen === "theory" && trainingOwner) {
+  if (THEORY_PREVIEW_ENABLED && screen === "theory" && trainingOwner) {
     return <TheoryScreen key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} onBack={()=>navigateBack("home")} onPractice={lesson=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
@@ -1643,7 +1648,7 @@ export default function Index() {
       onOpenProfile={() => setScreen("profile")}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
-      onOpenTheory={()=>{setLessonPractice(null);setScreen("theory");}}
+      onOpenTheory={THEORY_PREVIEW_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
       onOpenQuestionBank={() => {setLessonPractice(null);setScreen("questionBank");}}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
       onOpenPatientCases={() => setScreen("patientCases")}

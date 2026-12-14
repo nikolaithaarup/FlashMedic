@@ -8,6 +8,7 @@ import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
 
+const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
 const origin = "http://127.0.0.1:4173";
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wav": "audio/wav", ".webp": "image/webp" };
@@ -58,6 +59,7 @@ async function run() {
       await page.getByTestId("flash-contact-details-toggle").click();
       const message = page.getByRole("textbox", { name: "Besked", exact: true });
       await message.fill("Lokal browser regressionstest");
+      await message.scrollIntoViewIfNeeded();
       await assertVisibleInViewport(message, viewport);
       await page.screenshot({ path: "artifacts/contact-" + viewport.width + ".png" });
       await navigation("Statistik").click();
@@ -76,6 +78,7 @@ async function run() {
       await assertVisibleInViewport(nav, viewport);
       const navBox = await nav.boundingBox();
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
+      if (theoryPreview) {
       await page.getByTestId("flash-home-group-core").getByRole("button",{name:/^Faglig teori(?:\.|$)/}).click();
       await page.getByTestId("theory-course-circulation").click();
       await page.getByTestId("theory-lesson-cardiac-output").click();
@@ -107,6 +110,19 @@ async function run() {
       assert.equal(await page.getByTestId("theory-lesson").count(),0,"Forward to the library must not reopen a stale focused lesson");
       await page.goBack();
       await page.getByTestId("flash-home-group-core").waitFor({state:"visible"});
+      } else {
+        assert.equal(await page.getByRole("button",{name:/^Faglig teori(?:\.|$)/}).count(),0,"Theory is not visible in public navigation");
+        await page.goto(origin+"/#/theory?lesson=heart-anatomy");
+        await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
+        assert.equal(await page.getByTestId("theory-library").count(),0);
+        assert.equal(new URL(page.url()).hash,"");
+        await page.goto(origin+"/#/question-bank?lesson=heart-anatomy");
+        await page.getByTestId("question-bank-setup").waitFor({state:"visible"});
+        assert.equal(new URL(page.url()).hash,"#/question-bank");
+        assert.equal(await page.getByTestId("question-bank-lesson-focus").count(),0);
+        await page.goto(origin);
+        await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
+      }
       if (viewport.width === 430) {
         for (const id of ["core","specialised","challenges"]) await page.getByTestId("flash-home-group-"+id).waitFor({state:"visible"});
         await page.getByRole("button", { name: "EKG-træning", exact: true }).click();
@@ -248,8 +264,10 @@ async function run() {
       } finally { await context.close(); }
     }
     await assertTheoryStorage(browser, origin);
-    await assertTheoryBrowser(browser, origin);
-    await assertTheoryProgressBrowser(browser, origin);
+    if (theoryPreview) {
+      await assertTheoryBrowser(browser, origin);
+      await assertTheoryProgressBrowser(browser, origin);
+    }
     await assertDesktopBrowser(browser, origin);
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
