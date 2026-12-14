@@ -35,6 +35,7 @@ import TheoryScreen from "../src/features/theory/TheoryScreen";
 import { lessonById } from "../src/features/theory/lessons";
 import { lessonPracticePath, questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
 import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
+import { DesktopShell, type DesktopDestination } from "../src/ui/DesktopShell";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
   createExamAnswer,
@@ -150,6 +151,21 @@ const SCREEN_PATHS: Record<Screen, string> = {
   questionBank: "/#/question-bank",
   theory: "/#/theory",
 };
+
+const DESKTOP_ROUTES: Record<DesktopDestination, Screen> = {
+  home: "home", theory: "theory", flashcards: "flashcardsHome", qbank: "questionBank",
+  cases: "patientCases", ekg: "ekgTrainingHome", drug: "drugCalcHome", vgas: "bloodGasTrainingHome",
+  challenges: "weeklyHome", stats: "stats", settings: "profile", contact: "contact",
+};
+function desktopDestination(screen: Screen): DesktopDestination {
+  if (["flashcardsHome", "quiz", "examSummary"].includes(screen)) return "flashcards";
+  if (screen.startsWith("ekg")) return "ekg";
+  if (screen.startsWith("bloodGas")) return "vgas";
+  if (screen.startsWith("drugCalc")) return "drug";
+  if (screen.startsWith("weekly")) return "challenges";
+  return ({ theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
+}
+const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
 const PATH_SCREENS = new Map(
   Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen as Screen]),
@@ -375,6 +391,19 @@ export default function Index() {
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
   const [lessonPractice,setLessonPractice] = useState<{owner:string;lessonId:string}|null>(null);
+  const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
+  const navigateDesktop = (destination: DesktopDestination) => {
+    const target = DESKTOP_ROUTES[destination];
+    if (target === screen && ["home", "stats", "profile", "contact"].includes(target)) return;
+    setLessonPractice(null);
+    if (Platform.OS === "web" && `${window.location.pathname}${window.location.hash}` !== SCREEN_PATHS[target]) {
+      historyDepthRef.current = (window.history.state?.depth ?? historyDepthRef.current) + 1;
+      suppressHistoryPushRef.current = false;
+      window.history.pushState({ flashMedic: true, screen: target, depth: historyDepthRef.current }, "", SCREEN_PATHS[target]);
+    }
+    setDesktopNavigationKey(value => value + 1);
+    setScreen(target);
+  };
   const explicitBankRoute = Platform.OS === "web" && typeof window !== "undefined" && screen === "questionBank" && window.location.hash.split("?")[0] === "#/question-bank";
   const activeTheoryLesson = explicitBankRoute ? questionBankLessonFromHash(window.location.hash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined;
   const returnFromQuestionBank = () => {
@@ -1250,6 +1279,7 @@ export default function Index() {
     handleStartExamMode();
   };
 
+  const renderScreen = () => {
   // ---------- SCREENS ----------
   // Wait for Firebase and the stored profile before displaying any app route.
   if (!profileBootstrapReady || !minimumSplashElapsed) {
@@ -1622,4 +1652,8 @@ export default function Index() {
       onOpenBloodGasTraining={() => setScreen("bloodGasTrainingHome")}
     />
   );
+  };
+  return <DesktopShell enabled={profileBootstrapReady && minimumSplashElapsed && Boolean(profile) && screen !== "auth"} active={desktopDestination(screen)} focused={FOCUSED_DESKTOP_SCREENS.has(screen)} onNavigate={navigateDesktop}>
+    <React.Fragment key={desktopNavigationKey}>{renderScreen()}</React.Fragment>
+  </DesktopShell>;
 }

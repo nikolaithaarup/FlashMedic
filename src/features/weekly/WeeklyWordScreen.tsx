@@ -32,6 +32,7 @@ import {
 } from "./WeeklyGameUI";
 
 import { auth } from "../../firebase/firebase";
+import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
   createDirectWeeklyBundle,
   type ResolvedWeeklyBundle,
@@ -245,7 +246,11 @@ export function WeeklyWordScreen({
     setTotalScore(0);
   };
 
-  const lockAndExit = async () => {
+  const activeRun = (started || finished) && (!finished || round < maxRounds);
+  const exitingRef = useRef(false);
+  const lockAndExit = async (proceed: () => void) => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     setForceLocked(true);
     if (!lock.ignoreLocks) {
       try {
@@ -257,12 +262,13 @@ export function WeeklyWordScreen({
     }
 
     hardResetUi();
-    onBack();
+    proceed();
   };
 
-  const handleBack = () => {
-    if ((started || finished) && (!finished || round < maxRounds)) {
-      if(Platform.OS==='web'&&typeof window!=='undefined'){if(window.confirm('Afslut spil? Du har kun én chance pr. uge.'))void lockAndExit();return;}
+  const requestExit = (proceed: () => void) => {
+    if (exitingRef.current) return;
+    if (startingRef.current || activeRun) {
+      if(Platform.OS==='web'&&typeof window!=='undefined'){if(window.confirm('Afslut spil? Du har kun én chance pr. uge.'))void lockAndExit(proceed);return;}
       Alert.alert(
         "Afslut spil?",
         "Er du sikker på, at du vil afslutte spillet? Du har kun én chance pr. uge.",
@@ -271,15 +277,18 @@ export function WeeklyWordScreen({
           {
             text: "Ja",
             style: "destructive",
-            onPress: () => void lockAndExit(),
+            onPress: () => void lockAndExit(proceed),
           },
         ],
       );
       return;
     }
     hardResetUi();
-    onBack();
+    proceed();
   };
+
+  const handleBack = () => requestExit(onBack);
+  useDesktopNavigationGuard(requestExit);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -375,6 +384,7 @@ export function WeeklyWordScreen({
       }
     }
 
+    if (exitingRef.current) { startingRef.current = false; return; }
     startRound(firstRound, true);
     startingRef.current = false;
   };
@@ -466,6 +476,7 @@ export function WeeklyWordScreen({
   // ---------- Render ----------
   return (
     <WeeklyGameFrame
+      focusNavigation={activeRun}
       onBack={handleBack}
       keyboardAware
       subtitle="Find ugens ambulancefaglige ord"

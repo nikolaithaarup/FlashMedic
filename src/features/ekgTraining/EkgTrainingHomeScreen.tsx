@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 
 import {
   Borders,
@@ -183,6 +183,8 @@ export function EkgTrainingHomeScreen({
   imageDrillCount,
   imageDrillLoading,
 }: Props) {
+  const { width } = useWindowDimensions();
+  const desktop = Platform.OS === "web" && width >= 1100;
   const [view, setView] = useState<"landing" | "reference" | "game">(
     "landing",
   );
@@ -211,7 +213,7 @@ export function EkgTrainingHomeScreen({
 
   return (
     <>
-      <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="ekg-training-screen">
+      <Screen backgroundVariant="quiet" width={desktop && view === "landing" ? "wide" : "reading"} contentContainerStyle={styles.content} testID="ekg-training-screen">
         <StatusBar style="light" />
         <ToolPageHeader compact
           backLabel={
@@ -224,14 +226,18 @@ export function EkgTrainingHomeScreen({
         />
 
         {view === "landing" ? (
-          <View style={styles.secondaryList}>
-            <SectionHeader compact label="TRÆNING"/>
-            <MenuGroup testID="ekg-training-menu" items={[
-              {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
-              {id:"analysis",title:"EKG-analyse",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
-            ]}/>
-            <SectionHeader compact label="TEORI"/>
-            <MenuGroup testID="ekg-theory-menu" items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
+          <View style={[styles.secondaryList, desktop && styles.landingColumns]}>
+            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
+              <SectionHeader compact label="TRÆNING"/>
+              <MenuGroup testID="ekg-training-menu" items={[
+                {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
+                {id:"analysis",title:"EKG-analyse",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
+              ]}/>
+            </View>
+            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
+              <SectionHeader compact label="TEORI"/>
+              <MenuGroup testID="ekg-theory-menu" items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
+            </View>
           </View>
         ) : null}
 
@@ -330,6 +336,9 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   secondaryList: { flexDirection: "column", width: "100%", gap: Spacing.sm },
+  landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
+  landingGroup: { minWidth: 0, gap: Spacing.sm },
+  landingColumn: { flex: 1 },
   methodCard: {
     marginTop: Spacing.md,
     marginBottom: Spacing.md,

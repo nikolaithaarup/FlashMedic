@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import React, { type ReactNode, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import {
   Borders,
@@ -148,6 +148,8 @@ export function BloodGasTrainingHomeScreen({
   onStartValueTrainer,
   onStartPatternTrainer,
 }: Props) {
+  const { width } = useWindowDimensions();
+  const desktop = Platform.OS === "web" && width >= 1100;
   const [view, setView] = useState<"landing" | "method" | "reference">(
     "landing",
   );
@@ -175,7 +177,7 @@ export function BloodGasTrainingHomeScreen({
   };
 
   return (
-    <Screen backgroundVariant="quiet"
+    <Screen backgroundVariant="quiet" width={desktop && view === "landing" ? "wide" : "reading"}
       contentContainerStyle={styles.content}
       testID="blood-gas-training-screen"
     >
@@ -192,17 +194,21 @@ export function BloodGasTrainingHomeScreen({
 
       {view === "landing" ? (
         <>
-          <View style={styles.secondaryList}>
-            <SectionHeader compact label="TRÆNING"/>
-            <MenuGroup testID="vgas-training-menu" items={[
-              {id:"value",title:"Tolk en blodgas",description:"Værdier og kliniske fund",testID:"start-blood-gas-value-trainer",onPress:onStartValueTrainer},
-              {id:"pattern",title:"Forudsig værdier",description:"Syre-base-forstyrrelser",testID:"start-blood-gas-pattern-trainer",onPress:onStartPatternTrainer},
-            ]}/>
-            <SectionHeader compact label="TEORI"/>
-            <MenuGroup testID="vgas-theory-menu" items={[
-              {id:"method",title:"Syre-base-metoden",onPress:()=>{setMethodStep(0);setView("method");}},
-              {id:"reference",title:"Opslagsværk",onPress:()=>setView("reference")},
-            ]}/>
+          <View style={[styles.secondaryList, desktop && styles.landingColumns]}>
+            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
+              <SectionHeader compact label="TRÆNING"/>
+              <MenuGroup testID="vgas-training-menu" items={[
+                {id:"value",title:"Tolk en blodgas",description:"Værdier og kliniske fund",testID:"start-blood-gas-value-trainer",onPress:onStartValueTrainer},
+                {id:"pattern",title:"Forudsig værdier",description:"Syre-base-forstyrrelser",testID:"start-blood-gas-pattern-trainer",onPress:onStartPatternTrainer},
+              ]}/>
+            </View>
+            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
+              <SectionHeader compact label="TEORI"/>
+              <MenuGroup testID="vgas-theory-menu" items={[
+                {id:"method",title:"Syre-base-metoden",onPress:()=>{setMethodStep(0);setView("method");}},
+                {id:"reference",title:"Opslagsværk",onPress:()=>setView("reference")},
+              ]}/>
+            </View>
           </View>
         </>
       ) : null}
@@ -446,6 +452,9 @@ const styles = StyleSheet.create({
   content: { paddingBottom: Spacing.xl },
   trainerCard: { gap: Spacing.md, marginBottom: Spacing.md },
   secondaryList: { width: "100%", gap: Spacing.sm },
+  landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
+  landingGroup: { minWidth: 0, gap: Spacing.sm },
+  landingColumn: { flex: 1 },
   eyebrow: {
     color: ColorTokens.accent.muted,
     fontFamily: Typography.families.sans,

@@ -1,0 +1,203 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+
+const desktop = { width: 1280, height: 800 };
+const mobile = { width: 430, height: 780 };
+const destinations = ["home", "theory", "flashcards", "qbank", "cases", "ekg", "drug", "vgas", "challenges", "stats", "settings", "contact"];
+
+/** Real offline guest UI; the caller owns the server, export and browser. */
+export async function assertDesktopBrowser(browser, origin) {
+  const context = await browser.newContext({ viewport: desktop, serviceWorkers: "block", reducedMotion: "reduce" });
+  await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  const page = await context.newPage();
+  const button = name => page.getByRole("button", { name, exact: true });
+  const nav = id => page.getByTestId("desktop-nav-" + id);
+  const rail = page.getByTestId("flash-desktop-navigation");
+  const toggle = page.getByTestId("desktop-nav-toggle");
+  const text = async locator => (await locator.textContent()).replace(/\s+/g, " ").trim();
+
+  async function expectRail(width) {
+    await rail.waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(expected => {
+      const element = document.querySelector('[data-testid="flash-desktop-navigation"]');
+      return element && Math.abs(element.getBoundingClientRect().width - expected) < 1;
+    }, width);
+    const railBox = await rail.boundingBox();
+    const bodyBox = await page.getByTestId("desktop-shell-body").boundingBox();
+    assert.ok(railBox && bodyBox && bodyBox.x >= railBox.x + railBox.width - 1, "Content must start beside the rail");
+    assert.ok(Math.abs(bodyBox.x + bodyBox.width - page.viewportSize().width) <= 2, "Content must use the remaining window width");
+    assert.equal(await page.getByTestId("flash-bottom-navigation").count(), 0, "Desktop must not duplicate mobile navigation");
+    for (const id of destinations) assert.equal(await nav(id).count(), 1, "Persistent destination: " + id);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, "No horizontal page overflow");
+  }
+
+  async function expectInViewport(locator) {
+    await locator.scrollIntoViewIfNeeded();
+    const box = await locator.boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, "Control remains reachable inside the window: " + JSON.stringify(box));
+  }
+
+  async function resizeSession(assertState) {
+    await page.setViewportSize(mobile);
+    await rail.waitFor({ state: "hidden" });
+    await assertState();
+    await page.setViewportSize(desktop);
+    await expectRail(72);
+    await assertState();
+  }
+
+  try {
+    await page.goto(origin);
+    await button("Fortsæt som gæst").click({ timeout: 30000 });
+    await expectRail(224);
+    for (const id of ["core", "specialised", "challenges"]) {
+      await page.getByTestId("flash-home-group-" + id).waitFor({ state: "visible" });
+    }
+
+    // Both pointer hover and keyboard focus reveal compact destination labels.
+    await toggle.click();
+    await expectRail(72);
+    await nav("qbank").hover();
+    const tooltip = page.getByTestId("desktop-nav-tooltip");
+    await tooltip.getByText("Spørgsmålsbank", { exact: true }).waitFor({ state: "visible" });
+    const tooltipBox = await tooltip.boundingBox();
+    const compactBox = await rail.boundingBox();
+    assert.ok(tooltipBox && compactBox && tooltipBox.x >= compactBox.x + compactBox.width, "Compact tooltip is outside the scrollable rail");
+    await page.mouse.move(450, 30);
+    await nav("ekg").focus();
+    await tooltip.getByText("EKG", { exact: true }).waitFor({ state: "visible" });
+    await page.keyboard.press("Tab");
+    assert.equal(await nav("drug").evaluate(element => element === document.activeElement), true, "Compact controls follow the visible module order by keyboard");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await nav("ekg").evaluate(element => element === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    await page.getByTestId("ekg-training-menu").waitFor({ state: "visible" });
+    await expectRail(224);
+
+    // Resetting the current module must not add another copy of its URL.
+    const ekgHistory = await page.evaluate(() => ({ length: history.length, depth: history.state?.depth }));
+    for (let i = 0; i < 2; i++) {
+      await nav("ekg").click();
+      await page.getByTestId("ekg-training-menu").waitFor({ state: "visible" });
+    }
+    assert.deepEqual(await page.evaluate(() => ({ length: history.length, depth: history.state?.depth })), ekgHistory);
+    await page.goBack();
+    await page.getByTestId("flash-home-menu").waitFor({ state: "visible" });
+    assert.equal(new URL(page.url()).hash, "", "A single Back returns Home after repeated EKG selection");
+    await expectRail(224);
+
+    // Sidebar navigation remounts screens, while the parent-owned draft survives.
+    const draft = "Desktopnavigation: denne besked skal bevares.";
+    await nav("contact").click();
+    await page.getByTestId("flash-contact-details-toggle").click();
+    await page.getByRole("textbox", { name: "Besked", exact: true }).fill(draft);
+    await nav("stats").click();
+    await page.getByTestId("flash-statistics").waitFor({ state: "visible" });
+    await expectRail(224);
+    await nav("contact").click();
+    await page.getByTestId("flash-contact-details-toggle").click();
+    assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), draft);
+
+    // QBank compacts only once a deck is active; toggling/resizing keeps its answer.
+    await nav("qbank").click();
+    await page.getByTestId("question-bank-setup").waitFor({ state: "visible" });
+    await expectRail(224);
+    await button("Hurtig træning · 10 spørgsmål").click();
+    await page.getByTestId("question-bank-session").waitFor({ state: "visible" });
+    await expectRail(72);
+    const prompt = await text(page.getByTestId("question-bank-prompt"));
+    await page.getByTestId("question-bank-choice-0").click();
+    await button("Tjek svar").click();
+    await page.getByTestId("question-bank-feedback").waitFor({ state: "visible" });
+    const feedback = await text(page.getByTestId("question-bank-feedback"));
+    const assertBankAnswer = async () => {
+      assert.equal(await text(page.getByTestId("question-bank-prompt")), prompt);
+      assert.equal(await text(page.getByTestId("question-bank-feedback")), feedback);
+      await button("Næste spørgsmål").waitFor({ state: "visible" });
+    };
+    await toggle.click();
+    await expectRail(224);
+    await assertBankAnswer();
+    await toggle.click();
+    await expectRail(72);
+    await resizeSession(assertBankAnswer);
+    await nav("vgas").click();
+    await page.getByTestId("vgas-training-menu").waitFor({ state: "visible" });
+    await expectRail(224);
+    await nav("qbank").click();
+    await page.getByTestId("question-bank-setup").waitFor({ state: "visible" });
+    assert.equal(await page.getByTestId("question-bank-session").count(), 0, "Sidebar returns to the module landing");
+
+    // The global flashcard state and revealed card survive the breakpoint too.
+    await nav("flashcards").click();
+    await button("Blandede kort").click();
+    await button("Vis svar").click();
+    await page.getByText("SVAR", { exact: true }).waitFor({ state: "visible" });
+    await button("Kunne").waitFor({ state: "visible" });
+    await expectRail(72);
+    const answerSurface = () => page.getByText("SVAR", { exact: true }).locator("..");
+    const revealedCard = await text(answerSurface());
+    assert.ok(revealedCard.length > 10, "The visible card includes its question and answer");
+    await resizeSession(async () => {
+      await button("Kunne").waitFor({ state: "visible" });
+      assert.equal(await text(answerSurface()), revealedCard);
+    });
+    await nav("theory").click();
+    await page.getByTestId("theory-library").waitFor({ state: "visible" });
+    await expectRail(224);
+    await nav("flashcards").click();
+    await button("Blandede kort").waitFor({ state: "visible" });
+
+    // A selected case registers focus; its unsubmitted input remains untouched.
+    await nav("cases").click();
+    const cases = page.getByTestId("patient-cases-screen");
+    await cases.getByRole("button", { name: /^Elev\./ }).click();
+    await cases.getByRole("textbox", { name: "Søg i patientcases", exact: true }).fill("Forvirret ved morgenbordet");
+    await cases.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
+    const caseAnswer = page.getByRole("textbox", { name: "Skriv kort fagligt svar", exact: true });
+    await caseAnswer.fill("Blodsukker");
+    await expectRail(72);
+    await resizeSession(async () => assert.equal(await caseAnswer.inputValue(), "Blodsukker"));
+    await nav("ekg").click();
+    await expectRail(224);
+
+    // EKG game is an internal view, so this covers Screen's focus registration.
+    await page.getByTestId("ekg-training-menu").getByRole("button", { name: /^Rytmespil\./ }).click();
+    await page.getByTestId("rhythm-mode-rounds").click();
+    await page.getByTestId("difficulty-behandler").click();
+    await page.getByTestId("difficulty-start").click();
+    await page.getByText("Hvilken rytme ser du?", { exact: true }).waitFor({ state: "visible" });
+    await expectRail(72);
+    await button("Pause").click();
+    await button("Afspil").waitFor({ state: "visible" });
+    await nav("drug").click();
+    await page.getByTestId("drug-calc-home-screen").waitFor({ state: "visible" });
+    await expectRail(224);
+    await nav("ekg").click();
+    await page.getByTestId("ekg-training-menu").waitFor({ state: "visible" });
+    assert.equal(await page.getByTestId("ekg-rhythm-game-screen").count(), 0, "Sidebar opens EKG's landing after an internal game");
+
+    // A short desktop window must scroll its rail independently, including utilities.
+    await page.setViewportSize({ width: 1440, height: 420 });
+    await expectRail(224);
+    for (const [id, screenId] of [["stats", "flash-statistics"], ["settings", "flash-settings"], ["contact", "flash-contact-screen"]]) {
+      await expectInViewport(nav(id));
+      await nav(id).click();
+      await page.getByTestId(screenId).waitFor({ state: "visible" });
+      await expectRail(224);
+    }
+    await expectInViewport(nav("home"));
+    await nav("home").click();
+    await page.getByTestId("flash-home-menu").waitFor({ state: "visible" });
+    await expectRail(224);
+    console.log("Desktop browser: persistent 224/72px rail, pointer/keyboard tooltips, four training compaction paths, preserved session state across breakpoints, module return, contact draft and short-window utilities passed.");
+  } catch (error) {
+    await mkdir("artifacts", { recursive: true });
+    await page.screenshot({ path: "artifacts/desktop-browser-failure.png", fullPage: true }).catch(() => undefined);
+    console.error("Desktop browser failure", page.viewportSize(), page.url(), (await page.locator("body").innerText().catch(() => "")).slice(0, 1800));
+    throw error;
+  } finally {
+    await context.close();
+  }
+}

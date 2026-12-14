@@ -27,6 +27,7 @@ import {
 import {
   Background,
   BrandLockup,
+  MenuGroup,
   NavigationCard,
   SectionHeader,
 } from "../../ui/primitives";
@@ -84,6 +85,7 @@ export default function HomeScreen({
   onOpenBloodGasTraining,
 }: HomeScreenProps) {
   const { width } = useWindowDimensions();
+  const desktop = Platform.OS === "web" && width >= 1100;
   const desktopNav = useDesktopNavigation();
   const groups: {id:string;label:string;modules:{id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[]}[] = [
     {id:"core",label:"FAGLIG TRÆNING",modules:[
@@ -131,6 +133,24 @@ export default function HomeScreen({
         : { ...current, [title]: measured },
     );
   };
+  const moduleDescriptions: Record<string, string> = {
+    theory: "Fag, lektioner og selvvurdering",
+    flashcards: "Gentag fag og emner",
+    "question-bank": "Forklaringer og eksamenstræning",
+    cases: "ABCDE og kliniske beslutninger",
+    ekg: "Rytmer og EKG-analyse",
+    drug: "Enheder, dosis og infusion",
+    vgas: "Blodgas, syre-base og CRP",
+    weekly: "Quiz, match og ordspil",
+  };
+  const desktopGroup = (group: (typeof groups)[number]) => <View key={group.id} testID={"flash-home-group-" + group.id} style={styles.desktopGroup}>
+    <SectionHeader compact label={group.label} />
+    <MenuGroup items={group.modules.map(module => ({
+      id: module.id, title: module.title, description: moduleDescriptions[module.id], accentLine: module.color,
+      onPress: module.onPress, disabled: module.disabled, onLongPress: module.onLongPress,
+      delayLongPress: module.onLongPress ? 800 : undefined,
+    }))} />
+  </View>;
 
   return (
     <Background variant="home">
@@ -148,10 +168,10 @@ export default function HomeScreen({
       >
         <ScrollView
           style={{flex:1,minHeight:0}}
-          contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding, paddingTop: isPhone ? 8 : 12 }]}
+          contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding, paddingTop: isPhone ? 8 : 12 }, desktop && styles.desktopContent]}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.hero}>
+          <View style={[styles.hero, desktop && styles.desktopHero]}>
             <Pressable
               accessibilityLabel={`Åbn profil for ${profileNickname ?? "Profil"}`}
               accessibilityRole="button"
@@ -164,11 +184,14 @@ export default function HomeScreen({
             >
               <Feather name="user" size={19} color={ColorTokens.text.primary} />
             </Pressable>
-            <BrandLockup compact={isPhone} />
-            <Text testID="flash-home-tagline" style={styles.tagline}>
+            {desktop ? <View accessible accessibilityLabel="FlashMedic" style={styles.desktopBrand}>
+              <Image testID="home-brand-icon" accessibilityElementsHidden resizeMode="cover" source={require("../../../assets/synapse-icon.png")} style={styles.desktopMark} />
+              <Image accessibilityElementsHidden resizeMode="contain" source={require("../../../public/icons/flashmedic-wordmark-trim.png")} style={styles.desktopWordmark} />
+            </View> : <BrandLockup compact={isPhone} />}
+            <Text testID="flash-home-tagline" style={[styles.tagline, desktop && styles.desktopTagline]}>
               Korte øvelser. Skarpere faglighed.
             </Text>
-            <StaticEcg color={ColorTokens.accent.focus}/>
+            {!desktop && <StaticEcg color={ColorTokens.accent.focus}/>}
           </View>
 
           {profileIsAnonymous ? (
@@ -178,6 +201,7 @@ export default function HomeScreen({
               onPress={onOpenProfile}
               style={({ pressed }) => [
                 styles.guestLoginAction,
+                desktop && styles.desktopNotice,
                 pressed && styles.profilePressed,
               ]}
             >
@@ -201,14 +225,14 @@ export default function HomeScreen({
             </View>
           ) : null}
 
-          {onResume ? <Pressable accessibilityRole="button" onPress={onResume} style={styles.guestLoginAction}><Feather name="play-circle" size={20} color={ColorTokens.accent.focus}/><View style={styles.guestLoginCopy}><Text style={styles.guestLoginTitle}>Fortsæt træning</Text><Text style={styles.guestLoginHint}>Fortsæt hvor du slap</Text></View><Feather name="chevron-right" size={20} color={ColorTokens.text.secondary}/></Pressable> : null}
-          {onDiscardResume ? <Pressable accessibilityRole="button" onPress={onDiscardResume} style={{ minHeight: 44, alignSelf: "center", justifyContent: "center" }}><Text style={styles.guestLoginHint}>Fjern gemt træning</Text></Pressable> : null}
+          {onResume ? <Pressable accessibilityRole="button" onPress={onResume} style={[styles.guestLoginAction, desktop && styles.desktopNotice]}><Feather name="play-circle" size={20} color={ColorTokens.accent.focus}/><View style={styles.guestLoginCopy}><Text style={styles.guestLoginTitle}>Fortsæt træning</Text><Text style={styles.guestLoginHint}>Fortsæt hvor du slap</Text></View><Feather name="chevron-right" size={20} color={ColorTokens.text.secondary}/></Pressable> : null}
+          {onDiscardResume ? <Pressable accessibilityRole="button" onPress={onDiscardResume} style={{ minHeight: 44, alignSelf: desktop ? "flex-start" : "center", justifyContent: "center" }}><Text style={styles.guestLoginHint}>Fjern gemt træning</Text></Pressable> : null}
           {resumeError ? <Text accessibilityLiveRegion="polite" style={styles.statusText}>Gemt træning kunne ikke indlæses eller gemmes på denne enhed.</Text> : null}
           <View
             testID="flash-home-menu"
-            style={{ width: Platform.OS === "web" ? webMenuWidth : "100%", maxWidth: "100%", alignSelf: "center" }}
+            style={{ width: desktop ? "100%" : Platform.OS === "web" ? webMenuWidth : "100%", maxWidth: "100%", alignSelf: "center" }}
           >
-            {Platform.OS === "web" ? (
+            {Platform.OS === "web" && !desktop ? (
               <View
                 testID="flash-home-label-measure"
                 pointerEvents="none"
@@ -234,7 +258,10 @@ export default function HomeScreen({
                 ))}
               </View>
             ) : null}
-            {groups.map(group=><View key={group.id} testID={"flash-home-group-"+group.id}>
+            {desktop ? <View style={styles.desktopColumns}>
+              <View style={styles.desktopColumn}>{desktopGroup(groups[0])}</View>
+              <View style={styles.desktopColumn}>{desktopGroup(groups[1])}{desktopGroup(groups[2])}</View>
+            </View> : groups.map(group=><View key={group.id} testID={"flash-home-group-"+group.id}>
               <SectionHeader compact label={group.label} style={styles.trainingHeader}/>
               <View style={styles.destinationList}>
                 {group.modules.map(m=><NavigationCard key={m.id} accentLine={m.color} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>)}
@@ -244,19 +271,19 @@ export default function HomeScreen({
 
           </View>
 
-          <View testID="home-synapsestudio-footer" style={styles.attribution}>
+          <View testID="home-synapsestudio-footer" style={[styles.attribution, desktop && styles.desktopAttribution]}>
             <Text style={styles.partOf}>Part of</Text>
             <Pressable
               accessibilityRole="link"
               accessibilityLabel="Besøg SynapseStudio"
               hitSlop={8}
               onPress={() => { void Linking.openURL("https://synapsestudio.dk"); }}
-              style={({ pressed }) => [styles.studioLink, pressed && { opacity: 0.75 }]}
+              style={({ pressed }) => [styles.studioLink, desktop && styles.desktopStudioLink, pressed && { opacity: 0.75 }]}
             >
               <Image
                 source={require("../../../assets/synapsestudio-logo-white.png")}
                 resizeMode="contain"
-                style={styles.studioLogo}
+                style={[styles.studioLogo, desktop && styles.desktopStudioLogo]}
               />
             </Pressable>
           </View>
@@ -276,6 +303,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingBottom: Spacing.xl,
   },
+  desktopContent: { maxWidth: 1280, paddingTop: Spacing.lg },
+  desktopHero: { alignItems: "flex-start", paddingTop: 0, paddingBottom: Spacing.md, marginBottom: Spacing.sm },
+  desktopBrand: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingRight: 56 },
+  desktopMark: { width: 64, height: 32 },
+  desktopWordmark: { width: 212, height: 32 },
+  desktopTagline: { textAlign: "left", marginTop: Spacing.xs },
+  desktopNotice: { alignSelf: "flex-start", maxWidth: 460 },
+  desktopColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
+  desktopColumn: { flex: 1, minWidth: 0, gap: Spacing.lg },
+  desktopGroup: { gap: Spacing.sm },
+  desktopAttribution: { flexDirection: "row", justifyContent: "flex-start", gap: Spacing.sm, marginTop: Spacing.lg },
+  desktopStudioLink: { minWidth: 120 },
+  desktopStudioLogo: { width: 120, height: 32 },
   profileButton: {
     position: "absolute",
     right: 0,

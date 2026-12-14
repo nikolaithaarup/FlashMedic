@@ -184,7 +184,7 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   const progress = mode === "rounds" ? (round - (selected ? 0 : 1)) / ROUND_LIMIT : (DURATION - remaining) / DURATION;
 
   return (
-    <Screen backgroundVariant="quiet" contentContainerStyle={styles.page} width="wide" testID="ekg-rhythm-game-screen">
+    <Screen backgroundVariant="quiet" focusNavigation={phase === "playing"} contentContainerStyle={styles.page} width="wide" testID="ekg-rhythm-game-screen">
       <StatusBar style="light" />
       <ToolPageHeader compact backLabel="Tilbage til EKG-træning" onBack={onBack} title="Rytmespil" />
 

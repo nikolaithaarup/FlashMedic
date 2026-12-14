@@ -8,6 +8,14 @@ Use the AmbuAssist Vurderingsværktøj pattern as the shared family reference: c
 ## Setup dialogs
 Use SetupDialog for optional configuration and filters, not long setup pages. The Defi pattern is the reference: centered bounded sheet, blurred PWA backdrop (dim fallback on native), X and outside-click dismissal, no background taps passing through, Escape / system back supported. Keep primary action in a fixed footer, scroll only the dialog body when necessary, and move to the existing full-page training flow on confirmation. Direct-start actions stay direct; preserve active training data. Avoid stacked modal dialogs; change the content of a single dialog for secondary selections.
 
+## Desktop layouts
+
+At web widths of 1100 px and above, use the shared persistent desktop shell. Do not add a separate navigation rail inside a feature. Keep the rail expanded on overview pages and compact during focused training, with a manual toggle, accessible labels, visible keyboard focus and compact tooltips. Module links open their landing page and remain available throughout a session.
+
+Use Statistics as the reference for desktop spacing and hierarchy: bounded content, compact headings, flat grouped rows and quiet section dividers. Arrange related overview sections in two columns when the available content width allows it; keep lesson text and focused tasks at a readable width. Inputs and actions should have useful bounded widths. Stack columns before controls become cramped.
+
+Preserve phone and native navigation, keyboard handling, safe areas and blurred setup dialogs. Crossing a layout breakpoint must not reset a mounted lesson, session or draft. Keep existing handlers, confirmation flows, progress namespaces and accessibility labels. Weekly sidebar exits must reuse the active game's confirmation and attempt persistence before navigating; intro and completed states remain direct. Verify the navigation during active training, after a browser Back/Forward transition and in a short desktop window.
+
 ## Focused learning surfaces
 Question bank uses a quiet background variant, compact header, combined subject/progress line, unboxed question typography, one grouped answer list with restrained letter markers, and inline feedback. Primary confirmation/next action stays in a bottom footer; long content can still scroll, including feedback. Exit is a secondary text action in the header, not another full-width button. Existing card variants and home navigation remain unchanged. Preserve explicit confirmation, exam behavior, accessible focus and feedback, question order and account-scoped statistics. Reuse these optional shared primitives for future learning screens instead of restyling every module independently.
 

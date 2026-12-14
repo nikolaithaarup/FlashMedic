@@ -35,6 +35,7 @@ jobs:
         run: |
           npm run validate:audit
           npm run test:progress-queue
+          npm run test:desktop-navigation
           npm run validate:progress-sync
           npm run validate:drug-calc
           npm run validate:weekly-safety

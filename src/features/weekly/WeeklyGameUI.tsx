@@ -28,11 +28,12 @@ type FrameProps = {
   onBack: () => void;
   children: ReactNode;
   keyboardAware?: boolean;
+  focusNavigation?: boolean;
 };
 
-export function WeeklyGameFrame({ title, subtitle, onBack, children, keyboardAware = false }: FrameProps) {
+export function WeeklyGameFrame({ title, subtitle, onBack, children, keyboardAware = false, focusNavigation = false }: FrameProps) {
   return (
-    <Screen backgroundVariant="quiet" contentContainerStyle={styles.screen} keyboardAware={keyboardAware} testID="weekly-game-screen" scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}>
+    <Screen backgroundVariant="quiet" focusNavigation={focusNavigation} contentContainerStyle={styles.screen} keyboardAware={keyboardAware} testID="weekly-game-screen" scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}>
       <StatusBar style="light" />
       <ToolPageHeader compact
         backLabel="Tilbage til Ugens udfordringer"

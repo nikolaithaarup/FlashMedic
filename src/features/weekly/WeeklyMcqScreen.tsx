@@ -13,6 +13,7 @@ import {
 import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 
 import { auth } from "../../firebase/firebase";
+import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
   createDirectWeeklyBundle,
   type ResolvedWeeklyBundle,
@@ -258,7 +259,11 @@ export function WeeklyMcqScreen({
     setWrongCount(0);
   };
 
-  const lockAndExit = async () => {
+  const activeRun = started && !finished;
+  const exitingRef = useRef(false);
+  const lockAndExit = async (proceed: () => void) => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     setForceLocked(true);
     if (!lock.ignoreLocks) {
       try {
@@ -270,12 +275,13 @@ export function WeeklyMcqScreen({
     }
 
     hardResetUi();
-    onBack();
+    proceed();
   };
 
-  const handleBack = () => {
-    if (started && !finished) {
-      if(Platform.OS==="web" && typeof window!=="undefined"){if(window.confirm("Afslut spil? Du har kun én chance pr. uge."))void lockAndExit();return;}
+  const requestExit = (proceed: () => void) => {
+    if (exitingRef.current) return;
+    if (startingRef.current || activeRun) {
+      if(Platform.OS==="web" && typeof window!=="undefined"){if(window.confirm("Afslut spil? Du har kun én chance pr. uge."))void lockAndExit(proceed);return;}
       Alert.alert(
         "Afslut spil?",
         "Er du sikker på, at du vil afslutte spillet? Du har kun én chance pr. uge.",
@@ -284,15 +290,18 @@ export function WeeklyMcqScreen({
           {
             text: "Ja",
             style: "destructive",
-            onPress: () => void lockAndExit(),
+            onPress: () => void lockAndExit(proceed),
           },
         ],
       );
       return;
     }
     hardResetUi();
-    onBack();
+    proceed();
   };
+
+  const handleBack = () => requestExit(onBack);
+  useDesktopNavigationGuard(requestExit);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -348,6 +357,7 @@ export function WeeklyMcqScreen({
       }
     }
 
+    if (exitingRef.current) { startingRef.current = false; return; }
     startingRef.current=false;
     answeredRef.current=false;
     advanceRef.current=false;
@@ -458,6 +468,7 @@ export function WeeklyMcqScreen({
   // ---------- Render ----------
   return (
     <WeeklyGameFrame
+      focusNavigation={activeRun}
       onBack={handleBack}
       subtitle="Hurtige spørgsmål om ugens emne"
       title="Ugens quiz"
