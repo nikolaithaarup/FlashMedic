@@ -31,6 +31,8 @@ import { useStats } from "../src/features/stats/StatsContext";
 import StatsScreen from "../src/features/stats/StatsScreen";
 
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
+import TheoryScreen from "../src/features/theory/TheoryScreen";
+import { lessonById } from "../src/features/theory/lessons";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
   createExamAnswer,
@@ -116,6 +118,7 @@ type Screen =
   | "drugCalcPractice"
   | "drugCalcTheory"
   | "questionBank"
+  | "theory"
   | "patientCases";
 
 const SCREEN_PATHS: Record<Screen, string> = {
@@ -143,6 +146,7 @@ const SCREEN_PATHS: Record<Screen, string> = {
   drugCalcTheory: "/#/drug-calculation/theory",
   patientCases: "/#/patient-cases",
   questionBank: "/#/question-bank",
+  theory: "/#/theory",
 };
 
 const PATH_SCREENS = new Map(
@@ -376,6 +380,8 @@ export default function Index() {
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
+  const [lessonPractice,setLessonPractice] = useState<{owner:string;lessonId:string}|null>(null);
+  const activeTheoryLesson = lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined;
   const recordModule = (module: TrainingModule, correct: number, total: number) => {
     if (!trainingOwner) return;
     void recordModuleResult(trainingOwner, module, correct, total).catch(error => console.warn("Module progress could not be saved", error));
@@ -443,12 +449,15 @@ export default function Index() {
           case "profile":
           case "contact":
           case "weeklyHome":
-          case "questionBank":
+          case "theory":
           case "patientCases":
           case "drugCalcHome":
           case "ekgTrainingHome":
           case "bloodGasTrainingHome":
             setScreen("home");
+            return true;
+          case "questionBank":
+            setScreen(activeTheoryLesson?"theory":"home");
             return true;
           case "drugCalcPractice":
           case "drugCalcTheory":
@@ -487,7 +496,7 @@ export default function Index() {
     );
 
     return () => subscription.remove();
-  }, [screen]);
+  }, [screen,activeTheoryLesson]);
 
   // -------- Responsive typography --------
   const { width: screenWidth } = useWindowDimensions();
@@ -1443,8 +1452,11 @@ export default function Index() {
     );
   }
 
+  if (screen === "theory" && trainingOwner) {
+    return <TheoryScreen key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} onBack={()=>navigateBack("home")} onPractice={lesson=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id});setScreen("questionBank");}}/>;
+  }
   if (screen === "questionBank" && trainingOwner) {
-    return <QuestionBankScreen key={trainingOwner} owner={trainingOwner} onBack={() => navigateBack("home")} onOpenTraining={module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
+    return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={() => navigateBack(activeTheoryLesson?"theory":"home")} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
   }
 
   if (screen === "patientCases") {
@@ -1572,7 +1584,8 @@ export default function Index() {
       onOpenProfile={() => setScreen("profile")}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
-      onOpenQuestionBank={() => setScreen("questionBank")}
+      onOpenTheory={()=>{setLessonPractice(null);setScreen("theory");}}
+      onOpenQuestionBank={() => {setLessonPractice(null);setScreen("questionBank");}}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
       onOpenPatientCases={() => setScreen("patientCases")}
       onOpenDrugCalcHome={() => setScreen("drugCalcHome")}
