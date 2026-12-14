@@ -100,9 +100,9 @@ export function ContactScreen({
   };
 
   return (
-    <Screen contentContainerStyle={styles.content} footer={footer} keyboardAware testID="flash-contact-screen">
+    <Screen backgroundVariant="quiet" width="reading" contentContainerStyle={styles.content} footer={footer} keyboardAware testID="flash-contact-screen">
       <StatusBar style="light" />
-      <ToolPageHeader title="Kontakt & support" backLabel="Tilbage" onBack={onBack} hideBack={Boolean(footer)} />
+      <ToolPageHeader compact title="Kontakt & support" backLabel="Tilbage" onBack={onBack} hideBack={Boolean(footer)} />
 
       <SupportQuickActions
         onEmail={() => void openSupportEmail()}
@@ -230,8 +230,8 @@ const styles = StyleSheet.create({
   linkRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   link: {
     minHeight: 44, flexGrow: 1, flexBasis: "45%",
-    borderWidth: Borders.hairline, borderColor: ColorTokens.border.default,
-    borderRadius: Radii.control, alignItems: "center", justifyContent: "center",
+    borderBottomWidth: Borders.hairline, borderBottomColor: ColorTokens.border.divider,
+    alignItems: "flex-start", justifyContent: "center",
     paddingHorizontal: Spacing.sm,
   },
   linkText: { color: ColorTokens.text.primary, fontWeight: "700", fontSize: 14 },
