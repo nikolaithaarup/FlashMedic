@@ -89,7 +89,7 @@ Der er **ingen nye billedfiler eller nye licensforpligtelser i denne batch**. Di
 
 ## Udestående review og afgrænsninger
 
-En særskilt AI-assisteret krydslæsning skærpede ordlyden efter NICE NG225 1.6.1–4: risikoskalaer og global risikokategorisering må ikke bruges til at afgøre behandling eller udskrivelse, heller ikke ved at fremstille problemet som alene brug af en score. NICE NG116 1.6.5 er ligeledes gengivet uden en indsnævring til rutinemæssig psykologisk fokuseret debriefing. De to præciseringer ændrer ingen facitter eller stabile ID'er. Krydslæsningen er ikke en professionel godkendelse.
+En særskilt AI-assisteret krydslæsning skærpede ordlyden efter NICE NG225 1.6.1–4: risikoskalaer og global risikokategorisering må ikke bruges til at afgøre behandling eller udskrivelse, heller ikke ved at fremstille problemet som alene brug af en score. NICE NG116 1.6.5 er ligeledes gengivet uden en indsnævring til rutinemæssig psykologisk fokuseret debriefing. De to præciseringer ændrer ingen facitter eller stabile ID'er. Der blev desuden foretaget stikprøver mod DSAM om reserve og atypisk præsentation, NICE om hypoaktivt delirium, STPS om konkrete behandlingsfravalg og Dansk Selskab for Patientsikkerhed om ISBAR; ingen yderligere væsentlig facitkonflikt blev fundet. Krydslæsningen er ikke en professionel godkendelse.
 
 Alle 14 emner står som `independent-review-required`. Der udestår geriatrisk, psykiatrisk, palliativt, kommunikationsfagligt og pædagogisk review af tekst, spørgsmål, facit og eksempler. Det palliative emnes behandlingsfravalg kræver også juridisk review og sammenhæng med rettighedsfaget. Simulation og vejledt praksis skal vurdere samtalefærdigheder, deeskalering, CRM og overlevering.
 

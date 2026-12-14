@@ -396,7 +396,7 @@ export const pharmacologySubject: LearningSubject = {
       assessment: [
         {
           id: "theory-pharm-nitrate-interaction", kind: "choice", prompt: "Hvorfor er nyligt indtag af en PDE-5-hæmmer relevant, når et nitrat overvejes?",
-          options: [{ id: "hypotension", text: "Kombinationen kan forstærke blodtryksfald" }, { id: "absorption", text: "Den forhindrer altid optagelse af nitrat" }, { id: "clot", text: "Kombinationen opløser automatisk en koronar trombe" }], correct: "hypotension",
+          options: [{ id: "hypotension", text: "Kombinationen kan forstærke blodtryksfald" }, { id: "absorption", text: "Den forhindrer altid optagelse af nitrat" }, { id: "clot", text: "Interaktionsrisikoen afhænger kun af nitratets administrationsvej" }], correct: "hypotension",
           explanation: "Virkningerne kan tilsammen give alvorlig hypotension. Det er en konkret interaktionsrisiko, som skal afklares; der fastsættes intet tidsinterval eller behandlingsvalg her.",
           concept: "Nitrater og interaktion", revisitStepId: "pharm-groups-nitrate", sourceIds: [P.nitrate.id],
         },

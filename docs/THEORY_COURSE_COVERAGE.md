@@ -194,6 +194,13 @@ Background links to related subjects are distinguished from dedicated guided cou
 | Udstyr og patienttransport | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
 | Læring, evidens og kvalitet | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
 
+## Depth and practical review still required
+
+- The requested minimum subject areas now have guided teaching. Some advanced material intentionally retains its Behandler or Paramediciner placement; this is not a claim that every objective is covered at Elev level.
+- Further depth can add broader medicine groups, developmental psychology, descriptive statistics and integrated branching patient scenarios.
+- Regional treatment instructions, the adopted triage/radio procedures and supervised practical skills require separate local verification and assessment.
+- An educator must assess the depth of every U/NORD LUP objective. Zero unmapped legacy lessons establishes traceability, not curriculum approval or competence.
+
 ## Evidence and limits
 
 - Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [older patients, psychiatry and communication](theory-complex-care-sources.md), [consent and patient rights](theory-law-sources.md), [incident response and transport](theory-preparedness-transport-sources.md), [research and quality](theory-research-sources.md).
@@ -201,3 +208,5 @@ Background links to related subjects are distinguished from dedicated guided cou
 - Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.
 - Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).
 - Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.
+
+- The scope and limitations of the additional AI-assisted cross-reading are recorded in [the expansion review](theory-expansion-cross-review.md).

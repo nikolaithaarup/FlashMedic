@@ -214,7 +214,7 @@ export const poisoningSubject: LearningSubject = {
           id: "tox-co-check", title: "Hvilken oplysning vejer tungest?", body: [], sourceIds: [T.co.id, T.coMeasurement.id],
           check: {
             id: "theory-tox-co-cluster", kind: "choice", prompt: "To personer i samme rum med et defekt fyr har hovedpine og kvalme. Begge har SpO₂ 99 %. Hvordan bruges saturationerne?",
-            options: [{ id: "not-exclude", text: "De udelukker ikke CO; eksponeringen kræver akut vurdering" }, { id: "rule-out", text: "De udelukker en relevant fælles forgiftning" }, { id: "prove", text: "De beviser, at symptomerne er psykiske" }], correct: "not-exclude",
+            options: [{ id: "not-exclude", text: "De udelukker ikke CO; eksponeringen kræver akut vurdering" }, { id: "rule-out", text: "De udelukker en relevant fælles forgiftning" }, { id: "prove", text: "Den høje SpO₂ viser, at vævenes iltlevering er normal" }], correct: "not-exclude",
             explanation: "Eksponeringsmønsteret er væsentligt, og almindelig SpO₂ er upålidelig ved CO-Hb. Et normalt tal gør hverken stedet eller patienterne sikre.",
             concept: "Fælles eksponering trods normal SpO₂", revisitStepId: "tox-co-oximeter", sourceIds: [T.co.id, T.coMeasurement.id],
           },
@@ -385,7 +385,7 @@ export const poisoningSubject: LearningSubject = {
       assessment: [
         {
           id: "theory-tox-naloxone-recurrence", kind: "choice", prompt: "En patient bliver igen sløv med langsom respiration efter først at have reageret på naloxon. Hvilken forklaring skal overvejes?",
-          options: [{ id: "duration", text: "Opioidvirkning kan fortsætte, når naloxonvirkningen aftager" }, { id: "cure", text: "Den første effekt beviser, at forgiftningen er afsluttet" }, { id: "impossible", text: "Tilbagevendende respirationshæmning er umulig efter en antagonist" }], correct: "duration",
+          options: [{ id: "duration", text: "Opioidvirkning kan fortsætte, når naloxonvirkningen aftager" }, { id: "cure", text: "Den første effekt beviser, at forgiftningen er afsluttet" }, { id: "impossible", text: "Naloxon øger opioidets udskillelse, så restpåvirkning er usandsynlig" }], correct: "duration",
           explanation: "Naloxon kan have kortere virkningsvarighed end opioidet. Vurdér og håndtér de truede funktioner igen, og overvej også andre samtidige årsager.",
           concept: "Antagonist og agonist har forskellige tidsforløb", revisitStepId: "tox-delayed-recurrence", sourceIds: [T.opioid.id],
         },
