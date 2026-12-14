@@ -124,8 +124,8 @@ export const poisoningSubject: LearningSubject = {
         },
         {
           id: "tox-opioid-model", title: "Frekvens og dybde virker sammen",
-          body: ["Modellen viser luftvolumen, ikke en konkret patient eller behovet for behandling."],
-          model: { kind: "ventilation", task: "Sæt frekvens til 6/min, tidalvolumen til 200 ml og dødt rum til 150 ml. Se, hvor lidt der når alveolerne." },
+          body: ["Dødt rum bidrager ikke til gasudveksling."],
+          model: { kind: "ventilation", task: "Vælg 6/min, tidalvolumen 200 ml og dødt rum 150 ml. Hvor meget luft når alveolerne?" },
           sourceIds: [T.ventilation.id],
         },
         {

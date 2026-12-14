@@ -284,12 +284,14 @@ async function run() {
       await assertTheoryInteractionBrowser(browser, origin);
       await assertTheoryCurriculumBrowser(browser, origin);
       await assertTheoryExpansionBrowser(browser, origin);
-      const safariEngine = await webkit.launch({ headless: true });
-      try { await assertTheoryExpansionBrowser(safariEngine, origin, "webkit"); }
-      finally { await safariEngine.close(); }
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertDesktopBrowser(browser, origin);
+    if (theoryPreview) {
+      const safariEngine = await webkit.launch({ headless: true });
+      try { await assertTheoryExpansionBrowser(safariEngine, origin, "webkit"); }
+      finally { await safariEngine.close(); }
+    }
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
 }

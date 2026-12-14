@@ -12,7 +12,7 @@ Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW
 
 ## Architecture
 
-The new hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. The original pilots and foundational/clinical expansion are retained. The next batch adds Traumatologi, Miljøskader, Farmakologi, Forgiftninger, Det syge barn, Graviditet og fødsel, and Læring, evidens og kvalitet. The implemented inventory and remaining subjects are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the original LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
+The new hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. The original pilots and foundational/clinical expansion are retained. The next batches add Traumatologi, Miljøskader, Farmakologi, Forgiftninger, Det syge barn, Graviditet og fødsel, Ældre og komplekse patienter, Psykiatri, Kommunikation og psykologi, Samtykke og patientrettigheder, Beredskab og skadested, Udstyr og patienttransport, and Læring, evidens og kvalitet. The implemented inventory and remaining review work are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the original LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
 `TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. Old `?lesson=` and `?course=` URLs still resolve to their original content in an enabled preview. The full legacy catalogue remains available from “Alle øvrige lektioner”. Original lessons are not silently converted into passed new topics.
 
@@ -111,7 +111,7 @@ Priority-subject and research answer fixtures are also included in `validate:the
 ## Remaining work
 
 - Independent medical, anatomical, accessibility and teaching review; learner evaluation before curriculum-wide scaling.
-- Remaining subjects in the checklist, with individually sourced visuals and complete teaching sequences.
+- Check the depth of every mapped LUP objective with an educator; authored topic coverage does not demonstrate practical competence or a complete course approval.
 - Cross-device course sync and owner-scoped backup after their data contract is designed.
 - Native device/build verification before any native release; web screenshots do not certify iOS/Android behaviour.
 - Optional spaced-repetition intervals and Danish device speech are deferred until core teaching/progress is evaluated. Bookmarks, continue, glossary, weak-topic revision, targeted QBank and oral preparation are already implemented.

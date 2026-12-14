@@ -33,7 +33,13 @@ const lines = [
   ...learningSubjects.flatMap(subject => subject.topics.map(topic => {
     const questions = [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])];
     const formats = [...new Set(questions.map(question => question.kind))].sort().join(", ");
-    const art = [...new Set([...topic.steps.flatMap(step => step.illustration ? [step.illustration.id] : step.model ? [`model: ${step.model.kind}`] : step.trace ? [`trace: ${step.trace}`] : []), ...questions.flatMap(question => question.kind === "anatomy" ? [question.illustration] : [])]), ...topic.steps.filter(step => step.diagram).length ? [`${topic.steps.filter(step => step.diagram).length} diagrams`] : []].join(", ") || "—";
+    const visualRefs = [...new Set([
+      ...topic.steps.flatMap(step => step.illustration ? [step.illustration.id] : step.model ? [`model: ${step.model.kind}`] : step.trace ? [`trace: ${step.trace}`] : []),
+      ...questions.flatMap(question => question.kind === "anatomy" ? [question.illustration] : []),
+    ])];
+    const diagrams = topic.steps.filter(step => step.diagram).length;
+    if (diagrams) visualRefs.push(`${diagrams} diagrams`);
+    const art = visualRefs.join(", ") || "—";
     return `| ${subject.title} / ${topic.title} | ${topic.steps.length} | ${topic.assessment.length} | ${formats} | ${art} | Independent review required |`;
   })), "",
   "## Remaining curriculum", "",
@@ -49,7 +55,7 @@ const lines = [
     return `| ${course.title} | ${existing.length} | ${mapped.length}/${existing.length} | ${unmapped.map(lesson => lesson.title).join("; ") || "—"} | ${next} |`;
   }), "",
   "## Evidence and limits", "",
-  "- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [research and quality](theory-research-sources.md).",
+  "- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [older patients, psychiatry and communication](theory-complex-care-sources.md), [consent and patient rights](theory-law-sources.md), [incident response and transport](theory-preparedness-transport-sources.md), [research and quality](theory-research-sources.md).",
   "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) and [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md).",
   "- Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.",
   "- Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).",

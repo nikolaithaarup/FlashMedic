@@ -43,7 +43,7 @@ OpenStax A&P 28.5's ældre beskrivelse af rutinemæssig sugning er undersøgt og
 
 ## Visuelt indhold og interaktioner
 
-Fire nye lokale, uændrede Servier-værker viser uterus, placenta, foster i uterus og fosterkredsløb. Se `THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md` for individuelle licenser, hashes, dimensioner og markeringsbegrænsninger. Eksisterende hjerte-, lunge-, alveole- og hudfigurer bruges, hvor deres anatomi forklarer et andet led i emnet. Otte korte tekstdiagrammer understøtter årsagskæder, samtidige vurderinger og overlevering. Ingen ny billedtype foregives at være et patientfoto, CTG eller en sygdomsillustration.
+Fire nye lokale, uændrede Servier-værker viser uterus, placenta, foster i uterus og fosterkredsløb. Se `THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md` for individuelle licenser, hashes, dimensioner og markeringsbegrænsninger. Eksisterende hjerte-, lunge-, alveole- og hudfigurer bruges, hvor deres anatomi forklarer et andet led i emnet. Ni korte tekstdiagrammer understøtter årsagskæder, samtidige vurderinger og overlevering. Ingen ny billedtype foregives at være et patientfoto, CTG eller en sygdomsillustration.
 
 Spørgsmålene bruger matching, rækkefølge, billedidentifikation, enkelt-/flervalg, klassifikation og mundtlig forklaring. Anatomispørgsmål udpeger kun strukturer, som faktisk kan ses på det valgte billede. Klinikspørgsmål afprøver bl.a. skjult blodtab, postpartum præeklampsi, symptomer trods normal graviditetsfysiologi og neonatal funktion frem for farve.
 

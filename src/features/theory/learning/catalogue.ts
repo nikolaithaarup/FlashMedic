@@ -18,6 +18,12 @@ import { pharmacologySubject } from "./pharmacologyContent";
 import { poisoningSubject } from "./poisoningContent";
 import { paediatricsSubject } from "./paediatricsContent";
 import { obstetricsSubject } from "./obstetricsContent";
+import { geriatricsSubject } from "./geriatricsContent";
+import { psychiatrySubject } from "./psychiatryContent";
+import { communicationSubject } from "./communicationContent";
+import { lawSubject } from "./lawContent";
+import { preparednessSubject } from "./preparednessContent";
+import { transportSubject } from "./transportContent";
 import { researchSubject } from "./researchContent";
 import type { LearningSubject } from "./types";
 
@@ -27,6 +33,8 @@ export const learningSubjects: readonly LearningSubject[] = [
   assessmentSubject, cardiologySubject, respiratoryEmergenciesSubject,
   resuscitationSubject, infectionSubject, traumaSubject, environmentSubject,
   pharmacologySubject, poisoningSubject, paediatricsSubject, obstetricsSubject,
+  geriatricsSubject, psychiatrySubject, communicationSubject, lawSubject,
+  preparednessSubject, transportSubject,
   researchSubject,
 ];
 export const learningTopics = learningSubjects.flatMap(subject => subject.topics);

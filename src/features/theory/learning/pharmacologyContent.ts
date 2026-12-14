@@ -384,8 +384,8 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-groups-check", title: "Fra lægemiddelgruppe til mål", body: [], sourceIds: [P.beta2.id, P.midazolam.id, P.platelets.id, P.glucagon.id],
           check: {
-            id: "theory-pharm-group-match", kind: "match", prompt: "Par hvert eksempel med den mest direkte mekanisme.",
-            left: [{ id: "salbutamol", text: "Salbutamol" }, { id: "midazolam", text: "Midazolam" }, { id: "aspirin", text: "Acetylsalicylsyre som trombocythæmmer" }, { id: "glucagon", text: "Glukagon" }],
+            id: "theory-pharm-group-match", kind: "match", prompt: "Par lægemidlet med dets mekanisme.",
+            left: [{ id: "salbutamol", text: "Salbutamol" }, { id: "midazolam", text: "Midazolam" }, { id: "aspirin", text: "Acetylsalicylsyre" }, { id: "glucagon", text: "Glukagon" }],
             right: [{ id: "gaba", text: "Forstærker GABA-medieret hæmning" }, { id: "glycogen", text: "Mobiliserer leverens glykogen" }, { id: "beta2", text: "Aktiverer beta-2-receptorer" }, { id: "platelet", text: "Hæmmer tromboxandannelse i blodplader" }],
             correct: { salbutamol: "beta2", midazolam: "gaba", aspirin: "platelet", glucagon: "glycogen" },
             explanation: "Mekanismen hjælper med at forstå både formålet og mulige begrænsninger. Den angiver ikke i sig selv, om præparatet er korrekt til en bestemt patient.",

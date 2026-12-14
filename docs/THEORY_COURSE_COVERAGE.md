@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-21 subjects, 103 topics, 541 learning steps, 485 distinct questions, 260 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 136 topics, 709 learning steps, 650 distinct questions, 327 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-33 accessible mechanism/comparison diagrams. Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, ventilation. Anatomical image records and original graph assets are listed separately in the illustration registers.
+166 accessible mechanism/comparison diagrams. Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, ventilation. Anatomical image records and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -115,10 +115,43 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Det syge barn / Fordybelse: stridor, bronkiolitis og udtrætning | 5 | 4 | choice, classify, match, multi, oral | resp-airways, resp-alveoli | Independent review required |
 | Graviditet og fødsel / Graviditetens ændringer hos moderen | 5 | 4 | choice, match, multi, oral, order | obstetric-fetus, heart-internal, resp-pleura, 1 diagrams | Independent review required |
 | Graviditet og fødsel / Placenta og fosterets kredsløb | 5 | 4 | anatomy, choice, match, oral | obstetric-placenta, obstetric-fetal-circulation | Independent review required |
-| Graviditet og fødsel / Smerter, blødning og præeklampsi | 6 | 4 | choice, match, multi, oral | obstetric-uterus, obstetric-fetus, obstetric-placenta, 2 diagrams | Independent review required |
+| Graviditet og fødsel / Smerter, blødning og præeklampsi | 6 | 4 | choice, match, multi, oral | obstetric-uterus, obstetric-fetus, 3 diagrams | Independent review required |
 | Graviditet og fødsel / Fødslens faser og forberedelse | 5 | 4 | anatomy, choice, multi, oral, order | obstetric-uterus, obstetric-fetus, obstetric-placenta, 1 diagrams | Independent review required |
 | Graviditet og fødsel / Blødning efter fødslen | 5 | 4 | choice, match, multi, oral, order | obstetric-uterus, obstetric-placenta, 2 diagrams | Independent review required |
 | Graviditet og fødsel / Fordybelse: den nyfødtes omstilling | 6 | 4 | choice, classify, multi, oral, order | resp-alveoli, obstetric-fetal-circulation, skin-servier, 2 diagrams | Independent review required |
+| Ældre og komplekse patienter / Skrøbelighed og patientens hverdag | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Ældre og komplekse patienter / Akut sygdom kan vise sig som funktionstab | 5 | 4 | choice, classify, multi, oral, order | 4 diagrams | Independent review required |
+| Ældre og komplekse patienter / Delirium: akut ændret opmærksomhed | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Ældre og komplekse patienter / Fordybelse: polyfarmaci og ændret fysiologi | 5 | 4 | choice, classify, match, multi, oral | renal-kidney, 3 diagrams | Independent review required |
+| Ældre og komplekse patienter / Lindring, mål og en brugbar plan | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Psykiatri / Sanser, tanker, stemningsleje og angst | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
+| Psykiatri / Fordybelse: når adfærd skyldes akut sygdom | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Psykiatri / Fordybelse: kontakt og deeskalering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Psykiatri / Fordybelse: selvmordstanker og sikker overgang | 6 | 4 | choice, classify, multi, oral | 5 diagrams | Independent review required |
+| Kommunikation og psykologi / En samtale, patienten kan bruge | 5 | 4 | choice, match, multi, oral, order | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Udvikling, sprog og individuelle behov | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Krise, sorg og stress | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
+| Kommunikation og psykologi / Fordybelse: CRM og fælles situationsforståelse | 5 | 4 | choice, classify, multi, oral, order | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Fordybelse: overlevering med ISBAR | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Information, samtykke og afslag | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Børn og unge: hvem tager stilling? | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Underretning og barnets sikkerhed | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: § 19 og manglende samtykke | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: psykiatrilovens betingelser og roller | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: nødværge og nødret | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Tavshedspligt og nødvendig videregivelse | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / En journal, næste behandler kan bruge | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: kompetence, delegation og ansvar | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Beredskab og skadested / Sikker adgang og nye farer | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
+| Beredskab og skadested / Indsatsledelse og AMK | 5 | 4 | choice, match, multi, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / Triage: prioritet kan ændre sig | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / Radio og brugbare situationsmeldinger | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / En fælles plan omkring patienten | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Udstyr og patienttransport / Udstyr: formål, signal og funktion | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Udstyr og patienttransport / Planlæg forflytningen | 5 | 4 | choice, match, oral, order | 4 diagrams | Independent review required |
+| Udstyr og patienttransport / Ergonomi: ændr belastningen | 5 | 4 | choice, classify, multi, oral | locomotor-muscle, 3 diagrams | Independent review required |
+| Udstyr og patienttransport / Klar til hele transporten | 5 | 4 | choice, multi, number, oral | 4 diagrams | Independent review required |
+| Udstyr og patienttransport / Den bariatriske patient | 5 | 4 | choice, match, multi, oral | resp-pleura, 3 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Fra undren til et undersøgeligt spørgsmål | 5 | 4 | choice, classify, match, multi, oral | 3 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Sammenhæng, årsag og usikkerhed | 5 | 4 | choice, classify, multi, oral | 2 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Nævnere, risiko og klinisk betydning | 5 | 4 | match, number, oral | model: absoluteRisk, 2 diagrams | Independent review required |
@@ -130,7 +163,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 A mapped lesson is not proof that every LUP learning objective is covered. All original material remains available in the retained library, including Behandler and Paramediciner material. Clinical procedure and practical-skill review are separate from step-based teaching coverage.
 
-Background links to related subjects are distinguished from dedicated guided courses. There are 22 lessons without any guided link and 0 additional clinical lessons awaiting dedicated subject coverage/integration: 22 topics across 6 subjects still need that work.
+Background links to related subjects are distinguished from dedicated guided courses. There are 0 lessons without any guided link and 0 additional clinical lessons awaiting dedicated subject coverage/integration: 0 topics across 0 subjects still need that work.
 
 | Existing subject | Retained lessons | Lessons linked to guided topics | Unmapped lessons | Next work |
 | --- | ---: | ---: | --- | --- |
@@ -153,17 +186,17 @@ Background links to related subjects are distinguished from dedicated guided cou
 | Forgiftninger | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
 | Det syge barn | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
 | Graviditet og fødsel | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
-| Ældre og komplekse patienter | 4 | 0/4 | Det sædvanlige funktionsniveau; Delirium kan være stille; Medicin som del af forklaringen; Lindring og behandlingsønsker | Develop the remaining lesson mappings and check LUP objectives |
-| Psykiatri | 3 | 0/3 | Beskriv symptomet før diagnosen; Når adfærden ændrer sig akut; Kontakt, utryghed og selvmordsfare | Develop the remaining lesson mappings and check LUP objectives |
-| Kommunikation og psykologi | 4 | 0/4 | En samtale patienten kan bruge; Alder, sprog og forskellige behov; Krise, sorg og belastning; Et fælles billede af patienten | Develop the remaining lesson mappings and check LUP objectives |
-| Samtykke og patientrettigheder | 5 | 0/5 | Information, samtykke og afslag; Børn, unge og underretning; § 19 og grænserne for tvang; Fortrolighed og en brugbar journal; Kompetence, delegation og nødsituationer | Develop the remaining lesson mappings and check LUP objectives |
-| Beredskab og skadested | 3 | 0/3 | Et sikkert arbejdssted; Hvem leder hvilken indsats?; Triage og korte meldinger | Develop the remaining lesson mappings and check LUP objectives |
-| Udstyr og patienttransport | 3 | 0/3 | Planlæg forflytningen; Klar til hele transporten; Den bariatriske patient | Develop the remaining lesson mappings and check LUP objectives |
+| Ældre og komplekse patienter | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
+| Psykiatri | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
+| Kommunikation og psykologi | 4 | 4/4 | — | Independent review and check depth against LUP objectives |
+| Samtykke og patientrettigheder | 5 | 5/5 | — | Independent review and check depth against LUP objectives |
+| Beredskab og skadested | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
+| Udstyr og patienttransport | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
 | Læring, evidens og kvalitet | 3 | 3/3 | — | Independent review and check depth against LUP objectives |
 
 ## Evidence and limits
 
-- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [research and quality](theory-research-sources.md).
+- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [older patients, psychiatry and communication](theory-complex-care-sources.md), [consent and patient rights](theory-law-sources.md), [incident response and transport](theory-preparedness-transport-sources.md), [research and quality](theory-research-sources.md).
 - Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) and [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md).
 - Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.
 - Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).

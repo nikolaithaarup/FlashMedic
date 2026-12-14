@@ -162,6 +162,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
         await page.getByTestId("learning-result").waitFor({ state: "visible" });
       }
       await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
+      console.log(`Theory curriculum at ${viewport.width}px: all ${subjects.length} subjects, ${metrics.filter(item => item.viewport === viewport.width).length} lesson views and ${assessmentMetrics.filter(item => item.viewport === viewport.width).length} assessment states checked; ${failures.filter(item => item.viewport === viewport.width).length} fit failures.`);
       const lung = subjects.find(subject => subject.id === "respiration");
       const lungTopic = lung.topics.find(topic => topic.steps.some(step => step.model?.kind === "ventilation"));
       const modelStep = lungTopic.steps.find(step => step.model?.kind === "ventilation");
