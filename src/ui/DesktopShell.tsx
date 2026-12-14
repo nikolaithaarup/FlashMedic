@@ -244,7 +244,7 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
             onScroll={() => hideTooltip()} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
             {navigationItem(home)}
             {groups.map(group => <View key={group.label} style={styles.group}>
-              {compact ? <View style={styles.compactDivider} /> : <Text style={styles.groupLabel}>{group.label}</Text>}
+              {compact ? <View style={styles.compactDivider} /> : <Text testID={"desktop-nav-group-"+group.items[0].id} style={styles.groupLabel}>{group.label}</Text>}
               {group.items.map(navigationItem)}
             </View>)}
             <View style={styles.challengeGroup}>{navigationItem(challenges)}</View>
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   compactButton: { justifyContent: "center", paddingHorizontal: 0 },
   navLabel: { flex: 1, minWidth: 0, fontSize: 14, lineHeight: 20 },
   group: { marginTop: 14 },
-  groupLabel: { paddingHorizontal: 12, marginBottom: 7, color: ColorTokens.text.secondary, opacity: 0.76, fontSize: 11, lineHeight: 16, fontWeight: "600" },
+  groupLabel: { paddingHorizontal: 12, marginBottom: 7, color: ColorTokens.accent.focus, fontSize: 11, lineHeight: 16, fontWeight: "600" },
   compactDivider: { height: 1, backgroundColor: ColorTokens.border.divider, marginHorizontal: 12, marginBottom: 10 },
   challengeGroup: { marginTop: 10 },
   utilities: { marginTop: "auto", paddingTop: 18 },

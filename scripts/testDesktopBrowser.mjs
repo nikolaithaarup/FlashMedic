@@ -55,9 +55,31 @@ export async function assertDesktopBrowser(browser, origin) {
       await page.getByTestId("flash-home-group-" + id).waitFor({ state: "visible" });
     }
 
+    // Branding is centered in the content pane, not in the window including the sidebar.
+    async function expectCenteredBranding() {
+      const body = await page.getByTestId("desktop-shell-body").boundingBox();
+      const brand = await page.getByTestId("desktop-home-brand").boundingBox();
+      const tagline = await page.getByTestId("flash-home-tagline").boundingBox();
+      const footer = page.getByTestId("home-synapsestudio-footer");
+      const part = await footer.getByText("Part of", { exact: true }).boundingBox();
+      const logo = await footer.getByRole("link", { name: "Besøg SynapseStudio" }).boundingBox();
+      assert.ok(body && brand && tagline && part && logo);
+      const center = body.x + body.width / 2;
+      for (const [label, x] of [["brand", brand.x + brand.width / 2], ["tagline", tagline.x + tagline.width / 2], ["footer", (part.x + logo.x + logo.width) / 2]]) {
+        assert.ok(Math.abs(center - x) <= 3, label + " must be centered in the content pane: " + x + " vs " + center);
+      }
+    }
+    await expectCenteredBranding();
+    for (const [id, label] of [["theory","FAGLIG TRÆNING"],["ekg","SPECIALISERET TRÆNING"]]) {
+      const sectionColor = await page.getByText(label, { exact: true }).evaluate(el => getComputedStyle(el).color);
+      const sidebarColor = await page.getByTestId("desktop-nav-group-" + id).evaluate(el => getComputedStyle(el).color);
+      assert.equal(sidebarColor, sectionColor, "Sidebar group labels use the same teal as home headings");
+    }
+
     // Both pointer hover and keyboard focus reveal compact destination labels.
     await toggle.click();
     await expectRail(72);
+    await expectCenteredBranding();
     await nav("qbank").hover();
     const tooltip = page.getByTestId("desktop-nav-tooltip");
     await tooltip.getByText("Spørgsmålsbank", { exact: true }).waitFor({ state: "visible" });
