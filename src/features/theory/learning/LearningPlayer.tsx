@@ -1,0 +1,215 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { ColorTokens as C } from "../../../../constants/theme";
+import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui/primitives";
+import type { Answer } from "../../patientCases/caseEngine";
+import { lessonById } from "../lessons";
+import type { Lesson } from "../types";
+import { answerReady, assessAnswer } from "./assessment";
+import { Illustration } from "./Illustration";
+import { LearningQuestionView } from "./Question";
+import { PhysiologyModel } from "./PhysiologyModel";
+import { EcgTeachingTrace } from "./EcgTeachingTrace";
+import { ProgressCircle, progressLabels } from "./ProgressCircle";
+import { latestFinished, revisionSteps, topicFraction, topicState, unfinishedAttempt } from "./progress";
+import type { LearningRoute } from "./catalogue";
+import type { LearningSubject, LearningTopic, QuestionResult } from "./types";
+import type { useLearningProgress } from "./useLearningProgress";
+
+type Props = { subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
+  navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>;
+  onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
+
+export function LearningPlayer({ subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
+  const { width, height } = useWindowDimensions();
+  const wide = width >= 980;
+  const short = height < 750;
+  const { progress, status, saveError, save, reload } = learning;
+  const saved = progress.topics[topic.id];
+  const stepIndex = Math.max(0, topic.steps.findIndex(step => step.id === (route.step ?? saved?.lastStepId)));
+  const step = topic.steps[stepIndex];
+  const assessmentMode = Boolean(route.assessment);
+  const attempt = saved?.attempts.at(-1);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const initializedAttempt = useRef<string | null>(null);
+  const [answer, setAnswer] = useState<Answer>(null);
+  const [checkResult, setCheckResult] = useState<QuestionResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const [dialog, setDialog] = useState<"outline" | "sources" | "terms" | null>(null);
+  const [linkError, setLinkError] = useState(false);
+  const scroller = useRef<ScrollView>(null);
+  const heading = useRef<Text>(null);
+  const currentQuestion = assessmentMode && cursor !== null && cursor < topic.assessment.length ? topic.assessment[cursor] : undefined;
+  const storedResult = currentQuestion && attempt?.results.find(result => result.questionId === currentQuestion.id);
+  const showingResult = assessmentMode && cursor === topic.assessment.length;
+  const result = assessmentMode ? storedResult : checkResult;
+  const question = assessmentMode ? currentQuestion : step.check;
+  const moveToStep = useCallback((index: number) => navigate({ view: "topic", subject: subject.id, topic: topic.id, step: topic.steps[index].id }, true), [navigate, subject.id, topic]);
+
+  useEffect(() => {
+    if (!assessmentMode || status !== "ready" || !attempt || initializedAttempt.current === attempt.id) return;
+    initializedAttempt.current = attempt.id;
+    const pending = topic.assessment.findIndex(item => !attempt.results.some(result => result.questionId === item.id));
+    // A completed historical attempt is immutable, even when newer content adds questions.
+    setCursor(attempt.completedAt || pending < 0 ? topic.assessment.length : pending);
+  }, [assessmentMode, status, attempt, topic]);
+  useEffect(() => {
+    if (assessmentMode || status !== "ready" || saved?.viewedStepIds.includes(step.id)) return;
+    void save({ kind: "view", topicId: topic.id, stepId: step.id, now: new Date().toISOString() });
+  }, [assessmentMode, status, saved?.viewedStepIds, step.id, topic.id, save]);
+  useEffect(() => {
+    setAnswer(null); setCheckResult(null);
+    scroller.current?.scrollTo({ y: 0, animated: false });
+    if (Platform.OS === "web") {
+      const element = heading.current as unknown as HTMLElement | null;
+      element?.focus?.({ preventScroll: true });
+    }
+  }, [step.id, currentQuestion?.id, showingResult, assessmentMode]);
+  async function startAssessment() {
+    if (locked.current || status !== "ready") return;
+    locked.current = true; setBusy(true);
+    const now = new Date().toISOString();
+    const id = topic.id + ":" + now + ":" + Math.random().toString(36).slice(2, 9);
+    try {
+      const active = unfinishedAttempt(saved);
+      if (active) {
+        initializedAttempt.current = null;
+        navigate({ view: "topic", subject: subject.id, topic: topic.id, assessment: true }, true);
+      } else if (await save({ kind: "start-assessment", topicId: topic.id, attemptId: id, now })) {
+        initializedAttempt.current = id; setCursor(0); setAnswer(null);
+        navigate({ view: "topic", subject: subject.id, topic: topic.id, assessment: true }, true);
+      }
+    } finally { locked.current = false; setBusy(false); }
+  }
+  async function submitAnswer() {
+    if (!question || !answerReady(question, answer) || locked.current) return;
+    const evaluated = assessAnswer(question, answer);
+    if (!assessmentMode) { setCheckResult(evaluated); return; }
+    if (!attempt || status !== "ready") return;
+    locked.current = true; setBusy(true);
+    try {
+      await save({ kind: "answer", topicId: topic.id, attemptId: attempt.id, result: evaluated,
+        questionIds: topic.assessment.map(item => item.id), now: new Date().toISOString() });
+    } finally { locked.current = false; setBusy(false); }
+  }
+  async function next() {
+    if (locked.current) return;
+    if (assessmentMode) {
+      if (!storedResult || cursor === null) return;
+      setCursor(cursor + 1); return;
+    }
+    if (step.check && !checkResult && !saved?.completedStepIds.includes(step.id)) return;
+    locked.current = true; setBusy(true);
+    let updated = status !== "ready";
+    try {
+      if (status === "ready") updated = await save({ kind: "complete-step", topicId: topic.id, stepId: step.id, now: new Date().toISOString() });
+    } finally { locked.current = false; setBusy(false); }
+    if (!updated) return;
+    if (stepIndex < topic.steps.length - 1) moveToStep(stepIndex + 1);
+    else if (status === "ready") await startAssessment();
+  }
+  const previous = () => { if (!assessmentMode && stepIndex > 0) moveToStep(stepIndex - 1); };
+  const nextRef = useRef(next), previousRef = useRef(previous);
+  nextRef.current = next; previousRef.current = previous;
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const keyboard = (event: KeyboardEvent) => {
+      if (dialog || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      const element = event.target as HTMLElement | null;
+      if (element?.closest('input,textarea,select,button,[role="button"],[role="checkbox"],[contenteditable="true"],[role="slider"]')) return;
+      if (event.key === "ArrowRight") { event.preventDefault(); void nextRef.current(); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); previousRef.current(); }
+    };
+    window.addEventListener("keydown", keyboard);
+    return () => window.removeEventListener("keydown", keyboard);
+  }, [dialog]);
+  const savedState = topicState(topic, saved);
+  const finalAttempt = latestFinished(saved);
+  const revisit = revisionSteps(topic, saved);
+  const autoResults = finalAttempt?.results.filter(item => !item.selfAssessed) ?? [];
+  const selfResults = finalAttempt?.results.filter(item => item.selfAssessed) ?? [];
+  const missedSteps = topic.steps.filter(item => !saved?.completedStepIds.includes(item.id));
+  const legacy = topic.legacyLessonIds.map(id => lessonById(id)).find(item => !!item);
+  const termList = topic.steps.flatMap(item => item.terms ?? []).filter((item, index, all) => all.findIndex(term => term.term === item.term) === index);
+  const position = showingResult ? topic.steps.length + 1 : assessmentMode ? topic.steps.length : stepIndex;
+  const actionDisabled = busy || (assessmentMode ? !storedResult : Boolean(step.check && !checkResult && !saved?.completedStepIds.includes(step.id)));
+  const footer = <View style={s.footer}>
+    {showingResult ? <PrimaryButton label="Til emnerne" onPress={onBack} style={s.primary} /> : assessmentMode && (!attempt || cursor === null) ?
+      <PrimaryButton label={unfinishedAttempt(saved) ? "Fortsæt emnetest" : "Start emnetest"} onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} style={s.primary} /> : <>
+      {!assessmentMode && <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin" disabled={stepIndex === 0 || busy} onPress={previous} style={[s.previous, (stepIndex === 0 || busy) && { opacity: .35 }]}><Feather name="arrow-left" size={21} color={C.text.primary} /></Pressable>}
+      {question && !result ? <PrimaryButton testID="learning-submit" label={question.kind === "oral" ? "Gem egen vurdering" : "Tjek svar"} disabled={!answerReady(question, answer) || (assessmentMode && status !== "ready")} loading={busy} onPress={() => void submitAnswer()} style={s.primary} />
+        : <PrimaryButton testID="learning-next" label={assessmentMode ? cursor === topic.assessment.length - 1 ? "Se resultat" : "Næste spørgsmål" : stepIndex === topic.steps.length - 1 ? "Har du forstået emnet?" : "Næste trin"} disabled={actionDisabled || (!assessmentMode && stepIndex === topic.steps.length - 1 && status !== "ready")} loading={busy} onPress={() => void next()} style={s.primary} />}
+    </>}
+  </View>;
+  return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
+    <View style={s.top}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text style={s.backText}>{subject.title}</Text></Pressable>
+      <View style={s.tools}><Pressable accessibilityRole="button" accessibilityLabel={saved?.bookmark ? "Fjern bogmærke" : "Gem emne"} disabled={status !== "ready"}
+        onPress={() => void save({ kind: "bookmark", topicId: topic.id, value: !saved?.bookmark, now: new Date().toISOString() })} style={s.icon}><Feather name="bookmark" size={19} color={saved?.bookmark ? C.accent.focus : "#A4B8C5"} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Emnets trin og begreber" onPress={() => setDialog("outline")} style={s.icon}><Feather name="list" size={20} color={C.accent.focus} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Emnets kilder" onPress={() => setDialog("sources")} style={s.icon}><Feather name="info" size={19} color="#A4B8C5" /></Pressable></View>
+    </View>
+    <View style={s.progressInfo}><Text style={s.topicLabel}>{topic.title}</Text><Text style={s.counter}>{assessmentMode ? showingResult ? "Resultat" : `Emnetest · ${Math.min((cursor ?? 0) + 1, topic.assessment.length)}/${topic.assessment.length}` : `Trin ${stepIndex + 1}/${topic.steps.length}`}</Text></View>
+    <View accessibilityRole="progressbar" accessibilityLabel="Gennemførte læringstrin i emnet" accessibilityValue={{ min: 0, max: topic.steps.length + 1, now: Math.round(topicFraction(topic, saved) * (topic.steps.length + 1)) }} aria-valuemin={0} aria-valuemax={topic.steps.length + 1} aria-valuenow={Math.round(topicFraction(topic, saved) * (topic.steps.length + 1))} style={s.segments}>
+      {topic.steps.map((item, index) => <View key={item.id} style={[s.segment, saved?.completedStepIds.includes(item.id) && s.segmentDone, position === index && s.segmentActive]} />)}
+      <View style={[s.segment, savedState === "complete" && s.segmentDone, assessmentMode && s.segmentActive]} />
+    </View>
+    <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage]} showsVerticalScrollIndicator>
+      {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
+      {assessmentMode ? showingResult ? <View style={s.result} testID="learning-result">
+        <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
+        <Text style={s.body}>{autoResults.filter(item => item.correct).length} af {autoResults.length} automatisk rettede svar er korrekte.</Text>
+        {finalAttempt && topic.assessment.some(item => !finalAttempt.results.some(result => result.questionId === item.id)) && <Text style={s.note}>Emnet er opdateret siden dette forsøg. Tag emnetesten igen for at afprøve de nye spørgsmål.</Text>}
+        {selfResults.length > 0 && <Text style={s.note}>Egen vurdering: {selfResults.filter(item => item.correct).length} af {selfResults.length} mundtlige forklaringer dækkede nøglepunkterne.</Text>}
+        {revisit.length > 0 && <View style={s.revision}><Text style={s.eyebrow}>GENBESØG DISSE TRIN</Text>{revisit.map(id => <Pressable key={id} accessibilityRole="button" onPress={() => moveToStep(topic.steps.findIndex(item => item.id === id))} style={s.revisionRow}><Text style={s.linkText}>{topic.steps.find(item => item.id === id)?.title}</Text><Feather name="arrow-right" size={18} color={C.accent.focus} /></Pressable>)}</View>}
+        {missedSteps.length > 0 && <View style={s.revision}><Text style={s.note}>Du mangler at gennemføre {missedSteps.length} læringstrin.</Text><SecondaryButton label="Fortsæt læringstrinene" onPress={() => moveToStep(topic.steps.findIndex(item => item.id === missedSteps[0].id))} /></View>}
+        <SecondaryButton label="Prøv emnetesten igen" onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
+        {legacy && <SecondaryButton label="Træn emnet i Spørgsmålsbanken" onPress={() => onPractice(legacy, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
+        <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
+      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={answer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
+        <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
+        <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
+      </View> : <View style={[s.lesson, wide && (step.illustration || step.model || step.trace) && s.lessonColumns]} testID="learning-step">
+        <View style={[s.copy, wide && (step.illustration || step.model || step.trace) && s.copyColumn]}>
+          <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
+          {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
+          {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
+        </View>
+        {step.illustration && <View style={[s.visual, wide && s.visualColumn]}><Illustration key={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.min(390, height - 250) : short ? 155 : 200} /></View>}
+        {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
+        {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
+        {step.check && <View style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></View>}
+      </View>}
+    </ScrollView>
+    <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)} title={dialog === "outline" ? topic.title : dialog === "terms" ? "Begreber" : "Kilder og faglig afgrænsning"} testID="learning-details-dialog">
+      {dialog === "outline" ? <><Text style={s.body}>{topic.objective}</Text>{topic.steps.map((item, index) => <Pressable key={item.id} accessibilityRole="button" onPress={() => { moveToStep(index); setDialog(null); }} style={s.outlineRow}><Feather name={saved?.completedStepIds.includes(item.id) ? "check-circle" : "circle"} size={18} color={saved?.completedStepIds.includes(item.id) ? C.accent.focus : "#8DA4B2"} /><Text style={s.outlineText}>{index + 1}. {item.title}</Text></Pressable>)}
+        <SecondaryButton label="Åbn emnetesten" onPress={() => { navigate({ view: "topic", subject: subject.id, topic: topic.id, assessment: true }, true); setDialog(null); }} />
+        {termList.length > 0 && <SecondaryButton label="Emnets begreber" onPress={() => setDialog("terms")} />}
+        <Text style={s.note}>{Platform.OS === "web" ? "Brug piletasterne mellem trin, når et felt eller en knap ikke er valgt. " : ""}Fremgangen gemmes på denne enhed.</Text></>
+        : dialog === "terms" ? termList.map(term => <View key={term.term} style={s.term}><Text style={s.termTitle}>{term.term}</Text><Text style={s.body}>{term.definition}</Text></View>) : <>
+          {topic.sources.map(source => <Pressable key={source.id} accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(source.url).catch(() => setLinkError(true)); }} style={s.sourceLink}><Text style={s.linkText}>{source.title} ↗</Text><Text style={s.note}>{source.scope === "regional" ? "Regional instruks" : source.scope === "national" ? "National vejledning" : source.scope === "clinical" ? "Kliniske principper" : source.scope === "anatomy" ? "Almen anatomi" : "Almen fysiologi"} · kontrolleret {source.checked}</Text></Pressable>)}
+          {linkError && <Text style={s.note}>Linket kunne ikke åbnes. Prøv igen, når der er forbindelse.</Text>}
+          <Text style={s.body}>{subject.curriculum.subject} · U/NORD LUP, 01.08.2024, s. {subject.curriculum.pages.join(", ")}.</Text><Text style={s.note}>{subject.curriculum.note}</Text>
+          <Text style={s.termTitle}>Uafhængig faglig gennemgang udestår</Text>{topic.review.notes.map(note => <Text key={note} style={s.note}>{note}</Text>)}
+        </>}
+    </SetupDialog>
+  </Screen>;
+}
+const s = StyleSheet.create({
+  screen: { paddingVertical: 0 }, top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 50 }, back: { flexDirection: "row", alignItems: "center", gap: 2, minHeight: 44, flexShrink: 1 }, backText: { color: "#CEDFE5", fontSize: 14, lineHeight: 21, flexShrink: 1 },
+  tools: { flexDirection: "row" }, icon: { width: 40, height: 44, justifyContent: "center", alignItems: "center" },
+  progressInfo: { flexDirection: "row", justifyContent: "space-between", gap: 10, paddingVertical: 4, alignItems: "center" }, topicLabel: { color: C.accent.focus, fontSize: 12, lineHeight: 18, flexShrink: 1 }, counter: { color: "#ACC1CC", fontSize: 11, lineHeight: 17, fontVariant: ["tabular-nums"] },
+  segments: { flexDirection: "row", gap: 4, paddingBottom: 8, paddingTop: 2 }, segment: { flex: 1, height: 4, backgroundColor: "#304650", borderRadius: 2 }, segmentDone: { backgroundColor: "#56BCA9" }, segmentActive: { backgroundColor: "#97E6D8" },
+  scroller: { flex: 1, minHeight: 0 }, stage: { flexGrow: 1, paddingTop: 10, paddingBottom: 18, gap: 16 }, desktopStage: { paddingTop: 26, paddingBottom: 22, justifyContent: "center" },
+  lesson: { gap: 16, width: "100%", maxWidth: 1120, alignSelf: "center" }, lessonColumns: { flexDirection: "row", alignItems: "center", gap: 44 }, copy: { gap: 13, minWidth: 0 }, copyColumn: { flex: 1.05, maxWidth: 540 },
+  title: { fontSize: 30, lineHeight: 37, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.6 },
+  phoneTitle: { fontSize: 23, lineHeight: 29, letterSpacing: -.3 }, body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 }, note: { color: "#A4BBC8", fontSize: 12, lineHeight: 19 }, eyebrow: { color: C.accent.focus, fontSize: 11, lineHeight: 17, fontWeight: "600", letterSpacing: .7 },
+  clinical: { gap: 5, borderLeftWidth: 2, borderColor: C.accent.focus, paddingLeft: 12 }, termLink: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 40, alignSelf: "flex-start" }, linkText: { color: C.accent.focus, fontSize: 14, lineHeight: 21, flexShrink: 1 },
+  visual: { minWidth: 0, width: "100%" }, visualColumn: { flex: 1, maxWidth: 520 }, inlineCheck: { paddingTop: 0, width: "100%" },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10, paddingVertical: 10, borderTopWidth: 1, borderColor: C.border.divider }, primary: { flex: 1, maxWidth: 520 }, previous: { width: 50, height: 48, alignItems: "center", justifyContent: "center" },
+  saveNotice: { gap: 8 }, result: { width: "100%", maxWidth: 700, alignSelf: "center", gap: 16 }, resultHeading: { flexDirection: "row", alignItems: "center", gap: 16 }, flex: { flex: 1, minWidth: 0 },
+  revision: { gap: 7 }, revisionRow: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, borderBottomWidth: 1, borderColor: C.border.divider },
+  outlineRow: { minHeight: 46, flexDirection: "row", alignItems: "center", gap: 10 }, outlineText: { flex: 1, fontSize: 15, lineHeight: 22, color: "#C9DCE4" }, term: { gap: 4, paddingVertical: 5 }, termTitle: { color: C.accent.focus, fontSize: 16, lineHeight: 23, fontWeight: "600" }, sourceLink: { minHeight: 48, justifyContent: "center", gap: 3 },
+});

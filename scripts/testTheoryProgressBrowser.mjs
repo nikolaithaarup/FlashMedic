@@ -30,7 +30,7 @@ export async function assertTheoryProgressBrowser(browser, origin) {
       await button("Markér som læst").click({ timeout: 30000 });
       await button("Markér som ulæst").waitFor({ state: "visible" });
     }
-    await page.goto(origin + "/#/theory");
+    await page.goto(origin + "/#/theory?archive=1");
     const renal = page.getByTestId("theory-course-renal");
     await renal.waitFor({ state: "visible", timeout: 30000 });
     await page.getByTestId("theory-progress-summary").filter({ hasText: /^Elev · 1\/\d+ læst$/ }).waitFor({ state: "visible" });

@@ -34,6 +34,7 @@ export function parseTheoryRoute(hash: string): TheoryRoute {
 }
 export function theoryPath(route: TheoryRoute): string {
   const params = new URLSearchParams();
+  if (!route.course && !route.lesson) params.set("archive", "1");
   if (route.course) params.set("course", route.course);
   if (route.lesson) params.set("lesson", route.lesson);
   return "/#/theory" + (params.size ? "?" + params.toString() : "");

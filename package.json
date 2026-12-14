@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:web": "npm run validate:pwa && npm run validate:drug-calc && npm run validate:patient-cases && npm run test:ekg-rhythm-game && node scripts/buildBrandIcons.mjs --flash && node scripts/assertVercelTarget.mjs && expo export --platform web --output-dir dist && node scripts/generateServiceWorker.mjs dist",
+    "build:web": "npm run validate:pwa && npm run validate:drug-calc && npm run validate:patient-cases && npm run test:ekg-rhythm-game && node scripts/buildBrandIcons.mjs --flash && node scripts/assertVercelTarget.mjs && expo export --clear --max-workers 2 --platform web --output-dir dist && node scripts/generateServiceWorker.mjs dist",
     "preview:web": "npx serve dist --listen 4173 --single",
     "validate:iso-week": "tsx scripts/validateIsoWeek.ts",
     "validate:patient-cases": "tsx scripts/validatePatientCases.ts",
@@ -20,7 +20,7 @@
     "validate:content-quality": "tsx scripts/validateContentQuality.ts",
     "validate:weekly-safety": "tsx scripts/validateWeeklySafety.ts",
     "validate:firestore-migration": "tsx scripts/validateFlashcardMigration.ts",
-    "validate:learning": "tsx scripts/validateLearning.ts && tsx scripts/validateQuestionBank.ts && tsx scripts/validateTheory.ts && tsx scripts/reportTheoryCoverage.ts --check",
+    "validate:learning": "tsx scripts/validateLearning.ts && tsx scripts/validateQuestionBank.ts && tsx scripts/validateTheory.ts && tsx scripts/reportTheoryCoverage.ts --check && npm run validate:theory-learning",
     "validate:pwa": "node scripts/buildBrandIcons.mjs --flash && tsx scripts/validatePwa.ts",
     "validate:progress-sync": "tsx scripts/validateProgressSync.ts",
     "test:progress-queue": "tsx scripts/testProgressQueue.ts",
@@ -37,7 +37,9 @@
     "release:check": "npx tsc --noEmit && npm run lint && npm run validate:iso-week && npm run validate:drug-calc && npm run validate:ekg-image-drills && npm run validate:blood-gas && npm run validate:flashcards && npm run validate:content-quality && npm run validate:weekly-safety && npm run validate:firestore-migration && npm run validate:learning && npm run validate:pwa",
     "release:build": "eas build --platform all --profile production",
     "release:submit": "eas build --platform all --profile production --auto-submit",
-    "release": "npm run release:check && npm run release:submit"
+    "release": "npm run release:check && npm run release:submit",
+    "validate:theory-learning": "tsx scripts/validateTheoryLearning.ts && tsx scripts/testTheoryEcgTrace.ts && tsx scripts/testTheoryPracticeNavigation.ts && node scripts/testTheoryReleaseGuard.mjs && tsx scripts/reportTheoryLearning.ts --check",
+    "report:theory-learning": "tsx scripts/reportTheoryLearning.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

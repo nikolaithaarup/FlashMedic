@@ -21,6 +21,7 @@ export async function assertTheoryBrowser(browser, origin) {
       await page.goto(origin);
       await button("Fortsæt som gæst").click({ timeout: 30000 });
       await page.getByTestId("flash-home-group-core").getByRole("button", { name: /^Faglig teori(?:\.|$)/ }).click();
+      await page.getByTestId("learning-open-archive").click();
       await page.getByTestId("theory-course-foundations").waitFor({ state: "visible" });
       assert.match(await page.getByTestId("theory-library").innerText(), /26 fagområder/);
       for (const close of ["Luk", "backdrop", "Escape"]) {
