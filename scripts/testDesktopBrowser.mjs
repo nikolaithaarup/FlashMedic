@@ -3,7 +3,8 @@ import { mkdir } from "node:fs/promises";
 
 const desktop = { width: 1280, height: 800 };
 const mobile = { width: 430, height: 780 };
-const destinations = ["home", "theory", "flashcards", "qbank", "cases", "ekg", "drug", "vgas", "challenges", "stats", "settings", "contact"];
+const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+const destinations = ["home", ...(theoryPreview?["theory"]:[]), "flashcards", "qbank", "cases", "ekg", "drug", "vgas", "challenges", "stats", "settings", "contact"];
 
 /** Real offline guest UI; the caller owns the server, export and browser. */
 export async function assertDesktopBrowser(browser, origin) {
@@ -28,6 +29,7 @@ export async function assertDesktopBrowser(browser, origin) {
     assert.ok(Math.abs(bodyBox.x + bodyBox.width - page.viewportSize().width) <= 2, "Content must use the remaining window width");
     assert.equal(await page.getByTestId("flash-bottom-navigation").count(), 0, "Desktop must not duplicate mobile navigation");
     for (const id of destinations) assert.equal(await nav(id).count(), 1, "Persistent destination: " + id);
+    if (!theoryPreview) assert.equal(await nav("theory").count(),0,"Unfinished theory is not in the public rail");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, "No horizontal page overflow");
   }
 
@@ -165,8 +167,8 @@ export async function assertDesktopBrowser(browser, origin) {
       await button("Kunne").waitFor({ state: "visible" });
       assert.equal(await text(answerSurface()), revealedCard);
     });
-    await nav("theory").click();
-    await page.getByTestId("theory-library").waitFor({ state: "visible" });
+    await nav(theoryPreview?"theory":"home").click();
+    await page.getByTestId(theoryPreview?"theory-library":"flash-home-menu").waitFor({ state: "visible" });
     await expectRail(224);
     await nav("flashcards").click();
     await button("Blandede kort").waitFor({ state: "visible" });

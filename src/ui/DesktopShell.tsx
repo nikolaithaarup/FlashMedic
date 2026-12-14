@@ -13,6 +13,7 @@ import {
 } from "react-native";
 
 import { ColorTokens } from "../../constants/theme";
+import { THEORY_PREVIEW_ENABLED } from "../features/theory/availability";
 import { createLatestNavigationGuard, createNavigationGuardRegistry, type NavigationGuard } from "./navigationGuards";
 
 export type DesktopDestination =
@@ -63,9 +64,9 @@ type DestinationItem = {
 };
 
 const home: DestinationItem = { id: "home", label: "Hjem", icon: "home" };
-const groups: readonly { label: string; items: readonly DestinationItem[] }[] = [
+const groups: readonly { id: string; label: string; items: readonly DestinationItem[] }[] = [
   {
-    label: "Faglig træning",
+    id: "theory", label: "Faglig træning",
     items: [
       { id: "theory", label: "Faglig teori", icon: "book-open" },
       { id: "flashcards", label: "Flashcards", icon: "layers" },
@@ -74,7 +75,7 @@ const groups: readonly { label: string; items: readonly DestinationItem[] }[] = 
     ],
   },
   {
-    label: "Specialiseret træning",
+    id: "ekg", label: "Specialiseret træning",
     items: [
       { id: "ekg", label: "EKG", icon: "activity" },
       { id: "drug", label: "Lægemiddelregning", icon: "sliders" },
@@ -244,8 +245,8 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
             onScroll={() => hideTooltip()} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
             {navigationItem(home)}
             {groups.map(group => <View key={group.label} style={styles.group}>
-              {compact ? <View style={styles.compactDivider} /> : <Text testID={"desktop-nav-group-"+group.items[0].id} style={styles.groupLabel}>{group.label}</Text>}
-              {group.items.map(navigationItem)}
+              {compact ? <View style={styles.compactDivider} /> : <Text testID={"desktop-nav-group-"+group.id} style={styles.groupLabel}>{group.label}</Text>}
+              {group.items.filter(item=>THEORY_PREVIEW_ENABLED||item.id!=="theory").map(navigationItem)}
             </View>)}
             <View style={styles.challengeGroup}>{navigationItem(challenges)}</View>
             <View style={styles.utilities}>{utilities.map(navigationItem)}</View>
