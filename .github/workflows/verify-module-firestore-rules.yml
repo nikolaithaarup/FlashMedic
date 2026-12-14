@@ -8,6 +8,8 @@ on:
       - 'src/features/stats/moduleProgress.ts'
       - 'src/features/stats/moduleCounters.ts'
       - 'src/storage/appStorage*'
+      - 'src/features/theory/progress.ts'
+      - 'scripts/testTheoryStorage.mjs'
       - 'scripts/testAtomicStorage.ts'
       - '.github/workflows/verify-module-firestore-rules.yml'
 permissions:

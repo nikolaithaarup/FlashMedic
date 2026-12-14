@@ -293,7 +293,7 @@ export default function ProfileScreen({
   }, [firebaseUid]);
 
   return (
-    <Screen backgroundVariant="quiet" width="reading" footer={footer} keyboardAware testID="flash-settings">
+    <Screen backgroundVariant="quiet" width="wide" footer={footer} keyboardAware testID="flash-settings" contentContainerStyle={styles.content}>
       <StatusBar style="light" />
       <ToolPageHeader
         compact
@@ -303,100 +303,132 @@ export default function ProfileScreen({
         title="Indstillinger"
       />
 
-      {!signedInEmail ? (
-        <>
-          <Text style={styles.sectionLabel}>KONTO</Text>
-          <View style={styles.profileSection}>
-            <Text style={styles.cardTitle}>Log ind med e-mail</Text>
-            <Text style={styles.topicMeta}>Gem din fremgang, og fortsæt på andre enheder.</Text>
-            <SynapseEmailLogin
-              onAuthenticated={({ email, syncConfirmed }) => {
-                setSignedInEmail(email);
-                if (!syncConfirmed) Alert.alert("Logget ind", "Synkronisering afventer.");
-              }}
-            />
-            <Text style={styles.topicMeta}>Du kan også fortsætte som gæst.</Text>
-          </View>
-        </>
-      ) : null}
-
-      {signedInEmail ? <><Text style={styles.sectionLabel}>KONTO</Text><View style={styles.profileSection}><Text style={styles.cardTitle}>{signedInEmail}</Text><SecondaryButton label="Log ud" loading={authBusy} onPress={logout}/></View></> : null}
-      {syncNeedsAttention ? (
-        <View style={styles.syncNotice}>
-          <View style={styles.statusHeader}>
-            <View style={[
-              styles.statusDot,
-              progressSyncState.status === "synced" && styles.statusDotSuccess,
-              (progressSyncState.status === "offline" || progressSyncState.status === "pending") && styles.statusDotWarning,
-              progressSyncState.status === "error" && styles.statusDotError,
-            ]} />
-            <View style={styles.statusCopy}>
-              <Text style={styles.syncTitle}>{syncStatusTitle(progressSyncState.status)}</Text>
-              <Text style={styles.topicMeta}>{syncStatusMessage(progressSyncState)}</Text>
+      <View style={styles.settingsGrid} testID="flash-settings-layout">
+        <View style={styles.mainColumn}>
+          <View style={styles.section} testID="flash-settings-account">
+            <Text style={styles.sectionLabel}>KONTO</Text>
+            <View style={styles.sectionBody}>
+              {signedInEmail ? (
+                <View style={styles.accountRow}>
+                  <Text selectable style={styles.accountEmail}>{signedInEmail}</Text>
+                  <SecondaryButton label="Log ud" loading={authBusy} onPress={logout} style={styles.compactButton} />
+                </View>
+              ) : (
+                <>
+                  <Text style={styles.cardTitle}>Log ind med e-mail</Text>
+                  <Text style={styles.topicMeta}>Gem din fremgang, og fortsæt på andre enheder.</Text>
+                  <View style={styles.loginForm}>
+                    <SynapseEmailLogin
+                      onAuthenticated={({ email, syncConfirmed }) => {
+                        setSignedInEmail(email);
+                        if (!syncConfirmed) Alert.alert("Logget ind", "Synkronisering afventer.");
+                      }}
+                    />
+                  </View>
+                  <Text style={styles.topicMeta}>Du kan også fortsætte som gæst.</Text>
+                </>
+              )}
+              {syncNeedsAttention ? (
+                <View style={styles.statusHeader}>
+                  <View style={[
+                    styles.statusDot,
+                    progressSyncState.status === "synced" && styles.statusDotSuccess,
+                    (progressSyncState.status === "offline" || progressSyncState.status === "pending") && styles.statusDotWarning,
+                    progressSyncState.status === "error" && styles.statusDotError,
+                  ]} />
+                  <View style={styles.statusCopy}>
+                    <Text style={styles.syncTitle}>{syncStatusTitle(progressSyncState.status)}</Text>
+                    <Text style={styles.topicMeta}>{syncStatusMessage(progressSyncState)}</Text>
+                  </View>
+                  {progressSyncState.status === "error" || progressSyncState.status === "offline" ? (
+                    <SecondaryButton
+                      label="Prøv igen"
+                      onPress={() => void retryProgressSync().catch(() => undefined)}
+                      style={styles.compactButton}
+                    />
+                  ) : null}
+                </View>
+              ) : null}
             </View>
-            {progressSyncState.status === "error" || progressSyncState.status === "offline" ? (
-              <SecondaryButton
-                label="Prøv igen"
-                onPress={() => void retryProgressSync().catch(() => undefined)}
-                style={styles.retryButton}
-              />
-            ) : null}
+          </View>
+
+          <View style={styles.section} testID="flash-settings-profile">
+            <Text style={styles.sectionLabel}>PROFIL</Text>
+            <View style={styles.sectionBody}>
+              <Text style={styles.inputLabel}>Kaldenavn</Text>
+              <View style={styles.nameRow}>
+                <TextInput
+                  accessibilityLabel="Kaldenavn"
+                  autoCapitalize="none"
+                  onBlur={() => setFocused(false)}
+                  onChangeText={setNickname}
+                  onFocus={() => setFocused(true)}
+                  placeholder="Fx ParamedNick"
+                  placeholderTextColor={ColorTokens.text.muted}
+                  returnKeyType="done"
+                  style={[styles.input, focused && styles.inputFocused]}
+                  value={nickname}
+                />
+                <PrimaryButton label="Gem" onPress={save} style={styles.saveButton} />
+              </View>
+              <SecondaryButton label="Nulstil kaldenavn" onPress={resetLocalProfile} style={styles.quietButton} />
+            </View>
           </View>
         </View>
-      ) : null}
 
-      <Text style={styles.sectionLabel}>PROFIL</Text>
-      <View style={styles.profileSection}>
-          <Text style={styles.inputLabel}>Kaldenavn</Text>
-          <TextInput
-            accessibilityLabel="Kaldenavn"
-            autoCapitalize="none"
-            onBlur={() => setFocused(false)}
-            onChangeText={setNickname}
-            onFocus={() => setFocused(true)}
-            placeholder="Fx ParamedNick"
-            placeholderTextColor={ColorTokens.text.muted}
-            returnKeyType="done"
-            style={[styles.input, focused && styles.inputFocused]}
-            value={nickname}
-          />
-          <PrimaryButton label="Gem" onPress={save} />
-          <SecondaryButton label="Nulstil kaldenavn" onPress={resetLocalProfile} />
-      </View>
-      <Text style={styles.sectionLabel}>DATA & BACKUP</Text>
-      <View style={styles.profileSection}>
-        <Text style={styles.topicMeta}>Gem eller flyt din læringsfremgang.</Text>
-        <SecondaryButton label="Eksportér backup" onPress={exportProgress} />
-        {Platform.OS === "web" ? <SecondaryButton label="Importér backup" onPress={importProgress} /> : null}
-      </View>
-      <Text style={styles.sectionLabel}>NULSTIL</Text>
-      <View style={styles.profileSection}>
-        {confirmReset ? <>
-          <Text style={styles.inputLabel}>Nulstil din personlige svarstatistik?</Text>
-          <Text style={styles.topicMeta}>Dette kan ikke fortrydes. Dine øvrige indstillinger ændres ikke.</Text>
-          <SecondaryButton label="Bekræft nulstilling" onPress={()=>{resetPersonalStats();setConfirmReset(false);}} style={styles.resetButton}/>
-          <SecondaryButton label="Annullér" onPress={()=>setConfirmReset(false)}/>
-        </> : <SecondaryButton label="Nulstil statistik" onPress={()=>setConfirmReset(true)} style={styles.resetButton}/>}
+        <View style={styles.sideColumn}>
+          <View style={styles.section} testID="flash-settings-data">
+            <Text style={styles.sectionLabel}>DATA & BACKUP</Text>
+            <View style={styles.sectionBody}>
+              <Text style={styles.topicMeta}>Gem eller flyt din læringsfremgang.</Text>
+              <View style={styles.actions}>
+                <SecondaryButton label="Eksportér backup" onPress={exportProgress} style={styles.compactButton} />
+                {Platform.OS === "web" ? <SecondaryButton label="Importér backup" onPress={importProgress} style={styles.compactButton} /> : null}
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>NULSTIL</Text>
+            <View style={styles.sectionBody}>
+              {confirmReset ? (
+                <>
+                  <Text style={styles.inputLabel}>Nulstil din personlige svarstatistik?</Text>
+                  <Text style={styles.topicMeta}>Dette kan ikke fortrydes. Dine øvrige indstillinger ændres ikke.</Text>
+                  <View style={styles.actions}>
+                    <SecondaryButton label="Bekræft nulstilling" onPress={()=>{resetPersonalStats();setConfirmReset(false);}} style={[styles.compactButton, styles.resetButton]} />
+                    <SecondaryButton label="Annullér" onPress={()=>setConfirmReset(false)} style={styles.compactButton} />
+                  </View>
+                </>
+              ) : (
+                <SecondaryButton label="Nulstil statistik" onPress={()=>setConfirmReset(true)} style={[styles.compactButton, styles.resetButton]} />
+              )}
+            </View>
+          </View>
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  content: { paddingBottom: Spacing.xxl },
+  settingsGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xl, alignItems: "flex-start" },
+  mainColumn: { flexGrow: 1.15, flexShrink: 1, flexBasis: 360, minWidth: 0, gap: Spacing.xl },
+  sideColumn: { flexGrow: 1, flexShrink: 1, flexBasis: 280, minWidth: 0, gap: Spacing.xl },
+  section: { gap: Spacing.sm },
   sectionLabel: {
     color: ColorTokens.accent.muted,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.heavy,
     letterSpacing: 0.8,
-    marginTop: Spacing.md,
-    marginBottom: Spacing.xs,
   },
-  profileSection: {
+  sectionBody: {
     gap: Spacing.sm,
     borderTopWidth: Borders.hairline,
     borderTopColor: ColorTokens.border.divider,
-    paddingTop: Spacing.sm,
+    paddingTop: Spacing.md,
   },
   cardTitle: {
     color: ColorTokens.text.primary,
@@ -404,11 +436,17 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.cardTitle,
     fontWeight: Typography.weights.bold,
   },
+  accountRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: Spacing.sm },
+  accountEmail: { color: ColorTokens.text.primary, fontSize: Typography.sizes.body, lineHeight: Typography.lineHeights.body, fontWeight: Typography.weights.bold, flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 0 },
+  loginForm: { width: "100%", maxWidth: 360, gap: Spacing.sm, marginTop: Spacing.xs },
+  nameRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: Spacing.sm, maxWidth: 480 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm, alignItems: "flex-start" },
+  compactButton: { alignSelf: "flex-start", minWidth: 92, maxWidth: "100%", paddingHorizontal: Spacing.md },
+  saveButton: { alignSelf: "flex-start", minWidth: 84, paddingHorizontal: Spacing.lg },
+  quietButton: { alignSelf: "flex-start", backgroundColor: "transparent", paddingHorizontal: Spacing.md, marginTop: Spacing.xs },
   statusHeader: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.sm },
-  statusCopy: { flex: 1 },
-  syncNotice: { paddingVertical: Spacing.sm },
+  statusCopy: { flex: 1, minWidth: 0 },
   syncTitle: { color: ColorTokens.text.primary, fontSize: Typography.sizes.label, fontWeight: Typography.weights.bold },
-  retryButton: { minWidth: 96 },
   statusDot: { width: 10, height: 10, borderRadius: 5, marginTop: Spacing.xs, backgroundColor: ColorTokens.accent.muted },
   statusDotSuccess: { backgroundColor: SemanticStates.success.foreground },
   statusDotWarning: { backgroundColor: SemanticStates.warning.foreground },
@@ -422,6 +460,10 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   input: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 210,
+    minWidth: 0,
     minHeight: Interaction.minimumTouchTarget,
     borderRadius: Radii.md,
     borderWidth: Borders.hairline,
@@ -435,12 +477,6 @@ const styles = StyleSheet.create({
   inputFocused: {
     borderColor: ColorTokens.interaction.focus,
     backgroundColor: ColorTokens.accent.surface,
-  },
-  inputHelp: {
-    color: ColorTokens.text.secondary,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    marginBottom: Spacing.xs,
   },
   resetButton: {
     borderColor: SemanticStates.danger.foreground,

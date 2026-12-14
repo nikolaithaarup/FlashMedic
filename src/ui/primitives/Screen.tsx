@@ -16,11 +16,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Spacing } from "../../../constants/theme";
 import { Background } from "./Background";
 import { DESKTOP_NAV_WIDTH, useDesktopNavigation } from "../HomeNavigation";
+import { useDesktopShell } from "../DesktopShell";
 
 type ScreenProps = {
   children: ReactNode;
   footer?: ReactNode;
   footerPlacement?: "navigation" | "bottom";
+  focusNavigation?: boolean;
   backgroundVariant?: "default" | "quiet";
   scroll?: boolean;
   contentContainerStyle?: ViewStyle | ViewStyle[];
@@ -38,6 +40,7 @@ export function Screen({
   children,
   footer,
   footerPlacement = "navigation",
+  focusNavigation,
   backgroundVariant = "default",
   scroll = true,
   contentContainerStyle,
@@ -47,9 +50,15 @@ export function Screen({
   keyboardAware = false,
 }: ScreenProps) {
   const { width } = useWindowDimensions();
+  const shell = useDesktopShell();
+  const { registerTrainingFocus } = shell;
   const desktopNav = useDesktopNavigation() && Boolean(footer) && footerPlacement === "navigation";
   const bottomAction = footerPlacement === "bottom" ? footer : null;
-  const navigationFooter = footerPlacement === "navigation" ? footer : null;
+  const navigationFooter = footerPlacement === "navigation" && !shell.isActive ? footer : null;
+  const trainingFocused = focusNavigation ?? footerPlacement === "bottom";
+  React.useEffect(() => {
+    if (trainingFocused) return registerTrainingFocus();
+  }, [trainingFocused, registerTrainingFocus]);
   const scrollRef = React.useRef<ScrollView>(null);
   const [keyboardSpace, setKeyboardSpace] = React.useState(0);
   React.useEffect(() => {
@@ -127,10 +136,10 @@ export function Screen({
     : layoutWidth < 840
       ? Spacing.lg
       : Spacing.xl;
-  const maxWidth = contentWidth === "wide" ? 1120 : 900;
+  const maxWidth = contentWidth === "wide" ? (shell.isActive ? 1280 : 1120) : 900;
 
   return (
-    <Background variant={backgroundVariant}>
+    <Background variant={backgroundVariant} style={shell.isActive ? styles.desktopBackground : undefined}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.fill}
@@ -203,5 +212,8 @@ const styles = StyleSheet.create({
   },
   fill: {
     flex: 1,
+    minHeight: 0,
+    minWidth: 0,
   },
+  desktopBackground: { height: "100%", minHeight: 0 },
 });

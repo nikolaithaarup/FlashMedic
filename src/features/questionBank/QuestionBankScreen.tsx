@@ -15,7 +15,8 @@ const modes: {id:Mode;label:string;description:string}[]=[
   {id:"review",label:"Repetition",description:"Spørgsmål du sidst svarede forkert på"}
 ];
 type Recommendation = "ekg" | "vgas" | "flashcards";
-export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:string;onBack:()=>void;onOpenTraining?:(module:Recommendation)=>void}){
+type LessonFocus={id:string;title:string;questionIds:readonly string[];level?:Level};
+export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFocus}:{owner:string;onBack:()=>void;onOpenTraining?:(module:Recommendation)=>void;lessonFocus?:LessonFocus}){
   const [dialog,setDialog]=useState<"setup"|"topics"|"stats"|null>(null);
   const [showReview,setShowReview]=useState(false);
   const [progress,setProgress]=useState<Progress>({});
@@ -30,9 +31,9 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
   const lock=useRef(false),active=useRef(true);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   useEffect(()=>{let mounted=true;setReady(false);setError(false);
-    appStorage.getItem(keyFor(owner)).then(raw=>{if(mounted){setProgress(decodeProgress(raw));setReady(true);}}).catch(()=>{if(mounted)setError(true);});
+    appStorage.getItem(keyFor(owner)).then(raw=>{if(mounted){const saved=decodeProgress(raw);setProgress(saved);if(lessonFocus){const scoped=questions.filter(q=>lessonFocus.questionIds.includes(q.id));setMode("training");setDeck(makeSession(scoped,scoped.length,"training",saved));}setReady(true);}}).catch(()=>{if(mounted)setError(true);});
     return()=>{mounted=false;};
-  },[owner,retry]);
+  },[owner,retry,lessonFocus]);
   const pool=eligible(selected,level,mode,progress);
   const current=deck[index];
   const total=Object.values(progress).reduce((sum,p)=>sum+p.attempts,0);
@@ -40,8 +41,9 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
   const reset=()=>{setDeck([]);setIndex(0);setAnswers([]);setSelectedAnswer(null);setConfirmed(false);setDone(false);setReviewIndex(null);setShowReview(false);setSaveError(false);};
   const start=(quick=false)=>{
     if(!ready||lock.current)return;
-    const nextMode=quick?"training":mode;
-    const list=makeSession(quick?eligible([...categories],"Alle",nextMode,progress):pool,quick?10:count,nextMode,progress);
+    const nextMode=quick||lessonFocus?"training":mode;
+    const scoped=lessonFocus?questions.filter(q=>lessonFocus.questionIds.includes(q.id)):null;
+    const list=makeSession(scoped??(quick?eligible([...categories],"Alle",nextMode,progress):pool),scoped?scoped.length:quick?10:count,nextMode,progress);
     if(!list.length)return;
     reset();setDialog(null);setMode(nextMode);setDeck(list);
   };
@@ -75,9 +77,10 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
     const bySubject=categories.map(category=>{const items=deck.map((question,i)=>({question,answer:answers[i]})).filter(x=>x.question.category===category);return {category,total:items.length,correct:items.filter(x=>x.answer?.correct).length};}).filter(x=>x.total>0);
     const targets: {category:Category;module:Recommendation;title:string}[]=[{category:"EKG",module:"ekg",title:"EKG-træning"},{category:"VGAS og biokemi",module:"vgas",title:"VGAS & CRP"},{category:"Farmakologi",module:"flashcards",title:"Flashcards"}];
     const recommendations=targets.filter(t=>bySubject.some(x=>x.category===t.category&&x.correct<x.total));
-    return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Resultat" onBack={reset}/><View style={styles.stack}>
+    return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Resultat" onBack={lessonFocus?onBack:reset} backLabel={lessonFocus?"Forlad resultat":"Tilbage"}/><View style={styles.stack}>
       <View style={styles.scoreBlock}><Text style={styles.score}>{Math.round(100*n/deck.length)}<Text style={styles.scoreUnit}> %</Text></Text><Text style={styles.body}>{n} af {deck.length} korrekte · {mode==="exam"?"Eksamen":"Træning"}</Text></View>
-      <PrimaryButton label="Ny træning" onPress={reset}/>
+      <PrimaryButton label={lessonFocus?"Tilbage til lektion":"Ny træning"} onPress={lessonFocus?onBack:reset}/>
+      {lessonFocus&&<SecondaryButton label="Træn igen" onPress={()=>start()}/> }
       <SectionHeader compact label="RESULTAT PR. EMNE"/>
       <View style={styles.statsList}>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</View>
       {onOpenTraining&&recommendations.length>0?<><SectionHeader compact label="TRÆN VIDERE"/><MenuGroup items={recommendations.map(r=>({id:r.module,title:r.title,description:r.category,onPress:()=>onOpenTraining(r.module)}))}/></>:null}
@@ -94,6 +97,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
     </View>}>
     <ToolPageHeader compact title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)reset();}} backLabel="Tilbage til opsætning" action={<Pressable accessibilityRole="button" accessibilityLabel="Afslut træning" disabled={busy} onPress={reset} style={({pressed})=>[styles.textAction,pressed&&styles.textPressed]}><Text style={styles.meta}>Afslut</Text></Pressable>}/>
     <View style={styles.session}>
+      {lessonFocus&&<Text style={styles.meta} testID="question-bank-lesson-focus">{lessonFocus.title}</Text>}
       <View style={styles.progress} accessibilityRole="progressbar" accessibilityLabel={"Spørgsmål "+(index+1)+" af "+deck.length} accessibilityValue={{min:0,max:deck.length,now:index+1}}>
         <View style={styles.progressLabels}><Text style={[styles.meta,styles.grow]}>{current.category} · {current.level}</Text><Text style={styles.counter}>{index+1}<Text style={styles.meta}> / {deck.length}</Text></Text></View>
         <View style={styles.progressTrack}><View style={[styles.progressFill,{width:`${(index+1)/deck.length*100}%`}]}/></View>
@@ -106,6 +110,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining}:{owner:
       {mode==="exam"?<Text style={styles.meta}>Resultater gemmes først, når eksamen gennemføres.</Text>:null}
     </View>
   </Screen>;
+  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Elev"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
   return <Screen testID="question-bank-setup" backgroundVariant="quiet"><ToolPageHeader compact title="Spørgsmålsbank" onBack={onBack} backLabel="Til forsiden"/><View style={styles.stack}>
     <View style={styles.scoreBlock}>
       <Text style={styles.score}>{questions.length}</Text><Text style={styles.heading}>Faglige spørgsmål</Text>

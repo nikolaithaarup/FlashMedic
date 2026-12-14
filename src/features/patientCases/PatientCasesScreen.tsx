@@ -115,7 +115,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  const revealed=selected?.steps.slice(0,index+1).filter(step=>step.update)??[];
  const vitals=selected?currentVitals(selected,index):{};
  const otherObservations=otherCaseObservations(vitals);
- return <Screen backgroundVariant="quiet" key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader compact title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={back}/>
+ return <Screen backgroundVariant="quiet" focusNavigation={!!selected} key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader compact title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={back}/>
  {!selected&&checkpoint.value?<View style={s.stack}>{recovered?<><Button primary label={`Fortsæt case: ${recovered.case.title} (${recovered.results.length+1}/${recovered.case.steps.length})`} onPress={resume} disabled={status==='loading'||checkpoint.loading}/><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>:<><Text style={s.meta}>Den gemte case er ændret siden sidste forsøg. Start en ny case.</Text><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>}</View>:null}
   {checkpoint.error?<View style={s.stack}><Text style={s.meta} accessibilityLiveRegion="polite">Den gemte case kunne ikke indlæses eller gemmes.</Text>{!selected&&<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/>}</View>:null}
   {!difficulty?<View style={s.library}>

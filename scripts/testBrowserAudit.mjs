@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, mkdir } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { chromium } from "playwright";
+import { assertTheoryStorage } from "./testTheoryStorage.mjs";
+import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
+import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
+import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
 
 const root = resolve("dist");
 const origin = "http://127.0.0.1:4173";
@@ -32,31 +36,77 @@ async function run() {
       const context = await browser.newContext({ viewport, serviceWorkers: "block" });
       // Exercise genuine offline guest mode; never touch production Firebase or Portal.
       await context.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      await context.addInitScript(() => {
+        window.auditHistory = [];
+        for (const method of ["pushState", "replaceState"]) {
+          const original = window.history[method].bind(window.history);
+          window.history[method] = (...args) => { window.auditHistory.push({ method, url: args[2], state: args[0] }); return original(...args); };
+        }
+        window.addEventListener("popstate", event => window.auditHistory.push({ method: "pop", url: window.location.hash, state: event.state }), true);
+      });
       const page = await context.newPage();
+      try {
       await page.goto(origin);
       await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
-      const nav = page.getByTestId("flash-bottom-navigation");
+      const desktop = viewport.width >= 1100;
+      const nav = page.getByTestId(desktop ? "flash-desktop-navigation" : "flash-bottom-navigation");
+      const navigation = name => nav.getByRole(desktop ? "button" : "tab", { name, exact: true });
       await assertVisibleInViewport(nav, viewport);
-      await nav.getByRole("tab", { name: "Kontakt", exact: true }).click();
+      await mkdir("artifacts", { recursive: true });
+      await page.screenshot({ path: "artifacts/home-" + viewport.width + ".png" });
+      await navigation("Kontakt").click();
       await page.getByTestId("flash-contact-details-toggle").click();
       const message = page.getByRole("textbox", { name: "Besked", exact: true });
       await message.fill("Lokal browser regressionstest");
       await assertVisibleInViewport(message, viewport);
-      await nav.getByRole("tab", { name: "Statistik", exact: true }).click();
+      await page.screenshot({ path: "artifacts/contact-" + viewport.width + ".png" });
+      await navigation("Statistik").click();
       await assertVisibleInViewport(page.getByTestId("flash-statistics").getByRole("heading", { name: "Statistik", exact: true }), viewport);
       await assertVisibleInViewport(page.getByText("Besvarede spørgsmål", { exact: true }), viewport);
       await assertVisibleInViewport(nav, viewport);
-      await nav.getByRole("tab", { name: "Kontakt", exact: true }).click();
+      await navigation("Kontakt").click();
       await page.getByTestId("flash-contact-details-toggle").click();
       assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
-      await nav.getByRole("tab", { name: "Indstillinger", exact: true }).click();
+      await navigation("Indstillinger").click();
       await assertVisibleInViewport(page.getByTestId("flash-settings").getByRole("heading", { name: "Indstillinger", exact: true }), viewport);
       await page.getByRole("textbox", { name: "Kaldenavn", exact: true }).waitFor({ state: "visible" });
       await assertVisibleInViewport(nav, viewport);
-      await nav.getByRole("tab", { name: "Hjem", exact: true }).click();
+      await page.screenshot({ path: "artifacts/settings-" + viewport.width + ".png" });
+      await navigation("Hjem").click();
       await assertVisibleInViewport(nav, viewport);
       const navBox = await nav.boundingBox();
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
+      await page.getByTestId("flash-home-group-core").getByRole("button",{name:/^Faglig teori(?:\.|$)/}).click();
+      await page.getByTestId("theory-course-circulation").click();
+      await page.getByTestId("theory-lesson-cardiac-output").click();
+      await page.getByTestId("theory-lesson").waitFor({state:"visible"});
+      await page.getByTestId("theory-model-output").scrollIntoViewIfNeeded();
+      assert.match(await page.getByTestId("theory-model-output").innerText(),/5,6/);
+      await page.getByRole("slider",{name:"Puls"}).focus();
+      await page.keyboard.press("ArrowRight");
+      assert.match(await page.getByTestId("theory-model-output").innerText(),/5,95/);
+      await page.getByRole("button",{name:"Vis nøglepunkter",exact:true}).click();
+      await page.getByTestId("theory-recall").waitFor({state:"visible"});
+      await page.getByRole("button",{name:"Markér som læst",exact:true}).click();
+      await page.getByRole("button",{name:"Markér som ulæst",exact:true}).waitFor({state:"visible"});
+      const lessonAction=page.getByRole("button",{name:"Træn 4 spørgsmål",exact:true});
+      await assertVisibleInViewport(lessonAction,viewport);
+      await lessonAction.click();
+      await page.getByTestId("question-bank-lesson-focus").waitFor({state:"visible"});
+      assert.equal(await page.getByTestId("question-bank-lesson-focus").innerText(),"Slagvolumen og minutvolumen");
+      await page.getByRole("button",{name:"Afslut træning",exact:true}).click();
+      await page.getByRole("button",{name:"Tilbage til lektion",exact:true}).click();
+      await page.getByTestId("theory-lesson").waitFor({state:"visible"});
+      await page.getByRole("button",{name:"Markér som ulæst",exact:true}).waitFor({state:"visible"});
+      await page.getByRole("button",{name:"Tilbage til lektioner",exact:true}).click();
+      await page.getByRole("button",{name:"Tilbage til fag",exact:true}).click();
+      await page.getByRole("button",{name:"Til forsiden",exact:true}).click();
+      await page.getByTestId("flash-home-group-core").waitFor({state:"visible"});
+      await page.goForward();
+      await page.getByTestId("theory-library").waitFor({state:"visible"});
+      assert.equal(await page.getByTestId("theory-lesson").count(),0,"Forward to the library must not reopen a stale focused lesson");
+      await page.goBack();
+      await page.getByTestId("flash-home-group-core").waitFor({state:"visible"});
       if (viewport.width === 430) {
         for (const id of ["core","specialised","challenges"]) await page.getByTestId("flash-home-group-"+id).waitFor({state:"visible"});
         await page.getByRole("button", { name: "EKG-træning", exact: true }).click();
@@ -139,7 +189,7 @@ async function run() {
         await page.getByTestId("drug-question-number").filter({hasText:/^Opgave 13 ·/}).waitFor({state:"visible"});
       }
       if (viewport.width === 1280) {
-        await page.getByRole("button", { name: /Patientcases/ }).click();
+        await page.getByTestId("flash-home-group-core").getByRole("button", { name: /^Patientcases(?:\.|$)/ }).click();
         await page.getByRole("button", { name: /Elev/ }).click();
         await page.getByRole("textbox").fill("Forvirret ved morgenbordet");
         await page.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
@@ -184,12 +234,23 @@ async function run() {
           } finally {db.close();}
         });
         await page.goto(origin);
-        await page.getByRole("button", { name: /Patientcases/ }).click({ timeout: 30000 });
+        await page.getByTestId("flash-home-group-core").getByRole("button", { name: /^Patientcases(?:\.|$)/ }).click({ timeout: 30000 });
         await page.getByRole("button", { name: /Fortsæt case: Forvirret ved morgenbordet/ }).click();
         await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
       }
-      await context.close();
+      console.log("Browser baseline passed:", viewport.width);
+      } catch (error) {
+        await mkdir("artifacts", {recursive:true});
+        await page.screenshot({path:"artifacts/browser-failure-"+viewport.width+".png",fullPage:true}).catch(()=>undefined);
+        console.error("Browser failure", viewport, page.url(), (await page.locator("body").innerText().catch(()=>"")).slice(0,1600));
+        console.error("History trace", JSON.stringify(await page.evaluate(() => window.auditHistory)));
+        throw error;
+      } finally { await context.close(); }
     }
+    await assertTheoryStorage(browser, origin);
+    await assertTheoryBrowser(browser, origin);
+    await assertTheoryProgressBrowser(browser, origin);
+    await assertDesktopBrowser(browser, origin);
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
 }

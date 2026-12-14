@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
 import {
@@ -89,6 +89,8 @@ export default function FlashcardsHomeScreen({
   onStartMistakeReview,
   onStartWeakTopics,
 }: FlashcardsHomeScreenProps) {
+  const { width } = useWindowDimensions();
+  const desktop = Platform.OS === "web" && width >= 1100;
   const topicChips = useMemo(
     () => (selectedSubject ? buildChips(topicGroupsForSelectedSubject) : []),
     [selectedSubject, topicGroupsForSelectedSubject],
@@ -105,6 +107,12 @@ export default function FlashcardsHomeScreen({
   };
 
   const handleBack = onBack;
+  const modes = [
+    {id:"mixed",title:"Blandede kort",disabled:disableAllSubjectsQuiz,onPress:onStartAllSubjectsQuiz},
+    {id:"mistakes",title:"Forkerte svar",description:pendingMistakeCount===0?"Ingen kort venter på repetition.":pendingMistakeCount+" kort venter på repetition.",disabled:pendingMistakeCount===0||loadingCards,onPress:onStartMistakeReview},
+    {id:"weak",title:"Svage emner",description:weakestTopics.length===0?"Ikke nok data endnu.":weakestTopics.length+" svage emner er klar.",disabled:weakestTopics.length===0||loadingCards,onPress:onStartWeakTopics},
+    {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
+  ];
 
   return (
     <Screen backgroundVariant="quiet" width="wide">
@@ -115,17 +123,19 @@ export default function FlashcardsHomeScreen({
         title="Flashcards"
       />
 
-      <>
-          <SectionHeader
-            label="VÆLG TRÆNING"
-          />
-          <MenuGroup items={[
-            {id:"mixed",title:"Blandede kort",disabled:disableAllSubjectsQuiz,onPress:onStartAllSubjectsQuiz},
-            {id:"mistakes",title:"Forkerte svar",description:pendingMistakeCount===0?"Ingen kort venter på repetition.":pendingMistakeCount+" kort venter på repetition.",disabled:pendingMistakeCount===0||loadingCards,onPress:onStartMistakeReview},
-            {id:"weak",title:"Svage emner",description:weakestTopics.length===0?"Ikke nok data endnu.":weakestTopics.length+" svage emner er klar.",disabled:weakestTopics.length===0||loadingCards,onPress:onStartWeakTopics},
-            {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
-          ]}/>
-      </>
+      {desktop ? <View style={styles.landingColumns}>
+        <View style={styles.landingColumn}>
+          <SectionHeader compact label="START TRÆNING" />
+          <MenuGroup items={[modes[0], modes[3]]} />
+        </View>
+        <View style={styles.landingColumn}>
+          <SectionHeader compact label="REPETITION" />
+          <MenuGroup items={[modes[1], modes[2]]} />
+        </View>
+      </View> : <>
+        <SectionHeader label="VÆLG TRÆNING" />
+        <MenuGroup items={modes} />
+      </>}
 
       <SetupDialog visible={setupView !== "modes"} title={setupView==="subjects"?"Vælg fag":"Vælg emner"} onClose={()=>setSetupView("modes")} testID="flashcards-setup-dialog" footer={setupView==="topics"&&selectedSubject?<PrimaryButton disabled={loadingCards||!selectedKeys.length} label="Træn valgte emner" onPress={()=>{setSetupView("modes");onStartQuiz();}}/>:undefined}>
       {setupView === "subjects" ? (
@@ -221,6 +231,8 @@ export default function FlashcardsHomeScreen({
 }
 
 const styles = StyleSheet.create({
+  landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
+  landingColumn: { flex: 1, minWidth: 0, gap: Spacing.sm },
   modeList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
   modeCard: { flexGrow: 1, flexBasis: 260, minWidth: 0 },
   cardTitle: {

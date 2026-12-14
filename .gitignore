@@ -51,3 +51,6 @@ app-example
 .vercel/
 # Local Firebase emulator logs
 firestore-debug.log
+
+# Local browser regression captures
+artifacts/

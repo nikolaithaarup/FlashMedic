@@ -12,6 +12,7 @@ import {
 import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
 
 import { auth } from "../../firebase/firebase";
+import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
   createDirectWeeklyBundle,
   type ResolvedWeeklyBundle,
@@ -258,7 +259,11 @@ export function WeeklyMatchScreen({
     setWrongCount(0);
   };
 
-  const lockAndExit = async () => {
+  const activeRun = started && (!finished || round < maxRounds);
+  const exitingRef = useRef(false);
+  const lockAndExit = async (proceed: () => void) => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
     setForceLocked(true);
     if (!lock.ignoreLocks) {
       try {
@@ -270,12 +275,13 @@ export function WeeklyMatchScreen({
     }
 
     hardResetUi();
-    onBack();
+    proceed();
   };
 
-  const handleBack = () => {
-    if (started && (!finished || round < maxRounds)) {
-      if(Platform.OS==='web'&&typeof window!=='undefined'){if(window.confirm('Afslut spil? Du har kun én chance pr. uge.'))void lockAndExit();return;}
+  const requestExit = (proceed: () => void) => {
+    if (exitingRef.current) return;
+    if (startingRef.current || activeRun) {
+      if(Platform.OS==='web'&&typeof window!=='undefined'){if(window.confirm('Afslut spil? Du har kun én chance pr. uge.'))void lockAndExit(proceed);return;}
       Alert.alert(
         "Afslut spil?",
         "Er du sikker på, at du vil afslutte spillet? Du har kun én chance pr. uge.",
@@ -284,7 +290,7 @@ export function WeeklyMatchScreen({
           {
             text: "Ja",
             style: "destructive",
-            onPress: () => void lockAndExit(),
+            onPress: () => void lockAndExit(proceed),
           },
         ],
       );
@@ -292,8 +298,11 @@ export function WeeklyMatchScreen({
     }
 
     hardResetUi();
-    onBack();
+    proceed();
   };
+
+  const handleBack = () => requestExit(onBack);
+  useDesktopNavigationGuard(requestExit);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -381,6 +390,7 @@ export function WeeklyMatchScreen({
       }
     }
 
+    if (exitingRef.current) { startingRef.current = false; return; }
     startRound(1, true);
     startingRef.current=false;
   };
@@ -481,6 +491,7 @@ export function WeeklyMatchScreen({
 
   return (
     <WeeklyGameFrame
+      focusNavigation={activeRun}
       onBack={handleBack}
       subtitle="Forbind begreber og forklaringer"
       title="Match parrene"
