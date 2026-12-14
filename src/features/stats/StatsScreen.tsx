@@ -11,7 +11,7 @@ import {
 } from "../../../constants/theme";
 import type { Flashcard } from "../../types/Flashcard";
 import { deriveTopicStats, selectMistakeReviewCards } from "../flashcards/learningSelectors";
-import { Card, EmptyState, PrimaryButton, Screen, SecondaryButton, ToolPageHeader } from "../../ui/primitives";
+import { EmptyState, PrimaryButton, Screen, SecondaryButton, ToolPageHeader } from "../../ui/primitives";
 import { useStats, type StatsMap } from "./StatsContext";
 import { getPersonalTotals } from "./statsSelectors";
 import { loadSyncedModuleProgress, type ModuleProgress, type TrainingModule } from "./moduleProgress";
@@ -103,7 +103,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
   const progress = (value:number) => <View style={styles.track}><View style={[styles.fill,{width:`${percent(value)}%`}]}/></View>;
 
   return (
-    <Screen backgroundVariant="quiet" width="wide" footer={footer}>
+    <Screen backgroundVariant="quiet" width="wide" footer={footer} testID="flash-statistics">
       <StatusBar style="light" />
       <ToolPageHeader compact
         backLabel="Tilbage til forsiden"
@@ -115,7 +115,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       <View style={styles.overviewGrid}>
       <View style={styles.overviewColumn}>
         <Text style={styles.sectionLabel}>FLASHCARDS</Text>
-        <Card variant="subtle" style={styles.summaryCard}>
+        <View style={styles.summaryCard}>
         <View style={styles.summaryTop}>
           <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Besvarede spørgsmål</Text><Text style={styles.summaryValue}>{totalSeen}</Text></View>
           <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Træfsikkerhed</Text><Text style={styles.summaryValue}>{totalSeen>0?percent(safeAccuracy)+"%":"—"}</Text></View>
@@ -132,12 +132,12 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
           </View>
           <View style={styles.metric}><Text style={styles.metricLabel}>Øvede emner</Text><Text style={[styles.metricValue,styles.info]}>{topics.length}</Text></View>
         </View>
-        </Card>
+        </View>
       </View>
 
       <View style={styles.overviewColumn}>
         <Text style={styles.sectionLabel}>REPETITION</Text>
-        <Card variant="subtle" style={styles.learningCard}>
+        <View style={styles.learningCard}>
         <View style={styles.learningRow}>
           <View style={styles.subjectCopy}>
             <Text style={styles.subjectTitle}>Forkerte svar</Text>
@@ -169,12 +169,12 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
           onPress={onTrainWeakTopics}
           style={styles.weakButton}
         />
-        </Card>
+        </View>
       </View>
       </View>
 
       <Text style={[styles.sectionLabel, styles.subjectLabel]}>PR. FAG</Text>
-      <Card variant="subtle">
+      <View>
         {subjectStats.length === 0 ? (
           <EmptyState
             message="Statistik vises efter din første træning."
@@ -195,13 +195,13 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
             </View>;
           })
         )}
-      </Card>
+      </View>
 
       <Text style={[styles.sectionLabel, styles.subjectLabel]}>ØVRIG TRÆNING</Text>
-      <Card variant="subtle"><Text style={styles.subjectMeta}>{moduleScope === "cloud" ? "Resultater på tværs af synkroniserede enheder" : moduleScope === "pending" ? "Resultater på denne enhed · synkronisering afventer" : "Resultater på denne enhed"}</Text>{moduleScope === "pending" ? <SecondaryButton label="Prøv synkronisering igen" onPress={() => setModuleRetry(n => n + 1)} /> : null}{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</Card>
+      <View><Text style={styles.subjectMeta}>{moduleScope === "cloud" ? "Resultater på tværs af synkroniserede enheder" : moduleScope === "pending" ? "Resultater på denne enhed · synkronisering afventer" : "Resultater på denne enhed"}</Text>{moduleScope === "pending" ? <SecondaryButton label="Prøv synkronisering igen" onPress={() => setModuleRetry(n => n + 1)} /> : null}{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</View>
       {recentTopics.length>0&&<>
         <Text style={[styles.sectionLabel,styles.subjectLabel]}>SENEST ØVET</Text>
-        <Card variant="subtle">{recentTopics.map(topic=><View key={topic.key} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.subject}</Text></View><Text style={styles.subjectMeta}>{new Date(topic.lastPracticedAt!).toLocaleDateString("da-DK",{day:"numeric",month:"short"})}</Text></View>)}</Card>
+        <View>{recentTopics.map(topic=><View key={topic.key} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.subject}</Text></View><Text style={styles.subjectMeta}>{new Date(topic.lastPracticedAt!).toLocaleDateString("da-DK",{day:"numeric",month:"short"})}</Text></View>)}</View>
       </>}
     </Screen>
   );
@@ -216,19 +216,19 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     marginBottom: Spacing.xs,
   },
-  summaryCard: { padding: Spacing.md, gap:Spacing.sm },
+  summaryCard: { gap: Spacing.sm, paddingVertical: Spacing.xs },
   summaryTop: {flexDirection:"row",gap:Spacing.md},
   track:{height:6,borderRadius:3,backgroundColor:ColorTokens.border.divider,overflow:"hidden",marginTop:5},
   fill:{height:6,borderRadius:3,backgroundColor:ColorTokens.accent.focus},
-  subjectGroup:{borderBottomWidth:Borders.hairline,borderBottomColor:ColorTokens.border.divider,paddingVertical:Spacing.xs},
+  subjectGroup: { paddingVertical: Spacing.xs },
   topicRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingLeft:Spacing.md,paddingVertical:Spacing.sm},
   overviewGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.md },
   overviewColumn: { flexGrow: 1, flexBasis: 320, minWidth: 0 },
   summaryLabel: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.label },
   summaryValue: {
     color: ColorTokens.text.primary,
-    fontSize: 32,
-    lineHeight: 40,
+    fontSize: 28,
+    lineHeight: 36,
     fontWeight: Typography.weights.heavy,
   },
   metricRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm, marginTop: Spacing.xs },
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   info: { color: SemanticStates.info.foreground },
   subjectLabel: { marginTop: Spacing.xl },
   subjectRow: {
-    minHeight: 64,
+    minHeight: 52,
     gap: Spacing.md,
     flexDirection: "row",
     alignItems: "center",
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   subjectTitle: { color: ColorTokens.text.primary, fontWeight: Typography.weights.semibold },
   subjectMeta: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption },
   subjectAccuracy: { color: ColorTokens.accent.muted, fontWeight: Typography.weights.bold },
-  learningCard: { gap: Spacing.sm },
+  learningCard: { gap: Spacing.sm, paddingVertical: Spacing.xs },
   learningRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
   learningButton: { minWidth: 96 },
   learningDivider: { height: Borders.hairline, backgroundColor: ColorTokens.border.divider },

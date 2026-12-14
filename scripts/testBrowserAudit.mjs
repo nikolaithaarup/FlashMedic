@@ -43,11 +43,15 @@ async function run() {
       await message.fill("Lokal browser regressionstest");
       await assertVisibleInViewport(message, viewport);
       await nav.getByRole("tab", { name: "Statistik", exact: true }).click();
+      await assertVisibleInViewport(page.getByTestId("flash-statistics").getByRole("heading", { name: "Statistik", exact: true }), viewport);
+      await assertVisibleInViewport(page.getByText("Besvarede spørgsmål", { exact: true }), viewport);
       await assertVisibleInViewport(nav, viewport);
       await nav.getByRole("tab", { name: "Kontakt", exact: true }).click();
       await page.getByTestId("flash-contact-details-toggle").click();
       assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
       await nav.getByRole("tab", { name: "Indstillinger", exact: true }).click();
+      await assertVisibleInViewport(page.getByTestId("flash-settings").getByRole("heading", { name: "Indstillinger", exact: true }), viewport);
+      await page.getByRole("textbox", { name: "Kaldenavn", exact: true }).waitFor({ state: "visible" });
       await assertVisibleInViewport(nav, viewport);
       await nav.getByRole("tab", { name: "Hjem", exact: true }).click();
       await assertVisibleInViewport(nav, viewport);

@@ -27,7 +27,6 @@ import {
   Typography,
 } from "../../../constants/theme";
 import {
-  Card,
   PrimaryButton,
   Screen,
   SecondaryButton,
@@ -294,9 +293,10 @@ export default function ProfileScreen({
   }, [firebaseUid]);
 
   return (
-    <Screen width="reading" footer={footer} keyboardAware testID="flash-settings">
+    <Screen backgroundVariant="quiet" width="reading" footer={footer} keyboardAware testID="flash-settings">
       <StatusBar style="light" />
       <ToolPageHeader
+        compact
         backLabel="Tilbage til forsiden"
         onBack={onBack}
         hideBack={Boolean(footer)}
@@ -306,7 +306,7 @@ export default function ProfileScreen({
       {!signedInEmail ? (
         <>
           <Text style={styles.sectionLabel}>KONTO</Text>
-          <Card variant="subtle" style={styles.profileCard}>
+          <View style={styles.profileSection}>
             <Text style={styles.cardTitle}>Log ind med e-mail</Text>
             <Text style={styles.topicMeta}>Gem din fremgang, og fortsæt på andre enheder.</Text>
             <SynapseEmailLogin
@@ -316,13 +316,13 @@ export default function ProfileScreen({
               }}
             />
             <Text style={styles.topicMeta}>Du kan også fortsætte som gæst.</Text>
-          </Card>
+          </View>
         </>
       ) : null}
 
-      {signedInEmail ? <><Text style={styles.sectionLabel}>KONTO</Text><Card variant="subtle" style={styles.profileCard}><Text style={styles.cardTitle}>{signedInEmail}</Text><SecondaryButton label="Log ud" loading={authBusy} onPress={logout}/></Card></> : null}
+      {signedInEmail ? <><Text style={styles.sectionLabel}>KONTO</Text><View style={styles.profileSection}><Text style={styles.cardTitle}>{signedInEmail}</Text><SecondaryButton label="Log ud" loading={authBusy} onPress={logout}/></View></> : null}
       {syncNeedsAttention ? (
-        <Card variant="subtle" style={styles.syncNotice}>
+        <View style={styles.syncNotice}>
           <View style={styles.statusHeader}>
             <View style={[
               styles.statusDot,
@@ -342,11 +342,11 @@ export default function ProfileScreen({
               />
             ) : null}
           </View>
-        </Card>
+        </View>
       ) : null}
 
       <Text style={styles.sectionLabel}>PROFIL</Text>
-      <Card variant="subtle" style={styles.profileCard}>
+      <View style={styles.profileSection}>
           <Text style={styles.inputLabel}>Kaldenavn</Text>
           <TextInput
             accessibilityLabel="Kaldenavn"
@@ -362,22 +362,22 @@ export default function ProfileScreen({
           />
           <PrimaryButton label="Gem" onPress={save} />
           <SecondaryButton label="Nulstil kaldenavn" onPress={resetLocalProfile} />
-      </Card>
+      </View>
       <Text style={styles.sectionLabel}>DATA & BACKUP</Text>
-      <Card variant="subtle" style={styles.profileCard}>
+      <View style={styles.profileSection}>
         <Text style={styles.topicMeta}>Gem eller flyt din læringsfremgang.</Text>
         <SecondaryButton label="Eksportér backup" onPress={exportProgress} />
         {Platform.OS === "web" ? <SecondaryButton label="Importér backup" onPress={importProgress} /> : null}
-      </Card>
+      </View>
       <Text style={styles.sectionLabel}>NULSTIL</Text>
-      <Card variant="subtle" style={styles.profileCard}>
+      <View style={styles.profileSection}>
         {confirmReset ? <>
           <Text style={styles.inputLabel}>Nulstil din personlige svarstatistik?</Text>
           <Text style={styles.topicMeta}>Dette kan ikke fortrydes. Dine øvrige indstillinger ændres ikke.</Text>
           <SecondaryButton label="Bekræft nulstilling" onPress={()=>{resetPersonalStats();setConfirmReset(false);}} style={styles.resetButton}/>
           <SecondaryButton label="Annullér" onPress={()=>setConfirmReset(false)}/>
         </> : <SecondaryButton label="Nulstil statistik" onPress={()=>setConfirmReset(true)} style={styles.resetButton}/>}
-      </Card>
+      </View>
     </Screen>
   );
 }
@@ -389,10 +389,15 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.heavy,
     letterSpacing: 0.8,
-    marginTop: Spacing.lg,
+    marginTop: Spacing.md,
     marginBottom: Spacing.xs,
   },
-  profileCard: { gap: Spacing.sm, marginBottom: Spacing.md },
+  profileSection: {
+    gap: Spacing.sm,
+    borderTopWidth: Borders.hairline,
+    borderTopColor: ColorTokens.border.divider,
+    paddingTop: Spacing.sm,
+  },
   cardTitle: {
     color: ColorTokens.text.primary,
     fontSize: Typography.sizes.cardTitle,
@@ -401,7 +406,7 @@ const styles = StyleSheet.create({
   },
   statusHeader: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.sm },
   statusCopy: { flex: 1 },
-  syncNotice: { marginBottom: Spacing.md },
+  syncNotice: { paddingVertical: Spacing.sm },
   syncTitle: { color: ColorTokens.text.primary, fontSize: Typography.sizes.label, fontWeight: Typography.weights.bold },
   retryButton: { minWidth: 96 },
   statusDot: { width: 10, height: 10, borderRadius: 5, marginTop: Spacing.xs, backgroundColor: ColorTokens.accent.muted },
