@@ -59,6 +59,7 @@ async function run() {
       await page.getByTestId("flash-contact-details-toggle").click();
       const message = page.getByRole("textbox", { name: "Besked", exact: true });
       await message.fill("Lokal browser regressionstest");
+      await message.scrollIntoViewIfNeeded();
       await assertVisibleInViewport(message, viewport);
       await page.screenshot({ path: "artifacts/contact-" + viewport.width + ".png" });
       await navigation("Statistik").click();
