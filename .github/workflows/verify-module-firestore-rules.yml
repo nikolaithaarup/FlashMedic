@@ -2,14 +2,8 @@ name: Verify module Firestore rules
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'firestore.rules'
-      - 'scripts/testFirestoreRules.ts'
-      - 'src/features/stats/moduleProgress.ts'
-      - 'src/features/stats/moduleCounters.ts'
-      - 'src/storage/appStorage*'
-      - 'scripts/testAtomicStorage.ts'
-      - '.github/workflows/verify-module-firestore-rules.yml'
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
