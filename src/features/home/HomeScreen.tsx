@@ -184,7 +184,7 @@ export default function HomeScreen({
             >
               <Feather name="user" size={19} color={ColorTokens.text.primary} />
             </Pressable>
-            {desktop ? <View accessible accessibilityLabel="FlashMedic" style={styles.desktopBrand}>
+            {desktop ? <View accessible accessibilityLabel="FlashMedic" testID="desktop-home-brand" style={styles.desktopBrand}>
               <Image testID="home-brand-icon" accessibilityElementsHidden resizeMode="cover" source={require("../../../assets/synapse-icon.png")} style={styles.desktopMark} />
               <Image accessibilityElementsHidden resizeMode="contain" source={require("../../../public/icons/flashmedic-wordmark-trim.png")} style={styles.desktopWordmark} />
             </View> : <BrandLockup compact={isPhone} />}
@@ -304,16 +304,16 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xl,
   },
   desktopContent: { maxWidth: 1280, paddingTop: Spacing.lg },
-  desktopHero: { alignItems: "flex-start", paddingTop: 0, paddingBottom: Spacing.md, marginBottom: Spacing.sm },
-  desktopBrand: { flexDirection: "row", alignItems: "center", gap: Spacing.sm, paddingRight: 56 },
+  desktopHero: { alignItems: "center", paddingTop: 0, paddingBottom: Spacing.md, marginBottom: Spacing.sm },
+  desktopBrand: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
   desktopMark: { width: 64, height: 32 },
   desktopWordmark: { width: 212, height: 32 },
-  desktopTagline: { textAlign: "left", marginTop: Spacing.xs },
+  desktopTagline: { textAlign: "center", marginTop: Spacing.xs },
   desktopNotice: { alignSelf: "flex-start", maxWidth: 460 },
   desktopColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
   desktopColumn: { flex: 1, minWidth: 0, gap: Spacing.lg },
   desktopGroup: { gap: Spacing.sm },
-  desktopAttribution: { flexDirection: "row", justifyContent: "flex-start", gap: Spacing.sm, marginTop: Spacing.lg },
+  desktopAttribution: { flexDirection: "row", justifyContent: "center", gap: Spacing.sm, marginTop: Spacing.lg },
   desktopStudioLink: { minWidth: 120 },
   desktopStudioLogo: { width: 120, height: 32 },
   profileButton: {
