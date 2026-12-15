@@ -85,6 +85,64 @@ const mediaValues = page => page.evaluate(() => {
   };
 });
 
+/** Real native policy denial followed by a trusted retry; no media method is mocked. */
+export async function assertNarrationAutoplayRetry(browser, origin, engine) {
+  for (const surface of ["controller", "player"]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      // Do not use evaluate, locators or waitForFunction before this marker:
+      // Playwright's injected evaluations can grant a synthetic user activation.
+      const result = page.waitForEvent("console", {
+        predicate: message => message.text().startsWith("NARRATION_AUTOPLAY_RESULT "), timeout: 12_000,
+      });
+      const [, message] = await Promise.all([page.goto(`${origin}/${surface}?scenario=autoplay-blocked`), result]);
+      const denied = JSON.parse(message.text().slice("NARRATION_AUTOPLAY_RESULT ".length));
+      const label = `${engine}/${surface}`;
+      assert.equal(denied.status, "error", `${label}: the first native attempt must actually be denied`);
+      assert.match(denied.error, /blokerede/u, `${label}: native NotAllowedError reaches the retry UI`);
+      assert.equal(denied.paused, true);
+      assert.ok(denied.readyState >= 1, `${label}: validated metadata remains loaded after denial`);
+      assert.equal(denied.hasSource, true, `${label}: denial retains the ready element's source`);
+      assert.equal(denied.allocations, 1);
+      assert.equal(denied.resolves, 1);
+      assert.equal(await page.evaluate(() => window.mediaHarness.events.some(event => event.type === "playing")), false);
+      await page.evaluate(() => { window.mediaHarness.blockedAudio = window.mediaHarness.elements[0]; });
+      const retry = surface === "controller" ? page.getByRole("button", { name: "Play", exact: true }) :
+        page.getByTestId("narration-audio-error").getByRole("button", { name: "Prøv lyden igen", exact: true });
+      await retry.click();
+      await wait(page, () => !window.mediaHarness.elements[0].paused && window.mediaHarness.elements[0].currentTime > .1);
+      const resumed = await page.evaluate(() => ({
+        sameElement: window.mediaHarness.elements.at(-1) === window.mediaHarness.blockedAudio,
+        allocations: window.mediaHarness.allocations, resolves: window.mediaHarness.resolves,
+        clicks: window.mediaHarness.trustedClicks, events: window.mediaHarness.events,
+        state: window.mediaHarness.controller?.getSnapshot(),
+      }));
+      assert.equal(resumed.sameElement, true, `${label}: trusted retry reuses the originally validated native element`);
+      assert.equal(resumed.allocations, 1);
+      assert.equal(resumed.resolves, 1);
+      assert.equal(resumed.clicks.length, 1, `${label}: exactly one trusted retry click`);
+      assert.equal(resumed.clicks[0].pausedAfterHandler, false, `${label}: native play is reached synchronously inside the trusted click`);
+      assert.ok(resumed.events.some(event => event.type === "playing" && event.trusted));
+      if (surface === "controller") {
+        assert.equal(resumed.state.status, "playing");
+        assert.equal(resumed.state.error, undefined);
+        await page.getByRole("button", { name: "Silent", exact: true }).click();
+      } else {
+        assert.equal(await page.getByTestId("narration-audio-error").count(), 0);
+        await page.getByRole("button", { name: "Til hjertets emner", exact: true }).click();
+      }
+      const released = await mediaValues(page);
+      assert.equal(released.paused, true);
+      assert.equal(released.source, null, `${label}: silent mode/exit still releases the retained source`);
+      assert.deepEqual(errors, [], label);
+    } finally { await context.close(); }
+  }
+  console.log(`PASS ${engine}: real native autoplay rejection followed by one trusted click; same validated element/source, synchronous play, actual clock progress and cleanup`);
+}
+
 async function controllerAssertions(page, origin, engine) {
   await page.goto(`${origin}/controller`);
   await wait(page, () => window.mediaHarness?.ready);
@@ -353,6 +411,7 @@ async function recoveryAssertions(page, origin, engine) {
 }
 
 export async function assertNarrationMediaBrowser(browser, origin, engine = "chromium") {
+  await assertNarrationAutoplayRetry(browser, origin, engine);
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors = [];

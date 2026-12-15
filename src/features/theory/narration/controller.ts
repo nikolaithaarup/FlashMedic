@@ -38,6 +38,7 @@ const LOAD_ERROR = "Lydfilen kunne ikke indlæses. Kontrollér forbindelsen, og 
 const normalized = (text: string) => text.replace(/\s+/gu, " ").trim();
 const finitePositive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+const playbackDenied = (error: unknown) => record(error) && error.name === "NotAllowedError";
 
 /** Treat a resolver as an untrusted runtime boundary, even when it is typed. */
 function checkedSource(value: unknown, stages: readonly NarrationStage[], scriptVersion: string): NarrationSource {
@@ -100,7 +101,7 @@ function checkedDuration(session: MediaSession) {
 }
 
 function playbackError(error: unknown): string {
-  if (record(error) && error.name === "NotAllowedError") {
+  if (playbackDenied(error)) {
     return "Browseren blokerede afspilning. Tryk på Afspil igen, eller fortsæt uden lyd.";
   }
   if (record(error) && error.name === "NotSupportedError") {
@@ -223,7 +224,9 @@ export function createNarrationController(options: ControllerOptions): Narration
     const observedStatus = audio.ended ? "ended" :
       state.status === "loading" && wantsPlay ? "loading" : audio.paused ? "paused" : "playing";
     publish({
-      mode: "audio", status: status ?? observedStatus,
+      // A gesture-policy rejection retains ready media. Queued seek/rate/pause
+      // events must not hide that error before an explicit retry or silent mode.
+      mode: "audio", status: state.error ? "error" : status ?? observedStatus,
       stage: cue.stage, caption: cue.text, currentTime, duration: audio.duration,
       playbackRate: audio.playbackRate,
     });
@@ -299,6 +302,7 @@ export function createNarrationController(options: ControllerOptions): Narration
     const signal = request.abort.signal;
     const active = () => !disposed && pending === request && !signal.aborted;
     if (!active()) return;
+    let attemptedPlayback: MediaSession | undefined;
     try {
       if (!media?.ready) {
         if (!options.resolveSource) {
@@ -326,7 +330,12 @@ export function createNarrationController(options: ControllerOptions): Narration
       if (!session || !active()) return;
       if (session.audio.ended && !position) position = { seconds: 0 };
       applyPosition(session);
+      checkedDuration(session);
       sync(session, "loading");
+      if (!active() || media !== session) return;
+      attemptedPlayback = session;
+      // For retained ready media, this call is reached synchronously from play():
+      // no resolver, metadata wait, or load() separates the next tap from play().
       await cancellable(Promise.resolve(session.audio.play()), signal);
       if (!active() || media !== session) return;
       if (session.audio.paused || session.audio.ended) {
@@ -337,7 +346,18 @@ export function createNarrationController(options: ControllerOptions): Narration
         startFrame(session);
       }
     } catch (error) {
-      if (error !== CANCELLED && active()) fail(playbackError(error));
+      if (error === CANCELLED || !active()) return;
+      if (
+        playbackDenied(error) && attemptedPlayback === media && media?.ready &&
+        media.audio.readyState >= 1 && media.audio.paused && !media.audio.error
+      ) {
+        // Permission denial is not a failed source. Keep only the validated,
+        // paused element so a new trusted click can retry it immediately.
+        wantsPlay = false;
+        stopFrame();
+        cancelRequest();
+        publish({ mode: "audio", status: "error", error: playbackError(error) });
+      } else fail(playbackError(error));
     }
   };
 

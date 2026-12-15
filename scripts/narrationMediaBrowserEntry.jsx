@@ -11,9 +11,28 @@ const isPlayer = location.pathname === "/player";
 const scenario = new URL(location.href).searchParams.get("scenario") ?? "normal";
 const harness = {
   elements: [], events: [], samples: [], domStages: [], allocations: 0, resolves: 0,
-  completedResolutions: 0, disposed: false, ready: false,
+  trustedClicks: [], completedResolutions: 0, disposed: false, ready: false,
 };
 window.mediaHarness = harness;
+let autoplayReported = false;
+function reportAutoplayResult(status, error) {
+  if (scenario !== "autoplay-blocked" || autoplayReported) return;
+  autoplayReported = true;
+  const audio = harness.elements.at(-1);
+  // A passive console marker lets the test await the native denial before any
+  // Playwright evaluate call, which itself emulates a user gesture in both engines.
+  console.info("NARRATION_AUTOPLAY_RESULT " + JSON.stringify({
+    status, error, allocations: harness.allocations, resolves: harness.resolves,
+    paused: audio?.paused, readyState: audio?.readyState, hasSource: Boolean(audio?.getAttribute("src")),
+  }));
+}
+function observeTrustedClick(event) {
+  if (!event.isTrusted) return;
+  const audio = harness.elements.at(-1);
+  // Bubble-phase observation occurs after the real button's handler. Native
+  // play() changes paused synchronously, before its promise or playing event.
+  harness.trustedClicks.push({ pausedAfterHandler: audio?.paused, allocations: harness.allocations, resolves: harness.resolves });
+}
 
 // Preserve the native constructor, element, playback implementation and events.
 // This proxy only records allocations made by the unmodified production code.
@@ -29,6 +48,7 @@ window.Audio = new Proxy(NativeAudio, {
         index: harness.elements.indexOf(audio),
       }));
     }
+    audio.addEventListener("playing", () => reportAutoplayResult("playing"));
     return audio;
   },
 });
@@ -71,8 +91,13 @@ const resolveSource = async () => {
 
 if (isPlayer) {
   const root = createRoot(document.getElementById("root"));
+  // React installs its delegated handler during createRoot. Observe on the same
+  // container afterwards: RN Web intentionally stops propagation to document.
+  document.getElementById("root").addEventListener("click", observeTrustedClick);
   harness.unmount = () => { root.unmount(); harness.disposed = true; };
   const observer = new MutationObserver(() => {
+    const error = document.querySelector('[data-testid="narration-audio-error"]');
+    if (error) reportAutoplayResult("error", error.textContent);
     const diagram = document.querySelector('[data-testid="narration-conduction-diagram"]');
     const audio = harness.elements.at(-1);
     if (!diagram || !audio) return;
@@ -80,7 +105,17 @@ if (isPlayer) {
     if (harness.domStages.at(-1)?.stage !== stage) harness.domStages.push({ stage, time: audio.currentTime });
   });
   observer.observe(document.getElementById("root"), { childList: true, subtree: true, attributes: true, attributeFilter: ["data-stage"] });
-  root.render(<NarratedHeartPilot onBack={harness.unmount} resolveSource={scenario === "no-source" ? undefined : resolveSource} />);
+  function PlayerHarness() {
+    React.useEffect(() => {
+      if (scenario !== "autoplay-blocked") return;
+      // Intentionally untrusted test-only activation after the mounted effects;
+      // the app itself never attempts playback on mount.
+      const task = setTimeout(() => document.querySelector('[data-testid="narration-enable-audio"]').click(), 0);
+      return () => clearTimeout(task);
+    }, []);
+    return <NarratedHeartPilot onBack={harness.unmount} resolveSource={scenario === "no-source" ? undefined : resolveSource} />;
+  }
+  root.render(<PlayerHarness />);
 } else {
   const controller = createNarrationController({
     stages: fixtureStages, scriptVersion: fixtureScriptVersion,
@@ -88,6 +123,7 @@ if (isPlayer) {
   });
   harness.controller = controller;
   const root = document.getElementById("root");
+  root.addEventListener("click", observeTrustedClick);
   for (const [label, action] of [
     ["Play", () => { void controller.play(); }], ["Pause", () => controller.pause()],
     ["Replay", () => { void controller.replay(); }], ["Silent", () => controller.useSilentMode()],
@@ -110,5 +146,9 @@ if (isPlayer) {
   };
   controller.subscribe(update);
   update();
+  if (scenario === "autoplay-blocked") void controller.play().then(() => {
+    const state = controller.getSnapshot();
+    reportAutoplayResult(state.status, state.error);
+  });
 }
 harness.ready = true;

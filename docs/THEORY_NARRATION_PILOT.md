@@ -24,6 +24,8 @@ No production audio source or timed map is configured. The delivered pilot start
 
 The controller reads the media element’s actual `currentTime`; it never advances a synthetic narration clock. Seeking, replay and rate changes recompute the current visual and exact caption. Step selection seeks to that stage’s first verified cue. Pause/route unmount/silent mode stop playback; late resolver/play promises cannot revive a disposed session. A measured duration mismatch, invalid map, failed request, expired URL, unsupported media or blocked playback leaves a manual fallback and explicit retry.
 
+A browser gesture-policy rejection retains only the already validated, paused media element. The next explicit tap can call its `play()` directly without repeating asynchronous source resolution or metadata loading. Other media/source errors still release the element and resolve a fresh source on retry. This follows WebKit’s [gesture requirement](https://webkit.org/blog/6784/new-video-policies-for-ios/) and [per-element autoplay guidance](https://webkit.org/blog/7734/auto-play-policy-changes-for-macos/); it does not bypass browser permissions or replace a physical iPhone check.
+
 The 100 ms media-duration tolerance accounts only for encoded-frame/padding rounding. It neither calculates phrase timing nor stretches the clock. Metadata duration alone cannot verify asset identity: keep `audioVersion` immutable and ensure the private provider serves exactly the reviewed file.
 
 ## What to provide next

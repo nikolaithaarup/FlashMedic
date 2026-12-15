@@ -19,6 +19,7 @@ class FakeAudio extends EventTarget {
   pauseCalls = 0;
   loadCalls = 0;
   throwOn: "source" | "load" | "play" | "seek" | "rate" | undefined;
+  throwPlayError: Error | undefined;
   rejectPlay: Error | undefined;
   playPromise: Promise<void> | undefined;
 
@@ -62,6 +63,7 @@ class FakeAudio extends EventTarget {
   }
   play(): Promise<void> {
     this.playCalls += 1;
+    if (this.throwPlayError) throw this.throwPlayError;
     if (this.throwOn === "play") throw new Error("Synthetic synchronous play failure");
     if (this.rejectPlay) return Promise.reject(this.rejectPlay);
     this.paused = false;
@@ -421,7 +423,7 @@ test("resolver failures retry only on explicit play; a stale failure cannot repl
 });
 
 test("play promise rejection and synchronous browser exceptions are recoverable Danish errors", async () => {
-  for (const failure of ["create", "source", "load", "play", "blocked", "unsupported"] as const) {
+  for (const failure of ["create", "source", "load", "play", "unsupported"] as const) {
     let attempts = 0;
     const setup = harness(undefined, () => {
       attempts += 1;
@@ -429,7 +431,6 @@ test("play promise rejection and synchronous browser exceptions are recoverable 
       const audio = new FakeAudio();
       if (attempts === 1) {
         if (["source", "load", "play"].includes(failure)) audio.throwOn = failure as FakeAudio["throwOn"];
-        if (failure === "blocked") audio.rejectPlay = Object.assign(new Error("Gesture required"), { name: "NotAllowedError" });
         if (failure === "unsupported") audio.rejectPlay = Object.assign(new Error("Codec unavailable"), { name: "NotSupportedError" });
       }
       return audio;
@@ -437,9 +438,9 @@ test("play promise rejection and synchronous browser exceptions are recoverable 
     await setup.controller.play();
     assert.equal(setup.controller.getSnapshot().status, "error", failure);
     assert.match(setup.controller.getSnapshot().error!, /igen.*uden lyd/, failure);
-    if (failure === "blocked") assert.match(setup.controller.getSnapshot().error!, /blokerede/);
     await setup.controller.play();
     assert.equal(setup.controller.getSnapshot().status, "playing", `${failure}: explicit retry succeeds`);
+    assert.equal(setup.resolves, 2, `${failure}: a hard failure still requests a fresh source`);
     setup.controller.dispose();
   }
   for (const failure of ["seek", "rate"] as const) {
@@ -454,6 +455,96 @@ test("play promise rejection and synchronous browser exceptions are recoverable 
   }
 });
 
+test("gesture-policy rejection retains only ready paused media and retries in the same call stack", async () => {
+  for (const delivery of ["promise", "synchronous"] as const) {
+    const blocked = Object.assign(new Error("Gesture required"), { name: "NotAllowedError" });
+    const setup = harness(undefined, () => {
+      const audio = new FakeAudio();
+      if (delivery === "promise") audio.rejectPlay = blocked;
+      else audio.throwPlayError = blocked;
+      return audio;
+    });
+    const { controller, elements } = setup;
+    controller.goToStage("av");
+    controller.setPlaybackRate(1.25);
+    await controller.play();
+    const audio = elements[0];
+    assert.equal(controller.getSnapshot().status, "error", delivery);
+    assert.match(controller.getSnapshot().error!, /blokerede/);
+    assert.equal(audio.paused, true);
+    assert.equal(audio.src, "/test-only-tone.wav", "The private source stays only on the already-validated media element");
+    assert.equal(audio.currentTime, 3);
+    assert.equal(audio.playbackRate, 1.25);
+    assert.equal(audio.loadCalls, 1, "Permission rejection must not reload the element");
+    controller.seek(3.2);
+    for (const event of ["timeupdate", "seeking", "seeked", "ratechange", "pause", "loadedmetadata", "durationchange"]) {
+      audio.emit(event);
+      assert.equal(controller.getSnapshot().status, "error", `${delivery}: queued ${event} preserves the retry state`);
+      assert.match(controller.getSnapshot().error!, /blokerede/);
+    }
+    await controller.play();
+    assert.equal(controller.getSnapshot().status, "error", "Repeated denial remains explicitly recoverable");
+    assert.equal(setup.resolves, 1);
+    assert.equal(elements.length, 1);
+    assert.equal(audio.playCalls, 2);
+    assert.equal(audio.loadCalls, 1);
+
+    audio.rejectPlay = undefined;
+    audio.throwPlayError = undefined;
+    const nativePlay = audio.play.bind(audio);
+    let inClickStack = false;
+    let calledWithinClick = false;
+    audio.play = () => { calledWithinClick = inClickStack; return nativePlay(); };
+    inClickStack = true;
+    const retry = controller.play();
+    inClickStack = false;
+    assert.equal(calledWithinClick, true, "Ready-media retry calls native play before returning or awaiting anything");
+    assert.equal(audio.playCalls, 3);
+    await retry;
+    assert.equal(controller.getSnapshot().status, "playing");
+    assert.equal(controller.getSnapshot().error, undefined);
+    assert.equal(controller.getSnapshot().currentTime, 3.2);
+    assert.equal(controller.getSnapshot().playbackRate, 1.25);
+    assert.equal(setup.resolves, 1);
+    assert.equal(elements.length, 1);
+    assert.equal(audio.loadCalls, 1);
+    controller.dispose();
+  }
+});
+
+test("retained policy-blocked media still releases on hard media failure, silent mode and disposal", async () => {
+  for (const action of ["error", "durationchange", "useSilentMode", "dispose"] as const) {
+    let creations = 0;
+    const setup = harness(undefined, () => {
+      const audio = new FakeAudio();
+      if (++creations === 1) audio.rejectPlay = Object.assign(new Error("Gesture required"), { name: "NotAllowedError" });
+      return audio;
+    });
+    await setup.controller.play();
+    const audio = setup.elements[0];
+    assert.equal(audio.src, "/test-only-tone.wav");
+    if (action === "error") audio.emit("error");
+    else if (action === "durationchange") { audio.duration = 9; audio.emit("durationchange"); }
+    else setup.controller[action]();
+    assert.equal(audio.src, "", action);
+    assert.equal(audio.paused, true, action);
+    assert.equal(audio.listenerCount, 0, action);
+    const stopped = setup.controller.getSnapshot();
+    audio.clock(6, "timeupdate");
+    assert.equal(setup.controller.getSnapshot(), stopped, `${action}: released events stay detached`);
+    await setup.controller.play();
+    if (action === "dispose") {
+      assert.equal(setup.resolves, 1);
+      assert.equal(setup.elements.length, 1);
+    } else {
+      assert.equal(setup.resolves, 2, `${action}: retry requests a fresh source`);
+      assert.equal(setup.elements.length, 2);
+      assert.equal(setup.controller.getSnapshot().status, "playing");
+    }
+    setup.controller.dispose();
+  }
+});
+
 test("cancelled play promise cannot stop a later resume or retain event listeners", async () => {
   const old = deferred<void>();
   const { controller, elements } = harness(undefined, () => { const audio = new FakeAudio(); audio.playPromise = old.promise; return audio; });
@@ -463,7 +554,7 @@ test("cancelled play promise cannot stop a later resume or retain event listener
   controller.pause();
   elements[0].playPromise = undefined;
   await controller.play();
-  old.reject(new Error("Late AbortError"));
+  old.reject(Object.assign(new Error("Late permission failure"), { name: "NotAllowedError" }));
   await first;
   await flush();
   assert.equal(controller.getSnapshot().status, "playing");
