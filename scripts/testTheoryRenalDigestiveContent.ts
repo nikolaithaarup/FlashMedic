@@ -11,7 +11,12 @@ import type { LearningQuestion } from "../src/features/theory/learning/types";
 const digestionBaselineIds = ["digest-food-route", "digest-accessory-organs", "digest-abdominal-assessment", "digest-bleeding-signs"];
 const digestionBaseline = digestionSubject.topics.filter(topic => digestionBaselineIds.includes(topic.id));
 assert.deepEqual(digestionBaseline.map(topic => topic.id), digestionBaselineIds);
-const subjects = [renalSubject, { ...digestionSubject, topics: digestionBaseline }];
+// Keep the full original renal mapping and levels under the same checks.
+// Additional Elev topics revisit those lessons in testTheoryEndocrineRenalDepth.ts.
+const renalBaselineIds = ["renal-urine-formation", "renal-water-balance", "renal-electrolyte-balance", "renal-hormonal-control", "renal-injury"];
+const renalBaseline = renalSubject.topics.filter(topic => renalBaselineIds.includes(topic.id));
+assert.deepEqual(renalBaseline.map(topic => topic.id), renalBaselineIds);
+const subjects = [{ ...renalSubject, topics: renalBaseline }, { ...digestionSubject, topics: digestionBaseline }];
 const questions = new Map<string, LearningQuestion>();
 for (const subject of subjects) {
   const expectedLegacyIds = courseLessons(subject.id as "renal" | "digestion").map(lesson => lesson.id).sort();

@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-27 subjects, 167 topics, 894 learning steps, 805 distinct questions, 429 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 176 topics, 946 learning steps, 850 distinct questions, 465 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-272 accessible mechanism/comparison diagrams and 7 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+296 accessible mechanism/comparison diagrams and 9 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -61,11 +61,17 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Hormoner og blodsukker / Når blodglukosen bliver lav | 5 | 4 | choice, classify, oral | neuro-brain, resp-airways | Independent review required |
 | Hormoner og blodsukker / Hyperglykæmi og ketoacidose | 6 | 4 | choice, multi, oral, order | renal-nephron, gi-liver, resp-alveoli | Independent review required |
 | Hormoner og blodsukker / Thyroidea og binyrer | 5 | 4 | choice, match, oral, short | endocrine-thyroid, endocrine-adrenal | Independent review required |
+| Hormoner og blodsukker / Når kortisol ikke slår til | 7 | 4 | choice, match, multi, oral | endocrine-adrenal, neuro-brain-sagittal, 2 diagrams, 1 branching cases / observation panels | Independent review required |
+| Hormoner og blodsukker / Akutte stofskiftekriser | 5 | 4 | choice, classify, match, oral | endocrine-thyroid, resp-alveoli, 2 diagrams | Independent review required |
+| Hormoner og blodsukker / Højt blodsukker og stort væsketab | 5 | 4 | choice, multi, oral, order | renal-nephron, gi-liver, 2 diagrams | Independent review required |
 | Nyrer, væske og elektrolytter / Fra blod til urin | 6 | 4 | anatomy, classify, multi, oral, order | renal-kidney, renal-nephron | Independent review required |
 | Nyrer, væske og elektrolytter / Væske ind, væske ud | 5 | 4 | choice, classify, number, oral | body-cell, skin-servier, model: fluidBalance, renal-kidney | Independent review required |
 | Nyrer, væske og elektrolytter / Natrium, kalium og elektrisk funktion | 5 | 4 | choice, match, multi, oral | body-cell, body-membrane, renal-kidney, heart-conduction | Independent review required |
 | Nyrer, væske og elektrolytter / ADH og renin-angiotensin-aldosteron | 6 | 4 | choice, match, oral, order, short | renal-nephron, neuro-brain-sagittal, renal-kidney, endocrine-adrenal | Independent review required |
 | Nyrer, væske og elektrolytter / Nyrepåvirkning og syre-base-balance | 6 | 4 | choice, classify, oral | renal-kidney, renal-nephron, resp-alveolar-wall | Independent review required |
+| Nyrer, væske og elektrolytter / Kronisk nyresygdom og dialyse | 6 | 4 | choice, match, multi, oral | renal-nephron, resp-alveoli, gi-peritoneum, 2 diagrams | Independent review required |
+| Nyrer, væske og elektrolytter / Nyresten og nyrebækkenbetændelse | 5 | 4 | anatomy, choice, multi, oral, order | renal-kidney, 2 diagrams | Independent review required |
+| Nyrer, væske og elektrolytter / Vandladningsstop og smerter i pungen | 5 | 4 | choice, match, oral | 4 diagrams | Independent review required |
 | Fordøjelse og abdomen / Fra måltid til optagelse | 5 | 4 | anatomy, classify, oral, order | gi-digestive, endocrine-pancreas, renal-kidney | Independent review required |
 | Fordøjelse og abdomen / Lever, galdeblære og pancreas | 5 | 4 | anatomy, choice, classify, oral | gi-liver, endocrine-pancreas, endocrine-islet | Independent review required |
 | Fordøjelse og abdomen / Akutte mavesmerter | 5 | 4 | choice, match, multi, oral | gi-digestive, renal-kidney | Independent review required |
@@ -121,6 +127,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, 3 diagrams | Independent review required |
 | Farmakologi / Luftvejsmedicin: muskel, inflammation og allergi | 7 | 4 | choice, match, multi, oral | resp-lungs, resp-alveoli, 4 diagrams | Independent review required |
 | Farmakologi / Diuretika, RAS-blokade og akut sygdom | 7 | 4 | choice, match, multi, oral | renal-nephron, 4 diagrams, 1 branching cases / observation panels | Independent review required |
+| Farmakologi / Blodfortyndende medicin og hovedtraume | 7 | 4 | choice, match, multi, oral, order | neuro-brain-sagittal, renal-kidney, 3 diagrams, 1 branching cases / observation panels | Independent review required |
+| Farmakologi / Diabetesmedicin og akutte faresignaler | 6 | 4 | anatomy, choice, match, multi, oral | endocrine-islet, renal-nephron, 3 diagrams | Independent review required |
+| Farmakologi / Psykofarmaka og akut ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, 4 diagrams | Independent review required |
 | Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
 | Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |
 | Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |

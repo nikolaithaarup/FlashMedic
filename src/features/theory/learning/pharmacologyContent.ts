@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { clinicalPharmacologyTopics } from "./pharmacologyClinicalContent";
 import { pharmacologyBreadthTopics } from "./pharmacologyBreadthContent";
 
 const checked = "2026-12-14";
@@ -372,7 +373,7 @@ export const pharmacologySubject: LearningSubject = {
         },
         {
           id: "pharm-groups-nitrate", title: "Vasodilatation kan også sænke trykket",
-          body: ["Nitrater afslapper karenes glatte muskulatur. Udvidede vener kan mindske venøst tilbageløb og hjertets fyldningstryk.", "Blodtryksfald og svimmelhed er mulige følger. Samtidig brug af PDE-5-hæmmere, eksempelvis sildenafil, kan forstærke hypotension; den aktuelle medicinhistorie skal afklares før et behandlingsvalg."],
+          body: ["Nitrater afslapper karenes glatte muskulatur. Udvidede vener kan mindske venøst tilbageløb og hjertets fyldningstryk.", "Blodtryksfald og svimmelhed er mulige følger. Samtidig brug af nitroglycerin og en PDE-5-hæmmer som sildenafil er kontraindiceret på grund af risiko for alvorligt blodtryksfald. Afklar seneste indtag."],
           illustration: { id: "heart-internal", focus: ["ra", "lv"], caption: "Ændret venøst tilbageløb påvirker hjertets fyldning. Anatomien alene forudsiger ikke blodtrykket." },
           sourceIds: [P.nitrate.id],
         },
@@ -551,7 +552,7 @@ export const pharmacologySubject: LearningSubject = {
           check: {
             id: "theory-pharm-cardiac-target-match", kind: "match", prompt: "Par lægemidlet med den mest præcise beskrivelse her.",
             left: [{ id: "atropine", text: "Atropin" }, { id: "adenosine", text: "Adenosin" }, { id: "amiodarone", text: "Amiodaron" }],
-            right: [{ id: "channels", text: "Flere ionkanaler og adrenerg signalering" }, { id: "muscarinic", text: "Modvirker muskarin receptoraktivering" }, { id: "av", text: "Kortvarig bremsning i AV-knuden" }],
+            right: [{ id: "channels", text: "Flere ionkanaler og adrenerg signalering" }, { id: "muscarinic", text: "Blokerer muskarine receptorer" }, { id: "av", text: "Kortvarig bremsning i AV-knuden" }],
             correct: { atropine: "muscarinic", adenosine: "av", amiodarone: "channels" },
             explanation: "De tre lægemidler ændrer hjertets elektriske funktion via forskellige mål. En fælles virkning på pulsen gør dem ikke indbyrdes udskiftelige.",
             concept: "Hjertemedicinens forskellige mål", revisitStepId: "pharm-cardiac-amiodarone", sourceIds: [P.atropine.id, P.adenosine.id, P.amiodarone.id],
@@ -742,5 +743,6 @@ export const pharmacologySubject: LearningSubject = {
       review: { status: "independent-review-required", notes: ["Nyt Elev-emne om nociception, analgesi, sedation og dissociation. Ingen sedationsprocedure, dosis eller kompetencetildeling. Kontrollér især at patientens egen smerteoplevelse respekteres, og at bevarede reflekser ikke fremstilles som beskyttelse mod alle luftvejskomplikationer."] },
     },
     ...pharmacologyBreadthTopics,
+    ...clinicalPharmacologyTopics,
   ],
 };

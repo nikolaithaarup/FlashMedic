@@ -3,7 +3,7 @@ import type { LearningScenario, LearningTopic, Source } from "./types";
 const checked = "2026-12-15";
 const S = {
   beta2: { id: "pharm-breadth-beta2", title: "DailyMed · Ventolin: β₂-virkning, hypokaliæmi og interaktioner", url: "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=d92c5d6b-ff10-4087-36a2-1cfc464cb967&type=display", scope: "clinical", checked },
-  ipratropium: { id: "pharm-breadth-ipratropium", title: "DailyMed · Ipratropium: muskarin antagonisme", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=133cc2ed-f018-4295-b84e-b24382299360", scope: "clinical", checked },
+  ipratropium: { id: "pharm-breadth-ipratropium", title: "DailyMed · Ipratropium og muskarine receptorer", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=133cc2ed-f018-4295-b84e-b24382299360", scope: "clinical", checked },
   steroid: { id: "pharm-breadth-steroid", title: "OpenStax · Kortikosteroider i luftvejssygdom, 25.2", url: "https://openstax.org/books/pharmacology/pages/25-2-corticosteroids", scope: "physiology", checked },
   asthma: { id: "pharm-breadth-asthma", title: "Lægehåndbogen · Astma: luftvejsinflammation og inhalationsbehandling", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/lunger/tilstande-og-sygdomme/obstruktive-lungesygdomme/astma/", scope: "clinical", checked },
   acuteAsthma: { id: "pharm-breadth-acute-asthma", title: "Lægehåndbogen · Akut astma hos unge og voksne", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/lunger/tilstande-og-sygdomme/obstruktive-lungesygdomme/astma-akut-hos-unge-og-voksne/", scope: "clinical", checked },
@@ -41,12 +41,12 @@ export const medicineIllnessScenario: LearningScenario = {
         { id: "diagnosis", label: "Som bevis for medicinudløst nyresvigt", feedback: "En liste kan ikke fastslå årsag, kreatinin eller kalium. Beskriv fund og mistanke hver for sig.", nextNodeId: "handover" },
       ] },
     { id: "handover", kind: "decision", stage: 3,
-      observation: "Du har samlet oplysninger om baseline, diarré, indtag, urin, vitale værdier og de faktisk indtagne præparater. Den akutte vurdering og relevante hjælp fortsætter.",
+      observation: "Du har samlet oplysninger om patientens vanlige tilstand, diarré, væskeindtag, urin, vitale værdier og medicin. Den akutte vurdering og relevante hjælp fortsætter.",
       prompt: "Hvilken overlevering er mest brugbar?", choices: [
         { id: "findings", label: "Fund, tidsforløb, medicin og begrundet mistanke", feedback: "Det hjælper næste behandler med at undersøge nyrefunktion, væskestatus og medicin. Eventuelle medicinændringer kræver konkret klinisk stillingtagen og gældende ansvar.", nextNodeId: "summary" },
         { id: "stop-all", label: "Konklusionen: al vanlig medicin skal stoppes", feedback: "Der er behov for konkret vurdering af hvert præparat og patientens tilstand. Generel farmakologi er ikke en selvstændig ordination eller en regel om at stoppe alt.", nextNodeId: "summary" },
       ] },
-    { id: "summary", kind: "summary", observation: "Du har koblet ændret fysiologi til medicinens mulige betydning uden at gøre mistanken til en sikker diagnose.",
+    { id: "summary", kind: "summary", observation: "Beskriv, hvordan væsketab og medicin kan påvirke nyrerne, uden at gøre mistanken til en sikker diagnose.",
       points: ["Akut væsketab kan ændre risici ved en ellers stabil behandling.", "Medtag håndkøbsmedicin og ændret urinproduktion. Kalium og nyrefunktion kan ikke aflæses af medicinlisten.", "Prioritér truede funktioner og præcis overlevering; medicinændringer afhænger af konkret vurdering og gældende kompetence."] },
   ],
 };
@@ -136,8 +136,8 @@ export const pharmacologyBreadthTopics: readonly LearningTopic[] = [
       { id: "theory-pharm-kidney-history", kind: "multi", prompt: "Hvilke oplysninger er særligt nyttige ved mistanke om nyrepåvirkning under akut sygdom? Vælg to.",
         options: [{ id: "fluid-urine", text: "Ændringer i indtag, væsketab og urinproduktion" }, { id: "actual-medicines", text: "Faktisk indtagne præparater, også håndkøbsmedicin" }, { id: "otc-ignore", text: "Kun receptmedicin, fordi håndkøb ikke påvirker nyrerne" }, { id: "urine-proof", text: "Én vandladning som bevis for normal filtration" }], correct: ["fluid-urine", "actual-medicines"],
         explanation: "Tidsforløb, væskebalance og alle indtagne stoffer hjælper næste behandler. Fortsat urinproduktion udelukker ikke nyrepåvirkning, og håndkøb kan være relevant.", concept: "Målrettet historie uden for tidlig konklusion", revisitStepId: "pharm-kidney-case", sourceIds: [S.aki.id, S.medication.id] },
-      { id: "theory-pharm-kidney-oral", kind: "oral", prompt: "Overlevér casen med diarré og vanlig medicin: hold observationer, mulig mekanisme og næste vurdering adskilt.",
-        points: ["Beskriv ændringen fra baseline, indtag, tab, urin og vitale værdier.", "Nævn faktisk indtagne præparater og en mulig påvirkning af volumen og nyreperfusion.", "Sig hvad der er uafklaret; behov for konkret vurdering er ikke en regel om at stoppe al medicin."],
+      { id: "theory-pharm-kidney-oral", kind: "oral", prompt: "Giv en kort melding om patienten med diarré. Skeln mellem fund, mulig årsag og det, der skal afklares.",
+        points: ["Beskriv ændringen fra patientens vanlige tilstand, indtag, tab, urin og vitale værdier.", "Nævn faktisk indtagne præparater og en mulig påvirkning af volumen og nyreperfusion.", "Sig hvad der er uafklaret; behov for konkret vurdering er ikke en regel om at stoppe al medicin."],
         explanation: "En god overlevering gør både fund og usikkerhed tydelige. Udredning og medicinændringer kræver konkret klinisk vurdering og gældende kompetence.", concept: "Fra mekanisme til præcis overlevering", revisitStepId: "pharm-kidney-case", sourceIds: [S.aki.id, S.renalFlow.id, S.medication.id] },
     ],
     sources: [S.renal, S.loop, S.furosemide, S.ace, S.arb, S.aki, S.renalFlow, S.medication],

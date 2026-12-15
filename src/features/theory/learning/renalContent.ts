@@ -1,3 +1,4 @@
+import { renalDiseaseTopics } from "./renalDiseaseContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -396,5 +397,6 @@ export const renalSubject: LearningSubject = {
       sources: sources("aki", "nice", "kidney", "acid", "regulation"),
       review: { status: "independent-review-required", notes: ["Behandler-niveau. Kontrollér vignetter om bevaret diurese, kreatinins tidsforsinkelse og metabolisk acidose. Forløbet angiver hverken dialyseindikationer, regional håndtering eller dosering."] },
     },
+    ...renalDiseaseTopics,
   ],
 };
