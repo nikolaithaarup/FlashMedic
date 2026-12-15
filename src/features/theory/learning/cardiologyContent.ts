@@ -15,6 +15,18 @@ const S = {
 };
 const sources = (...keys: (keyof typeof S)[]) => keys.map(key => S[key]);
 
+const depthSource = (id: string, title: string, url: string, scope: Source["scope"] = "clinical"): Source => ({ id, title, url, scope, checked: "2026-12-15" });
+const D = {
+  vessels: depthSource("cardiology-depth-os-vessels", "OpenStax · Blodkarrenes opbygning og funktion, 20.1", "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels", "anatomy"),
+  pulmonary: depthSource("cardiology-depth-dcs-pe-2025", "DCS NBV · Lungeemboli og dyb venetrombose, opdateret 1. juni 2025", "https://nbv.cardio.dk/lungeemboli"),
+  pulmonaryDk: depthSource("cardiology-depth-pe-dk", "Lægehåndbogen · Lungeemboli: patofysiologi og kliniske manifestationer", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/tromboembolisk-sygdom/lungeemboli/"),
+  pulmonary2026: depthSource("cardiology-depth-aha-pe-2026", "AHA/ACC m.fl. 2026 · Akut lungeemboli hos voksne", "https://www.jacc.org/doi/10.1016/j.jacc.2025.11.005"),
+  aorta: depthSource("cardiology-depth-esc-aorta-2024", "ESC 2024 · Peripheral arterial and aortic diseases, afsnit 9.3", "https://academic.oup.com/eurheartj/article/45/36/3538/7738955"),
+  aortaAha: depthSource("cardiology-depth-aha-aorta-2022", "ACC/AHA 2022 · Aortic disease: akutte symptomer og malperfusion", "https://www.jacc.org/guidelines/doi/10.1016/j.jacc.2022.08.004"),
+  dissectionDk: depthSource("cardiology-depth-dissection-dk", "Lægehåndbogen · Aortadissektion, opdateret 18. marts 2024", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/karsygdomme/aortadissektion/"),
+};
+const depthSources = (...keys: (keyof typeof D)[]) => keys.map(key => D[key]);
+
 export const cardiologySubject: LearningSubject = {
   id: "cardiology", title: "Akut hjertesygdom",
   description: "Forbind symptomer, EKG og perfusion, og opdag de slutninger ét enkelt fund ikke kan bære.",
@@ -309,6 +321,158 @@ export const cardiologySubject: LearningSubject = {
       ],
       sources: sources("shock", "failure", "abcde"),
       review: { status: "independent-review-required", notes: ["Kontrollér danske shockbetegnelser, blandingsmekanismer og de angivne eksempler. WHO anvendes til mekanismer, ikke som regional behandlingsinstruks. Ingen væskebolus, vasopressordosis eller invasiv procedure indgår."] },
+    },
+    {
+      id: "cardiology-pulmonary-embolism", title: "Lungeemboli: en hindring i lungekredsløbet",
+      objective: "Følg en venøs trombe til lungen, og forklar sammenhængen mellem perfusionssvigt, højre ventrikels belastning og patientens symptomer.",
+      minutes: 8, level: "Elev", legacyLessonIds: ["clinical-lung-differentials", "clinical-shock-mechanisms"], prerequisites: ["blood-flow", "cardiac-output", "resp-gas-exchange"],
+      steps: [
+        {
+          id: "cardiology-pe-normal-flow", title: "Højre hjerte driver blodet gennem lungerne",
+          body: ["Højre ventrikel sender venøst blod gennem lungearterierne til lungekapillærerne. Her udveksles gasser med alveolerne, før blodet returnerer til venstre hjerte.", "Lungekredsløbet har normalt lav modstand. Højre ventrikel er derfor tilpasset en lavere trykbelastning end venstre ventrikel, der pumper ud i kroppen."],
+          sourceIds: [D.vessels.id, D.pulmonaryDk.id],
+          illustration: { id: "heart-internal", focus: ["ra", "rv", "pulmonary-artery"], caption: "Blodet går fra højre hjerte mod lungearterierne; lungekapillærerne er ikke vist." },
+        },
+        {
+          id: "cardiology-pe-clot-route", title: "En venøs trombe kan ende i en arterie",
+          body: ["En trombe er en blodprop, der dannes på stedet. Løsner en del sig og føres med blodet, er den en embolus. Lungeembolier kommer oftest fra dybe vener i ben eller bækken.", "Embolus følger det venøse tilbageløb gennem højre hjerte og kan sætte sig i en lungearterie. Den behøver ikke passere venstre hjerte først."],
+          sourceIds: [D.pulmonary.id, D.vessels.id],
+          diagram: { kind: "sequence", title: "Embolus følger blodstrømmen", items: [{ label: "Dyb vene", detail: "Trombemateriale løsner sig" }, { label: "Højre hjerte", detail: "Materialet passerer med blodet" }, { label: "Lungearterie", detail: "Blodgennemstrømning kan blokeres" }] },
+        },
+        {
+          id: "cardiology-pe-exchange", title: "Luft er ikke nok uden blodflow",
+          body: ["En lungeemboli begrænser perfusionen af de berørte områder, selv om alveolerne fortsat kan være ventilerede. Luft og blod passer dermed dårligere sammen, og gasudvekslingen kan forringes.", "Åndenød og hurtig respiration kan opstå uden forsnævrede bronkier. Derfor skal en patient med ny åndenød også vurderes for en kredsløbsårsag til problemet."],
+          sourceIds: [D.pulmonaryDk.id, D.pulmonary.id],
+          illustration: { id: "resp-alveolar-wall", focus: ["alveolus", "capillary"], caption: "Gasudveksling kræver både ventileret alveole og perfunderet kapillær. Embolus er ikke tegnet." },
+        },
+        {
+          id: "cardiology-pe-right-load", title: "Modstand i lungen kan sænke hele kredsløbets flow",
+          body: ["En betydelig akut stigning i lungernes karmodstand øger højre ventrikels arbejde. Ventriklen kan udvides og svigte, så mindre blod når venstre hjerte.", "Venstre ventrikels fyldning og minutvolumen kan dermed falde, selv uden et primært venstresidigt infarkt. Ved alvorlig påvirkning kan det give synkope og shock: hindringen ligger i blodets passage gennem lungekredsløbet."],
+          sourceIds: [D.pulmonaryDk.id, D.pulmonary2026.id, D.pulmonary.id],
+          diagram: { kind: "sequence", title: "Mulig kredsløbskonsekvens", items: [{ label: "Øget modstand", detail: "Højre ventrikel skal udvikle mere tryk" }, { label: "Højre svigt", detail: "Mindre blod føres gennem lungerne" }, { label: "Mindre fyldning", detail: "Venstre hjerte får mindre blod at pumpe" }], caption: "En alvorlig mekanisme; den optræder ikke ved enhver lungeemboli." },
+        },
+        {
+          id: "cardiology-pe-symptoms", title: "Smerter og kredsløbspåvirkning fortæller forskelligt",
+          body: ["Perifere embolier kan medføre lungeinfarkt og pleural irritation med respirationsafhængige smerter. Cirkulationssvigt afhænger især af belastningen af højre hjerte og patientens reserve.", "Smerternes styrke viser derfor ikke alene alvoren. Sammenhold respiration, kontakt og perfusion med forløbet. Nylig immobilisering eller operation er relevante spor; fravær af bensymptomer udelukker ikke lungeemboli."],
+          sourceIds: [D.pulmonaryDk.id, D.pulmonary.id, D.pulmonary2026.id],
+          diagram: { kind: "comparison", title: "To forskellige konsekvenser", items: [{ label: "Pleural påvirkning", detail: "Kan give smerter ved vejrtrækning" }, { label: "Højre ventrikels svigt", detail: "Kan give nedsat flow og organperfusion" }] },
+        },
+        {
+          id: "cardiology-pe-check", title: "Forbind lungen med venstre hjertes fyldning",
+          body: [], sourceIds: [D.pulmonaryDk.id, D.pulmonary2026.id],
+          check: {
+            id: "theory-cardiology-pe-filling", kind: "choice", prompt: "Ved en alvorlig lungeemboli svigter højre ventrikel. Hvordan kan venstre hjertes minutvolumen falde uden et venstresidigt infarkt?",
+            options: [{ id: "reduced-filling", text: "Mindre blod passerer lungerne og når venstre hjerte" }, { id: "direct-lv-clot", text: "Den venøse embolus må først blokere venstre ventrikel" }, { id: "airway-main", text: "Det kræver samtidig blokering af hovedbronkierne" }], correct: "reduced-filling",
+            explanation: "De to hjertehalvdele arbejder i serie. Når højre side ikke leverer nok flow gennem lungerne, kan venstre sides fyldning og output falde.",
+            concept: "Lungekredsløb og venstre hjertes fyldning", revisitStepId: "cardiology-pe-right-load", sourceIds: [D.pulmonaryDk.id, D.pulmonary2026.id, D.vessels.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-cardiology-pe-route", kind: "order", prompt: "Følg løsnet trombemateriale fra en dyb benvene til det typiske sted for lungeemboli.",
+          options: [{ id: "pulmonary", text: "Lungearterie" }, { id: "venous", text: "Venøst tilbageløb mod hjertet" }, { id: "right", text: "Højre atrium og ventrikel" }], correct: ["venous", "right", "pulmonary"],
+          explanation: "Venøst blod passerer højre hjerte på vej til lungearterierne. Arterie betyder et kar væk fra hjertet, ikke nødvendigvis iltrigt blod.",
+          concept: "Venøs embolus til lungearterien", revisitStepId: "cardiology-pe-clot-route", sourceIds: [D.vessels.id, D.pulmonary.id],
+        },
+        {
+          id: "theory-cardiology-pe-information", kind: "multi", prompt: "Ved ny uforklaret åndenød: hvilke to oplysninger bidrager til vurderingen af mulig lungeemboli?",
+          options: [{ id: "immobility", text: "Nylig operation og flere dages immobilisering" }, { id: "syncope", text: "Kortvarigt kollaps eller nærsynkope under forløbet" }, { id: "no-leg-rule", text: "Fravær af hævet ben som grund til at afslutte mistanken" }], correct: ["immobility", "syncope"],
+          explanation: "Risikofaktorer og tegn på mulig kredsløbspåvirkning bidrager til helheden. En venøs trombe kan være til stede uden tydelige bensymptomer.",
+          concept: "Risikohistorie og kredsløbspåvirkning", revisitStepId: "cardiology-pe-symptoms", sourceIds: [D.pulmonary.id, D.pulmonary2026.id],
+        },
+        {
+          id: "theory-cardiology-pe-mechanism", kind: "match", prompt: "Forbind hver ændring med den nærmeste mekaniske konsekvens.",
+          left: [{ id: "capillary-flow", text: "Blodflow til ventilerede områder falder" }, { id: "resistance", text: "Modstanden i lungekarrene stiger" }, { id: "through-flow", text: "Højre hjerte leverer mindre flow gennem lungerne" }],
+          right: [{ id: "rv-load", text: "Højre ventrikels trykbelastning øges" }, { id: "lv-filling", text: "Venstre hjertes fyldning kan falde" }, { id: "mismatch", text: "Ventilation og perfusion passer dårligere sammen" }], correct: { "capillary-flow": "mismatch", resistance: "rv-load", "through-flow": "lv-filling" },
+          explanation: "Gasudveksling og kredsløb hænger sammen, men beskriver forskellige led: perfusion ved alveolen, belastning af højre hjerte og tilførsel til venstre hjerte.",
+          concept: "Tre led i lungeemboliens fysiologi", revisitStepId: "cardiology-pe-right-load", sourceIds: [D.pulmonaryDk.id, D.pulmonary.id, D.pulmonary2026.id],
+        },
+        {
+          id: "theory-cardiology-pe-oral", kind: "oral", prompt: "En patient efter operation får ny åndenød og nærsynkope. Forklar en mulig lungeembolimekanisme og begrænsningen i din konklusion.",
+          points: ["Trombemateriale fra en dyb vene kan følge højre hjerte til en lungearterie og hæmme perfusionen.", "Øget modstand kan belaste højre ventrikel og reducere blodflow til venstre hjerte, så minutvolumen og organperfusion falder.", "Forløbet giver mistanke, ikke en sikker diagnose. Vurdér den aktuelle tilstand og få relevant akut vurdering efter lokal handlevej."],
+          explanation: "Mekanismen forbinder risikohistorien med både åndenød og kredsløbsfund. Flere sygdomme kan give samme fund, så udredning er stadig nødvendig.",
+          concept: "Mistanke om lungeemboli med kredsløbspåvirkning", revisitStepId: "cardiology-pe-right-load", sourceIds: [D.pulmonary.id, D.pulmonaryDk.id, D.pulmonary2026.id],
+        },
+      ],
+      sources: depthSources("vessels", "pulmonary", "pulmonaryDk", "pulmonary2026"),
+      review: { status: "independent-review-required", notes: ["Elev-introduktion til mekanismer; den eksisterende Behandler-sammenligning af respiratoriske differentialdiagnoser bevares. Gennemgå ventilation/perfusion, højre-venstre samspil og skellet mellem mistanke og verificeret lungeemboli. Ingen Wells/PERC/sPESI-regel, D-dimergrænse, ultralydsdiagnose, antikoagulations- eller trombolyseordination. Kilderegnskab: docs/theory-cardiology-depth-sources.md."] },
+    },
+    {
+      id: "cardiology-aortic-syndromes", title: "Aorta: dissektion, udvidelse og bristning",
+      objective: "Skeln mellem aneurisme, dissektion og ruptur, og forklar hvordan én aortaskade kan give smerter og iskæmi i flere organer.",
+      minutes: 8, level: "Elev", legacyLessonIds: ["clinical-acs", "clinical-shock-mechanisms"], prerequisites: ["heart-anatomy", "blood-flow", "cardiology-acs"],
+      steps: [
+        {
+          id: "cardiology-aorta-wall", title: "En elastisk hovedåre med flere lag",
+          body: ["Aorta modtager blodet fra venstre ventrikel. Dens elastiske væg udvides under uddrivningen og hjælper med at opretholde flow mellem hjerteslagene.", "Inderst ligger intima med endotel. Media indeholder blandt andet glat muskulatur og elastiske fibre, mens adventitia yderst støtter karret. Lagene arbejder sammen om at holde blodet i lumen og tåle trykket."],
+          sourceIds: [D.vessels.id],
+          diagram: { kind: "comparison", title: "Fra lumen mod ydersiden", items: [{ label: "Intima", detail: "Inderste lag mod blodet" }, { label: "Media", detail: "Muskel- og elastisk væv" }, { label: "Adventitia", detail: "Ydre støttevæv" }], caption: "Lagoversigt; ikke et målfast snit af en syg aorta." },
+        },
+        {
+          id: "cardiology-aorta-dissection", title: "Blod kan trænge ind mellem væggens lag",
+          body: ["Ved en klassisk dissektion giver en rift i intima blod adgang ind i karvæggen. Væggens lag spaltes, så der opstår en falsk kanal ved siden af det oprindelige lumen.", "Kanalen kan brede sig langs aorta og påvirke afgående arterier. Blodet er endnu ikke nødvendigvis brudt gennem hele karvæggen; dissektion og fri blødning er forskellige forhold."],
+          sourceIds: [D.aorta.id, D.dissectionDk.id],
+          diagram: { kind: "sequence", title: "En mulig dissektionsmekanisme", items: [{ label: "Intimarift", detail: "Blod får adgang til væggen" }, { label: "Opspaltning", detail: "Blod adskiller lag i væggen" }, { label: "Falsk kanal", detail: "Kan påvirke lumen og kargrene" }], caption: "Andre akutte aortasyndromer kan starte uden en synlig intimarift." },
+        },
+        {
+          id: "cardiology-aorta-terms", title: "Udvidelse, opspaltning og ruptur er forskellige",
+          body: ["Et aneurisme er en unormal udvidelse af aorta. En dissektion er en opspaltning i væggen. En ruptur er en bristning gennem karvæggen, så blod slipper ud af karret.", "Tilstandene kan hænge sammen, men er ikke synonymer. Et aneurisme kan være intakt, og en dissektion kan opstå uden et i forvejen kendt aneurisme."],
+          sourceIds: [D.aorta.id, D.dissectionDk.id],
+          diagram: { kind: "comparison", title: "Hvilken ændring beskrives?", items: [{ label: "Aneurisme", detail: "Karret er udvidet" }, { label: "Dissektion", detail: "Væggens lag er spaltet" }, { label: "Ruptur", detail: "Blod slipper gennem hele væggen" }] },
+        },
+        {
+          id: "cardiology-aorta-malperfusion", title: "Én aorta forsyner mange organer",
+          body: ["En dissektion kan mindske blodflow i aortas grene ved at påvirke deres åbninger eller fortsætte ind i dem. Denne utilstrækkelige organforsyning kaldes malperfusion.", "Påvirkes kar til hjernen, kan der komme neurologiske udfald; påvirkes et ben, kan det blive smertefuldt, koldt eller svagt. Koronar involvering kan give iskæmi i hjertet. Fund fra flere områder kan derfor have samme årsag."],
+          sourceIds: [D.aorta.id, D.aortaAha.id, D.dissectionDk.id],
+          illustration: { id: "heart-internal", focus: ["lv", "aorta"], caption: "Aorta er fælles udgangspunkt. Figuren viser ikke hele aorta, alle kargrene eller en dissektion." },
+        },
+        {
+          id: "cardiology-aorta-recognition", title: "Spørg, hvordan smerterne begyndte",
+          body: ["Pludselige stærke bryst- eller rygsmerter, der er maksimale fra start, bør øge opmærksomheden på akut aortasygdom. Patienten behøver ikke bruge ord som ‘rivende’.", "Kombination med synkope, nye neurologiske udfald eller forskel i ekstremiteternes perfusion er særlig bekymrende. Klassiske tegn kan mangle, og enkelte patienter har ingen smerter. Overlever mønstret; hverken puls eller EKG alene afklarer diagnosen."],
+          sourceIds: [D.aorta.id, D.aortaAha.id],
+          diagram: { kind: "comparison", title: "Sæt oplysningerne sammen", items: [{ label: "Debut", detail: "Pludselig? Maksimal smerte fra start?" }, { label: "Andre organer", detail: "Nye neurologiske eller perifere iskæmitegn?" }], caption: "Mistanke kræver akut vurdering; oversigten er ikke en udelukkelsesregel." },
+        },
+        {
+          id: "cardiology-aorta-check", title: "Bevar fund fra flere organsystemer",
+          body: [], sourceIds: [D.aorta.id, D.aortaAha.id],
+          check: {
+            id: "theory-cardiology-aorta-combined", kind: "choice", prompt: "Pludselig maksimal brystsmerte efterfølges af nyt krafttab i ét ben. Hvad bør overleveringen fremhæve?",
+            options: [{ id: "shared", text: "Det samlede mønster kan skyldes aortasygdom med malperfusion" }, { id: "separate", text: "Benfundet kan afvente, til en koronar årsag er afklaret" }, { id: "no-tearing", text: "Aortasygdom er først relevant, hvis smerten kaldes rivende" }], correct: "shared",
+            explanation: "En aortaskade kan påvirke flere kargrene og forbinde smerter med nye iskæmitegn. Symptomerne skal overleveres samlet uden at foregribe en sikker diagnose.",
+            concept: "Aortasygdom som fælles forklaring", revisitStepId: "cardiology-aorta-malperfusion", sourceIds: [D.aorta.id, D.aortaAha.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-cardiology-aorta-terms", kind: "match", prompt: "Forbind ændringen i aorta med det præcise begreb.",
+          left: [{ id: "dilation", text: "Unormal udvidelse af karret" }, { id: "split", text: "Blod spalter lag i karvæggen" }, { id: "escape", text: "Blod bryder gennem hele karvæggen" }],
+          right: [{ id: "rupture", text: "Ruptur" }, { id: "aneurysm", text: "Aneurisme" }, { id: "dissection", text: "Dissektion" }], correct: { dilation: "aneurysm", split: "dissection", escape: "rupture" },
+          explanation: "De tre begreber beskriver forskellige strukturelle ændringer. Et aneurisme er ikke nødvendigvis bristet, og en dissektion er ikke nødvendigvis en fri blødning.",
+          concept: "Aneurisme, dissektion og ruptur", revisitStepId: "cardiology-aorta-terms", sourceIds: [D.aorta.id, D.dissectionDk.id],
+        },
+        {
+          id: "theory-cardiology-aorta-branch", kind: "choice", prompt: "Hvordan kan en dissektion i aorta give et pludseligt koldt og svagt ben?",
+          options: [{ id: "branch-flow", text: "Blodforsyningen gennem en afgående arterie kan hindres" }, { id: "venous-return", text: "Det forklares primært af tilbageløb gennem benets veneklapper" }, { id: "pain-only", text: "Bensvagheden skyldes som udgangspunkt kun udstrålende smerte" }], correct: "branch-flow",
+          explanation: "Malperfusion kan opstå, når dissektionen påvirker kargrene eller det sande lumen. Et nyt iskæmisk benfund må ikke reduceres til smerteudstråling.",
+          concept: "Dissektion og perifer malperfusion", revisitStepId: "cardiology-aorta-malperfusion", sourceIds: [D.aorta.id, D.aortaAha.id],
+        },
+        {
+          id: "theory-cardiology-aorta-clues", kind: "multi", prompt: "Hvilke to oplysninger gør en smerteoverlevering særlig relevant for mistanke om akut aortasygdom?",
+          options: [{ id: "onset", text: "Smerten var maksimal i det øjeblik, den begyndte" }, { id: "neurology", text: "Nyt neurologisk udfald opstod i samme forløb" }, { id: "ecg-proof", text: "Et EKG uden iskæmitegn bruges som bevis mod aortasygdom" }], correct: ["onset", "neurology"],
+          explanation: "Abrupt maksimal smerte og nye organudfald kan indgå i aortasygdom. Et normalt EKG undersøger ikke aortavæggen og udelukker ikke tilstanden.",
+          concept: "Debut og ledsagende malperfusion", revisitStepId: "cardiology-aorta-recognition", sourceIds: [D.aorta.id, D.aortaAha.id],
+        },
+        {
+          id: "theory-cardiology-aorta-oral", kind: "oral", prompt: "Forklar, hvorfor nye neurologiske udfald sammen med akutte bryst- eller rygsmerter skal overleveres som ét samlet forløb.",
+          points: ["Aorta forsyner flere organsystemer; en dissektion kan påvirke kargrene og dermed hjernens blodforsyning.", "Beskriv smertedebut, forløb og de konkrete udfald. Fravær af rivende smerte eller klassisk pulsforskel er ikke en sikker udelukkelse.", "Symptomerne giver mistanke, men skelner ikke sikkert mellem alle årsager. Akut vurdering, konferering og transport følger den regionale handlevej."],
+          explanation: "En samlet overlevering gør det muligt at overveje en fælles vaskulær årsag. Den fastlægger hverken en billeddiagnose eller en bestemt behandling.",
+          concept: "Sammenhæng mellem aorta og neurologiske fund", revisitStepId: "cardiology-aorta-malperfusion", sourceIds: [D.aorta.id, D.aortaAha.id, D.dissectionDk.id],
+        },
+      ],
+      sources: depthSources("vessels", "aorta", "aortaAha", "dissectionDk"),
+      review: { status: "independent-review-required", notes: ["Ny Elev-introduktion, ikke en selvstændig regional behandlingsalgoritme. Gennemgå væglag, klassisk intimarift versus øvrige akutte aortasyndromer, malperfusion og manglende klassiske tegn. Ingen ADD-RS/D-dimer-udelukkelse, blodtryksmål, medicinordination, operationsvalg eller transportgrænse. Kilderegnskab: docs/theory-cardiology-depth-sources.md."] },
     },
   ],
 };

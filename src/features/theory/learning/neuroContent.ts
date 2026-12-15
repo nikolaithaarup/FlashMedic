@@ -22,6 +22,23 @@ const references = {
 
 const sources = (...keys: (keyof typeof references)[]): readonly Source[] => keys.map(key => references[key]);
 
+const depthChecked = "2026-12-15";
+const depthReferences = {
+  energy: { id: "neuro-depth-os-potential", title: "OpenStax · Aktionspotentiale og iongradienter, 12.4", url: ap + "12-4-the-action-potential", scope: "physiology", checked: depthChecked },
+  synapses: { id: "neuro-depth-os-synapses", title: "OpenStax · Kommunikation mellem neuroner, 12.5", url: ap + "12-5-communication-between-neurons", scope: "physiology", checked: depthChecked },
+  stroke: { id: "neuro-depth-ninds-stroke", title: "NINDS · Stroke Overview", url: "https://www.ninds.nih.gov/health-information/stroke/stroke-overview", scope: "clinical", checked: depthChecked },
+  posterior: { id: "neuro-depth-canadian-posterior", title: "Canadian Stroke Best Practices · TIA, stroke og vertebrobasilære symptomer", url: "https://www.strokebestpractices.ca/recommendations/acute-stroke-management/triage-and-initial-diagnostic-evaluation-of-transient-ischemic-attack-and-non-disabling-stroke", scope: "clinical", checked: depthChecked },
+  language: { id: "neuro-depth-language-dk", title: "Lægehåndbogen · Sprog- og taleforstyrrelser", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/symptomer-og-tegn/sprog-og-taleforstyrrelser/", scope: "clinical", checked: depthChecked },
+  seizures: { id: "neuro-depth-ninds-seizures", title: "NINDS · Epilepsy and Seizures", url: "https://www.ninds.nih.gov/health-information/disorders/epilepsy-and-seizures", scope: "clinical", checked: depthChecked },
+  classification: { id: "neuro-depth-ilae-2025", title: "ILAE 2025 · Updated classification of epileptic seizures", url: "https://www.ilae.org/guidelines/definition-and-classification/updated-classification-of-epileptic-seizures-2025", scope: "clinical", checked: depthChecked },
+  status: { id: "neuro-depth-nice-status", title: "NICE NG217 · Status epilepticus og langvarige anfald, opdateret 2025", url: "https://www.nice.org.uk/guidance/ng217/chapter/treating-status-epilepticus-repeated-or-cluster-seizures-and-prolonged-seizures", scope: "clinical", checked: depthChecked },
+  epilepsy: { id: "neuro-depth-epilepsy-dk", title: "Lægehåndbogen · Epilepsi, opdateret 14. juli 2025", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/tilstande-og-sygdomme/kramper/epilepsi/", scope: "clinical", checked: depthChecked },
+  syncope: { id: "neuro-depth-esc-syncope", title: "ESC · Practical Instructions for the 2018 Syncope Guidelines", url: "https://academic.oup.com/eurheartj/article/39/21/e43/4939242", scope: "clinical", checked: depthChecked },
+  blackouts: { id: "neuro-depth-nice-blackouts", title: "NICE CG109 · Forbigående bevidsthedstab hos personer over 16 år", url: "https://www.nice.org.uk/guidance/cg109/chapter/Recommendations", scope: "clinical", checked: depthChecked },
+  orthostatic: { id: "neuro-depth-orthostatic-dk", title: "Lægehåndbogen · Ortostatisk hypotension, opdateret 9. april 2025", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/symptomer-og-tegn/ortostatisk-hypotension/", scope: "clinical", checked: depthChecked },
+} as const satisfies Record<string, Source>;
+const depthSources = (...keys: (keyof typeof depthReferences)[]): readonly Source[] => keys.map(key => depthReferences[key]);
+
 /** Original Danish teaching text. Claim checks and outstanding review: docs/theory-neuro-sources.md. */
 export const neuroSubject: LearningSubject = {
   id: "nervous",
@@ -601,6 +618,227 @@ export const neuroSubject: LearningSubject = {
       ],
       sources: sources("stroke", "strokeSigns", "strokeHistory", "motor", "circulation"),
       review: { status: "independent-review-required", notes: ["Prioritér uafhængig klinisk gennemgang af symptomgenkendelse, mimics, krydsede baner og tidsoplysninger. Ingen regional skala, visitation, transportgrænse eller behandlingsindikation er fastlagt i forløbet."] },
+    },
+    {
+      id: "neuro-stroke-networks", title: "Stroke: fra energisvigt til funktionsudfald",
+      objective: "Forklar truet hjernevæv, og genkend sprog-, tale- og koordinationsudfald uden at bruge en kort screening som udelukkelsestest.",
+      minutes: 7, level: "Elev", legacyLessonIds: ["neuro-stroke"], prerequisites: ["neuro-nerve-signals", "neuro-focal-deficits"],
+      steps: [
+        {
+          id: "neuro-stroke-energy", title: "Nervecellens signal kræver energi",
+          body: ["Nerveceller bruger ATP til blandt andet at vedligeholde ionforskelle over membranen. En vedvarende tilførsel af ilt og glukose understøtter energiproduktionen.", "Ved iskæmi falder forsyningen. Energisvigt forstyrrer ionbalancen og netværkets funktion; længerevarende svigt kan føre til celledød. Derfor kan et funktionsudfald opstå, før alt det berørte væv er uopretteligt skadet."],
+          sourceIds: [depthReferences.energy.id, depthReferences.stroke.id],
+          diagram: { kind: "sequence", title: "Fra nedsat flow til udfald", items: [{ label: "Mindre blod", detail: "Mindre ilt og glukose til vævet" }, { label: "Energisvigt", detail: "Ionbalancen bliver vanskelig at bevare" }, { label: "Funktionssvigt", detail: "Det ramte netværk arbejder ikke normalt" }] },
+        },
+        {
+          id: "neuro-stroke-penumbra", title: "Truet væv er ikke nødvendigvis dødt",
+          body: ["I et iskæmisk område kan der være en kerne med uoprettelig skade og omkringliggende væv, som stadig er levedygtigt, men truet. Det truede væv kaldes penumbra.", "Genoprettet blodforsyning kan redde levedygtigt væv. Hvor meget der kan reddes, kan ikke aflæses af patientens vågenhed eller symptomernes styrke; det kræver akut specialistvurdering og billeddiagnostik."],
+          sourceIds: [depthReferences.stroke.id],
+          diagram: { kind: "comparison", title: "To forskellige vævstilstande", items: [{ label: "Infarktkerne", detail: "Væv med uoprettelig skade" }, { label: "Penumbra", detail: "Levedygtigt væv med truet forsyning" }], caption: "En forenklet model, ikke et kort over den enkelte patients hjerne." },
+        },
+        {
+          id: "neuro-stroke-language", title: "Sprog og udtale kan svigte forskelligt",
+          body: ["Ved afasi er sproget påvirket: patienten kan have svært ved at finde ord eller forstå tale. Ved dysartri er selve udtalen påvirket, selv om ordene og deres betydning kan være bevaret.", "Beskriv det konkrete problem frem for blot ‘taler mærkeligt’. Nye pludselige forandringer i begge funktioner kan være tegn på stroke."],
+          sourceIds: [depthReferences.language.id],
+          diagram: { kind: "comparison", title: "Hvad er svært for patienten?", items: [{ label: "Afasi", detail: "At formulere eller forstå sprog" }, { label: "Dysartri", detail: "At forme ordene tydeligt med taleapparatet" }] },
+        },
+        {
+          id: "neuro-stroke-posterior", title: "Kraftprøven viser ikke alle funktioner",
+          body: ["Iskæmi i hjernestamme eller lillehjerne kan give pludselig svær koordinationspåvirkning, ataksi, sammen med fx dobbeltsyn eller dysartri. Normal armkraft og ansigtsmotorik udelukker ikke stroke.", "Svimmelhed alene har mange årsager. Beskriv debut og ledsagende neurologiske tegn; en kort screening er ikke en udelukkelsestest. Mistanken skal vurderes akut efter den regionale handlevej."],
+          sourceIds: [depthReferences.posterior.id],
+          illustration: { id: "neuro-brain-sagittal", focus: ["brainstem", "cerebellum"], caption: "Hjernestamme og lillehjerne. Figuren viser strukturer, ikke deres arterier." },
+        },
+        {
+          id: "neuro-stroke-networks-check", title: "Undersøg hele symptommønstret",
+          body: [], sourceIds: [depthReferences.posterior.id],
+          check: {
+            id: "theory-neuro-depth-posterior", kind: "choice", prompt: "Pludseligt dobbeltsyn og svært ved at sidde uden at vælte, men normal armkraft. Hvilken vurdering passer bedst?",
+            options: [{ id: "posterior", text: "Muligt stroke; koordination og hjernestammefunktion skal indgå" }, { id: "ear", text: "Normal armkraft gør en øreårsag tilstrækkelig som forklaring" }, { id: "wait-weakness", text: "Mistanken bliver først akut, hvis der også kommer lammelse" }], correct: "posterior",
+            explanation: "Kombinationen kan passe med bageste kredsløbs stroke. Fravær af armparese udelukker det ikke; fundene fastslår heller ikke diagnosen alene.",
+            concept: "Stroke uden klassisk armparese", revisitStepId: "neuro-stroke-posterior", sourceIds: [depthReferences.posterior.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-depth-energy-order", kind: "order", prompt: "Sæt den forenklede iskæmiske årsagskæde i rækkefølge fra første hændelse.",
+          options: [{ id: "function", text: "Ionbalance og nervefunktion svigter" }, { id: "flow", text: "Blodtilførslen til vævet falder" }, { id: "energy", text: "Tilførslen kan ikke dække energibehovet" }], correct: ["flow", "energy", "function"],
+          explanation: "Nedsat blodflow begrænser forsyningen. Energisvigt kan derefter forstyrre ionbalancen og netværkets funktion, før alle celler er døde.",
+          concept: "Fra iskæmi til funktionssvigt", revisitStepId: "neuro-stroke-energy", sourceIds: [depthReferences.energy.id, depthReferences.stroke.id],
+        },
+        {
+          id: "theory-neuro-depth-function-match", kind: "match", prompt: "Forbind beskrivelsen med den påvirkede funktion. Ordene beskriver fund, ikke årsagen.",
+          left: [{ id: "words", text: "Har svært ved at finde ord" }, { id: "pronunciation", text: "Ved hvad der skal siges, men udtalen er utydelig" }, { id: "coordination", text: "Kan ikke koordinere bevægelserne præcist" }],
+          right: [{ id: "dysarthria", text: "Dysartri" }, { id: "ataxia", text: "Ataksi" }, { id: "aphasia", text: "Afasi" }], correct: { words: "aphasia", pronunciation: "dysarthria", coordination: "ataxia" },
+          explanation: "Afasi vedrører sprog, dysartri udtale og ataksi koordination. Fundene kan optræde sammen og skal sættes ind i patientens forløb.",
+          concept: "Præcise beskrivelser af neurologiske udfald", revisitStepId: "neuro-stroke-language", sourceIds: [depthReferences.language.id, depthReferences.posterior.id],
+        },
+        {
+          id: "theory-neuro-depth-penumbra", kind: "choice", prompt: "Hvorfor er akut vurdering relevant, selv om en patient med nyt sprogudfald er helt vågen?",
+          options: [{ id: "viable", text: "Levedygtigt hjernevæv kan have truet blodforsyning" }, { id: "severity-clock", text: "Bevaret vågenhed viser, at vævet tåler længere ventetid" }, { id: "language-only", text: "Et isoleret sprogudfald viser, at blodforsyningen er bevaret" }], correct: "viable",
+          explanation: "Vågenhed beskriver én funktion. Den viser hverken, om et andet netværk er iskæmisk, eller hvor længe truet væv kan overleve.",
+          concept: "Vågenhed og levedygtigt hjernevæv", revisitStepId: "neuro-stroke-penumbra", sourceIds: [depthReferences.stroke.id, depthReferences.language.id],
+        },
+        {
+          id: "theory-neuro-depth-stroke-oral", kind: "oral", prompt: "En patient får pludseligt utydelig tale og dobbeltsyn uden tydelig armparese. Forklar, hvad du vil beskrive, og hvad fundene ikke afgør.",
+          points: ["Skeln mellem sproglig forståelse/formulering og utydelig udtale; beskriv også syn og koordination.", "Fravær af armparese udelukker ikke stroke i det bageste kredsløb; andre årsager er også mulige.", "Bevar præcise tidsoplysninger og den akutte vurdering. Symptomerne afgør ikke alene kar, stroketype eller behandlingsmulighed."],
+          explanation: "En konkret funktionsbeskrivelse hjælper næste led. Den giver ikke alene en sikker lokalisation eller tilladelse til en bestemt behandling.",
+          concept: "Funktionsfund uden falsk diagnostisk sikkerhed", revisitStepId: "neuro-stroke-posterior", sourceIds: [depthReferences.posterior.id, depthReferences.language.id, depthReferences.stroke.id],
+        },
+      ],
+      sources: depthSources("energy", "stroke", "posterior", "language"),
+      review: { status: "independent-review-required", notes: ["Ny mekanismefordybelse efter det eksisterende strokeemne. Gennemgå penumbramodellens forenkling, danske afasi/dysartri-betegnelser og bageste kredsløbs symptomkombinationer. Ingen HINTS-test, negativ screeningsregel, tidsvindue, regional destination eller reperfusionsordination er indført. Kilderegnskab: docs/theory-neuro-depth-sources.md."] },
+    },
+    {
+      id: "neuro-seizures", title: "Epileptiske anfald og tiden efter",
+      objective: "Forbind anfaldets udtryk med aktiviteten i hjernens netværk, og skeln mellem observation, akut fare og epilepsidiagnose.",
+      minutes: 8, level: "Elev", legacyLessonIds: ["neuro-awareness", "neuro-signals"], prerequisites: ["neuro-nerve-signals", "neuro-consciousness"],
+      steps: [
+        {
+          id: "neuro-seizure-networks", title: "Netværk kan blive for aktive sammen",
+          body: ["Normalt påvirker både fremmende og hæmmende signaler, om et neuron aktiveres. Det gør aktiviteten i hjernens netværk regulerbar.", "Ved et epileptisk anfald opstår unormal, overdreven eller synkron aktivitet i netværk. Udtrykket afhænger af de involverede funktioner: bevægelse, sanseoplevelser, adfærd eller bevidsthed. Synlige kramper er kun én mulig manifestation."],
+          sourceIds: [depthReferences.synapses.id, depthReferences.seizures.id],
+          illustration: { id: "neuro-neuron", focus: ["dendrites", "axon", "terminals"], caption: "Neuroner kommunikerer i netværk. Figuren viser ikke et anfald eller et EEG." },
+        },
+        {
+          id: "neuro-seizure-spread", title: "Beskriv starten og udviklingen",
+          body: ["Et fokalt anfald involverer netværk i én hemisfære. Bevidstheden kan være bevaret eller påvirket, og aktiviteten kan sprede sig til begge sider med tonisk-kloniske kramper.", "Generaliserede anfald opstår i netværk, der hurtigt involverer begge hemisfærer. Ser du kun de sidste kramper, kender du ikke nødvendigvis starten. Beskriv derfor det observerede frem for at gætte klassifikationen."],
+          sourceIds: [depthReferences.classification.id, depthReferences.epilepsy.id],
+          diagram: { kind: "comparison", title: "Hvad ved du om starten?", items: [{ label: "Fokal", detail: "Begynder i et netværk i én hemisfære" }, { label: "Generaliseret", detail: "Inddrager hurtigt netværk i begge hemisfærer" }, { label: "Ukendt", detail: "Oplysningerne afgør ikke starten" }], caption: "Generaliseret betyder ikke, at alle hjernens neuroner aktiveres." },
+        },
+        {
+          id: "neuro-seizure-cause", title: "Et anfald er ikke en færdig diagnose",
+          body: ["Et anfald kan opstå ved en akut påvirkning som hypoglykæmi, forgiftning eller en ny hjerneskade. Epilepsi handler om en vedvarende tilbøjelighed til epileptiske anfald og kræver en samlet diagnostisk vurdering.", "Søg derfor også akut udløsende årsag og ledsagende sygdom. En kendt epilepsidiagnose gør ikke ny hypoksi, lav glukose eller skade mindre relevant."],
+          sourceIds: [depthReferences.seizures.id, depthReferences.epilepsy.id],
+          diagram: { kind: "comparison", title: "Hændelse og sygdom", items: [{ label: "Anfald", detail: "En observeret episode med ændret funktion" }, { label: "Årsag", detail: "Kan være akut påvirkning eller vedvarende disposition" }] },
+        },
+        {
+          id: "neuro-seizure-duration", title: "Mål tiden, mens patienten vurderes",
+          body: ["Vedvarende konvulsive kramper i fem minutter eller mere er en akut nødsituation. Gentagne anfald uden genvundet bevidsthed er også et alarmsignal.", "Notér start, ophør og eventuelle pauser. Vurder ABCDE og tilkald relevant hjælp undervejs; fem minutter er ikke en ventetid ved truet luftvej, respiration eller kredsløb. Medicin og assistance følger kompetence og lokal instruks."],
+          sourceIds: [depthReferences.status.id, depthReferences.seizures.id],
+          diagram: { kind: "comparison", title: "To spor samtidig", items: [{ label: "Forløb", detail: "Starttid, kramper, pauser og kontakt" }, { label: "Akut tilstand", detail: "Luftvej, respiration og kredsløb" }] },
+        },
+        {
+          id: "neuro-seizure-recovery", title: "Krampeophør afslutter ikke vurderingen",
+          body: ["Efter et anfald kan patienten være træt, forvirret eller midlertidigt svag. Denne postiktale fase afspejler ændret hjernefunktion under restitutionen og varierer i længde.", "Følg kontakt, respiration og udvikling. Vedvarende påvirkning kan også skyldes en anden akut årsag eller fortsat anfaldsaktivitet uden store kramper. Betegnelsen ‘postiktal’ beviser derfor ikke, at patienten er stabil."],
+          sourceIds: [depthReferences.seizures.id, depthReferences.epilepsy.id],
+          illustration: { id: "neuro-brain-sagittal", focus: ["cerebrum", "brainstem"], caption: "Kontakt og respiration skal vurderes igen. Et normalt anatomibillede viser ikke, om anfaldsaktivitet fortsætter." },
+        },
+        {
+          id: "neuro-seizure-check", title: "Bevaret kontakt udelukker ikke anfald",
+          body: [], sourceIds: [depthReferences.classification.id],
+          check: {
+            id: "theory-neuro-seizure-focal-check", kind: "choice", prompt: "En patient beskriver gentagne ufrivillige ryk i én hånd og kunne svare under episoden. Hvad kan du slutte?",
+            options: [{ id: "possible", text: "Et fokalt anfald er muligt; forløbet skal beskrives og vurderes" }, { id: "contact", text: "Bevaret kontakt taler tilstrækkeligt imod et epileptisk anfald" }, { id: "diagnosis", text: "Beskrivelsen er tilstrækkelig til at stille epilepsidiagnosen" }], correct: "possible",
+            explanation: "Fokale anfald kan forekomme med bevaret bevidsthed. Fundet kan have andre årsager og fastslår hverken anfaldstypen eller epilepsidiagnosen alene.",
+            concept: "Fokalt anfald med bevaret bevidsthed", revisitStepId: "neuro-seizure-spread", sourceIds: [depthReferences.classification.id, depthReferences.epilepsy.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-seizure-unknown-start", kind: "choice", prompt: "Du ankommer til bilateral tonisk-klonisk aktivitet. Ingen så starten. Hvilken overlevering er mest præcis?",
+          options: [{ id: "observed", text: "Bilateral tonisk-klonisk aktivitet; starten er ukendt" }, { id: "generalized", text: "Sikkert generaliseret anfald fra begyndelsen" }, { id: "focal", text: "Sikkert fokalt anfald med efterfølgende spredning" }], correct: "observed",
+          explanation: "Bilateral aktivitet kan følge både fokal og generaliseret start. Bevar forskellen mellem det sete og det ukendte.",
+          concept: "Ukendt anfaldsstart", revisitStepId: "neuro-seizure-spread", sourceIds: [depthReferences.classification.id],
+        },
+        {
+          id: "theory-neuro-seizure-escalation", kind: "multi", prompt: "Hvilke to forløb kræver akut eskalation af mistanke om vedvarende anfaldsaktivitet?",
+          options: [{ id: "continuous", text: "Konvulsive kramper fortsætter efter fem minutter" }, { id: "no-recovery", text: "Nye kramper uden genvundet bevidsthed mellem anfaldene" }, { id: "known-alone", text: "Kendt epilepsi alene, uden aktuelt anfald eller nye symptomer" }], correct: ["continuous", "no-recovery"],
+          explanation: "Varighed og manglende restitution mellem anfald er alarmsignaler. ABC-problemer kræver samtidig handling, også før fem minutter.",
+          concept: "Konvulsivt status og manglende restitution", revisitStepId: "neuro-seizure-duration", sourceIds: [depthReferences.status.id, depthReferences.seizures.id],
+        },
+        {
+          id: "theory-neuro-seizure-observation", kind: "classify", prompt: "Skeln mellem observeret fund og en forklaring, der stadig skal afklares.",
+          items: [{ id: "stopped", text: "De synlige kramper ophørte kl. 14.06" }, { id: "response", text: "Patienten åbner øjnene ved tiltale" }, { id: "postictal", text: "Sløvheden skyldes alene en postiktal fase" }], categories: [{ id: "finding", text: "Observeret fund" }, { id: "interpretation", text: "Forklaring, der skal afklares" }], correct: { stopped: "finding", response: "finding", postictal: "interpretation" },
+          explanation: "Tidspunkt og respons kan beskrives direkte. Årsagen til fortsat sløvhed kræver vurdering og må ikke udledes alene af, at kramperne er stoppet.",
+          concept: "Observation og postiktal antagelse", revisitStepId: "neuro-seizure-recovery", sourceIds: [depthReferences.seizures.id, depthReferences.epilepsy.id],
+        },
+        {
+          id: "theory-neuro-seizure-oral", kind: "oral", prompt: "Forklar til en medstuderende, hvorfor både anfaldets tidsforløb og patientens tilstand efter krampeophør er vigtige.",
+          points: ["Beskriv start, udvikling, varighed, gentagelser og kontakt uden at opfinde en ukendt anfaldsstart.", "Fem minutters konvulsive kramper eller gentagelser uden genvundet bevidsthed er alarmsignaler; truet ABC håndteres uden at vente.", "Efterfasen kan være postiktal, men vedvarende påvirkning kræver fortsat vurdering af respiration, glukose, anden sygdom og mulig fortsat anfaldsaktivitet."],
+          explanation: "Anfaldet og restitutionen er dele af samme kliniske forløb. Kendt epilepsi er relevant historik, men forklarer ikke automatisk alle aktuelle fund.",
+          concept: "Anfald og restitution som samlet forløb", revisitStepId: "neuro-seizure-recovery", sourceIds: [depthReferences.status.id, depthReferences.seizures.id, depthReferences.epilepsy.id],
+        },
+      ],
+      sources: depthSources("synapses", "seizures", "classification", "status", "epilepsy"),
+      review: { status: "independent-review-required", notes: ["Voksenrettet introduktion; børns feberkramper og graviditetsrelaterede anfald behandles i deres egne forløb. Gennemgå 2025-ILAE-terminologi, konvulsivt femminutterskriterium og ikke-konvulsive/postiktale forbehold. Kurset giver ingen dosis, medicinordination, EEG-kompetence eller sikker regel for at afslutte patientforløbet. Kilderegnskab: docs/theory-neuro-depth-sources.md."] },
+    },
+    {
+      id: "neuro-transient-consciousness", title: "Synkope og andre former for bevidsthedstab",
+      objective: "Forklar kortvarigt globalt perfusionssvigt, og brug hændelsesforløbet til at skelne mellem mulige mekanismer uden at stille en sikker diagnose ud fra ét fund.",
+      minutes: 8, level: "Elev", legacyLessonIds: ["neuro-awareness", "neuro-autonomic"], prerequisites: ["neuro-consciousness", "neuro-autonomic-control", "cardiac-output"],
+      steps: [
+        {
+          id: "neuro-syncope-perfusion", title: "Synkope er et kortvarigt perfusionssvigt",
+          body: ["Hjernens vågenhed kræver tilstrækkelig blodgennemstrømning. Ved synkope falder den globale hjerneperfusion kortvarigt, så bevidsthed og muskeltonus mistes, efterfulgt af spontan restitution.", "‘Bevidsthedstab’ beskriver hændelsen; ‘synkope’ beskriver en mekanisme. Langvarig påvirkning, hypoglykæmi eller et epileptisk anfald må derfor ikke automatisk kaldes synkope."],
+          sourceIds: [depthReferences.syncope.id, depthReferences.blackouts.id],
+          illustration: { id: "neuro-brain-sagittal", focus: ["cerebrum", "brainstem"], caption: "Globalt perfusionssvigt påvirker hjernens funktion bredt, modsat et isoleret fokalt udfald." },
+        },
+        {
+          id: "neuro-syncope-reflex", title: "En refleks kan sænke tryk og puls",
+          body: ["Ved refleksmedieret synkope kan karudvidelse og/eller langsommere puls sænke blodtrykket og hjernens perfusion. Smerte, varme eller lang tids ståen kan indgå i forløbet.", "Kvalme, varmefornemmelse, sved og bleghed før kollapset støtter denne mulighed. Et genkendeligt forvarsel er et spor, ikke bevis for en ufarlig årsag."],
+          sourceIds: [depthReferences.syncope.id, depthReferences.blackouts.id],
+          diagram: { kind: "comparison", title: "To mulige bidrag til trykfaldet", items: [{ label: "Karrespons", detail: "Utilstrækkelig karkontraktion eller karudvidelse" }, { label: "Hjerterespons", detail: "Langsommere puls kan mindske minutvolumen" }], caption: "Bidragene kan optræde hver for sig eller sammen." },
+        },
+        {
+          id: "neuro-syncope-standing", title: "Når kroppen rejser sig",
+          body: ["I stående stilling samles mere blod neden for hjertet. Normalt modvirker kar- og pulsregulering faldet i venøst tilbageløb. Ved utilstrækkelig kompensation kan blodtrykket falde og give ortostatiske symptomer.", "Væsketab, medicin og autonom dysfunktion kan bidrage. Sammenhold stillingsskift og symptomer; en svækket patient skal ikke rejses op for at fremprovokere et kollaps."],
+          sourceIds: [depthReferences.orthostatic.id, depthReferences.syncope.id],
+          diagram: { kind: "sequence", title: "Hvis kompensationen ikke rækker", items: [{ label: "Stillingsskift", detail: "Blod forskydes mod ben og bug" }, { label: "Mindre tilbageløb", detail: "Hjertets fyldning kan falde" }, { label: "Lavere perfusion", detail: "Svimmelhed eller synkope kan opstå" }] },
+        },
+        {
+          id: "neuro-syncope-cardiac", title: "Hurtig opvågning kan også følge en hjerteårsag",
+          body: ["En rytmeforstyrrelse eller hindring for hjertets udløb kan kortvarigt sænke minutvolumen. Når perfusionen genoprettes, kan patienten blive klar igen, selv om årsagen er alvorlig.", "Synkope under anstrengelse, kendt hjertesygdom, ny åndenød eller familiehistorie med tidlig pludselig hjertedød øger bekymringen. Et normalt EKG bagefter kan ikke udelukke en forbigående rytmeforstyrrelse."],
+          sourceIds: [depthReferences.syncope.id, depthReferences.blackouts.id],
+          illustration: { id: "heart-conduction", focus: ["sa", "av"], caption: "Hjerterytmen kan ændre minutvolumen. En senere kurve viser ikke nødvendigvis rytmen under kollapset." },
+        },
+        {
+          id: "neuro-syncope-witness", title: "Vidnet kan forbinde de manglende minutter",
+          body: ["Spørg til stilling og forvarsel, bevægelser under episoden og tiden til normal kontakt. Korte ryk kan forekomme ved synkope og beviser ikke epilepsi.", "Længerevarende kramper eller efterfølgende forvirring kan pege i en anden retning. Sammenhold hele forløbet med ABCDE, glukose, EKG, skader og patientens vanlige funktion."],
+          sourceIds: [depthReferences.blackouts.id, depthReferences.syncope.id],
+          diagram: { kind: "sequence", title: "Tre dele af vidnebeskrivelsen", items: [{ label: "Før", detail: "Stilling, aktivitet og forvarsel" }, { label: "Under", detail: "Kontakt, farve, bevægelser og varighed" }, { label: "Efter", detail: "Tid til normal kontakt og resterende symptomer" }] },
+        },
+        {
+          id: "neuro-syncope-check", title: "Ryk alene afgør ikke årsagen",
+          body: [], sourceIds: [depthReferences.blackouts.id],
+          check: {
+            id: "theory-neuro-syncope-jerks", kind: "choice", prompt: "En stående patient bliver bleg, falder om, har få korte ryk og er hurtigt klar. Hvad er den mest holdbare slutning?",
+            options: [{ id: "whole", text: "Synkope er mulig; ryk skal tolkes sammen med hele forløbet" }, { id: "epilepsy", text: "De korte ryk er tilstrækkelige til at kalde episoden epilepsi" }, { id: "benign", text: "Hurtig opvågning er tilstrækkelig til at afslutte årsagsvurderingen" }], correct: "whole",
+            explanation: "Kortvarige ryk kan ledsage synkope. Hverken bevægelserne eller hurtig opvågning afgør alene årsag og risiko.",
+            concept: "Korte ryk ved bevidsthedstab", revisitStepId: "neuro-syncope-witness", sourceIds: [depthReferences.blackouts.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-neuro-syncope-mechanism", kind: "match", prompt: "Forbind den beskrevne mekanisme med typen af synkope. Det er mekanismer, ikke sikre diagnoser fra ét symptom.",
+          left: [{ id: "reflex", text: "En refleks sænker karspænding og/eller puls" }, { id: "posture", text: "Trykreguleringen svigter ved stillingsskift" }, { id: "rhythm", text: "En rytmeforstyrrelse sænker minutvolumen" }],
+          right: [{ id: "orthostatic", text: "Ortostatisk" }, { id: "cardiac", text: "Kardial" }, { id: "reflex-mediated", text: "Refleksmedieret" }], correct: { reflex: "reflex-mediated", posture: "orthostatic", rhythm: "cardiac" },
+          explanation: "Forskellige kredsløbsmekanismer kan ende i kortvarigt globalt perfusionssvigt. Hændelsesforløb og undersøgelser skal afklare, hvilken der er sandsynlig.",
+          concept: "Tre synkopemekanismer", revisitStepId: "neuro-syncope-perfusion", sourceIds: [depthReferences.syncope.id, depthReferences.orthostatic.id],
+        },
+        {
+          id: "theory-neuro-syncope-concern", kind: "multi", prompt: "Hvilke to oplysninger styrker bekymringen for en mulig hjerteårsag efter et kortvarigt bevidsthedstab?",
+          options: [{ id: "exertion", text: "Kollaps under løb" }, { id: "family", text: "Nær slægtning med uforklaret pludselig hjertedød i ung alder" }, { id: "warmth", text: "Varmefornemmelse før kollaps under lang tids ståen" }], correct: ["exertion", "family"],
+          explanation: "Anstrengelsesudløst synkope og familiehistorie med tidlig pludselig hjertedød kræver særlig opmærksomhed. Forvarsel under lang tids ståen støtter snarere en refleksmulighed, men er ingen sikkerhedsregel.",
+          concept: "Kardiale farespor ved synkope", revisitStepId: "neuro-syncope-cardiac", sourceIds: [depthReferences.blackouts.id, depthReferences.syncope.id],
+        },
+        {
+          id: "theory-neuro-syncope-ecg", kind: "choice", prompt: "Efter kollaps under anstrengelse er patienten klar, og EKG viser sinusrytme. Hvad mangler stadig at blive afklaret?",
+          options: [{ id: "episode", text: "Om en forbigående rytme- eller anden kredsløbsforstyrrelse udløste episoden" }, { id: "confirmed-reflex", text: "Kun hvilken refleks der udløste den nu bekræftede vasovagale synkope" }, { id: "no-history", text: "Kun eventuelle skader; det normale EKG afklarer årsagen" }], correct: "episode",
+          explanation: "Et EKG efter hændelsen viser rytmen nu. Det kan ikke alene beskrive rytmen under kollapset eller ophæve et bekymrende forløb.",
+          concept: "Et normalt EKG efter en forbigående hændelse", revisitStepId: "neuro-syncope-cardiac", sourceIds: [depthReferences.syncope.id, depthReferences.blackouts.id],
+        },
+        {
+          id: "theory-neuro-syncope-oral", kind: "oral", prompt: "Et vidne siger: ‘Han besvimede og rystede.’ Hvilke oplysninger vil du indhente, før du beskriver den mulige mekanisme?",
+          points: ["Før: stilling, aktivitet, forvarsel, hjertesymptomer og relevant sygdom eller medicin.", "Under: kontakt, farve, bevægelsernes varighed og eventuelle skader; korte ryk beviser ikke epilepsi.", "Efter: tid til vanlig kontakt, forvirring eller nye udfald samt aktuelle ABCDE-, glukose- og EKG-fund."],
+          explanation: "En tidsordnet vidnebeskrivelse giver mere diagnostisk information end ordet ‘besvimelse’. Den skal kobles til patientens aktuelle tilstand.",
+          concept: "Vidneanamnese ved bevidsthedstab", revisitStepId: "neuro-syncope-witness", sourceIds: [depthReferences.blackouts.id, depthReferences.syncope.id],
+        },
+      ],
+      sources: depthSources("syncope", "blackouts", "orthostatic"),
+      review: { status: "independent-review-required", notes: ["Gennemgå skellet mellem bevidsthedstab og synkope samt refleks-, ortostatisk og kardial mekanisme. NICE's britiske henvisningsfrister og ESC's behandlingsalgoritmer er ikke overført til dansk ambulancepraksis. Ingen provokationstest, risikoscore, transportundladelse eller kørekortvurdering indgår. Kilderegnskab: docs/theory-neuro-depth-sources.md."] },
     },
   ],
 };

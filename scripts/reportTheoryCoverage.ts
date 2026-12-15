@@ -9,7 +9,7 @@ const linkedIds = new Set(lessons.flatMap(item => [...item.questionIds]));
 const sourceUrls = new Set(lessons.flatMap(item => item.sources.map(source => source.url)));
 const report = [
   "# FlashMedic · curriculumdækning", "",
-  "Opdateret " + curriculumSource.checked + ". Grundlag: " + curriculumSource.title + ", " + curriculumSource.version + ". Sidetal er PDF-sidetal i brugerens undervisningsplan.", "",
+  "LUP-kilden kontrolleret " + curriculumSource.checked + ". Grundlag: " + curriculumSource.title + ", " + curriculumSource.version + ". Rapporten genereres fra det aktuelle indhold; kildens kontroldato er ikke rapportens opdateringsdato. Sidetal er PDF-sidetal i brugerens undervisningsplan.", "",
   "## Status og betydning", "",
   "Denne oversigt dokumenterer tematisk indhold i appen. Den er ikke en godkendelse af, at alle LUP-fagmål er opfyldt, eller at eleven har opnået en praktisk kompetence. Kilder er fagligt kontrolleret under udviklingen; uafhængig klinisk og didaktisk gennemgang udestår.", "",
   "- [x] " + courses.length + " fagområder med " + lessons.length + " lektioner: " + levelCount("Elev") + " Elev, " + levelCount("Behandler") + " Behandler og " + levelCount("Paramediciner") + " Paramediciner.",

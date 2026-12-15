@@ -7,6 +7,7 @@ const target = "docs/THEORY_COURSE_COVERAGE.md";
 const allQuestions = learningTopics.flatMap(topic => [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])]);
 const sources = new Set(learningTopics.flatMap(topic => topic.sources.map(source => source.url)));
 const diagramCount = learningTopics.reduce((sum, topic) => sum + topic.steps.filter(step => step.diagram).length, 0);
+const scenarioCount = learningTopics.reduce((sum, topic) => sum + topic.steps.filter(step => step.scenario).length, 0);
 const modelKinds = [...new Set(learningTopics.flatMap(topic => topic.steps.flatMap(step => step.model ? [step.model.kind] : [])))].sort();
 const unmappedLessons = lessons.filter(lesson => !learningTopics.some(topic => topic.legacyLessonIds.includes(lesson.id)));
 const supportingSkinLinks = new Set(["clinical-trauma-pattern", "clinical-temperature", "clinical-burns"]);
@@ -27,7 +28,7 @@ const lines = [
   "- [ ] Explicit owner approval before any public theory release.", "",
   "## Implemented guided material", "",
   `${learningSubjects.length} subjects, ${learningTopics.length} topics, ${learningTopics.reduce((sum, topic) => sum + topic.steps.length, 0)} learning steps, ${allQuestions.length} distinct questions, ${sources.size} source URLs. Counts describe authored material, not proof of educational or clinical approval.`, "",
-  `${diagramCount} accessible mechanism/comparison diagrams. Interactive model families: ${modelKinds.join(", ")}. Anatomical image records and original graph assets are listed separately in the illustration registers.`, "",
+  `${diagramCount} accessible mechanism/comparison diagrams and ${scenarioCount} branching teaching cases (separate from scored question formats). Interactive model families: ${modelKinds.join(", ")}. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.`, "",
   "| Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |",
   "| --- | ---: | ---: | --- | --- | --- |",
   ...learningSubjects.flatMap(subject => subject.topics.map(topic => {
@@ -39,6 +40,8 @@ const lines = [
     ])];
     const diagrams = topic.steps.filter(step => step.diagram).length;
     if (diagrams) visualRefs.push(`${diagrams} diagrams`);
+    const cases = topic.steps.filter(step => step.scenario).length;
+    if (cases) visualRefs.push(`${cases} branching cases / observation panels`);
     const art = visualRefs.join(", ") || "—";
     return `| ${subject.title} / ${topic.title} | ${topic.steps.length} | ${topic.assessment.length} | ${formats} | ${art} | Independent review required |`;
   })), "",
@@ -56,16 +59,18 @@ const lines = [
   }), "",
   "## Depth and practical review still required", "",
   "- The requested minimum subject areas now have guided teaching. Some advanced material intentionally retains its Behandler or Paramediciner placement; this is not a claim that every objective is covered at Elev level.",
-  "- Further depth can add broader medicine groups, developmental psychology, descriptive statistics and integrated branching patient scenarios.",
+  "- Further depth and learner evaluation remain useful for abdominal disease mechanisms, developmental psychology, descriptive statistics, medicine-group breadth and scenarios across patient groups. Three adult assessment cases are implemented; the branches support exploration, not clinical competence certification.",
   "- Regional treatment instructions, the adopted triage/radio procedures and supervised practical skills require separate local verification and assessment.",
   "- An educator must assess the depth of every U/NORD LUP objective. Zero unmapped legacy lessons establishes traceability, not curriculum approval or competence.", "",
   "## Evidence and limits", "",
   "- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [older patients, psychiatry and communication](theory-complex-care-sources.md), [consent and patient rights](theory-law-sources.md), [incident response and transport](theory-preparedness-transport-sources.md), [research and quality](theory-research-sources.md).",
-  "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) and [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md).",
+  "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md) and [clinical photographs](THEORY_CLINICAL_PHOTOS.md).",
   "- Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.",
   "- Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).",
   "- Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.", "",
   "- The scope and limitations of the additional AI-assisted cross-reading are recorded in [the expansion review](theory-expansion-cross-review.md).", "",
+  "- Integrated case sources, authored patient values and interaction limits: [branching assessment cases](theory-scenarios-sources.md).", "",
+  "- The second Elev-depth pass and AI-assisted cross-reading are recorded in [the depth review](theory-depth-cross-review.md); additional source ledgers cover [neurology](theory-neuro-depth-sources.md) and [acute cardiac illness](theory-cardiology-depth-sources.md).", "",
 ];
 const report = lines.join("\n");
 if (process.argv.includes("--check")) {

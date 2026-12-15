@@ -1,8 +1,8 @@
 import type { Step } from "../../patientCases/caseEngine";
 import type { Level } from "../../questionBank/questions";
 
-export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./traumaEnvironmentIllustrations").TraumaEnvironmentIllustrationId;
-export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance" | "halfLife" | "diagnosticTest" | "absoluteRisk";
+export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./traumaEnvironmentIllustrations").TraumaEnvironmentIllustrationId | import("./clinicalPhotoIllustrations").ClinicalPhotoIllustrationId;
+export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance" | "halfLife" | "diagnosticTest" | "absoluteRisk" | "pressureFlow";
 export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional" | "methodology" | "law" | "professional"; checked: string };
 export type TeachingDiagramData = {
   kind: "sequence" | "comparison";
@@ -11,6 +11,24 @@ export type TeachingDiagramData = {
   /** Explain the figure's limits, not a second copy of the lesson. */
   caption?: string;
 };
+/** Authored exploration: choices reveal observations, never a calculated patient response. */
+export type LearningScenario = {
+  id: string;
+  title: string;
+  decisions: number;
+  startNodeId: string;
+  nodes: readonly ScenarioNode[];
+};
+export type ScenarioReading = { label: string; value: string; unit?: string };
+export type ScenarioNode = { id: string; observation: string; readings?: readonly ScenarioReading[] } & ({
+  kind: "decision";
+  stage: number;
+  prompt: string;
+  choices: readonly { id: string; label: string; feedback: string; nextNodeId: string }[];
+} | {
+  kind: "summary";
+  points: readonly string[];
+});
 type ExistingQuestion = Extract<Step, { kind: "choice" | "multi" | "number" | "scale" | "match" | "order" | "short" | "classify" }>;
 type QuestionContext = {
   /** One concept, used for specific revision recommendations rather than a competence score. */
@@ -35,6 +53,7 @@ export type LearningStep = {
   illustration?: { id: IllustrationId; focus?: readonly string[]; caption?: string };
   model?: { kind: LearningModelKind; task: string };
   diagram?: TeachingDiagramData;
+  scenario?: LearningScenario;
   trace?: "sinus-components";
   check?: LearningQuestion;
   /** A brief connection, not a second summary of the body. */

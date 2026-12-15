@@ -2,6 +2,7 @@ import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "physiology"): Source => ({ id, title, url, scope, checked });
+const depthSource = (id: string, title: string, url: string, scope: Source["scope"] = "physiology"): Source => ({ id, title, url, scope, checked: "2026-12-15" });
 const P = {
   kinetics: source("pharm-os-kinetics", "OpenStax · Farmakokinetik og farmakodynamik, 2.2", "https://openstax.org/books/pharmacology/pages/2-2-pharmacokinetics-and-pharmacodynamics"),
   parameters: source("pharm-merck-parameters", "Merck Manual · Farmakokinetiske parametre", "https://www.merckmanuals.com/professional/clinical-pharmacology/pharmacokinetics/overview-of-pharmacokinetics"),
@@ -25,6 +26,17 @@ const P = {
   nsaid: source("pharm-os-nsaid", "OpenStax · Inflammation og antiinflammatoriske lægemidler, 6.4", "https://openstax.org/books/pharmacology/pages/6-4-introduction-to-the-inflammatory-response-and-anti-inflammatory-drugs", "clinical"),
   glucagon: source("pharm-ema-glucagon", "EMA · Baqsimi, risikostyringsplan: glukagon og leverens glykogen", "https://www.ema.europa.eu/en/documents/rmp/baqsimi-epar-risk-management-plan_en.pdf", "clinical"),
   paracetamol: source("pharm-lh-paracetamol", "Lægehåndbogen · Paracetamolforgiftning", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/paracetamolforgiftning/", "clinical"),
+  cardiacElectrical: depthSource("pharm-depth-os-electrical", "OpenStax · Hjertemuskel og elektrisk aktivitet, 19.2", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"),
+  cardiacPhysiology: depthSource("pharm-depth-os-cardiac", "OpenStax · Autonom regulering og minutvolumen, 19.4", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"),
+  atropine: depthSource("pharm-depth-atropine", "DailyMed · Atropins muskarine antagonisme", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80a31286-a741-4440-b200-290c08925d06", "clinical"),
+  adenosine: depthSource("pharm-depth-adenosine", "DailyMed · Adenosin: AV-overledning og interaktioner", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1809fc7e-f5d8-18d8-e063-6394a90a7713", "clinical"),
+  amiodarone: depthSource("pharm-depth-amiodarone", "DailyMed · Amiodarons flere elektrofysiologiske virkninger", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9772ab48-2ef1-4b9f-9a27-794f3e7e5c7a", "clinical"),
+  haemostasis: depthSource("pharm-depth-os-haemostasis", "OpenStax · Hæmostase og fibrinolyse, 18.5", "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis"),
+  tranexamic: depthSource("pharm-depth-tranexamic", "DailyMed · Tranexamsyre: fibrinbinding og renal udskillelse", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee5aeb09-40fb-40f9-b655-97c50652a05e", "clinical"),
+  sensation: depthSource("pharm-depth-os-sensation", "OpenStax · Sansefunktion og nociceptorer, 14.1", "https://openstax.org/books/anatomy-and-physiology-2e/pages/14-1-sensory-perception"),
+  painDefinition: depthSource("pharm-depth-iasp-pain", "IASP · Smerte og nociception er forskellige fænomener", "https://www.iasp-pain.org/resources/terminology/?ItemNumber=1698-Pain", "clinical"),
+  ketamine: depthSource("pharm-depth-ketamine", "DailyMed · Ketamin: NMDA, dissociation og respiratoriske risici", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f8b01c77-620d-4734-a771-b8524b65bcca", "clinical"),
+  fentanyl: depthSource("pharm-depth-fentanyl", "FDA · Fentanyl: analgesi, sedation og respirationsdepression", "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/019101s074lbl.pdf", "clinical"),
 };
 const sources = (...keys: (keyof typeof P)[]) => keys.map(key => P[key]);
 
@@ -497,6 +509,236 @@ export const pharmacologySubject: LearningSubject = {
       ],
       sources: sources("parameters", "distribution", "halfLife", "administration"),
       review: { status: "independent-review-required", notes: ["Bevarer Paramediciner-niveauet for den eksisterende clearance-lektion. Gennemgå modelantagelser, enheder og forholdet mellem fordeling, elimination og klinisk virkning."] },
+    },
+    {
+      id: "pharm-cardiac-targets", title: "Hjertemedicin: bremsen, knuden og kanalerne",
+      objective: "Forbind atropin, adenosin og amiodaron med deres mål, og skeln mellem elektrisk respons og patientens perfusion.",
+      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["pharm-receptors"],
+      steps: [
+        {
+          id: "pharm-cardiac-normal", title: "Impulsen dannes, ledes og afsluttes",
+          body: ["Sinusknudens celler kan selv danne impulser. AV-knuden forsinker normalt overledningen til ventriklerne, og ionstrømme ændrer spændingen over hjertemuskelcellernes membran.", "Lægemidler kan påvirke impulsdannelse, overledning og tiden, før cellerne igen kan aktiveres. Det er forskellige mål, selv om alle kan ændre rytmen."],
+          illustration: { id: "heart-conduction", focus: ["sa", "av", "purkinje"], caption: "Ledningssystemet viser, hvor en virkning kan opstå; figuren viser ikke en behandlingsalgoritme." },
+          sourceIds: [P.cardiacElectrical.id],
+        },
+        {
+          id: "pharm-cardiac-atropine", title: "En antagonist kan øge frekvensen",
+          body: ["Vagusnerven frigiver acetylkolin, som via muskarine receptorer dæmper sinusknuden og AV-overledningen. Atropin hæmmer denne receptorvirkning.", "Når en hæmmende påvirkning mindskes, kan frekvensen stige. Atropin er derfor en antagonist, selv om responsen kan være et hurtigere hjerte; det reparerer ikke beskadiget ledningsvæv."],
+          diagram: { kind: "sequence", title: "Atropin mindsker den vagale bremse", items: [{ label: "Acetylkolin", detail: "Vagal hæmning via muskarine receptorer" }, { label: "Atropin", detail: "Modvirker receptorens aktivering" }, { label: "Mindre hæmning", detail: "Frekvens og overledning kan øges" }], caption: "Responsen afhænger af årsagen til den langsomme rytme." },
+          sourceIds: [P.cardiacPhysiology.id, P.atropine.id],
+        },
+        {
+          id: "pharm-cardiac-adenosine", title: "Adenosin påvirker især AV-overledningen",
+          body: ["Adenosin kan kortvarigt bremse overledningen i AV-knuden. Hvis en elektrisk kreds er afhængig af denne knude, kan afbrydelsen bryde kredsen.", "Det gør ikke adenosin til et middel mod enhver hurtig rytme. Koffein og theophyllin kan modvirke effekten; medicin- og eksponeringshistorien kan derfor forklare et uventet respons."],
+          diagram: { kind: "sequence", title: "Et afgrænset elektrisk mål", items: [{ label: "Adenosin", detail: "Aktiverer adenosinreceptorer" }, { label: "AV-knuden", detail: "Overledningen bremses kortvarigt" }, { label: "Rytmens mekanisme", detail: "Afgør betydningen af denne påvirkning" }], caption: "Diagrammet vælger hverken lægemiddel, dosis eller patient." },
+          sourceIds: [P.adenosine.id],
+        },
+        {
+          id: "pharm-cardiac-amiodarone", title: "Amiodaron har flere mål",
+          body: ["Amiodaron påvirker natrium-, kalium- og calciumkanaler samt adrenerg signalering. Det kan ændre overledning og refraktærtid: perioden, hvor vævet ikke kan aktiveres normalt igen.", "Virkningerne varierer med administrationsvej og behandlingstid. Den tidlige intravenøse virkning kan ikke beskrives som en ren forlængelse af ventriklernes repolarisering."],
+          diagram: { kind: "comparison", title: "Flere samtidige påvirkninger", items: [{ label: "Natriumkanaler", detail: "Bidrager til ændret impulsledning" }, { label: "Kaliumkanaler", detail: "Bidrager til ændret repolarisering" }, { label: "Calciumkanaler", detail: "Kan påvirke knudevævets overledning" }, { label: "Adrenerg virkning", detail: "Modvirker sympatisk påvirkning" }], caption: "Forenklet oversigt; vægtningen er ikke ens ved akut og længerevarende behandling." },
+          sourceIds: [P.amiodarone.id, P.cardiacElectrical.id],
+        },
+        {
+          id: "pharm-cardiac-patient", title: "En ændret rytme skal vurderes i patienten",
+          body: ["En mere regelmæssig rytme viser ikke alene, at vævene får nok blod. Minutvolumen afhænger både af frekvens og slagvolumen, og et EKG registrerer elektrisk aktivitet.", "Sammenhold rytmen med puls, blodtryk, kontakt og øvrige perfusionstegn. Hjertemedicin kan også give bradykardi eller hypotension; ændringer kræver genvurdering efter gældende instruks."],
+          illustration: { id: "heart-internal", focus: ["lv", "aorta"], caption: "Elektrisk aktivering skal føre til effektiv uddrivning af blod for at understøtte kredsløbet." },
+          sourceIds: [P.cardiacPhysiology.id, P.cardiacElectrical.id, P.amiodarone.id, P.administration.id],
+        },
+        {
+          id: "pharm-cardiac-check", title: "Hvilket mål påvirkes?", body: [], sourceIds: [P.atropine.id, P.adenosine.id, P.amiodarone.id],
+          check: {
+            id: "theory-pharm-cardiac-target-match", kind: "match", prompt: "Par lægemidlet med den mest præcise beskrivelse her.",
+            left: [{ id: "atropine", text: "Atropin" }, { id: "adenosine", text: "Adenosin" }, { id: "amiodarone", text: "Amiodaron" }],
+            right: [{ id: "channels", text: "Flere ionkanaler og adrenerg signalering" }, { id: "muscarinic", text: "Modvirker muskarin receptoraktivering" }, { id: "av", text: "Kortvarig bremsning i AV-knuden" }],
+            correct: { atropine: "muscarinic", adenosine: "av", amiodarone: "channels" },
+            explanation: "De tre lægemidler ændrer hjertets elektriske funktion via forskellige mål. En fælles virkning på pulsen gør dem ikke indbyrdes udskiftelige.",
+            concept: "Hjertemedicinens forskellige mål", revisitStepId: "pharm-cardiac-amiodarone", sourceIds: [P.atropine.id, P.adenosine.id, P.amiodarone.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-pharm-cardiac-av-anatomy", kind: "anatomy", prompt: "Markér den knude, hvor adenosin især kan bremse overledningen kortvarigt.",
+          illustration: "heart-conduction", regions: ["sa", "av", "his", "purkinje"], correct: "av",
+          explanation: "AV-knuden ligger mellem atriernes og ventriklernes elektriske aktivering. Adenosins virkning her forklarer, hvorfor rytmens mekanisme er afgørende.",
+          concept: "Lægemiddelmål i ledningssystemet", revisitStepId: "pharm-cardiac-adenosine", sourceIds: [P.adenosine.id, P.cardiacElectrical.id],
+        },
+        {
+          id: "theory-pharm-cardiac-response", kind: "multi", prompt: "Rytmen ændres efter ordineret hjertemedicin. Hvilke to oplysninger er nødvendige for at forstå responsen?",
+          options: [{ id: "perfusion", text: "Patientens puls, blodtryk og kontakt" }, { id: "other-drugs", text: "Andre lægemidler med mulig interaktion" }, { id: "rate-alone", text: "Kun om pulstallet er blevet lavere" }, { id: "same-group", text: "At alle rytmemidler rammer samme mål" }], correct: ["perfusion", "other-drugs"],
+          explanation: "Responsen har både en elektrisk og en klinisk side. Samtidige stoffer kan påvirke effekten; et lavere pulstal dokumenterer ikke i sig selv bedre perfusion.",
+          concept: "Effekt kræver patientvurdering og kontekst", revisitStepId: "pharm-cardiac-patient", sourceIds: [P.cardiacPhysiology.id, P.adenosine.id, P.administration.id],
+        },
+        {
+          id: "theory-pharm-cardiac-adenosine-limit", kind: "choice", prompt: "En elev siger: »Når adenosin bremser AV-knuden, kan det normalisere enhver hurtig rytme.« Hvilken forklaring retter fejlen?",
+          options: [{ id: "mechanism", text: "En rytmes vedligeholdelse behøver ikke afhænge af AV-knuden" }, { id: "strength", text: "Alle hurtige rytmer skyldes for stor kontraktionskraft" }, { id: "atropine", text: "Adenosin virker ved at blokere samme receptor som atropin" }], correct: "mechanism",
+          explanation: "Påvirkning af ét ledningssted behandler ikke automatisk alle elektriske mekanismer. Adenosin og atropin virker desuden på forskellige receptorer.",
+          concept: "Et afgrænset mål giver en afgrænset virkning", revisitStepId: "pharm-cardiac-adenosine", sourceIds: [P.adenosine.id, P.atropine.id],
+        },
+        {
+          id: "theory-pharm-cardiac-atropine-oral", kind: "oral", prompt: "Forklar, hvordan atropin kan være en antagonist og samtidig øge hjertefrekvensen. Hvad kan du ikke konkludere ud fra en stigende puls?",
+          points: ["Acetylkolin via muskarine receptorer bidrager til den vagale hæmning.", "Atropin modvirker denne hæmning, så frekvensen kan stige.", "Pulsstigning beviser hverken repareret ledningsvæv eller tilstrækkelig perfusion; patienten genvurderes."],
+          explanation: "Agonist og antagonist beskriver handlingen ved receptoren. De betyder ikke generelt henholdsvis hurtigere og langsommere organfunktion.",
+          concept: "At hæmme en bremse", revisitStepId: "pharm-cardiac-atropine", sourceIds: [P.atropine.id, P.cardiacPhysiology.id],
+        },
+      ],
+      sources: sources("cardiacElectrical", "cardiacPhysiology", "atropine", "adenosine", "amiodarone", "administration"),
+      review: { status: "independent-review-required", notes: ["Nyt Elev-emne med lægemiddelmål, ikke rytmespecifikke behandlingsvalg. Kontrollér især amiodarons afhængighed af administrationsvej/tid og skellet mellem receptorvirkning, rytme og perfusion. Amerikanske produkttekster bruges til mekanismer, ikke dansk behandlingsret eller præparatvalg."] },
+    },
+    {
+      id: "pharm-fibrin-balance", title: "Fibrin: dannelse, nedbrydning og tranexamsyre",
+      objective: "Forklar fibrinolysen, tranexamsyrens afgrænsede mål og hvorfor en lægemiddelvirkning ikke erstatter vurdering af blodtab.",
+      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["pharm-drug-groups", "pharm-drug-journey"],
+      steps: [
+        {
+          id: "pharm-fibrin-build", title: "Fibrin forstærker trombocytproppen",
+          body: ["Ved en karskade hæfter og aktiveres trombocytter, mens koagulationsreaktioner danner trombin. Trombin omdanner opløst fibrinogen til fibrin, som indgår i et stabiliserende net.", "Trombocytfunktion og fibrindannelse er forskellige dele af hæmostasen. Et lægemiddel, der påvirker den ene, erstatter ikke nødvendigvis den anden."],
+          diagram: { kind: "sequence", title: "En del af koagulationen", items: [{ label: "Trombin", detail: "Enzym, der omdanner fibrinogen" }, { label: "Fibrin", detail: "Tråde danner et net" }, { label: "Stabilisering", detail: "Nettet understøtter proppen ved skaden" }], caption: "Trombocytaktivering og flere koagulationstrin er udeladt; processerne overlapper." },
+          sourceIds: [P.haemostasis.id],
+        },
+        {
+          id: "pharm-fibrin-breakdown", title: "Fibrinnettet skal også kunne fjernes",
+          body: ["Kroppen regulerer nedbrydningen af fibrin. Plasminogen kan aktiveres til plasmin, som spalter fibrin; processen kaldes fibrinolyse.", "Dannelse og nedbrydning er derfor to forskellige mål for medicin. At hæmme fibrinolyse er ikke det samme som at aktivere alle koagulationsfaktorer."],
+          diagram: { kind: "sequence", title: "Fibrinolyse", items: [{ label: "Plasminogen", detail: "Inaktivt forstadie" }, { label: "Plasmin", detail: "Aktivt enzym efter aktivering" }, { label: "Fibrin spaltes", detail: "Nettets struktur nedbrydes" }], caption: "Et principdiagram, ikke en måling af patientens koagulation." },
+          sourceIds: [P.haemostasis.id, P.thrombolysis.id],
+        },
+        {
+          id: "pharm-fibrin-tranexamic", title: "Tranexamsyre begrænser nedbrydningen",
+          body: ["Tranexamsyre er et antifibrinolytikum. Det påvirker bindingssteder i plasminogen/plasmin, så bindingen til fibrin og nedbrydningen af nettet hæmmes.", "Virkningen er altså at beskytte fibrin mod nedbrydning. Den er forskellig fra trombolyse, som fremmer opløsning af fibrin, og fra trombocythæmning."],
+          diagram: { kind: "comparison", title: "Modsatte mål i fibrinomsætningen", items: [{ label: "Antifibrinolyse", detail: "Begrænser nedbrydning af fibrin" }, { label: "Trombolyse", detail: "Fremmer nedbrydning af fibrin" }], caption: "Mål og indikation er forskellige; midlerne er ikke indbyrdes modgifte i enhver situation." },
+          sourceIds: [P.tranexamic.id, P.thrombolysis.id],
+        },
+        {
+          id: "pharm-fibrin-volume", title: "Fibrinstabilitet erstatter ikke mistet blod",
+          body: ["Et middel, der begrænser fibrinnedbrydning, tilfører hverken erytrocytter eller et tilstrækkeligt cirkulerende volumen. Blødning kan fortsat true venøst tilbageløb og vævenes iltlevering.", "Hvis patienten bliver bleg, kold eller sløv efter en allerede ordineret indsats, skal blødning og perfusion vurderes igen. Givet medicin er ikke dokumentation for opnået blødningskontrol."],
+          illustration: { id: "trauma-bleeding-flow", caption: "Modellen viser konsekvenser af blodtab. Den beregner ikke tranexamsyrens effekt eller behov for behandling." },
+          sourceIds: [P.haemostasis.id, P.tranexamic.id, P.cardiacPhysiology.id, P.administration.id],
+        },
+        {
+          id: "pharm-fibrin-kidney", title: "Udskillelsen er et andet led end virkningen",
+          body: ["Tranexamsyre udskilles hovedsageligt uændret gennem nyrerne. Nedsat nyrefunktion kan derfor øge eksponeringen, selv om virkningsmålet ligger i fibrinolysen.", "Oplysninger om nyresygdom og allerede givet medicin er relevante ved faglig vurdering. Valg, dosis og indikation følger den konkrete ordination og instruks."],
+          illustration: { id: "renal-nephron", focus: ["glomerulus"], caption: "Filtration er vigtig for udskillelsen. Billedet viser ikke patientens nyrefunktion." },
+          sourceIds: [P.tranexamic.id, P.orders.id],
+        },
+        {
+          id: "pharm-fibrin-check", title: "Hvilken del af balancen beskrives?", body: [], sourceIds: [P.haemostasis.id, P.tranexamic.id],
+          check: {
+            id: "theory-pharm-fibrin-match", kind: "match", prompt: "Par processen med dens betydning.",
+            left: [{ id: "coagulation", text: "Koagulation" }, { id: "fibrinolysis", text: "Fibrinolyse" }, { id: "antifibrinolysis", text: "Antifibrinolyse" }],
+            right: [{ id: "limit-breakdown", text: "Hæmning af fibrinnedbrydning" }, { id: "build", text: "Dannelse af fibrin i koaglet" }, { id: "breakdown", text: "Nedbrydning af fibrin" }],
+            correct: { coagulation: "build", fibrinolysis: "breakdown", antifibrinolysis: "limit-breakdown" },
+            explanation: "Det er nødvendigt at skelne mellem at danne nettet, nedbryde det og hæmme nedbrydningen. Tranexamsyre hører til det sidste princip.",
+            concept: "Tre forskellige processer", revisitStepId: "pharm-fibrin-tranexamic", sourceIds: [P.haemostasis.id, P.tranexamic.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-pharm-fibrinolysis-order", kind: "order", prompt: "Sæt de viste led i fibrinolysen i rækkefølge.",
+          options: [{ id: "split", text: "Fibrin spaltes" }, { id: "precursor", text: "Plasminogen findes som forstadie" }, { id: "active", text: "Aktivering danner plasmin" }], correct: ["precursor", "active", "split"],
+          explanation: "Plasminogen er forstadiet; plasmin er enzymet, der spalter fibrin. Trombin hører til dannelsen af fibrin, ikke dette nedbrydningsforløb.",
+          concept: "Fra forstadie til fibrinnedbrydning", revisitStepId: "pharm-fibrin-breakdown", sourceIds: [P.haemostasis.id],
+        },
+        {
+          id: "theory-pharm-fibrin-ongoing-loss", kind: "choice", prompt: "En blødende patient bliver kold og sløv, selv om ordineret tranexamsyre er givet. Hvilken vurdering følger af mekanismen?",
+          options: [{ id: "reassess", text: "Fortsat blodtab og utilstrækkelig perfusion skal vurderes" }, { id: "wait", text: "Lægemidlet erstatter den tabte iltbærende kapacitet" }, { id: "stopped", text: "Hæmmet fibrinolyse viser, at selve karskaden er lukket" }], correct: "reassess",
+          explanation: "Antifibrinolyse garanterer ikke hæmostase og erstatter ikke mistede erytrocytter eller volumen. Patientens udvikling vejer tungere end registreringen af, at medicinen er givet.",
+          concept: "En given behandling beviser ikke stabilisering", revisitStepId: "pharm-fibrin-volume", sourceIds: [P.tranexamic.id, P.haemostasis.id, P.cardiacPhysiology.id],
+        },
+        {
+          id: "theory-pharm-fibrin-mechanism-multi", kind: "multi", prompt: "Hvilke to udsagn forbinder tranexamsyrens virkning og udskillelse korrekt?",
+          options: [{ id: "preserve", text: "Det begrænser plasminmedieret fibrinnedbrydning" }, { id: "renal", text: "Nedsat nyrefunktion kan øge eksponeringen" }, { id: "platelet", text: "Det virker primært ved at hæmme trombocytaktivering" }, { id: "lyse", text: "Det fremmer opløsning af fibrinnettet" }], correct: ["preserve", "renal"],
+          explanation: "Virkningen ved fibrin og udskillelsen gennem nyrerne er to adskilte dele af lægemidlets forløb. Trombocythæmning og trombolyse har andre mål.",
+          concept: "Farmakodynamik og kinetik i samme præparat", revisitStepId: "pharm-fibrin-kidney", sourceIds: [P.tranexamic.id, P.platelets.id, P.thrombolysis.id],
+        },
+        {
+          id: "theory-pharm-fibrin-oral", kind: "oral", prompt: "Forklar en medstuderende forskellen mellem trombocytproppen, fibrinnettet og fibrinolyse. Hvor i forklaringen hører tranexamsyre til?",
+          points: ["Trombocytter hæfter og aktiveres ved skaden; koagulation danner stabiliserende fibrin.", "Plasmin nedbryder fibrin efter aktivering fra plasminogen.", "Tranexamsyre hæmmer fibrinnedbrydningen; det er hverken erstatning for blod eller en garanti for blødningskontrol."],
+          explanation: "Mekanismen forklarer lægemiddelgruppen. Den angiver ikke i sig selv, om den konkrete patient skal behandles med præparatet.",
+          concept: "Fibrinbalancen forklaret uden behandlingsalgoritme", revisitStepId: "pharm-fibrin-tranexamic", sourceIds: [P.haemostasis.id, P.tranexamic.id],
+        },
+      ],
+      sources: sources("haemostasis", "tranexamic", "thrombolysis", "platelets", "cardiacPhysiology", "administration", "orders"),
+      review: { status: "independent-review-required", notes: ["Nyt Elev-emne: hæmostase, antifibrinolyse og renal elimination. Ingen tidsvinduer, traumekriterier, fødselsprotokol, antidotvalg eller doser. Faglig gennemgang skal kontrollere plasminogen/plasmin-formuleringen og at mekanismens grænser er tydelige."] },
+    },
+    {
+      id: "pharm-pain-sedation", title: "Smerte, sedation og dissociation",
+      objective: "Skeln mellem smertelindring og ændret vågenhed, og forklar forskellige centrale lægemiddelmål og behovet for observation.",
+      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["pharm-receptors", "pharm-drug-groups"],
+      steps: [
+        {
+          id: "pharm-pain-signals", title: "Smertesignalet og oplevelsen er forskellige",
+          body: ["Nociceptorer registrerer påvirkninger, som kan skade væv, og sender signaler gennem nervesystemet. Denne signalbehandling kaldes nociception.", "Smerte er patientens oplevelse og påvirkes også af blandt andet erfaring og situation. Manglende tale eller bevægelse beviser derfor ikke, at patienten er smertefri."],
+          illustration: { id: "skin-servier", focus: ["nerve-endings"], caption: "Frie nerveender er én indgang til nociceptive signaler; hudbilledet viser ikke den samlede smerteoplevelse." },
+          sourceIds: [P.sensation.id, P.painDefinition.id],
+        },
+        {
+          id: "pharm-pain-different-goals", title: "Smertelindring er ikke det samme som søvnighed",
+          body: ["Analgesi betyder smertelindring. Sedation mindsker vågenhed og respons; de to virkninger kan forekomme sammen, men den ene beviser ikke den anden.", "Spørg til smerte, når patienten kan svare, og vurder kontakt og respiration særskilt. En stille patient kan have behov for yderligere vurdering af både smerte og vitale funktioner."],
+          diagram: { kind: "comparison", title: "To forskellige observationsmål", items: [{ label: "Analgesi", detail: "Hvordan opleves smerten?" }, { label: "Sedation", detail: "Hvordan reagerer patienten på kontakt?" }], caption: "Smerte kan også forekomme hos en patient, der ikke kan beskrive den." },
+          sourceIds: [P.painDefinition.id, P.fentanyl.id, P.sedatives.id],
+        },
+        {
+          id: "pharm-pain-opioid-gaba", title: "Opioid- og GABA-mål giver forskellige virkninger",
+          body: ["Opioider som fentanyl påvirker opioidreceptorer og kan give analgesi, sedation og respirationshæmning. Benzodiazepiner som midazolam forstærker derimod den hæmmende GABA-signalering.", "De forskellige receptormål hindrer ikke, at virkningerne på vågenhed og respiration kan forstærke hinanden. Kombinationer kræver derfor fortsat tæt observation."],
+          diagram: { kind: "comparison", title: "Forskellige mål, fælles risiko", items: [{ label: "Opioidreceptorer", detail: "Analgesi kan ledsages af respirationshæmning" }, { label: "GABA-signalering", detail: "Øget hæmning kan dæmpe kontakt og respiration" }], caption: "En kombination kan påvirke respirationen mere end forventet ud fra ét middel alene." },
+          sourceIds: [P.fentanyl.id, P.midazolam.id, P.sedatives.id],
+        },
+        {
+          id: "pharm-pain-ketamine", title: "Ketamin og NMDA-receptorer",
+          body: ["Glutamat er et excitatorisk signalstof. Ketamin hæmmer NMDA-receptorer for glutamat og kan give analgesi og dissociation: en ændret sammenhæng mellem sanseindtryk og bevidst oplevelse.", "Virkningen adskiller sig fra opioidagonisme og GABA-forstærkning. Øjen- og ekstremitetsbevægelser kan forekomme og afgør ikke alene, om patienten er smertelindret eller kontaktbar."],
+          illustration: { id: "neuro-neuron", focus: ["dendrites", "terminals"], caption: "NMDA-receptorerne er ikke vist i figuren." },
+          sourceIds: [P.ketamine.id, P.painDefinition.id],
+        },
+        {
+          id: "pharm-pain-observe", title: "Bevarede reflekser er ingen sikkerhedsgaranti",
+          body: ["Ketamin kan bevare svælg- og larynxreflekser, men det gør ikke luftvej og ventilation risikofri. Respirationsdepression og laryngospasme kan forekomme.", "Følg luftpassage, åndedragenes effektivitet, kontakt og kredsløb. Samtidige opioider, benzodiazepiner eller andre CNS-depressiva kan øge påvirkningen; et enkelt normalt monitortal erstatter ikke genundersøgelse."],
+          diagram: { kind: "comparison", title: "Vurder funktionerne hver for sig", items: [{ label: "Luftvej", detail: "Er der fri luftpassage?" }, { label: "Ventilation", detail: "Er åndedragene effektive?" }, { label: "Kontakt og kredsløb", detail: "Hvordan ændres patientens respons?" }], caption: "Observation og eventuelle indgreb følger den konkrete ordination, instruks og kompetence." },
+          sourceIds: [P.ketamine.id, P.sedatives.id, P.administration.id],
+        },
+        {
+          id: "pharm-pain-check", title: "Par lægemidlet med det centrale mål", body: [], sourceIds: [P.fentanyl.id, P.midazolam.id, P.ketamine.id],
+          check: {
+            id: "theory-pharm-pain-target-match", kind: "match", prompt: "Hvilken mekanisme passer bedst til hvert lægemiddel?",
+            left: [{ id: "fentanyl", text: "Fentanyl" }, { id: "midazolam", text: "Midazolam" }, { id: "ketamine", text: "Ketamin" }],
+            right: [{ id: "nmda", text: "Hæmmer NMDA-receptorfunktion" }, { id: "opioid", text: "Aktiverer opioidreceptorer" }, { id: "gaba", text: "Forstærker GABA-medieret hæmning" }],
+            correct: { fentanyl: "opioid", midazolam: "gaba", ketamine: "nmda" },
+            explanation: "Målene er forskellige, men patienten kan påvirkes på flere funktioner samtidig. Et mekanismenavn fortæller derfor ikke alene, om observationerne er sikre.",
+            concept: "Tre centrale lægemiddelmål", revisitStepId: "pharm-pain-ketamine", sourceIds: [P.fentanyl.id, P.midazolam.id, P.ketamine.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-pharm-pain-quiet", kind: "choice", prompt: "Efter sederende medicin ligger en patient stille og svarer mindre. Hvad kan du konkludere om smerten?",
+          options: [{ id: "separate", text: "Smertelindring skal vurderes særskilt; stilhed er ikke tilstrækkeligt bevis" }, { id: "none", text: "Mindre bevægelse viser, at smerten er væk" }, { id: "memory", text: "Manglende senere erindring ville bevise, at der ikke var smerte" }], correct: "separate",
+          explanation: "Smerteoplevelse, respons på kontakt og hukommelse er forskellige fænomener. Sedation kan gøre smertevurderingen vanskeligere uden at dokumentere tilstrækkelig analgesi.",
+          concept: "Sedation må ikke bruges som smertefacit", revisitStepId: "pharm-pain-different-goals", sourceIds: [P.painDefinition.id, P.midazolam.id],
+        },
+        {
+          id: "theory-pharm-pain-observation-classify", kind: "classify", prompt: "Hvilken funktion belyser hver observation mest direkte?",
+          categories: [{ id: "pain", text: "Smerteoplevelse" }, { id: "contact", text: "Kontakt" }, { id: "breathing", text: "Ventilation" }],
+          items: [{ id: "report", text: "Patienten fortæller, at smerten er lindret" }, { id: "voice", text: "Patienten reagerer kun ved gentagen tiltale" }, { id: "shallow", text: "Åndedragene bliver langsomme og overfladiske" }],
+          correct: { report: "pain", voice: "contact", shallow: "breathing" },
+          explanation: "Observationerne supplerer hinanden. Mindre smerte udelukker ikke respirationshæmning, og ændret kontakt kan ikke alene fortælle, om smerten er lindret.",
+          concept: "Særskilte mål for effekt og risiko", revisitStepId: "pharm-pain-observe", sourceIds: [P.painDefinition.id, P.fentanyl.id, P.sedatives.id],
+        },
+        {
+          id: "theory-pharm-pain-combination", kind: "multi", prompt: "Hvilke to udsagn om centrale lægemidler er korrekte?",
+          options: [{ id: "additive", text: "Forskellige receptormål kan stadig give forstærket respirationspåvirkning" }, { id: "ketamine-risk", text: "Ketamin ophæver ikke behovet for at vurdere luftvej og ventilation" }, { id: "cancel", text: "Et NMDA-mål neutraliserer automatisk opioidets respirationshæmning" }, { id: "quiet-safe", text: "En helt stille patient kan observeres alene med smerteskalaen" }], correct: ["additive", "ketamine-risk"],
+          explanation: "Virkningsmekanismer kan påvirke de samme vitale funktioner fra forskellige udgangspunkter. Ketamin er ikke en opioidmodgift, og smerte er kun ét observationsmål.",
+          concept: "Interaktion uden fælles receptor", revisitStepId: "pharm-pain-observe", sourceIds: [P.ketamine.id, P.sedatives.id, P.fentanyl.id],
+        },
+        {
+          id: "theory-pharm-pain-oral", kind: "oral", prompt: "En medstuderende siger: »Ketamin bevarer luftvejsreflekserne, så respirationen behøver ikke vurderes.« Forklar fejlen uden at foreslå en dosis eller et indgreb.",
+          points: ["Bevarede reflekser er ikke det samme som garanteret fri luftvej og effektiv ventilation.", "Respiratoriske komplikationer kan forekomme, og samtidig medicin kan forstærke påvirkningen.", "Følg luftpassage, åndedrag, kontakt og kredsløb; smertelindring vurderes også særskilt."],
+          explanation: "Et typisk farmakologisk træk er ikke en garanti for den enkelte patient. Observation skal følge funktion og udvikling.",
+          concept: "Fra typisk lægemiddelvirkning til konkret observation", revisitStepId: "pharm-pain-observe", sourceIds: [P.ketamine.id, P.sedatives.id, P.administration.id],
+        },
+      ],
+      sources: sources("sensation", "painDefinition", "fentanyl", "midazolam", "sedatives", "ketamine", "administration"),
+      review: { status: "independent-review-required", notes: ["Nyt Elev-emne om nociception, analgesi, sedation og dissociation. Ingen sedationsprocedure, dosis eller kompetencetildeling. Kontrollér især at patientens egen smerteoplevelse respekteres, og at bevarede reflekser ikke fremstilles som beskyttelse mod alle luftvejskomplikationer."] },
     },
   ],
 };

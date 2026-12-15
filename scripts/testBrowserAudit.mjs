@@ -10,6 +10,7 @@ import { assertTheoryLearningOffline } from "./testTheoryLearningOffline.mjs";
 import { assertTheoryInteractionBrowser } from "./testTheoryInteractionBrowser.mjs";
 import { assertTheoryCurriculumBrowser } from "./testTheoryCurriculumBrowser.mjs";
 import { assertTheoryExpansionBrowser } from "./testTheoryExpansionBrowser.mjs";
+import { assertTheoryScenarioBrowser } from "./testTheoryScenarioBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
@@ -284,12 +285,16 @@ async function run() {
       await assertTheoryInteractionBrowser(browser, origin);
       await assertTheoryCurriculumBrowser(browser, origin);
       await assertTheoryExpansionBrowser(browser, origin);
+      await assertTheoryScenarioBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertDesktopBrowser(browser, origin);
     if (theoryPreview) {
       const safariEngine = await webkit.launch({ headless: true });
-      try { await assertTheoryExpansionBrowser(safariEngine, origin, "webkit"); }
+      try {
+        await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
+        await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
+      }
       finally { await safariEngine.close(); }
     }
     console.log("Browser smoke tests passed.");

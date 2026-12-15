@@ -8,7 +8,9 @@ import { parseNumber, type Answer } from "../src/features/patientCases/caseEngin
 import type { LearningQuestion } from "../src/features/theory/learning/types";
 
 // Import content directly: this fixture also runs before catalogue registration.
-const subjects = [assessmentSubject, infectionSubject];
+// Preserve the original batch fixtures; integrated cases have their own independent expectations.
+const originalAssessmentTopics = new Set(["assessment-abcde", "assessment-history", "assessment-monitoring", "assessment-oxygen-delivery"]);
+const subjects = [{ ...assessmentSubject, topics: assessmentSubject.topics.filter(topic => originalAssessmentTopics.has(topic.id)) }, infectionSubject];
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 const topicIds = new Set(subjects.flatMap(subject => subject.topics.map(topic => topic.id)));
@@ -36,7 +38,9 @@ for (const subject of subjects) {
     const sourceIds = new Set(topic.sources.map(source => source.id));
     for (const source of topic.sources) {
       assert.equal(new URL(source.url).protocol, "https:");
-      assert.equal(source.checked, "2026-12-14");
+      // The later clinical photograph adds one separately dated source;
+      // historical source checks keep their original dates.
+      assert.equal(source.checked, source.id === "infection-lh-skin-findings" ? "2026-12-15" : "2026-12-14");
     }
     for (const step of topic.steps) {
       assert.ok(!steps.has(step.id), "Duplicate step " + step.id);

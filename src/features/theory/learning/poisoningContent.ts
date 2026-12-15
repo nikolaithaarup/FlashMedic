@@ -2,6 +2,7 @@ import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "clinical"): Source => ({ id, title, url, scope, checked });
+const depthSource = (id: string, title: string, url: string, scope: Source["scope"] = "clinical"): Source => ({ id, title, url, scope, checked: "2026-12-15" });
 const lh = "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/";
 const T = {
   assessment: source("tox-lh-assessment", "Lægehåndbogen · Akut lægemiddelforgiftning", lh + "akut-og-foerstehjaelp/symptomer-og-tegn/akutte-tilstande/akut-laegemiddelforgiftning/"),
@@ -22,6 +23,15 @@ const T = {
   paracetamolInfo: source("tox-medline-paracetamol", "MedlinePlus · Acetaminophen overdose", "https://medlineplus.gov/ency/article/002598.htm"),
   advice: source("tox-regionh-giftlinjen", "Region Hovedstaden · Giftlinjen, landsdækkende rådgivning", "https://www.regionh.dk/sundhed/akut/skade/sider/giftlinjen.aspx", "national"),
   combination: source("tox-fda-combination", "FDA · Risiko ved benzodiazepiner sammen med opioider og andre CNS-depressiva", "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class"),
+  ethanol: depthSource("tox-depth-lh-ethanol", "Lægehåndbogen · Etanolforgiftning: funktioner og differentialdiagnoser", lh + "akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/etanolforgiftning/"),
+  withdrawal: depthSource("tox-depth-lh-withdrawal", "Lægehåndbogen · Alkoholabstinenssyndrom", lh + "psykiatri/tilstande-og-sygdomme/alkohol/abstinenssyndrom/"),
+  withdrawalMechanism: depthSource("tox-depth-asam-withdrawal", "ASAM · Alkoholabstinens: neuroadaptation og diagnostiske begrænsninger", "https://downloads.asam.org/sitefinity-production-blobs/docs/default-source/guidelines/awg-3-20-20.pdf"),
+  ethanolChild: depthSource("tox-depth-rch-ethanol", "Royal Children's Hospital · Etanol, hypoglykæmi og differentialdiagnoser", "https://www.rch.org.au/clinicalguide/guideline_index/Ethanol_Poisoning/"),
+  corrosive: depthSource("tox-depth-rch-corrosive", "Royal Children's Hospital · Ætsning: lokal skade og normale mundfund", "https://www.rch.org.au/clinicalguide/guideline_index/Corrosives_-_Caustic_Poisoning/"),
+  hydrocarbon: depthSource("tox-depth-rch-hydrocarbon", "Royal Children's Hospital · Kulbrinter og kemisk pneumonitis", "https://www.rch.org.au/clinicalguide/guideline_index/Hydrocarbon_Poisoning/"),
+  causticAdvice: depthSource("tox-depth-giftlinjen-caustic", "Giftlinjen · Ætsende kemikalier", "https://www.bispebjerghospital.dk/giftlinjen/alt-om-gift/kemikalier/sider/%C3%A6tsende-kemikalier.aspx", "national"),
+  petroleumAdvice: depthSource("tox-depth-giftlinjen-petroleum", "Giftlinjen · Mineralsk terpentin: aspiration og forsinkede symptomer", "https://www.bispebjerghospital.dk/giftlinjen/alt-om-gift/kemikalier/kemikalielisten/Sider/Terpentin.aspx", "national"),
+  charcoal: depthSource("tox-depth-giftlinjen-charcoal", "Giftlinjen · Aktivt kul: kontraindikationer ved ætsning og petroleumsprodukter", "https://www.bispebjerghospital.dk/giftlinjen/for-laeger/sider/aktivt-kul.aspx", "national"),
 };
 const sources = (...keys: (keyof typeof T)[]) => keys.map(key => T[key]);
 
@@ -410,6 +420,158 @@ export const poisoningSubject: LearningSubject = {
       ],
       sources: sources("opioid", "combination", "abcde", "who", "paracetamol", "paracetamolInfo", "assessment", "serotonin"),
       review: { status: "independent-review-required", notes: ["Behandler-fordybelse bevarer koblingen til clinical-opioids. Ingen toksisk mængdegrænse, antidotdosis, nomogramanvendelse eller observationsregel indføres. Klinisk, toksikologisk og lokal gennemgang er nødvendig før offentlig frigivelse."] },
+    },
+    {
+      id: "tox-alcohol-withdrawal", title: "Alkohol: dæmpning, glukose og abstinenser",
+      objective: "Forbind alkoholens CNS-virkning og leverpåvirkning med fund, og forklar hvorfor faldende indtag kan udløse et andet klinisk mønster.",
+      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-poisoning"], prerequisites: ["tox-systematic-assessment", "tox-toxidromes"],
+      steps: [
+        {
+          id: "tox-alcohol-signals", title: "Nervesystemet balancerer hæmning og excitation",
+          body: ["GABA bidrager til hæmmende signalering, mens glutamat bidrager til excitation. Etanol påvirker flere systemer og forskyder blandt andet balancen mod hæmning ved akut påvirkning.", "Det kan dæmpe koordination, dømmekraft og senere bevidsthed og respiration. Den sociale fremtoning fortæller ikke alene, hvor sikkert patientens vitale funktioner fungerer."],
+          illustration: { id: "neuro-neuron", focus: ["dendrites", "terminals"], caption: "Alkohol påvirker kommunikationen mellem nerveceller; en enkelt receptor forklarer ikke hele rusen." },
+          sourceIds: [T.withdrawalMechanism.id, T.ethanol.id],
+        },
+        {
+          id: "tox-alcohol-depression", title: "Alkohollugt må ikke afslutte undersøgelsen",
+          body: ["Snøvlet tale og usikker gang kan passe med etanolpåvirkning. Svær påvirkning kan give hypotermi, bevidstløshed og respirationshæmning; andre sederende stoffer kan forstærke forløbet.", "Et fald, en hovedskade eller en anden forgiftning kan samtidig være til stede. Faldende bevidsthed skal undersøges igen, også når alkoholindtaget er bekræftet."],
+          diagram: { kind: "comparison", title: "Samme fund kan have flere forklaringer", items: [{ label: "Etanol", detail: "Kan dæmpe CNS og respiration" }, { label: "Samtidige stoffer", detail: "Kan forstærke eller ændre påvirkningen" }, { label: "Somatisk sygdom", detail: "Traume eller metabolisk årsag kan sameksistere" }], caption: "Mønsteret støtter en vurdering; det erstatter ikke ABCDE." },
+          sourceIds: [T.ethanol.id, T.ethanolChild.id, T.combination.id, T.abcde.id],
+        },
+        {
+          id: "tox-alcohol-glucose", title: "Etanol og glukoseforsyning",
+          body: ["Mellem måltider bidrager leveren til glukoseforsyningen, også ved at danne ny glukose. Etanol kan hæmme denne glukoneogenese, så risikoen for hypoglykæmi stiger ved utilstrækkelig ernæring og små reserver.", "Små børn er særligt sårbare. Lavt blodsukker kan selv ændre adfærd og bevidsthed; glukose skal vurderes som del af den systematiske undersøgelse, ikke gættes ud fra rusens udseende."],
+          illustration: { id: "gi-liver", focus: ["liver"], caption: "Leveren bidrager til blodets glukoseforsyning." },
+          sourceIds: [T.ethanol.id, T.ethanolChild.id, T.abcde.id],
+        },
+        {
+          id: "tox-alcohol-adaptation", title: "Langvarig påvirkning ændrer balancen",
+          body: ["Ved længerevarende stort alkoholforbrug kan nervesystemet tilpasse sig med mindre hæmmende og mere excitatorisk respons. Når indtaget falder markant, kan denne tilpasning give overaktivitet.", "Abstinenser kan derfor begynde, selv om alkohol stadig findes i blodet. En positiv alkoholmåling udelukker hverken abstinens eller en anden samtidig årsag."],
+          diagram: { kind: "sequence", title: "Fra tilpasning til abstinens", items: [{ label: "Langvarig påvirkning", detail: "Alkohol ændrer signalbalancen" }, { label: "Neural tilpasning", detail: "Hæmning og excitation reguleres om" }, { label: "Markant fald i indtag", detail: "Excitation kan få overvægt" }], caption: "Forenklet mekanisme; den forudsiger ikke et bestemt tidspunkt eller forløb." },
+          sourceIds: [T.withdrawalMechanism.id, T.withdrawal.id],
+        },
+        {
+          id: "tox-alcohol-withdrawal-signs", title: "Overaktivitet kan give alvorlige komplikationer",
+          body: ["Tremor, sved, takykardi og uro kan passe med abstinens efter reduceret indtag. Kramper eller akut forvirring kræver hurtig vurdering; abstinens kan blive alvorlig.", "Spørg til ændringen i indtag og tidligere abstinenskramper eller delirium. Undersøg samtidig for blandt andet hypoglykæmi, hovedskade og infektion; fundene er ikke specifikke for abstinens."],
+          diagram: { kind: "comparison", title: "Oplysninger, der skal sammenholdes", items: [{ label: "Tidsforløb", detail: "Vanligt indtag, seneste indtag og reduktion" }, { label: "Tidligere forløb", detail: "Kramper eller delirium ved abstinens?" }, { label: "Aktuel funktion", detail: "Kontakt, respiration, kredsløb og glukose" }], caption: "En symptomscore eller alkohollugt fastslår ikke årsagen alene." },
+          sourceIds: [T.withdrawal.id, T.withdrawalMechanism.id, T.abcde.id],
+        },
+        {
+          id: "tox-alcohol-check", title: "Find mekanismen", body: [], sourceIds: [T.ethanol.id, T.withdrawal.id, T.withdrawalMechanism.id],
+          check: {
+            id: "theory-tox-alcohol-process-classify", kind: "classify", prompt: "Sortér efter mekanisme. Fundene er ikke diagnoser.",
+            categories: [{ id: "depression", text: "CNS-dæmpning" }, { id: "adaptation", text: "Abstinensmekanisme" }, { id: "glucose", text: "Nedsat glukoseforsyning" }],
+            items: [{ id: "breaths", text: "Stor akut påvirkning ledsages af tiltagende sløvhed og svag respiration" }, { id: "reduction", text: "Efter markant fald i vanligt indtag opstår tremor og autonom uro" }, { id: "fasting", text: "Etanol hæmmer glukoneogenese hos en dårligt ernæret patient" }],
+            correct: { breaths: "depression", reduction: "adaptation", fasting: "glucose" },
+            explanation: "Etanol kan give forskellige problemer gennem CNS, tilpasning og leverens stofskifte. Flere mekanismer og andre sygdomme kan være til stede samtidig.",
+            concept: "Forskellige alkoholrelaterede mekanismer", revisitStepId: "tox-alcohol-adaptation", sourceIds: [T.ethanol.id, T.withdrawalMechanism.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-tox-alcohol-positive", kind: "choice", prompt: "En patient med langvarigt stort alkoholforbrug har reduceret indtaget og er nu tremorpræget og svedende. Der måles stadig alkohol. Hvad betyder målingen?",
+          options: [{ id: "not-exclude", text: "Den udelukker ikke abstinens; tidsforløb og andre årsager skal vurderes" }, { id: "zero-only", text: "Abstinens kan først forekomme, når alkoholmålingen er nul" }, { id: "proof", text: "Den beviser, at alle fund skyldes akut alkoholforgiftning" }], correct: "not-exclude",
+          explanation: "Et fald fra et vedvarende højt indtag kan udløse abstinens før fuldstændig elimination. Målingen forklarer ikke alene tremor og sved, som også kan ses ved andre tilstande.",
+          concept: "Faldende påvirkning er vigtigere end en nulgrænse", revisitStepId: "tox-alcohol-adaptation", sourceIds: [T.withdrawalMechanism.id, T.withdrawal.id],
+        },
+        {
+          id: "theory-tox-alcohol-history", kind: "multi", prompt: "Hvilke to anamnestiske oplysninger belyser især risikoen ved et muligt abstinensforløb?",
+          options: [{ id: "change", text: "Hvornår og hvor meget indtaget er reduceret fra det vanlige" }, { id: "previous", text: "Tidligere abstinenskramper eller delirium" }, { id: "measurement", text: "Kun den aktuelle alkoholmåling; ændringen i indtag er underordnet" }, { id: "speech", text: "Tydelig tale udelukker et senere alvorligt forløb" }], correct: ["change", "previous"],
+          explanation: "Forløbet før ankomsten og tidligere komplikationer giver oplysninger, som det aktuelle øjebliksbillede ikke rummer. Fund og mulige somatiske årsager skal stadig undersøges.",
+          concept: "Tidslinje og tidligere komplikationer", revisitStepId: "tox-alcohol-withdrawal-signs", sourceIds: [T.withdrawal.id, T.withdrawalMechanism.id],
+        },
+        {
+          id: "theory-tox-alcohol-withdrawal-order", kind: "order", prompt: "Sæt den forenklede abstinensmekanisme i rækkefølge.",
+          options: [{ id: "reduce", text: "Alkoholindtaget falder markant" }, { id: "adapt", text: "Nervesystemet tilpasser sig langvarig påvirkning" }, { id: "excess", text: "Excitation får relativ overvægt" }], correct: ["adapt", "reduce", "excess"],
+          explanation: "Tilpasningen er udviklet, mens påvirkningen stod på. Når alkoholens dæmpning aftager, kan balancen forskydes mod overaktivitet; det er ikke fortsat rus med et andet navn.",
+          concept: "Neuroadaptation før abstinens", revisitStepId: "tox-alcohol-adaptation", sourceIds: [T.withdrawalMechanism.id],
+        },
+        {
+          id: "theory-tox-alcohol-glucose-oral", kind: "oral", prompt: "En dårligt ernæret patient lugter af alkohol og bliver mere sløv. Forklar, hvorfor glukose, respiration og mulig hovedskade alle er relevante at vurdere.",
+          points: ["Etanol kan hæmme leverens glukoneogenese; hypoglykæmi kan selv påvirke bevidstheden.", "Etanol og eventuelle andre CNS-depressiva kan hæmme respirationen.", "Et fald eller en hovedskade kan sameksistere; alkohollugt er ikke en samlet årsagsforklaring."],
+          explanation: "En kendt eksponering må ikke skjule andre mekanismer. Vurderingen følger vitale funktioner og udvikling frem for én forklarende etiket.",
+          concept: "Flere samtidige årsager til sløvhed", revisitStepId: "tox-alcohol-glucose", sourceIds: [T.ethanol.id, T.ethanolChild.id, T.abcde.id, T.combination.id],
+        },
+      ],
+      sources: sources("ethanol", "withdrawal", "withdrawalMechanism", "ethanolChild", "combination", "abcde"),
+      review: { status: "independent-review-required", notes: ["Nyt Elev-emne med neuroadaptation og glukosemekanisme. Ingen promillegrænser, udskrivningsregler, CIWA-beslutninger, afrusningsregime eller medicindoser. Lægehåndbogens behandlingsafsnit er ikke overført; glukose/thiamin-rækkefølge er ikke en del af undervisningen. Kontrollér differentialdiagnoser og respektfuld formulering ved afhængighed."] },
+    },
+    {
+      id: "tox-corrosive-aspiration", title: "Ætsning og aspiration: skaden afhænger af vejen",
+      objective: "Skeln mellem direkte kontaktætsning og kemisk lungeskade, og begrund hvorfor normale tidlige fund eller opkast ikke gør eksponeringen sikker.",
+      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-poisoning"], prerequisites: ["tox-systematic-assessment"],
+      steps: [
+        {
+          id: "tox-chemical-pathways", title: "Synkning og aspiration",
+          body: ["Ved normal synkning føres væske fra mund og svælg gennem spiserøret til mavesækken. Kommer væske ned i luftvejene, kaldes det aspiration.", "Ved en kemisk eksponering skal både stoffet og dets vej afklares. Kontakt med slimhinden og passage ned i lungerne kan give forskellige skader, også uden stor systemisk optagelse."],
+          illustration: { id: "gi-digestive", focus: ["mouth", "oesophagus", "stomach"], caption: "Normal passage i fordøjelseskanalen. Lungeaspiration er en anden vej end den viste." },
+          sourceIds: [T.corrosive.id, T.hydrocarbon.id],
+        },
+        {
+          id: "tox-chemical-corrosion", title: "Ætsning skader vævet ved kontakten",
+          body: ["Stærkt ætsende produkter kan beskadige celler og væv ved direkte kontakt. Hævelse og skade i mund, svælg eller spiserør kan give smerter, savlen og synkebesvær.", "Hæshed, stridor eller vejrtrækningsbesvær kan pege på truet luftvej. Stoffets sammensætning og koncentration er relevante; produktnavnet alene beskriver ikke altid risikoen."],
+          diagram: { kind: "sequence", title: "Kontakt → vævsskade → funktionstab", items: [{ label: "Ætsende stof", detail: "Direkte kontakt med vævet" }, { label: "Skade og hævelse", detail: "Slimhindens struktur påvirkes" }, { label: "Kliniske tegn", detail: "Synkebesvær, savlen eller luftvejssymptomer" }], caption: "Skadens placering og omfang kan ikke beregnes ud fra figuren." },
+          sourceIds: [T.corrosive.id, T.causticAdvice.id],
+        },
+        {
+          id: "tox-chemical-normal-mouth", title: "En normal mund viser ikke hele passagen",
+          body: ["Fravær af synlige ætsninger i munden udelukker ikke skade længere nede i spiserør eller mavesæk. Tidlige symptomer kan være beskedne.", "Dokumentér produkt, mulig mængde, tidspunkt og nye symptomer. Sikker produktinformation og faglig toksikologisk rådgivning er mere brugbar end en beroligende antagelse ud fra mundfundet."],
+          diagram: { kind: "comparison", title: "Hvad er faktisk undersøgt?", items: [{ label: "Synlig mundhule", detail: "Et begrænset, tilgængeligt område" }, { label: "Spiserør og mavesæk", detail: "Skade kan ikke udelukkes ved mundinspektion" }], caption: "En normal delundersøgelse er ikke en normal samlet vurdering." },
+          sourceIds: [T.corrosive.id, T.causticAdvice.id, T.advice.id],
+        },
+        {
+          id: "tox-chemical-lung", title: "Lungeskade ved fejlsynkning",
+          body: ["Tyndtflydende petroleumsprodukter, eksempelvis lampeolie og mineralsk terpentin, kan komme ned i luftvejene og give kemisk pneumonitis: en inflammatorisk lungeskade.", "Hoste ved indtaget kan være et spor til aspiration. Åndenød og andre respiratoriske tegn kan udvikles senere; fravær af tidlig hoste eller normal SpO₂ afslutter derfor ikke vurderingen."],
+          illustration: { id: "resp-alveolar-wall", focus: ["alveolus", "type-1", "capillary"], caption: "Normal blod-luft-barriere. Figuren viser stedet for gasudveksling, ikke et foto af kemisk lungeskade." },
+          sourceIds: [T.hydrocarbon.id, T.petroleumAdvice.id, T.abcde.id],
+        },
+        {
+          id: "tox-chemical-avoid-harm", title: "Forsøg på at fjerne stoffet kan forværre skaden",
+          body: ["Fremkald ikke opkast efter indtag af ætsende stoffer eller petroleumsprodukter. Stoffet kan passere vævet igen eller komme ned i luftvejene.", "Ætsende stoffer må ikke forsøges neutraliseret med et andet kemikalie. Aktivt kul er heller ikke en universel løsning og er kontraindiceret ved disse eksponeringer; videre indsats afklares konkret med relevant faglig rådgivning."],
+          diagram: { kind: "comparison", title: "To veje til yderligere skade", items: [{ label: "Gentagen kontakt", detail: "Ætsende stof passerer op gennem spiserøret" }, { label: "Aspiration", detail: "Væske eller opkast kommer ned i luftvejene" }], caption: "Ingen generel drikke-, neutralisations- eller dekontamineringsopskrift gives her." },
+          sourceIds: [T.causticAdvice.id, T.petroleumAdvice.id, T.corrosive.id, T.hydrocarbon.id, T.charcoal.id],
+        },
+        {
+          id: "tox-chemical-check", title: "Kobl observationen til dens betydning", body: [], sourceIds: [T.corrosive.id, T.hydrocarbon.id],
+          check: {
+            id: "theory-tox-chemical-findings-match", kind: "match", prompt: "Hvad skal hver observation især få dig til at overveje?",
+            left: [{ id: "drool", text: "Savlen og stridor efter et ætsemiddel" }, { id: "cough", text: "Hoste under indtag af lampeolie" }, { id: "normal-mouth", text: "Ingen synlige mundlæsioner efter mulig ætsning" }],
+            right: [{ id: "hidden", text: "Skade længere nede er ikke udelukket" }, { id: "airway", text: "Synkefunktion og øvre luftvej kan være truet" }, { id: "aspiration", text: "Mulig passage af produktet til lungerne" }],
+            correct: { drool: "airway", cough: "aspiration", "normal-mouth": "hidden" },
+            explanation: "Fundene siger noget om placering og usikkerhed, men beviser ikke hele skadens omfang. Klinisk udvikling og præcis produktinformation er fortsat nødvendige.",
+            concept: "Observation, skadested og begrænsning", revisitStepId: "tox-chemical-normal-mouth", sourceIds: [T.corrosive.id, T.hydrocarbon.id],
+          },
+        },
+      ],
+      assessment: [
+        {
+          id: "theory-tox-chemical-normal-findings", kind: "choice", prompt: "En patient kan have drukket et ætsende rengøringsmiddel. Munden ser normal ud, og der er få symptomer. Hvad følger af det?",
+          options: [{ id: "continue", text: "Produkt og eksponering skal afklares; mundfundet udelukker ikke dybere skade" }, { id: "exclude", text: "Normal mundhule udelukker skade i spiserøret" }, { id: "same", text: "Alle rengøringsmidler kan vurderes ud fra samme symptomfrie tidsgrænse" }], correct: "continue",
+          explanation: "Det synlige område og den tidlige tilstand kan undervurdere skaden. Produkter og eksponeringer er forskellige, så der gives ingen fælles sikker observationsgrænse.",
+          concept: "Fravær af synligt fund er ikke fravær af skade", revisitStepId: "tox-chemical-normal-mouth", sourceIds: [T.corrosive.id, T.causticAdvice.id],
+        },
+        {
+          id: "theory-tox-chemical-vomiting", kind: "multi", prompt: "Hvorfor kan fremkaldt opkast forværre disse eksponeringer? Vælg de to relevante mekanismer.",
+          options: [{ id: "contact", text: "Ætsende stof kan få fornyet kontakt med spiserøret" }, { id: "aspiration", text: "Produkt eller opkast kan komme ned i luftvejene" }, { id: "systemic-only", text: "Ætsningen opstår først efter optagelse af stoffet i blodet" }, { id: "bacteria", text: "Den tidlige kemiske lungeskade skyldes primært en bakterieinfektion" }], correct: ["contact", "aspiration"],
+          explanation: "Ætsning kan skade direkte ved kontakt, og aspiration kan give kemisk inflammation i lungen. Det kræver hverken systemisk optagelse eller en primær bakterieinfektion.",
+          concept: "Begrundelse for at undgå fremkaldt opkast", revisitStepId: "tox-chemical-avoid-harm", sourceIds: [T.causticAdvice.id, T.petroleumAdvice.id, T.corrosive.id, T.hydrocarbon.id],
+        },
+        {
+          id: "theory-tox-chemical-aspiration-short", kind: "short", prompt: "Hvad kaldes det, når væske eller opkast kommer ned i luftvejene? Skriv det faglige ord eller det almindelige danske ord.",
+          correct: "aspiration", accepted: ["fejlsynkning"],
+          explanation: "Aspiration eller fejlsynkning beskriver vejen til luftvejene. Kemisk pneumonitis er en mulig efterfølgende lungeskade, ikke et synonym for selve hændelsen.",
+          concept: "Hændelsen før lungeskaden", revisitStepId: "tox-chemical-pathways", sourceIds: [T.hydrocarbon.id, T.petroleumAdvice.id],
+        },
+        {
+          id: "theory-tox-chemical-handover-oral", kind: "oral", prompt: "Sammenlign en patient med synkebesvær efter et ætsemiddel og en patient med hoste efter lampeolie. Hvad skal en præcis overlevering forklare?",
+          points: ["Produkt, koncentration hvis kendt, tidspunkt, mulig mængde og usikkerheder.", "Ved ætsning: smerte, savlen, synke- og luftvejsproblemer; normal mund udelukker ikke dybere skade.", "Ved petroleumsprodukt: mulig aspiration, respiratoriske fund og udvikling; lungesymptomer kan være forsinkede."],
+          explanation: "Overleveringen skal beskrive stoffet, vejen og funktionerne. Den skal ikke gøre et ubekræftet skadesomfang eller en sikker observationstid til et faktum.",
+          concept: "Overlever mekanisme og udvikling", revisitStepId: "tox-chemical-lung", sourceIds: [T.corrosive.id, T.hydrocarbon.id, T.petroleumAdvice.id, T.assessment.id],
+        },
+      ],
+      sources: sources("corrosive", "hydrocarbon", "causticAdvice", "petroleumAdvice", "charcoal", "advice", "abcde", "assessment"),
+      review: { status: "independent-review-required", notes: ["Nyt Elev-emne om kontaktætsning og aspiration. RCH bruges til mekanismer og begrænsninger, Giftlinjen til dansk risikorådgivning. Ingen mængdegrænser, drikkeanvisninger, hjemsendelsestider eller dekontamineringsprocedure. Faglig toksikologisk gennemgang skal kontrollere produktgrupper, forsinkelse og kontraindikationernes ordlyd."] },
     },
   ],
 };

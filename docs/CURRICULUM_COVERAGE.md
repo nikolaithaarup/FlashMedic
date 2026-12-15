@@ -1,6 +1,6 @@
 # FlashMedic · curriculumdækning
 
-Opdateret 2026-12-14. Grundlag: U/NORD · LUP Ambulancebehandler, 01.08.2024, vers. 1.0. Sidetal er PDF-sidetal i brugerens undervisningsplan.
+LUP-kilden kontrolleret 2026-12-14. Grundlag: U/NORD · LUP Ambulancebehandler, 01.08.2024, vers. 1.0. Rapporten genereres fra det aktuelle indhold; kildens kontroldato er ikke rapportens opdateringsdato. Sidetal er PDF-sidetal i brugerens undervisningsplan.
 
 ## Status og betydning
 
@@ -18,7 +18,7 @@ Denne oversigt dokumenterer tematisk indhold i appen. Den er ikke en godkendelse
 
 ## Guidede forløb under udvikling
 
-27 fag, 136 emner og 709 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
+27 fag, 151 emner og 799 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
 
 Den præcise emnedækning, spørgsmål, kilder og resterende integrationshuller findes i [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md). Tallene nedenfor beskriver det bevarede lektionsbibliotek, ikke en ny færdighedsgodkendelse.
 

@@ -7,7 +7,9 @@ import { parseNumber, type Answer } from "../src/features/patientCases/caseEngin
 import type { LearningQuestion } from "../src/features/theory/learning/types";
 import type { CourseId } from "../src/features/theory/types";
 
-const subjects = [pharmacologySubject, poisoningSubject];
+// Keep the first batch's exact expectations; new depth topics are checked independently.
+const originalTopics = new Set(["pharm-drug-journey", "pharm-receptors", "pharm-half-life", "pharm-safe-administration", "pharm-drug-groups", "pharm-clearance", "tox-systematic-assessment", "tox-opioid-breathing", "tox-carbon-monoxide", "tox-toxidromes", "tox-antidotes-delayed"]);
+const subjects = [pharmacologySubject, poisoningSubject].map(subject => ({ ...subject, topics: subject.topics.filter(topic => originalTopics.has(topic.id)) }));
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 const topicIds = new Set(subjects.flatMap(subject => subject.topics.map(topic => topic.id)));

@@ -15,6 +15,7 @@ import { assignPair, normalizeShortAnswer, parseNumber, type Answer } from "../s
 import { modelOutput } from "../src/features/patientCases/visualModels";
 import { measuredFluidBalance, relativeOxygenDelivery } from "../src/features/theory/theoryModels";
 import { ventilationVolumes } from "../src/features/theory/learning/modelCalculations";
+import { scenarioProblems } from "../src/features/theory/learning/scenario";
 
 // Node does not render Metro's static PNG imports. Resolve them to their real paths
 // for byte/dimension checks; do not mock React Native or change application modules.
@@ -31,6 +32,7 @@ try {
     ...localRequire("./src/features/theory/learning/foundationIllustrations.ts").foundationIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/maternalChildIllustrations.ts").maternalChildIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/traumaEnvironmentIllustrations.ts").traumaEnvironmentIllustrationIntegrity,
+    ...localRequire("./src/features/theory/learning/clinicalPhotoIllustrations.ts").clinicalPhotoIllustrationIntegrity,
   };
 } finally {
   if (previousPngLoader) localRequire.extensions[".png"] = previousPngLoader;
@@ -208,13 +210,17 @@ for (const subject of learningSubjects) {
       }
       if (step.model) {
         assert.ok(step.model.task.trim(), step.id + " uses a model without a learning task");
-        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk"].includes(step.model.kind), step.id + " uses an unsupported model");
+        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk", "pressureFlow"].includes(step.model.kind), step.id + " uses an unsupported model");
       }
       if (step.diagram) {
         assert.ok(["sequence", "comparison"].includes(step.diagram.kind));
         assert.ok(step.diagram.title.trim() && step.diagram.items.length >= 2 && step.diagram.items.length <= 4, step.id + " needs a small, meaningful diagram");
         unique(step.diagram.items.map(item => item.label), step.id + " diagram labels");
         for (const item of step.diagram.items) assert.ok(item.detail.trim());
+      }
+      if (step.scenario) {
+        assert.deepEqual(scenarioProblems(step.scenario), [], step.id + " has an invalid branching case");
+        assert.ok(!step.check && !step.model && !step.illustration && !step.diagram && !step.trace, step.id + " must keep one focused case interaction");
       }
       if (step.terms) for (const term of step.terms) assert.ok(term.term.trim() && term.definition.trim(), step.id + " contains an empty glossary entry");
       if (step.check) validateQuestion(step.check, topic);
@@ -350,7 +356,7 @@ for (const asset of Object.values(illustrations)) {
   if (foundationIntegrity[asset.id]) assert.equal(data.length, foundationIntegrity[asset.id].bytes, asset.id + " byte count differs from the original");
   assert.equal(createHash("sha256").update(data).digest("hex"), assetHashes[asset.id], asset.id + " differs from its verified original");
   assert.ok(asset.alt.trim() && asset.attribution.creator.trim() && asset.attribution.title.trim() && asset.attribution.changes.trim());
-  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "Public domain"].includes(asset.attribution.license));
+  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "CC BY-SA 3.0", "Public domain"].includes(asset.attribution.license));
   assert.equal(new URL(asset.attribution.sourceUrl).protocol, "https:");
   assert.equal(new URL(asset.attribution.licenseUrl).protocol, "https:");
   unique(asset.regions.map(region => region.id), asset.id + " anatomical region IDs");
