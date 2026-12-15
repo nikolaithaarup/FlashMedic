@@ -298,7 +298,7 @@ export const abdominalDepthTopics: readonly LearningTopic[] = [
     steps: [
       {
         id: "digest-pancreas-exocrine-route", title: "Enzymerne skal virke i tarmen",
-        body: ["Pancreas ligger tæt ved duodenum og bag mavesækken. De eksokrine celler, acini, danner fordøjelsessekret, som føres gennem gangsystemet til tarmen.", "Den normale adskillelse mellem produktion, transport og aktivering beskytter kirtelvævet. Det er denne eksokrine del, vi følger her."],
+        body: ["Pancreas ligger bag mavesækken. Eksokrine cellegrupper, acini, danner fordøjelsessekret, som føres gennem gangene til duodenum.", "Adskillelsen mellem produktion, transport og aktivering beskytter kirtelvævet."],
         sourceIds: [S.accessory.id],
         illustration: { id: "endocrine-pancreas", focus: ["pancreas", "pancreatic-duct", "duodenum"], caption: "Følg sekretets vej til duodenum. Hormoner som insulin går derimod direkte til blodet." },
       },
