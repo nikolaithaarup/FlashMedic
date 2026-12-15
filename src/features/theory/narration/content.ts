@@ -27,7 +27,7 @@ export const heartNarrationDraft = {
     ["overview", "Se først hjertet som en helhed."],
     ["overview", "Et normalt hjerteslag begynder med elektrisk aktivitet, som sætter musklen i gang."],
     ["overview", "Følg impulsens vej gennem ledningssystemet."],
-    ["sinus", "Her, øverst i højre forkammer,"],
+    ["overview", "Her, øverst i højre forkammer,"],
     ["sinus", "ligger sinusknuden."],
     ["sinus", "Den starter normalt impulsen."],
     ["atria", "Impulsen breder sig gennem begge forkamre, atrierne,"],

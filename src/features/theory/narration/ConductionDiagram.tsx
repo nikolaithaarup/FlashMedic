@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { ColorTokens as C } from "../../../../constants/theme";
 import {
-  arrowHead, ATRIAL_ARROWS, BRANCH_PATHS, CALLOUTS, CHAMBER_LABELS,
+  arrowHead, ATRIAL_ARROWS, AV_DELAY_ANNOTATION, BRANCH_PATHS, CALLOUTS, CHAMBER_LABELS,
   CONDUCTION_COLORS as colors, CONDUCTION_SIZE, CONDUCTION_STAGE_LABELS,
   CONDUCTION_TARGETS, CONTRACTION_ARROWS, conductionDescription,
   conductionLayerOpacity, HIS_PATH, PURKINJE_PATHS, QUIZ_CALLOUTS,
@@ -101,6 +101,16 @@ export function ConductionDiagram({ stage, interactive = false, selected, onSele
             <Text accessible={false} style={[s.callout, { left: activeCallout.point[0] * scale,
               top: activeCallout.point[1] * scale - 15, color: mechanical ? C.accent.focus : electrical }]}>{CONDUCTION_STAGE_LABELS[stage]}</Text>
           </>}
+          {!interactive && stage === "av" && <>
+            <View style={{ position: "absolute", left: (AV_DELAY_ANNOTATION.markPoint[0] - 10) * scale,
+              top: (AV_DELAY_ANNOTATION.markPoint[1] - 10) * scale, width: 20 * scale, height: 20 * scale,
+              borderRadius: 4 * scale, borderWidth: 1, borderColor: electrical, backgroundColor: colors.background,
+              flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 * scale }}>
+              {[0, 1].map(bar => <View key={bar} style={{ width: 2.5 * scale, height: 9 * scale, backgroundColor: electrical }} />)}
+            </View>
+            <Text accessible={false} style={[s.delayLabel, { left: AV_DELAY_ANNOTATION.labelPoint[0] * scale,
+              top: AV_DELAY_ANNOTATION.labelPoint[1] * scale - 11 }]}>{AV_DELAY_ANNOTATION.label}</Text>
+          </>}
           {interactive && QUIZ_CALLOUTS.map(callout => <React.Fragment key={callout.target}>
             <NativeTrace points={callout.leader} scale={scale} color={colors.mutedText} width={1.2} opacity={0.75} />
             <Text accessible={false} style={[s.callout, { left: callout.point[0] * scale, top: callout.point[1] * scale - 15,
@@ -133,6 +143,7 @@ const s = StyleSheet.create({
   figure: { width: "100%", aspectRatio: CONDUCTION_SIZE.width / CONDUCTION_SIZE.height, position: "relative" },
   chamberLabel: { position: "absolute", width: 76, textAlign: "center", fontSize: 12, lineHeight: 14, color: colors.mutedText },
   callout: { position: "absolute", fontSize: 12, lineHeight: 16, fontWeight: "600" },
+  delayLabel: { position: "absolute", fontSize: 11, lineHeight: 14, color: colors.text },
   node: { position: "absolute", width: 8, height: 8, marginLeft: -4, marginTop: -4, borderRadius: 4, alignItems: "center", justifyContent: "center" },
   nodeRing: { width: 18, height: 18, borderWidth: 1.5, borderRadius: 9 },
   target: { position: "absolute", width: 44, height: 44, minWidth: 44, minHeight: 44, marginLeft: -22, marginTop: -22,

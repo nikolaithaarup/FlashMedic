@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ColorTokens as C } from "../../../../constants/theme";
 import {
-  arrowHead, ATRIAL_ARROWS, BRANCH_PATHS, CALLOUTS, CHAMBER_LABELS,
+  arrowHead, ATRIAL_ARROWS, AV_DELAY_ANNOTATION, BRANCH_PATHS, CALLOUTS, CHAMBER_LABELS,
   CONDUCTION_COLORS as colors, CONDUCTION_SIZE, CONDUCTION_STAGE_LABELS,
   CONDUCTION_TARGETS, CONTRACTION_ARROWS, conductionDescription,
   conductionLayerOpacity, HEART_OUTLINE, HIS_PATH, LEFT_ATRIUM,
@@ -93,6 +93,15 @@ export function ConductionDiagram({ stage, reducedMotion = false, interactive = 
             stroke={colors.mutedText} strokeWidth="1.5" strokeDasharray="3 4" />}
           <text x={activeCallout.point[0]} y={activeCallout.point[1]} fill={mechanical ? C.accent.focus : electrical}
             fontFamily="system-ui, sans-serif" fontSize="18" fontWeight="600">{CONDUCTION_STAGE_LABELS[stage]}</text>
+        </g>}
+
+        {!interactive && stage === "av" && <g data-layer="av-delay" data-active="true">
+          <rect x={AV_DELAY_ANNOTATION.markPoint[0] - 10} y={AV_DELAY_ANNOTATION.markPoint[1] - 10}
+            width="20" height="20" rx="4" fill={colors.background} stroke={electrical} strokeWidth="1.2" />
+          <path d={`M ${AV_DELAY_ANNOTATION.markPoint[0] - 3} ${AV_DELAY_ANNOTATION.markPoint[1] - 4.5} v 9 M ${AV_DELAY_ANNOTATION.markPoint[0] + 3} ${AV_DELAY_ANNOTATION.markPoint[1] - 4.5} v 9`}
+            fill="none" stroke={electrical} strokeWidth="2.5" />
+          <text x={AV_DELAY_ANNOTATION.labelPoint[0]} y={AV_DELAY_ANNOTATION.labelPoint[1]} fill={colors.text}
+            fontFamily="system-ui, sans-serif" fontSize="15">{AV_DELAY_ANNOTATION.label}</text>
         </g>}
 
         {interactive && <g data-layer="quiz-markers">

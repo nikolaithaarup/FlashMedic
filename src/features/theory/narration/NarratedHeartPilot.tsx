@@ -87,16 +87,13 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
 
   return <Screen testID="narrated-heart-pilot" width="wide" backgroundVariant="quiet" footer={footer} footerPlacement="bottom" focusNavigation
     contentContainerStyle={s.screen} scrollViewProps={{ testID: "narration-scroll" }}>
-    <ToolPageHeader compact title="Fra impuls til hjerteslag" onBack={onBack} backLabel="Til hjertets emner" />
-    <View style={s.topline}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Vælg trin i fortællingen" onPress={() => setDialog("steps")} style={s.stepButton} testID="narration-step-menu">
-        <Text style={s.meta}>{checking ? "PRØV SELV" : `${index + 1} AF ${heartNarrationStages.length} · ${stage.title}`}</Text><Feather name="chevron-down" size={15} color={C.accent.focus} />
-      </Pressable>
-      <Text style={s.pilot}>PILOT</Text>
-    </View>
+    <ToolPageHeader compact title="Fra impuls til hjerteslag" onBack={onBack} backLabel="Til hjertets emner" action={
+      <Pressable accessibilityRole="button" accessibilityLabel={`Vælg trin i fortællingen. ${checking ? "Prøv selv" : `Trin ${index + 1} af ${heartNarrationStages.length}: ${stage.title}`}`} onPress={() => setDialog("steps")} style={s.stepButton} testID="narration-step-menu">
+        <Text style={s.meta}>{checking ? "Tjek" : `${index + 1}/${heartNarrationStages.length}`}</Text><Feather name="chevron-down" size={15} color={C.accent.focus} />
+      </Pressable>} />
     <View style={[s.teaching, wide && s.teachingWide]}>
       <View style={[s.visual, wide && s.visualWide]}>
-        <View style={{ width: "100%", maxWidth: wide ? 500 : checking ? 290 : compact ? 270 : 360, alignSelf: "center" }}>
+        <View style={{ width: "100%", maxWidth: wide ? 500 : compact ? 248 : 360, alignSelf: "center" }}>
           <ConductionDiagram stage={checking ? "overview" : state.stage} reducedMotion={reducedMotion} compact={compact} interactive={checking} selected={selected} onSelect={setSelected} />
         </View>
         <Text style={s.figureNote}>Skematisk forløb – ikke i virkelig tid.</Text>
@@ -114,11 +111,12 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
         </> : <>
           <Text testID="narration-takeaway" accessibilityLiveRegion={state.mode === "silent" ? "polite" : "none"} style={s.takeaway}>{stage.takeaway}</Text>
           <View testID="narration-caption-slot" style={[s.captionSlot, !wide && s.phoneCaptionSlot]}>
-            {captions ? <Text testID="narration-caption" style={s.caption}>{state.caption}</Text> : <Text style={s.captionHint}>{state.mode === "silent" ? "Følg figuren i dit eget tempo." : "Lyt og følg figuren."}</Text>}
+            {captions && state.mode === "audio" ? <Text testID="narration-caption" style={s.caption}>{state.caption}</Text>
+              : <Text testID={captions ? "narration-caption" : undefined} style={s.captionHint}>{captions ? "Undertekster følger lyden. Hele manuskriptet kan åbnes nedenfor." : state.mode === "silent" ? "Følg figuren i dit eget tempo." : "Lyt og følg figuren."}</Text>}
           </View>
         </>}
         <View style={s.tools}>
-          {!checking && <Pressable accessibilityRole="checkbox" accessibilityLabel="Vis undertekster" accessibilityState={{ checked: captions }} onPress={() => setCaptions(value => !value)} style={s.tool} testID="narration-captions-toggle">
+          {!checking && <Pressable accessibilityRole="checkbox" accessibilityLabel="Vis undertekster" accessibilityState={{ checked: captions }} aria-checked={captions} onPress={() => setCaptions(value => !value)} style={s.tool} testID="narration-captions-toggle">
             <Feather name={captions ? "check-square" : "square"} size={17} color={C.accent.focus} /><Text style={s.toolText}>Vis undertekster</Text>
           </Pressable>}
           <Pressable accessibilityRole="button" accessibilityLabel="Åbn manuskript og kilder" onPress={() => setDialog("transcript")} style={s.tool} testID="narration-transcript-toggle">
@@ -150,7 +148,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
       <Text style={s.muted}>Udviklingspilot. Faglig og pædagogisk vurdering med undervisere og elever mangler.</Text>
     </SetupDialog>
     <SetupDialog visible={dialog === "steps"} title="Vælg et trin" onClose={() => setDialog(null)} testID="narration-steps">
-      {heartNarrationStages.map((item, position) => <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: !checking && item.id === state.stage }} onPress={() => { goTo(item.id); setDialog(null); }} style={s.outlineStep}>
+      {heartNarrationStages.map((item, position) => <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: !checking && item.id === state.stage }} aria-pressed={!checking && item.id === state.stage} onPress={() => { goTo(item.id); setDialog(null); }} style={s.outlineStep}>
         <Text style={s.meta}>{position + 1}</Text><Text style={s.buttonText}>{item.title}</Text>{!checking && item.id === state.stage && <Feather name="check" size={18} color={C.accent.focus} />}
       </Pressable>)}
       {button("Prøv selv", "check-circle", () => { openCheck(); setDialog(null); })}
@@ -160,12 +158,12 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
 
 const s = StyleSheet.create({
   screen: { paddingTop: 8, paddingBottom: 8 }, grow: { flex: 1, minWidth: 0 },
-  topline: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }, stepButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
-  meta: { color: C.accent.focus, fontSize: 12, lineHeight: 18, fontWeight: "600" }, pilot: { color: "#91AAB7", fontSize: 10, lineHeight: 16, letterSpacing: 1 },
+  stepButton: { minHeight: 44, minWidth: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3 },
+  meta: { color: C.accent.focus, fontSize: 12, lineHeight: 18, fontWeight: "600" },
   teaching: { gap: 8 }, teachingWide: { flexDirection: "row", alignItems: "center", gap: 48, paddingVertical: 20 }, visual: { minWidth: 0, alignItems: "center", gap: 3 }, visualWide: { flex: 1.1 },
   figureNote: { fontSize: 11, lineHeight: 16, color: "#9AB1BD", textAlign: "center" }, copy: { minWidth: 0 }, copyWide: { flex: 1, maxWidth: 500 },
   takeaway: { color: "#DCF5EF", fontSize: 19, lineHeight: 26, fontWeight: "500", minHeight: 52 },
-  captionSlot: { minHeight: 92, justifyContent: "center", paddingVertical: 5 }, phoneCaptionSlot: { minHeight: 108 }, caption: { color: "#D3DFE4", fontSize: 14, lineHeight: 20 }, captionHint: { color: "#839EAC", fontSize: 13, lineHeight: 20 },
+  captionSlot: { minHeight: 72, justifyContent: "center", paddingVertical: 5 }, phoneCaptionSlot: { minHeight: 72 }, caption: { color: "#D3DFE4", fontSize: 14, lineHeight: 20 }, captionHint: { color: "#839EAC", fontSize: 13, lineHeight: 20 },
   tools: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 16 }, tool: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7 }, toolText: { color: C.accent.focus, fontSize: 13, lineHeight: 20 },
   audioOptions: { minHeight: 28, flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }, muted: { color: "#9AB1BD", fontSize: 12, lineHeight: 18 },
   footer: { paddingVertical: 8, borderTopWidth: 1, borderColor: C.border.divider }, actions: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },

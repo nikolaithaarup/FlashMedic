@@ -36,7 +36,7 @@ Tabellen indeholder hele oplæsningen, i rækkefølge og uden udeladelser. Ved s
 | `overview-01` | `overview` | Se først hjertet som en helhed. |
 | `overview-02` | `overview` | Et normalt hjerteslag begynder med elektrisk aktivitet, som sætter musklen i gang. |
 | `overview-03` | `overview` | Følg impulsens vej gennem ledningssystemet. |
-| `sinus-01` | `sinus` | Her, øverst i højre forkammer, |
+| `sinus-01` | `overview` | Her, øverst i højre forkammer, |
 | `sinus-02` | `sinus` | ligger sinusknuden. |
 | `sinus-03` | `sinus` | Den starter normalt impulsen. |
 | `atria-01` | `atria` | Impulsen breder sig gennem begge forkamre, atrierne, |

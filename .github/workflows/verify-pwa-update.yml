@@ -51,7 +51,9 @@ jobs:
         run: npm run build:web
       - name: Install isolated browser test dependency
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/flashmedic-browser" --no-save --package-lock=false playwright@1.56.1
+          ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright" node_modules/playwright
+          ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright-core" node_modules/playwright-core
           if [ "$EXPO_PUBLIC_THEORY_PREVIEW" = "true" ]; then
             npx playwright install --with-deps chromium webkit
           else
@@ -59,3 +61,6 @@ jobs:
           fi
       - name: Browser navigation and recovery smoke tests
         run: node scripts/testBrowserAudit.mjs
+      - name: Narration media clock and recovery
+        if: matrix.theory-preview == 'true'
+        run: node scripts/testNarrationMediaBrowser.mjs

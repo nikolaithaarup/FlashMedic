@@ -57,6 +57,13 @@ export const CONDUCTION_STAGE_LABELS: Record<HeartStageId, string> = {
   contraction: "Sammentrækning",
 };
 
+/** A static teaching cue, with no numerical or animated physiological delay. */
+export const AV_DELAY_ANNOTATION = {
+  label: "Kort forsinkelse",
+  labelPoint: [239, 51] as DiagramPoint,
+  markPoint: [215, 138] as DiagramPoint,
+} as const;
+
 const stageDescriptions: Record<HeartStageId, string> = {
   overview: "Fire kamre ses i en rolig oversigt. Der er endnu ingen fremhævet elektrisk impuls.",
   sinus: "Sinusknuden er ringet ind højt i højre atrium. Her starter den normale impuls.",
@@ -141,7 +148,7 @@ export const CONTRACTION_ARROWS: readonly (readonly DiagramPoint[])[] = [
 export const CALLOUTS: Partial<Record<HeartStageId, { point: DiagramPoint; leader: readonly DiagramPoint[] }>> = {
   sinus: { point: [18, 30], leader: [[109, 38], [107, 59], [106, 68]] },
   atria: { point: [202, 30], leader: [[269, 38], [269, 61]] },
-  av: { point: [239, 30], leader: [[241, 38], [205, 83], [190, 126]] },
+  av: { point: [239, 30], leader: [[232, 44], [205, 83], [190, 126]] },
   his: { point: [245, 30], leader: [[260, 38], [332, 103], [332, 150], [229, 150], [212, 159]] },
   branches: { point: [17, 298], leader: [[168, 286], [185, 265], [194, 214]] },
   purkinje: { point: [232, 298], leader: [[271, 281], [284, 243]] },

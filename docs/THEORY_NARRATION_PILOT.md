@@ -14,7 +14,7 @@ The original layered SVG shows the normal sinus impulse through the atria, AV no
 
 The figure always states **“Skematisk forløb – ikke i virkelig tid.”** The timeline follows a teaching narration, not physiological conduction time. See the [Danish manuscript](THEORY_NARRATED_HEART_SCRIPT.md) and [medical/source boundaries](theory-narrated-heart-sources.md).
 
-Subtitles use exact spoken phrases, while the takeaway is a separate short explanation. The caption band reserves space when hidden so toggling it does not move controls. Large text can reflow and scroll. The full transcript and sources open in the existing dismissible dialog; they start collapsed. The location check accepts touch, mouse and keyboard, explains each answer immediately and supports retry/revisiting AV conduction.
+Subtitles use exact spoken phrases while audio is playing or paused, while the takeaway is a separate short explanation. In manual mode the band explains that subtitles follow the audio; it does not simulate spoken words. The caption band reserves space when hidden so toggling it does not move controls. Large text can reflow and scroll. The full transcript and sources open in the existing dismissible dialog; they start collapsed. The location check accepts touch, mouse and keyboard, explains each answer immediately and supports retry/revisiting AV conduction.
 
 ## Audio integration contract
 
