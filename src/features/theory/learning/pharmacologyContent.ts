@@ -687,7 +687,7 @@ export const pharmacologySubject: LearningSubject = {
         },
         {
           id: "pharm-pain-ketamine", title: "Ketamin påvirker NMDA-signalering",
-          body: ["Glutamat er et excitatorisk signalstof, og NMDA er en af dets receptortyper. Ketamin hæmmer NMDA-receptorens funktion og kan give analgesi og en dissociativ tilstand: en ændret sammenhæng mellem sanseindtryk og bevidst oplevelse.", "Det er en anden mekanisme end opioidagonisme og GABA-forstærkning. Synlige øjen- eller ekstremitetsbevægelser kan forekomme under ketaminpåvirkning og kan ikke alene afgøre smertelindring eller kontakt."],
+          body: ["Glutamat er et excitatorisk signalstof. Ketamin hæmmer NMDA-receptorer for glutamat og kan give analgesi og dissociation: en ændret sammenhæng mellem sanseindtryk og bevidst oplevelse.", "Virkningen adskiller sig fra opioidagonisme og GABA-forstærkning. Øjen- og ekstremitetsbevægelser kan forekomme og afgør ikke alene, om patienten er smertelindret eller kontaktbar."],
           illustration: { id: "neuro-neuron", focus: ["dendrites", "terminals"], caption: "NMDA-receptorerne er ikke vist i figuren." },
           sourceIds: [P.ketamine.id, P.painDefinition.id],
         },
