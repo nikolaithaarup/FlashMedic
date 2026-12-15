@@ -55,9 +55,9 @@ jobs:
           ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright" node_modules/playwright
           ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright-core" node_modules/playwright-core
           if [ "$EXPO_PUBLIC_THEORY_PREVIEW" = "true" ]; then
-            npx playwright install --with-deps chromium webkit
+            node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium webkit
           else
-            npx playwright install --with-deps chromium
+            node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium
           fi
       - name: Browser navigation and recovery smoke tests
         run: node scripts/testBrowserAudit.mjs

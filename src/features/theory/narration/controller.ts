@@ -270,9 +270,12 @@ export function createNarrationController(options: ControllerOptions): Narration
       stopFrame();
       sync(session, "ended");
     });
-    for (const event of ["waiting", "stalled"]) listen(event, () => {
+    listen("waiting", () => {
       if (session.ready && wantsPlay && !session.audio.paused && !session.audio.ended) sync(session, "loading");
     });
+    // A stalled download can leave plenty of buffered audio playing normally;
+    // unlike waiting, it need not be followed by a new playing event.
+    listen("stalled", () => sync(session));
     for (const event of ["durationchange", "loadedmetadata"]) listen(event, () => {
       if (!session.ready) return;
       try { checkedDuration(session); sync(session); }
@@ -295,6 +298,7 @@ export function createNarrationController(options: ControllerOptions): Narration
   const runPlay = async (request: PlayRequest) => {
     const signal = request.abort.signal;
     const active = () => !disposed && pending === request && !signal.aborted;
+    if (!active()) return;
     try {
       if (!media?.ready) {
         if (!options.resolveSource) {

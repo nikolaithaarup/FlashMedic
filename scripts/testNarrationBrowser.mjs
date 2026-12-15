@@ -59,6 +59,7 @@ export async function assertNarrationBrowser(browser, origin, engine = "chromium
   const measurements = [], errors = [], mediaRequests = [];
   await mkdir("artifacts", { recursive: true });
   for (const viewport of sizes) {
+    console.log(`Narration ${engine}: checking ${viewport.width}×${viewport.height}`);
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 980, serviceWorkers: "block", reducedMotion: "reduce" });
     await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
@@ -120,11 +121,12 @@ export async function assertNarrationBrowser(browser, origin, engine = "chromium
       await activate(page.getByTestId("narration-replay"));
       assert.match(await page.getByTestId("narration-takeaway").innerText(), /^Elektrisk aktivitet starter/);
       assert.deepEqual(await progressSnapshot(page), before, "Pilot must not alter any course or QBank evidence");
+      // Complete the reload journey before exercising app-owned Back history.
+      await page.reload();
+      await page.getByTestId("narrated-heart-pilot").waitFor({ state: "visible" });
       await page.getByRole("button", { name: "Til hjertets emner", exact: true }).click();
       await page.getByTestId("learning-subject").waitFor({ state: "visible" });
       await page.goBack();
-      await page.getByTestId("narrated-heart-pilot").waitFor({ state: "visible" });
-      await page.reload();
       await page.getByTestId("narrated-heart-pilot").waitFor({ state: "visible" });
       if (viewport.width === 375) {
         await activate(page.getByTestId("narration-captions-toggle"));
@@ -140,7 +142,7 @@ export async function assertNarrationBrowser(browser, origin, engine = "chromium
       }
     } catch (error) {
       await page.screenshot({ path: `artifacts/narration-failure-${engine}-${viewport.width}-${viewport.height}.png`, fullPage: true }).catch(() => undefined);
-      console.error("Narration UI failure", engine, viewport, (await page.locator("body").innerText()).slice(0, 2500));
+      console.error("Narration UI failure", engine, viewport, error.message, (await page.locator("body").innerText().catch(() => "Page unavailable after browser failure")).slice(0, 2500));
       throw error;
     } finally { await context.close(); }
   }
@@ -163,7 +165,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   });
   await new Promise(ok => server.listen(0, "127.0.0.1", ok));
   try {
-    for (const [name, type] of Object.entries({ chromium, webkit })) {
+    const engines = { chromium, webkit };
+    const selected = process.argv[2] ? { [process.argv[2]]: engines[process.argv[2]] } : engines;
+    if (Object.values(selected).some(value => !value)) throw new Error("Choose chromium or webkit");
+    for (const [name, type] of Object.entries(selected)) {
       const browser = await type.launch({ headless: true });
       try { await assertNarrationBrowser(browser, `http://127.0.0.1:${server.address().port}`, name); }
       finally { await browser.close(); }

@@ -233,7 +233,7 @@ async function playerAssertions(page, origin, engine) {
   assert.equal(silent.source, null);
   assert.equal(silent.paused, true);
   assert.equal(await page.getByTestId("narration-timeline").count(), 0);
-  assert.equal(await page.getByTestId("narration-caption").count(), 0, "Silent mode keeps the transcript separate from audio captions");
+  assert.match(await page.getByTestId("narration-caption").innerText(), /^Undertekster følger lyden\./u, "Silent mode keeps the transcript separate from audio captions");
   assert.equal(await page.getByTestId("narration-takeaway").innerText(), stages[0].takeaway);
   console.log(`PASS ${engine}: real player UI, transcript, optional subtitles, keyboard seek, previous/next, speed, all SVG stages, replay and silent fallback`);
 }
@@ -323,13 +323,33 @@ async function recoveryAssertions(page, origin, engine) {
   await page.goto(`${origin}/player?scenario=slow-source`);
   await page.getByTestId("narration-enable-audio").click();
   await page.getByTestId("narration-silent").click();
-  await page.waitForTimeout(450);
+  await page.evaluate(() => window.mediaHarness.releaseSource());
+  await wait(page, () => window.mediaHarness.completedResolutions === 1);
   assert.equal((await mediaValues(page)).allocations, 0, `${engine}: late source after silent cancellation cannot create audio`);
+  await page.goto(`${origin}/player?scenario=slow-source`);
+  await page.getByTestId("narration-captions-toggle").click();
+  await page.getByTestId("narration-enable-audio").click();
+  assert.equal(await page.getByTestId("narration-play").getAttribute("aria-label"), "Stop indlæsning");
+  const pendingLayout = await page.evaluate(() => {
+    const controls = document.querySelector('[data-testid="narration-controls"]').getBoundingClientRect();
+    const caption = document.querySelector('[data-testid="narration-caption-slot"]').getBoundingClientRect();
+    return [controls.y, controls.height, caption.height];
+  });
+  await page.getByTestId("narration-play").click();
+  await page.evaluate(() => window.mediaHarness.releaseSource());
+  await wait(page, () => window.mediaHarness.completedResolutions === 1);
+  assert.equal((await mediaValues(page)).allocations, 0, `${engine}: Stop indlæsning cancels before a late source can create audio`);
+  const stoppedLayout = await page.evaluate(() => {
+    const controls = document.querySelector('[data-testid="narration-controls"]').getBoundingClientRect();
+    const caption = document.querySelector('[data-testid="narration-caption-slot"]').getBoundingClientRect();
+    return [controls.y, controls.height, caption.height];
+  });
+  for (const [index, value] of pendingLayout.entries()) assert.ok(Math.abs(value - stoppedLayout[index]) <= 1, `${engine}: cancelling loading preserves layout`);
   await page.goto(`${origin}/player?scenario=no-source`);
   await page.getByTestId("narration-audio-pending").waitFor();
   assert.equal(await page.getByTestId("narration-enable-audio").count(), 0);
   assert.deepEqual(await page.evaluate(() => [window.mediaHarness.allocations, window.mediaHarness.resolves]), [0, 0]);
-  console.log(`PASS ${engine}: real UI retries resolver/network failure, rejects bad maps/duration, cancels late load, disposes on exit and keeps default pilot audio absent`);
+  console.log(`PASS ${engine}: real UI retries resolver/network failure, rejects bad maps/duration, cancels late load by silent/stop controls, disposes on exit and keeps default pilot audio absent`);
 }
 
 export async function assertNarrationMediaBrowser(browser, origin, engine = "chromium") {

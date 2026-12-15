@@ -55,8 +55,8 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
     setChecking(true); setSelected(undefined);
   };
   const next = () => index === heartNarrationStages.length - 1 ? openCheck() : goTo(heartNarrationStages[index + 1].id);
-  const audioAction = () => state.status === "playing" ? controller.current?.pause() : void controller.current?.play();
-  const playLabel = state.status === "playing" ? "Pause" : state.status === "error" ? "Prøv lyden igen" : state.status === "loading" ? "Henter lyd…" : state.status === "ended" ? "Afspil igen" : "Afspil";
+  const audioAction = () => state.status === "playing" || state.status === "loading" ? controller.current?.pause() : void controller.current?.play();
+  const playLabel = state.status === "playing" ? "Pause" : state.status === "error" ? "Prøv lyden igen" : state.status === "loading" ? "Stop indlæsning" : state.status === "ended" ? "Afspil igen" : "Afspil";
   const button = (label: string, icon: React.ComponentProps<typeof Feather>["name"], onPress: () => void, options: { disabled?: boolean; primary?: boolean; testID?: string; iconOnly?: boolean } = {}) =>
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: options.disabled }} disabled={options.disabled}
       testID={options.testID} onPress={onPress} style={({ pressed }) => [s.button, options.primary && s.primary, options.iconOnly && s.iconButton, options.disabled && s.disabled, pressed && s.pressed]}>
@@ -77,7 +77,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
       <View style={s.actions}>
         {button("Forrige trin", "chevron-left", () => goTo(heartNarrationStages[index - 1].id), { disabled: index === 0, iconOnly: true, testID: "narration-previous" })}
         {state.mode === "audio" ? <>
-          {button(playLabel, state.status === "playing" ? "pause" : "play", state.status === "ended" ? replay : audioAction, { disabled: state.status === "loading", primary: true, testID: "narration-play" })}
+          {button(playLabel, state.status === "playing" || state.status === "loading" ? "pause" : "play", state.status === "ended" ? replay : audioAction, { primary: true, testID: "narration-play" })}
           {button(index === heartNarrationStages.length - 1 ? "Prøv selv" : "Næste trin", index === heartNarrationStages.length - 1 ? "check-circle" : "chevron-right", next, { iconOnly: index !== heartNarrationStages.length - 1, testID: "narration-next" })}
         </> : button(index === heartNarrationStages.length - 1 ? "Prøv selv" : "Næste trin", index === heartNarrationStages.length - 1 ? "check-circle" : "arrow-right", next, { primary: true, testID: "narration-next" })}
         {button("Start forfra", "rotate-ccw", replay, { iconOnly: true, testID: "narration-replay" })}
@@ -111,8 +111,8 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
         </> : <>
           <Text testID="narration-takeaway" accessibilityLiveRegion={state.mode === "silent" ? "polite" : "none"} style={s.takeaway}>{stage.takeaway}</Text>
           <View testID="narration-caption-slot" style={[s.captionSlot, !wide && s.phoneCaptionSlot]}>
-            {captions && state.mode === "audio" ? <Text testID="narration-caption" style={s.caption}>{state.caption}</Text>
-              : <Text testID={captions ? "narration-caption" : undefined} style={s.captionHint}>{captions ? "Undertekster følger lyden. Hele manuskriptet kan åbnes nedenfor." : state.mode === "silent" ? "Følg figuren i dit eget tempo." : "Lyt og følg figuren."}</Text>}
+            {captions && state.mode === "audio" && state.duration > 0 ? <Text testID="narration-caption" style={s.caption}>{state.caption}</Text>
+              : <Text testID={captions ? "narration-caption" : undefined} style={s.captionHint}>{state.status === "loading" ? "Henter lyd…" : captions ? "Undertekster følger lyden. Hele manuskriptet kan åbnes nedenfor." : state.mode === "silent" ? "Følg figuren i dit eget tempo." : "Lyt og følg figuren."}</Text>}
           </View>
         </>}
         <View style={s.tools}>

@@ -354,6 +354,41 @@ test("pending metadata cancels cleanly, and last requested stage wins during loa
   setup.controller.dispose();
 });
 
+test("synchronous cancellation from the loading notification cannot start source resolution", async () => {
+  for (const action of ["dispose", "pause", "useSilentMode"] as const) {
+    const setup = harness();
+    setup.controller.subscribe(() => {
+      if (setup.controller.getSnapshot().status === "loading") setup.controller[action]();
+    });
+    await setup.controller.play();
+    assert.equal(setup.resolves, 0, `${action}: an already-cancelled request does not invoke the resolver`);
+    assert.equal(setup.elements.length, 0);
+    setup.controller.dispose();
+  }
+});
+
+test("a stalled download does not mislabel still-buffered playback as loading", async () => {
+  const { controller, elements } = harness();
+  await controller.play();
+  const audio = elements[0];
+  audio.readyState = 4;
+  audio.clock(1.2);
+  audio.emit("stalled");
+  assert.equal(controller.getSnapshot().status, "playing", "Download progress and playback readiness are different states");
+  audio.clock(1.7);
+  assert.equal(controller.getSnapshot().status, "playing", "A stalled download need not fire another playing event");
+  assert.equal(controller.getSnapshot().caption, "To testlinjer.");
+  assert.equal(controller.getSnapshot().currentTime, 1.7);
+  audio.readyState = 2;
+  audio.emit("waiting");
+  assert.equal(controller.getSnapshot().status, "loading", "Actual playback buffering still has a visible waiting state");
+  audio.readyState = 4;
+  audio.clock(2.1, "playing");
+  assert.equal(controller.getSnapshot().status, "playing");
+  assert.equal(controller.getSnapshot().stage, "atria");
+  controller.dispose();
+});
+
 test("resolver failures retry only on explicit play; a stale failure cannot replace a new session", async () => {
   let calls = 0;
   const { controller, elements } = harness(async () => {

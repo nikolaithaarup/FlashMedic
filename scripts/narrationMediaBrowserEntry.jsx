@@ -11,7 +11,7 @@ const isPlayer = location.pathname === "/player";
 const scenario = new URL(location.href).searchParams.get("scenario") ?? "normal";
 const harness = {
   elements: [], events: [], samples: [], domStages: [], allocations: 0, resolves: 0,
-  disposed: false, ready: false,
+  completedResolutions: 0, disposed: false, ready: false,
 };
 window.mediaHarness = harness;
 
@@ -59,11 +59,13 @@ harness.stages = isPlayer ? heartNarrationStages : fixtureStages;
 const resolveSource = async () => {
   harness.resolves += 1;
   if (scenario === "resolver-retry" && harness.resolves === 1) throw new Error("Synthetic unavailable resolver");
-  if (scenario === "slow-source") await new Promise(resolve => setTimeout(resolve, 350));
+  // Hold resolution until the test releases it after a real UI cancel action.
+  if (scenario === "slow-source") await new Promise(resolve => { harness.releaseSource = resolve; });
   const source = sourceForTest();
   if (scenario === "invalid-map") source.cueMap.scriptVersion = "stale-script-test-version";
   if (scenario === "duration-mismatch") source.url = "/wrong-duration.wav";
   if (scenario === "network-retry" && harness.resolves === 1) source.url = "/unavailable.wav";
+  harness.completedResolutions += 1;
   return source;
 };
 
