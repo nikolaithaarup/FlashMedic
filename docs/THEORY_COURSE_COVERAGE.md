@@ -174,6 +174,10 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Læring, evidens og kvalitet / Fra utilsigtet hændelse til læring | 5 | 4 | choice, match, multi, oral | 2 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Afprøv en forbedring og lær af resultatet | 5 | 4 | choice, classify, oral, order | 2 diagrams | Independent review required |
 
+## Separate narrated teaching pilot
+
+[Fra impuls til hjerteslag](THEORY_NARRATED_HEART_SCRIPT.md) adds eight transient visual stages and one unscored location check. It reuses the heart objective and does not add course topics, scored questions or saved progress. The original layered schematic, script, source ledger and provider-neutral playback implementation remain in protected review. The approved MP3 and measured cue alignment are still outstanding; no voice is published. See [pilot integration](THEORY_NARRATION_PILOT.md).
+
 ## Remaining curriculum
 
 A mapped lesson is not proof that every LUP learning objective is covered. All original material remains available in the retained library, including Behandler and Paramediciner material. Clinical procedure and practical-skill review are separate from step-based teaching coverage.

@@ -40,9 +40,10 @@ export const learningSubjects: readonly LearningSubject[] = [
 export const learningTopics = learningSubjects.flatMap(subject => subject.topics);
 export const subjectById = (id?: string | null) => learningSubjects.find(subject => subject.id === id);
 export const topicById = (id?: string | null) => learningTopics.find(topic => topic.id === id);
-export type LearningRoute = { view: "home" | "legacy" | "subject" | "topic"; subject?: string; topic?: string; step?: string; assessment?: boolean };
+export type LearningRoute = { view: "home" | "legacy" | "subject" | "topic" | "narrated"; subject?: string; topic?: string; step?: string; assessment?: boolean };
 export function parseLearningRoute(hash: string): LearningRoute {
   const params = new URLSearchParams(hash.split("?")[1] ?? "");
+  if (params.get("pilot") === "heart-impulse") return { view: "narrated", subject: "heart" };
   if (params.has("lesson") || params.has("course") || params.has("archive")) return { view: "legacy" };
   const subject = subjectById(params.get("subject"));
   if (!subject) return { view: "home" };
@@ -53,6 +54,7 @@ export function parseLearningRoute(hash: string): LearningRoute {
 }
 export function learningPath(route: LearningRoute): string {
   const params = new URLSearchParams();
+  if (route.view === "narrated") return "/#/theory?pilot=heart-impulse";
   if (route.view === "legacy") params.set("archive", "1");
   if (route.subject) params.set("subject", route.subject);
   if (route.topic) params.set("topic", route.topic);

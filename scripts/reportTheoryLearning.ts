@@ -45,6 +45,8 @@ const lines = [
     const art = visualRefs.join(", ") || "—";
     return `| ${subject.title} / ${topic.title} | ${topic.steps.length} | ${topic.assessment.length} | ${formats} | ${art} | Independent review required |`;
   })), "",
+  "## Separate narrated teaching pilot", "",
+  "[Fra impuls til hjerteslag](THEORY_NARRATED_HEART_SCRIPT.md) adds eight transient visual stages and one unscored location check. It reuses the heart objective and does not add course topics, scored questions or saved progress. The original layered schematic, script, source ledger and provider-neutral playback implementation remain in protected review. The approved MP3 and measured cue alignment are still outstanding; no voice is published. See [pilot integration](THEORY_NARRATION_PILOT.md).", "",
   "## Remaining curriculum", "",
   "A mapped lesson is not proof that every LUP learning objective is covered. All original material remains available in the retained library, including Behandler and Paramediciner material. Clinical procedure and practical-skill review are separate from step-based teaching coverage.", "",
   `Background links to related subjects are distinguished from dedicated guided courses. There are ${unmappedLessons.length} lessons without any guided link and ${supportingOnly.length} additional clinical lessons awaiting dedicated subject coverage/integration: ${remainingDedicated.length} topics across ${new Set(remainingDedicated.map(lesson => lesson.course)).size} subjects still need that work.`, "",

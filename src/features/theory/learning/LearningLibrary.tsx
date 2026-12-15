@@ -61,6 +61,9 @@ export function LearningLibrary({ subject, navigate, learning, onBack }: Props) 
       {status === "error" && <View style={s.notice}><Text style={s.body}>Din fremgang kunne ikke indlæses. De gemte data er bevaret. Du kan læse videre, men nye resultater kan ikke gemmes endnu.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {subject ? <>
         <View style={s.subjectIntro}><Text style={s.eyebrow}>{subject.area.toLocaleUpperCase("da-DK")}</Text><Text style={s.body}>{subject.description}</Text></View>
+        {subject.id === "heart" && <Pressable accessibilityRole="button" accessibilityLabel="Åbn fortællepiloten Fra impuls til hjerteslag" testID="learning-open-narration" onPress={() => navigate({ view: "narrated", subject: "heart" })} style={s.resume}>
+          <Feather name="play-circle" size={24} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTÆLLEPILOT</Text><Text style={s.resumeTitle}>Fra impuls til hjerteslag</Text><Text style={s.meta}>Følg impulsen trin for trin i figuren.</Text></View><Feather name="arrow-right" size={20} color={C.accent.focus} />
+        </Pressable>}
         <View style={s.topicList}>{subject.topics.map((topic, index) => topicRow(topic, subject, index))}</View>
         <View style={s.legend}>{(["not-started", "learning", "practice", "complete"] as const).map(state => <View key={state} style={s.legendItem}><View style={[s.dot, { backgroundColor: progressColors[state] }]} /><Text style={s.meta}>{progressLabels[state]}</Text></View>)}</View>
         <Text style={s.note}>En fyldt cirkel kræver gennemførte trin og en emnetest uden ubesvarede læringspunkter. Læsning alene tæller ikke som forståelse.</Text>

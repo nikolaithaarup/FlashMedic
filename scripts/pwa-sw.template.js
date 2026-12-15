@@ -7,6 +7,17 @@ const OPTIONAL_URLS = __OPTIONAL_URLS__;
 const MAX_RUNTIME_ENTRIES = 80;
 const NAVIGATION_TIMEOUT_MS = 3500;
 
+function isUncacheableAudioPath(pathname) {
+  let decodedPath = pathname;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    // Keep checking the raw path if a request contains an invalid escape.
+  }
+  return /\.(?:mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(decodedPath) ||
+    /(?:^|\/)private-narration(?:\/|$)/i.test(decodedPath);
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PRECACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)));
 });
@@ -93,7 +104,10 @@ async function cacheFirst(request, event) {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  // Leave narration to the browser/provider: never read or write it in CacheStorage.
+  if (request.destination === "audio") return;
   const url = new URL(request.url);
+  if (isUncacheableAudioPath(url.pathname)) return;
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     event.respondWith(networkFirstNavigation(request, event));
