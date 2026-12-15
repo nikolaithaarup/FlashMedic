@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
+import { settledMetrics } from "./testTheoryCurriculumBrowser.mjs";
+
+const sizes = [
+  { width: 320, height: 568 }, { width: 375, height: 667 }, { width: 390, height: 844 },
+  { width: 430, height: 932 }, { width: 768, height: 1024 }, { width: 1280, height: 800 },
+  { width: 1440, height: 900 }, { width: 1280, height: 540 },
+];
+
+export async function assertTheoryScenarioBrowser(browser, origin, engine = "chromium") {
+  const entries = (await loadSubjects()).flatMap(subject => subject.topics.flatMap(topic => topic.steps.flatMap(step => step.scenario ? [{ subject, topic, step }] : [])));
+  assert.equal(entries.length, 3, "All three integrated cases must be included");
+  const measurements = [], errors = [];
+  let context;
+  try {
+    await mkdir("artifacts", { recursive: true });
+    for (const viewport of sizes) {
+      context = await browser.newContext({ viewport, hasTouch: viewport.width < 980, serviceWorkers: "block", reducedMotion: "reduce" });
+      await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      page.setDefaultTimeout(15000);
+      page.on("pageerror", error => errors.push(error.message));
+      await page.goto(origin);
+      await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
+      await page.getByTestId("flash-home-menu").waitFor({ state: "visible" });
+      const measure = async (label, enlarged = false) => {
+        const m = await settledMetrics(page);
+        assert.ok(m.horizontal <= 1, label + ": horizontal overflow " + JSON.stringify(m));
+        assert.ok(m.actionTop >= 0 && m.actionBottom <= viewport.height + 1, label + ": main action clipped " + JSON.stringify(m));
+        if (!enlarged && ((viewport.width === 390 && viewport.height === 844) || (viewport.width === 1280 && viewport.height === 800))) {
+          assert.ok(m.content <= m.client + 2, label + ": standard lesson should fit " + JSON.stringify(m));
+        }
+        const reachable = await page.getByTestId("learning-step").evaluate(root => {
+          let scroll = root.parentElement;
+          while (scroll && !["auto", "scroll"].includes(getComputedStyle(scroll).overflowY)) scroll = scroll.parentElement;
+          if (!scroll) return false;
+          scroll.scrollTop = scroll.scrollHeight;
+          return root.getBoundingClientRect().bottom <= scroll.getBoundingClientRect().bottom + 2;
+        });
+        assert.ok(reachable, label + ": the entire case must remain scrollable");
+        measurements.push({ engine, viewport, label, enlarged, ...m });
+      };
+      const activate = async locator => {
+        // Verify actual touch, mouse and keyboard paths across the viewport matrix.
+        if (viewport.width === 1280 || viewport.width === 375) { await locator.focus(); await locator.press("Enter"); }
+        else if (viewport.width < 980) await locator.tap();
+        else await locator.click();
+      };
+      for (const entry of entries) {
+        const url = `${origin}/#/theory?subject=${entry.subject.id}&topic=${entry.topic.id}&step=${entry.step.id}`;
+        await page.goto(url);
+        const root = page.getByTestId("learning-scenario");
+        await root.waitFor({ state: "visible" });
+        const next = page.getByTestId("learning-next");
+        assert.equal(await next.isEnabled(), false, "A new case must be explored before completing its step");
+        const scenario = entry.step.scenario;
+        const start = scenario.nodes.find(node => node.id === scenario.startNodeId);
+        for (const firstChoice of start.choices) {
+          await measure(entry.step.id + ":start");
+          await activate(root.getByTestId("scenario-choice-" + firstChoice.id));
+          await root.getByTestId("scenario-feedback").waitFor({ state: "visible" });
+          assert.ok((await root.getByTestId("scenario-feedback").innerText()).includes(firstChoice.feedback));
+          assert.equal(await next.isEnabled(), false, "Selecting feedback alone does not finish a case");
+          await measure(entry.step.id + ":feedback-" + firstChoice.id);
+          // A changed choice must be visible and must control the next branch.
+          await activate(root.getByRole("button", { name: "Ændr dit valg", exact: true }));
+          const different = start.choices.find(choice => choice.id !== firstChoice.id);
+          await activate(root.getByTestId("scenario-choice-" + different.id));
+          await activate(root.getByRole("button", { name: "Ændr dit valg", exact: true }));
+          await activate(root.getByTestId("scenario-choice-" + firstChoice.id));
+          await activate(root.getByTestId("scenario-continue"));
+          const branch = scenario.nodes.find(node => node.id === firstChoice.nextNodeId);
+          assert.equal(await root.getByTestId("scenario-observation").innerText(), branch.observation);
+          for (const secondChoice of branch.choices) {
+            await measure(entry.step.id + ":branch-" + branch.id);
+            await activate(root.getByTestId("scenario-choice-" + secondChoice.id));
+            await measure(entry.step.id + ":feedback-" + secondChoice.id);
+            await activate(root.getByTestId("scenario-continue"));
+            await root.getByTestId("scenario-summary").waitFor({ state: "visible" });
+            assert.equal(await next.isEnabled(), true, "Summary unlocks the existing step completion action");
+            await measure(entry.step.id + ":summary-" + secondChoice.id);
+            await activate(root.getByRole("button", { name: "Fortryd seneste valg i casen", exact: true }));
+            assert.equal(await next.isEnabled(), false, "Undo reopens the unfinished case");
+            assert.equal(await root.getByTestId("scenario-observation").innerText(), branch.observation);
+          }
+          await activate(root.getByRole("button", { name: "Start casen forfra", exact: true }));
+          assert.equal(await root.getByTestId("scenario-observation").innerText(), start.observation);
+        }
+        if (viewport.width === 390 || viewport.width === 1280 && viewport.height === 800) {
+          await page.screenshot({ path: `artifacts/theory-case-${scenario.id}-${engine}-${viewport.width}.png` });
+        }
+      }
+      // Reload resets only the transient branch, not previously saved learning evidence.
+      const firstEntry = entries[0];
+      const url = `${origin}/#/theory?subject=${firstEntry.subject.id}&topic=${firstEntry.topic.id}&step=${firstEntry.step.id}`;
+      await page.goto(url);
+      const root = page.getByTestId("learning-scenario");
+      await root.getByTestId("scenario-choice-breathing").click();
+      await root.getByTestId("scenario-continue").click();
+      await page.reload();
+      await root.getByTestId("scenario-choice-breathing").waitFor({ state: "visible" });
+      assert.equal(await page.getByTestId("learning-next").isEnabled(), false);
+      await root.getByTestId("scenario-choice-breathing").click();
+      await root.getByTestId("scenario-continue").click();
+      await root.getByTestId("scenario-choice-support").click();
+      await root.getByTestId("scenario-continue").click();
+      await page.getByTestId("learning-next").click();
+      await page.waitForURL(/step=assessment-reasoning-perfusion/);
+      await page.goto(url);
+      await root.waitFor({ state: "visible" });
+      assert.equal(await page.getByTestId("learning-next").isEnabled(), true, "Historical step completion survives revisiting a case");
+
+      if (viewport.width === 375) {
+        await page.evaluate(() => {
+          for (const element of document.querySelectorAll('[data-testid="learning-step"] div')) {
+            if (!element.textContent?.trim() || element.children.length) continue;
+            const style = getComputedStyle(element);
+            element.style.fontSize = parseFloat(style.fontSize) * 2 + "px";
+            if (style.lineHeight !== "normal") element.style.lineHeight = parseFloat(style.lineHeight) * 2 + "px";
+          }
+        });
+        await measure("200-percent-case-text", true);
+        await root.getByTestId("scenario-choice-saturation").click();
+        await root.getByTestId("scenario-feedback").waitFor({ state: "visible" });
+        await measure("200-percent-case-feedback", true);
+      }
+      await context.close(); context = null;
+    }
+    assert.deepEqual(errors, [], "No runtime errors in branching cases");
+    console.log(`Branching cases ${engine}: ${measurements.length} rendered states; all12paths, selection correction, undo/reset, keyboard/touch, saved completion and 200% text passed.`);
+  } finally {
+    await writeFile(`artifacts/theory-scenarios-${engine}.json`, JSON.stringify(measurements, null, 2));
+    await context?.close();
+  }
+}

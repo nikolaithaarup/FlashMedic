@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { assessmentScenariosTopic } from "./assessmentScenariosContent";
 
 const checked = "2026-12-14";
 const ap = "https://openstax.org/books/anatomy-and-physiology-2e/pages/";
@@ -292,5 +293,6 @@ export const assessmentSubject: LearningSubject = {
       sources: sources("oxygen", "cardiac", "oximetry"),
       review: { status: "independent-review-required", notes: ["Bevar Paramediciner-niveau. Kontrollér modelantagelser mod den eksisterende relativeOxygenDelivery-funktion. 98 % er en fast modelværdi, ikke et klinisk saturationsmål. Modellen forudsiger hverken behandlingsbehov eller organernes iltudnyttelse."] },
     },
+    assessmentScenariosTopic,
   ],
 };

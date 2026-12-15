@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { assessAnswer, answerReady } from "../src/features/theory/learning/assessment";
-import { paediatricsSubject } from "../src/features/theory/learning/paediatricsContent";
+import { paediatricsSubject as completeSubject } from "../src/features/theory/learning/paediatricsContent";
 import { courseLessons, lessonById } from "../src/features/theory/lessons";
 import { parseNumber, type Answer } from "../src/features/patientCases/caseEngine";
 import type { LearningQuestion } from "../src/features/theory/learning/types";
+
+// Preserve exact first-batch expectations; the new depth fixture covers subsequent additions.
+const originalTopics = new Set(["child-physiology", "child-assessment", "child-fever", "child-seizures", "child-dehydration", "child-respiratory"]);
+const paediatricsSubject = { ...completeSubject, topics: completeSubject.topics.filter(topic => originalTopics.has(topic.id)) };
 
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();

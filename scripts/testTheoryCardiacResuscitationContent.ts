@@ -7,7 +7,9 @@ import { parseNumber, type Answer } from "../src/features/patientCases/caseEngin
 import type { LearningQuestion } from "../src/features/theory/learning/types";
 
 // Direct imports let these clinical fixtures run before catalogue registration.
-const subjects = [cardiologySubject, resuscitationSubject];
+// These fixtures retain the original four cardiac topics. Depth additions have a separate source/answer gate.
+const originalCardiacTopics = new Set(["cardiology-acs", "cardiology-heart-failure", "cardiology-rhythm", "cardiology-shock"]);
+const subjects = [{ ...cardiologySubject, topics: cardiologySubject.topics.filter(topic => originalCardiacTopics.has(topic.id)) }, resuscitationSubject];
 const questions = new Map<string, LearningQuestion>();
 const topicIds = new Set(subjects.flatMap(subject => subject.topics.map(topic => topic.id)));
 for (const subject of subjects) {

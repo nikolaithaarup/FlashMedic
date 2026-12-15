@@ -15,6 +15,7 @@ import { assignPair, normalizeShortAnswer, parseNumber, type Answer } from "../s
 import { modelOutput } from "../src/features/patientCases/visualModels";
 import { measuredFluidBalance, relativeOxygenDelivery } from "../src/features/theory/theoryModels";
 import { ventilationVolumes } from "../src/features/theory/learning/modelCalculations";
+import { scenarioProblems } from "../src/features/theory/learning/scenario";
 
 // Node does not render Metro's static PNG imports. Resolve them to their real paths
 // for byte/dimension checks; do not mock React Native or change application modules.
@@ -215,6 +216,10 @@ for (const subject of learningSubjects) {
         assert.ok(step.diagram.title.trim() && step.diagram.items.length >= 2 && step.diagram.items.length <= 4, step.id + " needs a small, meaningful diagram");
         unique(step.diagram.items.map(item => item.label), step.id + " diagram labels");
         for (const item of step.diagram.items) assert.ok(item.detail.trim());
+      }
+      if (step.scenario) {
+        assert.deepEqual(scenarioProblems(step.scenario), [], step.id + " has an invalid branching case");
+        assert.ok(!step.check && !step.model && !step.illustration && !step.diagram && !step.trace, step.id + " must keep one focused case interaction");
       }
       if (step.terms) for (const term of step.terms) assert.ok(term.term.trim() && term.definition.trim(), step.id + " contains an empty glossary entry");
       if (step.check) validateQuestion(step.check, topic);

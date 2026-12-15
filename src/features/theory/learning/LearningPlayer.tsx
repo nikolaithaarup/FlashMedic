@@ -12,6 +12,7 @@ import { LearningQuestionView } from "./Question";
 import { PhysiologyModel } from "./PhysiologyModel";
 import { EcgTeachingTrace } from "./EcgTeachingTrace";
 import { TeachingDiagram } from "./TeachingDiagram";
+import { ScenarioExplorer } from "./ScenarioExplorer";
 import { ProgressCircle, progressLabels } from "./ProgressCircle";
 import { latestFinished, revisionSteps, topicFraction, topicState, unfinishedAttempt } from "./progress";
 import type { LearningRoute } from "./catalogue";
@@ -38,6 +39,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const initializedAttempt = useRef<string | null>(null);
   const [answer, setAnswer] = useState<Answer>(null);
   const [checkResult, setCheckResult] = useState<QuestionResult | null>(null);
+  const [completedScenarioStep, setCompletedScenarioStep] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const [dialog, setDialog] = useState<"outline" | "sources" | "terms" | null>(null);
@@ -50,6 +52,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const result = assessmentMode ? storedResult : checkResult;
   const question = assessmentMode ? currentQuestion : step.check;
   const moveToStep = useCallback((index: number) => navigate({ view: "topic", subject: subject.id, topic: topic.id, step: topic.steps[index].id }, true), [navigate, subject.id, topic]);
+  const scenarioCompleted = useCallback((complete: boolean) => setCompletedScenarioStep(complete ? step.id : null), [step.id]);
 
   useEffect(() => {
     if (!assessmentMode || status !== "ready" || !attempt || initializedAttempt.current === attempt.id) return;
@@ -104,6 +107,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       setCursor(cursor + 1); return;
     }
     if (step.check && !checkResult && !saved?.completedStepIds.includes(step.id)) return;
+    if (step.scenario && completedScenarioStep !== step.id && !saved?.completedStepIds.includes(step.id)) return;
     locked.current = true; setBusy(true);
     let updated = status !== "ready";
     try {
@@ -137,7 +141,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const legacy = topic.legacyLessonIds.map(id => lessonById(id)).find(item => !!item);
   const termList = topic.steps.flatMap(item => item.terms ?? []).filter((item, index, all) => all.findIndex(term => term.term === item.term) === index);
   const position = showingResult ? topic.steps.length + 1 : assessmentMode ? topic.steps.length : stepIndex;
-  const actionDisabled = busy || (assessmentMode ? !storedResult : Boolean(step.check && !checkResult && !saved?.completedStepIds.includes(step.id)));
+  const actionDisabled = busy || (assessmentMode ? !storedResult : Boolean(((step.check && !checkResult) || (step.scenario && completedScenarioStep !== step.id)) && !saved?.completedStepIds.includes(step.id)));
   const footer = <View style={s.footer}>
     {showingResult ? <PrimaryButton label="Til emnerne" onPress={onBack} style={s.primary} /> : assessmentMode && (!attempt || cursor === null) ?
       <PrimaryButton label={unfinishedAttempt(saved) ? "Fortsæt emnetest" : "Start emnetest"} onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} style={s.primary} /> : <>
@@ -174,8 +178,8 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={answer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
-      </View> : <View style={[s.lesson, !wide && step.check && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram) && s.lessonColumns]} testID="learning-step">
-        <View style={[s.copy, wide && (step.illustration || step.model || step.trace || step.diagram) && s.copyColumn]}>
+      </View> : <View style={[s.lesson, !wide && (step.check || step.scenario) && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
+        <View style={[s.copy, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.copyColumn]}>
           <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
           {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
           {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
@@ -184,6 +188,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
         {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram diagram={step.diagram} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
+        {step.scenario && <View style={[s.visual, wide && s.visualColumn]}><ScenarioExplorer key={step.id} scenario={step.scenario} onComplete={scenarioCompleted} /></View>}
         {step.check && <View style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></View>}
       </View>}
     </ScrollView>

@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-27 subjects, 136 topics, 709 learning steps, 650 distinct questions, 327 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 140 topics, 733 learning steps, 670 distinct questions, 336 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-166 accessible mechanism/comparison diagrams. Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, ventilation. Anatomical image records and original graph assets are listed separately in the illustration registers.
+177 accessible mechanism/comparison diagrams and 3 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, ventilation. Anatomical image records and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -68,6 +68,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Patientvurdering / Anamnesen: få forløbet frem | 5 | 4 | choice, classify, multi, oral | gi-digestive, neuro-brain | Independent review required |
 | Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli | Independent review required |
 | Patientvurdering / Fordybelse: ilt hele vejen til vævene | 5 | 4 | choice, classify, number, oral | resp-alveolar-wall, heart-internal, model: oxygenTransport | Independent review required |
+| Patientvurdering / Når første indtryk vildleder | 6 | 4 | choice, classify, match, multi, oral | 2 diagrams, 3 branching cases / observation panels | Independent review required |
 | Akut hjertesygdom / Koronar iskæmi og akut koronart syndrom | 5 | 4 | choice, match, multi, oral | heart-internal, resp-lungs, resp-alveolar-wall | Independent review required |
 | Akut hjertesygdom / Hjertesvigt og lungestase | 5 | 4 | choice, multi, oral, order | heart-internal, resp-alveolar-wall, neuro-brain | Independent review required |
 | Akut hjertesygdom / Fra elektrisk rytme til klinisk tilstand | 5 | 4 | choice, classify, number, oral | heart-internal, trace: sinus-components, heart-conduction, model: cardiac | Independent review required |
@@ -102,6 +103,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Farmakologi / Administration, interaktioner og opfølgning | 6 | 4 | choice, classify, multi, number, oral | resp-airways, neuro-brain-sagittal, 1 diagrams | Independent review required |
 | Farmakologi / Lægemiddelgrupper: mål og observation | 8 | 4 | choice, classify, match, multi, oral | neuro-brain, resp-alveoli, heart-internal, neuro-neuron, gi-liver, 1 diagrams | Independent review required |
 | Farmakologi / Fordybelse: clearance og fordelingsvolumen | 6 | 4 | choice, match, number, oral | renal-kidney, body-cell, gi-liver, 1 diagrams | Independent review required |
+| Farmakologi / Hjertemedicin: bremsen, knuden og kanalerne | 6 | 4 | anatomy, choice, match, multi, oral | heart-conduction, heart-internal, 3 diagrams | Independent review required |
+| Farmakologi / Fibrin: dannelse, nedbrydning og tranexamsyre | 6 | 4 | choice, match, multi, oral, order | trauma-bleeding-flow, renal-nephron, 3 diagrams | Independent review required |
+| Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, 3 diagrams | Independent review required |
 | Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
 | Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |
 | Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |
@@ -197,7 +201,7 @@ Background links to related subjects are distinguished from dedicated guided cou
 ## Depth and practical review still required
 
 - The requested minimum subject areas now have guided teaching. Some advanced material intentionally retains its Behandler or Paramediciner placement; this is not a claim that every objective is covered at Elev level.
-- Further depth can add broader medicine groups, developmental psychology, descriptive statistics and integrated branching patient scenarios.
+- Further depth and learner evaluation remain useful for medicine groups, developmental psychology, descriptive statistics and integrated scenarios. Implemented branches support exploration, not clinical competence certification.
 - Regional treatment instructions, the adopted triage/radio procedures and supervised practical skills require separate local verification and assessment.
 - An educator must assess the depth of every U/NORD LUP objective. Zero unmapped legacy lessons establishes traceability, not curriculum approval or competence.
 
@@ -210,3 +214,5 @@ Background links to related subjects are distinguished from dedicated guided cou
 - Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.
 
 - The scope and limitations of the additional AI-assisted cross-reading are recorded in [the expansion review](theory-expansion-cross-review.md).
+
+- Integrated case sources, authored patient values and interaction limits: [branching assessment cases](theory-scenarios-sources.md).
