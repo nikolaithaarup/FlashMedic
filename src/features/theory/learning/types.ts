@@ -24,7 +24,14 @@ export type ScenarioNode = { id: string; observation: string; readings?: readonl
   kind: "decision";
   stage: number;
   prompt: string;
-  choices: readonly { id: string; label: string; feedback: string; nextNodeId: string }[];
+  choices: readonly {
+    id: string;
+    label: string;
+    feedback: string;
+    nextNodeId: string;
+    /** Three successive observations, oldest to newest. Present for every choice in a monitor decision. */
+    trend?: { field: "pulse" | "saturation" | "respiration"; unit: string; values: readonly [number, number, number] };
+  }[];
 } | {
   kind: "summary";
   points: readonly string[];

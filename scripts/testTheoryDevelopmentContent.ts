@@ -10,7 +10,7 @@ import type { Answer } from "../src/features/patientCases/caseEngine";
 const topicIds = ["com-child-regulation", "com-understanding-participation", "com-individual-communication"];
 assert.deepEqual(developmentTopics.map(topic => topic.id), topicIds);
 assert.ok(topicIds.every(id => communicationSubject.topics.some(topic => topic.id === id)), "Depth topics must be reachable through the existing subject");
-assert.deepEqual(communicationSubject.topics.filter(topic => !topicIds.includes(topic.id)).map(topic => topic.id), ["com-dialogue", "com-development", "com-crisis", "com-crm", "com-handover"], "Existing communication topic order and IDs stay intact");
+assert.deepEqual(communicationSubject.topics.filter(topic => !topicIds.includes(topic.id)).map(topic => topic.id), ["com-dialogue", "com-development", "com-crisis", "com-crm", "com-handover", "com-health-illness"], "Existing communication topic order and IDs stay intact");
 
 const questions = new Map<string, LearningQuestion>();
 const stepIds = new Set<string>();

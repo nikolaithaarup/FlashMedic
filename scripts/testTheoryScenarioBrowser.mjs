@@ -16,7 +16,8 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
   const expectedPaths = {
     "assessment-case-behaviour": 4, "assessment-case-perfusion": 4, "assessment-case-ventilation": 4,
     "communication-case-child-needs": 8, "pharm-case-illness-medicines": 8,
-    "infection-case-headache": 4, "blood-case-chemotherapy": 4,
+    "respiratory-case-monitor": 8, "respiratory-case-signal": 4,
+    "triage-case-cyclists": 8, "infection-case-headache": 4, "blood-case-chemotherapy": 4,
     "pharm-case-head-injury": 8, "adrenal-vomiting": 4,
   };
   const ids = new Set(entries.map(entry => entry.step.scenario.id));

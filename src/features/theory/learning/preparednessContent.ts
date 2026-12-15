@@ -1,3 +1,4 @@
+import { triagePractice } from "./triagePracticeContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -82,6 +83,7 @@ export const preparednessSubject: LearningSubject = {
       ],
       sources: sources("refil", "abcde", "health"), review: { status: "independent-review-required", notes: ["Kliniske cases skal gennemgås mod lokalt triagesystem. Ingen farvealgoritme, tærskel, forventningskategori eller prioritering af ophør af behandling er indført."] },
     },
+    triagePractice,
     {
       id: "operations-radio", title: "Radio og brugbare situationsmeldinger",
       objective: "Giv korte meldinger med synlig usikkerhed, og kontrollér at en kritisk besked er forstået på den rigtige meldingsvej.",

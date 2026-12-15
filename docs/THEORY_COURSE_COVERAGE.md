@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-27 subjects, 176 topics, 946 learning steps, 850 distinct questions, 465 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 179 topics, 962 learning steps, 865 distinct questions, 474 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-296 accessible mechanism/comparison diagrams and 9 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+303 accessible mechanism/comparison diagrams and 12 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -93,6 +93,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Akut hjertesygdom / Aorta: dissektion, udvidelse og bristning | 6 | 4 | choice, match, multi, oral | heart-internal, 4 diagrams | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Øvre og nedre luftvejsobstruktion | 5 | 4 | anatomy, choice, match, multi, oral | resp-airways, resp-lungs | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Astma og KOL ved akut forværring | 5 | 4 | choice, multi, oral, order | resp-lungs, resp-alveoli | Independent review required |
+| Akutte luftvejs- og lungesygdomme / Akut respirationssvigt | 8 | 4 | choice, match, multi, oral, order | resp-alveoli, resp-pleura, 2 diagrams, 2 branching cases / observation panels | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Fordybelse: alveoler eller perfusion? | 6 | 4 | choice, classify, number, oral, short | resp-alveolar-wall, heart-internal, resp-alveoli, model: ventilation | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Anafylaksi: mere end et udslæt | 5 | 4 | choice, classify, match, oral | resp-airways, skin-servier | Independent review required |
 | Hjertestop og genoplivning / Erkend hjertestop | 5 | 4 | choice, classify, multi, oral | neuro-brain, resp-airways | Independent review required |
@@ -170,6 +171,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Kommunikation og psykologi / Barnets tryghed, opmærksomhed og samregulering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Fra konkrete spørgsmål til egen deltagelse | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Kommunikationsform, sanser og ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | 4 diagrams, 1 branching cases / observation panels | Independent review required |
+| Kommunikation og psykologi / Hvornår føler man sig syg? | 4 | 4 | choice, match, multi, oral, order | 3 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Information, samtykke og afslag | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Børn og unge: hvem tager stilling? | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Underretning og barnets sikkerhed | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
@@ -182,6 +184,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Beredskab og skadested / Sikker adgang og nye farer | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
 | Beredskab og skadested / Indsatsledelse og AMK | 5 | 4 | choice, match, multi, oral, order | 4 diagrams | Independent review required |
 | Beredskab og skadested / Triage: prioritet kan ændre sig | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / Triage med flere patienter | 4 | 4 | choice, classify, match, multi, oral | 2 diagrams, 1 branching cases / observation panels | Independent review required |
 | Beredskab og skadested / Radio og brugbare situationsmeldinger | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
 | Beredskab og skadested / En fælles plan omkring patienten | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
 | Udstyr og patienttransport / Udstyr: formål, signal og funktion | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |

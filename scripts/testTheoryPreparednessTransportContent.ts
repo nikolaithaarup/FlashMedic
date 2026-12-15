@@ -7,7 +7,7 @@ import type { LearningQuestion } from "../src/features/theory/learning/types";
 import type { Answer } from "../src/features/patientCases/caseEngine";
 
 const subjects = [preparednessSubject, transportSubject];
-const topics = subjects.flatMap(subject => subject.topics);
+const topics = subjects.flatMap(subject => subject.topics).filter(topic => topic.id !== "preparedness-triage-practice");
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 let diagrams = 0;

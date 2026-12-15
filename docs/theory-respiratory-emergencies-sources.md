@@ -1,10 +1,10 @@
 # Akutte luftvejs- og lungesygdomme: guidet læring
 
-Kilder kontrolleret **14. december 2026**. Forklaringer, situationer og spørgsmål er skrevet til FlashMedic. Tekniske tests og kildekontrol er ikke uafhængig klinisk godkendelse.
+De oprindelige kilder er kontrolleret **14. december 2026**. Kilderne til akut respirationssvigt er kontrolleret **15. december 2026**. Forklaringer, situationer og spørgsmål er skrevet til FlashMedic. Tekniske tests og kildekontrol er ikke uafhængig klinisk godkendelse.
 
 ## Dækning og progression
 
-Forløbet har **4 emner, 21 korte trin og 20 spørgsmål**: ét forståelsestjek undervejs og fire afsluttende opgaver pr. emne. Der indgår **9 interaktionsformer**: enkeltvalg, flervalg, parring, anatomisk udpegning, rækkefølge, sortering, tal, kort svar og mundtlig selvevaluering. Hvert emne afsluttes med én mundtlig opgave med synlige vurderingspunkter.
+Forløbet har **5 emner, 29 korte trin og 25 spørgsmål** med ét forståelsestjek og fire afsluttende opgaver pr. emne. De to patientcases ligger i egne trin. Spørgsmålene bruger **9 formater** med enkeltvalg, flervalg, parring, anatomisk udpegning, rækkefølge, sortering, tal, kort svar og mundtlig selvevaluering. Hvert emne afsluttes med én mundtlig opgave med synlige vurderingspunkter.
 
 LUP-koblingen følger repositoryets eksisterende tematiske kortlægning til **U/NORD LUP Ambulancebehandler, 01.08.2024, version 1.0**, PDF-side 35 og 39, Sundheds- og sygdomslære 2–3. De fire oprindelige lektioner, deres niveauer og tilknytning til QBank er bevaret. Nye opgaver har egne ID'er og ændrer ikke eksisterende facit eller læsemarkeringer.
 
@@ -12,6 +12,7 @@ LUP-koblingen følger repositoryets eksisterende tematiske kortlægning til **U/
 | --- | --- | --- | --- | --- |
 | `acute-resp-airway` | `clinical-airway-obstruction` | Elev | 5 | Stridor, wheeze og gurglen; luftflow og tilstand frem for lydstyrke alene. |
 | `acute-resp-asthma-copd` | `clinical-asthma-copd` | Elev | 5 | Variabel og vedvarende obstruktion, emfysem, luftfangst, udtrætning og saturationens begrænsning. |
+| `acute-resp-failure` | `clinical-asthma-copd` | Elev | 8 | Iltning, ventilation, gastryk, udtrætning og kontrol af målekvalitet i to patientcases. |
 | `acute-resp-differentials` | `clinical-lung-differentials` | Behandler | 6 | Alveolær påvirkning, lungeødem, nedsat perfusion, dødt rum og begrænsningen ved enkelte diagnostiske fund. |
 | `acute-resp-anaphylaxis` | `clinical-anaphylaxis` | Elev | 5 | Samtidig ABC-påvirkning, mulig fraværende hudreaktion, isolerede hudfund og førstevalgsprincip. |
 
@@ -36,14 +37,28 @@ LUP-koblingen følger repositoryets eksisterende tematiske kortlægning til **U/
 
 GINA's fulde majrapport og enkelte direkte GOLD-/NICE-adresser kunne ikke åbnes som fuldtekst under kontrollen. Den åbne GINA-summary er læst direkte; GOLD's relevante hyperinflationsafsnit og NICE-afsnittene er verificeret gennem det officielle domænes indekserede tekst. Der hævdes ikke fuld gennemlæsning af utilgængelige dokumenter. Før senere tilføjelse af behandling eller protokoller skal de relevante fulde, aktuelle dokumenter og lokale instrukser kontrolleres igen.
 
+## Akut respirationssvigt
+
+Eleven begynder med to mekanismer og arbejder derefter med blodgas, udtrætning og patienter. Begge cases har tre målinger pr. række, læst fra venstre mod højre. Eleven vælger en række og får en forklaring, kan ændre valg og ser derefter næste observation. Værdierne er fiktive. De angiver hverken behandlingsmål, tidsintervaller eller en beregnet udvikling.
+
+| Kilde | Undervisning og facit |
+| --- | --- |
+| [NHLBI om respiration](https://www.nhlbi.nih.gov/health/lungs/breathing-benefits) og [MSD om hypoksæmisk respirationssvigt](https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/acute-hypoxemic-respiratory-failure-ahrf-including-acute-respiratory-distress-syndrome-ards) | Mellemgulv, interkostalmuskler og gasudveksling. Ved pneumoni kan væske i alveolerne hæmme iltningen af blodet. |
+| [Dansk Lungemedicinsk Selskab, 31. marts 2026, afsnit 1.1–1.2](https://lungemedicin.dk/wp-content/uploads/2026/04/Akut_Iltbehandling_DLSskabelon_.pdf) og [NIHR, ACUTE, ordliste](https://www.ncbi.nlm.nih.gov/books/NBK567215/) | Ilttryk, CO₂-tryk og iltmætning. Type 1 beskriver utilstrækkelig iltning uden forhøjet PaCO₂. Ved type 2 er udskillelsen af CO₂ utilstrækkelig. Begge funktioner kan svigte samtidig. Der testes ingen talgrænser. |
+| [MSD om ventilationssvigt](https://www.msdmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/ventilatory-failure) og [RCUK om ABCDE, især afsnit A og B](https://www.resus.org.uk/library/abcde-approach) | Ved udtrætning kan små åndedrag mindske den alveolære ventilation og øge PaCO₂. I `respiratory-case-monitor` gør sløvhed og små åndedrag faldet i RF alarmerende. En stigende SpO₂ under ilttilførsel udelukker ikke hyperkapni. |
+| [WHO om pulsoximetri, side 11](https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/psf/pulse-oximetry/who-ps-pulse-oxymetry-training-manual-en.pdf) og [FDA om måleusikkerhed](https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics) | I `respiratory-case-signal` bruges pulsen ved håndleddet som kontrol af den viste puls. Uoverensstemmelsen er et signal om at kontrollere sensoren. Den gør det ikke forsvarligt at afvise hypoksæmi. Kun måleprincipperne fra WHO er anvendt. |
+
+De to cases træner observation, prioritering og overlevering. Ingen af dem bedømmer praktiske færdigheder eller indfører regionale behandlingsregler.
+
 ## Illustrationer og model
 
-Der anvendes **6 forskellige eksisterende licenserede originalillustrationer**, mindst to pr. emne. Ingen nye billeder er hentet eller genereret.
+Der anvendes **7 forskellige eksisterende licenserede originalillustrationer**, mindst to pr. emne. Ingen nye billeder er hentet eller genereret.
 
 | Emne | Illustrationer og formål |
 | --- | --- |
 | Luftvejsobstruktion | `resp-airways` viser svælg/larynx/trachea; `resp-lungs` viser bronkial forgrening i thorax. |
 | Astma og KOL | `resp-lungs` giver makrooverblik; `resp-alveoli` adskiller lille luftvej fra alveoler og kapillærnet. |
+| Akut respirationssvigt | `resp-alveoli` viser gasudvekslingens placering. `resp-pleura` viser mellemgulv og interkostalmuskler. |
 | Alveoler eller perfusion | `resp-alveolar-wall` viser barrieren mellem luft og blod; `heart-internal` viser lungevener og venstre hjerte; `resp-alveoli` viser adskilt luft- og blodtilførsel. |
 | Anafylaksi | `resp-airways` viser den truede centrale passage; `skin-servier` viser kar tæt ved omgivende væv som støtte til forklaringen om væskeforskydning. |
 
@@ -55,7 +70,7 @@ Ventilationsmodellen genbruges uændret i Behandler-fordybelsen. Opgaven holder 
 
 ## Mobil, PC og validering
 
-De 21 trin har højst **48 ord i brødteksten**. Forståelsestjek har deres egen flade. Kilder og faglige afgrænsninger bruger den eksisterende læringsvisning; ingen ny navigation, inputkomponent eller fremdriftsmodel er indført her. Telefon- og PC-layout kontrolleres i den fælles integration, inklusive figurer, model, parring, sortering og slutopgaver.
+`scripts/testTheoryRespiratoryFailure.ts` kontrollerer facit, den mundtlige opgave og alle 12 veje gennem de to monitorcases. Manglende målinger, ugyldige tal og gentagne kanalnavne skal afvises. `scripts/testTheoryScenarioBrowser.mjs` kontrollerer de viste tal, enheder, tilgængelige navne, valg med berøring og tastatur samt feedback ved ændrede valg.
 
 `scripts/testTheoryRespiratoryEmergenciesContent.ts` kan køre med direkte import af forløbet før registrering i kataloget. Uafhængigt angivne svar kontrollerer blandt andet:
 
@@ -77,4 +92,4 @@ Det snævre indholdstjek og ESLint for de to nye TypeScript-filer er bestået. D
 - [ ] Praktisk undervisning i luftvejshåndtering, respirationsvurdering og anafylaksiberedskab.
 - [ ] Regional kontrol af kompetence, iltmål, doser, administrationsveje og disposition før eventuelle lokale behandlingsforløb tilføjes.
 
-Alle fire emner forbliver markeret `independent-review-required`. Den eksisterende offentlige teoripause og den lokale kontoafgrænsede læringsprogression ændres ikke af disse indholdsfiler.
+Alle fem emner er markeret `independent-review-required`. Den offentlige teoripause er bevaret.

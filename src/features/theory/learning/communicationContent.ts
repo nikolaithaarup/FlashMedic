@@ -1,3 +1,4 @@
+import { healthIllness } from "./healthIllnessContent";
 import type { LearningSubject, Source } from "./types";
 import { developmentTopics } from "./developmentContent";
 
@@ -24,13 +25,13 @@ const sources = (...keys: (keyof typeof ref)[]) => keys.map(key => ref[key]);
 export const communicationSubject: LearningSubject = {
   id: "communication", title: "Kommunikation og psykologi", area: "Det præhospitale arbejde", illustration: "neuro-brain",
   description: "Gør patientens fortælling, forklaringen og teamets plan forståelige – også når alder, sprog eller krise ændrer behovet.",
-  curriculum: { subject: "Kommunikation 1–3 og Psykologi E–C", pages: [30, 36, 37, 38, 43, 44, 45, 46, 47, 49, 50], note: "Tematisk LUP-kobling til patientkommunikation, udviklingspsykologi, krise og teamledelse. Samtaler, CRM og overlevering kræver træning med feedback i praksis." },
+  curriculum: { subject: "Kommunikation 1–3, Psykologi E–C og Sygdomslære 1", pages: [30, 31, 36, 37, 38, 43, 44, 45, 46, 47, 49, 50, 53], note: "Tematisk LUP-kobling til patientkommunikation, udviklingspsykologi, krise og teamledelse. Samtaler, CRM og overlevering kræver træning med feedback i praksis." },
   topics: [
     {
       id: "com-dialogue", title: "En samtale, patienten kan bruge", minutes: 5, level: "Elev", legacyLessonIds: ["patient-dialogue"],
       objective: "Kombinér åbne spørgsmål, afklaring og teach-back, så misforståelser kan opdages.",
       steps: [
-        { id: "com-dialogue-listen", title: "Lad patienten give begyndelsen",
+        { id: "com-dialogue-listen", title: "Lad patienten fortælle først",
           body: ["Præsenter dig kort og spørg, hvad der er sket, eller hvad patienten er mest bekymret for. Et åbent spørgsmål giver plads til oplysninger, du ikke allerede har tænkt på.", "Lyt og giv tid til svar. Akutte problemer kan kræve afbrydelse, men forklar kort hvorfor og vend tilbage til fortællingen, når det er muligt."],
           diagram: { kind: "comparison", title: "To forskellige indgange", items: [{ label: "Åbent", detail: "Hvad er der sket i dag?" }, { label: "Afgrænset", detail: "Begyndte det før eller efter frokost?" }], caption: "Spørgsmålene supplerer hinanden og bruges på forskellige tidspunkter." }, sourceIds: ["com-clear"] },
         { id: "com-dialogue-clarify", title: "Gør fortællingen præcis",
@@ -42,7 +43,7 @@ export const communicationSubject: LearningSubject = {
         { id: "com-dialogue-teachback", title: "Kontrollér din forklaring med patientens ord",
           body: ["Ved teach-back beder du patienten beskrive planen med egne ord. Du undersøger, om din forklaring var forståelig; du tester ikke patientens hukommelse.", "Hvis svaret viser en misforståelse, forklar på en anden måde og afklar igen. 'Har du forstået?' alene giver mindre indblik."],
           diagram: { kind: "sequence", title: "Teach-back kan gentages", items: [{ label: "Forklar", detail: "Et vigtigt næste skridt" }, { label: "Egne ord", detail: "Patienten beskriver forståelsen" }, { label: "Tilpas", detail: "Forklar anderledes ved misforståelse" }] }, sourceIds: ["com-teachback"] },
-        { id: "com-dialogue-check", title: "Vælg en forståelseskontrol", body: [], sourceIds: ["com-teachback"],
+        { id: "com-dialogue-check", title: "Har du forklaret det tydeligt?", body: [], sourceIds: ["com-teachback"],
           check: { id: "theory-com-teachback-choice", kind: "choice", prompt: "Hvilken formulering undersøger bedst, om din forklaring af planen var tydelig?", options: [{ id: "yes", text: "Du har vel forstået det?" }, { id: "own", text: "For at tjekke min forklaring: hvordan vil du beskrive næste skridt med egne ord?" }, { id: "repeat", text: "Gentag mine sætninger ord for ord" }], correct: "own", explanation: "Patientens egen formulering kan afsløre en misforståelse. Et ja eller ordret gentagelse beviser ikke, at planen er forstået.", concept: "Teach-back som kontrol af forklaringen", revisitStepId: "com-dialogue-teachback", sourceIds: ["com-teachback"] } },
       ],
       assessment: [
@@ -160,5 +161,6 @@ export const communicationSubject: LearningSubject = {
       ], sources: sources("isbar", "checkback", "teamwork"), review: { status: "independent-review-required", notes: ["Behandler-fordybelse. Kliniske overleveringer og lokale krav skal øves med modtagende personale. Eksempelværdier illustrerer datatyper og er ikke alene en diagnose eller behandlingstærskel."] },
     },
     ...developmentTopics,
+    healthIllness,
   ],
 };

@@ -1,3 +1,4 @@
+import { respiratoryFailureTopic } from "./respiratoryFailureContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -246,6 +247,7 @@ export const respiratoryEmergenciesSubject: LearningSubject = {
       sources: sources("gina", "copd", "gold", "nice", "abcde"),
       review: { status: "independent-review-required", notes: ["Klinisk gennemgang af udtrætning, luftfangst og alternative årsager til dyspnø er nødvendig.", "Ingen iltmål, lægemiddeldoser, NIV-kriterier eller ventilatorindstillinger er indført. Den nævnte SpO₂ er en oplyst observation i en case."] },
     },
+    respiratoryFailureTopic,
     {
       id: "acute-resp-differentials",
       title: "Fordybelse: alveoler eller perfusion?",
