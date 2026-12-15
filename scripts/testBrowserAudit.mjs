@@ -11,6 +11,7 @@ import { assertTheoryInteractionBrowser } from "./testTheoryInteractionBrowser.m
 import { assertTheoryCurriculumBrowser } from "./testTheoryCurriculumBrowser.mjs";
 import { assertTheoryExpansionBrowser } from "./testTheoryExpansionBrowser.mjs";
 import { assertTheoryScenarioBrowser } from "./testTheoryScenarioBrowser.mjs";
+import { assertTheoryDepthBrowser } from "./testTheoryDepthBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
@@ -286,6 +287,7 @@ async function run() {
       await assertTheoryCurriculumBrowser(browser, origin);
       await assertTheoryExpansionBrowser(browser, origin);
       await assertTheoryScenarioBrowser(browser, origin);
+      await assertTheoryDepthBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertDesktopBrowser(browser, origin);
@@ -294,6 +296,7 @@ async function run() {
       try {
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
         await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
+        await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
       }
       finally { await safariEngine.close(); }
     }

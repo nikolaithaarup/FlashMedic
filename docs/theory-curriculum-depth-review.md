@@ -31,6 +31,8 @@ Two concrete corrections resulted from the cross-reading:
 1. The even-count median exercise uses `12, 4, 10, 5`: the median is 7.5, while the mean is 7.75 and the midrange is 8. The fixture explicitly rejects both incorrect methods. The previous draft allowed them to arrive at the same result.
 2. The child-case reassessment summary preserves the need to hear Alex's own answers when the parent-only path was selected. Choosing to reassess is not represented as a completed successful assessment.
 
+Rendered testing also found that the generic 520 px dialog could shrink a landscape original from 504 px to 474 px on desktop. `SetupDialog` now accepts an optional maximum width, used only by the image-enlargement view; normal setup and credit dialogs retain their existing width. The media test waits for image decoding and settled layout before asserting that enlargement actually enlarges. The new distribution model also reserves space around its Reset focus outline.
+
 ## Cases and visuals
 
 The child and older-patient cases each contain three decisions and eight complete authored routes. Choices reveal observations and explanatory feedback, with explicit continue, change, undo and reset. The cases do not calculate physiological responses, award treatment points or certify competence. They reuse the existing transient state and learning-step completion semantics.

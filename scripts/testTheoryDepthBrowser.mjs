@@ -58,6 +58,7 @@ async function reachableLayout(page, rootTestId = "learning-step") {
 
 function layoutProblems(measured, strict) {
   return !measured.client || measured.horizontal > 1 || measured.innerHorizontal > 1 ||
+    !Number.isFinite(measured.actionTop) || !Number.isFinite(measured.actionBottom) ||
     measured.actionTop < 0 || measured.actionBottom > measured.height + 1 ||
     !measured.bottomReachable || (strict && measured.content > measured.client + 2);
 }
@@ -82,11 +83,23 @@ async function checkPeritoneum(page, origin, entry, engine, viewport, metrics) {
     await page.waitForFunction(id => {
       const frame = document.querySelector(`[data-testid="${id}"]`);
       const image = frame?.querySelector("img");
-      return image?.complete && image.naturalWidth === 826 && image.naturalHeight === 589;
+      const bounds = frame?.getBoundingClientRect();
+      // The image can finish decoding before the modal's onLayout callback
+      // supplies its available width. Require the final uncropped ratio too.
+      return image?.complete && image.naturalWidth === 826 && image.naturalHeight === 589 &&
+        bounds?.height > 0 && Math.abs(bounds.width / bounds.height - 826 / 589) < .01;
     }, frameId);
-    return page.getByTestId(frameId).evaluate(frame => {
-      const box = frame.getBoundingClientRect();
-      return { width: box.width, height: box.height };
+    return page.getByTestId(frameId).evaluate(async frame => {
+      let previous, result, stable = 0;
+      for (let count = 0; count < 40; count++) {
+        await new Promise(resolveFrame => requestAnimationFrame(resolveFrame));
+        const box = frame.getBoundingClientRect();
+        result = { width: box.width, height: box.height };
+        stable = previous && Math.abs(previous.width - result.width) < .1 && Math.abs(previous.height - result.height) < .1 ? stable + 1 : 0;
+        if (count >= 8 && stable >= 3) return result;
+        previous = result;
+      }
+      return result;
     });
   };
   const normal = await geometry("theory-art-frame");
@@ -96,7 +109,8 @@ async function checkPeritoneum(page, origin, entry, engine, viewport, metrics) {
   await dialog.waitFor({ state: "visible" });
   const enlarged = await geometry("theory-art-frame-enlarged");
   assert.ok(Math.abs(enlarged.width / enlarged.height - 826 / 589) < .01, "Enlarged peritoneum figure is not stretched");
-  assert.ok(enlarged.width >= normal.width - 1, "Enlargement must not make the illustration smaller");
+  metrics.push({ engine, viewport, step: entry.step.id, state: "peritoneum-enlargement-geometry", normal, enlarged });
+  assert.ok(enlarged.width >= normal.width - 1, `Enlargement must not make the illustration smaller at ${viewport.width}×${viewport.height}: ${JSON.stringify({ normal, enlarged })}`);
   const close = dialog.getByRole("button", { name: "Luk", exact: true });
   const bounds = await close.boundingBox();
   assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height + 1, "Illustration close action stays visible");
@@ -135,6 +149,7 @@ export async function assertTheoryDepthBrowser(browser, origin, engine = "chromi
   assert.equal(distribution?.step.model?.kind, "distribution");
   assert.equal(peritoneum?.step.illustration?.id, "gi-peritoneum");
   const metrics = [], failures = [], errors = [];
+  const mediaOnly = process.env.THEORY_DEPTH_MEDIA_ONLY === "1";
   let context;
   const record = async (page, entry, state, rootTestId = "learning-step", strict = true) => {
     const measured = await reachableLayout(page, rootTestId);
@@ -145,7 +160,7 @@ export async function assertTheoryDepthBrowser(browser, origin, engine = "chromi
   };
   try {
     await mkdir("artifacts", { recursive: true });
-    for (const viewport of standardSizes) for (const batch of batches) {
+    for (const viewport of mediaOnly ? [] : standardSizes) for (const batch of batches) {
       // Separate synthetic sessions per subject avoid WebKit's history-rate
       // limit and make every test begin from an uncompleted learner attempt.
       const session = await openGuest(browser, origin, viewport, errors);
@@ -236,9 +251,9 @@ export async function assertTheoryDepthBrowser(browser, origin, engine = "chromi
     }
     assert.deepEqual(errors, [], "No new-depth runtime errors in " + engine);
     assert.deepEqual(failures, [], "New-depth layout failures: " + JSON.stringify(failures));
-    console.log(`Theory depth ${engine}: all 12 new topics, ${metrics.length} rendered states, all formative/assessment answers, fixed-scale model geometry, keyboard/touch/reset, illustration enlargement and 200% text passed.`);
+    console.log(`Theory depth ${engine}: ${mediaOnly ? "focused media rerun" : "all 12 new topics with all formative/assessment answers"}, ${metrics.length} rendered states, fixed-scale model geometry, keyboard/touch/reset, illustration enlargement and 200% text passed.`);
   } finally {
-    await writeFile(`artifacts/theory-depth-${engine}.json`, JSON.stringify({ expectedTopics, metrics, failures, errors }, null, 2));
+    await writeFile(`artifacts/theory-depth-${engine}${mediaOnly ? "-media" : ""}.json`, JSON.stringify({ scope: mediaOnly ? "media-only" : "all-depth", expectedTopics, metrics, failures, errors }, null, 2));
     await context?.close();
   }
 }

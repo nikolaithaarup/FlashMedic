@@ -76,7 +76,7 @@ const s = StyleSheet.create({
   label: { color: C.accent.focus, fontSize: 13, lineHeight: 20, fontWeight: "600" },
   value: { color: C.text.primary, fontSize: 25, lineHeight: 31, fontWeight: "600", fontVariant: ["tabular-nums"] },
   control: { gap: 2 },
-  bottom: { flexDirection: "row", alignItems: "center", gap: 10 },
+  bottom: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 6 },
   limit: { flex: 1 },
   reset: { minHeight: 44, minWidth: 58, justifyContent: "center", alignItems: "center" },
   link: { color: C.accent.focus, fontSize: 13, lineHeight: 20 },

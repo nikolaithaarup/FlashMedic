@@ -80,7 +80,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
     {!assessment && detail && <Text style={s.detail} testID="illustration-detail">{detail.detail}</Text>}
     {assessment && revealed && correct && <Text style={s.detail}>{selectedRegion && selected !== correct ? "Du valgte " + selectedLetter + " · " + selectedRegion.label + ". " : ""}Korrekt: {asset.regions.find(region => region.id === correct)?.label}.</Text>}
     <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>
-    <SetupDialog visible={dialog !== null} title={dialog === "image" ? asset.title : "Illustration og licens"} onClose={() => setDialog(null)} testID="theory-art-dialog">
+    <SetupDialog visible={dialog !== null} title={dialog === "image" ? asset.title : "Illustration og licens"} onClose={() => setDialog(null)} testID="theory-art-dialog" maxWidth={dialog === "image" ? 960 : 520}>
       {dialog === "image" ? <>{assessment && !revealed && <Text style={s.instruction}>Tryk på et bogstav for at vælge området og vende tilbage til spørgsmålet.</Text>}<View onLayout={event => setDialogWidth(event.nativeEvent.layout.width)} style={[s.canvas, asset.canvasColor ? { backgroundColor: asset.canvasColor } : undefined]}>{picture(true)}</View><Text style={s.detail}>{imageDescription}</Text>{(!assessment || revealed) && regions.map(region => <Text key={region.id} style={s.detail}>{region.label}: {region.detail}</Text>)}</> : <>
         <Text style={s.detail}>{asset.attribution.title} · {asset.attribution.creator}</Text>
         <Text style={s.detail}>{asset.attribution.license}</Text><Text style={s.detail}>{asset.attribution.changes}</Text>

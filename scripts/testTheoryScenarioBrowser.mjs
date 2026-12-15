@@ -134,23 +134,56 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
       assert.equal(await page.getByTestId("learning-next").isEnabled(), true, "Historical step completion survives revisiting a case");
 
       if (viewport.width === 375) {
-        await page.evaluate(() => {
-          for (const element of document.querySelectorAll('[data-testid="learning-step"] div')) {
-            if (!element.textContent?.trim() || element.children.length) continue;
-            const style = getComputedStyle(element);
-            element.style.fontSize = parseFloat(style.fontSize) * 2 + "px";
-            if (style.lineHeight !== "normal") element.style.lineHeight = parseFloat(style.lineHeight) * 2 + "px";
+        const enlargeCaseText = async () => {
+          await page.evaluate(() => {
+            for (const element of document.querySelectorAll('[data-testid="learning-step"] div')) {
+              if (!element.textContent?.trim() || element.children.length) continue;
+              const style = getComputedStyle(element);
+              // Keep each leaf's original values: React may reuse observations
+              // and controls while inserting new feedback or summary text.
+              element.dataset.scenarioOriginalFontSize ??= style.fontSize;
+              element.dataset.scenarioOriginalLineHeight ??= style.lineHeight;
+              element.style.fontSize = parseFloat(element.dataset.scenarioOriginalFontSize) * 2 + "px";
+              if (element.dataset.scenarioOriginalLineHeight !== "normal") {
+                element.style.lineHeight = parseFloat(element.dataset.scenarioOriginalLineHeight) * 2 + "px";
+              }
+            }
+          });
+        };
+        for (const entry of entries) {
+          const scenario = entry.step.scenario;
+          await page.goto(`${origin}/#/theory?subject=${entry.subject.id}&topic=${entry.topic.id}&step=${entry.step.id}`);
+          const enlargedRoot = page.getByTestId("learning-scenario");
+          await enlargedRoot.waitFor({ state: "visible" });
+          let node = scenario.nodes.find(item => item.id === scenario.startNodeId);
+          let decisions = 0;
+          while (node.kind === "decision") {
+            assert.equal(await enlargedRoot.getByTestId("scenario-observation").innerText(), node.observation);
+            await enlargeCaseText();
+            await measure(`${entry.step.id}:200-percent-node-${node.id}`, true);
+            const choice = node.choices[0];
+            await activate(enlargedRoot.getByTestId("scenario-choice-" + choice.id));
+            await enlargedRoot.getByTestId("scenario-feedback").waitFor({ state: "visible" });
+            assert.ok((await enlargedRoot.getByTestId("scenario-feedback").innerText()).includes(choice.feedback));
+            await enlargeCaseText();
+            await measure(`${entry.step.id}:200-percent-feedback-${node.id}`, true);
+            await activate(enlargedRoot.getByTestId("scenario-continue"));
+            node = scenario.nodes.find(item => item.id === choice.nextNodeId);
+            decisions++;
           }
-        });
-        await measure("200-percent-case-text", true);
-        await root.getByTestId("scenario-choice-saturation").click();
-        await root.getByTestId("scenario-feedback").waitFor({ state: "visible" });
-        await measure("200-percent-case-feedback", true);
+          await enlargedRoot.getByTestId("scenario-summary").waitFor({ state: "visible" });
+          assert.equal(await enlargedRoot.getByTestId("scenario-observation").innerText(), node.observation);
+          assert.equal(decisions, scenario.decisions);
+          await enlargeCaseText();
+          await measure(`${entry.step.id}:200-percent-summary`, true);
+          await waitNext(true);
+          await page.screenshot({ path: `artifacts/theory-case-${scenario.id}-${engine}-text-200.png` });
+        }
       }
       await context.close(); context = null;
     }
     assert.deepEqual(errors, [], "No runtime errors in branching cases");
-    console.log(`Branching cases ${engine}: ${measurements.length} rendered states; all12paths, selection correction, undo/reset, keyboard/touch, saved completion and 200% text passed.`);
+    console.log(`Branching cases ${engine}: ${measurements.length} rendered states; all 28 authored paths across five cases, selection correction, undo/reset, keyboard/touch, saved completion and 200% text passed.`);
   } finally {
     await writeFile(`artifacts/theory-scenarios-${engine}.json`, JSON.stringify(measurements, null, 2));
     await context?.close();
