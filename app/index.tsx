@@ -633,7 +633,10 @@ export default function Index() {
             setAuthError(
               "FlashMedic kunne ikke oprette den anonyme forbindelse, som appen bruger til indhold og resultater.",
             );
-            setProfileBootstrapReady(true);
+            // Web readiness belongs to the local-profile bootstrap. A network
+            // failure must not send a returning offline learner to the welcome gate
+            // while their IndexedDB profile is still loading.
+            if (Platform.OS !== "web") setProfileBootstrapReady(true);
           }
         }
         return;

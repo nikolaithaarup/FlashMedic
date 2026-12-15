@@ -15,6 +15,7 @@ import { assertTheoryDepthBrowser } from "./testTheoryDepthBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
+import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
@@ -277,6 +278,7 @@ async function run() {
         throw error;
       } finally { await context.close(); }
     }
+    await assertProfileBootstrapBrowser(browser, origin, "chromium", theoryPreview);
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
     if (theoryPreview) {
@@ -294,6 +296,7 @@ async function run() {
     if (theoryPreview) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryPreview);
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
         await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
         await assertTheoryDepthBrowser(safariEngine, origin, "webkit");

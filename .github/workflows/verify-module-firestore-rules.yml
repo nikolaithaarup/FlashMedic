@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'app/index.tsx'
       - 'firestore.rules'
       - 'scripts/testFirestoreRules.ts'
       - 'src/features/stats/moduleProgress.ts'

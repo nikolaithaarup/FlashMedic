@@ -33,6 +33,10 @@ Two concrete corrections resulted from the cross-reading:
 
 Rendered testing also found that the generic 520 px dialog could shrink a landscape original from 504 px to 474 px on desktop. `SetupDialog` now accepts an optional maximum width, used only by the image-enlargement view; normal setup and credit dialogs retain their existing width. The media test waits for image decoding and settled layout before asserting that enlargement actually enlarges. The new distribution model also reserves space around its Reset focus outline.
 
+The full catalogue check found a font-dependent extra row in the pancreatic anatomy labels, producing 5 px of phone overflow. The introduction was shortened while retaining its mechanism and clarifying that acini are cell groups. Explicit fallback-font checks now leave 43 px of space with the three-row label layout; the fit assertion is unchanged.
+
+Extended WebKit case checks also exposed an existing offline startup race: a failed anonymous network sign-in could mark the web profile ready before its IndexedDB read finished, redirecting a returning learner to the welcome screen even though the saved profile remained intact. The failure path now leaves web readiness to the local-profile bootstrap. Native failure handling and the existing 2500 ms recovery timeout are retained. The deterministic browser regression delays only the first profile transaction's completion callback, reproduces the failure on the old export, and checks guest and two synthetic cached-account profiles on open/reload, owner-specific progress and explicit first-use choice. These cached accounts are not represented as authenticated sessions.
+
 ## Cases and visuals
 
 The child and older-patient cases each contain three decisions and eight complete authored routes. Choices reveal observations and explanatory feedback, with explicit continue, change, undo and reset. The cases do not calculate physiological responses, award treatment points or certify competence. They reuse the existing transient state and learning-step completion semantics.
@@ -48,7 +52,7 @@ The peritoneum image is the unmodified OpenStax College **2013** original under 
 - Statistics arithmetic tests cover asymmetric, even-count, negative and identical datasets, sample SD, invalid inputs and all 29 permitted slider positions.
 - Case fixtures traverse all new routes and test correction, explicit advance, undo and reset. The rendered browser walker also covers the original two-decision cases and the new three-decision cases.
 - The additional depth browser suite measures every new lesson/formative interaction and topic-test state at standard phone and desktop sizes. The model and illustration checks include 320/375/390/430 px phones, tablet, desktop, short-height screens and enlarged text. Actual command outcomes and deployed revision belong in the PR/release report.
-- The established TypeScript, lint, source/image integrity, curriculum report, progress/PWA and public-versus-theory browser gates remain required. No authentication, Firestore rule or progress schema was changed.
+- The established TypeScript, lint, source/image integrity, curriculum report, progress/PWA and public-versus-theory browser gates remain required. The web startup-order correction also runs the synthetic-profile browser regression and isolated Firestore ownership fixtures; `app/index.tsx` now triggers the existing emulator workflow. No Firestore rule, authentication authority or progress schema was changed.
 
 ## Remaining work
 
