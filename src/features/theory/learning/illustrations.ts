@@ -4,6 +4,7 @@ import { foundationIllustrations } from "./foundationIllustrations";
 import { maternalChildIllustrations } from "./maternalChildIllustrations";
 import { traumaEnvironmentIllustrations } from "./traumaEnvironmentIllustrations";
 import { clinicalPhotoIllustrations } from "./clinicalPhotoIllustrations";
+import { abdominalIllustrations } from "./abdominalIllustrations";
 
 export type MedicalIllustration = {
   id: string;
@@ -56,6 +57,7 @@ export const illustrations: Record<IllustrationId, MedicalIllustration> = {
   ...maternalChildIllustrations,
   ...traumaEnvironmentIllustrations,
   ...clinicalPhotoIllustrations,
+  ...abdominalIllustrations,
   "skin-servier": {
     id: "skin-servier",
     title: "Hudens lag og strukturer",

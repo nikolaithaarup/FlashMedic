@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { statisticsTopics } from "./statisticsContent";
 
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "methodology"): Source => ({ id, title, url, scope, checked: "2026-12-14" });
 const handbook = "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/";
@@ -115,5 +116,6 @@ export const researchSubject: LearningSubject = {
         { id: "theory-research-improvement-oral", kind: "oral", prompt: "Lav et lille forbedringsforsøg til en simulationsøvelse.", points: ["Formulér et konkret mål og en afgrænset ændring.", "Angiv en måling af den ønskede effekt og en mulig uønsket følge.", "Forklar, hvordan resultaterne afgør næste afprøvning, og hvem der skal inddrages før ændringer i patientbehandling."], explanation: "Et forsøg skal give læring om både idéens nytte og dens begrænsninger.", concept: "Forbedring i praksis", revisitStepId: "research-improvement-pdsa", sourceIds: [S.improvement.id] },
       ], sources: sources("improvement", "confounding"), review: { status: "independent-review-required", notes: ["Review af forbedringsmetode og måleeksempler. PDSA vedrører godkendte simulationsøvelser; emnet giver ingen tilladelse til uafklarede kliniske behandlingsforsøg."] },
     },
+    ...statisticsTopics,
   ],
 };

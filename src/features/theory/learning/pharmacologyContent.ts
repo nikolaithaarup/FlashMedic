@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { pharmacologyBreadthTopics } from "./pharmacologyBreadthContent";
 
 const checked = "2026-12-14";
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "physiology"): Source => ({ id, title, url, scope, checked });
@@ -740,5 +741,6 @@ export const pharmacologySubject: LearningSubject = {
       sources: sources("sensation", "painDefinition", "fentanyl", "midazolam", "sedatives", "ketamine", "administration"),
       review: { status: "independent-review-required", notes: ["Nyt Elev-emne om nociception, analgesi, sedation og dissociation. Ingen sedationsprocedure, dosis eller kompetencetildeling. Kontrollér især at patientens egen smerteoplevelse respekteres, og at bevarede reflekser ikke fremstilles som beskyttelse mod alle luftvejskomplikationer."] },
     },
+    ...pharmacologyBreadthTopics,
   ],
 };

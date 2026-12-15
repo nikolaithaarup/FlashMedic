@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { abdominalDepthTopics } from "./abdominalDepthContent";
 
 const checked = "2026-12-14";
 const ap = "https://openstax.org/books/anatomy-and-physiology-2e/pages/";
@@ -301,5 +302,6 @@ export const digestionSubject: LearningSubject = {
       sources: sources("bleeding", "haemoptysis", "bleedingSymptoms", "bleedingDiagnosis", "assessment"),
       review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem hæmatemese og hæmoptyse, betydningen af kaffegrumsudseende og kompensation ved blødning. Kildernes konkrete væske-, ilt-, transfusions- og visitationsanbefalinger er ikke overført til dette forløb."] },
     },
+    ...abdominalDepthTopics,
   ],
 };

@@ -59,7 +59,8 @@ const lines = [
   }), "",
   "## Depth and practical review still required", "",
   "- The requested minimum subject areas now have guided teaching. Some advanced material intentionally retains its Behandler or Paramediciner placement; this is not a claim that every objective is covered at Elev level.",
-  "- Further depth and learner evaluation remain useful for abdominal disease mechanisms, developmental psychology, descriptive statistics, medicine-group breadth and scenarios across patient groups. Three adult assessment cases are implemented; the branches support exploration, not clinical competence certification.",
+  "- A further 12 Elev topics now deepen abdominal disease mechanisms, developmental communication, descriptive statistics and airway/cardiorenal pharmacology. These additions address the previously named depth priorities; they do not establish exhaustive coverage of every learning objective.",
+  "- Five authored teaching cases now cover adult assessment, communication with a child and acute illness in an older patient taking regular medicines. Broader case sampling and evaluation with learners remain outstanding; exploring a branch is not clinical competence certification.",
   "- Regional treatment instructions, the adopted triage/radio procedures and supervised practical skills require separate local verification and assessment.",
   "- An educator must assess the depth of every U/NORD LUP objective. Zero unmapped legacy lessons establishes traceability, not curriculum approval or competence.", "",
   "## Evidence and limits", "",
@@ -70,6 +71,7 @@ const lines = [
   "- Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.", "",
   "- The scope and limitations of the additional AI-assisted cross-reading are recorded in [the expansion review](theory-expansion-cross-review.md).", "",
   "- Integrated case sources, authored patient values and interaction limits: [branching assessment cases](theory-scenarios-sources.md).", "",
+  "- The third depth pass is recorded in [the curriculum-depth review](theory-curriculum-depth-review.md), with source ledgers for [abdominal disease](theory-abdominal-depth-sources.md), [developmental communication](theory-development-sources.md), [descriptive statistics](theory-statistics-depth-sources.md) and [medicine groups](theory-medicine-breadth-sources.md).", "",
   "- The second Elev-depth pass and AI-assisted cross-reading are recorded in [the depth review](theory-depth-cross-review.md); additional source ledgers cover [neurology](theory-neuro-depth-sources.md) and [acute cardiac illness](theory-cardiology-depth-sources.md).", "",
 ];
 const report = lines.join("\n");

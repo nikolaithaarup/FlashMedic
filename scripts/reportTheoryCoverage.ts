@@ -23,6 +23,7 @@ const report = [
   "- [ ] Praktiske færdigheder, kørekort, certifikater og uddannelsens prøver gennemføres og vurderes uden for FlashMedic.", "",
   "## Guidede forløb under udvikling", "",
   `${learningSubjects.length} fag, ${learningTopics.length} emner og ${learningTopics.reduce((sum, topic) => sum + topic.steps.length, 0)} læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.`, "",
+  "Seneste fordybelse omfatter appendicitis, ileus, galdestenskomplikationer, pankreatitis, udviklingstilpasset kommunikation, deskriptiv statistik og lægemidlers virkning under akut sygdom. Børnekommunikation og en ældre patient med vanlig medicin indgår nu som forgrenede cases. Emne-for-emne-gennemgang af alle LUP-fagmål og uafhængig klinisk/didaktisk vurdering udestår.", "",
   "Den præcise emnedækning, spørgsmål, kilder og resterende integrationshuller findes i [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md). Tallene nedenfor beskriver det bevarede lektionsbibliotek, ikke en ny færdighedsgodkendelse.", "",
   "## Fagområder i teoribiblioteket", "",
   "| Fag | LUP-sider | Elev / Behandler / Paramediciner | Lektioner og øvelser |",

@@ -6,7 +6,12 @@ import { courseLessons, lessonById } from "../src/features/theory/lessons";
 import { parseNumber, type Answer } from "../src/features/patientCases/caseEngine";
 import type { LearningQuestion } from "../src/features/theory/learning/types";
 
-const subjects = [renalSubject, digestionSubject];
+// Preserve the original four-topic digestive contract. Newly added abdominal
+// mechanisms are checked independently by testTheoryAbdominalDepth.ts.
+const digestionBaselineIds = ["digest-food-route", "digest-accessory-organs", "digest-abdominal-assessment", "digest-bleeding-signs"];
+const digestionBaseline = digestionSubject.topics.filter(topic => digestionBaselineIds.includes(topic.id));
+assert.deepEqual(digestionBaseline.map(topic => topic.id), digestionBaselineIds);
+const subjects = [renalSubject, { ...digestionSubject, topics: digestionBaseline }];
 const questions = new Map<string, LearningQuestion>();
 for (const subject of subjects) {
   const expectedLegacyIds = courseLessons(subject.id as "renal" | "digestion").map(lesson => lesson.id).sort();

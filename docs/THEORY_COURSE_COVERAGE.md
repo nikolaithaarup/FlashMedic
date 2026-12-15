@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-27 subjects, 151 topics, 799 learning steps, 725 distinct questions, 370 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 163 topics, 871 learning steps, 785 distinct questions, 413 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-213 accessible mechanism/comparison diagrams and 3 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+259 accessible mechanism/comparison diagrams and 5 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -67,6 +67,10 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Fordøjelse og abdomen / Lever, galdeblære og pancreas | 5 | 4 | anatomy, choice, classify, oral | gi-liver, endocrine-pancreas, endocrine-islet | Independent review required |
 | Fordøjelse og abdomen / Akutte mavesmerter | 5 | 4 | choice, match, multi, oral | gi-digestive, renal-kidney | Independent review required |
 | Fordøjelse og abdomen / Blodig opkastning og melæna | 5 | 4 | choice, match, oral, short | gi-digestive, resp-airways, heart-internal | Independent review required |
+| Fordøjelse og abdomen / Appendicitis og bughinden | 6 | 4 | choice, match, oral, order | gi-digestive, gi-peritoneum, 3 diagrams | Independent review required |
+| Fordøjelse og abdomen / Ileus: når tarmpassagen svigter | 6 | 4 | choice, classify, multi, oral | gi-digestive, renal-kidney, 3 diagrams | Independent review required |
+| Fordøjelse og abdomen / Galdesten og betændelse i galdevejene | 6 | 4 | choice, match, multi, oral | gi-liver, endocrine-pancreas, 3 diagrams | Independent review required |
+| Fordøjelse og abdomen / Akut pankreatitis | 6 | 4 | choice, classify, oral, order | endocrine-pancreas, endocrine-islet, 3 diagrams | Independent review required |
 | Patientvurdering / ABCDE: vurder, handl, vurder igen | 5 | 4 | choice, match, multi, oral, order | resp-airways, neuro-brain | Independent review required |
 | Patientvurdering / Anamnesen: få forløbet frem | 5 | 4 | choice, classify, multi, oral | gi-digestive, neuro-brain | Independent review required |
 | Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli | Independent review required |
@@ -111,6 +115,8 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Farmakologi / Hjertemedicin: bremsen, knuden og kanalerne | 6 | 4 | anatomy, choice, match, multi, oral | heart-conduction, heart-internal, 3 diagrams | Independent review required |
 | Farmakologi / Fibrin: dannelse, nedbrydning og tranexamsyre | 6 | 4 | choice, match, multi, oral, order | trauma-bleeding-flow, renal-nephron, 3 diagrams | Independent review required |
 | Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, 3 diagrams | Independent review required |
+| Farmakologi / Luftvejsmedicin: muskel, inflammation og allergi | 7 | 4 | choice, match, multi, oral | resp-lungs, resp-alveoli, 4 diagrams | Independent review required |
+| Farmakologi / Diuretika, RAS-blokade og akut sygdom | 7 | 4 | choice, match, multi, oral | renal-nephron, 4 diagrams, 1 branching cases / observation panels | Independent review required |
 | Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
 | Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |
 | Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |
@@ -148,6 +154,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Kommunikation og psykologi / Krise, sorg og stress | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
 | Kommunikation og psykologi / Fordybelse: CRM og fælles situationsforståelse | 5 | 4 | choice, classify, multi, oral, order | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Fordybelse: overlevering med ISBAR | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Barnets tryghed, opmærksomhed og samregulering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Fra konkrete spørgsmål til egen deltagelse | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Kommunikationsform, sanser og ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | 4 diagrams, 1 branching cases / observation panels | Independent review required |
 | Samtykke og patientrettigheder / Information, samtykke og afslag | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Børn og unge: hvem tager stilling? | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Underretning og barnets sikkerhed | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
@@ -173,6 +182,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Læring, evidens og kvalitet / Fordybelse: hvad fortæller en positiv test? | 5 | 4 | choice, classify, number, oral | model: diagnosticTest, 2 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Fra utilsigtet hændelse til læring | 5 | 4 | choice, match, multi, oral | 2 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Afprøv en forbedring og lær af resultatet | 5 | 4 | choice, classify, oral, order | 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Gennemsnit, median og de enkelte målinger | 6 | 4 | choice, match, number, oral | model: distribution, 4 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Spredning: hvad gemmer sig bag midten? | 6 | 4 | classify, multi, number, oral | 5 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fra stikprøve til et usikkert estimat | 6 | 4 | choice, match, multi, oral | 5 diagrams | Independent review required |
 
 ## Remaining curriculum
 
@@ -212,7 +224,8 @@ Background links to related subjects are distinguished from dedicated guided cou
 ## Depth and practical review still required
 
 - The requested minimum subject areas now have guided teaching. Some advanced material intentionally retains its Behandler or Paramediciner placement; this is not a claim that every objective is covered at Elev level.
-- Further depth and learner evaluation remain useful for abdominal disease mechanisms, developmental psychology, descriptive statistics, medicine-group breadth and scenarios across patient groups. Three adult assessment cases are implemented; the branches support exploration, not clinical competence certification.
+- A further 12 Elev topics now deepen abdominal disease mechanisms, developmental communication, descriptive statistics and airway/cardiorenal pharmacology. These additions address the previously named depth priorities; they do not establish exhaustive coverage of every learning objective.
+- Five authored teaching cases now cover adult assessment, communication with a child and acute illness in an older patient taking regular medicines. Broader case sampling and evaluation with learners remain outstanding; exploring a branch is not clinical competence certification.
 - Regional treatment instructions, the adopted triage/radio procedures and supervised practical skills require separate local verification and assessment.
 - An educator must assess the depth of every U/NORD LUP objective. Zero unmapped legacy lessons establishes traceability, not curriculum approval or competence.
 
@@ -227,5 +240,7 @@ Background links to related subjects are distinguished from dedicated guided cou
 - The scope and limitations of the additional AI-assisted cross-reading are recorded in [the expansion review](theory-expansion-cross-review.md).
 
 - Integrated case sources, authored patient values and interaction limits: [branching assessment cases](theory-scenarios-sources.md).
+
+- The third depth pass is recorded in [the curriculum-depth review](theory-curriculum-depth-review.md), with source ledgers for [abdominal disease](theory-abdominal-depth-sources.md), [developmental communication](theory-development-sources.md), [descriptive statistics](theory-statistics-depth-sources.md) and [medicine groups](theory-medicine-breadth-sources.md).
 
 - The second Elev-depth pass and AI-assisted cross-reading are recorded in [the depth review](theory-depth-cross-review.md); additional source ledgers cover [neurology](theory-neuro-depth-sources.md) and [acute cardiac illness](theory-cardiology-depth-sources.md).

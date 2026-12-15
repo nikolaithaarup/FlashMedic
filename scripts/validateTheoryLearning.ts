@@ -33,6 +33,7 @@ try {
     ...localRequire("./src/features/theory/learning/maternalChildIllustrations.ts").maternalChildIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/traumaEnvironmentIllustrations.ts").traumaEnvironmentIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/clinicalPhotoIllustrations.ts").clinicalPhotoIllustrationIntegrity,
+    ...localRequire("./src/features/theory/learning/abdominalIllustrations.ts").abdominalIllustrationIntegrity,
   };
 } finally {
   if (previousPngLoader) localRequire.extensions[".png"] = previousPngLoader;
@@ -197,7 +198,9 @@ for (const subject of learningSubjects) {
     for (const id of topic.prerequisites ?? []) assert.ok(id !== topic.id && learningTopics.some(item => item.id === id), topic.id + " has an invalid prerequisite " + id);
     for (const step of topic.steps) {
       allStepIds.push(step.id);
-      assert.ok(step.title.trim() && (step.body.length > 0 || step.check) && step.body.every(paragraph => paragraph.trim().length > 0), step.id + " has neither teaching text nor a knowledge check");
+      // A focused case already contains validated observations and explanations;
+      // an extra introductory paragraph is not required above that interaction.
+      assert.ok(step.title.trim() && (step.body.length > 0 || step.check || step.scenario) && step.body.every(paragraph => paragraph.trim().length > 0), step.id + " has neither teaching text nor an authored question/case");
       assert.ok(step.sourceIds.length > 0, step.id + " lacks a medical source");
       unique(step.sourceIds, step.id + " sources");
       for (const id of step.sourceIds) assert.ok(topic.sources.some(source => source.id === id), step.id + " references missing source " + id);
@@ -210,7 +213,7 @@ for (const subject of learningSubjects) {
       }
       if (step.model) {
         assert.ok(step.model.task.trim(), step.id + " uses a model without a learning task");
-        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk", "pressureFlow"].includes(step.model.kind), step.id + " uses an unsupported model");
+        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk", "pressureFlow", "distribution"].includes(step.model.kind), step.id + " uses an unsupported model");
       }
       if (step.diagram) {
         assert.ok(["sequence", "comparison"].includes(step.diagram.kind));

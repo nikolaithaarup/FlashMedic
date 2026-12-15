@@ -7,10 +7,15 @@ import { courseLessons, lessonById, type CourseId } from "../src/features/theory
 import type { Answer } from "../src/features/patientCases/caseEngine";
 import type { LearningQuestion, LearningSubject } from "../src/features/theory/learning/types";
 
+// Developmental communication adds topics without changing these original
+// counts, linked lessons or answers. Its new contract has a separate fixture.
+const communicationBaselineIds = ["com-dialogue", "com-development", "com-crisis", "com-crm", "com-handover"];
+const communicationBaseline = communicationSubject.topics.filter(topic => communicationBaselineIds.includes(topic.id));
+assert.deepEqual(communicationBaseline.map(topic => topic.id), communicationBaselineIds);
 const batches: { subject: LearningSubject; courseId: CourseId; topics: number; steps: number; questions: number }[] = [
   { subject: geriatricsSubject, courseId: "geriatrics", topics: 5, steps: 25, questions: 25 },
   { subject: psychiatrySubject, courseId: "psychiatry", topics: 4, steps: 22, questions: 20 },
-  { subject: communicationSubject, courseId: "communication", topics: 5, steps: 26, questions: 25 },
+  { subject: { ...communicationSubject, topics: communicationBaseline }, courseId: "communication", topics: 5, steps: 26, questions: 25 },
 ];
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();

@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { developmentTopics } from "./developmentContent";
 
 const checked = "2026-12-14";
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "professional"): Source => ({ id, title, url, scope, checked });
@@ -158,5 +159,6 @@ export const communicationSubject: LearningSubject = {
         { id: "theory-com-handover-oral", kind: "oral", prompt: "Overlevér en selvvalgt patient i en kort ISBAR. Lad en kollega gentage den aftalte næste handling.", points: ["Identificér, beskriv situation og udvælg relevant baggrund.", "Angiv fund, vurdering, udvikling og vigtig usikkerhed.", "Bed om eller giv et konkret råd, afklar spørgsmål og næste ansvar."], explanation: "Brug modtagerens gentagelse som feedback. Formålet er en fælles forståelse og plan, ikke at recitere en huskeregel.", concept: "Sammenhængende struktureret overlevering", revisitStepId: "com-handover-receiver", sourceIds: ["com-isbar", "com-checkback"] },
       ], sources: sources("isbar", "checkback", "teamwork"), review: { status: "independent-review-required", notes: ["Behandler-fordybelse. Kliniske overleveringer og lokale krav skal øves med modtagende personale. Eksempelværdier illustrerer datatyper og er ikke alene en diagnose eller behandlingstærskel."] },
     },
+    ...developmentTopics,
   ],
 };

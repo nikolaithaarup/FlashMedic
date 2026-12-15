@@ -9,10 +9,12 @@ import { BalanceModels } from "./BalanceModels";
 import { HalfLifeModel } from "./HalfLifeModel";
 import { EvidenceModel } from "./EvidenceModel";
 import { PerfusionModel } from "./PerfusionModel";
+import { DistributionModel } from "./DistributionModel";
 import type { LearningModelKind } from "./types";
 
 const fmt = (value: number) => value.toLocaleString("da-DK", { maximumFractionDigits: 2 });
 export function PhysiologyModel({ kind, task }: { kind: LearningModelKind; task: string }) {
+  if (kind === "distribution") return <DistributionModel task={task} />;
   if (kind === "pressureFlow") return <PerfusionModel task={task} />;
   if (kind === "halfLife") return <HalfLifeModel task={task} />;
   if (kind === "diagnosticTest" || kind === "absoluteRisk") return <EvidenceModel key={kind} kind={kind} task={task} />;

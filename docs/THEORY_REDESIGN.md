@@ -121,3 +121,16 @@ Priority-subject and research answer fixtures are also included in `validate:the
 - Cross-device course sync and owner-scoped backup after their data contract is designed.
 - Native device/build verification before any native release; web screenshots do not certify iOS/Android behaviour.
 - Optional spaced-repetition intervals and Danish device speech are deferred until core teaching/progress is evaluated. Bookmarks, continue, glossary, weak-topic revision, targeted QBank and oral preparation are already implemented.
+
+
+## Third depth pass · December 2026
+
+Twelve additional Elev topics deepen four existing subjects without changing the prior 151 topic IDs or their steps/answer keys. The catalogue now has 27 subjects, 163 topics, 871 steps and 785 questions. The added batch covers abdominal disease, developmentally adapted communication, descriptive statistics and airway/cardiorenal medicine mechanisms. See [the depth review](theory-curriculum-depth-review.md) and the generated coverage reports for scope and outstanding review.
+
+The `distribution` model compares seven fictional exercise times on one fixed 0–40-minute axis. Moving one observation changes the mean while preserving the median in this particular dataset; the teaching material does not imply that medians are always unchanged by a new observation. Values, labels, an outlined selected bar, a keyboard/touch range control and reset provide alternatives to colour and dragging. The shared `CaseScale` remains the control implementation. A pure statistics helper has independent arithmetic fixtures, including an asymmetric even-count example that rejects the mean and midrange.
+
+Two additional authored cases cover child communication and regular medicines during acute illness in an older patient. Both have three decisions and eight possible routes. The existing transient case state and account-owned course progress are retained, with no new storage schema or backend. The browser case walker now traverses both two- and three-decision graphs and checks every branch, change, undo, reset and completion gate. This is exploration of authored observations, not a physiological simulation or treatment score.
+
+The additional peritoneum original is locally bundled under its individually verified CC BY 3.0 licence. It uses the existing enlargement, attribution and offline-asset system and cannot be selected for a scored anatomy question because its English labels reveal the structures.
+
+The public release hold remains active. This curriculum branch is separate from the narrated-heart pilot; it contains no voice audio, voice model or narration publication. Cross-device learning synchronisation is still outstanding.

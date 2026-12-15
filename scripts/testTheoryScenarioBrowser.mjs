@@ -11,7 +11,10 @@ const sizes = [
 
 export async function assertTheoryScenarioBrowser(browser, origin, engine = "chromium") {
   const entries = (await loadSubjects()).flatMap(subject => subject.topics.flatMap(topic => topic.steps.flatMap(step => step.scenario ? [{ subject, topic, step }] : [])));
-  assert.equal(entries.length, 3, "All three integrated cases must be included");
+  assert.deepEqual(entries.map(entry => entry.step.scenario.id).sort(), [
+    "assessment-case-behaviour", "assessment-case-perfusion", "assessment-case-ventilation",
+    "communication-case-child-needs", "pharm-case-illness-medicines",
+  ].sort(), "Every authored case must be included, including child and older-patient paths");
   const measurements = [], errors = [];
   let context;
   try {
@@ -63,39 +66,48 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
         assert.equal(await next.isEnabled(), false, "A new case must be explored before completing its step");
         const scenario = entry.step.scenario;
         const start = scenario.nodes.find(node => node.id === scenario.startNodeId);
-        for (const firstChoice of start.choices) {
-          await measure(entry.step.id + ":start");
-          await activate(root.getByTestId("scenario-choice-" + firstChoice.id));
-          await root.getByTestId("scenario-feedback").waitFor({ state: "visible" });
-          assert.ok((await root.getByTestId("scenario-feedback").innerText()).includes(firstChoice.feedback));
-          assert.equal(await next.isEnabled(), false, "Selecting feedback alone does not finish a case");
-          await measure(entry.step.id + ":feedback-" + firstChoice.id);
-          // A changed choice must be visible and must control the next branch.
-          await activate(root.getByRole("button", { name: "Ændr dit valg", exact: true }));
-          const different = start.choices.find(choice => choice.id !== firstChoice.id);
-          await activate(root.getByTestId("scenario-choice-" + different.id));
-          await activate(root.getByRole("button", { name: "Ændr dit valg", exact: true }));
-          await activate(root.getByTestId("scenario-choice-" + firstChoice.id));
-          await activate(root.getByTestId("scenario-continue"));
-          const branch = scenario.nodes.find(node => node.id === firstChoice.nextNodeId);
-          assert.equal(await root.getByTestId("scenario-observation").innerText(), branch.observation);
-          for (const secondChoice of branch.choices) {
-            await measure(entry.step.id + ":branch-" + branch.id);
-            await activate(root.getByTestId("scenario-choice-" + secondChoice.id));
-            await measure(entry.step.id + ":feedback-" + secondChoice.id);
-            await activate(root.getByTestId("scenario-continue"));
+        let completedPaths = 0;
+        // Traverse the rendered decision graph, including cases with more than
+        // two decisions. Undo restores the parent after every child path.
+        const explore = async (node, trail = []) => {
+          assert.equal(await root.getByTestId("scenario-observation").innerText(), node.observation);
+          if (node.kind === "summary") {
             await root.getByTestId("scenario-summary").waitFor({ state: "visible" });
             await waitNext(true);
-            assert.equal(await next.isEnabled(), true, "Summary unlocks the existing step completion action");
-            await measure(entry.step.id + ":summary-" + secondChoice.id);
+            assert.equal(trail.length, scenario.decisions);
+            await measure(entry.step.id + ":summary-" + trail.join("-"));
+            completedPaths++;
+            return;
+          }
+          for (const choice of node.choices) {
+            await measure(entry.step.id + ":branch-" + node.id);
+            await activate(root.getByTestId("scenario-choice-" + choice.id));
+            await root.getByTestId("scenario-feedback").waitFor({ state: "visible" });
+            assert.ok((await root.getByTestId("scenario-feedback").innerText()).includes(choice.feedback));
+            assert.equal(await next.isEnabled(), false, "Feedback alone cannot finish a case");
+            await measure(entry.step.id + ":feedback-" + choice.id);
+            if (node.id === start.id) {
+              // A correction must visibly change selection and govern the branch.
+              const different = node.choices.find(item => item.id !== choice.id);
+              await activate(root.getByRole("button", { name: "Ændr dit valg", exact: true }));
+              await activate(root.getByTestId("scenario-choice-" + different.id));
+              await activate(root.getByRole("button", { name: "Ændr dit valg", exact: true }));
+              await activate(root.getByTestId("scenario-choice-" + choice.id));
+            }
+            await activate(root.getByTestId("scenario-continue"));
+            const branch = scenario.nodes.find(item => item.id === choice.nextNodeId);
+            await explore(branch, [...trail, choice.id]);
             await activate(root.getByRole("button", { name: "Fortryd seneste valg i casen", exact: true }));
             await waitNext(false);
-            assert.equal(await next.isEnabled(), false, "Undo reopens the unfinished case");
-            assert.equal(await root.getByTestId("scenario-observation").innerText(), branch.observation);
+            assert.equal(await root.getByTestId("scenario-observation").innerText(), node.observation);
           }
-          await activate(root.getByRole("button", { name: "Start casen forfra", exact: true }));
-          assert.equal(await root.getByTestId("scenario-observation").innerText(), start.observation);
-        }
+        };
+        await explore(start);
+        assert.equal(completedPaths, scenario.decisions === 2 ? 4 : 8, scenario.id + ": all independent authored routes reach their summaries");
+        await activate(root.getByTestId("scenario-choice-" + start.choices[0].id));
+        await activate(root.getByTestId("scenario-continue"));
+        await activate(root.getByRole("button", { name: "Start casen forfra", exact: true }));
+        assert.equal(await root.getByTestId("scenario-observation").innerText(), start.observation);
         if (viewport.width === 390 || viewport.width === 1280 && viewport.height === 800) {
           await page.screenshot({ path: `artifacts/theory-case-${scenario.id}-${engine}-${viewport.width}.png` });
         }
