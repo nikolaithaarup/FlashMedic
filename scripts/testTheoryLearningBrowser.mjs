@@ -437,7 +437,11 @@ export async function assertTheoryLearningBrowser(browser, origin) {
     await button("Fjern bogmærke").waitFor({ state: "visible" });
     await button("Tilbage til emner").click();
     await button("Til alle fag").click();
-    await page.getByText("GEMTE EMNER", { exact: true }).waitFor({ state: "visible" });
+    await page.getByTestId("learning-bookmarks").click();
+    const savedDialog = page.getByTestId("learning-library-dialog");
+    await savedDialog.getByTestId("learning-topic-skin-layers").waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await savedDialog.waitFor({ state: "hidden" });
     await page.getByTestId("learning-resume").click();
     await waitStep(skin.steps[1]);
 

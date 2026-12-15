@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { HASH_ROUTE_EVENT } from "../../navigation/browserHistory";
 import LegacyTheoryScreen from "./LegacyTheoryScreen";
-import { LearningLibrary } from "./learning/LearningLibrary";
+import { LearningLibrary, type LibraryPosition } from "./learning/LearningLibrary";
 import { LearningPlayer } from "./learning/LearningPlayer";
-import { learningPath, parseLearningRoute, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
+import { learningPath, parseLearningRoute, learningSubjects, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
 import type { useLearningProgress } from "./learning/useLearningProgress";
 import type { Lesson } from "./types";
 import { NarratedHeartPilot } from "./narration/NarratedHeartPilot";
@@ -14,6 +14,21 @@ export default function TheoryScreen(props: Props) {
   const [route, setRoute] = useState<LearningRoute>(() => Platform.OS === "web" && typeof window !== "undefined"
     ? parseLearningRoute(window.location.hash) : props.initialRoute ?? { view: props.initialLessonId ? "legacy" : "home" });
   const { learning } = props;
+  const [position, setPosition] = useState<LibraryPosition>({ area: "all", subjectOffset: 0, topics: {} });
+  // Deep links, reloads and browser history should return to the page
+  // containing the current lesson, including topics beyond the first page.
+  useEffect(() => {
+    const subject = subjectById(route.subject), topic = topicById(route.topic);
+    if (!subject || !topic || !subject.topics.some(item => item.id === topic.id)) return;
+    setPosition(previous => {
+      const area = previous.area === "all" || previous.area === subject.area ? previous.area : subject.area;
+      const subjects = area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === area);
+      const oldLevel = previous.topics[subject.id]?.level ?? "all";
+      const level = oldLevel === "all" || oldLevel === topic.level ? oldLevel : "all";
+      const topics = subject.topics.filter(item => level === "all" || item.level === level);
+      return { area, subjectOffset: subjects.indexOf(subject), topics: { ...previous.topics, [subject.id]: { level, offset: topics.indexOf(topic) } } };
+    });
+  }, [route.subject, route.topic]);
   const navigate = useCallback((next: LearningRoute, replace = false) => {
     if (Platform.OS === "web" && typeof window !== "undefined") {
       const old = window.history.state ?? {};
@@ -45,5 +60,5 @@ export default function TheoryScreen(props: Props) {
   if (route.view === "narrated") return <NarratedHeartPilot key={props.owner + ":heart-impulse"} onBack={back} />;
   if (route.view === "legacy") return <LegacyTheoryScreen {...props} />;
   if (route.view === "topic" && subject && topic) return <LearningPlayer key={props.owner + ":" + topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
-  return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} />;
+  return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
 }

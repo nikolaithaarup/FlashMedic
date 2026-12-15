@@ -236,8 +236,13 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     await page.setViewportSize(viewports[1]);
     await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.ok(await grid.locator('[data-testid^="learning-subject-"]').count(), "Resizing a paginated library must keep subjects available");
-    await page.getByRole("button", { name: "Forrige fag", exact: true }).focus();
-    await page.keyboard.press("Enter");
+    const previousPage = page.getByRole("button", { name: "Forrige fag", exact: true });
+    while (await previousPage.isEnabled()) {
+      const current = await grid.innerText();
+      await previousPage.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, current);
+    }
     await page.getByTestId("learning-subject-" + subjects[0].id).waitFor({ state: "visible" });
     await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
     assert.deepEqual(errors, [], "No runtime errors in the expanded curriculum");

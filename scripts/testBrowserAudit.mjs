@@ -12,6 +12,7 @@ import { assertTheoryCurriculumBrowser } from "./testTheoryCurriculumBrowser.mjs
 import { assertTheoryExpansionBrowser } from "./testTheoryExpansionBrowser.mjs";
 import { assertTheoryScenarioBrowser } from "./testTheoryScenarioBrowser.mjs";
 import { assertTheoryDepthBrowser } from "./testTheoryDepthBrowser.mjs";
+import { assertTheoryLibraryBrowser } from "./testTheoryLibraryBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
@@ -287,6 +288,7 @@ async function run() {
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
     if (theoryPreview) {
+      await assertTheoryLibraryBrowser(browser, origin, "chromium");
       await assertNarrationBrowser(browser, origin);
       await assertTheoryBrowser(browser, origin);
       await assertTheoryProgressBrowser(browser, origin);
@@ -303,6 +305,7 @@ async function run() {
       const safariEngine = await webkit.launch({ headless: true });
       try {
         await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryPreview);
+        await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
         await assertNarrationBrowser(safariEngine, origin, "webkit");
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
         await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");

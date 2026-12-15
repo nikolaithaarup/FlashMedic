@@ -1,116 +1,194 @@
-import React, { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
-import { Screen, SecondaryButton, ToolPageHeader } from "../../../ui/primitives";
+import { Screen, SecondaryButton, SetupDialog, ToolPageHeader } from "../../../ui/primitives";
 import { illustrations } from "./illustrations";
 import { learningSubjects, topicById, type LearningRoute } from "./catalogue";
 import { ProgressCircle, progressColors, progressLabels } from "./ProgressCircle";
 import { topicFraction, topicState, unfinishedAttempt } from "./progress";
 import type { LearningSubject, LearningTopic, ProgressState } from "./types";
 import type { useLearningProgress } from "./useLearningProgress";
+import { TheorySelect } from "./TheorySelect";
 
-type Props = { subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void };
-export function LearningLibrary({ subject, navigate, learning, onBack }: Props) {
-  const { width, height } = useWindowDimensions();
-  const [subjectPage, setSubjectPage] = useState(0);
-  const [practicePage, setPracticePage] = useState(0);
-  const [bookmarkPage, setBookmarkPage] = useState(0);
-  const [area, setArea] = useState<LearningSubject["area"] | "all">("all");
-  const areas = [...new Set(learningSubjects.map(item => item.area))];
-  const selectedSubjects = area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === area);
-  const perPage = width >= 980 ? 6 : height < 750 ? 3 : 4;
-  const pageCount = Math.max(1, Math.ceil(selectedSubjects.length / perPage));
-  const currentPage = Math.min(subjectPage, pageCount - 1);
-  const visibleSubjects = selectedSubjects.slice(currentPage * perPage, (currentPage + 1) * perPage);
+type Area = LearningSubject["area"] | "all";
+type Level = LearningTopic["level"] | "all";
+type Position = { offset: number; level: Level };
+export type LibraryPosition = { area: Area; subjectOffset: number; topics: Record<string, Position> };
+type Props = { subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void; position: LibraryPosition; onPosition: (position: LibraryPosition) => void };
+const areas = [...new Set(learningSubjects.map(item => item.area))];
+const areaOptions = [{ value: "all" as const, label: "Alle fag" }, ...areas.map(value => ({ value, label: value }))];
+const entries = learningSubjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic })));
+
+export function LearningLibrary({ subject, navigate, learning, onBack, position, onPosition }: Props) {
+  const windowSize = useWindowDimensions();
+  const [layout, setLayout] = useState<{ width: number; height: number } | null>(null);
+  const [dialog, setDialog] = useState<"info" | "bookmarks" | "practice" | "credits" | null>(null);
+  const [linkError, setLinkError] = useState(false);
+  const scroll = useRef<ScrollView>(null);
+  const width = layout?.width ?? windowSize.width - 32;
+  const height = layout?.height ?? windowSize.height - 32;
+  // Measure the usable surface, including asymmetric safe areas and the desktop rail.
+  const columns = width >= 740 ? 2 : 1;
   const { progress, status, reload } = learning;
+  const lastTopic = topicById(progress.lastTopicId);
+  const lastSubject = lastTopic && entries.find(item => item.topic.id === lastTopic.id)?.subject;
+  const canResume = !subject && lastTopic && lastSubject && topicState(lastTopic, progress.topics[lastTopic.id]) !== "complete";
+  const needsPractice = entries.filter(item => topicState(item.topic, progress.topics[item.topic.id]) === "practice");
+  const bookmarks = entries.filter(item => progress.topics[item.topic.id]?.bookmark);
+  const current = subject ? position.topics[subject.id] ?? { offset: 0, level: "all" as const } : null;
+  const levels = subject ? [...new Set(subject.topics.map(topic => topic.level))] : [];
+  const selectedTopics = subject?.topics.filter(topic => current?.level === "all" || current?.level === topic.level) ?? [];
+  const selectedSubjects = position.area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === position.area);
+  const count = subject ? selectedTopics.length : selectedSubjects.length;
+  // Reserve room for the header, picker, pager, optional resume/pilot and utilities.
+  // Rows can grow for longer titles or larger system text; scrolling is the fallback.
+  const overhead = subject ? 180 + (subject.id === "heart" ? 64 : 0) : 208 + (canResume ? 64 : 0) + (bookmarks.length && needsPractice.length ? 44 : 0);
+  const rows = Math.max(2, Math.min(8, Math.floor((height - overhead) / (subject ? 82 : 78))));
+  const perPage = rows * columns;
+  const pageCount = Math.max(1, Math.ceil(count / perPage));
+  const offset = current?.offset ?? position.subjectOffset;
+  const page = Math.min(Math.floor(offset / perPage), pageCount - 1);
+  const visibleSubjects = selectedSubjects.slice(page * perPage, (page + 1) * perPage);
+  const visibleTopics = selectedTopics.slice(page * perPage, (page + 1) * perPage);
   const openTopic = (item: LearningTopic, inSubject: LearningSubject) => {
     const saved = progress.topics[item.id];
     const last = item.steps.find(step => step.id === saved?.lastStepId);
+    // Keep the selected topic in view when returning from a lesson or a bookmark.
+    const level = subject?.id === inSubject.id ? current?.level ?? "all" : "all";
+    const matching = inSubject.topics.filter(topic => level === "all" || topic.level === level);
+    const offset = Math.max(0, matching.findIndex(topic => topic.id === item.id));
+    onPosition({ ...position, topics: { ...position.topics, [inSubject.id]: { level, offset } } });
+    setDialog(null);
     navigate({ view: "topic", subject: inSubject.id, topic: item.id,
       ...(unfinishedAttempt(saved) ? { assessment: true } : last ? { step: last.id } : {}) });
   };
-  const lastTopic = topicById(progress.lastTopicId);
-  const lastSubject = lastTopic && learningSubjects.find(item => item.topics.some(topic => topic.id === lastTopic.id));
-  const needsPractice = learningSubjects.flatMap(item => item.topics.map(topic => ({ subject: item, topic })))
-    .filter(item => topicState(item.topic, progress.topics[item.topic.id]) === "practice");
-  const bookmarks = learningSubjects.flatMap(item => item.topics.map(topic => ({ subject: item, topic })))
-    .filter(item => progress.topics[item.topic.id]?.bookmark);
-  const pager = (page: number, pages: number, setPage: (value: number) => void, label: string) => pages > 1 && <View style={s.pager}>
-    <Pressable accessibilityRole="button" accessibilityLabel={"Forrige " + label} accessibilityState={{ disabled: page === 0 }} disabled={page === 0} onPress={() => setPage(page - 1)} style={[s.pageButton, page === 0 && s.disabled]}><Feather name="chevron-left" size={18} color={C.accent.focus} /><Text style={s.pageText}>Forrige</Text></Pressable>
-    <Text accessibilityLiveRegion="polite" style={s.meta}>{page + 1} af {pages}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={"Næste " + label} accessibilityState={{ disabled: page === pages - 1 }} disabled={page === pages - 1} onPress={() => setPage(page + 1)} style={[s.pageButton, page === pages - 1 && s.disabled]}><Text style={s.pageText}>Næste</Text><Feather name="chevron-right" size={18} color={C.accent.focus} /></Pressable>
-  </View>;
-  const topicSection = (title: string, items: { topic: LearningTopic; subject: LearningSubject }[], savedPage: number, setPage: (value: number) => void) => {
-    const pages = Math.ceil(items.length / 3), page = Math.min(savedPage, Math.max(0, pages - 1));
-    return items.length > 0 && <View style={s.section}><Text style={s.eyebrow}>{title}</Text>{items.slice(page * 3, (page + 1) * 3).map(item => topicRow(item.topic, item.subject))}{pager(page, pages, setPage, title.toLocaleLowerCase("da-DK"))}</View>;
+  const setPage = (next: number) => {
+    const offset = next * perPage;
+    if (subject && current) onPosition({ ...position, topics: { ...position.topics, [subject.id]: { ...current, offset } } });
+    else onPosition({ ...position, subjectOffset: offset });
+    scroll.current?.scrollTo({ y: 0, animated: false });
   };
-  const topicRow = (topic: LearningTopic, parent: LearningSubject, index?: number) => {
+  useEffect(() => {
+    setDialog(null);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [subject?.id]);
+
+  const pager = pageCount > 1 && <View testID="learning-library-pager" style={s.pager}>
+    <Pressable accessibilityRole="button" accessibilityLabel={"Forrige " + (subject ? "emner" : "fag")} disabled={page === 0} onPress={() => setPage(page - 1)} style={[s.pageButton, page === 0 && s.disabled]}><Feather name="chevron-left" size={20} color={C.accent.focus} /><Text style={s.pageText}>Forrige</Text></Pressable>
+    <Text accessibilityLiveRegion="polite" style={s.meta}>{page * perPage + 1}–{Math.min(count, (page + 1) * perPage)} af {count}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={"Næste " + (subject ? "emner" : "fag")} disabled={page === pageCount - 1} onPress={() => setPage(page + 1)} style={[s.pageButton, page === pageCount - 1 && s.disabled]}><Text style={s.pageText}>Næste</Text><Feather name="chevron-right" size={20} color={C.accent.focus} /></Pressable>
+  </View>;
+
+  const topicRow = (topic: LearningTopic, parent: LearningSubject, inDialog = false) => {
     const saved = progress.topics[topic.id], state = topicState(topic, saved);
     return <Pressable key={topic.id} testID={"learning-topic-" + topic.id} accessibilityRole="button" accessibilityLabel={topic.title + ". " + progressLabels[state]}
-      onPress={() => openTopic(topic, parent)} style={({ pressed }) => [s.topic, pressed && s.pressed]}>
-      <ProgressCircle fraction={topicFraction(topic, saved)} state={state} label={topic.title} />
-      <View style={s.grow}><Text style={s.topicTitle}>{index !== undefined ? `${index + 1}. ` : ""}{topic.title}</Text>
-        <Text style={s.meta}>{topic.steps.length} trin · {topic.minutes} min. · {topic.level} <Text style={{ color: progressColors[state] }}> · {progressLabels[state]}</Text></Text></View>
-      {saved?.bookmark && <Feather name="bookmark" color={C.accent.focus} size={15} />}<Feather name="chevron-right" size={19} color={C.accent.focus} />
+      onPress={() => openTopic(topic, parent)} style={({ pressed }) => [s.listRow, !inDialog && columns === 2 && s.half, pressed && s.pressed]}>
+      <ProgressCircle fraction={topicFraction(topic, saved)} state={state} label={topic.title} size={34} />
+      <View style={s.grow}><Text style={s.rowTitle}>{topic.title}</Text>
+        <Text style={s.meta}>{inDialog ? parent.title + " · " : ""}{topic.steps.length} trin · {topic.minutes} min. · {topic.level}</Text>
+        {state !== "not-started" && <Text style={[s.meta, { color: progressColors[state] }]}>{progressLabels[state]}</Text>}
+      </View>
+      {saved?.bookmark && <Feather name="bookmark" color={C.accent.focus} size={15} />}<Feather name="chevron-right" size={18} color={C.accent.focus} />
     </Pressable>;
   };
-  return <Screen width="wide" backgroundVariant="quiet" testID={subject ? "learning-subject" : "theory-library"}>
-    <ToolPageHeader compact title={subject?.title ?? "Faglig teori"} onBack={onBack} backLabel={subject ? "Til alle fag" : "Til forsiden"} />
-    <View style={s.page}>
-      {status === "error" && <View style={s.notice}><Text style={s.body}>Din fremgang kunne ikke indlæses. De gemte data er bevaret. Du kan læse videre, men nye resultater kan ikke gemmes endnu.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
-      {subject ? <>
-        <View style={s.subjectIntro}><Text style={s.eyebrow}>{subject.area.toLocaleUpperCase("da-DK")}</Text><Text style={s.body}>{subject.description}</Text></View>
-        {subject.id === "heart" && <Pressable accessibilityRole="button" accessibilityLabel="Åbn fortællepiloten Fra impuls til hjerteslag" testID="learning-open-narration" onPress={() => navigate({ view: "narrated", subject: "heart" })} style={s.resume}>
-          <Feather name="play-circle" size={24} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTÆLLEPILOT</Text><Text style={s.resumeTitle}>Fra impuls til hjerteslag</Text><Text style={s.meta}>Følg impulsen trin for trin i figuren.</Text></View><Feather name="arrow-right" size={20} color={C.accent.focus} />
+  const subjectRow = (item: LearningSubject) => {
+    const states = item.topics.map(topic => topicState(topic, progress.topics[topic.id]));
+    const state: ProgressState = states.every(value => value === "complete") ? "complete" : states.includes("practice") ? "practice" : states.every(value => value === "not-started") ? "not-started" : "learning";
+    const fraction = item.topics.reduce((sum, topic) => sum + topicFraction(topic, progress.topics[topic.id]), 0) / item.topics.length;
+    const image = illustrations[item.illustration];
+    return <Pressable key={item.id} testID={"learning-subject-" + item.id} accessibilityRole="button" accessibilityLabel={item.title + ". " + progressLabels[state]}
+      onPress={() => {
+        onPosition({ ...position, subjectOffset: selectedSubjects.indexOf(item) });
+        navigate({ view: "subject", subject: item.id });
+      }} style={({ pressed }) => [s.listRow, columns === 2 && s.half, pressed && s.pressed]}>
+      <ProgressCircle fraction={fraction} state={state} label={item.title} size={35} />
+      <View style={s.grow}><Text style={s.rowTitle}>{item.title}</Text>
+        <Text style={s.meta}>{item.topics.length} emner · {state === "not-started" ? [...new Set(item.topics.map(topic => topic.level))].join(" · ") : states.filter(value => value === "complete").length + " gennemført"}</Text>
+        {state !== "not-started" && <Text style={[s.meta, { color: progressColors[state] }]}>{progressLabels[state]}</Text>}
+      </View>
+      {columns === 2 && <View style={s.thumbnail}><Image source={image.image} accessibilityLabel={image.alt + " · " + image.attribution.creator} resizeMode="contain" style={s.thumbnailImage} /></View>}
+      <Feather name="chevron-right" size={18} color={C.accent.focus} />
+    </Pressable>;
+  };
+  const utility = (title: string, icon: React.ComponentProps<typeof Feather>["name"], action: () => void, testID: string) => <Pressable accessibilityRole="button" testID={testID} onPress={action} style={({ pressed }) => [s.utility, pressed && s.pressed]}><Feather name={icon} size={16} color={C.accent.focus} /><Text style={s.utilityText}>{title}</Text></Pressable>;
+  const syncText = learning.syncStatus === "synced" ? "Din fremgang er synkroniseret med din konto."
+    : learning.syncStatus === "pending" ? "Din fremgang gemmes på enheden og afventer synkronisering."
+    : learning.syncStatus === "partial" ? "En del af din fremgang kunne ikke synkroniseres. De lokale data er bevaret."
+    : learning.syncStatus === "unavailable" ? "Synkronisering er ikke tilgængelig. Din fremgang gemmes på enheden."
+    : "Din fremgang gemmes kun på denne enhed.";
+  const overall = subject?.topics ?? entries.map(item => item.topic);
+  const completed = overall.filter(topic => topicState(topic, progress.topics[topic.id]) === "complete").length;
+  const progressSummary = <View style={s.summary}><Text style={s.meta}>{completed} af {overall.length} emner gennemført</Text><Text testID="learning-sync-status" style={s.meta}>{learning.syncStatus === "synced" ? "Synkroniseret" : learning.syncStatus === "pending" ? "Afventer synk." : learning.syncStatus === "partial" ? "Delvis synk." : learning.syncStatus === "unavailable" ? "Kun lokalt · synk. utilgængelig" : "På enheden"}</Text></View>;
+
+  return <Screen width="wide" scroll={false} backgroundVariant="quiet" testID={subject ? "learning-subject" : "theory-library"}>
+    <View style={s.surface} onLayout={event => {
+      const { width, height } = event.nativeEvent.layout;
+      if (width > 0 && height > 0) setLayout(previous => previous?.width === width && previous.height === height ? previous : { width, height });
+    }}>
+      <ScrollView testID="learning-library-scroll" ref={scroll} style={s.scroll} contentContainerStyle={[s.page, height < 600 && s.compactPage]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>
+        <ToolPageHeader compact title={subject?.title ?? "Faglig teori"} onBack={onBack} backLabel={subject ? "Til alle fag" : "Til forsiden"} action={<Pressable accessibilityRole="button" accessibilityLabel={subject ? "Om faget" : "Om faglig teori"} testID="learning-library-info" onPress={() => setDialog("info")} style={s.icon}><Feather name="info" size={21} color={C.accent.focus} /></Pressable>} />
+        {status === "error" && <View style={s.notice}><Text style={s.body}>Din fremgang kunne ikke indlæses. De gemte data er bevaret. Du kan læse videre, men nye resultater kan ikke gemmes endnu.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
+        {canResume && <Pressable accessibilityRole="button" testID="learning-resume" accessibilityLabel={"Fortsæt: " + lastTopic.title} onPress={() => openTopic(lastTopic, lastSubject)} style={s.resume}>
+          <Feather name="play-circle" size={23} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTSÆT</Text><Text style={s.rowTitle}>{lastTopic.title}</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus} />
         </Pressable>}
-        <View style={s.topicList}>{subject.topics.map((topic, index) => topicRow(topic, subject, index))}</View>
-        <View style={s.legend}>{(["not-started", "learning", "practice", "complete"] as const).map(state => <View key={state} style={s.legendItem}><View style={[s.dot, { backgroundColor: progressColors[state] }]} /><Text style={s.meta}>{progressLabels[state]}</Text></View>)}</View>
-        <Text style={s.note}>En fyldt cirkel kræver gennemførte trin og en emnetest uden ubesvarede læringspunkter. Læsning alene tæller ikke som forståelse.</Text>
-      </> : <>
-        {lastTopic && lastSubject && topicState(lastTopic, progress.topics[lastTopic.id]) !== "complete" && <Pressable accessibilityRole="button" testID="learning-resume" onPress={() => openTopic(lastTopic, lastSubject)} style={s.resume}>
-          <Feather name="play" size={20} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTSÆT HVOR DU SLAP</Text><Text style={s.resumeTitle}>{lastTopic.title}</Text></View><Feather name="arrow-right" size={20} color={C.accent.focus} />
+        {subject?.id === "heart" && <Pressable accessibilityRole="button" accessibilityLabel="Åbn fortællepiloten Fra impuls til hjerteslag" testID="learning-open-narration" onPress={() => navigate({ view: "narrated", subject: "heart" })} style={s.resume}>
+          <Feather name="play-circle" size={23} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTÆLLEPILOT</Text><Text style={s.rowTitle}>Fra impuls til hjerteslag</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus} />
         </Pressable>}
-        <View style={s.intro}><Text style={s.eyebrow}>{area === "all" ? "FAG OG EMNER" : area.toLocaleUpperCase("da-DK")}</Text><Text style={s.body}>Fra anatomi til de fund, du møder hos patienten. Lær et trin ad gangen, og afprøv din forståelse undervejs.</Text></View>
-        {areas.length > 1 && <View style={s.areaFilters}>{(["all", ...areas] as const).map(item => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: area === item }} onPress={() => { setArea(item); setSubjectPage(0); }} style={[s.areaFilter, area === item && s.areaSelected]}><Text style={s.pageText}>{item === "all" ? "Alle fag" : item}</Text></Pressable>)}</View>}
-        <View testID="learning-subject-grid" style={[s.subjects, width >= 980 && s.twoColumns]}>{visibleSubjects.map(item => {
-          const states = item.topics.map(topic => topicState(topic, progress.topics[topic.id]));
-          const state: ProgressState = states.every(value => value === "complete") ? "complete" : states.includes("practice") ? "practice" : states.every(value => value === "not-started") ? "not-started" : "learning";
-          const fraction = item.topics.reduce((sum, topic) => sum + topicFraction(topic, progress.topics[topic.id]), 0) / item.topics.length;
-          const image = illustrations[item.illustration];
-          return <Pressable key={item.id} testID={"learning-subject-" + item.id} accessibilityRole="button" accessibilityLabel={item.title + ". " + progressLabels[state]}
-            onPress={() => navigate({ view: "subject", subject: item.id })} style={({ pressed }) => [s.subject, width >= 980 && s.subjectWide, pressed && s.pressed]}>
-            <View style={s.subjectCopy}><View style={s.subjectHeading}><ProgressCircle fraction={fraction} state={state} label={item.title} size={40} /><Text style={s.subjectTitle}>{item.title}</Text></View>
-              <Text style={s.meta}>{item.topics.length} emner · {[...new Set(item.topics.map(topic => topic.level))].join(" · ")}</Text><Text style={[s.meta, { color: progressColors[state] }]}>{progressLabels[state]}</Text></View>
-            <View style={s.thumbnail}><Image source={image.image} accessibilityLabel={image.alt} resizeMode="contain" style={s.thumbnailImage} /><Text style={s.thumbnailCredit}>{image.attribution.creator}</Text></View>
-          </Pressable>;
-        })}</View>
-        {pager(currentPage, pageCount, setSubjectPage, "fag")}
-        {topicSection("ØV VIDERE", needsPractice, practicePage, setPracticePage)}
-        {topicSection("GEMTE EMNER", bookmarks, bookmarkPage, setBookmarkPage)}
-        <Pressable accessibilityRole="button" accessibilityLabel="Åbn alle øvrige lektioner" testID="learning-open-archive" onPress={() => navigate({ view: "legacy" })} style={s.archive}>
-          <View style={s.grow}><Text style={s.archiveTitle}>Alle øvrige lektioner</Text><Text style={s.meta}>Find fag, søg i tekster, og åbn de udvidede niveauer.</Text></View><Feather name="arrow-right" size={19} color={C.accent.focus} />
-        </Pressable>
-        <Text style={s.note} testID="learning-sync-status">{learning.syncStatus === "synced"
-          ? "Din fremgang er synkroniseret med din konto."
-          : learning.syncStatus === "pending" ? "Din fremgang gemmes på enheden og afventer synkronisering."
-          : learning.syncStatus === "partial" ? "En del af din fremgang kunne ikke synkroniseres. De lokale data er bevaret."
-          : learning.syncStatus === "unavailable" ? "Synkronisering er ikke tilgængelig. Din fremgang gemmes på enheden."
-          : "Din fremgang gemmes kun på denne enhed."} Emnetesten viser, hvad du skal øve. Den dokumenterer ikke klinisk kompetence.</Text>
-      </>}
+        <View style={s.toolbar}>
+          {subject ? levels.length > 1 ? <TheorySelect label="Niveau" value={current?.level ?? "all"} testID="learning-level-select" options={[{ value: "all" as const, label: "Alle niveauer" }, ...levels.map(value => ({ value, label: value }))]} onChange={level => onPosition({ ...position, topics: { ...position.topics, [subject.id]: { level, offset: 0 } } })} /> : <Text style={s.category}>{levels[0]} · {subject.topics.length} emner</Text>
+            : <TheorySelect label="Fagområde" value={position.area} options={areaOptions} onChange={area => onPosition({ ...position, area, subjectOffset: 0 })} testID="learning-area-select" />}
+          {(!subject || levels.length > 1) && <Text style={s.count}>{count} {subject ? "emner" : "fag"}</Text>}
+        </View>
+        <View testID={subject ? "learning-topic-grid" : "learning-subject-grid"} style={[s.list, columns === 2 && s.columns]}>
+          {subject ? visibleTopics.map(topic => topicRow(topic, subject)) : visibleSubjects.map(subjectRow)}
+        </View>
+        {pager}
+        {progressSummary}
+        {!subject && <View style={s.utilities}>
+          {bookmarks.length > 0 && utility("Gemte emner (" + bookmarks.length + ")", "bookmark", () => setDialog("bookmarks"), "learning-bookmarks")}
+          {needsPractice.length > 0 && utility("Øv videre (" + needsPractice.length + ")", "rotate-ccw", () => setDialog("practice"), "learning-practice")}
+          {utility("Øvrige lektioner", "book-open", () => navigate({ view: "legacy" }), "learning-open-archive")}
+          {columns === 2 && utility("Illustrationer og licenser", "image", () => setDialog("credits"), "learning-library-credits")}
+        </View>}
+      </ScrollView>
     </View>
+    <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
+      title={dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
+      testID="learning-library-dialog">
+      {dialog === "bookmarks" || dialog === "practice" ? (dialog === "bookmarks" ? bookmarks : needsPractice).map(item => topicRow(item.topic, item.subject, true)) : dialog === "credits" ? <>
+        {[...new Set(learningSubjects.map(item => item.illustration))].map(id => {
+          const { attribution: credit } = illustrations[id];
+          return <View key={id} style={s.notice}><Text style={s.body}>{credit.title} · {credit.creator}</Text><Text style={s.meta}>{credit.license} · {credit.changes}</Text>
+            {[[credit.sourceUrl, "Original illustration"], [credit.licenseUrl, "Læs licensen"]].map(([url, label]) => <Pressable key={label} accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(url).catch(() => setLinkError(true)); }} style={s.utility}><Text style={s.pageText}>{label} ↗</Text></Pressable>)}</View>;
+        })}
+        {linkError && <Text style={s.meta}>Linket kunne ikke åbnes.</Text>}
+      </> : <>
+        <Text style={s.body}>{subject?.description ?? "Fra anatomi til de fund, du møder hos patienten. Lær et trin ad gangen, og afprøv din forståelse undervejs."}</Text>
+        {(["not-started", "learning", "practice", "complete"] as const).map(state => <View key={state} style={s.legendItem}><View style={[s.dot, { backgroundColor: progressColors[state] }]} /><Text style={s.body}>{progressLabels[state]}</Text></View>)}
+        <Text style={s.body}>En fyldt cirkel kræver gennemførte trin og en emnetest uden ubesvarede læringspunkter. Emnetesten dokumenterer ikke klinisk kompetence.</Text>
+        <Text style={s.body}>{syncText}</Text>
+        {!subject && <SecondaryButton label="Illustrationer og licenser" onPress={() => setDialog("credits")} />}
+      </>}
+    </SetupDialog>
   </Screen>;
 }
 const s = StyleSheet.create({
-  page: { width: "100%", maxWidth: 1040, alignSelf: "center", gap: 20, paddingTop: 8, paddingBottom: 20 }, grow: { flex: 1, minWidth: 0 },
-  intro: { gap: 8, maxWidth: 650 }, eyebrow: { color: C.accent.focus, fontSize: 12, fontWeight: "600", lineHeight: 18, letterSpacing: .7 },
-  body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 }, meta: { color: "#A8BDC9", fontSize: 12, lineHeight: 19 }, note: { color: "#97ADB9", fontSize: 12, lineHeight: 19, maxWidth: 720 },
-  subjects: { gap: 10 }, twoColumns: { flexDirection: "row", flexWrap: "wrap", columnGap: "4%" }, subject: { width: "100%", minWidth: 0, flexDirection: "row", minHeight: 106, alignItems: "center", borderBottomWidth: 1, borderColor: C.border.divider, paddingVertical: 10, gap: 12 }, subjectWide: { width: "48%" },
-  subjectCopy: { flex: 1, gap: 6 }, subjectHeading: { flexDirection: "row", alignItems: "center", gap: 10, paddingBottom: 4 }, subjectTitle: { flex: 1, fontSize: 21, lineHeight: 28, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.4 },
-  thumbnail: { width: 72, height: 90, borderRadius: Radii.sm, backgroundColor: "#DCE5E3", padding: 5, alignItems: "center" }, thumbnailImage: { flex: 1, width: "100%" }, thumbnailCredit: { color: "#345257", fontSize: 7, lineHeight: 9, paddingTop: 3 },
-  resume: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.border.divider }, resumeTitle: { fontSize: 17, lineHeight: 25, color: "#E2EDF0", fontWeight: "500" },
-  section: { gap: 6 }, archive: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 }, archiveTitle: { color: "#D6E4EA", fontSize: 16, lineHeight: 24, fontWeight: "500" },
-  subjectIntro: { gap: 7, maxWidth: 740 }, topicList: { gap: 0 }, topic: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 76, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.border.divider }, topicTitle: { color: "#E1ECF0", fontSize: 17, lineHeight: 24, fontWeight: "500" },
-  pressed: { opacity: .8 }, legend: { flexDirection: "row", flexWrap: "wrap", gap: 14 }, legendItem: { flexDirection: "row", alignItems: "center", gap: 6 }, dot: { width: 6, height: 6, borderRadius: 3 }, notice: { gap: 10 },
-  pager: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }, pageButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 5 }, pageText: { color: C.accent.focus, fontSize: 13, lineHeight: 20 }, disabled: { opacity: .3 }, areaFilters: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, areaFilter: { minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderRadius: Radii.sm, borderWidth: 1, borderColor: C.border.divider }, areaSelected: { backgroundColor: "#123D46", borderColor: C.accent.focus },
+  surface: { flex: 1, minHeight: 0, minWidth: 0 }, scroll: { flex: 1, minHeight: 0 },
+  page: { width: "100%", maxWidth: 1040, alignSelf: "center", gap: 8, paddingBottom: 8 }, compactPage: { gap: 6, paddingBottom: 4 }, grow: { flex: 1, minWidth: 0 },
+  eyebrow: { color: C.accent.focus, fontSize: 10, fontWeight: "700", lineHeight: 14, letterSpacing: .5 },
+  body: { color: "#BCCCD5", fontSize: 15, lineHeight: 22 }, meta: { color: "#A8BDC9", fontSize: 12, lineHeight: 17 },
+  toolbar: { width: "100%", maxWidth: 540, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 38 },
+  count: { color: "#A8BDC9", fontSize: 12, lineHeight: 17, flexShrink: 0 }, category: { color: "#A8BDC9", fontSize: 14, lineHeight: 20 },
+  list: { gap: 0 }, columns: { flexDirection: "row", flexWrap: "wrap", columnGap: "4%" },
+  listRow: { width: "100%", minWidth: 0, flexDirection: "row", minHeight: 62, alignItems: "center", borderBottomWidth: 1, borderColor: C.border.divider, paddingVertical: 8, gap: 10 },
+  half: { width: "48%" }, rowTitle: { fontSize: 16, lineHeight: 21, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.12 },
+  thumbnail: { width: 42, height: 46, borderRadius: Radii.sm, backgroundColor: "#DCE5E3", padding: 3 }, thumbnailImage: { flex: 1, width: "100%" },
+  resume: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radii.control, backgroundColor: C.accent.surface, borderWidth: 1, borderColor: C.border.divider },
+  pressed: { opacity: .8 }, notice: { gap: 6 }, icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  summary: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 5, paddingTop: 2 },
+  utilities: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, borderTopWidth: 1, borderColor: C.border.divider },
+  utility: { flexDirection: "row", alignItems: "center", minHeight: 44, gap: 6, maxWidth: "100%" }, utilityText: { color: C.accent.focus, fontSize: 13, lineHeight: 19, flexShrink: 1 },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: 10 }, dot: { width: 9, height: 9, borderRadius: 5 },
+  pager: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }, pageButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 4 }, pageText: { color: C.accent.focus, fontSize: 13, lineHeight: 20 }, disabled: { opacity: .35 },
 });
