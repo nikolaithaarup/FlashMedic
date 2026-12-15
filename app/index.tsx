@@ -35,6 +35,8 @@ import TheoryScreen from "../src/features/theory/TheoryScreen";
 import { THEORY_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
 import { lessonById } from "../src/features/theory/lessons";
 import { questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
+import { useLearningProgress } from "../src/features/theory/learning/useLearningProgress";
+import { learningConnector } from "../src/features/theory/learning/learningSync";
 import { learningPath } from "../src/features/theory/learning/catalogue";
 import { ownedPracticeReturn, practiceReturnFromHash, theoryPracticePath, validatedPracticeReturn, type TheoryPracticeContext } from "../src/features/theory/learning/practiceNavigation";
 import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
@@ -396,6 +398,11 @@ export default function Index() {
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
+  // Keep the signed-in outbox alive after leaving a lesson. A public build
+  // never reads guided storage or attaches its Firestore listener.
+  const syncLearning = useMemo(() => learningConnector(auth, db), []);
+  const courseOwner = THEORY_PREVIEW_ENABLED && (screen === "theory" || profile?.isAnonymous === false) ? trainingOwner : null;
+  const learning = useLearningProgress(courseOwner, courseOwner && profile?.isAnonymous === false ? syncLearning : undefined);
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
   const navigateDesktop = (destination: DesktopDestination) => {
@@ -1528,7 +1535,7 @@ export default function Index() {
   }
 
   if (THEORY_PREVIEW_ENABLED && screen === "theory" && trainingOwner) {
-    return <TheoryScreen key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
+    return <TheoryScreen learning={learning} key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
     return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={returnFromQuestionBank} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;

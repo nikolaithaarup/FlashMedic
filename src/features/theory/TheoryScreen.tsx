@@ -5,15 +5,15 @@ import LegacyTheoryScreen from "./LegacyTheoryScreen";
 import { LearningLibrary } from "./learning/LearningLibrary";
 import { LearningPlayer } from "./learning/LearningPlayer";
 import { learningPath, parseLearningRoute, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
-import { useLearningProgress } from "./learning/useLearningProgress";
+import type { useLearningProgress } from "./learning/useLearningProgress";
 import type { Lesson } from "./types";
 import { NarratedHeartPilot } from "./narration/NarratedHeartPilot";
 
-type Props = { owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
+type Props = { learning: ReturnType<typeof useLearningProgress>; owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 export default function TheoryScreen(props: Props) {
   const [route, setRoute] = useState<LearningRoute>(() => Platform.OS === "web" && typeof window !== "undefined"
     ? parseLearningRoute(window.location.hash) : props.initialRoute ?? { view: props.initialLessonId ? "legacy" : "home" });
-  const learning = useLearningProgress(props.owner);
+  const { learning } = props;
   const navigate = useCallback((next: LearningRoute, replace = false) => {
     if (Platform.OS === "web" && typeof window !== "undefined") {
       const old = window.history.state ?? {};

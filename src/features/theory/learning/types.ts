@@ -91,7 +91,7 @@ export type LearningSubject = {
   topics: readonly LearningTopic[];
 };
 
-/** Local learning evidence, separate from legacy read flags and all scored training. */
+/** Learning evidence, separate from legacy read flags and all scored training. */
 export type QuestionResult = { questionId: string; correct: boolean; selfAssessed: boolean; concept: string; revisitStepId: string };
 export type AssessmentAttempt = { id: string; startedAt: string; completedAt?: string; results: readonly QuestionResult[] };
 export type TopicProgress = {
@@ -100,6 +100,9 @@ export type TopicProgress = {
   lastStepId?: string;
   updatedAt: string;
   bookmark: boolean;
+  /** Independent logical times, absent on original v1 devices. */
+  bookmarkAt?: number;
+  lastStepAt?: number;
   attempts: readonly AssessmentAttempt[];
 };
 export type LearningProgress = { version: 1; topics: Record<string, TopicProgress>; lastTopicId?: string };

@@ -21,6 +21,7 @@ export function decodeLearningProgress(raw: string | null): LearningProgress {
   for (const topic of Object.values(value.topics)) {
     if (!object(topic) || !strings(topic.viewedStepIds) || !strings(topic.completedStepIds) || !timestamp(topic.updatedAt) ||
         (topic.lastStepId !== undefined && typeof topic.lastStepId !== "string") || typeof topic.bookmark !== "boolean" ||
+        [topic.bookmarkAt, topic.lastStepAt].some(time => time !== undefined && (!Number.isSafeInteger(time) || Number(time) < 0)) ||
         !Array.isArray(topic.attempts) || !topic.attempts.every(validAttempt) ||
         new Set(topic.attempts.map(attempt => attempt.id)).size !== topic.attempts.length) throw new Error("Invalid course progress");
   }
@@ -38,14 +39,20 @@ export type ProgressAction =
 export function applyProgressAction(raw: string | null, action: ProgressAction): string {
   const progress = decodeLearningProgress(raw);
   const topic = progress.topics[action.topicId] ?? blankTopic(action.now);
-  let next: TopicProgress = { ...topic, updatedAt: action.now };
+  // A new view must never resurrect a bookmark removed on another device.
+  // Freeze legacy field times before advancing this topic's activity clock.
+  const prior = progress.topics[action.topicId] ? Date.parse(topic.updatedAt) : 0;
+  const time = Math.max(Date.parse(action.now), prior + 1);
+  let next: TopicProgress = { ...topic, updatedAt: new Date(time).toISOString(),
+    bookmarkAt: topic.bookmarkAt ?? (topic.bookmark ? prior : 0),
+    lastStepAt: topic.lastStepAt ?? (topic.lastStepId ? prior : 0) };
   switch (action.kind) {
     case "view":
     case "complete-step":
-      next = { ...next, lastStepId: action.stepId, viewedStepIds: [...new Set([...topic.viewedStepIds, action.stepId])],
+      next = { ...next, lastStepId: action.stepId, lastStepAt: time, viewedStepIds: [...new Set([...topic.viewedStepIds, action.stepId])],
         completedStepIds: action.kind === "complete-step" ? [...new Set([...topic.completedStepIds, action.stepId])] : topic.completedStepIds };
       break;
-    case "bookmark": next.bookmark = action.value; break;
+    case "bookmark": next.bookmark = action.value; next.bookmarkAt = time; break;
     case "start-assessment":
       if (!topic.attempts.some(attempt => attempt.id === action.attemptId)) next.attempts = [...topic.attempts, { id: action.attemptId, startedAt: action.now, results: [] }];
       break;

@@ -17,6 +17,8 @@ import {
 } from "firebase/firestore";
 import { deviceCounters, sumDeviceCounters, type DeviceCounters } from "../src/features/stats/moduleCounters";
 
+import { testGuidedProgressSync } from "./testGuidedProgressSync";
+
 async function main() {
   const projectId = "demo-flashmedic";
   const testEnvironment = await initializeTestEnvironment({
@@ -51,6 +53,7 @@ const event = {
 };
 
 try {
+  await testGuidedProgressSync(testEnvironment);
   await testEnvironment.withSecurityRulesDisabled(async (context) => {
     const admin = context.firestore();
     await setDoc(doc(admin, "subjects/ekg/cards/card-1"), {

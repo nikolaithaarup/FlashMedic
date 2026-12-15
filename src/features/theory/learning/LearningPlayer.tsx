@@ -37,9 +37,11 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const step = topic.steps[stepIndex];
   const assessmentMode = Boolean(route.assessment);
   const attempt = saved?.attempts.at(-1);
+  const assessmentAttemptId = assessmentMode ? attempt?.id : undefined;
   const [cursor, setCursor] = useState<number | null>(null);
   const initializedAttempt = useRef<string | null>(null);
   const [answer, setAnswer] = useState<Answer>(null);
+  const [submittedHere, setSubmittedHere] = useState<{ attemptId: string; questionId: string; correct: boolean } | null>(null);
   const [checkResult, setCheckResult] = useState<QuestionResult | null>(null);
   const [completedScenarioStep, setCompletedScenarioStep] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,6 +52,10 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const heading = useRef<Text>(null);
   const currentQuestion = assessmentMode && cursor !== null && cursor < topic.assessment.length ? topic.assessment[cursor] : undefined;
   const storedResult = currentQuestion && attempt?.results.find(result => result.questionId === currentQuestion.id);
+  // A second device can submit while this one has an uncommitted draft.
+  // Never label that draft as the answer which earned the stored result.
+  const visibleAnswer = !storedResult || (submittedHere && submittedHere.attemptId === assessmentAttemptId &&
+    submittedHere.questionId === storedResult.questionId && submittedHere.correct === storedResult.correct) ? answer : null;
   const showingResult = assessmentMode && cursor === topic.assessment.length;
   const result = assessmentMode ? storedResult : checkResult;
   const question = assessmentMode ? currentQuestion : step.check;
@@ -74,7 +80,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       const element = heading.current as unknown as HTMLElement | null;
       element?.focus?.({ preventScroll: true });
     }
-  }, [step.id, currentQuestion?.id, showingResult, assessmentMode]);
+  }, [step.id, currentQuestion?.id, showingResult, assessmentMode, assessmentAttemptId]);
   async function startAssessment() {
     if (locked.current || status !== "ready") return;
     locked.current = true; setBusy(true);
@@ -98,6 +104,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     if (!attempt || status !== "ready") return;
     locked.current = true; setBusy(true);
     try {
+      setSubmittedHere({ attemptId: attempt.id, questionId: question.id, correct: evaluated.correct });
       await save({ kind: "answer", topicId: topic.id, attemptId: attempt.id, result: evaluated,
         questionIds: topic.assessment.map(item => item.id), now: new Date().toISOString() });
     } finally { locked.current = false; setBusy(false); }
@@ -176,8 +183,9 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         {missedSteps.length > 0 && <View style={s.revision}><Text style={s.note}>Du mangler at gennemføre {missedSteps.length} læringstrin.</Text><SecondaryButton label="Fortsæt læringstrinene" onPress={() => moveToStep(topic.steps.findIndex(item => item.id === missedSteps[0].id))} /></View>}
         <SecondaryButton label="Prøv emnetesten igen" onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
         {legacy && <SecondaryButton label="Træn emnet i Spørgsmålsbanken" onPress={() => onPractice(legacy, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
+        {saved?.attempts.some(item => item.id.startsWith("fork-")) && <Text style={s.note}>Du har svaret forskelligt på samme test på to enheder. Begge besvarelser er gemt som separate forsøg.</Text>}
         <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
-      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={answer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
+      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
       </View> : <View style={[s.lesson, !wide && (step.check || step.scenario) && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">

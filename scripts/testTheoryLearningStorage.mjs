@@ -265,6 +265,15 @@ export async function assertTheoryLearningStorage(browser, origin) {
       assert.equal(record.topics[seeded.topicId].completedStepIds.includes("stale-handler-must-not-save"), false);
     }
 
+    await page.evaluate(owner => window.theoryLearningStorageFixture.mount(owner), owners.a);
+    await waitForOwner(page, owners.a);
+    assert.equal(await page.evaluate(() => {
+      const fixture = window.theoryLearningStorageFixture;
+      return fixture.staleSave({ kind: "bookmark", topicId: fixture.topic.id, value: false, now: fixture.time(63) });
+    }), false, "Signing back into A must not reactivate callbacks from an older A session");
+    await page.evaluate(owner => window.theoryLearningStorageFixture.mount(owner), owners.b);
+    await waitForOwner(page, owners.b);
+
     // A late read from A must not replace B's current account state either.
     await page.evaluate(owner => { const f = window.theoryLearningStorageFixture; f.hold("read", owner); f.mount(owner); }, owners.a);
     await page.waitForFunction(() => window.theoryLearningStorageFixture.gateState("read").used);

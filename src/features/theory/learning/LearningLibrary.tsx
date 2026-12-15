@@ -91,7 +91,12 @@ export function LearningLibrary({ subject, navigate, learning, onBack }: Props) 
         <Pressable accessibilityRole="button" accessibilityLabel="Åbn alle øvrige lektioner" testID="learning-open-archive" onPress={() => navigate({ view: "legacy" })} style={s.archive}>
           <View style={s.grow}><Text style={s.archiveTitle}>Alle øvrige lektioner</Text><Text style={s.meta}>Find fag, søg i tekster, og åbn de udvidede niveauer.</Text></View><Feather name="arrow-right" size={19} color={C.accent.focus} />
         </Pressable>
-        <Text style={s.note}>Fremgang i disse forløb gemmes på denne enhed og for den aktuelle konto. Emnetesten viser, hvad du skal øve; den dokumenterer ikke klinisk kompetence.</Text>
+        <Text style={s.note} testID="learning-sync-status">{learning.syncStatus === "synced"
+          ? "Din fremgang er synkroniseret med din konto."
+          : learning.syncStatus === "pending" ? "Din fremgang gemmes på enheden og afventer synkronisering."
+          : learning.syncStatus === "partial" ? "En del af din fremgang kunne ikke synkroniseres. De lokale data er bevaret."
+          : learning.syncStatus === "unavailable" ? "Synkronisering er ikke tilgængelig. Din fremgang gemmes på enheden."
+          : "Din fremgang gemmes kun på denne enhed."} Emnetesten viser, hvad du skal øve. Den dokumenterer ikke klinisk kompetence.</Text>
       </>}
     </View>
   </Screen>;
