@@ -6,7 +6,7 @@ Status: protected review only. The owner authorised implementation and protected
 
 Open the protected preview and choose **Faglig teori → Hjerte og kredsløb → Fortællepilot**, or use `/#/theory?pilot=heart-impulse` on that preview. The public theory release gate covers this URL as well as ordinary course links. The pilot uses the existing focused desktop shell.
 
-There are eight visual stages and one immediate-feedback location check. These are transient pilot states, separate from the 151-topic course catalogue, scoring, bookmarks, resume records and completion evidence. Leaving/reloading the pilot resets its position. Existing course IDs and stored data are untouched; cross-device course synchronisation remains outstanding.
+There are eight visual stages and one immediate-feedback location check. These are transient pilot states, separate from the guided course catalogue, scoring, bookmarks, resume records and completion evidence. Leaving/reloading the pilot resets its position. Its temporary state is excluded from [guided progress synchronisation](THEORY_PROGRESS_SYNC.md).
 
 ## Teaching and accessibility
 

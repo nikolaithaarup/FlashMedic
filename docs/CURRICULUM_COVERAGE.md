@@ -18,9 +18,11 @@ Denne oversigt dokumenterer tematisk indhold i appen. Den er ikke en godkendelse
 
 ## Guidede forløb under udvikling
 
-27 fag, 179 emner og 962 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
+27 fag, 184 emner og 991 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
 
-Seneste fordybelse omfatter appendicitis, ileus, galdestenskomplikationer, pankreatitis, udviklingstilpasset kommunikation, deskriptiv statistik og lægemidlers virkning under akut sygdom. Børnekommunikation og en ældre patient med vanlig medicin indgår nu som forgrenede cases. Emne-for-emne-gennemgang af alle LUP-fagmål og uafhængig klinisk/didaktisk vurdering udestår.
+Se [gennemgangen af de enkelte U/NORD-mål](LUP_OBJECTIVES.md) for hovedforløb, GF2, merit og de opgaver, der fortsat kræver undervisning eller praktisk træning.
+
+De nye Elev-emner omfatter blandt andet meningitis, hæmatologi, binyrekrise, respirationssvigt, nyresygdom og farmakologi. Eleven kan øve prioritering af flere patienter og sammenholde monitorværdier med ændringer hos patienten. [Fremgang i guidede forløb](THEORY_PROGRESS_SYNC.md) har sin egen synkronisering i det beskyttede preview. Adgang til serveren kræver særskilt udrulning af regler.
 
 Den præcise emnedækning, spørgsmål, kilder og resterende integrationshuller findes i [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md). Tallene nedenfor beskriver det bevarede lektionsbibliotek, ikke en ny færdighedsgodkendelse.
 

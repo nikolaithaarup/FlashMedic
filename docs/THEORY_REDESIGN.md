@@ -12,7 +12,7 @@ Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW
 
 ## Architecture
 
-The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links; checking individual LUP objectives, clinical depth and practical competence remains separate work. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
+The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links. The [objective audit](LUP_OBJECTIVES.md) distinguishes explicit practice, partial coverage and tasks requiring supervised assessment. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
 `TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. Old `?lesson=` and `?course=` URLs still resolve to their original content in an enabled preview. The full legacy catalogue remains available from “Alle øvrige lektioner”. Original lessons are not silently converted into passed new topics.
 
@@ -79,7 +79,7 @@ Atomic `appStorage.updateItem` is reused: IndexedDB on web, the existing seriali
 
 The hook captures the original owner for saves and guards callbacks by generation. An outstanding save can finish for account A after switching to B, but cannot update B's screen or navigate it through the old callback. Stale callbacks cannot begin new writes. The real-hook/IndexedDB browser fixture tests these timing cases, guest use, offline writes and reconnect.
 
-The existing cloud synchronisation code was inspected. Its event schema covers flashcard attempts/baselines/mistakes; module counters and QBank have separate contracts. Course steps and oral evidence are not interchangeable with those events. This preview therefore stores course progress **locally per account**, clearly stated in the interface. It does not claim cross-device sync or inclusion in the old manual backup format. A later extension needs a versioned contract, conflict rules and emulator tests; no new infrastructure or production migration is included here.
+The protected preview adds [owner-scoped Firestore synchronisation](THEORY_PROGRESS_SYNC.md) for verified Synapse accounts. Guests keep local records. The existing per-owner v1 data is the durable source of pending changes across reloads. Server rules, transactions and isolation tests are separate from the flashcard, QBank, counter and backup contracts. Enabling server access requires a separate rules rollout.
 
 ## Editorial and clinical boundaries
 
@@ -120,14 +120,14 @@ The separate [narrated heart pilot](THEORY_NARRATION_PILOT.md) explores eight di
 
 - Independent medical, anatomical, accessibility and teaching review; learner evaluation before curriculum-wide scaling.
 - Check the depth of every mapped LUP objective with an educator; authored topic coverage does not demonstrate practical competence or a complete course approval.
-- Cross-device course sync and owner-scoped backup after their data contract is designed.
+- Verify two signed-in physical devices against an isolated backend with the reviewed rules. Manual backup support remains separate.
 - Native device/build verification before any native release; web screenshots do not certify iOS/Android behaviour.
 - Optional spaced-repetition intervals and Danish device speech are deferred until core teaching/progress is evaluated. Bookmarks, continue, glossary, weak-topic revision, targeted QBank and oral preparation are already implemented.
 
 
 ## Third depth pass · December 2026
 
-Twelve additional Elev topics deepen four existing subjects without changing the prior 151 topic IDs or their steps/answer keys. The catalogue now has 27 subjects, 163 topics, 871 steps and 785 questions. The added batch covers abdominal disease, developmentally adapted communication, descriptive statistics and airway/cardiorenal medicine mechanisms. See [the depth review](theory-curriculum-depth-review.md) and the generated coverage reports for scope and outstanding review.
+Twelve additional Elev topics deepen four existing subjects without changing the prior 151 topic IDs or their steps/answer keys. That pass brought the catalogue to 27 subjects, 163 topics, 871 steps and 785 questions. The added batch covers abdominal disease, developmentally adapted communication, descriptive statistics and airway/cardiorenal medicine mechanisms. See [the depth review](theory-curriculum-depth-review.md) and the generated coverage reports for scope and outstanding review.
 
 The `distribution` model compares seven fictional exercise times on one fixed 0–40-minute axis. Moving one observation changes the mean while preserving the median in this particular dataset; the teaching material does not imply that medians are always unchanged by a new observation. Values, labels, an outlined selected bar, a keyboard/touch range control and reset provide alternatives to colour and dragging. The shared `CaseScale` remains the control implementation. A pure statistics helper has independent arithmetic fixtures, including an asymmetric even-count example that rejects the mean and midrange.
 
@@ -135,4 +135,8 @@ Two additional authored cases cover child communication and regular medicines du
 
 The additional peritoneum original is locally bundled under its individually verified CC BY 3.0 licence. It uses the existing enlargement, attribution and offline-asset system and cannot be selected for a scored anatomy question because its English labels reveal the structures.
 
-The public release hold remains active. This curriculum branch is separate from the narrated-heart pilot; it contains no voice audio, voice model or narration publication. Cross-device learning synchronisation is still outstanding.
+## U/NORD objective review · 15 December 2026
+
+[The matrix](LUP_OBJECTIVES.md) links individual goals, levels and remaining work. [The generated inventory](THEORY_COURSE_COVERAGE.md) lists the current topics, exercises and source notes. The new cases include a second patient whose priority changes, monitor rows with three successive observations and decisions about medication history. Values and responses are authored for teaching. No treatment effects are computed.
+
+The narrated-heart pilot now shares this protected branch. It retains its manual walkthrough and private playback contract. No voice asset or provider configuration is included. The public release hold remains active.
