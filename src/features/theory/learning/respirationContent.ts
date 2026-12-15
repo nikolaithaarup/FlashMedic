@@ -509,10 +509,10 @@ export const respirationSubject: LearningSubject = {
           title: "Hvad viser pulsoximeteret?",
           body: ["Et pulsoximeter bruger lys til at anslå blodets iltmætning. Hvis patienten får ilt, kan SpO₂ se normal ud, selv om åndedragene bliver for små, og CO₂ stiger.", "Se også på vejrtrækningens dybde, frekvens og arbejde, og vurdér bevidstheden."],
           diagram: { kind: "comparison", title: "Iltning og ventilation", items: [
-            { label: "SpO₂", detail: "Hvor stor en andel af hæmoglobinet i arterieblodet bærer ilt?" },
+            { label: "SpO₂", detail: "Hvor stor en andel af hæmoglobinets iltbindingssteder er optaget af ilt?" },
             { label: "Ventilation", detail: "Kommer der luft nok til alveolerne til at udskille CO₂?" },
           ] },
-          sourceIds: ["resp-rcuk-assessment", "resp-fda-oximetry"],
+          sourceIds: ["resp-gas-transport", "resp-rcuk-assessment", "resp-fda-oximetry"],
         },
         {
           id: "resp-oximeter-quality",

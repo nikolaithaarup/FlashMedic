@@ -1,4 +1,5 @@
 import type { LearningSubject, Source } from "./types";
+import { presentationTopic } from "./presentationContent";
 import { statisticsTopics } from "./statisticsContent";
 
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "methodology"): Source => ({ id, title, url, scope, checked: "2026-12-14" });
@@ -117,5 +118,6 @@ export const researchSubject: LearningSubject = {
       ], sources: sources("improvement", "confounding"), review: { status: "independent-review-required", notes: ["Review af forbedringsmetode og måleeksempler. PDSA vedrører godkendte simulationsøvelser; emnet giver ingen tilladelse til uafklarede kliniske behandlingsforsøg."] },
     },
     ...statisticsTopics,
+    presentationTopic,
   ],
 };

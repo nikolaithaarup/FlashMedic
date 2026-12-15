@@ -1,3 +1,4 @@
+import { bariatricTraumaTopic } from "./bariatricTraumaContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -30,7 +31,7 @@ export const traumaSubject: LearningSubject = {
   id: "trauma", title: "Traumatologi",
   description: "Forbind skadesmekanisme med vævsskade, genkend truet respiration og perfusion, og følg ændringer undervejs.",
   area: "Sygdomme og patientgrupper", illustration: "body-orientation",
-  curriculum: { subject: "Traumatologi 1–3 · Sundheds- og sygdomslære 1", pages: [31, 39, 42, 44, 45], note: "Den eksisterende LUP-kobling udbygges med frakturer, indre skader og neurologiske fund. Praktisk traumetræning, lokale behandlingsbeføjelser og visitation vurderes særskilt." },
+  curriculum: { subject: "Traumatologi 1–3 · Sundheds- og sygdomslære 1 · Den bariatriske patient", pages: [31, 39, 42, 44, 45, 46], note: "Den eksisterende LUP-kobling udbygges med frakturer, indre skader og neurologiske fund. Praktisk traumetræning, lokale behandlingsbeføjelser og visitation vurderes særskilt." },
   topics: [
     {
       id: "trauma-mechanisms", title: "Fra hændelse til mulig skade",
@@ -192,5 +193,6 @@ export const traumaSubject: LearningSubject = {
       sources: sources("abdomen", "complex", "major"),
       review: { status: "independent-review-required", notes: ["Gennemgå prioritering og klinisk tydelighed i patientforløbene. Ingen FAST-, bækkenbinders-, visitations- eller kirurgisk algoritme er overført til dansk praksis."] },
     },
+    bariatricTraumaTopic,
   ],
 };

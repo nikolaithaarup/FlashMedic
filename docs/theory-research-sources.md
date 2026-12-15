@@ -34,3 +34,12 @@ All controls use the existing touch/keyboard scale; there is no persistence chan
 `scripts/testTheoryResearchContent.ts` states a positive and negative expected answer for all 24 deterministic questions independently of their implementation keys. It checks known cohorts, totals, boundaries, risk differences and NNT rounding. Oral assessment stays explicitly self-assessed.
 
 Before public release, an educator/methodologist should assess examples, wording, levels, source alignment and the accessibility of both models. The UTH material also requires a Danish legal/patient-safety check. Automated tests and AI-assisted review provide no independent professional approval. Basic statistics coverage does not claim to be a complete statistics syllabus; advanced inference, regression and real project analysis remain outside these introductory topics.
+
+## Fremlæggelse med hjælpemidler · 15. december 2026
+
+`research-presentation` støtter U/NORDs Teori og metode 1, mål 2 (s. 32), og Teori og metode 5, mål 1–2 (s. 50). Eleven tilpasser en kort fremlæggelse til nye elever og øvelsesledere, afprøver en figur og foreslår en opfølgning. Egen projektfremlæggelse og brug af egne hjælpemidler skal stadig vurderes på skolen.
+
+- [Aarhus Universitet, Studypedia · Forbered oplægget](https://studypedia.au.dk/mundtlig/forbered-oplaegget), læst 15. december 2026. Afsnit om disposition, tilhørernes forudsætninger, stikord og øvelse med feedback. Rækkefølgen spørgsmål, fund og næste skridt gælder dette talekort. Andre oplæg kan disponeres anderledes.
+- [W3C WAI · Making Events Accessible](https://www.w3.org/WAI/teach-advocate/accessible-presentations/), læst 15. december 2026. Afsnittene om læsbarhed på afstand, mængden af tekst på skærmen, uddelt materiale og mundtlig beskrivelse af figurer begrunder valg af hjælpemidler.
+- Øvelsesdata er konstrueret til undervisning. I den eksisterende model ændres søjle 7 fra 10 til 24 minutter under øvelsen. Rækken 4, 5, 6, 7, 8, 9, 24 har summen 63 og gennemsnittet 9. Den forkerte svarmulighed med gennemsnittet er matematisk rigtig, men besvarer ikke spørgsmålet om forskellen. Tiderne siger intet om årsag, behandlingskvalitet eller et tidsmål i ambulancetjenesten.
+- `scripts/testTheoryResearchContent.ts` afprøver de fire bedømte svar mod nærliggende fejl og kontrollerer figuren. Den mundtlige opgave er selvvurderet. Uafhængig didaktisk gennemgang udestår.

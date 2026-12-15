@@ -1,3 +1,4 @@
+import { ritualsTopic } from "./ritualsContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -154,5 +155,6 @@ export const geriatricsSubject: LearningSubject = {
         { id: "theory-ger-palliation-oral", kind: "oral", prompt: "Forklar, hvordan du kan rumme både et ønske om at være hjemme og en ny alvorlig forværring i din overlevering.", points: ["Beskriv patientens egne ønsker uden at omfortolke dem.", "Beskriv akut påvirkning, symptomer og respons på hjælp.", "Angiv eksisterende plan, faglige kontakter og uafklarede beslutninger."], explanation: "Konkrete oplysninger giver den ansvarlige fagperson grundlag for at afklare en plan sammen med patienten.", concept: "Ønsker og akut tilstand i samme overlevering", revisitStepId: "ger-palliation-plan", sourceIds: ["ger-palliation", "ger-treatment-choices", "ger-palliative-family"] },
       ], sources: sources("palliation", "needs", "family", "choices", "abcde"), review: { status: "independent-review-required", notes: ["Palliativt og juridisk review kræves. STPS' aktuelle afgrænsning af konkrete fravalg er kontrolleret. Ingen afgørelse om habilitet, gyldighed, genoplivning eller transport implementeres; se også Samtykke og patientrettigheder."] },
     },
+    ritualsTopic,
   ],
 };

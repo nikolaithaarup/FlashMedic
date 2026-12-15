@@ -1,3 +1,4 @@
+import { accessCulture } from "./accessCultureContent";
 import { healthIllness } from "./healthIllnessContent";
 import type { LearningSubject, Source } from "./types";
 import { developmentTopics } from "./developmentContent";
@@ -25,7 +26,7 @@ const sources = (...keys: (keyof typeof ref)[]) => keys.map(key => ref[key]);
 export const communicationSubject: LearningSubject = {
   id: "communication", title: "Kommunikation og psykologi", area: "Det præhospitale arbejde", illustration: "neuro-brain",
   description: "Gør patientens fortælling, forklaringen og teamets plan forståelige – også når alder, sprog eller krise ændrer behovet.",
-  curriculum: { subject: "Kommunikation 1–3, Psykologi E–C og Sygdomslære 1", pages: [30, 31, 36, 37, 38, 43, 44, 45, 46, 47, 49, 50, 53], note: "Tematisk LUP-kobling til patientkommunikation, udviklingspsykologi, krise og teamledelse. Samtaler, CRM og overlevering kræver træning med feedback i praksis." },
+  curriculum: { subject: "Kommunikation 1–3, Psykologi E–C, Samfundslære 2–3 og Sygdomslære 1", pages: [30, 31, 35, 36, 37, 38, 40, 43, 44, 45, 46, 47, 49, 50, 53], note: "Tematisk LUP-kobling til patientkommunikation, udviklingspsykologi, social ulighed, kultur, krise og teamledelse. Samtaler, CRM og overlevering kræver træning med feedback i praksis." },
   topics: [
     {
       id: "com-dialogue", title: "En samtale, patienten kan bruge", minutes: 5, level: "Elev", legacyLessonIds: ["patient-dialogue"],
@@ -162,5 +163,6 @@ export const communicationSubject: LearningSubject = {
     },
     ...developmentTopics,
     healthIllness,
+    accessCulture,
   ],
 };

@@ -1,3 +1,4 @@
+import { psychologyMethodsTopic } from "./psychologyMethodsContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -22,7 +23,7 @@ const sources = (...keys: (keyof typeof ref)[]) => keys.map(key => ref[key]);
 export const psychiatrySubject: LearningSubject = {
   id: "psychiatry", title: "Psykiatri", area: "Sygdomme og patientgrupper", illustration: "neuro-brain",
   description: "Beskriv psykiske symptomer, undersøg mulige somatiske årsager, og skab en respektfuld og sikker overgang til videre hjælp.",
-  curriculum: { subject: "Sundheds- og sygdomslære 4 og Psykologi", pages: [41, 42, 43, 46], note: "Tematisk LUP-kobling. Psykiatrisk undersøgelse, visitation, deeskalering og risikovurdering kræver praktisk undervisning og lokale kontaktveje." },
+  curriculum: { subject: "Sundheds- og sygdomslære 4 og Psykologi", pages: [41, 42, 43, 45, 46], note: "Tematisk LUP-kobling. Psykiatrisk undersøgelse, visitation, deeskalering og risikovurdering kræver praktisk undervisning og lokale kontaktveje." },
   topics: [
     {
       id: "psy-symptoms", title: "Sanser, tanker, stemningsleje og angst", minutes: 6, level: "Elev", legacyLessonIds: ["psychiatric-symptoms"],
@@ -134,5 +135,6 @@ export const psychiatrySubject: LearningSubject = {
         { id: "theory-psy-suicide-oral", kind: "oral", prompt: "Øv en indledning til samtalen og en kort afslutning, der gør næste skridt tydeligt.", points: ["Spørg direkte og respektfuldt uden at antage hensigt.", "Afklar aktuelle forhold og behov for somatisk og psykiatrisk hjælp.", "Beskriv aftalt sikkerhed, modtager og hvad der endnu er uafklaret."], explanation: "Øvelsen træner samtale og overlevering. Den er ikke en klinisk godkendelse af en risikovurdering.", concept: "Samtale og konkret overgang", revisitStepId: "psy-suicide-handover", sourceIds: ["psy-selfharm", "psy-asking", "psy-suicide-dk"] },
       ], sources: sources("selfharm", "suicide", "asking"), review: { status: "independent-review-required", notes: ["Behandler-fordybelse. Psykiatrisk og juridisk review kræves. Ingen score, lav/middel/høj-grænser, prognose eller automatisk afslutning. NICE NG225's behovs- og sikkerhedsfokus har forrang frem for ældre skematiske risikokategorier.", "Lægehåndbogens generalisering om hensigten ved de fleste forsøg gengives ikke. Hensigt undersøges individuelt; selvskade eller gentagne henvendelser bagatelliseres ikke. Ingen metodebeskrivelser eller uverificerede hjælpenumre indføres."] },
     },
+    psychologyMethodsTopic,
   ],
 };

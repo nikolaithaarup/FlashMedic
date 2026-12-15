@@ -10,8 +10,8 @@ const subjects = [traumaSubject, environmentSubject];
 const topics = subjects.flatMap(subject => subject.topics);
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
-assert.equal(topics.length, 13);
-assert.equal(new Set(topics.map(topic => topic.id)).size, 13);
+assert.equal(topics.length, 14);
+assert.equal(new Set(topics.map(topic => topic.id)).size, 14);
 for (const topic of topics) {
   assert.equal(topic.review.status, "independent-review-required");
   assert.ok(topic.review.notes.length > 0);
@@ -37,8 +37,10 @@ for (const topic of topics) {
     assert.equal(answerReady(question, null), false, question.id + ": unanswered task cannot count as ready");
   }
 }
-assert.equal(steps.size, 66);
-assert.equal(questions.size, 65);
+assert.equal(steps.size, 72);
+assert.equal(questions.size, 70);
+assert.equal(traumaSubject.topics.find(topic => topic.id === "trauma-bariatric")?.level, "Elev");
+assert.ok(traumaSubject.curriculum.pages.includes(46));
 assert.equal(topics.find(topic => topic.id === "trauma-head")?.level, "Elev");
 for (const id of ["trauma-spine", "environment-electrical", "environment-crush"]) {
   assert.equal(topics.find(topic => topic.id === id)?.level, "Behandler", id + ": preserve advanced legacy level");
@@ -48,6 +50,10 @@ for (const id of ["trauma-spine", "environment-electrical", "environment-crush"]
 // Each pair contains a complete correct response and a plausible complete error.
 // These regression fixtures are not independent professional clinical approval.
 const fixtures: readonly [id: string, right: Answer, wrong: Answer][] = [
+  ["theory-ba-exposure", "limited", "normal"],
+  ["theory-ba-priority", "urgent", "measure"],
+  ["theory-ba-pressure", ["over", "fit"], ["adjust", "fit"]],
+  ["theory-ba-handover", { bruise: "seen", bleed: "suspected", response: "seen" }, { bruise: "seen", bleed: "seen", response: "seen" }],
   ["theory-trauma-mechanism-check", "search", "certain"],
   ["theory-trauma-energy-ratio", 4, 2],
   ["theory-trauma-blast-match", { wave: "pressure", fragment: "penetration", throw: "blunt" }, { wave: "penetration", fragment: "pressure", throw: "blunt" }],
@@ -102,7 +108,7 @@ const fixtures: readonly [id: string, right: Answer, wrong: Answer][] = [
   ["theory-environment-crush-compartment", "distinction", "same"],
 ];
 
-assert.equal(fixtures.length, 52);
+assert.equal(fixtures.length, 56);
 assert.equal(new Set(fixtures.map(([id]) => id)).size, fixtures.length);
 for (const [id, right, wrong] of fixtures) {
   const question = questions.get(id);
@@ -123,4 +129,4 @@ for (const question of questions.values()) {
   assert.equal(assessAnswer(question, "practice").selfAssessed, true);
 }
 
-console.log(`Trauma/environment fixtures passed: ${subjects.length} subjects, ${topics.length} topics, ${steps.size} short steps, ${questions.size} questions; 52 independent right/wrong fixtures and 13 explicit oral self-assessments. Clinical approval remains outstanding.`);
+console.log(`Trauma/environment fixtures passed: ${subjects.length} subjects, ${topics.length} topics, ${steps.size} short steps, ${questions.size} questions; 56 independent right/wrong fixtures and 14 explicit oral self-assessments. Clinical approval remains outstanding.`);
