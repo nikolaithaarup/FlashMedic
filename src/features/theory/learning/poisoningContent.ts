@@ -439,9 +439,9 @@ export const poisoningSubject: LearningSubject = {
           sourceIds: [T.ethanol.id, T.ethanolChild.id, T.combination.id, T.abcde.id],
         },
         {
-          id: "tox-alcohol-glucose", title: "Leveren skal stadig holde glukosen tilgængelig",
+          id: "tox-alcohol-glucose", title: "Etanol og glukoseforsyning",
           body: ["Mellem måltider bidrager leveren til glukoseforsyningen, også ved at danne ny glukose. Etanol kan hæmme denne glukoneogenese, så risikoen for hypoglykæmi stiger ved utilstrækkelig ernæring og små reserver.", "Små børn er særligt sårbare. Lavt blodsukker kan selv ændre adfærd og bevidsthed; glukose skal vurderes som del af den systematiske undersøgelse, ikke gættes ud fra rusens udseende."],
-          illustration: { id: "gi-liver", focus: ["liver"], caption: "Leverens rolle i glukoseforsyningen er forskellig fra alkoholens direkte påvirkning af CNS." },
+          illustration: { id: "gi-liver", focus: ["liver"], caption: "Leveren bidrager til blodets glukoseforsyning." },
           sourceIds: [T.ethanol.id, T.ethanolChild.id, T.abcde.id],
         },
         {
