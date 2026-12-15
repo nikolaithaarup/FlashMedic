@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-27 subjects, 163 topics, 871 learning steps, 785 distinct questions, 413 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 167 topics, 894 learning steps, 805 distinct questions, 429 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-259 accessible mechanism/comparison diagrams and 5 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+272 accessible mechanism/comparison diagrams and 7 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -36,6 +36,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Hjerte og kredsløb / Slagvolumen og minutvolumen | 6 | 4 | choice, match, number, oral | model: cardiac | Independent review required |
 | Hjerte og kredsløb / Blodet som transportmiddel | 5 | 4 | match, multi, oral, scale | resp-alveolar-wall, model: oxygenTransport, body-cell | Independent review required |
 | Hjerte og kredsløb / Blodtryk og vævenes perfusion | 5 | 4 | choice, multi, oral, order | skin-servier | Independent review required |
+| Hjerte og kredsløb / Anæmi og akut blodtab | 6 | 4 | choice, match, multi, oral, scale | resp-alveolar-wall, model: oxygenTransport, 2 diagrams | Independent review required |
+| Hjerte og kredsløb / Blødningstendens og hæmofili | 5 | 4 | choice, classify, oral, short | locomotor-joint, 2 diagrams | Independent review required |
+| Hjerte og kredsløb / Leukæmi og neutropeni | 6 | 4 | choice, match, multi, oral | locomotor-bone, 2 diagrams, 1 branching cases / observation panels | Independent review required |
 | Bevægeapparatet / Knoglen er levende væv | 4 | 3 | anatomy, multi, oral | body-orientation, locomotor-bone | Independent review required |
 | Bevægeapparatet / Led, ledbånd og sener | 4 | 3 | anatomy, match, short | locomotor-joint, locomotor-muscle, body-orientation | Independent review required |
 | Bevægeapparatet / Fra nervesignal til muskelkraft | 4 | 4 | choice, classify, oral, order | locomotor-muscle, locomotor-fibers | Independent review required |
@@ -44,7 +47,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Respiration / Tryk, bevægelse og arbejde | 6 | 3 | choice, classify, oral, order | resp-pleura, resp-alveoli, resp-alveolar-wall | Independent review required |
 | Respiration / Hvor meget luft når frem? | 6 | 4 | choice, classify, number, oral | resp-lungs, resp-airways, resp-alveoli, model: ventilation | Independent review required |
 | Respiration / Luft og blod skal mødes | 5 | 3 | choice, classify, match, oral | resp-alveolar-wall, heart-internal, resp-lungs | Independent review required |
-| Respiration / SpO₂, CO₂ og patienten | 6 | 4 | choice, multi, oral | resp-alveolar-wall, resp-lungs, neuro-brain-sagittal | Independent review required |
+| Respiration / SpO₂, CO₂ og patienten | 6 | 4 | choice, multi, oral | resp-alveolar-wall, resp-lungs, neuro-brain-sagittal, 2 diagrams | Independent review required |
 | Nervesystemet / Find vej i nervesystemet | 6 | 3 | anatomy, classify, match, oral | neuro-brain-sagittal, neuro-brain | Independent review required |
 | Nervesystemet / Fra sanseindtryk til svar | 7 | 3 | anatomy, classify, oral, order | neuro-neuron, neuro-brain-sagittal | Independent review required |
 | Nervesystemet / Regulering uden at tænke over det | 5 | 3 | choice, classify, oral | neuro-brain-sagittal, heart-conduction | Independent review required |
@@ -73,7 +76,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Fordøjelse og abdomen / Akut pankreatitis | 6 | 4 | choice, classify, oral, order | endocrine-pancreas, endocrine-islet, 3 diagrams | Independent review required |
 | Patientvurdering / ABCDE: vurder, handl, vurder igen | 5 | 4 | choice, match, multi, oral, order | resp-airways, neuro-brain | Independent review required |
 | Patientvurdering / Anamnesen: få forløbet frem | 5 | 4 | choice, classify, multi, oral | gi-digestive, neuro-brain | Independent review required |
-| Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli | Independent review required |
+| Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli, 1 diagrams | Independent review required |
 | Patientvurdering / Fordybelse: ilt hele vejen til vævene | 5 | 4 | choice, classify, number, oral | resp-alveolar-wall, heart-internal, model: oxygenTransport | Independent review required |
 | Patientvurdering / Når første indtryk vildleder | 7 | 4 | choice, classify, match, multi, oral | model: pressureFlow, 2 diagrams, 3 branching cases / observation panels | Independent review required |
 | Akut hjertesygdom / Koronar iskæmi og akut koronart syndrom | 5 | 4 | choice, match, multi, oral | heart-internal, resp-lungs, resp-alveolar-wall | Independent review required |
@@ -92,7 +95,8 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Hjertestop og genoplivning / Fordybelse: efter genoprettet cirkulation | 5 | 4 | choice, multi, oral, short | heart-internal, resp-alveoli, neuro-brain | Independent review required |
 | Infektion og hygiejne / Mikroorganismer møder kroppens forsvar | 6 | 4 | choice, classify, multi, oral | body-cell, skin-epidermis, clinical-leg-redness | Independent review required |
 | Infektion og hygiejne / Bryd smittekæden under arbejdet | 5 | 4 | choice, classify, multi, oral, order | skin-servier, resp-airways | Independent review required |
-| Infektion og hygiejne / Infektion med tegn på organpåvirkning | 6 | 4 | choice, match, multi, oral | neuro-brain, renal-kidney | Independent review required |
+| Infektion og hygiejne / Infektion med tegn på organpåvirkning | 6 | 4 | choice, match, multi, oral | neuro-brain, renal-kidney, 1 diagrams | Independent review required |
+| Infektion og hygiejne / Meningitis og meningokoksygdom | 6 | 4 | choice, match, multi, oral | neuro-brain-sagittal, 2 diagrams, 1 branching cases / observation panels | Independent review required |
 | Traumatologi / Fra hændelse til mulig skade | 5 | 4 | choice, match, number, oral | trauma-energy-graph, skin-servier, resp-alveoli, body-orientation | Independent review required |
 | Traumatologi / Blødning og truet perfusion | 5 | 4 | choice, multi, oral, order | trauma-bleeding-flow, skin-servier, body-orientation, skin-epidermis | Independent review required |
 | Traumatologi / Thorax: luft, blod og tryk | 5 | 4 | choice, match, multi, oral, order | resp-pleura, trauma-pleural-comparison, heart-internal, resp-alveolar-wall | Independent review required |
@@ -129,7 +133,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Det syge barn / Feber og tegn på alvorlig sygdom | 5 | 4 | choice, match, multi, oral | neuro-brain-sagittal, skin-servier | Independent review required |
 | Det syge barn / Kramper: tid, årsag og opvågning | 5 | 4 | choice, match, multi, number, oral | neuro-brain, resp-airways | Independent review required |
 | Det syge barn / Væskemangel: fra tab til perfusion | 5 | 4 | choice, classify, multi, number, oral | gi-digestive, renal-kidney | Independent review required |
-| Det syge barn / Fordybelse: stridor, bronkiolitis og udtrætning | 5 | 4 | choice, classify, match, multi, oral | resp-airways, resp-alveoli | Independent review required |
+| Det syge barn / Fordybelse: stridor, bronkiolitis og udtrætning | 5 | 4 | choice, classify, match, multi, oral | resp-airways, resp-alveoli, 1 diagrams | Independent review required |
 | Det syge barn / Barnets perfusion: tryk, flow og kompensation | 6 | 4 | choice, match, multi, number, oral | heart-internal, skin-servier, 3 diagrams | Independent review required |
 | Det syge barn / Når respiration og kredsløb svigter sammen | 6 | 4 | choice, match, multi, oral, order | resp-alveoli, heart-internal, 3 diagrams | Independent review required |
 | Graviditet og fødsel / Graviditetens ændringer hos moderen | 5 | 4 | choice, match, multi, oral, order | obstetric-fetus, heart-internal, resp-pleura, 1 diagrams | Independent review required |

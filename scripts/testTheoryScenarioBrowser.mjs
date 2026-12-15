@@ -11,10 +11,17 @@ const sizes = [
 
 export async function assertTheoryScenarioBrowser(browser, origin, engine = "chromium") {
   const entries = (await loadSubjects()).flatMap(subject => subject.topics.flatMap(topic => topic.steps.flatMap(step => step.scenario ? [{ subject, topic, step }] : [])));
-  assert.deepEqual(entries.map(entry => entry.step.scenario.id).sort(), [
-    "assessment-case-behaviour", "assessment-case-perfusion", "assessment-case-ventilation",
-    "communication-case-child-needs", "pharm-case-illness-medicines",
-  ].sort(), "Every authored case must be included, including child and older-patient paths");
+  // Keep the earlier cases and route counts under regression coverage. New cases
+  // are discovered from the catalogue, independent of subject order or branch width.
+  const expectedPaths = {
+    "assessment-case-behaviour": 4, "assessment-case-perfusion": 4, "assessment-case-ventilation": 4,
+    "communication-case-child-needs": 8, "pharm-case-illness-medicines": 8,
+    "infection-case-headache": 4, "blood-case-chemotherapy": 4,
+  };
+  const ids = new Set(entries.map(entry => entry.step.scenario.id));
+  assert.equal(ids.size, entries.length, "Each branching case needs its own ID");
+  for (const id of Object.keys(expectedPaths)) assert.ok(ids.has(id), "Missing authored case " + id);
+  let routes = 0;
   const measurements = [], errors = [];
   let context;
   try {
@@ -79,11 +86,27 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
             completedPaths++;
             return;
           }
+          if (node.choices.some(choice => choice.trend)) {
+            const monitor = root.getByTestId("scenario-monitor");
+            assert.equal(await monitor.getByRole("button").count(), node.choices.length);
+            for (const { id, label, trend } of node.choices) {
+              const row = monitor.getByTestId("scenario-choice-" + id);
+              assert.equal(await row.getAttribute("aria-label"), label + ", fra før til nu, " + trend.values.join(", ") + " " + trend.unit);
+              const visible = (await row.innerText()).replace(/\s/g, "");
+              assert.ok(visible.includes(trend.values.join("→")), label + " must display the ordered readings");
+              assert.ok(visible.includes(trend.unit), label + " must display the unit");
+              const box = await row.boundingBox();
+              assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= viewport.width + 1);
+            }
+          }
           for (const choice of node.choices) {
             await measure(entry.step.id + ":branch-" + node.id);
             await activate(root.getByTestId("scenario-choice-" + choice.id));
             await root.getByTestId("scenario-feedback").waitFor({ state: "visible" });
             assert.ok((await root.getByTestId("scenario-feedback").innerText()).includes(choice.feedback));
+            if (choice.trend) {
+              assert.ok((await root.getByTestId("scenario-feedback").innerText()).includes(choice.trend.values.join(" → ")), "Keep the selected trend with its explanation");
+            }
             assert.equal(await next.isEnabled(), false, "Feedback alone cannot finish a case");
             await measure(entry.step.id + ":feedback-" + choice.id);
             if (node.id === start.id) {
@@ -103,7 +126,9 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
           }
         };
         await explore(start);
-        assert.equal(completedPaths, scenario.decisions === 2 ? 4 : 8, scenario.id + ": all independent authored routes reach their summaries");
+        assert.ok(completedPaths >= 2, scenario.id + " must have distinct routes");
+        if (expectedPaths[scenario.id]) assert.equal(completedPaths, expectedPaths[scenario.id], scenario.id + ": all authored routes reach their summaries");
+        if (viewport === sizes[0]) routes += completedPaths;
         await activate(root.getByTestId("scenario-choice-" + start.choices[0].id));
         await activate(root.getByTestId("scenario-continue"));
         await activate(root.getByRole("button", { name: "Start casen forfra", exact: true }));
@@ -113,7 +138,7 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
         }
       }
       // Reload resets only the transient branch, not previously saved learning evidence.
-      const firstEntry = entries[0];
+      const firstEntry = entries.find(entry => entry.step.scenario.id === "assessment-case-ventilation");
       const url = `${origin}/#/theory?subject=${firstEntry.subject.id}&topic=${firstEntry.topic.id}&step=${firstEntry.step.id}`;
       await page.goto(url);
       const root = page.getByTestId("learning-scenario");
@@ -183,7 +208,7 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
       await context.close(); context = null;
     }
     assert.deepEqual(errors, [], "No runtime errors in branching cases");
-    console.log(`Branching cases ${engine}: ${measurements.length} rendered states; all 28 authored paths across five cases, selection correction, undo/reset, keyboard/touch, saved completion and 200% text passed.`);
+    console.log(`Branching cases ${engine}: ${measurements.length} rendered states; all ${routes} authored paths across ${entries.length} cases, interactive monitor trends, selection correction, undo/reset, keyboard/touch, saved completion and 200% text passed.`);
   } finally {
     await writeFile(`artifacts/theory-scenarios-${engine}.json`, JSON.stringify(measurements, null, 2));
     await context?.close();

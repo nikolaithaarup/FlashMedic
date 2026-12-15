@@ -506,20 +506,22 @@ export const respirationSubject: LearningSubject = {
         },
         {
           id: "resp-oximeter-limit",
-          title: "SpO₂ er én del af billedet",
-          body: [
-            "Et pulsoximeter bruger lys til at estimere arteriel iltsaturation. Det måler ikke CO₂. Ved ilttilskud kan SpO₂ fortsat se normal ud, selv om ventilationen er utilstrækkelig og CO₂ stiger.",
-            "En tilfredsstillende SpO₂ kan derfor ikke stå alene som bevis på tilstrækkelig respiration. Beskriv også respirationsarbejde, dybde, frekvens og bevidsthed.",
-          ],
+          title: "Hvad viser pulsoximeteret?",
+          body: ["Et pulsoximeter bruger lys til at anslå blodets iltmætning. Hvis patienten får ilt, kan SpO₂ se normal ud, selv om åndedragene bliver for små, og CO₂ stiger.", "Se også på vejrtrækningens dybde, frekvens og arbejde, og vurdér bevidstheden."],
+          diagram: { kind: "comparison", title: "Iltning og ventilation", items: [
+            { label: "SpO₂", detail: "Hvor stor en andel af hæmoglobinet i arterieblodet bærer ilt?" },
+            { label: "Ventilation", detail: "Kommer der luft nok til alveolerne til at udskille CO₂?" },
+          ] },
           sourceIds: ["resp-rcuk-assessment", "resp-fda-oximetry"],
         },
         {
           id: "resp-oximeter-quality",
           title: "Passer målingen til patienten?",
-          body: [
-            "Bevægelse, kolde fingre og dårlig perifer perfusion kan gøre målingen usikker. Hudpigmentering kan også påvirke nøjagtigheden; et tilsyneladende beroligende tal må ikke tilsidesætte tegn på sygdom.",
-            "Vurdér signalets stabilitet og målebetingelserne. Sammenhold tallet med patienten og udviklingen frem for at vælge den pæneste enkeltmåling.",
-          ],
+          body: ["Bevægelse, kolde fingre og nedsat blodgennemstrømning kan gøre målingen usikker. Hudpigmentering kan også påvirke nøjagtigheden.", "Tag tegn på sygdom alvorligt, selv når målingen ser normal ud."],
+          diagram: { kind: "comparison", title: "To spørgsmål ved en uventet værdi", items: [
+            { label: "Signal", detail: "Er signalet stabilt, og ligger hånden stille?" },
+            { label: "Patient", detail: "Hvordan har vejrtrækning og kontakt ændret sig?" },
+          ] },
           sourceIds: ["resp-fda-oximetry"],
         },
         {

@@ -1,3 +1,4 @@
+import { haematologyTopics } from "./haematologyContent";
 import type { LearningSubject, Source } from "./types";
 
 // Original Danish teaching text. Existing lessons and scored QBank items remain
@@ -111,13 +112,13 @@ const sources = (...keys: (keyof typeof references)[]): readonly Source[] => key
 export const heartSubject: LearningSubject = {
   id: "heart",
   title: "Hjerte og kredsløb",
-  description: "Følg blodet, forstå pumpen, og forbind målinger med vævenes blodforsyning.",
+  description: "Følg blodet gennem hjertet, og undersøg ilttransport, blødning og blodsygdomme.",
   area: "Kroppen og dens funktion",
   illustration: "heart-internal",
   curriculum: {
-    subject: "Sundheds- og sygdomslære 1–2",
-    pages: [31, 34],
-    note: "Tematisk kobling til U/NORD LUP. Anatomi, fysiologi og vurderingsprincipper; ingen regional behandlingsinstruks.",
+    subject: "Sundheds- og sygdomslære 1–3 · Traumatologi 1",
+    pages: [31, 34, 39],
+    note: "Anatomi, fysiologi og vurdering af kredsløb og blodsygdomme. Behandling følger lokal instruks.",
   },
   topics: [
     {
@@ -827,5 +828,6 @@ export const heartSubject: LearningSubject = {
         notes: ["Få en kliniker til at gennemgå kompensation, perfusionstegn og casernes kontekst; fundene må ikke blive en selvstændig diagnostisk algoritme.", "ESICM 2025 bruges til princippet om gentagen perfusionsvurdering. Den ældre konsensus bruges kun til grundlæggende shockmekanismer; ingen behandlingsanbefalinger fra 2014 er overført.", "Der angives ingen væskeordination, regional visitation, shockgrænse eller kompetenceafhængig behandling."],
       },
     },
+    ...haematologyTopics,
   ],
 };

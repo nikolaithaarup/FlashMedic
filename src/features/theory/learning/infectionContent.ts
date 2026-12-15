@@ -1,3 +1,4 @@
+import { meningitisTopic } from "./meningitisContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -26,7 +27,7 @@ export const infectionSubject: LearningSubject = {
   id: "infection", title: "Infektion og hygiejne",
   description: "Forstå kroppens forsvar, bryd smitteveje, og genkend infektion med akut organpåvirkning.",
   area: "Sygdomme og patientgrupper", illustration: "resp-alveolar-wall",
-  curriculum: { subject: "Sundheds- og sygdomslære 2–3 · Præhospitalt virke 1–3", pages: [30, 34, 35, 38, 39], note: "Alle tre emner bevarer Elev-niveau. Hygiejne følger SSI's generelle principper; lokale instrukser konkretiserer arbejdsgange, behandling og visitation." },
+  curriculum: { subject: "Sundheds- og sygdomslære 2–4 · Præhospitalt virke 1–3", pages: [30, 34, 35, 38, 39, 41], note: "Hygiejne følger SSI’s generelle principper. Lokale instrukser konkretiserer arbejdsgange, behandling og visitation." },
   topics: [
     {
       id: "infection-microbes", title: "Mikroorganismer møder kroppens forsvar",
@@ -194,13 +195,18 @@ export const infectionSubject: LearningSubject = {
           illustration: { id: "renal-kidney", focus: ["pelvis", "ureter"], caption: "Sammenhold ændret vandladning med patientens øvrige funktioner." },
         },
         {
-          id: "infection-sepsis-temperature", title: "Ingen feber er ikke en frikendelse",
-          body: ["Sepsis kan forekomme med høj, normal eller lav temperatur. Ældre, skrøbelige eller immunsvækkede patienter kan mangle et tydeligt feberrespons.", "Vurder derfor en normal temperatur sammen med forløbet. En patient med mulig infektion og ny konfusion skal fortsat tages alvorligt, selv om termometeret ikke viser feber."],
+          id: "infection-sepsis-temperature", title: "Sepsis kan opstå uden feber",
+          body: ["Ved sepsis kan temperaturen være høj, normal eller lav. Især ældre, skrøbelige eller immunsvækkede patienter kan mangle feber.", "Spørg, hvordan patienten plejer at være. Ny konfusion ved mulig infektion er et faresignal."],
+          diagram: { kind: "sequence", title: "En pårørende fortæller", items: [
+            { label: "I morges", detail: "»Hun læste avisen som altid.«" },
+            { label: "Nu", detail: "»Hun ved ikke, hvor hun er.«" },
+            { label: "Temperatur", detail: "37,1 °C udelukker ikke sepsis." },
+          ] },
           sourceIds: [S.temperature.id, S.sepsis.id],
         },
         {
-          id: "infection-sepsis-screening", title: "Sæt mistanken og udviklingen videre",
-          body: ["Et struktureret screeningsredskab kan støtte vurderingen, men skal fortolkes sammen med kliniske fund og patientens udgangspunkt. En lav score afkræfter ikke alene en alvorlig mistanke.", "Gentag ABCDE og formidl mulig infektion, nye funktionsændringer, målinger og tidsforløb. Ved bekymring for akut organpåvirkning eskaleres hurtigt efter gældende lokal instruks."],
+          id: "infection-sepsis-screening", title: "Fortæl, hvad der vækker mistanke om sepsis",
+          body: ["Et struktureret screeningsredskab kan støtte vurderingen, men skal fortolkes sammen med kliniske fund og patientens udgangspunkt. En lav score afkræfter ikke alene en alvorlig mistanke.", "Gentag ABCDE og formidl mulig infektion, nye funktionsændringer, målinger og tidsforløb. Tilkald hurtigt den relevante hjælp efter lokal instruks ved mistanke om akut organpåvirkning."],
           sourceIds: [S.risk.id, S.ssc.id, S.abcde.id],
         },
         {
@@ -244,5 +250,6 @@ export const infectionSubject: LearningSubject = {
       sources: sources("sepsis", "temperature", "risk", "ssc", "abcde"),
       review: { status: "independent-review-required", notes: ["Voksne er den kliniske referenceramme. Kontrollér sepsisdefinition, atypisk temperaturrespons og eskalation mod lokale instrukser. NICE/SSC bruges til vurderingsprincipper, ikke som dansk præhospital ordination. Ingen antibiotikadoser, væskebolus, risikoscoregrænser eller visitationstærskler indgår."] },
     },
+    meningitisTopic,
   ],
 };

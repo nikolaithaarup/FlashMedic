@@ -10,7 +10,11 @@ import type { LearningQuestion } from "../src/features/theory/learning/types";
 // Import content directly: this fixture also runs before catalogue registration.
 // Preserve the original batch fixtures; integrated cases have their own independent expectations.
 const originalAssessmentTopics = new Set(["assessment-abcde", "assessment-history", "assessment-monitoring", "assessment-oxygen-delivery"]);
-const subjects = [{ ...assessmentSubject, topics: assessmentSubject.topics.filter(topic => originalAssessmentTopics.has(topic.id)) }, infectionSubject];
+const originalInfectionTopics = new Set(["infection-microbes", "infection-control", "infection-sepsis"]);
+const subjects = [
+  { ...assessmentSubject, topics: assessmentSubject.topics.filter(topic => originalAssessmentTopics.has(topic.id)) },
+  { ...infectionSubject, topics: infectionSubject.topics.filter(topic => originalInfectionTopics.has(topic.id)) },
+];
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 const topicIds = new Set(subjects.flatMap(subject => subject.topics.map(topic => topic.id)));
