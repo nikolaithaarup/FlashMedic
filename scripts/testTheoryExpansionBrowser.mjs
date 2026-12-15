@@ -4,7 +4,7 @@ import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
 
 const previous = new Set(["foundations", "skin", "heart", "musculoskeletal", "respiration", "neuro", "endocrine", "renal", "digestion", "assessment", "cardiology", "respiratory-emergencies", "resuscitation", "infection"]);
 const sizes = [
-  { width: 320, height: 568 }, { width: 375, height: 667 }, { width: 430, height: 932 },
+  { width: 320, height: 568 }, { width: 375, height: 667 }, { width: 375, height: 812 }, { width: 430, height: 932 },
   { width: 768, height: 1024 }, { width: 1440, height: 900 }, { width: 1280, height: 540 },
 ];
 
@@ -57,7 +57,7 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
     assert.ok(entry, "Missing clinical photograph " + photo.id);
     sampleMap.set(entry.step.id, entry);
   }
-  const errors = [], metrics = [];
+  const errors = [], metrics = [], standardFitFailures = [];
   let context, page;
   const openViewport = async viewport => {
     // Each viewport is a separate learner session. Rapidly navigating hundreds
@@ -113,7 +113,9 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
       await openViewport(viewport);
       for (const entry of sampleMap.values()) {
         await go(entry);
-        metrics.push({ engine, viewport, step: entry.step.id, ...await safeLayout(page, entry.step.id) });
+        const layout = await safeLayout(page, entry.step.id);
+        if (viewport.width === 375 && viewport.height === 812 && layout.overflow > 2) standardFitFailures.push({ step: entry.step.id, ...layout });
+        metrics.push({ engine, viewport, step: entry.step.id, ...layout });
         const photo = photoSamples.find(item => item.id === entry.step.illustration?.id);
         if (photo) {
           assert.equal(await page.locator('[data-testid^="anatomy-marker-"]').count(), 0, "Observation photographs have no diagnostic targets");
@@ -188,6 +190,7 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
     assert.ok(zoom.overflow > 0, "Text enlargement must exercise actual scrolling");
     metrics.push({ engine, state: "200-percent-text", ...zoom });
     assert.deepEqual(errors, [], "No new-course runtime errors in " + engine);
+    assert.deepEqual(standardFitFailures, [], "Standard 375px phone lessons must fit: " + JSON.stringify(standardFitFailures));
     console.log(`Theory expansion ${engine}: ${metrics.length} responsive/model states; 320/375/430/tablet/large/short screens, keyboard controls and 200% teaching text passed.`);
   } finally {
     await writeFile(`artifacts/theory-expansion-${engine}.json`, JSON.stringify(metrics, null, 2));

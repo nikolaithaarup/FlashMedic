@@ -459,7 +459,7 @@ export const poisoningSubject: LearningSubject = {
         {
           id: "tox-alcohol-check", title: "Find mekanismen", body: [], sourceIds: [T.ethanol.id, T.withdrawal.id, T.withdrawalMechanism.id],
           check: {
-            id: "theory-tox-alcohol-process-classify", kind: "classify", prompt: "Placér hvert beskrevet forløb ved den mekanisme, det især illustrerer. Det er ikke en diagnose.",
+            id: "theory-tox-alcohol-process-classify", kind: "classify", prompt: "Sortér efter mekanisme. Fundene er ikke diagnoser.",
             categories: [{ id: "depression", text: "CNS-dæmpning" }, { id: "adaptation", text: "Abstinensmekanisme" }, { id: "glucose", text: "Nedsat glukoseforsyning" }],
             items: [{ id: "breaths", text: "Stor akut påvirkning ledsages af tiltagende sløvhed og svag respiration" }, { id: "reduction", text: "Efter markant fald i vanligt indtag opstår tremor og autonom uro" }, { id: "fasting", text: "Etanol hæmmer glukoneogenese hos en dårligt ernæret patient" }],
             correct: { breaths: "depression", reduction: "adaptation", fasting: "glucose" },

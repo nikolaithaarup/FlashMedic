@@ -28,7 +28,9 @@ type Props = { subject: LearningSubject; topic: LearningTopic; route: LearningRo
 export function LearningPlayer({ subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
   const { width, height } = useWindowDimensions();
   const wide = width >= 980;
-  const short = height < 750;
+  // Narrow text columns wrap earlier; retain readable text and reserve room
+  // for captions/labels. The full original remains available in enlargement.
+  const compactIllustration = height < 835 || width < 390;
   const { progress, status, saveError, save, reload } = learning;
   const saved = progress.topics[topic.id];
   const stepIndex = Math.max(0, topic.steps.findIndex(step => step.id === (route.step ?? saved?.lastStepId)));
@@ -163,7 +165,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       {topic.steps.map((item, index) => <View key={item.id} style={[s.segment, saved?.completedStepIds.includes(item.id) && s.segmentDone, position === index && s.segmentActive]} />)}
       <View style={[s.segment, savedState === "complete" && s.segmentDone, assessmentMode && s.segmentActive]} />
     </View>
-    <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage]} showsVerticalScrollIndicator>
+    <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, !wide && compactIllustration && s.compactStage, wide && s.desktopStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {assessmentMode ? showingResult ? <View style={s.result} testID="learning-result">
         <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
@@ -184,7 +186,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
           {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
           {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
         </View>
-        {step.illustration && <View style={[s.visual, wide && s.visualColumn]}><Illustration key={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.min(390, height - 250) : short ? 155 : 200} /></View>}
+        {step.illustration && <View style={[s.visual, wide && s.visualColumn]}><Illustration key={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.min(390, height - 250) : compactIllustration ? 155 : 200} /></View>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
         {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram diagram={step.diagram} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
@@ -212,6 +214,7 @@ const s = StyleSheet.create({
   progressInfo: { flexDirection: "row", justifyContent: "space-between", gap: 10, paddingVertical: 4, alignItems: "center" }, topicLabel: { color: C.accent.focus, fontSize: 12, lineHeight: 18, flexShrink: 1 }, counter: { color: "#ACC1CC", fontSize: 11, lineHeight: 17, fontVariant: ["tabular-nums"] },
   segments: { flexDirection: "row", gap: 4, paddingBottom: 8, paddingTop: 2 }, segment: { flex: 1, height: 4, backgroundColor: "#304650", borderRadius: 2 }, segmentDone: { backgroundColor: "#56BCA9" }, segmentActive: { backgroundColor: "#97E6D8" },
   scroller: { flex: 1, minHeight: 0 }, stage: { flexGrow: 1, paddingTop: 10, paddingBottom: 18, gap: 16 }, desktopStage: { paddingTop: 26, paddingBottom: 22, justifyContent: "center" },
+  compactStage: { paddingTop: 8, paddingBottom: 8 },
   lesson: { gap: 16, width: "100%", maxWidth: 1120, alignSelf: "center" }, checkLesson: { gap: 8 }, lessonColumns: { flexDirection: "row", alignItems: "center", gap: 44 }, copy: { gap: 13, minWidth: 0 }, copyColumn: { flex: 1.05, maxWidth: 540 },
   title: { fontSize: 30, lineHeight: 37, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.6 },
   phoneTitle: { fontSize: 23, lineHeight: 29, letterSpacing: -.3 }, body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 }, note: { color: "#A4BBC8", fontSize: 12, lineHeight: 19 }, eyebrow: { color: C.accent.focus, fontSize: 11, lineHeight: 17, fontWeight: "600", letterSpacing: .7 },

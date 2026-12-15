@@ -25,6 +25,8 @@ New fixtures state expected answers and plausible misconceptions explicitly; the
 
 The scenario graph check rejects missing destinations, unreachable nodes and cycles. All 12 authored paths reach a summary. Browser checks cover selection changes, explicit advance, feedback, undo/reset, refresh and saved step completion. The pressure–flow plot uses a fixed scale and independently checked analytic examples.
 
+The added 375 × 812 phone check exposed excess figure height and outer padding. Narrow/short portrait layouts now reserve space for captions and controls with a 155 px figure limit and smaller outer spacing; enlargement retains the full original. Teaching text and touch-target sizes are unchanged. Concise ketamine and alcohol prompts, plus a focused pressure–flow task, remove redundant wording without changing answer mappings.
+
 Runtime and layout results are recorded in the PR and CI for the exact merged commit. Rendered checks include normal phone/desktop fit, narrower and shorter screens with accessible overflow, keyboard/touch, 200% text, WebKit/Chromium, offline images and the existing public-app/progress regressions. Real-device Safari/Chrome and learner evaluation remain distinct from browser-engine automation.
 
 ## Remaining review and curriculum work

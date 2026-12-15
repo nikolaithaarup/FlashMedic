@@ -686,7 +686,7 @@ export const pharmacologySubject: LearningSubject = {
           sourceIds: [P.fentanyl.id, P.midazolam.id, P.sedatives.id],
         },
         {
-          id: "pharm-pain-ketamine", title: "Ketamin påvirker NMDA-signalering",
+          id: "pharm-pain-ketamine", title: "Ketamin og NMDA-receptorer",
           body: ["Glutamat er et excitatorisk signalstof. Ketamin hæmmer NMDA-receptorer for glutamat og kan give analgesi og dissociation: en ændret sammenhæng mellem sanseindtryk og bevidst oplevelse.", "Virkningen adskiller sig fra opioidagonisme og GABA-forstærkning. Øjen- og ekstremitetsbevægelser kan forekomme og afgør ikke alene, om patienten er smertelindret eller kontaktbar."],
           illustration: { id: "neuro-neuron", focus: ["dendrites", "terminals"], caption: "NMDA-receptorerne er ikke vist i figuren." },
           sourceIds: [P.ketamine.id, P.painDefinition.id],
