@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { learningTopics } from "../src/features/theory/learning/catalogue";
-import { decodeLearningProgress, topicState } from "../src/features/theory/learning/progress";
+import { applyProgressAction, decodeLearningProgress, latestFinished, revisionSteps, topicState, unfinishedAttempt } from "../src/features/theory/learning/progress";
 import { readLearningSnapshot, reconcileLearningProgress } from "../src/features/theory/learning/learningSyncModel";
 import type { LearningProgress } from "../src/features/theory/learning/types";
 
@@ -46,3 +46,53 @@ for (const topic of learningTopics) {
 }
 assert.equal(reconcileLearningProgress(second.raw, reversed.documents).raw, second.raw);
 console.log("Guided v1 round trip passed for " + learningTopics.length + " topics with one full assessment per topic.");
+
+// Older installations may have a finished test with a revision recommendation
+// and an unfinished retry at the same time. Rebuild both on an empty device.
+const legacy = decodeLearningProgress(local);
+for (const topic of learningTopics) {
+  const saved = legacy.topics[topic.id];
+  const earlier = saved.attempts[0];
+  const startedAt = new Date(Date.parse(earlier.startedAt) + 30000).toISOString();
+  legacy.topics[topic.id] = {
+    ...saved, updatedAt: startedAt,
+    attempts: [
+      { ...earlier, results: earlier.results.map((result, i) => ({ ...result, correct: i !== 0 })) },
+      { id: earlier.id + ":retry", startedAt, results: earlier.results.slice(0, -1) },
+    ],
+  };
+}
+const retryUpload = reconcileLearningProgress(JSON.stringify(legacy), new Map());
+const snapshot = readLearningSnapshot([...retryUpload.changed].reverse());
+assert.equal(snapshot.blocked.size, 0);
+const fresh = reconcileLearningProgress(null, snapshot.documents);
+assert.equal(fresh.changed.size, 0);
+const resumed = decodeLearningProgress(fresh.raw);
+for (const topic of learningTopics) {
+  const saved = resumed.topics[topic.id];
+  const original = latestFinished(saved)!;
+  const retry = unfinishedAttempt(saved)!;
+  const last = topic.assessment.at(-1)!;
+  const questionIds = topic.assessment.map(q => q.id);
+  assert.equal(original.id, legacy.topics[topic.id].attempts[0].id);
+  assert.equal(topicState(topic, saved), "practice");
+  assert.deepEqual(revisionSteps(topic, saved), [topic.assessment[0].revisitStepId]);
+  assert.equal(retry.id, original.id + ":retry");
+  assert.deepEqual(retry.results.map(r => r.questionId), questionIds.slice(0, -1));
+  // Isolate each topic for this mutation so test cost grows linearly.
+  const raw = JSON.stringify({ version: 1, topics: { [topic.id]: saved } });
+  const finished = applyProgressAction(raw, {
+    kind: "answer", topicId: topic.id, attemptId: retry.id, questionIds,
+    now: new Date(Date.parse(retry.startedAt) + 10000).toISOString(),
+    result: { questionId: last.id, correct: true, selfAssessed: last.kind === "oral",
+      concept: last.concept, revisitStepId: last.revisitStepId },
+  });
+  const updated = decodeLearningProgress(finished).topics[topic.id];
+  assert.deepEqual(updated.attempts[0], original);
+  assert.equal(updated.attempts.length, 2);
+  assert.equal(latestFinished(updated)?.id, retry.id);
+  assert.equal(unfinishedAttempt(updated), undefined);
+  assert.equal(topicState(topic, updated), "complete");
+  assert.deepEqual(revisionSteps(topic, updated), []);
+}
+console.log("Guided v1 revision history and unfinished retakes resumed for " + learningTopics.length + " topics.");

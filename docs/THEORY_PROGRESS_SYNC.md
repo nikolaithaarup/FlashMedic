@@ -31,6 +31,7 @@ Version 1 understøtter op til 32 trin pr. emne og otte svar pr. testforsøg. Hv
 
 ## Verifikation
 
+- `npx tsx scripts/testTheoryCatalogueSync.ts` afprøver alle emner med lokale data fra version 1. På en tom enhed skal eleven kunne se tidligere fejl, fortsætte et nyt forsøg fra det sidste ubesvarede spørgsmål og afslutte det uden at miste det første resultat. Lokale kladder må ikke følge med.
 - `npm run test:firestore-rules` anvender `demo-flashmedic`. Testen følger to enheder, to konti og gæster. Den dækker bl.a. frakobling og genforbindelse, forskellige svar på samme spørgsmål, kontoskift midt i en forsinket opdatering, uautoriseret adgang, ødelagte serverdata og beskyttelse af afsluttede testsvar.
 - `npx tsx scripts/testAtomicStorage.ts` bruger testdatabasen fra `fake-indexeddb`. Browserkontrollen i `scripts/testTheoryLearningStorage.mjs` bruger den rigtige React-hook og Chromiums IndexedDB, herunder forsinkede kald, genindlæsning, flere faner og tilbagevenden til samme konto.
 - Emulatoren tester regler og klient med syntetiske identiteter. Kontologin på to fysiske enheder med den beskyttede udgave og de tilsvarende serverregler er endnu ikke efterprøvet.
