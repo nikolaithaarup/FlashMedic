@@ -1,6 +1,6 @@
 # Forgiftninger – kilde- og reviewgrundlag
 
-Kontrolleret 14. december 2026. Indhold: `src/features/theory/learning/poisoningContent.ts`.
+Grundforløbets kilder kontrolleret 14. december 2026; nye kilder i Elev-udvidelsen kontrolleret 15. december 2026. De oprindelige kilders datoer er bevaret. Indhold: `src/features/theory/learning/poisoningContent.ts`.
 
 Alle emner er undervisningsudkast med `independent-review-required`. Kildekontrol og automatiske facitprøver er ikke uafhængig klinisk godkendelse. De konkrete regionale behandlinger, observationsforløb, visitationsbeslutninger og kompetencekrav skal vurderes separat.
 
@@ -13,9 +13,13 @@ Alle emner er undervisningsudkast med `independent-review-required`. Kildekontro
 | Kulilte: når SpO₂ kan vildlede | Elev | 6 | 5 | `clinical-carbon-monoxide` |
 | Toksidromer og andre forklaringer | Elev | 7 | 6 | `clinical-poisoning` |
 | Fordybelse: antidot, tilbagefald og forsinket skade | Behandler | 6 | 5 | `clinical-opioids`, `clinical-poisoning` |
-| **I alt** | | **31** | **26** | **Alle tre eksisterende lektioner dækket** |
+| Alkohol: dæmpning, glukose og abstinenser | Elev | 6 | 5 | `clinical-poisoning` |
+| Ætsning og aspiration: skaden afhænger af vejen | Elev | 6 | 5 | `clinical-poisoning` |
+| **I alt** | | **43** | **36** | **Alle tre eksisterende lektioner dækket** |
 
 LUP-grundlaget er den eksisterende mapping til Farmakologi 3–4, sider 37 og 40. Den tidligere opioidlektion forbliver på Behandler-niveau. Et nyt Elev-emne giver nødvendigt grundlag i respirationsregulering, alveolær ventilation og monitorbegrænsninger uden at omskrive de historiske niveauer eller fremskridts-ID'er.
+
+Udvidelsen 15. december giver to yderligere Elev-emner. Alkoholforløbet adskiller akut CNS-dæmpning, hæmmet glukoneogenese og neuroadaptation med abstinens. Kemikalieforløbet adskiller lokal kontaktætsning fra aspiration og kemisk pneumonitis. Tidligere eksponeringshistorie, opioidforløb, CO og paracetamol gentages ikke som nye emner; de nye forløb bygger på de eksisterende revisions- og forudsætningslinks.
 
 ## Kilder og påstande
 
@@ -42,6 +46,22 @@ LUP-grundlaget er den eksisterende mapping til Farmakologi 3–4, sider 37 og 40
 
 EMA-kilden er bevidst brugt til naloxons begrænsninger. Forløbet hævder ikke, at en opioidpåvirket patient altid vågner fuldstændigt efter naloxon, eller at et behandlingssvar alene beviser/afkræfter en diagnose. Der udledes heller ingen fælles sikker observationsperiode fra halveringstider.
 
+### Nye kildekontroller 15. december 2026
+
+| Kilde | Præcis anvendelse og grænse |
+| --- | --- |
+| [Lægehåndbogen, Etanolforgiftning](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/etanolforgiftning/) | Opdateret 27.03.2025: CNS-/respirationspåvirkning, hypotermi, blandinger, hovedtraume og hæmmet glukoneogenese. Behandlingsafsnittets dosisangivelser, ventrikeltømning, promillegrænser og glukose/thiamin-rækkefølge er ikke overført. |
+| [Lægehåndbogen, Alkoholabstinenssyndrom](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/psykiatri/tilstande-og-sygdomme/alkohol/abstinenssyndrom/) | Aktuelt publiceret side, opdateret 04.12.2023: reduktion efter stort/langvarigt indtag, autonom uro, tremor, kramper, somatiske differentialdiagnoser og tidligere komplikationer. Ingen afrusningsordination eller ambulant visitationsregel. |
+| [ASAM, Alcohol Withdrawal Management](https://downloads.asam.org/sitefinity-production-blobs/docs/default-source/guidelines/awg-3-20-20.pdf) | Den 2020-vejledning, som ASAM fortsat henviser til på sin officielle guidelineside ved kontrol: Box 1 om hæmmende/excitatorisk tilpasning, I.6–I.9 om diagnostiske begrænsninger og II om anamnese. Alkohol i blodet udelukker ikke abstinens; symptomscore er ikke en selvstændig årsagsdiagnose. Ingen amerikanske behandlingsregimer bruges. |
+| [Royal Children's Hospital, Ethanol Poisoning](https://www.rch.org.au/clinicalguide/guideline_index/Ethanol_Poisoning/) | Små børns sårbarhed for hypoglykæmi/hypotermi og behov for at undersøge traume eller anden forgiftning trods bekræftet etanol. Ingen koncentrations-, alders- eller udskrivningsgrænser importeres. |
+| [Royal Children's Hospital, Corrosives – Caustic Poisoning](https://www.rch.org.au/clinicalguide/guideline_index/Corrosives_-_Caustic_Poisoning/) | Aktuelt publiceret børnevejledning fra 2019: direkte vævsskade, savlen/synke-/luftvejsproblemer, mulige beskedne tidlige fund og manglende udelukkelsesværdi af normal mundhule. Neutralisering og universel dekontaminering afvises; ingen endoskopi-, observations- eller drikkeprocedure overføres. |
+| [Royal Children's Hospital, Hydrocarbon Poisoning](https://www.rch.org.au/clinicalguide/guideline_index/Hydrocarbon_Poisoning/) | Aspiration, kemisk pneumonitis, mulig forsinket symptomudvikling og aktivt kuls manglende egnethed. Kemisk inflammation er adskilt fra primær bakterieinfektion. Ingen australske observationstider, antibiotikaråd eller præhospital kompetence overføres. |
+| [Giftlinjen, Ætsende kemikalier](https://www.bispebjerghospital.dk/giftlinjen/alt-om-gift/kemikalier/sider/%C3%A6tsende-kemikalier.aspx) | Dansk toksikologisk rådgivning: eksempler på ætsende produkter og ingen fremkaldt opkast. Kontrolleret i den officielle sides indekserede tekst; direkte webåbning var ikke tilgængelig. Ingen generel drikkeanvisning importeres. |
+| [Giftlinjen, Terpentin](https://www.bispebjerghospital.dk/giftlinjen/alt-om-gift/kemikalier/kemikalielisten/Sider/Terpentin.aspx) | Mineralsk terpentin: risiko for kemisk lungeskade, forsinkede symptomer og ingen fremkaldt opkast. Kontrolleret i officiel indekseret tekst. Artiklen anvendes ikke til udskrivnings- eller mængdegrænser. |
+| [Giftlinjen, Aktivt kul](https://www.bispebjerghospital.dk/giftlinjen/for-laeger/sider/aktivt-kul.aspx) | Kontraindikationer ved letflydende petroleumsprodukter og ætsende stoffer, krydstjekket med RCH. Officiel indekseret tekst tilgængelig; direkte webåbning var ikke tilgængelig. Dosis, tidsvinduer og hospitalsprocedure er ikke genbrugt. |
+
+De kliniske mekanismer er genfundet med primærkildesøgning. Kilde-ID'er begynder med `tox-depth-` og har dato `2026-12-15`. ASAM's [officielle publikationsside](https://www.asam.org/quality-care/clinical-guidelines/alcohol-withdrawal-management-guideline/) blev kontrolleret for at adskille kildens udgivelsesår fra dagens kontroldato. Ældre, fortsat publicerede kilder omtales ikke som nye 2026-retningslinjer.
+
 ## Visuelt indhold og interaktioner
 
 Emnerne genbruger forskellige licensregistrerede lokale illustrationer af blandt andet hjernestamme, øvre luftvej, alveoler, alveolevæg/erytrocytter, hud, muskelfibre, pancreas og lever. Billeder viser normal anatomi; billedtekster angiver, når et toksidrom, en receptor eller en forgiftning ikke kan ses på figuren.
@@ -50,8 +70,12 @@ Tre originale diagrammer sammenligner SpO₂ med CO-Hb, kolinergt med antimuskar
 
 Spørgsmålene bruger valg, flervalg, klassifikation, matching, anatomi, tal, kort skriftligt svar og mundtlig øvelse. Korte skriftlige svar accepterer danske/engelske stavemåder og COHb/CO-Hb. De nye emner deler faglige begreber med Farmakologi, men bevarer selvstændige læringsmål og reviderbare trin.
 
+Elev-udvidelsen tilføjer seks originale tekstdiagrammer om samtidige årsager, neuroadaptation, abstinensanamnese, kontaktætsning, undersøgelsens synlige/ikke-synlige områder og skadelige følger af fremkaldt opkast. Fire forskellige lokale illustrationer viser neuron, lever, fordøjelseskanal og alveolevæg. Der importeres ingen nye billeder. De nye spørgsmål bruger klassifikation, rækkefølge, matching, korte svar, valg/flervalg og mundtlig forklaring; det korte svar accepterer både »aspiration« og »fejlsynkning«.
+
 ## Kontrol og resterende review
 
-`scripts/testTheoryPharmacologyPoisoningContent.ts` indeholder 45 selvstændigt angivne facitter og fejlopfattelser på tværs af de to fag, herunder alle 21 automatisk bedømte forgiftningsspørgsmål. Fem mundtlige forgiftningsøvelser bedømmes fortsat af eleven selv. Prøverne kontrollerer også kilder, revisionslinks, ufuldstændige svar og bevarede legacy-niveauer.
+`scripts/testTheoryPharmacologyPoisoningContent.ts` indeholder 45 selvstændigt angivne facitter og fejlopfattelser på tværs af de to fags grundforløb, herunder grundforløbets 21 automatisk bedømte forgiftningsspørgsmål. De fem oprindelige mundtlige forgiftningsøvelser bedømmes fortsat af eleven selv. Prøverne kontrollerer også kilder, revisionslinks, ufuldstændige svar og bevarede legacy-niveauer.
+
+`scripts/testTheoryPharmacologyDepth.ts` dækker yderligere otte automatisk bedømte forgiftningsspørgsmål og to mundtlige selvvurderinger. De forventede svar og plausible fejlopfattelser er angivet særskilt fra kursusobjekternes facit, herunder positiv alkoholmåling, ændret indtag, normal mundhule, skade ved opkast og forskellen mellem aspiration og pneumonitis. Scriptet dækker samtidig de tre nye farmakologiemner; i alt 20 facitpar og fem mundtlige øvelser. Automatisk kontrol er ikke uafhængig toksikologisk godkendelse.
 
 Uafhængig faglig gennemgang mangler af toksidromernes præcision, kliniske eksempler, CO-målebegrænsninger, antidotafgrænsning og præhospital formulering. Der kræves særskilt lokal instruks og kompetence til konkrete indgreb, medicingivning, overvågning og visitation. Dette forløb ændrer ingen backenddata eller historiske fremskridt.

@@ -19,7 +19,7 @@ export const assessmentSubject: LearningSubject = {
   id: "assessment", title: "Patientvurdering",
   description: "Find det tidskritiske, stil målrettede spørgsmål, og få målingerne til at give mening.",
   area: "Undersøgelse og behandling", illustration: "resp-airways",
-  curriculum: { subject: "Sundheds- og sygdomslære 1 · Præhospitalt virke 2–3 og 6–7", pages: [31, 34, 38, 47, 49], note: "De tre første emner er på Elev-niveau. Fordybelsen i iltlevering bevarer Paramediciner-niveauet fra den oprindelige lektion." },
+  curriculum: { subject: "Sundheds- og sygdomslære 1 · Præhospitalt virke 2–3 og 6–7", pages: [31, 34, 38, 47, 49], note: "Grundlæggende vurdering og de integrerede cases er på Elev-niveau. Fordybelsen i iltlevering bevarer Paramediciner-niveauet fra den oprindelige lektion." },
   topics: [
     {
       id: "assessment-abcde", title: "ABCDE: vurder, handl, vurder igen",

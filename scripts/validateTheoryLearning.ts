@@ -32,6 +32,7 @@ try {
     ...localRequire("./src/features/theory/learning/foundationIllustrations.ts").foundationIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/maternalChildIllustrations.ts").maternalChildIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/traumaEnvironmentIllustrations.ts").traumaEnvironmentIllustrationIntegrity,
+    ...localRequire("./src/features/theory/learning/clinicalPhotoIllustrations.ts").clinicalPhotoIllustrationIntegrity,
   };
 } finally {
   if (previousPngLoader) localRequire.extensions[".png"] = previousPngLoader;
@@ -209,7 +210,7 @@ for (const subject of learningSubjects) {
       }
       if (step.model) {
         assert.ok(step.model.task.trim(), step.id + " uses a model without a learning task");
-        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk"].includes(step.model.kind), step.id + " uses an unsupported model");
+        assert.ok(["cardiac", "oxygenTransport", "ventilation", "fluidBalance", "halfLife", "diagnosticTest", "absoluteRisk", "pressureFlow"].includes(step.model.kind), step.id + " uses an unsupported model");
       }
       if (step.diagram) {
         assert.ok(["sequence", "comparison"].includes(step.diagram.kind));
@@ -355,7 +356,7 @@ for (const asset of Object.values(illustrations)) {
   if (foundationIntegrity[asset.id]) assert.equal(data.length, foundationIntegrity[asset.id].bytes, asset.id + " byte count differs from the original");
   assert.equal(createHash("sha256").update(data).digest("hex"), assetHashes[asset.id], asset.id + " differs from its verified original");
   assert.ok(asset.alt.trim() && asset.attribution.creator.trim() && asset.attribution.title.trim() && asset.attribution.changes.trim());
-  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "Public domain"].includes(asset.attribution.license));
+  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "CC BY-SA 3.0", "Public domain"].includes(asset.attribution.license));
   assert.equal(new URL(asset.attribution.sourceUrl).protocol, "https:");
   assert.equal(new URL(asset.attribution.licenseUrl).protocol, "https:");
   unique(asset.regions.map(region => region.id), asset.id + " anatomical region IDs");

@@ -1,6 +1,6 @@
 # Det syge barn: guided course evidence and review
 
-Source verification: **14 December 2026**. The six topics contain 30 short teaching steps and 30 distinct questions, including six oral self-assessments. The material is original Danish explanation and synthetic cases. Source verification, deterministic grading checks and AI-assisted review are **not independent professional approval**.
+Source verification: **14 December 2026** for the original six topics; **15 December 2026** for two added Elev topics. The eight topics contain **42 short teaching steps and 40 distinct questions**, including eight oral self-assessments. The material is original Danish explanation and synthetic cases. Source verification, deterministic grading checks and AI-assisted review are **not independent professional approval**.
 
 ## Curriculum and retained content
 
@@ -14,8 +14,10 @@ The course supports U/NORD Ambulancebehandler LUP, Sundheds- og sygdomslære 4�
 | `child-seizures` | `paediatric-fever-fluid` | Seizure versus diagnosis, febrile differentials, full timeline, prior medicine and reassessment after the event. |
 | `child-dehydration` | `paediatric-fever-fluid` | Intake/output, multiple signs, uncertainty, weight-loss arithmetic and alternative diagnoses. |
 | `child-respiratory` | `paediatric-upper-airway` | Croup, dangerous alternatives, bronchiolitis, feeding difficulty, apnoea and fatigue; retained **Behandler** level. |
+| `child-perfusion-shock` | `paediatric-first-look` | Pressure versus flow, output arithmetic, compensation, volume/distribution/pump mechanisms and repeated assessment; **Elev**. |
+| `child-arrest-physiology` | `paediatric-reserves`, `paediatric-first-look` | Oxygen transport, progressive failure, bradycardia in context, the purpose of ventilation/compressions and rhythm versus effective circulation; **Elev**. |
 
-Fever, seizures and dehydration deliberately expand one previous overview into three coherent topics. The old lesson and scored questions remain unchanged; a new topic's progress is not inferred from a legacy read flag. The other five topics begin at Elev. Related anatomy and clinical teaching already exists in Respiration, Nervesystemet, Patientvurdering and Infektion og hygiejne; these courses do not repeat their complete sequences.
+Fever, seizures and dehydration deliberately expand one previous overview into three coherent topics. The old lesson and scored questions remain unchanged; a new topic's progress is not inferred from a legacy read flag. Seven topics begin at Elev. Related anatomy and clinical teaching already exists in Respiration, Nervesystemet, Patientvurdering and Infektion og hygiejne; these courses do not repeat their complete sequences. The added shock topic develops the mechanism behind the original assessment topic's preserved-pressure warning. The arrest topic develops the purpose of resuscitation without importing a practical treatment algorithm or the immediate newborn transition.
 
 ## Claim/source map
 
@@ -40,9 +42,25 @@ All source identifiers below resolve in `paediatricsContent.ts`; every step and 
 
 ## Questions and visual design
 
-The six topics use single/multiple choice, matching, classification, ordering, numerical entry and oral preparation. Synthetic timelines and percentage arithmetic test interpretation without proposing a clinical dose. Every deterministic answer has a separately specified correct response and plausible misconception in `scripts/testTheoryPaediatricsContent.ts`; no fixture supplies the question's own `correct` field back to the grader.
+The eight topics use single/multiple choice, matching, classification, ordering, numerical entry and oral preparation. Synthetic timelines and percentage arithmetic test interpretation without proposing a clinical dose. The original 24 deterministic questions have separately specified correct responses and plausible misconceptions in `scripts/testTheoryPaediatricsContent.ts`. The added eight are covered in `scripts/testTheoryMaternalChildDepth.ts`; no fixture supplies the question's own `correct` field back to the grader.
 
 Multiple relevant local anatomical views are used per topic: upper airway, alveolar units, lungs, skin vessels, hypothalamus, cerebral overview, digestive tract and kidney. Captions identify generic/normal anatomy and limit its interpretation. These are illustrations, not clinical photographs of a patient. The existing overlay, enlargement, keyboard alternatives, matching undo and offline asset pipeline are reused.
+
+## Elev depth pass, 15 December 2026
+
+The two additions contain **12 steps, 10 questions, six original accessible text diagrams and four uses of existing licensed anatomical images**. No new asset, image licence or question-engine type is introduced. All new steps have at most two paragraphs and 60 body words. The diagrams separate volume/vascular/pump mechanisms, blood pressure from organ perfusion, treatment context, bradycardia interpretation, resuscitation purpose and electrical versus mechanical activity.
+
+| New source record | Verified claim and exclusions |
+| --- | --- |
+| `child-depth-erc` — [ERC/RCUK PLS 2025](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-basic-life-support-guidelines) | Reopened 15 December. Recognition section and table 2 support multiple variables/trends, compensation with preserved pressure and deterioration with bradycardia. PALS and arrhythmia sections support the complementary roles of ventilation, compression and rhythm recognition, and shockable versus non-shockable rhythms. The page is the UK implementation of ERC guidance, not Danish treatment authority. No numerical HR boundary, dose, ratio, energy, airway procedure or full algorithm is imported. |
+| `child-depth-output` — [OpenStax A&P 19.4](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology) | Cardiac output equals HR × SV; filling and contractility affect output; hypoxia can impair heart rate and contractility. The 50% question explicitly holds HR constant while SV halves. It is relative arithmetic, not a patient simulation, normal value or treatment target. No claim that infants have a fixed stroke volume or cannot augment it. |
+| `child-depth-pressure` — [OpenStax A&P 20.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance) | Pressure, flow and resistance are distinct. Combined with the paediatric guideline, this explains how vascular compensation can preserve pressure despite impaired perfusion. Adult numerical blood-pressure ranges and MAP treatment boundaries are excluded. |
+| `child-depth-vascular` — [OpenStax A&P 20.4](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system) | Sympathetic compensation, reduced circulating volume, reduced pump output and altered vascular resistance. The three-node comparison is explicitly a selection of mechanisms, not an exhaustive shock classification. The source's older sepsis definition and treatment discussion are excluded. |
+| `child-depth-oxygen` — [OpenStax A&P 22.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases) | Alveolar oxygen enters blood and is carried mainly by haemoglobin; this explains why blood must also reach the tissues. No saturation or oxygen-concentration target is introduced. |
+
+`scripts/testTheoryMaternalChildDepth.ts` passes all eight added paediatric right/wrong fixtures, alongside the obstetric additions. It also checks incomplete matching, duplicate pair assignment, unfinished order, excess selections, source linkage, review state and retained Behandler levels. The original six topics' IDs, step IDs, keys and source-check dates are unchanged. Full rendered fit/accessibility verification is a separate integration gate owned by the main implementation task.
+
+A separate AI-assisted cross-read identified ambiguity in one matching row: a lower stroke volume can result from reduced filling as well as impaired contraction. The row now explicitly describes weakened myocardial contraction, while retaining its ID and key. The fixtures still pass. This refinement does not constitute independent professional approval.
 
 ## Outstanding review
 

@@ -1,8 +1,8 @@
 # Farmakologi – kilde- og reviewgrundlag
 
-Kontrolleret 14. december 2026. Indhold: `src/features/theory/learning/pharmacologyContent.ts`.
+Grundforløbets kilder kontrolleret 14. december 2026; nye kilder i Elev-udvidelsen kontrolleret 15. december 2026. De oprindelige kilders datoer er bevaret. Indhold: `src/features/theory/learning/pharmacologyContent.ts`.
 
-Dette er et dokumenteret undervisningsudkast, ikke en uafhængig klinisk godkendelse. Alle seks emner har fortsat `independent-review-required`. Kilder er gennemgået via deres officielle publikationer og søgbare fuldtekst; automatisk validering kontrollerer sammenhænge og facit, ikke faglig autorisation.
+Dette er et dokumenteret undervisningsudkast, ikke en uafhængig klinisk godkendelse. Alle ni emner har fortsat `independent-review-required`. Kilder er gennemgået via deres officielle publikationer og søgbare fuldtekst; automatisk validering kontrollerer sammenhænge og facit, ikke faglig autorisation.
 
 ## Omfang og curriculum
 
@@ -14,9 +14,14 @@ Dette er et dokumenteret undervisningsudkast, ikke en uafhængig klinisk godkend
 | Administration, interaktioner og opfølgning | Elev | 6 | 5 | `clinical-drug-safety` |
 | Lægemiddelgrupper: mål og observation | Elev | 8 | 5 | `clinical-drug-receptors`, `clinical-drug-safety` |
 | Fordybelse: clearance og fordelingsvolumen | Paramediciner | 6 | 5 | `clinical-clearance` |
-| **I alt** | | **38** | **30** | **Alle fire eksisterende lektioner dækket** |
+| Hjertemedicin: bremsen, knuden og kanalerne | Elev | 6 | 5 | `clinical-drug-receptors`, `clinical-drug-safety` |
+| Fibrin: dannelse, nedbrydning og tranexamsyre | Elev | 6 | 5 | `clinical-drug-receptors`, `clinical-drug-safety` |
+| Smerte, sedation og dissociation | Elev | 6 | 5 | `clinical-drug-receptors`, `clinical-drug-safety` |
+| **I alt** | | **56** | **45** | **Alle fire eksisterende lektioner dækket** |
 
 Forløbet bruger repositoryets U/NORD LUP-mapping til Farmakologi 1–4, sider 29, 33, 37, 40 og 41. De eksisterende lektions-ID'er og niveauer er uændrede. Præparatgrupperne omfatter opioider, NSAID, paracetamol, beta-2-agonister, adrenalin, nitrater, trombocythæmmere, antikoagulantia, trombolyse, benzodiazepiner, glukose og glukagon. Det er en mekanismeoversigt, ikke en udtømmende regional lægemiddelliste.
+
+Udvidelsen 15. december tilføjer atropin, adenosin, amiodaron, tranexamsyre og ketamin som mekanismeeksempler samt en mere præcis adskillelse af analgesi, sedation og dissociation. Den gentager ikke ADME-kurset eller den kliniske rytmevurdering i Kardiologi: fokus er lægemidlets mål, begrænsning og observation. Nye emner er tilføjet efter de eksisterende emner; gamle emne-, trin- og spørgsmåls-ID'er er bevaret.
 
 ## Kilder og præcis anvendelse
 
@@ -47,14 +52,34 @@ Hvert læringstrin og spørgsmål henviser til relevante `sourceIds`. Tabellen a
 | [EMA, Baqsimi risikostyringsplan](https://www.ema.europa.eu/en/documents/rmp/baqsimi-epar-risk-management-plan_en.pdf) | Glukagon mobiliserer leverglykogen; effekten afhænger af tilgængelige lagre. Ingen produkt-, alders- eller dosisvalg gives. |
 | [Lægehåndbogen, Paracetamolforgiftning](https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/paracetamolforgiftning/) | Paracetamol er ikke et opioid; overdosering kan give toksisk leverskade. |
 
+### Nye kildekontroller 15. december 2026
+
+| Kilde | Præcis anvendelse og grænse |
+| --- | --- |
+| [OpenStax A&P 19.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity) | Impulsdannelse, AV-knude, ionstrømme og refraktærtid; EKG viser elektrisk aktivitet og måler ikke direkte pumpefunktion. Sidens behandlingsbeskrivelser og rytmeeksempler er ikke overført. |
+| [OpenStax A&P 19.4](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology) | Vagal hæmning, frekvens/slagvolumen og minutvolumen som baggrund for patientobservation. |
+| [DailyMed, Atropine Sulfate](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80a31286-a741-4440-b200-290c08925d06) | Afsnit 12: muskarin antagonisme, vagal påvirkning og årsagsafhængig respons. En antagonist kan mindske hæmning og dermed øge frekvensen. Ingen bradykardialgoritme eller dosis. |
+| [DailyMed, Adenosine](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1809fc7e-f5d8-18d8-e063-6394a90a7713) | Kortvarig AV-overledningshæmning, afgrænset rytmemekanisme og antagonisme fra methylxanthiner. Ikke en generel anbefaling ved hurtig rytme eller en dansk indikationstekst. |
+| [DailyMed, Amiodarone Hydrochloride](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9772ab48-2ef1-4b9f-9a27-794f3e7e5c7a) | Afsnit 12.1–12.2: flere ionkanaler og antisympatisk virkning; akut IV-virkning er ikke lig den samlede virkning efter længerevarende oral behandling. Bradykardi/hypotension kræver observation. Ingen rytmespecifik ordination. |
+| [OpenStax A&P 18.5](https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis) | Trombocytprop, trombin/fibrinogen/fibrin samt plasminogen/plasmin/fibrinolyse. Kun fysiologien bruges; sidens behandlingsvinduer og præparatråd er udeladt. |
+| [DailyMed, Tranexamic Acid](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee5aeb09-40fb-40f9-b655-97c50652a05e) | Produkttekst revideret 7/2026, afsnit 12: binding til plasminogen/plasmin, hæmmet fibrinbinding/nedbrydning og overvejende uændret renal udskillelse. Ingen overførsel af amerikanske indikationer, kontraindikationsalgoritmer eller doser. |
+| [OpenStax A&P 14.1](https://openstax.org/books/anatomy-and-physiology-2e/pages/14-1-sensory-perception) | Nociceptorer og sensorisk signalering; sammenholdt med IASP for at undgå at ligestille neural aktivitet med patientens smerteoplevelse. |
+| [IASP, Terminology](https://www.iasp-pain.org/resources/terminology/?ItemNumber=1698-Pain) | Nociception adskilt fra smerte; manglende kommunikation udelukker ikke smerte. Definitioner er forklaret med egen dansk formulering. |
+| [DailyMed, Ketamine Hydrochloride](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f8b01c77-620d-4734-a771-b8524b65bcca) | Produkttekst revideret 2/2026: NMDA-antagonisme, dissociation, mulige bevægelser, respirationsdepression, laryngospasme/luftvejsobstruktion og kombination med CNS-depressiva. Bevarede reflekser fremstilles ikke som sikkerhedsgaranti. |
+| [FDA, Fentanyl Citrate Injection, 2026](https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/019101s074lbl.pdf) | Opioidagonisme, analgesi, sedation og direkte påvirkning af respirationscentrene. Ingen styrkeækvivalenser, doser eller amerikanske kompetencekrav overføres. |
+
+DailyMed/FDA-teksterne dokumenterer de afgrænsede stofmekanismer. Dansk præparatvalg, ordination, administrationsvej og kompetence kræver fortsat gældende dansk produktinformation og lokal instruks. Nye kliniske kilder er genfundet i en primærkildesøgning; kilde-ID'er begynder med `pharm-depth-` og har kontroltidspunkt `2026-12-15`.
+
 ## Modeller, figurer og offlinefunktion
 
 Den nye halveringstidsmodel genbruger den allerede eksisterende formel i `patientCases/visualModels.ts`. Den ændrer ikke lægemiddelregning eller tidligere patientcases. Grafens akser er altid 0–12 timer og 0–100 %, så en ny halveringstid ikke automatisk omtegnes til samme kurveform. Tekst og kontroller viser samme resultat som kurven. Forudsætningerne er første orden, én allerede fordelt dosis, konstant clearance/Vd og intet nyt indtag. Modellen forudsiger ingen patientdosis, observationstid eller klinisk effekt.
 
 Syv originale tekstdiagrammer forklarer førstepassage, agonist/antagonist, potens/maksimal effekt, gentagen tilførsel, mængde/koncentration/volumen, antitrombotiske principper og clearance/halveringstid. Anatomiske illustrationer genbruges fra den licensregistrerede lokale samling med forskellige fokusmarkører. Ingen nye eksterne billeder kopieres; OpenStax' aktuelle billedlicenser bruges ikke som grundlag for ny billedimport. Figurer og model virker uden eksterne tjenester.
 
+Elev-udvidelsen tilføjer ni forskellige, originale proces- og sammenligningsdiagrammer: vagal hæmning, AV-mål, amiodarons flere mål, fibrindannelse, fibrinolyse, anti-/profibrinolytisk princip, analgesi/sedation, opioid/GABA og separate observationsfunktioner. Seks forskellige eksisterende lokale illustrationer bruges med relevante fokus: ledningssystem, hjertekamre, blodtabsmodel, nefron, hudens nerveender og neuron. Der tilføjes ingen billedimport, licensændring eller ekstern tjeneste. Originale diagrammer er tekstbaserede og fungerer med den eksisterende tilgængelige renderer og offlinepakke.
+
 ## Facit og resterende review
 
-`scripts/testTheoryPharmacologyPoisoningContent.ts` har selvstændigt angivne forventede svar og fejlopfattelser til alle automatisk bedømte spørgsmål. Mundtlige svar forbliver eksplicit selvvurdering. `scripts/testTheoryHalfLifeModel.ts` kontrollerer blandt andet 50 %, 25 %, 12,5 %, faste akser, halveringskryds og ugyldige input.
+`scripts/testTheoryPharmacologyPoisoningContent.ts` har selvstændigt angivne forventede svar og fejlopfattelser til grundforløbets automatisk bedømte spørgsmål. `scripts/testTheoryPharmacologyDepth.ts` tilføjer 20 særskilt angivne facitter på tværs af de fem nye farmakologi-/forgiftningsemner, heraf 12 i Farmakologi. Prøverne tester også komplette fejlsvar, ufuldstændig matching/klassifikation, revisionslinks og nye kildedatoer. Mundtlige svar forbliver eksplicit selvvurdering. `scripts/testTheoryHalfLifeModel.ts` kontrollerer blandt andet 50 %, 25 %, 12,5 %, faste akser, halveringskryds og ugyldige input.
 
 Fagpersoner skal fortsat gennemgå receptoreksempler, farmakokinetiske forudsætninger, interaktioner, præparatgrupper og dansk medicinhåndtering. En teknisk godkendt test er ikke klinisk eller juridisk godkendelse. Praktisk kompetence, ordination, regional instruks og patientens konkrete tilstand ligger uden for disse teoretiske facitter.

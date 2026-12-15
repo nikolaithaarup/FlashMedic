@@ -38,7 +38,9 @@ for (const subject of subjects) {
     const sourceIds = new Set(topic.sources.map(source => source.id));
     for (const source of topic.sources) {
       assert.equal(new URL(source.url).protocol, "https:");
-      assert.equal(source.checked, "2026-12-14");
+      // The later clinical photograph adds one separately dated source;
+      // historical source checks keep their original dates.
+      assert.equal(source.checked, source.id === "infection-lh-skin-findings" ? "2026-12-15" : "2026-12-14");
     }
     for (const step of topic.steps) {
       assert.ok(!steps.has(step.id), "Duplicate step " + step.id);

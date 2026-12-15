@@ -16,9 +16,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 
 ## Implemented guided material
 
-27 subjects, 140 topics, 733 learning steps, 670 distinct questions, 336 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 151 topics, 799 learning steps, 725 distinct questions, 370 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-177 accessible mechanism/comparison diagrams and 3 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, ventilation. Anatomical image records and original graph assets are listed separately in the illustration registers.
+213 accessible mechanism/comparison diagrams and 3 branching teaching cases (separate from scored question formats). Interactive model families: absoluteRisk, cardiac, diagnosticTest, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -50,6 +50,9 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Nervesystemet / Regulering uden at tænke over det | 5 | 3 | choice, classify, oral | neuro-brain-sagittal, heart-conduction | Independent review required |
 | Nervesystemet / Vågenhed, kontakt og ændringer | 6 | 3 | choice, match, oral, short | neuro-brain, neuro-brain-sagittal | Independent review required |
 | Nervesystemet / Pludseligt tab af en funktion | 6 | 5 | choice, classify, oral | neuro-brain, neuro-brain-sagittal | Independent review required |
+| Nervesystemet / Stroke: fra energisvigt til funktionsudfald | 5 | 4 | choice, match, oral, order | neuro-brain-sagittal, 3 diagrams | Independent review required |
+| Nervesystemet / Epileptiske anfald og tiden efter | 6 | 4 | choice, classify, multi, oral | neuro-neuron, neuro-brain-sagittal, 3 diagrams | Independent review required |
+| Nervesystemet / Synkope og andre former for bevidsthedstab | 6 | 4 | choice, match, multi, oral | neuro-brain-sagittal, heart-conduction, 3 diagrams | Independent review required |
 | Hormoner og blodsukker / Hormoner som signaler | 5 | 4 | anatomy, choice, oral, order | endocrine-pancreas, endocrine-islet, body-cell, neuro-brain-sagittal | Independent review required |
 | Hormoner og blodsukker / Insulin, glukagon og lagre | 5 | 4 | classify, match, oral, short | endocrine-islet, gi-liver, endocrine-pancreas | Independent review required |
 | Hormoner og blodsukker / Når blodglukosen bliver lav | 5 | 4 | choice, classify, oral | neuro-brain, resp-airways | Independent review required |
@@ -68,11 +71,13 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Patientvurdering / Anamnesen: få forløbet frem | 5 | 4 | choice, classify, multi, oral | gi-digestive, neuro-brain | Independent review required |
 | Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli | Independent review required |
 | Patientvurdering / Fordybelse: ilt hele vejen til vævene | 5 | 4 | choice, classify, number, oral | resp-alveolar-wall, heart-internal, model: oxygenTransport | Independent review required |
-| Patientvurdering / Når første indtryk vildleder | 6 | 4 | choice, classify, match, multi, oral | 2 diagrams, 3 branching cases / observation panels | Independent review required |
+| Patientvurdering / Når første indtryk vildleder | 7 | 4 | choice, classify, match, multi, oral | model: pressureFlow, 2 diagrams, 3 branching cases / observation panels | Independent review required |
 | Akut hjertesygdom / Koronar iskæmi og akut koronart syndrom | 5 | 4 | choice, match, multi, oral | heart-internal, resp-lungs, resp-alveolar-wall | Independent review required |
 | Akut hjertesygdom / Hjertesvigt og lungestase | 5 | 4 | choice, multi, oral, order | heart-internal, resp-alveolar-wall, neuro-brain | Independent review required |
 | Akut hjertesygdom / Fra elektrisk rytme til klinisk tilstand | 5 | 4 | choice, classify, number, oral | heart-internal, trace: sinus-components, heart-conduction, model: cardiac | Independent review required |
 | Akut hjertesygdom / Fordybelse: fire veje til shock | 5 | 4 | choice, classify, oral | neuro-brain, heart-internal, skin-servier, resp-pleura | Independent review required |
+| Akut hjertesygdom / Lungeemboli: en hindring i lungekredsløbet | 6 | 4 | choice, match, multi, oral, order | heart-internal, resp-alveolar-wall, 3 diagrams | Independent review required |
+| Akut hjertesygdom / Aorta: dissektion, udvidelse og bristning | 6 | 4 | choice, match, multi, oral | heart-internal, 4 diagrams | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Øvre og nedre luftvejsobstruktion | 5 | 4 | anatomy, choice, match, multi, oral | resp-airways, resp-lungs | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Astma og KOL ved akut forværring | 5 | 4 | choice, multi, oral, order | resp-lungs, resp-alveoli | Independent review required |
 | Akutte luftvejs- og lungesygdomme / Fordybelse: alveoler eller perfusion? | 6 | 4 | choice, classify, number, oral, short | resp-alveolar-wall, heart-internal, resp-alveoli, model: ventilation | Independent review required |
@@ -81,7 +86,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Hjertestop og genoplivning / Hvad gør HLR effektiv? | 5 | 4 | choice, multi, oral, scale | heart-internal, resp-lungs | Independent review required |
 | Hjertestop og genoplivning / Stødbar og ikke-stødbar rytme | 5 | 4 | choice, classify, multi, oral | heart-conduction, heart-internal | Independent review required |
 | Hjertestop og genoplivning / Fordybelse: efter genoprettet cirkulation | 5 | 4 | choice, multi, oral, short | heart-internal, resp-alveoli, neuro-brain | Independent review required |
-| Infektion og hygiejne / Mikroorganismer møder kroppens forsvar | 6 | 4 | choice, classify, multi, oral | body-cell, skin-epidermis, resp-alveolar-wall | Independent review required |
+| Infektion og hygiejne / Mikroorganismer møder kroppens forsvar | 6 | 4 | choice, classify, multi, oral | body-cell, skin-epidermis, clinical-leg-redness | Independent review required |
 | Infektion og hygiejne / Bryd smittekæden under arbejdet | 5 | 4 | choice, classify, multi, oral, order | skin-servier, resp-airways | Independent review required |
 | Infektion og hygiejne / Infektion med tegn på organpåvirkning | 6 | 4 | choice, match, multi, oral | neuro-brain, renal-kidney | Independent review required |
 | Traumatologi / Fra hændelse til mulig skade | 5 | 4 | choice, match, number, oral | trauma-energy-graph, skin-servier, resp-alveoli, body-orientation | Independent review required |
@@ -91,7 +96,7 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Traumatologi / Fordybelse: rygmarv, respiration og kredsløb | 5 | 4 | choice, classify, multi, oral | body-orientation, neuro-brain-sagittal, heart-conduction, resp-airways | Independent review required |
 | Traumatologi / Frakturer, kar og nerver | 5 | 4 | choice, classify, multi, oral | locomotor-bone, body-orientation, skin-servier, locomotor-fibers | Independent review required |
 | Traumatologi / Indre skader i abdomen og bækken | 5 | 4 | choice, match, multi, oral | endocrine-pancreas, gi-digestive, body-orientation, gi-liver | Independent review required |
-| Miljøskader / Forbrænding og røg | 6 | 4 | choice, classify, multi, oral | skin-servier, skin-epidermis, body-orientation, resp-airways, environment-heat-balance | Independent review required |
+| Miljøskader / Forbrænding og røg | 6 | 4 | choice, classify, multi, oral | skin-servier, clinical-burn-blister, body-orientation, resp-airways, environment-heat-balance | Independent review required |
 | Miljøskader / Når kroppen taber varme | 5 | 4 | choice, match, multi, oral | environment-heat-balance, locomotor-muscle, neuro-brain-sagittal, skin-servier | Independent review required |
 | Miljøskader / Overophedning og hedeslag | 5 | 4 | choice, match, multi, oral | environment-heat-balance, skin-servier, neuro-brain, 1 diagrams | Independent review required |
 | Miljøskader / Drukning: respirationen svigter | 5 | 4 | choice, multi, oral, order | environment-drowning-flow, resp-alveolar-wall, resp-airways, resp-lungs | Independent review required |
@@ -111,18 +116,24 @@ Generated from the actual course data by `npm run report:theory-learning`. The e
 | Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |
 | Forgiftninger / Toksidromer og andre forklaringer | 7 | 5 | choice, classify, multi, oral | neuro-brain, skin-servier, locomotor-fibers, endocrine-pancreas, 1 diagrams | Independent review required |
 | Forgiftninger / Fordybelse: antidot, tilbagefald og forsinket skade | 6 | 4 | choice, match, multi, oral | neuro-brain-sagittal, gi-liver, 1 diagrams | Independent review required |
+| Forgiftninger / Alkohol: dæmpning, glukose og abstinenser | 6 | 4 | choice, classify, multi, oral, order | neuro-neuron, gi-liver, 3 diagrams | Independent review required |
+| Forgiftninger / Ætsning og aspiration: skaden afhænger af vejen | 6 | 4 | choice, match, multi, oral, short | gi-digestive, resp-alveolar-wall, 3 diagrams | Independent review required |
 | Det syge barn / Barnets størrelse ændrer fysiologien | 5 | 4 | choice, match, multi, oral, order | resp-airways, resp-alveoli, skin-servier | Independent review required |
 | Det syge barn / Førsteindtryk, ABCDE og forældrenes viden | 5 | 4 | choice, classify, multi, oral | skin-servier, resp-lungs | Independent review required |
 | Det syge barn / Feber og tegn på alvorlig sygdom | 5 | 4 | choice, match, multi, oral | neuro-brain-sagittal, skin-servier | Independent review required |
 | Det syge barn / Kramper: tid, årsag og opvågning | 5 | 4 | choice, match, multi, number, oral | neuro-brain, resp-airways | Independent review required |
 | Det syge barn / Væskemangel: fra tab til perfusion | 5 | 4 | choice, classify, multi, number, oral | gi-digestive, renal-kidney | Independent review required |
 | Det syge barn / Fordybelse: stridor, bronkiolitis og udtrætning | 5 | 4 | choice, classify, match, multi, oral | resp-airways, resp-alveoli | Independent review required |
+| Det syge barn / Barnets perfusion: tryk, flow og kompensation | 6 | 4 | choice, match, multi, number, oral | heart-internal, skin-servier, 3 diagrams | Independent review required |
+| Det syge barn / Når respiration og kredsløb svigter sammen | 6 | 4 | choice, match, multi, oral, order | resp-alveoli, heart-internal, 3 diagrams | Independent review required |
 | Graviditet og fødsel / Graviditetens ændringer hos moderen | 5 | 4 | choice, match, multi, oral, order | obstetric-fetus, heart-internal, resp-pleura, 1 diagrams | Independent review required |
 | Graviditet og fødsel / Placenta og fosterets kredsløb | 5 | 4 | anatomy, choice, match, oral | obstetric-placenta, obstetric-fetal-circulation | Independent review required |
 | Graviditet og fødsel / Smerter, blødning og præeklampsi | 6 | 4 | choice, match, multi, oral | obstetric-uterus, obstetric-fetus, 3 diagrams | Independent review required |
 | Graviditet og fødsel / Fødslens faser og forberedelse | 5 | 4 | anatomy, choice, multi, oral, order | obstetric-uterus, obstetric-fetus, obstetric-placenta, 1 diagrams | Independent review required |
 | Graviditet og fødsel / Blødning efter fødslen | 5 | 4 | choice, match, multi, oral, order | obstetric-uterus, obstetric-placenta, 2 diagrams | Independent review required |
 | Graviditet og fødsel / Fordybelse: den nyfødtes omstilling | 6 | 4 | choice, classify, multi, oral, order | resp-alveoli, obstetric-fetal-circulation, skin-servier, 2 diagrams | Independent review required |
+| Graviditet og fødsel / For tidlig vandafgang og truende præterm fødsel | 6 | 4 | choice, match, multi, oral, order | obstetric-fetus, resp-alveoli, 3 diagrams | Independent review required |
+| Graviditet og fødsel / Venøs trombose under graviditet og i barslen | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
 | Ældre og komplekse patienter / Skrøbelighed og patientens hverdag | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Ældre og komplekse patienter / Akut sygdom kan vise sig som funktionstab | 5 | 4 | choice, classify, multi, oral, order | 4 diagrams | Independent review required |
 | Ældre og komplekse patienter / Delirium: akut ændret opmærksomhed | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
@@ -201,14 +212,14 @@ Background links to related subjects are distinguished from dedicated guided cou
 ## Depth and practical review still required
 
 - The requested minimum subject areas now have guided teaching. Some advanced material intentionally retains its Behandler or Paramediciner placement; this is not a claim that every objective is covered at Elev level.
-- Further depth and learner evaluation remain useful for medicine groups, developmental psychology, descriptive statistics and integrated scenarios. Implemented branches support exploration, not clinical competence certification.
+- Further depth and learner evaluation remain useful for abdominal disease mechanisms, developmental psychology, descriptive statistics, medicine-group breadth and scenarios across patient groups. Three adult assessment cases are implemented; the branches support exploration, not clinical competence certification.
 - Regional treatment instructions, the adopted triage/radio procedures and supervised practical skills require separate local verification and assessment.
 - An educator must assess the depth of every U/NORD LUP objective. Zero unmapped legacy lessons establishes traceability, not curriculum approval or competence.
 
 ## Evidence and limits
 
 - Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [older patients, psychiatry and communication](theory-complex-care-sources.md), [consent and patient rights](theory-law-sources.md), [incident response and transport](theory-preparedness-transport-sources.md), [research and quality](theory-research-sources.md).
-- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) and [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md).
+- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md) and [clinical photographs](THEORY_CLINICAL_PHOTOS.md).
 - Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.
 - Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).
 - Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.
@@ -216,3 +227,5 @@ Background links to related subjects are distinguished from dedicated guided cou
 - The scope and limitations of the additional AI-assisted cross-reading are recorded in [the expansion review](theory-expansion-cross-review.md).
 
 - Integrated case sources, authored patient values and interaction limits: [branching assessment cases](theory-scenarios-sources.md).
+
+- The second Elev-depth pass and AI-assisted cross-reading are recorded in [the depth review](theory-depth-cross-review.md); additional source ledgers cover [neurology](theory-neuro-depth-sources.md) and [acute cardiac illness](theory-cardiology-depth-sources.md).

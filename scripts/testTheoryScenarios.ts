@@ -4,6 +4,22 @@ import { assessAnswer, answerReady } from "../src/features/theory/learning/asses
 import { initialScenarioState, reduceScenario, scenarioNode, scenarioProblems, type ScenarioState } from "../src/features/theory/learning/scenario";
 import type { LearningScenario } from "../src/features/theory/learning/types";
 import type { Answer } from "../src/features/patientCases/caseEngine";
+import { perfusionPlotMaximum, relativePressureDifference } from "../src/features/theory/learning/perfusionModel";
+
+// Analytic expectations stated from ΔP = Q × R, independently of chart rendering.
+assert.equal(relativePressureDifference(100, 100), 100);
+assert.equal(relativePressureDifference(50, 200), 100);
+assert.equal(relativePressureDifference(50, 100), 50);
+assert.equal(relativePressureDifference(125, 200), 250);
+assert.equal(relativePressureDifference(25, 50), 12.5);
+assert.equal(relativePressureDifference(0, 100), 0);
+for (const flow of [25, 50, 75, 100, 125]) for (const resistance of [50, 75, 100, 125, 150, 175, 200]) {
+  assert.ok(relativePressureDifference(flow, resistance) <= perfusionPlotMaximum, "Fixed graph scale must never flatten a permitted output");
+}
+assert.throws(() => relativePressureDifference(-1, 100), RangeError);
+assert.throws(() => relativePressureDifference(100, 0), RangeError);
+assert.throws(() => relativePressureDifference(Number.NaN, 100), RangeError);
+assert.throws(() => relativePressureDifference(100, Number.POSITIVE_INFINITY), RangeError);
 
 const cases = [ventilationScenario, perfusionScenario, behaviourScenario];
 let paths = 0;

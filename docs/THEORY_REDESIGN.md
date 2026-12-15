@@ -1,6 +1,6 @@
 # Faglig teori: learning paths and release hold
 
-Updated 14 December 2026. This is development material, not an approved public course. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
+Updated 15 December 2026. This is development material, not an approved public course. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
 
 ## Release boundary
 
@@ -12,7 +12,7 @@ Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW
 
 ## Architecture
 
-The new hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. The original pilots and foundational/clinical expansion are retained. The next batches add Traumatologi, Miljøskader, Farmakologi, Forgiftninger, Det syge barn, Graviditet og fødsel, Ældre og komplekse patienter, Psykiatri, Kommunikation og psykologi, Samtykke og patientrettigheder, Beredskab og skadested, Udstyr og patienttransport, and Læring, evidens og kvalitet. The implemented inventory and remaining review work are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the original LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
+The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links; checking individual LUP objectives, clinical depth and practical competence remains separate work. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
 `TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. Old `?lesson=` and `?course=` URLs still resolve to their original content in an enabled preview. The full legacy catalogue remains available from “Alle øvrige lektioner”. Original lessons are not silently converted into passed new topics.
 
@@ -41,6 +41,8 @@ Cardiac-output and relative oxygen-delivery models reuse existing calculations. 
 The ventilation model separates total minute ventilation from alveolar ventilation and the physiological dead-space component, including anatomical and alveolar dead space. It accepts independently adjustable frequency, tidal volume and dead space; volumes cannot become negative. It does not predict saturation, PaCO₂, fatigue or treatment needs. The fluid-balance model reuses measured input minus measured output, explicitly excluding unmeasured losses and inference of intravascular volume. Their compact controls preserve 44 px touch targets and keyboard range controls; existing training controls keep their previous default size. Web range values use the shared sans-serif font and tabular digits.
 
 The half-life graph uses a fixed 0–12 hour axis and first-order elimination after a single dose; it does not calculate dosage or onset/duration of clinical effect. Two evidence models use explicitly fictional cohorts: absolute/relative risk and NNT over one year, and a 1,000-person diagnostic table with fixed sensitivity/specificity and adjustable prevalence. Known-answer fixtures test the arithmetic, boundary conditions and conservation of cohort counts. Model assumptions and reset controls remain reachable on narrow and short screens.
+
+The pressure–flow model shows relative ΔP = Q × R on a fixed 0–250% scale. It contrasts maintained pressure difference with reduced flow, without predicting systolic/diastolic pressure, organ perfusion or treatment. Two unchanged clinical photographs show a blister and leg redness in existing steps. Their [separate register](THEORY_CLINICAL_PHOTOS.md) documents original files, attribution, licences and the limits of interpreting photographs; they are not identification or diagnostic questions.
 
 Matching and classification show the current item and every selected pair. Reusing a one-to-one answer makes the move explicit, and the last change can be undone. Classification can assign multiple findings to the same category. Anatomy questions confirm a selected letter, allow clearing and changing it, and keep the same selection when the enlarged image is closed. Historical attempts display stored outcomes and the answer key without fabricating original draft choices.
 

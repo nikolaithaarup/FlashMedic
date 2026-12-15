@@ -11,6 +11,8 @@ export function ScenarioExplorer({ scenario, onComplete }: { scenario: LearningS
   const [editing, setEditing] = useState(false);
   const observation = useRef<Text>(null);
   const feedback = useRef<Text>(null);
+  const choiceRefs = useRef<Record<string, View | null>>({});
+  const mounted = useRef(false);
   const node = scenarioNode(scenario, state);
   const done = node.kind === "summary";
   const selected = node.kind === "decision" ? node.choices.find(choice => choice.id === state.selectedId) : undefined;
@@ -18,8 +20,12 @@ export function ScenarioExplorer({ scenario, onComplete }: { scenario: LearningS
   const dispatch = (action: ScenarioAction) => { setEditing(false); setState(current => reduceScenario(scenario, current, action)); };
   useEffect(() => onComplete(done), [done, onComplete]);
   useEffect(() => {
-    if (Platform.OS === "web" && state.trail.length) (observation.current as unknown as HTMLElement | null)?.focus?.({ preventScroll: true });
-  }, [node.id, state.trail.length]);
+    if (Platform.OS === "web" && mounted.current) (observation.current as unknown as HTMLElement | null)?.focus?.();
+    mounted.current = true;
+  }, [node.id]);
+  useEffect(() => {
+    if (Platform.OS === "web" && editing && selected) (choiceRefs.current[selected.id] as unknown as HTMLElement | null)?.focus?.();
+  }, [editing, selected]);
   useEffect(() => {
     if (Platform.OS === "web" && showFeedback) (feedback.current as unknown as HTMLElement | null)?.focus?.({ preventScroll: true });
   }, [showFeedback, selected?.id]);
@@ -39,7 +45,7 @@ export function ScenarioExplorer({ scenario, onComplete }: { scenario: LearningS
       {!showFeedback ? <>
         <Text style={s.prompt}>{node.prompt}</Text>
         <View style={s.choices}>
-          {node.choices.map((choice, index) => <Pressable key={choice.id} accessibilityRole="button" accessibilityLabel={choice.label}
+          {node.choices.map((choice, index) => <Pressable key={choice.id} ref={element => { choiceRefs.current[choice.id] = element; }} accessibilityRole="button" accessibilityLabel={choice.label}
             accessibilityState={{ selected: choice.id === state.selectedId }} onPress={() => dispatch({ kind: "select", choiceId: choice.id })}
             testID={"scenario-choice-" + choice.id} style={[s.choice, index > 0 && s.choiceDivider]}>
             <Text style={s.letter}>{String.fromCharCode(65 + index)}</Text><Text style={s.choiceText}>{choice.label}</Text>

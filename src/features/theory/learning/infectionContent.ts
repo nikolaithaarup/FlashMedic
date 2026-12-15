@@ -8,6 +8,7 @@ const S = {
   colonisation: source("infection-cdc-colonisation", "CDC · Infection Control: glossary", "https://www.cdc.gov/infection-control/hcp/isolation-precautions/glossary.html"),
   disease: source("infection-os-disease", "OpenStax · Characteristics of Infectious Disease, 15.1", "https://openstax.org/books/microbiology/pages/15-1-characteristics-of-infectious-disease"),
   innate: source("infection-os-innate", "OpenStax · Barrier Defenses and the Innate Immune Response, 21.2", ap + "21-2-barrier-defenses-and-the-innate-immune-response", "physiology"),
+  skinFindings: { id: "infection-lh-skin-findings", title: "Lægehåndbogen · Cellulit: kliniske fund og differentialdiagnoser", url: "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hud/tilstande-og-sygdomme/erytemer/cellulit/", scope: "clinical", checked: "2026-12-15" } satisfies Source,
   adaptive: source("infection-os-adaptive", "OpenStax · T lymphocytes and Their Functional Types, 21.3", ap + "21-3-the-adaptive-immune-response-t-lymphocytes-and-their-functional-types", "physiology"),
   antibodies: source("infection-os-antibodies", "OpenStax · B-lymphocytes and Antibodies, 21.4", ap + "21-4-the-adaptive-immune-response-b-lymphocytes-and-antibodies", "physiology"),
   antibiotics: source("infection-cdc-antibiotics", "CDC · Antibiotics: bacterial and viral infections", "https://www.cdc.gov/antibiotic-use/about/index.html"),
@@ -52,8 +53,8 @@ export const infectionSubject: LearningSubject = {
         {
           id: "infection-microbes-innate", title: "Hurtig reaktion og oprydning",
           body: ["Det medfødte immunforsvar omfatter blandt andet fagocytter, som optager partikler og mikroorganismer. Alveolære makrofager arbejder lokalt i lungernes små luftrum.", "Inflammation kan give rødme, varme, hævelse og smerte. Reaktionen ses også ved vævsskade uden infektion, så inflammation og infektion er forskellige begreber."],
-          sourceIds: [S.innate.id],
-          illustration: { id: "resp-alveolar-wall", focus: ["macrophage", "alveolus"], caption: "Makrofagen inde i alveolen er en forsvarscelle. Den er forskellig fra epitelcellerne, som danner væggen." },
+          sourceIds: [S.innate.id, S.skinFindings.id],
+          illustration: { id: "clinical-leg-redness", caption: "Rødme er ét fund. Varme, ømhed, tidsforløb og almen tilstand må undersøges; farven alene beviser ikke infektion." },
         },
         {
           id: "infection-microbes-adaptive", title: "Et mere målrettet svar kan huskes",
@@ -98,7 +99,7 @@ export const infectionSubject: LearningSubject = {
           concept: "Samarbejde i immunforsvaret", revisitStepId: "infection-microbes-adaptive", sourceIds: [S.innate.id, S.adaptive.id, S.antibodies.id],
         },
       ],
-      sources: sources("microbes", "colonisation", "disease", "innate", "adaptive", "antibodies", "antibiotics", "nir", "prehospital"),
+      sources: sources("microbes", "colonisation", "disease", "innate", "skinFindings", "adaptive", "antibodies", "antibiotics", "nir", "prehospital"),
       review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem kolonisation, asymptomatisk infektion og sygdom. Dyrecellen er kun et værtscelleeksempel, aldrig en bakteriefigur. Barrierer er en del af det medfødte forsvar; kategoriseringsopgaven adskiller fysisk barriere og medfødte celler af pædagogiske grunde."] },
     },
     {

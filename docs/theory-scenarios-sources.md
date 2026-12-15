@@ -17,6 +17,8 @@ Checked 15 December 2026. These are original fictional teaching cases, not real 
 
 The monitor-style observation panels are original React Native text/layout. Labels, values and units remain selectable/scalable and are available without colour, audio, animation, remote images or a network. They are static case observations, not live waveforms. They do not imitate a named device's validated clinical interface.
 
+The original pressure–flow model uses ΔP = Q × R, with each variable expressed relative to its own baseline. At 50% flow and 200% resistance, the calculated pressure difference is 100% of baseline. Independent numeric fixtures cover this equivalence, the full slider range, invalid inputs and the fixed 0–250% plot scale. The displayed quantity is a pressure difference, not systolic/diastolic blood pressure or measured organ perfusion. The model omits changing venous pressure, pulsatile flow, autoregulation and distribution between organs. Its purpose is to explain why an apparently preserved pressure cannot establish adequate flow.
+
 The three cases have two decisions and two genuine initial branches each. A choice reveals feedback; an explicit continue action moves to the next observation. Learners can change a selection before continuing, undo the previous decision, or restart. All 12 possible paths terminate in a learning summary. Completion is not an assertion that all choices were correct or that competence has been demonstrated. A refresh restarts the transient case; the existing saved learning-step completion and historical assessments remain intact.
 
 ## Review still required

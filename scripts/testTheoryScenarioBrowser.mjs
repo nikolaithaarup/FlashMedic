@@ -42,6 +42,12 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
         assert.ok(reachable, label + ": the entire case must remain scrollable");
         measurements.push({ engine, viewport, label, enlarged, ...m });
       };
+      const waitNext = async enabled => {
+        await page.waitForFunction(expected => {
+          const button = document.querySelector('[data-testid="learning-next"]');
+          return !!button && (!button.disabled && button.getAttribute("aria-disabled") !== "true") === expected;
+        }, enabled);
+      };
       const activate = async locator => {
         // Verify actual touch, mouse and keyboard paths across the viewport matrix.
         if (viewport.width === 1280 || viewport.width === 375) { await locator.focus(); await locator.press("Enter"); }
@@ -79,9 +85,11 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
             await measure(entry.step.id + ":feedback-" + secondChoice.id);
             await activate(root.getByTestId("scenario-continue"));
             await root.getByTestId("scenario-summary").waitFor({ state: "visible" });
+            await waitNext(true);
             assert.equal(await next.isEnabled(), true, "Summary unlocks the existing step completion action");
             await measure(entry.step.id + ":summary-" + secondChoice.id);
             await activate(root.getByRole("button", { name: "Fortryd seneste valg i casen", exact: true }));
+            await waitNext(false);
             assert.equal(await next.isEnabled(), false, "Undo reopens the unfinished case");
             assert.equal(await root.getByTestId("scenario-observation").innerText(), branch.observation);
           }
@@ -110,6 +118,7 @@ export async function assertTheoryScenarioBrowser(browser, origin, engine = "chr
       await page.waitForURL(/step=assessment-reasoning-perfusion/);
       await page.goto(url);
       await root.waitFor({ state: "visible" });
+      await waitNext(true);
       assert.equal(await page.getByTestId("learning-next").isEnabled(), true, "Historical step completion survives revisiting a case");
 
       if (viewport.width === 375) {

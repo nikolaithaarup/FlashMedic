@@ -31,9 +31,11 @@ async function safeLayout(page, label) {
 
 /** Additional widths/heights and browser engines, beyond the exhaustive 390/1280 audit. */
 export async function assertTheoryExpansionBrowser(browser, origin, engine = "chromium") {
-  const subjects = (await loadSubjects()).filter(subject => !previous.has(subject.id));
+  const allSubjects = await loadSubjects();
+  const subjects = allSubjects.filter(subject => !previous.has(subject.id));
   assert.ok(subjects.length, "Expansion browser check needs the new guided courses");
   const steps = subjects.flatMap(subject => subject.topics.flatMap(topic => topic.steps.map(step => ({ subject, topic, step }))));
+  const allSteps = allSubjects.flatMap(subject => subject.topics.flatMap(topic => topic.steps.map(step => ({ subject, topic, step }))));
   const sampleMap = new Map();
   for (const subject of subjects) {
     const candidates = steps.filter(entry => entry.subject.id === subject.id);
@@ -41,9 +43,18 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
       if (selected) sampleMap.set(selected.step.id, selected);
     }
   }
-  for (const kind of ["halfLife", "absoluteRisk", "diagnosticTest"]) {
-    const entry = steps.find(item => item.step.model?.kind === kind);
+  for (const kind of ["halfLife", "absoluteRisk", "diagnosticTest", "pressureFlow"]) {
+    const entry = allSteps.find(item => item.step.model?.kind === kind);
     assert.ok(entry, "Missing interactive model " + kind);
+    sampleMap.set(entry.step.id, entry);
+  }
+  const photoSamples = [
+    { id: "clinical-burn-blister", creator: "Nalimilan", license: "Public domain", ratio: 1808 / 1228 },
+    { id: "clinical-leg-redness", creator: "RafaelLopez at the English-language Wikipedia", license: "CC BY-SA 3.0", ratio: 1632 / 1224 },
+  ];
+  for (const photo of photoSamples) {
+    const entry = allSteps.find(item => item.step.illustration?.id === photo.id);
+    assert.ok(entry, "Missing clinical photograph " + photo.id);
     sampleMap.set(entry.step.id, entry);
   }
   const errors = [], metrics = [];
@@ -103,14 +114,41 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
       for (const entry of sampleMap.values()) {
         await go(entry);
         metrics.push({ engine, viewport, step: entry.step.id, ...await safeLayout(page, entry.step.id) });
+        const photo = photoSamples.find(item => item.id === entry.step.illustration?.id);
+        if (photo) {
+          assert.equal(await page.locator('[data-testid^="anatomy-marker-"]').count(), 0, "Observation photographs have no diagnostic targets");
+          await page.getByRole("button", { name: "Forstør illustration", exact: true }).press("Enter");
+          const dialog = page.getByTestId("theory-art-dialog");
+          await dialog.waitFor({ state: "visible" });
+          await page.waitForFunction(({ id, ratio }) => {
+            const frame = document.querySelector('[data-testid="theory-art-frame-enlarged"]');
+            const image = frame?.querySelector(`[data-testid="theory-art-${id}"] img`);
+            const box = frame?.getBoundingClientRect();
+            return image?.complete && image.naturalWidth > 100 && box && Math.abs(box.width / box.height - ratio) < .01;
+          }, { id: photo.id, ratio: photo.ratio });
+          const close = dialog.getByRole("button", { name: "Luk", exact: true });
+          const box = await close.boundingBox();
+          assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height + 1, "Photo close action remains visible");
+          await close.click();
+          await dialog.waitFor({ state: "hidden" });
+          await page.getByRole("button", { name: "Illustrationens kilde og licens", exact: true }).click();
+          await dialog.waitFor({ state: "visible" });
+          const text = await dialog.innerText();
+          assert.ok(text.includes(photo.creator) && text.includes(photo.license), "Creator and licence remain available");
+          await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "hidden" });
+          metrics.push({ engine, viewport, step: entry.step.id, state: "photo-enlarged-and-attributed", ...await safeLayout(page, photo.id) });
+          if (viewport.width === 430) await page.screenshot({ path: `artifacts/theory-${photo.id}-${engine}.png` });
+        }
       }
       const cases = [
         { kind: "halfLife", label: "Tid efter udgangspunkt", initial: /25\s*%/, changed: /12,5\s*%/, key: "ArrowRight", repeats: 2 },
         { kind: "absoluteRisk", label: "Risiko uden indsats", initial: /5\s*procentpoint/, changed: /0,5\s*procentpoint/, key: "Home", repeats: 1 },
         { kind: "diagnosticTest", label: "Andel syge før testen", initial: /50\s*%/, changed: /8,3\s*%/, key: "Home", repeats: 1 },
+        { kind: "pressureFlow", label: "Relativt flow", initial: /Flow 100 % · trykforskel 100 %/, changed: /Flow 25 % · trykforskel 25 %/, key: "Home", repeats: 1 },
       ];
       for (const check of cases) {
-        const entry = steps.find(item => item.step.model?.kind === check.kind);
+        const entry = allSteps.find(item => item.step.model?.kind === check.kind);
         await go(entry);
         const output = page.getByTestId("learning-model-output");
         assert.match(await output.innerText(), check.initial);
@@ -121,6 +159,14 @@ export async function assertTheoryExpansionBrowser(browser, origin, engine = "ch
         await page.getByRole("button", { name: "Nulstil", exact: true }).click();
         await output.filter({ hasText: check.initial }).waitFor({ state: "visible" });
         metrics.push({ engine, viewport, step: entry.step.id, state: "adjusted-and-reset", ...await safeLayout(page, check.kind) });
+        if (check.kind === "pressureFlow") {
+          await page.getByRole("button", { name: "Prøv halvt flow og dobbelt modstand", exact: true }).click();
+          await output.filter({ hasText: /Flow 50 % · trykforskel 100 %/ }).waitFor({ state: "visible" });
+          await safeLayout(page, "pressure-flow-comparison");
+          const widths = await page.evaluate(() => ["Flow", "Trykforskel"].map(label => document.querySelector(`[data-testid="perfusion-bar-${label}"]`).getBoundingClientRect().width));
+          assert.ok(Math.abs(widths[1] / widths[0] - 2) < .02, "Pressure/flow bars keep a fixed scale: " + JSON.stringify(widths));
+          metrics.push({ engine, viewport, step: entry.step.id, state: "compensated-comparison", ...await safeLayout(page, check.kind) });
+        }
         if (viewport.width === 430 || viewport.width === 1440) await page.screenshot({ path: `artifacts/theory-${check.kind}-${engine}-${viewport.width}.png` });
       }
     }
