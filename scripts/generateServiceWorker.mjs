@@ -7,6 +7,19 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const outputDirectory = path.resolve(projectRoot, process.argv[2] ?? "dist");
 const templatePath = path.join(projectRoot, "scripts", "pwa-sw.template.js");
 
+function isUncacheableAudioPath(pathname) {
+  let decodedPath = pathname;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    // Keep checking the raw path if a filename contains an invalid escape.
+  }
+  return /\.(?:mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(decodedPath) ||
+    /(?:^|\/)private-narration(?:\/|$)/i.test(decodedPath);
+}
+
+const assetUrl = (file) => `/${path.relative(outputDirectory, file).split(path.sep).join("/")}`;
+
 async function walk(directory) {
   const entries = await readdir(directory);
   const files = [];
@@ -21,8 +34,10 @@ async function walk(directory) {
 
 const files = (await walk(outputDirectory))
   .filter((file) => !file.endsWith("sw.js") && !file.endsWith(".map"))
+  // Audio and protected narration never enter either offline list or its fingerprint.
+  .filter((file) => !isUncacheableAudioPath(assetUrl(file)))
   .sort();
-const urls = files.map((file) => `/${path.relative(outputDirectory, file).split(path.sep).join("/")}`);
+const urls = files.map(assetUrl);
 const fingerprint = createHash("sha256");
 for (const file of files) {
   fingerprint.update(path.relative(outputDirectory, file));

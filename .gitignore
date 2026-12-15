@@ -54,3 +54,6 @@ firestore-debug.log
 
 # Local browser regression captures
 artifacts/
+
+# Private narration working files must never enter the public repository.
+.narration-private/

@@ -16,6 +16,7 @@ import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
 import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs";
+import { assertNarrationBrowser } from "./testNarrationBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
@@ -126,6 +127,10 @@ async function run() {
         await page.goto(origin+"/#/theory?lesson=heart-anatomy");
         await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
         assert.equal(await page.getByTestId("theory-library").count(),0);
+        assert.equal(new URL(page.url()).hash,"");
+        await page.goto(origin+"/#/theory?pilot=heart-impulse");
+        await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
+        assert.equal(await page.getByTestId("narrated-heart-pilot").count(),0,"Narrated pilot must respect the public release hold");
         assert.equal(new URL(page.url()).hash,"");
         await page.goto(origin+"/#/theory?subject=skin&topic=skin-layers&step=skin-layers-dermis");
         await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
@@ -282,6 +287,7 @@ async function run() {
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
     if (theoryPreview) {
+      await assertNarrationBrowser(browser, origin);
       await assertTheoryBrowser(browser, origin);
       await assertTheoryProgressBrowser(browser, origin);
       await assertTheoryLearningBrowser(browser, origin);
@@ -297,6 +303,7 @@ async function run() {
       const safariEngine = await webkit.launch({ headless: true });
       try {
         await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryPreview);
+        await assertNarrationBrowser(safariEngine, origin, "webkit");
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
         await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
         await assertTheoryDepthBrowser(safariEngine, origin, "webkit");

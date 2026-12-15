@@ -7,6 +7,7 @@ import { LearningPlayer } from "./learning/LearningPlayer";
 import { learningPath, parseLearningRoute, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
 import { useLearningProgress } from "./learning/useLearningProgress";
 import type { Lesson } from "./types";
+import { NarratedHeartPilot } from "./narration/NarratedHeartPilot";
 
 type Props = { owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 export default function TheoryScreen(props: Props) {
@@ -31,7 +32,7 @@ export default function TheoryScreen(props: Props) {
     return () => { window.removeEventListener("popstate", update); window.removeEventListener(HASH_ROUTE_EVENT, update); };
   }, []);
   const back = useCallback(() => {
-    if (route.view === "topic") navigate({ view: "subject", subject: route.subject });
+    if (route.view === "topic" || route.view === "narrated") navigate({ view: "subject", subject: route.subject });
     else if (route.view !== "home") navigate({ view: "home" });
     else props.onBack();
   }, [route, navigate, props]);
@@ -41,6 +42,7 @@ export default function TheoryScreen(props: Props) {
     return () => subscription.remove();
   }, [back, route.view]);
   const subject = subjectById(route.subject), topic = topicById(route.topic);
+  if (route.view === "narrated") return <NarratedHeartPilot key={props.owner + ":heart-impulse"} onBack={back} />;
   if (route.view === "legacy") return <LegacyTheoryScreen {...props} />;
   if (route.view === "topic" && subject && topic) return <LearningPlayer key={props.owner + ":" + topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
   return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} />;

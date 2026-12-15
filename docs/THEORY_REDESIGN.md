@@ -116,6 +116,8 @@ Priority-subject and research answer fixtures are also included in `validate:the
 
 ## Remaining work
 
+The separate [narrated heart pilot](THEORY_NARRATION_PILOT.md) explores eight diagram reveals, exact captions and a manual walkthrough without changing these course counts or progress semantics. It stays in protected review. Its approved MP3 and measured cue alignment are absent; the implementation does not publish a voice or enable public theory.
+
 - Independent medical, anatomical, accessibility and teaching review; learner evaluation before curriculum-wide scaling.
 - Check the depth of every mapped LUP objective with an educator; authored topic coverage does not demonstrate practical competence or a complete course approval.
 - Cross-device course sync and owner-scoped backup after their data contract is designed.
