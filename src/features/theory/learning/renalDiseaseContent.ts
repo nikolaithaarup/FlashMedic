@@ -197,11 +197,7 @@ export const renalDiseaseTopics: readonly LearningTopic[] = [
       {
         id: "renal-uro-prostate", title: "En smal passage",
         body: ["En godartet forstørrelse af prostata kan klemme urinrøret sammen. Patienten kan have haft svag stråle og svært ved at komme i gang i månedsvis.", "Spørg, hvornår patienten sidst kunne lade vandet normalt. Også svag sammentrækning af blæren kan give retention."],
-        diagram: { kind: "sequence", title: "Ved afløbshindring", items: [
-          { label: "Urinrøret bliver snævrere", detail: "Det kræver mere kraft at tømme blæren." },
-          { label: "Urin bliver tilbage", detail: "Blæren kan blive udspilet." },
-        ] },
-        sourceIds: [S.retention.id, S.symptoms.id],
+        illustration: { id: "renal-bladder", focus: ["detrusor", "urethra"], caption: "Blæremusklen skaber tryk, og urinen skal passere urinrøret. Prostata er ikke vist; en afløbshindring kan efterlade urin i blæren." }, sourceIds: [S.retention.id, S.symptoms.id],
       },
       {
         id: "renal-uro-check", title: "Hvad betyder manglende vandladning?", body: [], sourceIds: [S.retention.id, S.symptoms.id],

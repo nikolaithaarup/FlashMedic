@@ -52,7 +52,7 @@ export function accumulation(n: number): Shape[] {
 
 
 export type FrameVisual =
-  | { kind: "art"; id: IllustrationId; caption: string; focus?: { x: number; y: number; radius: number } }
+  | { kind: "art"; id: IllustrationId; caption: string; sourceNote?: string; focus?: { x: number; y: number; radius: number } }
   | { kind: "accumulation"; additions: 1 | 2 | 4 };
 export type MechanismFrame = { label: string; takeaway: string; description: string; visual: FrameVisual };
 export type Mechanism = { title: string; task: string; note: string; frames: readonly MechanismFrame[] };
@@ -113,21 +113,23 @@ export const mechanisms = {
       {
         "label": "Agonist",
         "takeaway": "Agonisten binder og aktiverer receptoren.",
-        "description": "PDB 7BU6: β₁ med noradrenalin og stabiliserende nanobody.",
+        "description": "Hjertets beta-1-receptor med det aktiverende signalstof noradrenalin.",
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-agonist",
-          "caption": "PDB 7BU6: β₁ med noradrenalin og stabiliserende nanobody."
+          "caption": "Hjertets beta-1-receptor med det aktiverende signalstof noradrenalin.",
+          "sourceNote": "PDB 7BU6: β₁ med noradrenalin og stabiliserende nanobody."
         }
       },
       {
         "label": "Antagonist",
         "takeaway": "Antagonisten optager bindingsstedet uden samme aktivering.",
-        "description": "PDB 7BVQ: β₁ med carazolol, en antagonist; ikke samme forsøg.",
+        "description": "Hjertets beta-1-receptor med et blokerende stof. Et andet forsøg end aktiveringen.",
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-antagonist",
-          "caption": "PDB 7BVQ: β₁ med carazolol, en antagonist; ikke samme forsøg."
+          "caption": "Hjertets beta-1-receptor med et blokerende stof. Et andet forsøg end aktiveringen.",
+          "sourceNote": "PDB 7BVQ: β₁ med carazolol, en antagonist; ikke samme forsøg."
         }
       }
     ]
@@ -305,11 +307,12 @@ export const mechanisms = {
       {
         "label": "Atropin",
         "takeaway": "Når det hæmmende signal begrænses, kan frekvensen stige.",
-        "description": "PDB 9JEA: atropin bundet til M₁. Hjertets vagale bremse virker især via den beslægtede M₂.",
+        "description": "Atropin bundet til en muskarinreceptor (M₁). Hjertets vagale bremse virker især via M₂.",
         "visual": {
           "kind": "art",
           "id": "pdb-atropine",
-          "caption": "PDB 9JEA: atropin bundet til M₁. Hjertets vagale bremse virker især via den beslægtede M₂."
+          "caption": "Atropin bundet til en muskarinreceptor (M₁). Hjertets vagale bremse virker især via M₂.",
+          "sourceNote": "PDB 9JEA: atropin bundet til M₁. Hjertets vagale bremse virker især via den beslægtede M₂."
         }
       }
     ]
@@ -322,21 +325,23 @@ export const mechanisms = {
       {
         "label": "Stimulation",
         "takeaway": "Adrenerg stimulation kan øge hjertets frekvens og kontraktionskraft.",
-        "description": "PDB 7BU6: β₁-receptor med noradrenalin; omfatter stabiliserende nanobody.",
+        "description": "Hjertets beta-1-receptor med noradrenalin.",
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-agonist",
-          "caption": "PDB 7BU6: β₁-receptor med noradrenalin; omfatter stabiliserende nanobody."
+          "caption": "Hjertets beta-1-receptor med noradrenalin.",
+          "sourceNote": "PDB 7BU6: β₁-receptor med noradrenalin; omfatter stabiliserende nanobody."
         }
       },
       {
         "label": "Blokade",
         "takeaway": "Metoprolol dæmper denne stimulation, blandt andet den forventede pulsøgning.",
-        "description": "PDB 7BVQ: β₁ med carazolol, ikke metoprolol. Samme receptortype, andet stof.",
+        "description": "Beta-1-receptor med en anden betablokker, ikke metoprolol.",
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-antagonist",
-          "caption": "PDB 7BVQ: β₁ med carazolol, ikke metoprolol. Samme receptortype, andet stof."
+          "caption": "Beta-1-receptor med en anden betablokker, ikke metoprolol.",
+          "sourceNote": "PDB 7BVQ: β₁ med carazolol, ikke metoprolol. Samme receptortype, andet stof."
         }
       }
     ]
@@ -359,11 +364,12 @@ export const mechanisms = {
       {
         "label": "Tranexamsyre",
         "takeaway": "Tranexamsyre begrænser binding til fibrin og dermed nedbrydningen.",
-        "description": "SEM af erytrocytter i fibrinnet på et kateter; ikke efter tranexamsyre.",
+        "description": "Elektronmikroskopi af røde blodlegemer i fibrinnet på et kateter; ikke efter tranexamsyre.",
         "visual": {
           "kind": "art",
           "id": "pharm-clot-sem",
-          "caption": "SEM af erytrocytter i fibrinnet på et kateter; ikke efter tranexamsyre."
+          "caption": "Elektronmikroskopi af røde blodlegemer i fibrinnet på et kateter; ikke efter tranexamsyre.",
+          "sourceNote": "SEM af erytrocytter i fibrinnet på et kateter; ikke efter tranexamsyre."
         }
       }
     ]
@@ -376,21 +382,23 @@ export const mechanisms = {
       {
         "label": "Fentanyl",
         "takeaway": "Opioidagonisme ved opioidreceptorer kan give analgesi og respirationshæmning.",
-        "description": "PDB 8EF5: μ-opioidreceptor med fentanyl og Gi-protein.",
+        "description": "Opioidreceptor med fentanyl og det tilknyttede signalprotein.",
         "visual": {
           "kind": "art",
           "id": "pdb-fentanyl",
-          "caption": "PDB 8EF5: μ-opioidreceptor med fentanyl og Gi-protein."
+          "caption": "Opioidreceptor med fentanyl og det tilknyttede signalprotein.",
+          "sourceNote": "PDB 8EF5: μ-opioidreceptor med fentanyl og Gi-protein."
         }
       },
       {
         "label": "Midazolam",
         "takeaway": "Midazolam forstærker GABA-medieret hæmning.",
-        "description": "PDB 6HUP: GABA-A med GABA og diazepam (ikke midazolam) samt stabiliserende megabody.",
+        "description": "GABA-A-receptoren med diazepam (ikke midazolam).",
         "visual": {
           "kind": "art",
           "id": "pdb-gaba",
-          "caption": "PDB 6HUP: GABA-A med GABA og diazepam (ikke midazolam) samt stabiliserende megabody."
+          "caption": "GABA-A-receptoren med diazepam (ikke midazolam).",
+          "sourceNote": "PDB 6HUP: GABA-A med GABA og diazepam (ikke midazolam) samt stabiliserende megabody."
         }
       }
     ]
@@ -544,11 +552,12 @@ export const mechanisms = {
       {
         "label": "Apixaban",
         "takeaway": "Apixaban hæmmer faktor Xa, så der dannes mindre trombin og fibrin.",
-        "description": "PDB 2P16: faktor Xa i kompleks med apixaban.",
+        "description": "Et mål for blodfortyndende medicin: koagulationsfaktor Xa med apixaban.",
         "visual": {
           "kind": "art",
           "id": "pdb-apixaban",
-          "caption": "PDB 2P16: faktor Xa i kompleks med apixaban."
+          "caption": "Et mål for blodfortyndende medicin: koagulationsfaktor Xa med apixaban.",
+          "sourceNote": "PDB 2P16: faktor Xa i kompleks med apixaban."
         }
       }
     ]
@@ -575,12 +584,13 @@ export const mechanisms = {
       },
       {
         "label": "SGLT2-hæmmer",
-        "takeaway": "Dapagliflozin og empagliflozin mindsker genoptagelsen; mere glukose udskilles i urinen.",
-        "description": "PDB 7VSI: human SGLT2–MAP17 med empagliflozin.",
+        "takeaway": "SGLT2-hæmmere mindsker genoptagelsen af glukose, så mere glukose udskilles i urinen.",
+        "description": "Nyrens glukosetransportør SGLT2 med en SGLT2-hæmmer.",
         "visual": {
           "kind": "art",
           "id": "pdb-sglt2",
-          "caption": "PDB 7VSI: human SGLT2–MAP17 med empagliflozin."
+          "caption": "Nyrens glukosetransportør SGLT2 med en SGLT2-hæmmer.",
+          "sourceNote": "PDB 7VSI: human SGLT2–MAP17 med empagliflozin."
         }
       }
     ]
@@ -625,11 +635,12 @@ export const mechanisms = {
       {
         "label": "Høj glukose",
         "takeaway": "Semaglutid fremmer insulinsekretionen, når glukosen er høj.",
-        "description": "PDB 7KI0: semaglutid, GLP-1-receptor og Gs-protein.",
+        "description": "Tarmhormonets receptor (GLP-1) med semaglutid og et signalprotein.",
         "visual": {
           "kind": "art",
           "id": "pdb-semaglutide",
-          "caption": "PDB 7KI0: semaglutid, GLP-1-receptor og Gs-protein."
+          "caption": "Tarmhormonets receptor (GLP-1) med semaglutid og et signalprotein.",
+          "sourceNote": "PDB 7KI0: semaglutid, GLP-1-receptor og Gs-protein."
         }
       },
       {
@@ -662,11 +673,12 @@ export const mechanisms = {
       {
         "label": "Sertralin",
         "takeaway": "SERT hæmmes, så mere serotonin kan forblive i synapsespalten.",
-        "description": "PDB 6AWO: serotonintransportør med sertralin i bindingsstedet.",
+        "description": "Serotonintransportøren med det antidepressive lægemiddel sertralin.",
         "visual": {
           "kind": "art",
           "id": "pdb-sertraline",
-          "caption": "PDB 6AWO: serotonintransportør med sertralin i bindingsstedet."
+          "caption": "Serotonintransportøren med det antidepressive lægemiddel sertralin.",
+          "sourceNote": "PDB 6AWO: serotonintransportør med sertralin i bindingsstedet."
         }
       }
     ]

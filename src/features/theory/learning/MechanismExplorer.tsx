@@ -6,6 +6,7 @@ import { accumulation, mechanismCanvas, mechanisms, palette, type FrameVisual, t
 import { Feather } from "@expo/vector-icons";
 import { SetupDialog } from "../../../ui/primitives";
 import { illustrations } from "./illustrations";
+import { DanishImageTerms, danishImageTerms } from "./DanishImageTerms";
 
 const duration = 440;
 
@@ -125,12 +126,16 @@ export function MechanismExplorer({ id, expanded, onToggle }: { id: MechanismId;
       </Pressable>
       {asset && <Pressable accessibilityRole="button" accessibilityLabel="Forstør og vis kilde" testID="mechanism-source" onPress={() => setShowSource(true)} style={s.sourceButton}>
         <Feather name="maximize-2" size={17} color="#AFECE2" /></Pressable>}
+      {visual.kind === "art" && danishImageTerms[visual.id] && <Pressable accessibilityRole="button" onPress={() => setShowSource(true)} style={s.toggle}><Text style={s.toggleText}>Danske betegnelser</Text></Pressable>}
     </View>
     {asset && visual.kind === "art" && <SetupDialog visible={showSource} title={asset.title} onClose={() => setShowSource(false)} maxWidth={850} testID="mechanism-source-dialog">
       <View onLayout={e => setDialogWidth(e.nativeEvent.layout.width)} style={{ alignItems: "center" }}>
         <SourcePicture visual={visual} width={dialogWidth || 280} maxHeight={Math.max(180, Math.min(520, height - 250))} reduced={reduced} large />
       </View>
       <Text style={s.note}>{visual.caption}</Text>
+      <DanishImageTerms id={visual.id} />
+      {visual.sourceNote && <Text style={s.note}>{visual.sourceNote}</Text>}
+      <Text style={s.note}>{asset.attribution.title}</Text>
       <Text style={s.note}>{asset.attribution.creator} · {asset.attribution.license}</Text>
       <Text style={s.note}>{asset.attribution.changes}</Text>
       <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.attribution.sourceUrl).catch(() => setLinkError(true))} style={s.toggle}><Text style={s.toggleText}>Original illustration ↗</Text></Pressable>

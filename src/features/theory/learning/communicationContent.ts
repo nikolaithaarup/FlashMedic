@@ -115,7 +115,7 @@ export const communicationSubject: LearningSubject = {
       steps: [
         { id: "com-crm-roles", title: "Et team skal vide, hvem der gør hvad",
           body: ["CRM handler om at bruge information, mennesker og ressourcer til at støtte sikker opgaveløsning under pres. Aftal lederrolle, opgaver og behov for hjælp tydeligt.", "En opgave skal have en konkret modtager. En besked ud i rummet fortæller ikke, om nogen har hørt den eller taget ansvar."],
-          diagram: { kind: "comparison", title: "En tydelig opgave har tre dele", items: [{ label: "Modtager", detail: "Hvem?" }, { label: "Handling", detail: "Hvad skal gøres?" }, { label: "Tilbagemelding", detail: "Hvad skal meldes tilbage?" }] }, sourceIds: ["com-teamwork", "com-checkback"] },
+          illustration: { id: "operations-triage", caption: "Øvelsesfoto: flere hold arbejder samtidig. Afklar konkrete modtagere af opgaver og fælles ledelse; ikke dansk procedure." }, sourceIds: ["com-teamwork", "com-checkback"] },
         { id: "com-crm-loop", title: "Tjek-svar lukker beskedens kredsløb",
           body: ["Afsenderen giver en tydelig besked. Modtageren gentager indholdet, og afsenderen bekræfter eller retter det. Dermed kan en misforståelse opdages, før den bliver en handling.", "At sige 'okay' viser ikke nødvendigvis, hvad der blev forstået. Meld også tilbage, når en opgave er udført, eller hvis noget forhindrer den."],
           diagram: { kind: "sequence", title: "Closed-loop / tjek-svar", items: [{ label: "Besked", detail: "Afsender → konkret modtager" }, { label: "Gentagelse", detail: "Modtager gengiver indholdet" }, { label: "Bekræftelse", detail: "Afsender godkender eller retter" }] }, sourceIds: ["com-checkback", "com-teamwork"] },

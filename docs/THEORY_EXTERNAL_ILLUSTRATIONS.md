@@ -1,6 +1,6 @@
 # Eksternt publicerede medicinske illustrationer – faglig teori
 
-Tilføjet i beskyttet review. Originalfiler bevares byte for byte; markeringer er separate UI-lag. RCSB PDB-strukturbilleder er CC0 ifølge [brugspolitikken](https://www.rcsb.org/pages/usage-policy); PDB-101 Molecule of the Month er CC BY 4.0. OpenStax-billeder er individuelle 2013-udgaver med CC BY 3.0, ikke nyere NC-materiale.
+Tilføjet i beskyttet review. Originalfiler (eller angivne Wikimedia-størrelsesvarianter) bevares byte for byte; markeringer er separate UI-lag. RCSB PDB-strukturbilleder er CC0 ifølge [brugspolitikken](https://www.rcsb.org/pages/usage-policy); PDB-101 Molecule of the Month er CC BY 4.0. OpenStax-billeder er individuelle 2013-udgaver med CC BY 3.0, ikke nyere NC-materiale.
 
 | Lokal fil | Ophav | Licens | Kilde |
 |---|---|---|---|
@@ -27,5 +27,15 @@ Tilføjet i beskyttet review. Originalfiler bevares byte for byte; markeringer e
 | `trauma-haemothorax.jpg` | R. Amin og B. H. Waibel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Røntgen: traumatisk hæmothorax](https://commons.wikimedia.org/wiki/File:Hemothorax.jpg) |
 | `pharm-synapse.png` | Servier Medical Art / Les Laboratoires Servier | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [En kemisk synapse](https://smart.servier.com/smart_image/synapse/) |
 | `trauma-pneumothorax.png` | Servier Medical Art / Les Laboratoires Servier | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Pneumothorax](https://smart.servier.com/smart_image/smart-pneumothorax/) |
+
+| `clinical-dvt.png` | Blausen.com staff · BruceBlaus | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Dyb venetrombose (DVT)](https://commons.wikimedia.org/wiki/File:Blausen_0290_DeepVeinThrombosis.png) |
+| `renal-bladder.jpg` | OpenStax College (2013) · Zoneling (dansk bearbejdning, 2020) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Urinblæren og urinrøret](https://commons.wikimedia.org/wiki/File:Bl%C3%A6rebunden_med_flader_og_strukturer_indikeret.jpg) |
+| `operation-ambulance.png` | Foxiyy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Danske ambulancer](https://commons.wikimedia.org/wiki/File:Dansk_ambulance.png) |
+| `transport-interior.jpg` | Tsommerfelt | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Adgang til ambulancens patientrum](https://commons.wikimedia.org/wiki/File:Interior_of_an_ambulance.jpg) |
+| `clinical-pulseox.jpg` | Thinkpaul · Wdwd (bearbejdning) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Pulsoximeter: iltmætning og puls](https://commons.wikimedia.org/wiki/File:FingertipPulseOximeter300C2.jpg) |
+| `transport-monitor.jpg` | 副局長 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Patientmonitor med sensorer](https://commons.wikimedia.org/wiki/File:PatientMonitor-1.jpg) |
+| `operations-triage.jpg` | TSgt Michael O’Halloran · US National Guard | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Triage ved en beredskabsøvelse](https://commons.wikimedia.org/wiki/File:Emergency_medical_services_providers_triage_a_simulated_patient_in_a_105th_Airlift_Wing_hangar_during_the_National_Disaster_Medical_System_(NDMS)_exercise_Golden_Eagle_III_at_Stewart_Air_National_Guard_Base_130601-Z-GJ424-054.jpg) |
+
+Blæreillustrationen er den publicerede danske bearbejdning af [OpenStax-originalen](https://commons.wikimedia.org/wiki/File:2605_The_Bladder.jpg). Triagefotografiet er Wikimedia Commons’ 960 px variant af en dokumenteret amerikansk øvelse i 2013. De øvrige nye filer er uændrede kildefiler. Fotos af udstyr og øvelser er ikke danske standarder eller kliniske facit.
 
 SHA-256, byteantal og billedmål: `externalIllustrations.ts`. Proteinbilleder viser eksperimentelle komplekser, ikke film af binding, effekt, dosis eller en målfast fysiologisk simulering. Nogle bruger stabiliserende forskningskomponenter. Billedtekster skelner mellem det præcise lægemiddel og en stofgruppeanalogi. Røntgen/SEM er publicerede enkelteksempler, ikke diagnostiske facitlister. Klinisk og pædagogisk fagfællebedømmelse af billedvalg og markeringer udestår.

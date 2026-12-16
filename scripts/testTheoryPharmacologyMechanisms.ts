@@ -34,10 +34,13 @@ for (const [id, model] of Object.entries(mechanisms)) {
 }
 // Exact source mapping guards against confusing an illustrative analogue with the named drug.
 assert.equal(mechanisms.metoprolol.frames[1].visual.id, "pdb-beta1-antagonist");
-assert.match(mechanisms.metoprolol.frames[1].visual.caption, /carazolol, ikke metoprolol/);
+assert.match(mechanisms.metoprolol.frames[1].visual.sourceNote, /carazolol, ikke metoprolol/);
+assert.match(mechanisms.metoprolol.frames[1].visual.caption, /anden betablokker, ikke metoprolol/);
 assert.match(mechanisms.atropine.frames[1].visual.caption, /M₁.*M₂/);
 assert.match(mechanisms["cns-targets"].frames[1].visual.caption, /diazepam.*ikke midazolam/);
 assert.equal(mechanisms.sglt2.frames[1].visual.id, "pdb-sglt2");
+assert.match(mechanisms.sglt2.frames[1].visual.caption, /Nyrens glukosetransportør/);
+assert.match(mechanisms.sglt2.frames[1].visual.sourceNote, /empagliflozin/);
 assert.equal(mechanisms["factor-xa"].frames[1].visual.id, "pdb-apixaban");
 assert.equal(mechanisms.sert.frames[1].visual.id, "pdb-sertraline");
 assert.equal(mechanisms.glp1.frames[0].visual.id, "pdb-semaglutide");

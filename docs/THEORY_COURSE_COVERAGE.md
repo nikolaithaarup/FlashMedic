@@ -18,9 +18,9 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 27 subjects, 184 topics (157 Elev, 24 Behandler, 3 Paramediciner), 996 learning steps, 890 distinct questions, 495 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-327 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+312 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-18 source-backed interactive mechanism explorers (including one calculated graph); 132/184 topics contain licensed imagery and 140/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 44 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+18 source-backed interactive mechanism explorers (including one calculated graph); 148/184 topics contain licensed imagery and 154/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 30 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -35,7 +35,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Hjerte og kredsløb / Hjertets anatomi | 6 | 4 | anatomy, choice, match, oral, short | heart-internal | Independent review required |
 | Hjerte og kredsløb / Blodets vej | 5 | 4 | choice, classify, oral, order | heart-internal, resp-alveoli | Independent review required |
 | Hjerte og kredsløb / Fra impuls til hjerteslag | 6 | 4 | anatomy, choice, match, oral, order | heart-conduction, trace: sinus-components, heart-internal | Independent review required |
-| Hjerte og kredsløb / Slagvolumen og minutvolumen | 6 | 4 | choice, match, number, oral | model: cardiac | Independent review required |
+| Hjerte og kredsløb / Slagvolumen og minutvolumen | 6 | 4 | choice, match, number, oral | model: cardiac, heart-internal | Independent review required |
 | Hjerte og kredsløb / Blodet som transportmiddel | 5 | 4 | match, multi, oral, scale | resp-alveolar-wall, model: oxygenTransport, body-cell | Independent review required |
 | Hjerte og kredsløb / Blodtryk og vævenes perfusion | 5 | 4 | choice, multi, oral, order | skin-servier | Independent review required |
 | Hjerte og kredsløb / Anæmi og akut blodtab | 6 | 4 | choice, match, multi, oral, scale | resp-alveolar-wall, model: oxygenTransport, 2 diagrams | Independent review required |
@@ -73,7 +73,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Nyrer, væske og elektrolytter / Nyrepåvirkning og syre-base-balance | 6 | 4 | choice, classify, oral | renal-kidney, renal-nephron, resp-alveolar-wall | Independent review required |
 | Nyrer, væske og elektrolytter / Kronisk nyresygdom og dialyse | 6 | 4 | choice, match, multi, oral | renal-nephron, resp-alveoli, gi-peritoneum, 2 diagrams | Independent review required |
 | Nyrer, væske og elektrolytter / Nyresten og nyrebækkenbetændelse | 5 | 4 | anatomy, choice, multi, oral, order | renal-kidney, 2 diagrams | Independent review required |
-| Nyrer, væske og elektrolytter / Vandladningsstop og smerter i pungen | 5 | 4 | choice, match, oral | 4 diagrams | Independent review required |
+| Nyrer, væske og elektrolytter / Vandladningsstop og smerter i pungen | 5 | 4 | choice, match, oral | renal-bladder, 3 diagrams | Independent review required |
 | Fordøjelse og abdomen / Fra måltid til optagelse | 5 | 4 | anatomy, classify, oral, order | gi-digestive, endocrine-pancreas, renal-kidney | Independent review required |
 | Fordøjelse og abdomen / Lever, galdeblære og pancreas | 5 | 4 | anatomy, choice, classify, oral | gi-liver, endocrine-pancreas, endocrine-islet | Independent review required |
 | Fordøjelse og abdomen / Akutte mavesmerter | 5 | 4 | choice, match, multi, oral | gi-digestive, renal-kidney | Independent review required |
@@ -86,7 +86,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Patientvurdering / Anamnesen: få forløbet frem | 5 | 4 | choice, classify, multi, oral | gi-digestive, neuro-brain | Independent review required |
 | Patientvurdering / Når måling og patient skal forstås sammen | 5 | 4 | choice, match, multi, oral | resp-lungs, skin-servier, resp-alveoli, 1 diagrams | Independent review required |
 | Patientvurdering / Fordybelse: ilt hele vejen til vævene | 5 | 4 | choice, classify, number, oral | resp-alveolar-wall, heart-internal, model: oxygenTransport | Independent review required |
-| Patientvurdering / Når første indtryk vildleder | 7 | 4 | choice, classify, match, multi, oral | model: pressureFlow, 2 diagrams, 3 branching cases / observation panels | Independent review required |
+| Patientvurdering / Når første indtryk vildleder | 7 | 4 | choice, classify, match, multi, oral | clinical-pulseox, model: pressureFlow, 1 diagrams, 3 branching cases / observation panels | Independent review required |
 | Akut hjertesygdom / Koronar iskæmi og akut koronart syndrom | 5 | 4 | choice, match, multi, oral | heart-internal, resp-lungs, resp-alveolar-wall | Independent review required |
 | Akut hjertesygdom / Hjertesvigt og lungestase | 5 | 4 | choice, multi, oral, order | heart-internal, resp-alveolar-wall, neuro-brain | Independent review required |
 | Akut hjertesygdom / Fra elektrisk rytme til klinisk tilstand | 5 | 4 | choice, classify, number, oral | heart-internal, trace: sinus-components, heart-conduction, model: cardiac | Independent review required |
@@ -156,22 +156,22 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Graviditet og fødsel / Blødning efter fødslen | 5 | 4 | choice, match, multi, oral, order | obstetric-uterus, obstetric-placenta, 2 diagrams | Independent review required |
 | Graviditet og fødsel / Fordybelse: den nyfødtes omstilling | 6 | 4 | choice, classify, multi, oral, order | resp-alveoli, obstetric-fetal-circulation, skin-servier, 2 diagrams | Independent review required |
 | Graviditet og fødsel / For tidlig vandafgang og truende præterm fødsel | 6 | 4 | choice, match, multi, oral, order | obstetric-fetus, resp-alveoli, 3 diagrams | Independent review required |
-| Graviditet og fødsel / Venøs trombose under graviditet og i barslen | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
+| Graviditet og fødsel / Venøs trombose under graviditet og i barslen | 6 | 4 | choice, classify, match, multi, oral | clinical-dvt, 4 diagrams | Independent review required |
 | Ældre og komplekse patienter / Skrøbelighed og patientens hverdag | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Ældre og komplekse patienter / Akut sygdom kan vise sig som funktionstab | 5 | 4 | choice, classify, multi, oral, order | 4 diagrams | Independent review required |
-| Ældre og komplekse patienter / Delirium: akut ændret opmærksomhed | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Ældre og komplekse patienter / Akut sygdom kan vise sig som funktionstab | 5 | 4 | choice, classify, multi, oral, order | clinical-pulseox, 3 diagrams | Independent review required |
+| Ældre og komplekse patienter / Delirium: akut ændret opmærksomhed | 5 | 4 | choice, classify, match, multi, oral | neuro-brain, 3 diagrams | Independent review required |
 | Ældre og komplekse patienter / Fordybelse: polyfarmaci og ændret fysiologi | 5 | 4 | choice, classify, match, multi, oral | renal-kidney, 3 diagrams | Independent review required |
-| Ældre og komplekse patienter / Lindring, mål og en brugbar plan | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Ældre og komplekse patienter / Lindring, mål og en brugbar plan | 5 | 4 | choice, classify, match, multi, oral | clinical-pulseox, 3 diagrams | Independent review required |
 | Ældre og komplekse patienter / Ønsker og ritualer ved livets afslutning | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
 | Psykiatri / Sanser, tanker, stemningsleje og angst | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
-| Psykiatri / Fordybelse: når adfærd skyldes akut sygdom | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Psykiatri / Fordybelse: når adfærd skyldes akut sygdom | 5 | 4 | choice, classify, match, multi, oral | clinical-pulseox, 3 diagrams | Independent review required |
 | Psykiatri / Fordybelse: kontakt og deeskalering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Psykiatri / Fordybelse: selvmordstanker og sikker overgang | 6 | 4 | choice, classify, multi, oral | 5 diagrams | Independent review required |
 | Psykiatri / Hvorfor trækker hun armen til sig? | 6 | 4 | choice, match, multi, oral | 5 diagrams | Independent review required |
 | Kommunikation og psykologi / En samtale, patienten kan bruge | 5 | 4 | choice, match, multi, oral, order | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Udvikling, sprog og individuelle behov | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Krise, sorg og stress | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
-| Kommunikation og psykologi / Fordybelse: CRM og fælles situationsforståelse | 5 | 4 | choice, classify, multi, oral, order | 4 diagrams | Independent review required |
+| Kommunikation og psykologi / Fordybelse: CRM og fælles situationsforståelse | 5 | 4 | choice, classify, multi, oral, order | operations-triage, 3 diagrams | Independent review required |
 | Kommunikation og psykologi / Fordybelse: overlevering med ISBAR | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Barnets tryghed, opmærksomhed og samregulering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Fra konkrete spørgsmål til egen deltagelse | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
@@ -187,16 +187,16 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Samtykke og patientrettigheder / Tavshedspligt og nødvendig videregivelse | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / En journal, næste behandler kan bruge | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Fordybelse: kompetence, delegation og ansvar | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Beredskab og skadested / Sikker adgang og nye farer | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
-| Beredskab og skadested / Indsatsledelse og AMK | 5 | 4 | choice, match, multi, oral, order | 4 diagrams | Independent review required |
-| Beredskab og skadested / Triage: prioritet kan ændre sig | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / Sikker adgang og nye farer | 5 | 4 | choice, classify, multi, oral | operation-ambulance, 3 diagrams | Independent review required |
+| Beredskab og skadested / Indsatsledelse og AMK | 5 | 4 | choice, match, multi, oral, order | operation-ambulance, 3 diagrams | Independent review required |
+| Beredskab og skadested / Triage: prioritet kan ændre sig | 5 | 4 | choice, classify, oral, order | operations-triage, 3 diagrams | Independent review required |
 | Beredskab og skadested / Triage med flere patienter | 4 | 4 | choice, classify, match, multi, oral | 2 diagrams, 1 branching cases / observation panels | Independent review required |
 | Beredskab og skadested / Radio og brugbare situationsmeldinger | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
-| Beredskab og skadested / En fælles plan omkring patienten | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Udstyr og patienttransport / Udstyr: formål, signal og funktion | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Udstyr og patienttransport / Planlæg forflytningen | 5 | 4 | choice, match, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / En fælles plan omkring patienten | 5 | 4 | choice, match, multi, oral | operations-triage, 3 diagrams | Independent review required |
+| Udstyr og patienttransport / Udstyr: formål, signal og funktion | 5 | 4 | choice, match, multi, oral | transport-monitor, 3 diagrams | Independent review required |
+| Udstyr og patienttransport / Planlæg forflytningen | 5 | 4 | choice, match, oral, order | transport-interior, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Ergonomi: ændr belastningen | 5 | 4 | choice, classify, multi, oral | locomotor-muscle, 3 diagrams | Independent review required |
-| Udstyr og patienttransport / Klar til hele transporten | 5 | 4 | choice, multi, number, oral | 4 diagrams | Independent review required |
+| Udstyr og patienttransport / Klar til hele transporten | 5 | 4 | choice, multi, number, oral | transport-monitor, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Den bariatriske patient | 5 | 4 | choice, match, multi, oral | resp-pleura, 3 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Fra undren til et undersøgeligt spørgsmål | 5 | 4 | choice, classify, match, multi, oral | 3 diagrams | Independent review required |
 | Læring, evidens og kvalitet / Sammenhæng, årsag og usikkerhed | 5 | 4 | choice, classify, multi, oral | 2 diagrams | Independent review required |

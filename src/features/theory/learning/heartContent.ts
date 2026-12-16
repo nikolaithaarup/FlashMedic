@@ -515,7 +515,7 @@ export const heartSubject: LearningSubject = {
             "Preload beskriver strækningen af hjertemusklen ved slutningen af fyldningen. Det venøse tilbageløb er en vigtig påvirkning: mindre blod tilbage til hjertet kan give mindre fyldning og et lavere slagvolumen.",
             "I et normalt arbejdende hjerte kan mere fyldning øge slagets kraft. Det er ikke en ubegrænset reserve og er ikke det samme som, at enhver patient har gavn af mere væske.",
           ],
-          sourceIds: ["heart-output", "heart-regulation"],
+          illustration: { id: "heart-internal", focus: ["ra", "rv", "la", "lv"], caption: "Blod fylder forkamre og hjertekamre før uddrivningen." }, sourceIds: ["heart-output", "heart-regulation"],
           terms: [{ term: "Preload", definition: "Hjertemusklens strækning før kontraktionen; påvirkes blandt andet af fyldningen." }],
         },
         {
@@ -525,7 +525,7 @@ export const heartSubject: LearningSubject = {
             "Kontraktilitet er musklens evne til at udvikle kraft ved en given fyldning. Afterload er den belastning, ventriklen skal overvinde under uddrivningen, blandt andet trykket i udløbskarret.",
             "Hvis de øvrige forhold holdes ens, kan svagere kontraktion eller større afterload sænke slagvolumen. Derfor kan samme frekvens give meget forskelligt minutvolumen hos to patienter.",
           ],
-          sourceIds: ["heart-output", "heart-pressure-flow"],
+          illustration: { id: "heart-internal", focus: ["lv", "aorta"], caption: "Venstre hjertekammer udvikler kraft mod trykket i hovedpulsåren." }, sourceIds: ["heart-output", "heart-pressure-flow"],
           terms: [
             { term: "Kontraktilitet", definition: "Musklens kraftudvikling uafhængigt af ændringer i fyldning og belastning." },
             { term: "Afterload", definition: "Belastningen, som ventriklen arbejder imod under uddrivningen." },

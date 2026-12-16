@@ -3,19 +3,19 @@ import type { MedicalIllustration } from "./illustrations";
 /** Original, externally published images. No generated anatomical/molecular artwork. */
 export const externalIllustrations = {
   "pdb-beta1-agonist": {
-    id: "pdb-beta1-agonist", title: "β₁-receptor med noradrenalin",
+    id: "pdb-beta1-agonist", title: "Hjertets beta-1-receptor med noradrenalin",
     image: require("../../../../assets/theory/pdb-beta1-agonist.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af human β₁-receptor med noradrenalin og stabiliserende nanobody. Farvede bånd viser proteinets foldning, ikke signalstyrken.",
     attribution: { creator: "Xu et al. · RCSB PDB 7BU6", title: "β₁-receptor med noradrenalin", sourceUrl: "https://www.rcsb.org/structure/7BU6", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
   "pdb-beta1-antagonist": {
-    id: "pdb-beta1-antagonist", title: "β₁-receptor med carazolol",
+    id: "pdb-beta1-antagonist", title: "Hjertets beta-1-receptor med en betablokker",
     image: require("../../../../assets/theory/pdb-beta1-antagonist.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af human β₁-receptor med carazolol, ikke metoprolol. Farvede bånd viser proteinets foldning.",
     attribution: { creator: "Xu et al. · RCSB PDB 7BVQ", title: "β₁-receptor med carazolol", sourceUrl: "https://www.rcsb.org/structure/7BVQ", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
   "pdb-atropine": {
-    id: "pdb-atropine", title: "M₁-receptor med atropin",
+    id: "pdb-atropine", title: "Muskarinreceptor med atropin (M₁)",
     image: require("../../../../assets/theory/pdb-atropine.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af M₁-muskarinreceptoren i kompleks med atropin. M₁ er ikke hjertets primære vagale receptor M₂.",
     attribution: { creator: "Gao, Zhang og Liu · RCSB PDB 9JEA", title: "M₁-receptor med atropin", sourceUrl: "https://www.rcsb.org/structure/9JEA", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
@@ -27,25 +27,25 @@ export const externalIllustrations = {
     attribution: { creator: "Zhuang et al. · RCSB PDB 8EF5", title: "μ-opioidreceptor med fentanyl", sourceUrl: "https://www.rcsb.org/structure/8EF5", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
   "pdb-gaba": {
-    id: "pdb-gaba", title: "GABA-A med diazepam og GABA",
+    id: "pdb-gaba", title: "GABA-A-receptor med diazepam og GABA",
     image: require("../../../../assets/theory/pdb-gaba.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af GABA-A-receptoren med diazepam, GABA og et stabiliserende megabody; ikke midazolam.",
     attribution: { creator: "Masiulis et al. · RCSB PDB 6HUP", title: "GABA-A med diazepam og GABA", sourceUrl: "https://www.rcsb.org/structure/6HUP", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
   "pdb-apixaban": {
-    id: "pdb-apixaban", title: "Faktor Xa med apixaban",
+    id: "pdb-apixaban", title: "Koagulationsfaktor Xa og blodfortyndende medicin",
     image: require("../../../../assets/theory/pdb-apixaban.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af faktor Xa med inhibitoren apixaban.",
     attribution: { creator: "R. Alexander · RCSB PDB 2P16", title: "Faktor Xa med apixaban", sourceUrl: "https://www.rcsb.org/structure/2P16", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
   "pdb-sglt2": {
-    id: "pdb-sglt2", title: "SGLT2 med empagliflozin",
+    id: "pdb-sglt2", title: "Nyrens glukosetransportør (SGLT2)",
     image: require("../../../../assets/theory/pdb-sglt2.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af human SGLT2–MAP17 i kompleks med empagliflozin.",
     attribution: { creator: "Chen, Niu og Liu · RCSB PDB 7VSI", title: "SGLT2 med empagliflozin", sourceUrl: "https://www.rcsb.org/structure/7VSI", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
   "pdb-sertraline": {
-    id: "pdb-sertraline", title: "SERT med sertralin",
+    id: "pdb-sertraline", title: "Serotonintransportøren med sertralin",
     image: require("../../../../assets/theory/pdb-sertraline.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
     alt: "Eksperimentel struktur af human serotonintransportør med sertralin i det centrale bindingssted. Forskningskonstruktion.",
     attribution: { creator: "Coleman og Gouaux · RCSB PDB 6AWO", title: "SERT med sertralin", sourceUrl: "https://www.rcsb.org/structure/6AWO", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
@@ -140,11 +140,67 @@ export const externalIllustrations = {
     alt: "Anatomisk illustration af luft i pleurahulen med sammenfald af en lunge. Ikke en fremstilling af et bestemt tryk eller indstikssted.",
     attribution: { creator: "Servier Medical Art / Les Laboratoires Servier", title: "Pneumothorax", sourceUrl: "https://smart.servier.com/smart_image/smart-pneumothorax/", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
   },
+  "clinical-dvt": {
+    id: "clinical-dvt", title: "Dyb venetrombose (DVT)",
+    image: require("../../../../assets/theory/clinical-dvt.png"), width: 768, height: 1024, assessmentUse: "exploration-only",
+    alt: "Medicinsk illustration med en blodprop i en dyb vene i benet og et forstørret udsnit af karret. Figuren viser ikke diagnostiske hudfund.",
+    attribution: { creator: "Blausen.com staff · BruceBlaus", title: "Blausen 0290 DeepVeinThrombosis.png", sourceUrl: "https://commons.wikimedia.org/wiki/File:Blausen_0290_DeepVeinThrombosis.png", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", changes: "Originalfil uændret; danske forklaringer og eventuelle markeringer er separate brugerfladelag." },
+    regions: [{"id": "clot", "label": "Blodprop i venen", "x": 35, "y": 37, "description": "Den røde masse i den forstørrede blå vene.", "detail": "En trombe kan hæmme blodets tilbageløb. En løsrevet del kan føres videre med blodet til lungerne."}],
+  },
+  "renal-bladder": {
+    id: "renal-bladder", title: "Urinblæren og urinrøret",
+    image: require("../../../../assets/theory/renal-bladder.jpg"), width: 1920, height: 1176, assessmentUse: "exploration-only",
+    alt: "Frontalsnit af urinblæren med urinledere, blæremuskel, lukkemuskler og urinrør. Til højre er et mikroskopisk udsnit af blærevæggen. Prostata er ikke vist.",
+    attribution: { creator: "OpenStax College (2013) · Zoneling (dansk bearbejdning, 2020)", title: "Blærebunden med flader og strukturer indikeret.jpg", sourceUrl: "https://commons.wikimedia.org/wiki/File:Bl%C3%A6rebunden_med_flader_og_strukturer_indikeret.jpg", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", changes: "Den publicerede danske bearbejdning er uændret; markeringer i FlashMedic er separate brugerfladelag. OpenStax-original: https://commons.wikimedia.org/wiki/File:2605_The_Bladder.jpg." },
+    regions: [{"id": "bladder", "label": "Urinblære", "x": 32, "y": 34, "description": "Det store hulrum midt i blæren.", "detail": "Her samles urinen, inden blæren tømmes."}, {"id": "detrusor", "label": "Blæremuskel (detrusor)", "x": 21, "y": 38, "description": "Det tykke muskellag i blærevæggen.", "detail": "Blærens glatte muskulatur trækker sig sammen under vandladning."}, {"id": "urethra", "label": "Urinrør", "x": 32, "y": 77, "description": "Den smalle kanal fra blærens bund.", "detail": "Urin forlader blæren her. En afløbshindring eller svag blæremuskel kan medføre retention."}],
+  },
+  "operation-ambulance": {
+    id: "operation-ambulance", title: "Danske ambulancer",
+    image: require("../../../../assets/theory/operation-ambulance.png"), width: 642, height: 517, assessmentUse: "exploration-only",
+    alt: "Fotografi af to danske ambulancer i 2024. Fotoet viser køretøjer, ikke en konkret indsats eller lokal opstilling.",
+    attribution: { creator: "Foxiyy", title: "Dansk ambulance.png", sourceUrl: "https://commons.wikimedia.org/wiki/File:Dansk_ambulance.png", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", changes: "Originalfil uændret; danske forklaringer og eventuelle markeringer er separate brugerfladelag." },
+    regions: [],
+  },
+  "transport-interior": {
+    id: "transport-interior", title: "Adgang til ambulancens patientrum",
+    image: require("../../../../assets/theory/transport-interior.jpg"), width: 2448, height: 2310, assessmentUse: "exploration-only",
+    alt: "Fotografi gennem åbne bagdøre i en udenlandsk ambulance. Der ses sæde, arbejdsplads og udstyr; ikke en dansk udstyrsstandard.",
+    attribution: { creator: "Tsommerfelt", title: "Interior of an ambulance.jpg", sourceUrl: "https://commons.wikimedia.org/wiki/File:Interior_of_an_ambulance.jpg", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", changes: "Originalfil uændret; danske forklaringer og eventuelle markeringer er separate brugerfladelag." },
+    regions: [],
+  },
+  "clinical-pulseox": {
+    id: "clinical-pulseox", title: "Pulsoximeter: iltmætning og puls",
+    image: require("../../../../assets/theory/clinical-pulseox.jpg"), width: 915, height: 726, assessmentUse: "exploration-only",
+    alt: "Fotografi af et fingerpulsoximeter med visning af iltmætning, puls og pulskurve. De viste tal bruges ikke som kliniske grænser.",
+    attribution: { creator: "Thinkpaul · Wdwd (bearbejdning)", title: "FingertipPulseOximeter300C2.jpg", sourceUrl: "https://commons.wikimedia.org/wiki/File:FingertipPulseOximeter300C2.jpg", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", changes: "Originalfil uændret; danske forklaringer og eventuelle markeringer er separate brugerfladelag." },
+    regions: [{"id": "saturation", "label": "Iltmætning (SpO₂)", "x": 42, "y": 35, "description": "Den venstre talvisning.", "detail": "SpO₂ er et estimat af hæmoglobinets iltmætning; viser ikke ventilationen eller CO₂."}, {"id": "pulse", "label": "Puls", "x": 66, "y": 48, "description": "Den højre talvisning.", "detail": "Pulsen estimeres fra det pulserende signal. Vurdér patienten og målekvaliteten."}],
+  },
+  "transport-monitor": {
+    id: "transport-monitor", title: "Patientmonitor med sensorer",
+    image: require("../../../../assets/theory/transport-monitor.jpg"), width: 840, height: 900, assessmentUse: "exploration-only",
+    alt: "Fotografi af patientmonitor i demotilstand og forskellige tilslutninger, herunder elektroder og blodtryksmanchet. Ikke et klinisk monitor-eksempel.",
+    attribution: { creator: "副局長", title: "PatientMonitor-1.jpg", sourceUrl: "https://commons.wikimedia.org/wiki/File:PatientMonitor-1.jpg", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", changes: "Originalfil uændret; danske forklaringer og eventuelle markeringer er separate brugerfladelag." },
+    regions: [{"id": "display", "label": "Monitorens display", "x": 50, "y": 25, "description": "Skærmen med kurver og tal.", "detail": "Viste værdier afhænger af signalet og apparatets behandling af det."}, {"id": "cuff", "label": "Blodtryksmanchet", "x": 68, "y": 62, "description": "Den blå manchet nedenfor monitoren.", "detail": "Manchetten indgår i noninvasiv blodtryksmåling; korrekt størrelse og brug er vigtig."}, {"id": "electrodes", "label": "EKG-elektroder", "x": 78, "y": 89, "description": "De runde elektroder nederst til højre.", "detail": "Elektroderne registrerer elektriske signaler fra kroppen; kontakt og ledninger påvirker signalkvaliteten."}],
+  },
+  "operations-triage": {
+    id: "operations-triage", title: "Triage ved en beredskabsøvelse",
+    image: require("../../../../assets/theory/operations-triage.jpg"), width: 960, height: 638, assessmentUse: "exploration-only",
+    alt: "Fotografi fra amerikansk beredskabsøvelse i 2013 med simuleret patient, flere hold og registrering. Viser ikke dansk triagesystem eller en anbefalet teknik.",
+    attribution: { creator: "TSgt Michael O’Halloran · US National Guard", title: "Emergency medical services providers triage a simulated patient in a 105th Airlift Wing hangar during the National Disaster Medical System (NDMS) exercise Golden Eagle III at Stewart Air National Guard Base 130601-Z-GJ424-054.jpg", sourceUrl: "https://commons.wikimedia.org/wiki/File:Emergency_medical_services_providers_triage_a_simulated_patient_in_a_105th_Airlift_Wing_hangar_during_the_National_Disaster_Medical_System_(NDMS)_exercise_Golden_Eagle_III_at_Stewart_Air_National_Guard_Base_130601-Z-GJ424-054.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Wikimedia Commons’ 960 px variant af originalfotografiet; ingen yderligere pixelændringer. Dansk forklaring i brugerfladen." },
+    regions: [],
+  },
 } satisfies Record<string, MedicalIllustration>;
 
 export type ExternalIllustrationId = keyof typeof externalIllustrations;
 
 export const externalIllustrationIntegrity = {
+  "clinical-dvt": { sha256: "b0d5fdaa88e497b13bf7989587959a197a88f9050b3ced04a1498b594d836074", width: 768, height: 1024, bytes: 682995 },
+  "renal-bladder": { sha256: "65ecf5483e87234ba664e7aa0c450f5a7c8d910a78a8d72ea3116d38cace1efe", width: 1920, height: 1176, bytes: 530257 },
+  "operation-ambulance": { sha256: "9cf80966caec90b6f9e7fc94ee0d59a63c2ccd59307cf9449e5b622cc0b01987", width: 642, height: 517, bytes: 589980 },
+  "transport-interior": { sha256: "a2bc7a4136ae0750b12423f1358a8e813c6ae9ff525b10365b184d2900697b6c", width: 2448, height: 2310, bytes: 967836 },
+  "clinical-pulseox": { sha256: "db3f40dba539f58d18dc98dfe92d650851faf3797a2bce074869a83307efc770", width: 915, height: 726, bytes: 180659 },
+  "transport-monitor": { sha256: "3d51cdd8c901baaa45f3c00c1a0fe73c67dc223c2772ce06b22aab4a59c4fa27", width: 840, height: 900, bytes: 364513 },
+  "operations-triage": { sha256: "82930b9dcbb94382c8776a4cec233bae3ab9fcae791696bc9aa770d02130221a", width: 960, height: 638, bytes: 203178 },
   "pdb-beta1-agonist": { sha256: "8a0693cb08f119824ff4dd6f1f73ea7b3275cfae3bfec078b78868e02c2d908f", width: 454, height: 454, bytes: 15030 },
   "pdb-beta1-antagonist": { sha256: "a521354c60060e038d649aba51cc7409929ac6ea18ccca7cef0b142828adc1fe", width: 454, height: 454, bytes: 18347 },
   "pdb-atropine": { sha256: "0bba8cc518b473c2222780529a0debedd8fa2b68f39ef3822668f5ec2791718d", width: 454, height: 454, bytes: 15796 },

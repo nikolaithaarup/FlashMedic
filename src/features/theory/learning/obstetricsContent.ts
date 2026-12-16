@@ -326,7 +326,7 @@ export const obstetricsSubject: LearningSubject = {
       steps: [
         { id: "obs-vte-mechanisms", title: "Koagulation og veneflow ændres",
           body: ["Under graviditeten bliver blodets evne til at størkne større. Samtidig kan den voksende uterus hæmme venøst tilbageløb og gøre strømmen langsommere.", "Øget koagulation, venøs stase og eventuel karskade kan fremme en venøs trombe. Flere af forholdene kan være til stede samtidig."],
-          diagram: { kind: "comparison", title: "Tre forhold, der kan mødes", items: [{ label: "Koagulation", detail: "Blodet størkner lettere" }, { label: "Stase", detail: "Blodet strømmer langsommere" }, { label: "Karskade", detail: "Fx ved operation eller vævstraume" }] }, sourceIds: ["obs-depth-vte", "obs-depth-vte-mechanism"] },
+          illustration: { id: "clinical-dvt", focus: ["clot"], caption: "Blodprop i en dyb vene. Graviditet, venøs stase og eventuel karskade kan øge risikoen; figuren viser ikke en gravid patient." }, sourceIds: ["obs-depth-vte", "obs-depth-vte-mechanism"] },
         { id: "obs-vte-postpartum", title: "Fødslen afslutter ikke risikoen",
           body: ["Venøs trombose kan forekomme i alle dele af graviditeten, og risikoen er særlig høj omkring fødslen og i barselsperioden.", "Kejsersnit, nedsat mobilitet og stor blødning kan føje risiko til forløbet. Spørg derfor om nylig fødsel, også når patienten henvender sig med bensmerter eller åndenød."],
           diagram: { kind: "comparison", title: "Spørg til hele forløbet", items: [{ label: "Graviditet", detail: "Hvilken uge og hvilke komplikationer?" }, { label: "Efter fødsel", detail: "Hvornår, hvordan og hvordan bagefter?" }] }, sourceIds: ["obs-depth-vte", "obs-depth-vte-rcog"] },

@@ -11,6 +11,7 @@ const topics = subjects.flatMap(subject => subject.topics).filter(topic => topic
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 let diagrams = 0;
+let illustrations = 0;
 assert.equal(topics.length, 10);
 assert.equal(new Set(topics.map(topic => topic.id)).size, 10);
 for (const topic of topics) {
@@ -25,6 +26,7 @@ for (const topic of topics) {
     const words = step.body.join(" ").trim().split(/\s+/).filter(Boolean).length;
     assert.ok(words <= 60, step.id + ": teaching block exceeds 60 words (" + words + ")");
     assert.ok(step.illustration || step.diagram || step.check, step.id + ": missing meaningful visual or task");
+    if (step.illustration) illustrations++;
     if (step.diagram) {
       diagrams++;
       assert.ok(step.diagram.items.length >= 2 && step.diagram.items.length <= 4, step.id + ": diagram needs two to four clear parts");
@@ -44,7 +46,9 @@ for (const topic of topics) {
 }
 assert.equal(steps.size, 50);
 assert.equal(questions.size, 50);
-assert.equal(diagrams, 38);
+assert.equal(diagrams, 31);
+assert.equal(illustrations, 9);
+assert.equal(diagrams + illustrations, 40);
 for (const id of ["operations-command", "transport-bariatric"]) {
   assert.equal(topics.find(topic => topic.id === id)?.level, "Behandler", id + ": preserve advanced legacy level");
 }
