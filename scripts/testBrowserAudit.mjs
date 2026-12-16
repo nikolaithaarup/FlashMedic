@@ -93,7 +93,8 @@ async function run() {
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
       if (theoryPreview) {
       await page.getByTestId("flash-home-group-core").getByRole("button",{name:/^Faglig teori(?:\.|$)/}).click();
-      await page.getByTestId("learning-open-archive").click();
+      // Exercise retained lesson/history/QBank paths through the canonical legacy URL.
+      await page.goto(origin + "/#/theory?archive=1");
       await page.getByTestId("theory-course-circulation").click();
       await page.getByTestId("theory-lesson-cardiac-output").click();
       await page.getByTestId("theory-lesson").waitFor({state:"visible"});

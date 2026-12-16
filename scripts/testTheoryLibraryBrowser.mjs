@@ -132,8 +132,8 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
       // Zoomed/large text may scroll, but there must be no hidden rows or clipped actions.
       await page.addStyleTag({content:'[data-testid="theory-library"] * { font-size: 24px !important; line-height: 1.35 !important; }'});
       await check("Large text " + viewport.width, true);
-      await page.getByTestId("learning-open-archive").scrollIntoViewIfNeeded();
-      await page.getByTestId("learning-open-archive").click();
+      // Retained legacy URLs remain supported without an entry in the guided overview.
+      await page.goto(origin + "/#/theory?archive=1");
       await page.getByTestId("theory-search").waitFor({state:"visible"});
       assert.deepEqual(errors, [], "No runtime errors");
     } catch (error) {

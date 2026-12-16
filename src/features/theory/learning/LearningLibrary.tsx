@@ -149,10 +149,9 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
         </SlidePanel>
         {pager}
         {progressSummary}
-        {!subject && <View style={s.utilities}>
+        {!subject && (bookmarks.length > 0 || needsPractice.length > 0 || columns === 2) && <View style={s.utilities}>
           {bookmarks.length > 0 && utility("Gemte emner (" + bookmarks.length + ")", "bookmark", () => setDialog("bookmarks"), "learning-bookmarks")}
           {needsPractice.length > 0 && utility("Øv videre (" + needsPractice.length + ")", "rotate-ccw", () => setDialog("practice"), "learning-practice")}
-          {utility("Øvrige lektioner", "book-open", () => navigate({ view: "legacy" }), "learning-open-archive")}
           {columns === 2 && utility("Illustrationer og licenser", "image", () => setDialog("credits"), "learning-library-credits")}
         </View>}
       </ScrollView>

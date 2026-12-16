@@ -1,6 +1,6 @@
 # Faglig teori: learning paths and release hold
 
-Updated 15 December 2026. This is development material, not an approved public course. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
+Updated 16 December 2026. This is development material, not an approved public course. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
 
 ## Release boundary
 
@@ -14,7 +14,7 @@ Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW
 
 The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links. The [objective audit](LUP_OBJECTIVES.md) distinguishes explicit practice, partial coverage and tasks requiring supervised assessment. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
-`TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. Old `?lesson=` and `?course=` URLs still resolve to their original content in an enabled preview. The full legacy catalogue remains available from “Alle øvrige lektioner”. Original lessons are not silently converted into passed new topics.
+`TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. The guided library is the normal entry point; the “Øvrige lektioner” shortcut was removed at the owner's request on 16 December 2026. Old `?lesson=`, `?course=` and `?archive=1` URLs still resolve to their original content in an enabled preview. Original lessons and read flags are retained, and are not silently converted into passed new topics.
 
 New routes use `?subject=skin&topic=skin-layers&step=skin-layers-dermis` and `&test=1`. Moving between learning steps replaces the current topic URL; Browser Back therefore leaves the topic rather than traversing dozens of slide entries. The on-screen previous control revisits the preceding step. Browser Forward and reload recover the topic URL. Last position is also stored per owner for the continue shortcut.
 
