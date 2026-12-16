@@ -293,7 +293,7 @@ async function playerAssertions(page, origin, engine) {
   assert.equal(await page.getByTestId("narration-timeline").count(), 0);
   assert.match(await page.getByTestId("narration-caption").innerText(), /^Undertekster følger lyden\./u, "Silent mode keeps the transcript separate from audio captions");
   assert.equal(await page.getByTestId("narration-takeaway").innerText(), stages[0].takeaway);
-  console.log(`PASS ${engine}: real player UI, transcript, optional subtitles, keyboard seek, previous/next, speed, all SVG stages, replay and silent fallback`);
+  console.log(`PASS ${engine}: real player UI, transcript, optional subtitles, keyboard seek, previous/next, speed, all source-image stages, replay and silent fallback`);
 }
 
 async function audioLayoutAssertions(page, origin, engine) {

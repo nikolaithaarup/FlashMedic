@@ -29,7 +29,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
   const [linkError, setLinkError] = useState(false);
   const hasAudio = Platform.OS === "web" && Boolean(resolveSource);
   const wide = width >= 980;
-  const compact = !wide && height < 760;
+  const compact = height < 600 || (!wide && height < 760);
   const index = Math.max(0, heartNarrationStages.findIndex(item => item.id === state.stage));
   const stage = heartNarrationStages[index];
 
