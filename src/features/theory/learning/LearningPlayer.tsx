@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWi
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../../constants/theme";
 import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui/primitives";
+import { SlidePanel } from "../../../ui/SlidePanel";
 import type { Answer } from "../../patientCases/caseEngine";
 import { lessonById } from "../lessons";
 import type { Lesson } from "../types";
@@ -180,7 +181,8 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       if (width > 0 && height > 0) setStageSize(previous => previous?.width === width && previous.height === height ? previous : { width, height });
     }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (shortStage || (!wide && compactIllustration)) && s.compactStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
-      {assessmentMode ? showingResult ? <View style={s.result} testID="learning-result">
+      {assessmentMode ? <SlidePanel testID="learning-assessment-motion" identity={showingResult ? "result" : currentQuestion?.id ?? "intro"} order={cursor ?? -1} scope={topic.id + ":" + (assessmentAttemptId ?? "intro")}>
+        {showingResult ? <View style={s.result} testID="learning-result">
         <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
         <Text style={s.body}>{autoResults.filter(item => item.correct).length} af {autoResults.length} automatisk rettede svar er korrekte.</Text>
         {finalAttempt && topic.assessment.some(item => !finalAttempt.results.some(result => result.questionId === item.id)) && <Text style={s.note}>Emnet er opdateret siden dette forsøg. Tag emnetesten igen for at afprøve de nye spørgsmål.</Text>}
@@ -194,18 +196,20 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
-      </View> : <View style={[s.lesson, !wide && (step.check || step.scenario || shortStage) && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
-        <View style={[s.copy, !wide && shortStage && s.compactCopy, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.copyColumn]}>
+      </View>}</SlidePanel> : <View style={[s.lesson, !wide && (step.check || step.scenario || shortStage) && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
+        <SlidePanel testID="learning-copy-motion" identity={step.id} order={stepIndex} scope={topic.id}
+          style={wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) ? s.copyColumn : undefined}
+          contentStyle={[s.copy, !wide && shortStage && s.compactCopy]}>
           <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
           {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
           {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
-        </View>
-        {step.illustration && <View style={[s.visual, wide && s.visualColumn]}><Illustration key={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} /></View>}
+        </SlidePanel>
+        {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id} style={[s.visual, wide && s.visualColumn]}><Illustration key={step.illustration.id} teachingStepId={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} /></SlidePanel>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
         {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram diagram={step.diagram} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
         {step.scenario && <View style={[s.visual, wide && s.visualColumn]}><ScenarioExplorer key={step.id} scenario={step.scenario} onComplete={scenarioCompleted} /></View>}
-        {step.check && <View style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></View>}
+        {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}
       </View>}
     </ScrollView>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)} title={dialog === "outline" ? topic.title : dialog === "terms" ? "Begreber" : "Kilder og faglig afgrænsning"} testID="learning-details-dialog">

@@ -10,6 +10,7 @@ import { topicFraction, topicState, unfinishedAttempt } from "./progress";
 import type { LearningSubject, LearningTopic, ProgressState } from "./types";
 import type { useLearningProgress } from "./useLearningProgress";
 import { TheorySelect } from "./TheorySelect";
+import { SlidePanel } from "../../../ui/SlidePanel";
 
 type Area = LearningSubject["area"] | "all";
 type Level = LearningTopic["level"] | "all";
@@ -140,9 +141,12 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
             : <TheorySelect label="Fagområde" value={position.area} options={areaOptions} onChange={area => onPosition({ ...position, area, subjectOffset: 0 })} testID="learning-area-select" />}
           {(!subject || levels.length > 1) && <Text style={s.count}>{count} {subject ? "emner" : "fag"}</Text>}
         </View>
-        <View testID={subject ? "learning-topic-grid" : "learning-subject-grid"} style={[s.list, columns === 2 && s.columns]}>
-          {subject ? visibleTopics.map(topic => topicRow(topic, subject)) : visibleSubjects.map(subjectRow)}
-        </View>
+        <SlidePanel testID="learning-library-motion" identity={page} order={page}
+          scope={[subject?.id ?? "subjects", position.area, current?.level ?? "all", perPage].join(":")} reserveSpace>
+          <View testID={subject ? "learning-topic-grid" : "learning-subject-grid"} style={[s.list, columns === 2 && s.columns]}>
+            {subject ? visibleTopics.map(topic => topicRow(topic, subject)) : visibleSubjects.map(subjectRow)}
+          </View>
+        </SlidePanel>
         {pager}
         {progressSummary}
         {!subject && <View style={s.utilities}>

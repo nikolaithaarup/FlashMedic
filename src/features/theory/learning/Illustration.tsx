@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { Image, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
@@ -7,11 +7,11 @@ import { illustrations } from "./illustrations";
 import type { IllustrationId } from "./types";
 
 type Props = { id: IllustrationId; focus?: readonly string[]; maxHeight?: number; assessment?: boolean;
-  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void; caption?: string };
+  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void; caption?: string; teachingStepId?: string };
 const canvasPadding = 8;
 
 /** Uses the original licensed image. Markers are a reversible UI overlay, never painted into its anatomy. */
-export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct, onSelect, onClear, caption }: Props) {
+export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct, onSelect, onClear, caption, teachingStepId }: Props) {
   const asset = illustrations[id];
   const { height: viewportHeight } = useWindowDimensions();
   const [dialog, setDialog] = useState<"image" | "credit" | null>(null);
@@ -20,6 +20,9 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
   const [linkError, setLinkError] = useState(false);
   const [availableWidth, setAvailableWidth] = useState(0);
   const [dialogWidth, setDialogWidth] = useState(0);
+  // Keep the loaded image node while moving between teaching steps, but close
+  // any explanation/enlargement that belonged to the previous step.
+  useLayoutEffect(() => { setActive(undefined); setDialog(null); setLinkError(false); }, [teachingStepId]);
   const regions = focus?.length ? focus.map(key => asset.regions.find(region => region.id === key)).filter(region => !!region) : asset.regions;
   const detail = regions.find(region => region.id === active);
   const selectedIndex = regions.findIndex(region => region.id === selected);

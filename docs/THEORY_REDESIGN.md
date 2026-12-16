@@ -89,6 +89,16 @@ Per-step and per-question source IDs resolve to verified URLs. Claim/review reco
 
 Independent review is still required for anatomical placement, clinical interpretations, Danish terminology, question validity and usefulness. Source checking, another AI review and automated answer-key tests are not independent professional approval. The owner reviewed the pilots on 14 December 2026 and authorised continuing the curriculum with more visual variety and clearer interaction. That authorisation is not a clinical sign-off or permission to expose theory publicly. Wider educator/learner evaluation remains outstanding.
 
+## Directional page transitions
+
+The protected learning library pushes each subject/topic page to the left on Next and to the right on Previous. Lesson copy and assessment questions use the same 260 ms direction cue. The header, topic progress and action controls remain outside the moving content. Initial entry, filters and page-size changes do not pretend to be a page turn.
+
+`SlidePanel` observes committed navigation; it does not delay a save, change routes, award completion or remount the player. On the web, the outgoing page is a short-lived inert DOM snapshot, hidden from assistive technology and stripped of IDs, live regions and test selectors. Only the current React lesson/question is mounted and interactive. Animation cancels on another destination, resizing, unmount or enabling reduced motion. Browsers without Web Animations fall back to the immediate content update. Native uses a directional entrance with one mounted tree and still requires device verification.
+
+Identical anatomical images keep their existing image node while text, focus markers and captions change. Step-specific expanded details/dialogs reset without reloading the image. A different image slides with the new step. No audio, narration timeline, IDs, answers, progress schema or release flag changes are introduced by motion.
+
+Horizontal travel is clipped without fixing lesson height or disabling vertical reflow. Catalogue pages reserve their measured height so a shorter final page does not pull the pager upward. Reduced motion skips the transition entirely. `testTheoryMotionBrowser.mjs` measures actual paused animation frames in Chromium and WebKit, separately from the existing reduced-motion catalogue and curriculum tests.
+
 ## Verification
 
 ```sh
