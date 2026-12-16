@@ -113,7 +113,7 @@ async function checkPeritoneum(page, origin, entry, engine, viewport, metrics) {
   };
   const normal = await geometry("theory-art-frame");
   assert.ok(Math.abs(normal.width / normal.height - 826 / 589) < .01, "Peritoneum figure preserves the original aspect ratio");
-  await page.getByRole("button", { name: "Forstør illustration", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Danske betegnelser", exact: true }).press("Enter");
   const dialog = page.getByTestId("theory-art-dialog");
   await dialog.waitFor({ state: "visible" });
   const enlarged = await geometry("theory-art-frame-enlarged");

@@ -31,6 +31,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
   const selectedRegion = selectedIndex >= 0 ? regions[selectedIndex] : undefined;
   // Teaching descriptions may name structures and locate the answer. During a
   // question, the letter buttons supply the neutral spatial alternatives.
+  const hasTerms = !!danishImageTerms[id] && (!assessment || revealed);
   const imageDescription = assessment && !revealed
     ? "Anatomisk illustration med bogstavmarkeringer. Vælg det område, spørgsmålet beskriver. Områdernes navne vises efter dit svar."
     : asset.alt;
@@ -65,7 +66,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
     <View style={[s.canvas, asset.canvasColor ? { backgroundColor: asset.canvasColor } : undefined]}>{picture()}{failed && <Text accessibilityLiveRegion="polite" style={s.error}>Illustrationen kunne ikke indlæses. Åbn emnet online én gang for at hente den.</Text>}</View>
     <View style={s.tools}>
       <Text style={s.caption}>{caption ?? asset.title}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={danishImageTerms[id] && (!assessment || revealed) ? "Forstør illustration og vis danske betegnelser" : "Forstør illustration"} onPress={() => setDialog("image")} style={s.icon}><Feather name="maximize-2" size={17} color={C.accent.focus} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={hasTerms ? "Danske betegnelser" : "Forstør illustration"} accessibilityHint={hasTerms ? "Forstørrer illustrationen og viser oversættelser" : undefined} onPress={() => setDialog("image")} style={hasTerms ? s.termsLink : s.icon}>{hasTerms ? <Text style={s.termsText}>Danske betegnelser</Text> : <Feather name="maximize-2" size={17} color={C.accent.focus} />}</Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Illustrationens kilde og licens" onPress={() => setDialog("credit")} style={s.icon}><Feather name="info" size={17} color={C.text.secondary} /></Pressable>
     </View>
     {regions.length > 0 && <View style={s.labels}>{regions.map((region, index) => <Pressable key={region.id} accessibilityRole="button"
@@ -83,7 +84,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
     </View>}
     {!assessment && detail && <Text style={s.detail} testID="illustration-detail">{detail.detail}</Text>}
     {assessment && revealed && correct && <Text style={s.detail}>{selectedRegion && selected !== correct ? "Du valgte " + selectedLetter + " · " + selectedRegion.label + ". " : ""}Korrekt: {asset.regions.find(region => region.id === correct)?.label}.</Text>}
-    <View style={s.creditRow}><Text style={[s.credit, { flex: 1 }]}>{asset.attribution.creator} · {asset.attribution.license}</Text>{danishImageTerms[id] && (!assessment || revealed) && <Pressable accessibilityRole="button" onPress={() => setDialog("image")} style={s.termsLink}><Text style={s.termsText}>Danske betegnelser</Text></Pressable>}</View>
+    <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>
     <SetupDialog visible={dialog !== null} title={dialog === "image" ? asset.title : "Illustration og licens"} onClose={() => setDialog(null)} testID="theory-art-dialog" maxWidth={dialog === "image" ? 960 : 520}>
       {dialog === "image" ? <>{assessment && !revealed && <Text style={s.instruction}>Tryk på et bogstav for at vælge området og vende tilbage til spørgsmålet.</Text>}<View onLayout={event => setDialogWidth(event.nativeEvent.layout.width)} style={[s.canvas, asset.canvasColor ? { backgroundColor: asset.canvasColor } : undefined]}>{picture(true)}</View><Text style={s.detail}>{imageDescription}</Text>{(!assessment || revealed) && <><DanishImageTerms id={id} />{regions.map(region => <Text key={region.id} style={s.detail}>{region.label}: {region.detail}</Text>)}</>}</> : <>
         <Text style={s.detail}>{asset.attribution.title} · {asset.attribution.creator}</Text>
@@ -108,6 +109,6 @@ const s = StyleSheet.create({
   activeLabel: { backgroundColor: C.accent.selected }, labelText: { color: C.accent.focus, fontSize: 13, lineHeight: 18 },
   instruction: { color: "#A7BBC8", fontSize: 12, lineHeight: 18, marginBottom: 5 }, selectionRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 }, selectionText: { flex: 1, color: "#C6D9E1", fontSize: 13, lineHeight: 19 }, clear: { minHeight: 44, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 4 }, clearText: { color: C.accent.focus, fontSize: 13, lineHeight: 19 },
   detail: { color: "#BDCBD3", fontSize: 14, lineHeight: 21 }, credit: { color: "#A7B7C2", fontSize: 10, lineHeight: 14 },
-  creditRow: { flexDirection: "row", alignItems: "center", gap: 8 }, termsLink: { minHeight: 44, justifyContent: "center" }, termsText: { color: C.accent.focus, fontSize: 12 },
+  termsLink: { minHeight: 44, width: 82, justifyContent: "center", alignItems: "center", paddingHorizontal: 3 }, termsText: { color: C.accent.focus, fontSize: 12, textAlign: "center", lineHeight: 16 },
   error: { fontSize: 14, color: "#633E08", lineHeight: 20 }, link: { minHeight: 44, justifyContent: "center" }, linkText: { color: C.accent.focus, fontSize: 14 },
 });

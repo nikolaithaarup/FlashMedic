@@ -7,6 +7,8 @@ export async function assertTheoryDanishVisualsBrowser(browser, origin, engine =
   const ids = new Set(["clinical-dvt", "renal-bladder", "clinical-pulseox", "operation-ambulance", "operations-triage", "transport-interior", "transport-monitor"]);
   const entries = subjects.flatMap(subject => subject.topics.flatMap(topic => topic.steps.filter(step => ids.has(step.illustration?.id)).map(step => ({ subject, topic, step }))));
   assert.equal(new Set(entries.map(({step}) => step.illustration.id)).size, ids.size);
+  const translatedIds = new Set(["body-cell", "resp-pleura", "gi-peritoneum"]);
+  const translated = subjects.flatMap(subject => subject.topics.flatMap(topic => topic.steps.filter(step => translatedIds.has(step.illustration?.id)).map(step => ({ subject, topic, step }))));
   const sizes = [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:430,height:932},{width:768,height:1024},{width:1280,height:800},{width:1440,height:900},{width:1280,height:540}];
   for (const viewport of sizes) {
     const context = await browser.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce", hasTouch: viewport.width < 768 });
@@ -17,7 +19,7 @@ export async function assertTheoryDanishVisualsBrowser(browser, origin, engine =
       await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).click({timeout:30000});
       await page.getByTestId("flash-home-menu").waitFor();
       const standard = viewport.width===390 || (viewport.width===1280 && viewport.height===800);
-      const scenes = standard ? entries : [...new Map(entries.map(entry => [entry.step.illustration.id, entry])).values()];
+      const scenes = standard ? [...entries, ...translated] : [...new Map(entries.map(entry => [entry.step.illustration.id, entry])).values()];
       for (const {subject,topic,step} of scenes) {
         const id = step.illustration.id;
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
@@ -27,11 +29,11 @@ export async function assertTheoryDanishVisualsBrowser(browser, origin, engine =
         const m = await settledMetrics(page);
         assert.ok(m.horizontal<=1 && m.actionTop>=0 && m.actionBottom<=viewport.height+1, JSON.stringify({id,viewport,m}));
         if (standard) assert.ok(m.content<=m.client+2, JSON.stringify({id,viewport,m}));
-        if (id==="renal-bladder") {
+        if (id==="renal-bladder" || id==="body-cell") {
           await page.getByRole("button",{name:"Danske betegnelser",exact:true}).click();
           const dialog = page.getByTestId("theory-art-dialog");
           await dialog.getByTestId("danish-image-terms").waitFor();
-          assert.ok(await dialog.getByText("Blæremusklen",{exact:true}).count());
+          assert.ok(await dialog.getByText(id==="renal-bladder" ? "Blæremusklen" : "Cellemembran",{exact:true}).count());
           await dialog.getByRole("button",{name:"Luk",exact:true}).click();
           await dialog.waitFor({state:"hidden"});
         }
