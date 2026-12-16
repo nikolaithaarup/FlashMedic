@@ -16,9 +16,11 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Implemented guided material
 
-27 subjects, 184 topics (157 Elev, 24 Behandler, 3 Paramediciner), 991 learning steps, 890 distinct questions, 491 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 184 topics (157 Elev, 24 Behandler, 3 Paramediciner), 995 learning steps, 890 distinct questions, 495 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-323 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+327 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+
+18 original animated mechanism explorers; 132/184 topics contain licensed imagery and 140/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 44 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -118,20 +120,20 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Miljøskader / Drukning: respirationen svigter | 5 | 4 | choice, multi, oral, order | environment-drowning-flow, resp-alveolar-wall, resp-airways, resp-lungs | Independent review required |
 | Miljøskader / Elektriske skader | 5 | 4 | choice, classify, multi, oral | heart-conduction, locomotor-fibers, body-orientation, 1 diagrams | Independent review required |
 | Miljøskader / Crush-skade og rabdomyolyse | 5 | 4 | choice, match, multi, oral | locomotor-fibers, environment-crush-flow, renal-kidney, body-orientation | Independent review required |
-| Farmakologi / Lægemidlets vej gennem kroppen | 6 | 4 | choice, match, multi, oral, order | gi-digestive, body-membrane, renal-nephron, resp-lungs, 1 diagrams | Independent review required |
-| Farmakologi / Receptorer, virkning og bivirkning | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, heart-conduction, resp-alveoli, 2 diagrams | Independent review required |
-| Farmakologi / Halveringstid og gentagne doser | 6 | 4 | choice, multi, number, oral, scale | renal-kidney, model: halfLife, gi-liver, 1 diagrams | Independent review required |
-| Farmakologi / Administration, interaktioner og opfølgning | 6 | 4 | choice, classify, multi, number, oral | resp-airways, neuro-brain-sagittal, 1 diagrams | Independent review required |
-| Farmakologi / Lægemiddelgrupper: mål og observation | 8 | 4 | choice, classify, match, multi, oral | neuro-brain, resp-alveoli, heart-internal, neuro-neuron, gi-liver, 1 diagrams | Independent review required |
-| Farmakologi / Fordybelse: clearance og fordelingsvolumen | 6 | 4 | choice, match, number, oral | renal-kidney, body-cell, gi-liver, 1 diagrams | Independent review required |
-| Farmakologi / Hjertemedicin: bremsen, knuden og kanalerne | 6 | 4 | anatomy, choice, match, multi, oral | heart-conduction, heart-internal, 3 diagrams | Independent review required |
-| Farmakologi / Fibrin: dannelse, nedbrydning og tranexamsyre | 6 | 4 | choice, match, multi, oral, order | trauma-bleeding-flow, renal-nephron, 3 diagrams | Independent review required |
-| Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, 3 diagrams | Independent review required |
-| Farmakologi / Luftvejsmedicin: muskel, inflammation og allergi | 7 | 4 | choice, match, multi, oral | resp-lungs, resp-alveoli, 4 diagrams | Independent review required |
-| Farmakologi / Diuretika, RAS-blokade og akut sygdom | 7 | 4 | choice, match, multi, oral | renal-nephron, 4 diagrams, 1 branching cases / observation panels | Independent review required |
-| Farmakologi / Blodfortyndende medicin og hovedtraume | 7 | 4 | choice, match, multi, oral, order | neuro-brain-sagittal, renal-kidney, 3 diagrams, 1 branching cases / observation panels | Independent review required |
-| Farmakologi / Diabetesmedicin og akutte faresignaler | 6 | 4 | anatomy, choice, match, multi, oral | endocrine-islet, renal-nephron, 3 diagrams | Independent review required |
-| Farmakologi / Psykofarmaka og akut ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, 4 diagrams | Independent review required |
+| Farmakologi / Lægemidlets vej gennem kroppen | 6 | 4 | choice, match, multi, oral, order | gi-digestive, body-membrane, renal-nephron, resp-lungs, interactive: first-pass, 1 diagrams | Independent review required |
+| Farmakologi / Receptorer, virkning og bivirkning | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, heart-conduction, resp-alveoli, interactive: agonism, 2 diagrams | Independent review required |
+| Farmakologi / Halveringstid og gentagne doser | 6 | 4 | choice, multi, number, oral, scale | renal-kidney, model: halfLife, gi-liver, interactive: accumulation, 1 diagrams | Independent review required |
+| Farmakologi / Administration, interaktioner og opfølgning | 6 | 4 | choice, classify, multi, number, oral | resp-airways, neuro-brain-sagittal, interactive: concentration, 1 diagrams | Independent review required |
+| Farmakologi / Lægemiddelgrupper: mål og observation | 8 | 4 | choice, classify, match, multi, oral | neuro-brain, resp-alveoli, heart-internal, neuro-neuron, gi-liver, interactive: clotting, 1 diagrams | Independent review required |
+| Farmakologi / Fordybelse: clearance og fordelingsvolumen | 6 | 4 | choice, match, number, oral | renal-kidney, body-cell, gi-liver, interactive: clearance, 1 diagrams | Independent review required |
+| Farmakologi / Hjertemedicin: bremsen, knuden og kanalerne | 7 | 4 | anatomy, choice, match, multi, oral | heart-conduction, heart-internal, interactive: atropine, interactive: metoprolol, 4 diagrams | Independent review required |
+| Farmakologi / Fibrin: dannelse, nedbrydning og tranexamsyre | 6 | 4 | choice, match, multi, oral, order | trauma-bleeding-flow, renal-nephron, interactive: tranexamic, 3 diagrams | Independent review required |
+| Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, interactive: cns-targets, 3 diagrams | Independent review required |
+| Farmakologi / Luftvejsmedicin: muskel, inflammation og allergi | 7 | 4 | choice, match, multi, oral | resp-lungs, resp-alveoli, interactive: airway, 4 diagrams | Independent review required |
+| Farmakologi / Diuretika, RAS-blokade og akut sygdom | 7 | 4 | choice, match, multi, oral | renal-nephron, interactive: loop, interactive: raas, 4 diagrams, 1 branching cases / observation panels | Independent review required |
+| Farmakologi / Blodfortyndende medicin og hovedtraume | 7 | 4 | choice, match, multi, oral, order | neuro-brain-sagittal, renal-kidney, interactive: factor-xa, 3 diagrams, 1 branching cases / observation panels | Independent review required |
+| Farmakologi / Diabetesmedicin og akutte faresignaler | 9 | 4 | anatomy, choice, match, multi, oral | endocrine-islet, renal-nephron, interactive: sglt2, interactive: metformin, interactive: glp1, 6 diagrams | Independent review required |
+| Farmakologi / Psykofarmaka og akut ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, interactive: sert, 4 diagrams | Independent review required |
 | Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
 | Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |
 | Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |

@@ -30,6 +30,7 @@ const P = {
   paracetamol: source("pharm-lh-paracetamol", "Lægehåndbogen · Paracetamolforgiftning", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/paracetamolforgiftning/", "clinical"),
   cardiacElectrical: depthSource("pharm-depth-os-electrical", "OpenStax · Hjertemuskel og elektrisk aktivitet, 19.2", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"),
   cardiacPhysiology: depthSource("pharm-depth-os-cardiac", "OpenStax · Autonom regulering og minutvolumen, 19.4", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"),
+  metoprolol: { id: "pharm-mechanism-metoprolol", title: "Produktresumé · Metoprolol, afsnit 5.1", url: "https://www.medicines.org.uk/emc/product/5200/smpc", scope: "clinical", checked: "2026-12-16" } as Source,
   atropine: depthSource("pharm-depth-atropine", "DailyMed · Atropins muskarine antagonisme", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80a31286-a741-4440-b200-290c08925d06", "clinical"),
   adenosine: depthSource("pharm-depth-adenosine", "DailyMed · Adenosin: AV-overledning og interaktioner", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1809fc7e-f5d8-18d8-e063-6394a90a7713", "clinical"),
   amiodarone: depthSource("pharm-depth-amiodarone", "DailyMed · Amiodarons flere elektrofysiologiske virkninger", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9772ab48-2ef1-4b9f-9a27-794f3e7e5c7a", "clinical"),
@@ -62,7 +63,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-journey-first-pass", title: "En del omdannes før det store kredsløb",
           body: ["Blod fra tarmen passerer leveren, før det når det systemiske kredsløb. Omdannelse i tarmvæg og lever kan derfor mindske den del af en oral dosis, der når frem uændret.", "Biotilgængelighed beskriver denne andel. Det er ikke et mål for, hvor godt patienten mærker virkningen."],
-          diagram: { kind: "sequence", title: "Førstepassage efter oral optagelse", items: [{ label: "Tarmvæg", detail: "Passage og mulig omdannelse" }, { label: "Portåre → lever", detail: "Yderligere omdannelse kan ske" }, { label: "Systemisk kredsløb", detail: "Den uændrede andel når frem" }], caption: "Biotilgængeligheden angiver den andel, der når sidste led uændret." },
+          diagram: { mechanism: "first-pass", kind: "sequence", title: "Førstepassage efter oral optagelse", items: [{ label: "Tarmvæg", detail: "Passage og mulig omdannelse" }, { label: "Portåre → lever", detail: "Yderligere omdannelse kan ske" }, { label: "Systemisk kredsløb", detail: "Den uændrede andel når frem" }], caption: "Biotilgængeligheden angiver den andel, der når sidste led uændret." },
           sourceIds: [P.kinetics.id, P.parameters.id],
           terms: [{ term: "Biotilgængelighed", definition: "Den andel af en indgivet dosis, der når det systemiske kredsløb uændret." }],
         },
@@ -139,7 +140,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-receptor-agonist", title: "Binding er ikke det samme som aktivering",
           body: ["En agonist binder til og aktiverer en receptor. En antagonist kan binde uden denne aktivering og hæmme agonistens virkning.", "Naloxon er et eksempel på en opioidantagonist. Det modvirker opioidvirkning; det er ikke en generel modgift mod alle årsager til bevidsthedspåvirkning."],
-          diagram: { kind: "comparison", title: "Samme mål, forskellig handling", items: [{ label: "Agonist", detail: "Binder og aktiverer receptoren" }, { label: "Antagonist", detail: "Hæmmer agonistens virkning uden denne aktivering" }], caption: "Forenklet receptorprincip; lægemidler kan også have andre mål." },
+          diagram: { mechanism: "agonism", kind: "comparison", title: "Samme mål, forskellig handling", items: [{ label: "Agonist", detail: "Binder og aktiverer receptoren" }, { label: "Antagonist", detail: "Hæmmer agonistens virkning uden denne aktivering" }], caption: "Forenklet receptorprincip; lægemidler kan også have andre mål." },
           sourceIds: [P.receptors.id, P.opioid.id],
         },
         {
@@ -224,7 +225,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-half-accumulation", title: "En ny dosis kommer oven i resten",
           body: ["Ved gentagne doser kommer nyt lægemiddel oven i det, der er tilbage. Koncentrationen kan stige over de første doser.", "Ved konstant dosering og stabil, lineær elimination nærmer tilførsel og fjernelse sig balance. Koncentrationen kan stadig svinge mellem doserne."],
-          diagram: { kind: "sequence", title: "Gentagen tilførsel", items: [{ label: "Rest fra før", detail: "Ikke alt er fjernet" }, { label: "Nyt indtag", detail: "Mere stof kommer til" }, { label: "Samlet mængde", detail: "Afhænger af tilførsel og fjernelse" }], caption: "Diagrammet fastsætter ingen dosis eller doseringsinterval." },
+          diagram: { mechanism: "accumulation", kind: "sequence", title: "Gentagen tilførsel", items: [{ label: "Rest fra før", detail: "Ikke alt er fjernet" }, { label: "Nyt indtag", detail: "Mere stof kommer til" }, { label: "Samlet mængde", detail: "Afhænger af tilførsel og fjernelse" }], caption: "Diagrammet fastsætter ingen dosis eller doseringsinterval." },
           sourceIds: [P.halfLife.id, P.parameters.id],
         },
         {
@@ -288,7 +289,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-safety-units", title: "Dosis, koncentration og volumen",
           body: ["Dosis er mængden af aktivt stof. Koncentration er mængde pr. volumen. Når enhederne passer, er volumen = dosis / koncentration.", "Ét milligram er 1.000 mikrogram. Kontrollér enhederne før regningen; enhedsfejl kan være større end regnefejlen."],
-          diagram: { kind: "comparison", title: "Regneeksempel uden patient eller præparat", items: [{ label: "Dosis", detail: "6 mg" }, { label: "Koncentration", detail: "3 mg/ml" }, { label: "Volumen", detail: "6 ÷ 3 = 2 ml" }], caption: "Et korrekt regnestykke giver ingen behandlingsordination." },
+          diagram: { mechanism: "concentration", kind: "comparison", title: "Regneeksempel uden patient eller præparat", items: [{ label: "Dosis", detail: "6 mg" }, { label: "Koncentration", detail: "3 mg/ml" }, { label: "Volumen", detail: "6 ÷ 3 = 2 ml" }], caption: "Et korrekt regnestykke giver ingen behandlingsordination." },
           sourceIds: [P.calculation.id],
         },
         {
@@ -380,7 +381,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-groups-clotting", title: "Trombocytter og koagulation er to mål",
           body: ["Trombocythæmmere mindsker blodpladernes aktivering eller sammenklumpning. Acetylsalicylsyre hæmmer dannelsen af tromboxan i trombocytterne.", "Antikoagulantia påvirker koagulationssystemet. Begge grupper kan øge blødningsrisikoen; de er ikke det samme som trombolyse, der sigter mod at nedbryde fibrin i en trombe."],
-          diagram: { kind: "comparison", title: "Tre mål i trombedannelse og nedbrydning", items: [{ label: "Trombocythæmning", detail: "Blodpladers aktivering og sammenklumpning" }, { label: "Antikoagulation", detail: "Koagulationssystemet" }, { label: "Trombolyse", detail: "Fibrin i en dannet trombe" }] },
+          diagram: { mechanism: "clotting", kind: "comparison", title: "Tre mål i trombedannelse og nedbrydning", items: [{ label: "Trombocythæmning", detail: "Blodpladers aktivering og sammenklumpning" }, { label: "Antikoagulation", detail: "Koagulationssystemet" }, { label: "Trombolyse", detail: "Fibrin i en dannet trombe" }] },
           sourceIds: [P.platelets.id, P.coagulation.id, P.thrombolysis.id],
         },
         {
@@ -458,7 +459,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-clearance-relation", title: "To størrelser bestemmer modellens halveringstid",
           body: ["I en enkel model med førsteordenselimination gælder t½ = 0,693 × Vd / clearance. Lavere clearance forlænger halveringstiden, hvis Vd er uændret.", "Et større Vd kan også forlænge halveringstiden, hvis clearance holdes fast. Det er en modelrelation, ikke en individuel dosisregel."],
-          diagram: { kind: "sequence", title: "Én ændring i den lineære model", items: [{ label: "Clearance halveres", detail: "Langsommere fjernelse ved samme koncentration" }, { label: "Vd er uændret", detail: "Fordelingen holdes fast" }, { label: "t½ fordobles", detail: "Dobbelt tid til halvdelen er tilbage" }] },
+          diagram: { mechanism: "clearance", kind: "sequence", title: "Én ændring i den lineære model", items: [{ label: "Clearance halveres", detail: "Langsommere fjernelse ved samme koncentration" }, { label: "Vd er uændret", detail: "Fordelingen holdes fast" }, { label: "t½ fordobles", detail: "Dobbelt tid til halvdelen er tilbage" }] },
           sourceIds: [P.parameters.id, P.halfLife.id],
         },
         {
@@ -514,8 +515,8 @@ export const pharmacologySubject: LearningSubject = {
     },
     {
       id: "pharm-cardiac-targets", title: "Hjertemedicin: bremsen, knuden og kanalerne",
-      objective: "Forbind atropin, adenosin og amiodaron med deres mål, og skeln mellem elektrisk respons og patientens perfusion.",
-      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["pharm-receptors"],
+      objective: "Forbind metoprolol, atropin, adenosin og amiodaron med deres mål, og skeln mellem elektrisk respons og patientens perfusion.",
+      minutes: 8, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["pharm-receptors"],
       steps: [
         {
           id: "pharm-cardiac-normal", title: "Impulsen dannes, ledes og afsluttes",
@@ -526,8 +527,14 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-cardiac-atropine", title: "En antagonist kan øge frekvensen",
           body: ["Vagusnerven frigiver acetylkolin, som via muskarine receptorer dæmper sinusknuden og AV-overledningen. Atropin hæmmer denne receptorvirkning.", "Når en hæmmende påvirkning mindskes, kan frekvensen stige. Atropin er derfor en antagonist, selv om responsen kan være et hurtigere hjerte; det reparerer ikke beskadiget ledningsvæv."],
-          diagram: { kind: "sequence", title: "Atropin mindsker den vagale bremse", items: [{ label: "Acetylkolin", detail: "Vagal hæmning via muskarine receptorer" }, { label: "Atropin", detail: "Modvirker receptorens aktivering" }, { label: "Mindre hæmning", detail: "Frekvens og overledning kan øges" }], caption: "Responsen afhænger af årsagen til den langsomme rytme." },
+          diagram: { mechanism: "atropine", kind: "sequence", title: "Atropin mindsker den vagale bremse", items: [{ label: "Acetylkolin", detail: "Vagal hæmning via muskarine receptorer" }, { label: "Atropin", detail: "Modvirker receptorens aktivering" }, { label: "Mindre hæmning", detail: "Frekvens og overledning kan øges" }], caption: "Responsen afhænger af årsagen til den langsomme rytme." },
           sourceIds: [P.cardiacPhysiology.id, P.atropine.id],
+        },
+        {
+          id: "pharm-cardiac-metoprolol", title: "Betablokade begrænser den sympatiske påvirkning",
+          body: ["Metoprolol blokerer især β₁-receptorer. Hjertets respons på katekolaminer som adrenalin og noradrenalin dæmpes, så frekvens og kontraktionskraft kan aftage.", "En patient på betablokker kan derfor have en mindre udtalt pulsøgning ved fx væsketab. En normal puls udelukker ikke kredsløbspåvirkning."],
+          diagram: { mechanism: "metoprolol", kind: "comparison", title: "Adrenerg stimulation og betablokade", items: [{ label: "β₁-stimulation", detail: "Øger frekvens og kontraktionskraft" }, { label: "Metoprolol", detail: "Dæmper stimulationen" }] },
+          sourceIds: [P.metoprolol.id, P.cardiacPhysiology.id],
         },
         {
           id: "pharm-cardiac-adenosine", title: "Adenosin påvirker især AV-overledningen",
@@ -585,7 +592,7 @@ export const pharmacologySubject: LearningSubject = {
           concept: "At hæmme en bremse", revisitStepId: "pharm-cardiac-atropine", sourceIds: [P.atropine.id, P.cardiacPhysiology.id],
         },
       ],
-      sources: sources("cardiacElectrical", "cardiacPhysiology", "atropine", "adenosine", "amiodarone", "administration"),
+      sources: sources("cardiacElectrical", "cardiacPhysiology", "atropine", "metoprolol", "adenosine", "amiodarone", "administration"),
       review: { status: "independent-review-required", notes: ["Nyt Elev-emne med lægemiddelmål, ikke rytmespecifikke behandlingsvalg. Kontrollér især amiodarons afhængighed af administrationsvej/tid og skellet mellem receptorvirkning, rytme og perfusion. Amerikanske produkttekster bruges til mekanismer, ikke dansk behandlingsret eller præparatvalg."] },
     },
     {
@@ -608,7 +615,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-fibrin-tranexamic", title: "Tranexamsyre begrænser nedbrydningen",
           body: ["Tranexamsyre er et antifibrinolytikum. Det påvirker bindingssteder i plasminogen/plasmin, så bindingen til fibrin og nedbrydningen af nettet hæmmes.", "Virkningen er altså at beskytte fibrin mod nedbrydning. Den er forskellig fra trombolyse, som fremmer opløsning af fibrin, og fra trombocythæmning."],
-          diagram: { kind: "comparison", title: "Modsatte mål i fibrinomsætningen", items: [{ label: "Antifibrinolyse", detail: "Begrænser nedbrydning af fibrin" }, { label: "Trombolyse", detail: "Fremmer nedbrydning af fibrin" }], caption: "Mål og indikation er forskellige; midlerne er ikke indbyrdes modgifte i enhver situation." },
+          diagram: { mechanism: "tranexamic", kind: "comparison", title: "Modsatte mål i fibrinomsætningen", items: [{ label: "Antifibrinolyse", detail: "Begrænser nedbrydning af fibrin" }, { label: "Trombolyse", detail: "Fremmer nedbrydning af fibrin" }], caption: "Mål og indikation er forskellige; midlerne er ikke indbyrdes modgifte i enhver situation." },
           sourceIds: [P.tranexamic.id, P.thrombolysis.id],
         },
         {
@@ -684,7 +691,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-pain-opioid-gaba", title: "Opioid- og GABA-mål giver forskellige virkninger",
           body: ["Opioider som fentanyl påvirker opioidreceptorer og kan give analgesi, sedation og respirationshæmning. Benzodiazepiner som midazolam forstærker derimod den hæmmende GABA-signalering.", "De forskellige receptormål hindrer ikke, at virkningerne på vågenhed og respiration kan forstærke hinanden. Kombinationer kræver derfor fortsat tæt observation."],
-          diagram: { kind: "comparison", title: "Forskellige mål, fælles risiko", items: [{ label: "Opioidreceptorer", detail: "Analgesi kan ledsages af respirationshæmning" }, { label: "GABA-signalering", detail: "Øget hæmning kan dæmpe kontakt og respiration" }], caption: "En kombination kan påvirke respirationen mere end forventet ud fra ét middel alene." },
+          diagram: { mechanism: "cns-targets", kind: "comparison", title: "Forskellige mål, fælles risiko", items: [{ label: "Opioidreceptorer", detail: "Analgesi kan ledsages af respirationshæmning" }, { label: "GABA-signalering", detail: "Øget hæmning kan dæmpe kontakt og respiration" }], caption: "En kombination kan påvirke respirationen mere end forventet ud fra ét middel alene." },
           sourceIds: [P.fentanyl.id, P.midazolam.id, P.sedatives.id],
         },
         {

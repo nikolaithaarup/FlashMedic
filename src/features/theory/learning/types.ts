@@ -6,6 +6,7 @@ export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | 
 export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional" | "methodology" | "law" | "professional"; checked: string };
 export type TeachingDiagramData = {
   kind: "sequence" | "comparison";
+  mechanism?: import("./mechanismModels").MechanismId;
   title: string;
   items: readonly { label: string; detail: string }[];
   /** Explain the figure's limits, not a second copy of the lesson. */

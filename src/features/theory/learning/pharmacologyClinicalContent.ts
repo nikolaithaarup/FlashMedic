@@ -6,6 +6,9 @@ const clinical = (id: string, title: string, url: string): Source => ({
 const lh = "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/";
 const ema = "https://www.ema.europa.eu/en/documents/";
 const S = {
+  empagliflozin: { ...clinical("empagliflozin", "EMA · Jardiance, afsnit 4.4 og 5.1", ema + "product-information/jardiance-epar-product-information_en.pdf"), checked: "2026-12-16" },
+  metformin: { ...clinical("metformin", "Produktresumé · Metformin, afsnit 4.4 og 5.1–5.2", "https://www.medicines.org.uk/emc/product/100081/smpc"), checked: "2026-12-16" },
+  semaglutide: { ...clinical("semaglutide", "EMA · Ozempic, afsnit 4.4, 4.8 og 5.1", ema + "product-information/ozempic-epar-product-information_en.pdf"), checked: "2026-12-16" },
   platelets: clinical("platelets", "EMA · Acetylsalicylsyre og clopidogrel", ema + "overview/clopidogrel-acetylsalicylic-acid-teva-epar-summary-public_en.pdf"),
   inr: clinical("inr", "Lægehåndbogen · INR og behandling med warfarin", lh + "undersoegelser-og-proever/klinisk-biokemi/blodproever/inr-koagulation-vaevsfaktor-induceret-kf-ii-vii-x/"),
   apixaban: clinical("apixaban", "EMA · Eliquis, afsnit 4.4 og 5.1", ema + "product-information/eliquis-epar-product-information_en.pdf"),
@@ -82,7 +85,7 @@ export const clinicalPharmacologyTopics: readonly LearningTopic[] = [
       { id: "pharm-clot-xa", title: "Apixaban hæmmer faktor Xa",
         body: ["Faktor Xa er et enzym, der hjælper med at danne trombin. Trombin omdanner fibrinogen til fibrin.",
           "Apixaban er et direkte oralt antikoagulans (DOAK). Det hæmmer faktor Xa, så der dannes mindre trombin."],
-        diagram: { kind: "sequence", title: "Virkningen af apixaban", items: [
+        diagram: { mechanism: "factor-xa", kind: "sequence", title: "Virkningen af apixaban", items: [
           { label: "Faktor Xa hæmmes", detail: "Mindre aktivitet i enzymet" }, { label: "Mindre trombin", detail: "Mindre fibrindannelse" },
         ], caption: "Forenklet udsnit af koagulationen. Apixaban opløser ikke selv en blodprop." },
         sourceIds: [S.apixaban.id, S.inr.id] },
@@ -133,8 +136,8 @@ export const clinicalPharmacologyTopics: readonly LearningTopic[] = [
   },
   {
     id: "pharm-diabetes-medicines", title: "Diabetesmedicin og akutte faresignaler",
-    objective: "Forklar, hvordan insulin, glimepirid og dapagliflozin virker. Genkend risikoen ved en tilsyneladende betryggende glukosemåling.",
-    minutes: 8, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["endo-glucose", "pharm-drug-groups"],
+    objective: "Sammenlign insulin, glimepirid, SGLT2-hæmmere, metformin og GLP-1-agonister. Genkend risikoen ved en tilsyneladende betryggende glukosemåling.",
+    minutes: 11, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["endo-glucose", "pharm-drug-groups"],
     steps: [
       { id: "pharm-diabetes-meal", title: "Insulin er taget, men frokosten udebliver",
         body: ["En 14-årig har taget hurtigtvirkende insulin aspart. På vej til frokost bliver hun dårlig og kan ikke spise.",
@@ -163,6 +166,18 @@ export const clinicalPharmacologyTopics: readonly LearningTopic[] = [
           "Dapagliflozin hæmmer SGLT2. Mere glukose forlader kroppen med urinen."],
         illustration: { id: "renal-nephron", focus: ["glomerulus", "proximal"], caption: "Find først filteret og derefter det sted, hvor dapagliflozin hæmmer genoptagelsen." },
         sourceIds: [S.sglt.id] },
+      { id: "pharm-diabetes-sglt2-model", title: "Glukose kan blive i tubulusvæsken",
+        body: ["Både dapagliflozin og empagliflozin hæmmer SGLT2 i den proksimale tubulus. Det reducerer genoptagelsen af glukose, så mere udskilles i urinen. Samtidig kan diuresen øges."],
+        diagram: { mechanism: "sglt2", kind: "comparison", title: "Transport over cellemembranen", items: [{ label: "Uden hæmning", detail: "Glukose og natrium transporteres ind i tubuluscellen" }, { label: "SGLT2-hæmning", detail: "Mindre glukose genoptages" }] },
+        sourceIds: [S.sglt.id, S.empagliflozin.id] },
+      { id: "pharm-diabetes-metformin", title: "Metformin ændrer leverens glukosebidrag",
+        body: ["Metformin mindsker blandt andet leverens glukoseproduktion uden at stimulere insulinfrigivelsen direkte. Alene giver det sjældent hypoglykæmi.", "Stoffet udskilles gennem nyrerne. Ved akut nyrepåvirkning kan det ophobes og i sjældne tilfælde bidrage til alvorlig laktatacidose."],
+        diagram: { mechanism: "metformin", kind: "comparison", title: "Leverens bidrag til blodsukkeret", items: [{ label: "Lever", detail: "Danner og frigiver glukose" }, { label: "Metformin", detail: "Mindsker produktionen" }] },
+        sourceIds: [S.metformin.id] },
+      { id: "pharm-diabetes-glp1", title: "Semaglutid og glukoseafhængig respons",
+        body: ["Semaglutid aktiverer GLP-1-receptoren. Det fremmer insulinsekretionen og dæmper glukagonsekretionen ved høj glukose. Ventrikeltømningen kan også forsinkes.", "Kvalme og opkast er kendte bivirkninger; ved betydeligt væsketab er patientens væskestatus vigtig. Samtidig insulin eller sulfonylurinstof kan øge risikoen for hypoglykæmi."],
+        diagram: { mechanism: "glp1", kind: "comparison", title: "Samme agonist, forskellig glukose", items: [{ label: "Høj glukose", detail: "Større insulinsekretionsstimulerende effekt" }, { label: "Lavere glukose", detail: "Svagere insulinsekretionsstimulerende effekt" }] },
+        sourceIds: [S.semaglutide.id] },
       { id: "pharm-diabetes-ketones", title: "Opkast og dybe åndedrag",
         body: ["Ved mangel på virksomt insulin kan kroppen danne så mange ketonstoffer, at blodet bliver surt. Det kaldes diabetisk ketoacidose.",
           "Under behandling med en SGLT2-hæmmer kan det i sjældne tilfælde ske uden udtalt højt blodsukker. Opkast, mavesmerter og dyb vejrtrækning kræver akut vurdering."],
@@ -189,7 +204,7 @@ export const clinicalPharmacologyTopics: readonly LearningTopic[] = [
         explanation: "Glukosen siger ikke, hvor surt blodet er. I emnet »Hyperglykæmi og ketoacidose« kan du gå videre med syre-base-forstyrrelsen.",
         concept: "Ketoacidose ved behandling med SGLT2-hæmmer", revisitStepId: "pharm-diabetes-ketones", sourceIds: [S.risk.id, S.dka.id] },
     ],
-    sources: [S.insulin, S.hypo, S.emergency, S.glimepiride, S.child, S.sglt, S.dka, S.risk],
+    sources: [S.insulin, S.hypo, S.emergency, S.glimepiride, S.child, S.sglt, S.empagliflozin, S.metformin, S.semaglutide, S.dka, S.risk],
     review: { status: "independent-review-required", notes: ["Kræver klinisk og farmakologisk gennemgang, herunder forgiftning hos børn. Ingen dosering, fast observationstid eller selvstændig ændring af behandling."] },
   },
   {
@@ -205,7 +220,7 @@ export const clinicalPharmacologyTopics: readonly LearningTopic[] = [
       { id: "pharm-psych-combinations", title: "Interaktion eller kontraindikation?",
         body: ["Det smertestillende middel tramadol påvirker også serotonin. Sammen med sertralin kan det øge risikoen for serotonerge bivirkninger. Det er en interaktion.",
           "En kombination kan være så risikabel, at den er kontraindiceret. Det gælder fx sertralin sammen med en irreversibel MAO-hæmmer. MAO er et enzym, der bl.a. nedbryder serotonin."],
-        diagram: { kind: "comparison", title: "To måder at øge signalet på", items: [
+        diagram: { mechanism: "sert", kind: "comparison", title: "To måder at øge signalet på", items: [
           { label: "Sertralin", detail: "Mindre genoptagelse" }, { label: "Hæmning af MAO-A", detail: "Mindre nedbrydning" },
         ] }, sourceIds: [S.sertraline.id, S.maoi.id, S.tramadol.id] },
       { id: "pharm-psych-serotonin", title: "Fra kvalme til akut påvirkning",

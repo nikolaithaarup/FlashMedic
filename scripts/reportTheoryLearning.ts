@@ -7,6 +7,9 @@ const target = "docs/THEORY_COURSE_COVERAGE.md";
 const allQuestions = learningTopics.flatMap(topic => [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])]);
 const sources = new Set(learningTopics.flatMap(topic => topic.sources.map(source => source.url)));
 const diagramCount = learningTopics.reduce((sum, topic) => sum + topic.steps.filter(step => step.diagram).length, 0);
+const mechanismCount = learningTopics.flatMap(topic => topic.steps).filter(step => step.diagram?.mechanism).length;
+const imageCount = learningTopics.filter(topic => topic.steps.some(step => step.illustration) || [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].some(q => q.kind === "anatomy")).length;
+const richVisualCount = learningTopics.filter(topic => topic.steps.some(step => step.illustration || step.model || step.scenario || step.trace || step.diagram?.mechanism) || [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].some(q => q.kind === "anatomy")).length;
 const monitorCount = learningTopics.flatMap(topic => topic.steps).filter(step =>
   step.scenario?.nodes.some(node => node.kind === "decision" && node.choices.some(choice => choice.trend))).length;
 const levels = ["Elev", "Behandler", "Paramediciner"].map(level => learningTopics.filter(topic => topic.level === level).length + " " + level).join(", ");
@@ -32,6 +35,7 @@ const lines = [
   "## Implemented guided material", "",
   `${learningSubjects.length} subjects, ${learningTopics.length} topics (${levels}), ${learningTopics.reduce((sum, topic) => sum + topic.steps.length, 0)} learning steps, ${allQuestions.length} distinct questions, ${sources.size} source URLs. Counts describe authored material, not proof of educational or clinical approval.`, "",
   `${diagramCount} accessible mechanism/comparison diagrams and ${scenarioCount} branching teaching cases including ${monitorCount} with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: ${modelKinds.join(", ")}. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.`, "",
+  `${mechanismCount} original animated mechanism explorers; ${imageCount}/${learningTopics.length} topics contain licensed imagery and ${richVisualCount}/${learningTopics.length} contain imagery, a drawn/interactive model, ECG trace or scenario. ${learningTopics.length-richVisualCount} rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).`, "",
   "| Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |",
   "| --- | ---: | ---: | --- | --- | --- |",
   ...learningSubjects.flatMap(subject => subject.topics.map(topic => {
@@ -41,6 +45,7 @@ const lines = [
       ...topic.steps.flatMap(step => step.illustration ? [step.illustration.id] : step.model ? [`model: ${step.model.kind}`] : step.trace ? [`trace: ${step.trace}`] : []),
       ...questions.flatMap(question => question.kind === "anatomy" ? [question.illustration] : []),
     ])];
+    for (const step of topic.steps) if (step.diagram?.mechanism) visualRefs.push("interactive: " + step.diagram.mechanism);
     const diagrams = topic.steps.filter(step => step.diagram).length;
     if (diagrams) visualRefs.push(`${diagrams} diagrams`);
     const cases = topic.steps.filter(step => step.scenario).length;

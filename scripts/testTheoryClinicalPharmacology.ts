@@ -12,7 +12,7 @@ for (const topic of clinicalPharmacologyTopics) {
   assert.equal(topic.review.status, "independent-review-required");
   assert.ok(topic.steps.some(s => s.diagram) && topic.steps.some(s => s.illustration), topic.id);
   for (const step of topic.steps) assert.ok(step.body.length <= 2 && (step.diagram || step.illustration || step.check || step.scenario), step.id);
-  for (const source of topic.sources) assert.equal(source.checked, "2026-12-15");
+  for (const source of topic.sources) assert.equal(source.checked, ["pharm-clinical-empagliflozin", "pharm-clinical-metformin", "pharm-clinical-semaglutide"].includes(source.id) ? "2026-12-16" : "2026-12-15");
   for (const item of [...topic.steps, ...topic.assessment, ...topic.steps.flatMap(step => step.check ?? [])]) {
     assert.ok(item.sourceIds.length && item.sourceIds.every(id => topic.sources.some(source => source.id === id)));
   }
