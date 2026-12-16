@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import FlipCard from "../flashcards/components/FlipCard";
 import {
   Image,
+  Linking,
   Platform,
   useWindowDimensions,
   Pressable,
@@ -31,6 +32,7 @@ import {
   Screen,
   SecondaryButton,
   SelectableChoice,
+  SetupDialog,
   Surface,
   ToolPageHeader,
 } from "../../ui/primitives";
@@ -99,13 +101,24 @@ export default function QuizScreen({
   onReportError,
 }: QuizScreenProps) {
   const [imageModalVisible, setImageModalVisible] = useState(false);
+  const [detailsCard, setDetailsCard] = useState<string | null>(null);
+  const [sourceError, setSourceError] = useState(false);
   const totalQuestions = historyCount + 1 + upcomingCount;
   const currentIndex = historyCount + 1;
   const isExamMode = trainingMode === "exam";
   const isDailyTen = trainingMode === "daily-10";
+  const detailKey = `${currentCard.id}:${currentIndex}`;
+  const hasDetails = Boolean(currentCard.explanation || currentCard.rationale ||
+    currentCard.prehospitalRelevance || currentCard.references?.length);
+  const detailsVisible = !isExamMode && showAnswer && detailsCard === detailKey;
+  useEffect(() => {
+    setDetailsCard(null);
+    setSourceError(false);
+  }, [detailKey, showAnswer]);
+
   const { width } = useWindowDimensions();
   useEffect(() => {
-    if (Platform.OS !== "web" || completed || imageModalVisible) return;
+    if (Platform.OS !== "web" || completed || imageModalVisible || detailsVisible) return;
     const handle = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,textarea,select,button,a,[role=button],[role=link],[role=slider],[role=radio],[role=checkbox]"))) return;
@@ -115,7 +128,7 @@ export default function QuizScreen({
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
-  }, [completed, imageModalVisible, showAnswer, historyCount, isExamMode, onPrevious, onMarkKnown, onMarkUnknown, setShowAnswer]);
+  }, [completed, imageModalVisible, detailsVisible, showAnswer, historyCount, isExamMode, onPrevious, onMarkKnown, onMarkUnknown, setShowAnswer]);
   const sessionTitle = isDailyTen
     ? "Daily10"
     : isExamMode
@@ -229,6 +242,15 @@ export default function QuizScreen({
               {currentCard.answer}
             </Text>
             {currentCard.image ? <Pressable accessibilityRole="button" onPress={()=>setImageModalVisible(true)} style={styles.backImageLink}><Text style={styles.imageHint}>Se EKG-billede ↗</Text></Pressable> : null}
+            {hasDetails && !isExamMode ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setDetailsCard(detailKey)}
+                style={styles.detailsLink}
+              >
+                <Text style={styles.detailsLinkText}>Forklaring og kilder ↗</Text>
+              </Pressable>
+            ) : null}
             </Surface>
         )}/>
 
@@ -282,6 +304,34 @@ export default function QuizScreen({
         </View>
       </Screen>
 
+      {detailsVisible ? (
+        <SetupDialog visible testID="flashcard-explanation-dialog" title="Faglig forklaring"
+          onClose={() => { setDetailsCard(null); setSourceError(false); }}>
+          {currentCard.explanation ? <Text style={styles.detailText}>{currentCard.explanation}</Text> : null}
+          {currentCard.rationale && currentCard.rationale !== currentCard.explanation ? <Text style={styles.detailText}>{currentCard.rationale}</Text> : null}
+          {currentCard.prehospitalRelevance ? <>
+            <Text style={styles.semanticLabel}>PRÆHOSPITAL SAMMENHÆNG</Text>
+            <Text style={styles.detailText}>{currentCard.prehospitalRelevance}</Text>
+          </> : null}
+          {currentCard.references?.length ? <>
+            <Text style={styles.semanticLabel}>KILDER</Text>
+            {currentCard.references.map((reference, index) => {
+              const url = reference.url;
+              return <View key={index} style={styles.reference}>
+                {url && /^https?:\/\//i.test(url) ? <Pressable accessibilityRole="link"
+                  onPress={() => { setSourceError(false); void Linking.openURL(url).catch(() => setSourceError(true)); }}
+                  style={styles.sourceLink}>
+                  <Text style={styles.detailsLinkText}>{reference.title} ↗</Text>
+                </Pressable> : <Text style={styles.detailText}>{reference.title}</Text>}
+                {reference.publisher ? <Text style={styles.sourceMeta}>{reference.publisher}</Text> : null}
+                {reference.note ? <Text style={styles.sourceMeta}>{reference.note}</Text> : null}
+              </View>;
+            })}
+            {sourceError ? <Text accessibilityLiveRegion="polite" style={styles.detailText}>Kilden kunne ikke åbnes. Prøv igen senere.</Text> : null}
+          </> : null}
+          {currentCard.reviewStatus === "draft" ? <Text style={styles.sourceMeta}>Indhold under faglig gennemgang.</Text> : null}
+        </SetupDialog>
+      ) : null}
       {currentCard.image ? (
         <FullscreenEkgImageModal
           imageSource={imageSource}
@@ -355,6 +405,12 @@ const styles = StyleSheet.create({
   },
   backQuestion: { color: ColorTokens.text.secondary, fontStyle: "italic", marginBottom: Spacing.md },
   backImageLink: {minHeight:44,justifyContent:"center"},
+  detailsLink: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start", marginTop: Spacing.xs },
+  detailsLinkText: { color: ColorTokens.accent.focus, fontSize: Typography.sizes.label, fontWeight: Typography.weights.semibold },
+  detailText: { color: ColorTokens.text.primary, fontSize: Typography.sizes.body, lineHeight: Typography.lineHeights.body },
+  sourceMeta: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption, lineHeight: Typography.lineHeights.caption },
+  reference: { gap: Spacing.xs, paddingBottom: Spacing.sm },
+  sourceLink: { minHeight: 44, justifyContent: "center" },
   answerCard: { justifyContent: "center",borderLeftWidth:3,borderLeftColor:ColorTokens.accent.focus },
   completionCard: { marginTop: Spacing.lg },
   answer: {

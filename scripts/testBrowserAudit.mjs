@@ -19,6 +19,7 @@ import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
 import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs";
 import { assertNarrationBrowser } from "./testNarrationBrowser.mjs";
+import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
@@ -303,6 +304,7 @@ async function run() {
       await assertTheoryDepthBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
+    await assertClinicalPharmacologyBrowser(browser, origin);
     await assertDesktopBrowser(browser, origin);
     if (theoryPreview) {
       const safariEngine = await webkit.launch({ headless: true });
