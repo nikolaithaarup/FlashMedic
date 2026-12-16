@@ -1,9 +1,42 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Animated, Easing, Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { useReducedMotionPreference } from "../../../ui/motion";
-import { mechanismCanvas, mechanisms, palette, type MechanismId, type Shape } from "./mechanismModels";
+import { accumulation, mechanismCanvas, mechanisms, palette, type FrameVisual, type MechanismFrame, type MechanismId, type Shape } from "./mechanismModels";
+
+import { Feather } from "@expo/vector-icons";
+import { SetupDialog } from "../../../ui/primitives";
+import { illustrations } from "./illustrations";
 
 const duration = 440;
+
+type Art = Extract<FrameVisual, { kind: "art" }>;
+function SourcePicture({ visual, width, maxHeight, reduced, large = false }: { visual: Art; width: number; maxHeight: number; reduced: boolean; large?: boolean }) {
+  const asset = illustrations[visual.id];
+  const w = Math.min(width, maxHeight * asset.width / asset.height);
+  const h = w * asset.height / asset.width;
+  const opacity = useRef(new Animated.Value(1)).current;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+    if (reduced || large) { opacity.setValue(1); return; }
+    opacity.setValue(0.55);
+    const animation = Animated.timing(opacity, { toValue: 1, duration: 230, useNativeDriver: true });
+    animation.start();
+    return () => animation.stop();
+  }, [visual.id, opacity, reduced, large]);
+  const focus = visual.focus;
+  const diameter = focus ? Math.min(w, h) * focus.radius / 50 : 0;
+  return <Animated.View style={{ width: w, height: h, opacity, backgroundColor: asset.canvasColor ?? "#FFFFFF", borderRadius: 8, overflow: "hidden" }}>
+    <Image source={asset.image} resizeMode="contain" accessibilityLabel={asset.alt}
+      testID={`mechanism-art-${visual.id}`} onError={() => setFailed(true)} style={{ width: w, height: h }} />
+    {focus && <View pointerEvents="none" accessible={false} testID="mechanism-focus"
+      style={{ position: "absolute", left: focus.x / 100 * w - diameter / 2, top: focus.y / 100 * h - diameter / 2,
+        width: diameter, height: diameter, borderWidth: 3, borderColor: "#008579", borderRadius: diameter / 2, backgroundColor: "#16C9A523" }} />}
+    {failed && <View style={[StyleSheet.absoluteFill, { backgroundColor: "#102C35", justifyContent: "center", padding: 8 }]}>
+      <Text style={{ color: "#FFFFFF" }}>Billedet kunne ikke indlæses. Forklaringen kan stadig læses.</Text></View>}
+  </Animated.View>;
+}
+
 
 function ShapeLayer({ shape, scale, reduced }: { shape: Shape; scale: number; reduced: boolean }) {
   const values = useRef({
@@ -50,38 +83,60 @@ function ShapeLayer({ shape, scale, reduced }: { shape: Shape; scale: number; re
     : <View testID={`mechanism-shape-${shape.id}`} style={[geometry, paint]} />;
 }
 
-/** User-controlled, qualitative original schematic. No dosing or patient prediction. */
+/** User-controlled comparison of published source figures; only the mathematical curve is generated locally. */
 export function MechanismExplorer({ id, expanded, onToggle }: { id: MechanismId; expanded: boolean; onToggle: () => void }) {
   const model = mechanisms[id];
   const [selected, setSelected] = useState(0);
   const [width, setWidth] = useState(280);
   const reduced = useReducedMotionPreference();
-  const current = model.frames[selected] ?? model.frames[0];
+  const current: MechanismFrame = model.frames[selected] ?? model.frames[0];
+  const visual = current.visual;
+  const asset = visual.kind === "art" ? illustrations[visual.id] : undefined;
+  const [showSource, setShowSource] = useState(false);
+  const [dialogWidth, setDialogWidth] = useState(0);
+  const [linkError, setLinkError] = useState(false);
+  const { height, width: windowWidth } = useWindowDimensions();
+  const maxHeight = windowWidth >= 1000 && height >= 720 ? 260 : height < 700 ? 128 : 138;
   const scale = width / mechanismCanvas.width;
   return <View style={s.wrap} testID="learning-mechanism">
     <Text style={s.task}>{model.task}</Text>
     <View testID="mechanism-canvas" accessible accessibilityRole="image" accessibilityLabel={current.description}
       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-      style={s.canvas}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {current.shapes.map(shape => <ShapeLayer key={shape.id} shape={shape} scale={scale} reduced={reduced} />)}
-      </View>
+      style={[s.canvas, visual.kind === "art" && { aspectRatio: undefined, height: maxHeight, alignItems: "center", justifyContent: "center" }]}>
+      {visual.kind === "art" ? <SourcePicture visual={visual} width={width} maxHeight={maxHeight} reduced={reduced} /> :
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {accumulation(visual.additions).map(shape => <ShapeLayer key={shape.id} shape={shape} scale={scale} reduced={reduced} />)}
+        </View>}
     </View>
     <View style={s.controls}>
       {model.frames.map((frame, i) => <Pressable key={frame.label} testID={`mechanism-control-${i}`}
         accessibilityRole="button" accessibilityState={{ selected: i === selected }}
-        onPress={() => setSelected(i)}
+        onPress={() => { setSelected(i); setLinkError(false); }}
         style={({ pressed }) => [s.control, i === selected && s.selected, pressed && s.pressed]}>
         <Text style={[s.controlText, i === selected && s.selectedText]}>{frame.label}</Text>
       </Pressable>)}
     </View>
     <Text testID="mechanism-takeaway" accessibilityLiveRegion="polite" style={s.takeaway}>{current.takeaway}</Text>
+    <Text style={s.note}>{visual.kind === "art" ? visual.caption : "Tænkt regneeksempel · ingen bestemt medicin"}</Text>
     <View style={s.footer}>
-      <Text style={s.note}>{id === "accumulation" ? "Tænkt regneeksempel" : "Principdiagram · ikke til skala"}</Text>
+      {asset && <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onToggle} style={s.toggle}>
         <Text style={s.toggleText}>{expanded ? "Skjul faglig oversigt" : "Vis faglig oversigt"}</Text>
       </Pressable>
+      {asset && <Pressable accessibilityRole="button" accessibilityLabel="Forstør og vis kilde" testID="mechanism-source" onPress={() => setShowSource(true)} style={s.sourceButton}>
+        <Feather name="maximize-2" size={17} color="#AFECE2" /></Pressable>}
     </View>
+    {asset && visual.kind === "art" && <SetupDialog visible={showSource} title={asset.title} onClose={() => setShowSource(false)} maxWidth={850} testID="mechanism-source-dialog">
+      <View onLayout={e => setDialogWidth(e.nativeEvent.layout.width)} style={{ alignItems: "center" }}>
+        <SourcePicture visual={visual} width={dialogWidth || 280} maxHeight={Math.max(180, Math.min(520, height - 250))} reduced={reduced} large />
+      </View>
+      <Text style={s.note}>{visual.caption}</Text>
+      <Text style={s.note}>{asset.attribution.creator} · {asset.attribution.license}</Text>
+      <Text style={s.note}>{asset.attribution.changes}</Text>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.attribution.sourceUrl).catch(() => setLinkError(true))} style={s.toggle}><Text style={s.toggleText}>Original illustration ↗</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.attribution.licenseUrl).catch(() => setLinkError(true))} style={s.toggle}><Text style={s.toggleText}>Læs licensen ↗</Text></Pressable>
+      {linkError && <Text style={s.note}>Linket kunne ikke åbnes.</Text>}
+    </SetupDialog>}
   </View>;
 }
 const s = StyleSheet.create({
@@ -96,7 +151,9 @@ const s = StyleSheet.create({
   controlText: { color: "#D6E8EE", fontSize: 13, lineHeight: 18, fontWeight: "600", textAlign: "center" },
   selectedText: { color: "#FFFFFF" },
   takeaway: { borderLeftWidth: 2, borderLeftColor: palette.signal, paddingLeft: 9, fontSize: 15, lineHeight: 21, color: "#E5F6F1", fontWeight: "600" },
-  footer: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", columnGap: 6 },
+  sourceButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  credit: { flex: 1, minWidth: 60, color: "#A9BCC4", fontSize: 10, lineHeight: 14 },
+  footer: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", columnGap: 4 },
   note: { color: "#ADC4CE", fontSize: 12, lineHeight: 17, flexShrink: 1 },
   toggle: { minHeight: 44, justifyContent: "center" },
   toggleText: { color: "#AFECE2", fontSize: 13, lineHeight: 18, fontWeight: "600" },

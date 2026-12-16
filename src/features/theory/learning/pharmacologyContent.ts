@@ -621,7 +621,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-fibrin-volume", title: "Fibrinstabilitet erstatter ikke mistet blod",
           body: ["Et middel, der begrænser fibrinnedbrydning, tilfører hverken erytrocytter eller et tilstrækkeligt cirkulerende volumen. Blødning kan fortsat true venøst tilbageløb og vævenes iltlevering.", "Hvis patienten bliver bleg, kold eller sløv efter en allerede ordineret indsats, skal blødning og perfusion vurderes igen. Givet medicin er ikke dokumentation for opnået blødningskontrol."],
-          illustration: { id: "trauma-bleeding-flow", caption: "Modellen viser konsekvenser af blodtab. Den beregner ikke tranexamsyrens effekt eller behov for behandling." },
+          illustration: { id: "pharm-clot-sem", caption: "Erytrocytter i et fibrinnet på et kateter. Mikroskopien viser ikke tranexamsyrens effekt." },
           sourceIds: [P.haemostasis.id, P.tranexamic.id, P.cardiacPhysiology.id, P.administration.id],
         },
         {

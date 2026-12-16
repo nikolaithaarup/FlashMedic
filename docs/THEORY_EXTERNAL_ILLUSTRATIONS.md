@@ -1,0 +1,31 @@
+# Eksternt publicerede medicinske illustrationer – faglig teori
+
+Tilføjet i beskyttet review. Originalfiler bevares byte for byte; markeringer er separate UI-lag. RCSB PDB-strukturbilleder er CC0 ifølge [brugspolitikken](https://www.rcsb.org/pages/usage-policy); PDB-101 Molecule of the Month er CC BY 4.0. OpenStax-billeder er individuelle 2013-udgaver med CC BY 3.0, ikke nyere NC-materiale.
+
+| Lokal fil | Ophav | Licens | Kilde |
+|---|---|---|---|
+| `pdb-beta1-agonist.jpg` | Xu et al. · RCSB PDB 7BU6 | [CC0](https://www.rcsb.org/pages/usage-policy) | [β₁-receptor med noradrenalin](https://www.rcsb.org/structure/7BU6) |
+| `pdb-beta1-antagonist.jpg` | Xu et al. · RCSB PDB 7BVQ | [CC0](https://www.rcsb.org/pages/usage-policy) | [β₁-receptor med carazolol](https://www.rcsb.org/structure/7BVQ) |
+| `pdb-atropine.jpg` | Gao, Zhang og Liu · RCSB PDB 9JEA | [CC0](https://www.rcsb.org/pages/usage-policy) | [M₁-receptor med atropin](https://www.rcsb.org/structure/9JEA) |
+| `pdb-fentanyl.jpg` | Zhuang et al. · RCSB PDB 8EF5 | [CC0](https://www.rcsb.org/pages/usage-policy) | [μ-opioidreceptor med fentanyl](https://www.rcsb.org/structure/8EF5) |
+| `pdb-gaba.jpg` | Masiulis et al. · RCSB PDB 6HUP | [CC0](https://www.rcsb.org/pages/usage-policy) | [GABA-A med diazepam og GABA](https://www.rcsb.org/structure/6HUP) |
+| `pdb-apixaban.jpg` | R. Alexander · RCSB PDB 2P16 | [CC0](https://www.rcsb.org/pages/usage-policy) | [Faktor Xa med apixaban](https://www.rcsb.org/structure/2P16) |
+| `pdb-sglt2.jpg` | Chen, Niu og Liu · RCSB PDB 7VSI | [CC0](https://www.rcsb.org/pages/usage-policy) | [SGLT2 med empagliflozin](https://www.rcsb.org/structure/7VSI) |
+| `pdb-sertraline.jpg` | Coleman og Gouaux · RCSB PDB 6AWO | [CC0](https://www.rcsb.org/pages/usage-policy) | [SERT med sertralin](https://www.rcsb.org/structure/6AWO) |
+| `pdb-semaglutide.jpg` | Zhang et al. · RCSB PDB 7KI0 | [CC0](https://www.rcsb.org/pages/usage-policy) | [GLP-1-receptor med semaglutid](https://www.rcsb.org/structure/7KI0) |
+| `pdb-angiotensin.jpg` | David S. Goodsell · RCSB PDB-101 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Angiotensin: proteiner og receptorer](https://pdb101.rcsb.org/motm/298) |
+| `pdb-ace.jpg` | David S. Goodsell · RCSB PDB-101 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [ACE med lisinopril](https://pdb101.rcsb.org/motm/298) |
+| `pdb-fibrin.jpg` | David S. Goodsell · RCSB PDB-101 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Fibrinets molekylære struktur](https://pdb101.rcsb.org/motm/83) |
+| `pharm-portal.jpg` | OpenStax College (2013) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Portåresystemet](https://commons.wikimedia.org/wiki/File:2138_Hepatic_Portal_Vein_System.jpg) |
+| `pharm-raas.jpg` | OpenStax College (2013) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Renin-angiotensin-systemet](https://commons.wikimedia.org/wiki/File:2712_Renin_Angiotensin_System-01.jpg) |
+| `pharm-asthma.jpg` | NIH / NHLBI | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Normal luftvej og astma](https://commons.wikimedia.org/wiki/File:Asthma_attack-illustration_NIH.jpg) |
+| `pharm-clot-sem.jpg` | CDC | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Erytrocytter i fibrinnet (SEM)](https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg) |
+| `pharm-concentration.jpg` | Pradana Aumars | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [To koncentrationer i samme volumen](https://commons.wikimedia.org/wiki/File:Two_solutions_of_potassium_permanganate_with_different_concentrations.jpg) |
+| `pharm-platelet.png` | Ryan Kissinger · NIAID | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Blodplade](https://commons.wikimedia.org/wiki/File:Platelet_(NIH_BioArt_930_-_801567).png) |
+| `pharm-platelet-aggregation.png` | Ryan Kissinger · NIAID | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Blodplader og fibrinnet](https://commons.wikimedia.org/wiki/File:Platelet_Aggregation_(NIH_BioArt_928_-_801492).png) |
+| `trauma-crash-test.jpg` | Transportation Research Laboratory UK / NHTSA | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Kontrolleret kollisionstest](https://commons.wikimedia.org/wiki/File:V04734P047.jpg) |
+| `trauma-haemothorax.jpg` | R. Amin og B. H. Waibel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Røntgen: traumatisk hæmothorax](https://commons.wikimedia.org/wiki/File:Hemothorax.jpg) |
+| `pharm-synapse.png` | Servier Medical Art / Les Laboratoires Servier | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [En kemisk synapse](https://smart.servier.com/smart_image/synapse/) |
+| `trauma-pneumothorax.png` | Servier Medical Art / Les Laboratoires Servier | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Pneumothorax](https://smart.servier.com/smart_image/smart-pneumothorax/) |
+
+SHA-256, byteantal og billedmål: `externalIllustrations.ts`. Proteinbilleder viser eksperimentelle komplekser, ikke film af binding, effekt, dosis eller en målfast fysiologisk simulering. Nogle bruger stabiliserende forskningskomponenter. Billedtekster skelner mellem det præcise lægemiddel og en stofgruppeanalogi. Røntgen/SEM er publicerede enkelteksempler, ikke diagnostiske facitlister. Klinisk og pædagogisk fagfællebedømmelse af billedvalg og markeringer udestår.

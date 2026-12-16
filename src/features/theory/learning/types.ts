@@ -1,7 +1,7 @@
 import type { Step } from "../../patientCases/caseEngine";
 import type { Level } from "../../questionBank/questions";
 
-export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./traumaEnvironmentIllustrations").TraumaEnvironmentIllustrationId | import("./clinicalPhotoIllustrations").ClinicalPhotoIllustrationId | import("./abdominalIllustrations").AbdominalIllustrationId;
+export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./externalIllustrations").ExternalIllustrationId | import("./clinicalPhotoIllustrations").ClinicalPhotoIllustrationId | import("./abdominalIllustrations").AbdominalIllustrationId;
 export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance" | "halfLife" | "diagnosticTest" | "absoluteRisk" | "pressureFlow" | "distribution";
 export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional" | "methodology" | "law" | "professional"; checked: string };
 export type TeachingDiagramData = {

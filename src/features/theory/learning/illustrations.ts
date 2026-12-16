@@ -2,7 +2,7 @@ import type { ImageSourcePropType } from "react-native";
 import type { IllustrationId } from "./types";
 import { foundationIllustrations } from "./foundationIllustrations";
 import { maternalChildIllustrations } from "./maternalChildIllustrations";
-import { traumaEnvironmentIllustrations } from "./traumaEnvironmentIllustrations";
+import { externalIllustrations } from "./externalIllustrations";
 import { clinicalPhotoIllustrations } from "./clinicalPhotoIllustrations";
 import { abdominalIllustrations } from "./abdominalIllustrations";
 
@@ -55,7 +55,7 @@ const servierCredit = (title: string, sourceUrl: string) => ({
 export const illustrations: Record<IllustrationId, MedicalIllustration> = {
   ...foundationIllustrations,
   ...maternalChildIllustrations,
-  ...traumaEnvironmentIllustrations,
+  ...externalIllustrations,
   ...clinicalPhotoIllustrations,
   ...abdominalIllustrations,
   "skin-servier": {

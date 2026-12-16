@@ -10,7 +10,7 @@ There are eight visual stages and one immediate-feedback location check. These a
 
 ## Teaching and accessibility
 
-The original layered SVG shows the normal sinus impulse through the atria, AV node, His bundle, bundle branches and Purkinje system. Electrical activation and mechanical contraction have distinct visual treatments. Labels, arrows, outlines and a short takeaway accompany every reveal, including manual mode. All reveals are static; reduced-motion users lose no information. Native code has a labelled manual fallback, but no native audio release is part of this pilot.
+The licensed Servier raster anatomy with cue-driven highlight overlays shows the normal sinus impulse through the atria, AV node, His bundle, bundle branches and Purkinje system. Electrical activation and mechanical contraction have distinct visual treatments. Labels, outlines and a short takeaway accompany every reveal, including manual mode. All reveals are static; reduced-motion users lose no information. Native code has a labelled manual fallback, but no native audio release is part of this pilot.
 
 The figure always states **“Skematisk forløb – ikke i virkelig tid.”** The timeline follows a teaching narration, not physiological conduction time. See the [Danish manuscript](THEORY_NARRATED_HEART_SCRIPT.md) and [medical/source boundaries](theory-narrated-heart-sources.md).
 

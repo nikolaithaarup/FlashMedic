@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
 import { settledMetrics } from "./testTheoryCurriculumBrowser.mjs";
 
@@ -32,12 +33,14 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
         const canvas = model.getByTestId("mechanism-canvas");
         assert.ok(await canvas.getAttribute("aria-label"), name+" accessible description");
         await settledMetrics(page);
-        const ligandAt = async (position) => page.waitForFunction(expected => {
-          const object = document.querySelector('[data-testid="mechanism-shape-ligand"]')?.getBoundingClientRect();
-          const canvas = document.querySelector('[data-testid="mechanism-canvas"]')?.getBoundingClientRect();
-          return object && canvas && Math.abs((object.x-canvas.x)/canvas.width-expected)<.025;
-        },position);
-        if(name==="agonism") await ligandAt(171/360);
+        const loadedArt = async () => {
+          if (name === "accumulation") return;
+          await page.waitForFunction(() => {
+            const img = document.querySelector('[data-testid^="mechanism-art-"] img, img[data-testid^="mechanism-art-"]');
+            return img && img.complete && img.naturalWidth > 0;
+          });
+        };
+        await loadedArt();
         let last = initial;
         for (let i=1;i<await controls.count();i++) {
           const control = controls.nth(i);
@@ -46,17 +49,25 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
           await takeaway.filter({hasNotText:last}).waitFor();
           last = await takeaway.innerText();
           assert.notEqual(last, initial, name);
-          if(name==="agonism") await ligandAt(63/360);
+          await loadedArt();
           assert.ok(await canvas.getAttribute("aria-label"));
         }
         await controls.first().click();
         await takeaway.filter({hasText:initial}).waitFor();
-        if(name==="agonism") await ligandAt(171/360);
+        await loadedArt();
         const metrics = await settledMetrics(page);
         assert.ok(metrics.horizontal<=1 && metrics.actionTop>=0 && metrics.actionBottom<=viewport.height+1, JSON.stringify({name,viewport,metrics}));
         assert.ok(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1), name+" horizontal overflow");
         if(viewport.width===390 || (viewport.width===1280 && viewport.height===800)) assert.ok(metrics.content<=metrics.client+2, JSON.stringify({name,viewport,metrics}));
         if(name==="agonism") {
+          if (viewport.height >= 800 && [390,1280].includes(viewport.width)) {
+            await mkdir("artifacts", { recursive: true });
+            await page.screenshot({path: `artifacts/theory-source-mechanism-${engine}-${viewport.width}.png`});
+          }
+          await model.getByTestId("mechanism-source").click();
+          await page.getByTestId("mechanism-source-dialog").waitFor();
+          await page.keyboard.press("Escape");
+          await page.getByTestId("mechanism-source-dialog").waitFor({state:"hidden"});
           await page.getByRole("button",{name:"Vis faglig oversigt",exact:true}).click();
           await page.getByRole("button",{name:"Skjul faglig oversigt",exact:true}).click();
         }

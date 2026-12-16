@@ -96,7 +96,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
         <View style={{ width: "100%", maxWidth: wide ? 500 : compact ? 248 : 360, alignSelf: "center" }}>
           <ConductionDiagram stage={checking ? "overview" : state.stage} reducedMotion={reducedMotion} compact={compact} interactive={checking} selected={selected} onSelect={setSelected} />
         </View>
-        <Text style={s.figureNote}>Skematisk forløb – ikke i virkelig tid.</Text>
+        {!checking && <Text style={s.figureNote}>Fremhævninger – ikke i virkelig tid.</Text>}
       </View>
       <View style={[s.copy, wide && s.copyWide]}>
         {checking ? <>
@@ -104,10 +104,10 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
           <Text style={s.body}>Tryk på et markeret sted i figuren.</Text>
           <View testID="narration-feedback" accessibilityLiveRegion="polite" style={s.feedback}>
             {selected === "av" ? <Text style={s.body}><Text style={s.feedbackLead}>Rigtigt. </Text>I AV-knuden ledes impulsen langsommere. Det giver tid til, at forkamrene kan afslutte deres sammentrækning, før hjertekamrene aktiveres.</Text>
-              : selected ? <Text style={s.body}><Text style={s.feedbackLead}>Ikke helt. </Text>{selected === "sinus" ? "Sinusknuden starter normalt impulsen. " : "Purkinjefibrene fordeler impulsen hurtigt til hjertekamrene. "}Den korte forsinkelse ligger før His’ bundt. Prøv igen, eller se AV-knuden igen.</Text>
+              : selected ? <Text style={s.body}><Text style={s.feedbackLead}>Ikke helt. </Text>{selected === "sinus" ? "Sinusknuden starter normalt impulsen. " : "Purkinjefibrene fordeler impulsen hurtigt til hjertekamrene. "}Den korte forsinkelse ligger i AV-knuden, før His’ bundt.</Text>
                 : <Text style={s.muted}>Du får en forklaring med det samme. Du kan vælge om.</Text>}
           </View>
-          <Text style={s.muted}>Dette lille tjek ændrer ikke din emnetest eller fremgang.</Text>
+          <Text style={s.muted}>Tjekket påvirker ikke din fremgang.</Text>
         </> : <>
           <Text testID="narration-takeaway" accessibilityLiveRegion={state.mode === "silent" ? "polite" : "none"} style={s.takeaway}>{stage.takeaway}</Text>
           <View testID="narration-caption-slot" style={[s.captionSlot, !wide && s.phoneCaptionSlot]}>

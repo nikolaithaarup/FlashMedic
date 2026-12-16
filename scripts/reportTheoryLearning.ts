@@ -3,12 +3,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { courses, lessons } from "../src/features/theory/lessons";
 import { learningSubjects, learningTopics } from "../src/features/theory/learning/catalogue";
 
+import { mechanisms } from "../src/features/theory/learning/mechanismModels";
+
 const target = "docs/THEORY_COURSE_COVERAGE.md";
 const allQuestions = learningTopics.flatMap(topic => [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])]);
 const sources = new Set(learningTopics.flatMap(topic => topic.sources.map(source => source.url)));
 const diagramCount = learningTopics.reduce((sum, topic) => sum + topic.steps.filter(step => step.diagram).length, 0);
 const mechanismCount = learningTopics.flatMap(topic => topic.steps).filter(step => step.diagram?.mechanism).length;
-const imageCount = learningTopics.filter(topic => topic.steps.some(step => step.illustration) || [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].some(q => q.kind === "anatomy")).length;
+const imageCount = learningTopics.filter(topic => topic.steps.some(step => step.illustration || (step.diagram?.mechanism && mechanisms[step.diagram.mechanism].frames.some(frame => frame.visual.kind === "art"))) || [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].some(q => q.kind === "anatomy")).length;
 const richVisualCount = learningTopics.filter(topic => topic.steps.some(step => step.illustration || step.model || step.scenario || step.trace || step.diagram?.mechanism) || [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].some(q => q.kind === "anatomy")).length;
 const monitorCount = learningTopics.flatMap(topic => topic.steps).filter(step =>
   step.scenario?.nodes.some(node => node.kind === "decision" && node.choices.some(choice => choice.trend))).length;
@@ -35,7 +37,7 @@ const lines = [
   "## Implemented guided material", "",
   `${learningSubjects.length} subjects, ${learningTopics.length} topics (${levels}), ${learningTopics.reduce((sum, topic) => sum + topic.steps.length, 0)} learning steps, ${allQuestions.length} distinct questions, ${sources.size} source URLs. Counts describe authored material, not proof of educational or clinical approval.`, "",
   `${diagramCount} accessible mechanism/comparison diagrams and ${scenarioCount} branching teaching cases including ${monitorCount} with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: ${modelKinds.join(", ")}. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.`, "",
-  `${mechanismCount} original animated mechanism explorers; ${imageCount}/${learningTopics.length} topics contain licensed imagery and ${richVisualCount}/${learningTopics.length} contain imagery, a drawn/interactive model, ECG trace or scenario. ${learningTopics.length-richVisualCount} rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).`, "",
+  `${mechanismCount} source-backed interactive mechanism explorers (including one calculated graph); ${imageCount}/${learningTopics.length} topics contain licensed imagery and ${richVisualCount}/${learningTopics.length} contain imagery, a drawn/interactive model, ECG trace or scenario. ${learningTopics.length-richVisualCount} rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).`, "",
   "| Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |",
   "| --- | ---: | ---: | --- | --- | --- |",
   ...learningSubjects.flatMap(subject => subject.topics.map(topic => {
@@ -45,7 +47,10 @@ const lines = [
       ...topic.steps.flatMap(step => step.illustration ? [step.illustration.id] : step.model ? [`model: ${step.model.kind}`] : step.trace ? [`trace: ${step.trace}`] : []),
       ...questions.flatMap(question => question.kind === "anatomy" ? [question.illustration] : []),
     ])];
-    for (const step of topic.steps) if (step.diagram?.mechanism) visualRefs.push("interactive: " + step.diagram.mechanism);
+    for (const step of topic.steps) if (step.diagram?.mechanism) {
+      visualRefs.push("interactive: " + step.diagram.mechanism);
+      for (const frame of mechanisms[step.diagram.mechanism].frames) if (frame.visual.kind === "art" && !visualRefs.includes(frame.visual.id)) visualRefs.push(frame.visual.id);
+    }
     const diagrams = topic.steps.filter(step => step.diagram).length;
     if (diagrams) visualRefs.push(`${diagrams} diagrams`);
     const cases = topic.steps.filter(step => step.scenario).length;
@@ -54,7 +59,7 @@ const lines = [
     return `| ${subject.title} / ${topic.title} | ${topic.steps.length} | ${topic.assessment.length} | ${formats} | ${art} | Independent review required |`;
   })), "",
   "## Separate narrated teaching pilot", "",
-  "[Fra impuls til hjerteslag](THEORY_NARRATED_HEART_SCRIPT.md) adds eight transient visual stages and one unscored location check. It reuses the heart objective and does not add course topics, scored questions or saved progress. The original layered schematic, script, source ledger and provider-neutral playback implementation remain in protected review. The approved MP3 and measured cue alignment are still outstanding; no voice is published. See [pilot integration](THEORY_NARRATION_PILOT.md).", "",
+  "[Fra impuls til hjerteslag](THEORY_NARRATED_HEART_SCRIPT.md) adds eight transient visual stages and one unscored location check. It reuses the heart objective and does not add course topics, scored questions or saved progress. The licensed Servier anatomy with cue-based overlays, script, source ledger and provider-neutral playback implementation remain in protected review. The approved MP3 and measured cue alignment are still outstanding; no voice is published. See [pilot integration](THEORY_NARRATION_PILOT.md).", "",
   "## Remaining curriculum", "",
   "A mapped lesson is not proof that every LUP learning objective is covered. All original material remains available in the retained library, including Behandler and Paramediciner material. Clinical procedure and practical-skill review are separate from step-based teaching coverage.", "",
   `Background links to related subjects are distinguished from dedicated guided courses. There are ${unmappedLessons.length} lessons without any guided link and ${supportingOnly.length} additional clinical lessons awaiting dedicated subject coverage/integration: ${remainingDedicated.length} topics across ${new Set(remainingDedicated.map(lesson => lesson.course)).size} subjects still need that work.`, "",
@@ -78,7 +83,7 @@ const lines = [
   "- Clinical review notes for [meningitis and haematology](theory-meningitis-haematology-sources.md), [endocrine and renal emergencies](theory-endocrine-renal-depth-sources.md), [clinical pharmacology](theory-clinical-pharmacology-sources.md), [respiratory failure and monitor interpretation](theory-respiratory-emergencies-sources.md), [bariatric trauma](theory-bariatric-trauma-sources.md) and [triage and health](theory-triage-health-sources.md).",
   "- Further teaching notes on [care preferences](theory-rituals-sources.md), [access and cultural assumptions](theory-access-culture-sources.md), [psychology and research methods](theory-psychology-methods-sources.md) and [presentations](theory-research-sources.md).",
   "- Source/claim and review records: [skin](theory-pilot-skin-sources.md), [heart](theory-pilot-heart-sources.md), [foundations](theory-foundations-sources.md), [musculoskeletal](theory-musculoskeletal-sources.md), [respiration](theory-respiration-sources.md), [nervous system](theory-neuro-sources.md), [endocrine](theory-endocrine-sources.md), [renal](theory-renal-sources.md), [digestion](theory-digestion-sources.md), [patient assessment](theory-assessment-sources.md), [acute cardiac illness](theory-cardiology-sources.md), [respiratory emergencies](theory-respiratory-emergencies-sources.md), [resuscitation](theory-resuscitation-sources.md), [infection and hygiene](theory-infection-sources.md), [trauma](theory-trauma-sources.md), [environmental injury](theory-environment-sources.md), [pharmacology](theory-pharmacology-sources.md), [poisoning](theory-poisoning-sources.md), [paediatrics](theory-paediatrics-sources.md), [pregnancy and birth](theory-obstetrics-sources.md), [older patients, psychiatry and communication](theory-complex-care-sources.md), [consent and patient rights](theory-law-sources.md), [incident response and transport](theory-preparedness-transport-sources.md), [research and quality](theory-research-sources.md).",
-  "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) [trauma/environment mechanism figures](THEORY_TRAUMA_ENVIRONMENT_ILLUSTRATIONS.md) and [clinical photographs](THEORY_CLINICAL_PHOTOS.md).",
+  "- Illustration licences, original hashes, overlay coordinates and limitations: [original pilots](THEORY_ILLUSTRATIONS.md), [expanded anatomy](THEORY_FOUNDATION_ILLUSTRATIONS.md), [pregnancy and newborn anatomy](THEORY_MATERNAL_CHILD_ILLUSTRATIONS.md) [external medical and molecular originals](THEORY_EXTERNAL_ILLUSTRATIONS.md) and [clinical photographs](THEORY_CLINICAL_PHOTOS.md).",
   "- Selected imagery adds distinct anatomical scales or explanatory views; colour variety alone is not a reason to include an image. Pre-labelled source images are excluded from identification questions.",
   "- Data model, exact completion semantics, local storage/sync boundary and test commands: [implementation](THEORY_REDESIGN.md).",
   "- Technical checks and AI-assisted answer-key review are separate from independent professional review. Clinical procedures, regional instructions and practical competencies remain subject to their own education and governance.", "",

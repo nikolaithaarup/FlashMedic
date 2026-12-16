@@ -1,0 +1,171 @@
+import type { MedicalIllustration } from "./illustrations";
+
+/** Original, externally published images. No generated anatomical/molecular artwork. */
+export const externalIllustrations = {
+  "pdb-beta1-agonist": {
+    id: "pdb-beta1-agonist", title: "β₁-receptor med noradrenalin",
+    image: require("../../../../assets/theory/pdb-beta1-agonist.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af human β₁-receptor med noradrenalin og stabiliserende nanobody. Farvede bånd viser proteinets foldning, ikke signalstyrken.",
+    attribution: { creator: "Xu et al. · RCSB PDB 7BU6", title: "β₁-receptor med noradrenalin", sourceUrl: "https://www.rcsb.org/structure/7BU6", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-beta1-antagonist": {
+    id: "pdb-beta1-antagonist", title: "β₁-receptor med carazolol",
+    image: require("../../../../assets/theory/pdb-beta1-antagonist.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af human β₁-receptor med carazolol, ikke metoprolol. Farvede bånd viser proteinets foldning.",
+    attribution: { creator: "Xu et al. · RCSB PDB 7BVQ", title: "β₁-receptor med carazolol", sourceUrl: "https://www.rcsb.org/structure/7BVQ", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-atropine": {
+    id: "pdb-atropine", title: "M₁-receptor med atropin",
+    image: require("../../../../assets/theory/pdb-atropine.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af M₁-muskarinreceptoren i kompleks med atropin. M₁ er ikke hjertets primære vagale receptor M₂.",
+    attribution: { creator: "Gao, Zhang og Liu · RCSB PDB 9JEA", title: "M₁-receptor med atropin", sourceUrl: "https://www.rcsb.org/structure/9JEA", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-fentanyl": {
+    id: "pdb-fentanyl", title: "μ-opioidreceptor med fentanyl",
+    image: require("../../../../assets/theory/pdb-fentanyl.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af μ-opioidreceptor i kompleks med fentanyl og Gi-protein; farver adskiller proteinkæder.",
+    attribution: { creator: "Zhuang et al. · RCSB PDB 8EF5", title: "μ-opioidreceptor med fentanyl", sourceUrl: "https://www.rcsb.org/structure/8EF5", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-gaba": {
+    id: "pdb-gaba", title: "GABA-A med diazepam og GABA",
+    image: require("../../../../assets/theory/pdb-gaba.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af GABA-A-receptoren med diazepam, GABA og et stabiliserende megabody; ikke midazolam.",
+    attribution: { creator: "Masiulis et al. · RCSB PDB 6HUP", title: "GABA-A med diazepam og GABA", sourceUrl: "https://www.rcsb.org/structure/6HUP", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-apixaban": {
+    id: "pdb-apixaban", title: "Faktor Xa med apixaban",
+    image: require("../../../../assets/theory/pdb-apixaban.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af faktor Xa med inhibitoren apixaban.",
+    attribution: { creator: "R. Alexander · RCSB PDB 2P16", title: "Faktor Xa med apixaban", sourceUrl: "https://www.rcsb.org/structure/2P16", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-sglt2": {
+    id: "pdb-sglt2", title: "SGLT2 med empagliflozin",
+    image: require("../../../../assets/theory/pdb-sglt2.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af human SGLT2–MAP17 i kompleks med empagliflozin.",
+    attribution: { creator: "Chen, Niu og Liu · RCSB PDB 7VSI", title: "SGLT2 med empagliflozin", sourceUrl: "https://www.rcsb.org/structure/7VSI", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-sertraline": {
+    id: "pdb-sertraline", title: "SERT med sertralin",
+    image: require("../../../../assets/theory/pdb-sertraline.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af human serotonintransportør med sertralin i det centrale bindingssted. Forskningskonstruktion.",
+    attribution: { creator: "Coleman og Gouaux · RCSB PDB 6AWO", title: "SERT med sertralin", sourceUrl: "https://www.rcsb.org/structure/6AWO", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-semaglutide": {
+    id: "pdb-semaglutide", title: "GLP-1-receptor med semaglutid",
+    image: require("../../../../assets/theory/pdb-semaglutide.jpg"), width: 454, height: 454, assessmentUse: "exploration-only",
+    alt: "Eksperimentel struktur af GLP-1-receptor med semaglutid og Gs-protein. Figuren måler ikke insulinsekretion.",
+    attribution: { creator: "Zhang et al. · RCSB PDB 7KI0", title: "GLP-1-receptor med semaglutid", sourceUrl: "https://www.rcsb.org/structure/7KI0", license: "CC0", licenseUrl: "https://www.rcsb.org/pages/usage-policy", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-angiotensin": {
+    id: "pdb-angiotensin", title: "Angiotensin: proteiner og receptorer",
+    image: require("../../../../assets/theory/pdb-angiotensin.jpg"), width: 604, height: 800, assessmentUse: "exploration-only",
+    alt: "Videnskabelig illustration af angiotensin-systemets proteiner og receptoren. Ikke en målfast fremstilling af kredsløbet.",
+    attribution: { creator: "David S. Goodsell · RCSB PDB-101", title: "Angiotensin: proteiner og receptorer", sourceUrl: "https://pdb101.rcsb.org/motm/298", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-ace": {
+    id: "pdb-ace", title: "ACE med lisinopril",
+    image: require("../../../../assets/theory/pdb-ace.jpg"), width: 568, height: 700, assessmentUse: "exploration-only",
+    alt: "Molekylær illustration af angiotensinkonverterende enzym med en hæmmer, lisinopril.",
+    attribution: { creator: "David S. Goodsell · RCSB PDB-101", title: "ACE med lisinopril", sourceUrl: "https://pdb101.rcsb.org/motm/298", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pdb-fibrin": {
+    id: "pdb-fibrin", title: "Fibrinets molekylære struktur",
+    image: require("../../../../assets/theory/pdb-fibrin.jpg"), width: 600, height: 376, assessmentUse: "exploration-only",
+    alt: "Videnskabelig illustration af fibrinfibre baseret på proteinstrukturer. Ikke et før-efter-billede af fibrinolyse.",
+    attribution: { creator: "David S. Goodsell · RCSB PDB-101", title: "Fibrinets molekylære struktur", sourceUrl: "https://pdb101.rcsb.org/motm/83", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-portal": {
+    id: "pharm-portal", title: "Portåresystemet",
+    image: require("../../../../assets/theory/pharm-portal.jpg"), width: 1583, height: 1021, assessmentUse: "exploration-only",
+    alt: "Anatomisk oversigt over tarm, lever og portåre med engelske betegnelser; portåren leder blod fra tarmen til leveren.",
+    attribution: { creator: "OpenStax College (2013)", title: "Portåresystemet", sourceUrl: "https://commons.wikimedia.org/wiki/File:2138_Hepatic_Portal_Vein_System.jpg", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-raas": {
+    id: "pharm-raas", title: "Renin-angiotensin-systemet",
+    image: require("../../../../assets/theory/pharm-raas.jpg"), width: 2283, height: 1042, assessmentUse: "exploration-only",
+    alt: "Illustration af renin-angiotensin-systemet med lever, lunge, nyre og blodkar. Engelske betegnelser.",
+    attribution: { creator: "OpenStax College (2013)", title: "Renin-angiotensin-systemet", sourceUrl: "https://commons.wikimedia.org/wiki/File:2712_Renin_Angiotensin_System-01.jpg", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-asthma": {
+    id: "pharm-asthma", title: "Normal luftvej og astma",
+    image: require("../../../../assets/theory/pharm-asthma.jpg"), width: 475, height: 315, assessmentUse: "exploration-only",
+    alt: "Medicinsk illustration med normal luftvej og forsnævret luftvej ved astma, muskel og slimhinde samt slim.",
+    attribution: { creator: "NIH / NHLBI", title: "Normal luftvej og astma", sourceUrl: "https://commons.wikimedia.org/wiki/File:Asthma_attack-illustration_NIH.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-clot-sem": {
+    id: "pharm-clot-sem", title: "Erytrocytter i fibrinnet (SEM)",
+    image: require("../../../../assets/theory/pharm-clot-sem.jpg"), width: 700, height: 475, assessmentUse: "exploration-only",
+    alt: "Elektronmikroskopi af erytrocytter og fibrinnet på et indlagt kateter. Ikke en in vivo-måling eller en behandlingssammenligning.",
+    attribution: { creator: "CDC", title: "Erytrocytter i fibrinnet (SEM)", sourceUrl: "https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-concentration": {
+    id: "pharm-concentration", title: "To koncentrationer i samme volumen",
+    image: require("../../../../assets/theory/pharm-concentration.jpg"), width: 524, height: 491, assessmentUse: "exploration-only",
+    alt: "Fotografi af to kaliumpermanganatopløsninger i samme volumen. Den venstre er mørkere. Ingen af opløsningerne er et lægemiddel til indgift.",
+    attribution: { creator: "Pradana Aumars", title: "To koncentrationer i samme volumen", sourceUrl: "https://commons.wikimedia.org/wiki/File:Two_solutions_of_potassium_permanganate_with_different_concentrations.jpg", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-platelet": {
+    id: "pharm-platelet", title: "Blodplade",
+    image: require("../../../../assets/theory/pharm-platelet.png"), width: 679, height: 909, assessmentUse: "exploration-only",
+    alt: "Medicinsk illustration af en trombocyt.",
+    attribution: { creator: "Ryan Kissinger · NIAID", title: "Blodplade", sourceUrl: "https://commons.wikimedia.org/wiki/File:Platelet_(NIH_BioArt_930_-_801567).png", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-platelet-aggregation": {
+    id: "pharm-platelet-aggregation", title: "Blodplader og fibrinnet",
+    image: require("../../../../assets/theory/pharm-platelet-aggregation.png"), width: 1701, height: 1605, assessmentUse: "exploration-only",
+    alt: "Medicinsk illustration af aggregerede hvide blodplader holdt sammen af et fremhævet fibrinnet.",
+    attribution: { creator: "Ryan Kissinger · NIAID", title: "Blodplader og fibrinnet", sourceUrl: "https://commons.wikimedia.org/wiki/File:Platelet_Aggregation_(NIH_BioArt_928_-_801492).png", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "trauma-crash-test": {
+    id: "trauma-crash-test", title: "Kontrolleret kollisionstest",
+    image: require("../../../../assets/theory/trauma-crash-test.jpg"), width: 1280, height: 1000, assessmentUse: "exploration-only",
+    alt: "Fotografi af bil efter kontrolleret frontal kollisionstest. Ingen patient er afbildet; skadens sværhedsgrad kan ikke udledes af billedet.",
+    attribution: { creator: "Transportation Research Laboratory UK / NHTSA", title: "Kontrolleret kollisionstest", sourceUrl: "https://commons.wikimedia.org/wiki/File:V04734P047.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "trauma-haemothorax": {
+    id: "trauma-haemothorax", title: "Røntgen: traumatisk hæmothorax",
+    image: require("../../../../assets/theory/trauma-haemothorax.jpg"), width: 750, height: 559, assessmentUse: "exploration-only",
+    alt: "Publiceret anonymiseret røntgen af thorax ved vedvarende traumatisk hæmothorax. Ikke et selvstændigt diagnostisk redskab.",
+    attribution: { creator: "R. Amin og B. H. Waibel", title: "Røntgen: traumatisk hæmothorax", sourceUrl: "https://commons.wikimedia.org/wiki/File:Hemothorax.jpg", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "pharm-synapse": {
+    id: "pharm-synapse", title: "En kemisk synapse",
+    image: require("../../../../assets/theory/pharm-synapse.png"), width: 598, height: 1007, assessmentUse: "exploration-only",
+    alt: "Medicinsk tegning af en synapse med vesikler, signalstoffer og synapsespalte; ikke en specifik serotoninsynapse.",
+    attribution: { creator: "Servier Medical Art / Les Laboratoires Servier", title: "En kemisk synapse", sourceUrl: "https://smart.servier.com/smart_image/synapse/", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+  "trauma-pneumothorax": {
+    id: "trauma-pneumothorax", title: "Pneumothorax",
+    image: require("../../../../assets/theory/trauma-pneumothorax.png"), width: 1067, height: 1218, assessmentUse: "exploration-only",
+    alt: "Anatomisk illustration af luft i pleurahulen med sammenfald af en lunge. Ikke en fremstilling af et bestemt tryk eller indstikssted.",
+    attribution: { creator: "Servier Medical Art / Les Laboratoires Servier", title: "Pneumothorax", sourceUrl: "https://smart.servier.com/smart_image/smart-pneumothorax/", license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+  },
+} satisfies Record<string, MedicalIllustration>;
+
+export type ExternalIllustrationId = keyof typeof externalIllustrations;
+
+export const externalIllustrationIntegrity = {
+  "pdb-beta1-agonist": { sha256: "8a0693cb08f119824ff4dd6f1f73ea7b3275cfae3bfec078b78868e02c2d908f", width: 454, height: 454, bytes: 15030 },
+  "pdb-beta1-antagonist": { sha256: "a521354c60060e038d649aba51cc7409929ac6ea18ccca7cef0b142828adc1fe", width: 454, height: 454, bytes: 18347 },
+  "pdb-atropine": { sha256: "0bba8cc518b473c2222780529a0debedd8fa2b68f39ef3822668f5ec2791718d", width: 454, height: 454, bytes: 15796 },
+  "pdb-fentanyl": { sha256: "f4454768a300358158cb32392610df65bbaca2a39d40f82c363cb05f73395b41", width: 454, height: 454, bytes: 21128 },
+  "pdb-gaba": { sha256: "94ee8caea5ca1e1bb034a80589c67a3226b6214a2e15e7dc0534d82159e86b2e", width: 454, height: 454, bytes: 29012 },
+  "pdb-apixaban": { sha256: "30a05bd619830e0025c9cc893dc55492fb3b91cd25ef2e9160c565cd2f12dc5b", width: 454, height: 454, bytes: 17712 },
+  "pdb-sglt2": { sha256: "d78544c59708917726b286dba60c256102abc2bac5137a87a73d373791b11f96", width: 454, height: 454, bytes: 21288 },
+  "pdb-sertraline": { sha256: "c6b1a1072c1440ba269665025e2908e7c6be46d46d37ec7e7965aa63f47c4893", width: 454, height: 454, bytes: 17289 },
+  "pdb-semaglutide": { sha256: "3dd82e645ecddef91e383536db56b828c067ffa1a669dd3f92e403a0430c7743", width: 454, height: 454, bytes: 16230 },
+  "pdb-angiotensin": { sha256: "97c645aaece7e1dc65a50312f4a0ed2216ab7abc7f92d14e3e054e6635accc47", width: 604, height: 800, bytes: 156725 },
+  "pdb-ace": { sha256: "44417cb43642e29844c14feeed20ba3dcde5b16e58b31239cd7663b55394d2d7", width: 568, height: 700, bytes: 124257 },
+  "pdb-fibrin": { sha256: "8810b4c9ae40fbe1af6ca62654cea21e046ffe5d97cb6e1f073046cdff156b6e", width: 600, height: 376, bytes: 249189 },
+  "pharm-portal": { sha256: "9b454749928054b833b4db3bf0f9869383912b6fc0ef39e2b5178113484b45b1", width: 1583, height: 1021, bytes: 596812 },
+  "pharm-raas": { sha256: "849caac34edc23ad65ca8a054b6ce2e7d4bf054f79aaf6dba747d9c53019af7c", width: 2283, height: 1042, bytes: 693074 },
+  "pharm-asthma": { sha256: "cbe3b6967681c0803d1733faf9957b09851db85d9dadfd0152e244e5994bead9", width: 475, height: 315, bytes: 80111 },
+  "pharm-clot-sem": { sha256: "946d2f1f56bcfff6c253327d565e5aeabb244bfbef7c97afd6c11715896c1180", width: 700, height: 475, bytes: 78091 },
+  "pharm-concentration": { sha256: "5bae2d0589a989cb95710bbd69ff77091475c1217def61e4422b6af7180d8b5f", width: 524, height: 491, bytes: 21682 },
+  "pharm-platelet": { sha256: "c1ad85b8f345c7c22ad8eed789c9bc70912f8169eb8932aadaf100798b588d78", width: 679, height: 909, bytes: 36798 },
+  "pharm-platelet-aggregation": { sha256: "09a23845a445259b6fa22c01c106cedbfa98d5a85f1a040131848f30471d948a", width: 1701, height: 1605, bytes: 585280 },
+  "trauma-crash-test": { sha256: "fb0ef0393ad79c1188da15921ec8e10fba79f357a0430e80bd4c98aba0478bdb", width: 1280, height: 1000, bytes: 710069 },
+  "trauma-haemothorax": { sha256: "8f325a4571c4ecaa09057cedf288fbf4060b81fc8d384bd594af384434693153", width: 750, height: 559, bytes: 53092 },
+  "pharm-synapse": { sha256: "8752ae045e2a10caea43978c648785cb74346f2e189cb9b5e7092fb53e4a03d5", width: 598, height: 1007, bytes: 65557 },
+  "trauma-pneumothorax": { sha256: "8c7c8b5deb495a4f7c424c1ffcde2162e16722616ff414511729b7336f364015", width: 1067, height: 1218, bytes: 264598 },
+} as const;

@@ -1,3 +1,4 @@
+import { mechanisms, type MechanismFrame } from "../src/features/theory/learning/mechanismModels";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -31,7 +32,7 @@ try {
   foundationIntegrity = {
     ...localRequire("./src/features/theory/learning/foundationIllustrations.ts").foundationIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/maternalChildIllustrations.ts").maternalChildIllustrationIntegrity,
-    ...localRequire("./src/features/theory/learning/traumaEnvironmentIllustrations.ts").traumaEnvironmentIllustrationIntegrity,
+    ...localRequire("./src/features/theory/learning/externalIllustrations.ts").externalIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/clinicalPhotoIllustrations.ts").clinicalPhotoIllustrationIntegrity,
     ...localRequire("./src/features/theory/learning/abdominalIllustrations.ts").abdominalIllustrationIntegrity,
   };
@@ -220,6 +221,13 @@ for (const subject of learningSubjects) {
         assert.ok(step.diagram.title.trim() && step.diagram.items.length >= 2 && step.diagram.items.length <= 4, step.id + " needs a small, meaningful diagram");
         unique(step.diagram.items.map(item => item.label), step.id + " diagram labels");
         for (const item of step.diagram.items) assert.ok(item.detail.trim());
+        if (step.diagram.mechanism) {
+          const model = mechanisms[step.diagram.mechanism];
+          assert.ok(model, step.id + " missing a mechanism");
+          for (const frame of model.frames as readonly MechanismFrame[]) {
+            if (frame.visual.kind === "art") assert.ok(illustrations[frame.visual.id], step.id + " references missing source image");
+          }
+        }
       }
       if (step.scenario) {
         assert.deepEqual(scenarioProblems(step.scenario), [], step.id + " has an invalid branching case");
@@ -359,7 +367,7 @@ for (const asset of Object.values(illustrations)) {
   if (foundationIntegrity[asset.id]) assert.equal(data.length, foundationIntegrity[asset.id].bytes, asset.id + " byte count differs from the original");
   assert.equal(createHash("sha256").update(data).digest("hex"), assetHashes[asset.id], asset.id + " differs from its verified original");
   assert.ok(asset.alt.trim() && asset.attribution.creator.trim() && asset.attribution.title.trim() && asset.attribution.changes.trim());
-  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "CC BY-SA 3.0", "Public domain"].includes(asset.attribution.license));
+  assert.ok(["CC BY 4.0", "CC BY 3.0", "CC BY 3.0 US", "CC BY-SA 3.0", "CC0", "Public domain"].includes(asset.attribution.license));
   assert.equal(new URL(asset.attribution.sourceUrl).protocol, "https:");
   assert.equal(new URL(asset.attribution.licenseUrl).protocol, "https:");
   unique(asset.regions.map(region => region.id), asset.id + " anatomical region IDs");

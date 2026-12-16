@@ -23,7 +23,7 @@ Eleven skal kunne følge den normale elektriske impuls fra sinusknuden til hjert
 
 Hovedpointen skal give mening alene, også i en manuel tekstvisning. Den er ikke en erstatning for ordrette undertekster. Trinoverskrifter, hovedpointer og knaptekster læses kun op, hvis de står i manuskriptet nedenfor.
 
-Pilotens figur er et originalt FlashMedic-skema i SVG med særskilte lag for kamre, knuder, ledningsforløb, elektrisk fremhævning og mekanisk markering. Den genbruger eller aftegner ikke den eksisterende Servier-rasterfigur. En tilsvarende native-visning med tydelige danske labels skal bevare orientering, rækkefølge og hovedpointer, når SVG-animationen ikke er tilgængelig.
+Piloten bruger de uændrede Servier Medical Art-illustrationer Heart og Heart conduction (CC BY 4.0) med separate fremhævninger for knuder, elektrisk aktivering og efterfølgende mekanisk sammentrækning. Den viser ikke ledningshastighed eller forsinkelsens størrelse. Samme visning bruges i web og native.
 
 Den synlige modeltekst ved figuren er: **“Skematisk forløb – ikke i virkelig tid.”** Den skal også være tilgængelig ved reduceret bevægelse og uden lyd. Tegningens tempo følger undervisningen, ikke impulsens fysiologiske ledningstid. Ingen animationsvarighed, pause eller afspilningshastighed må aflæses som fysiologisk timing. Der angives ingen millisekunder eller fysiologisk målestok for den viste AV-forsinkelse.
 

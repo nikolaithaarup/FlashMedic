@@ -121,3 +121,7 @@ Before public theory release, an independent anatomy/ambulance educator should v
 The local original is `assets/theory/peritoneum-openstax-2013.jpg`: 826 × 589 px, 299303 bytes, SHA-256 `465731f09d40e2bf5ad8db4cdd1fbd47a95f70a41811152d907194b9bcba1d22`. Danish labels are separate overlays on the uncropped image. Original English labels remain visible, so the registry marks it **exploration-only**.
 
 The figure explains parietal/visceral membrane surfaces and the potential space between them. It is not a precise anatomical plane, appendix localisation exercise, CT slice or image of inflammation. Coordinates and original integrity are registered in `abdominalIllustrations.ts` and checked by `validateTheoryLearning.ts`. Detailed provenance and claim limits are in [the abdominal source ledger](theory-abdominal-depth-sources.md). Independent anatomical and educational review remains outstanding.
+
+## Eksterne medicinske og molekylære originaler
+
+Se [THEORY_EXTERNAL_ILLUSTRATIONS.md](THEORY_EXTERNAL_ILLUSTRATIONS.md) for nye RCSB PDB, NIH, CDC, OpenStax, Servier og kliniske originalfiler. De seks oprindelige FlashMedic-rasterprincipskitser er fjernet.

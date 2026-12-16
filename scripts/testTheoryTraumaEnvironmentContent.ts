@@ -37,7 +37,8 @@ for (const topic of topics) {
     assert.equal(answerReady(question, null), false, question.id + ": unanswered task cannot count as ready");
   }
 }
-assert.equal(steps.size, 72);
+assert.equal(steps.size, 73);
+assert.ok(steps.has("trauma-thorax-haemothorax-image"));
 assert.equal(questions.size, 70);
 assert.equal(traumaSubject.topics.find(topic => topic.id === "trauma-bariatric")?.level, "Elev");
 assert.ok(traumaSubject.curriculum.pages.includes(46));

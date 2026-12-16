@@ -82,6 +82,12 @@ export async function assertNarrationBrowser(browser, origin, engine = "chromium
         const stage = stages[i];
         await page.waitForFunction(value => document.querySelector('[data-testid="narration-conduction-diagram"]')?.getAttribute("data-stage") === value, stage);
         assert.ok((await page.getByTestId("narration-takeaway").innerText()).length > 15, "Silent stages explain themselves");
+        const picture = page.getByTestId("narration-source-art");
+        await picture.waitFor({state:"visible"});
+        const wrapper = await page.getByTestId("narration-conduction-diagram").boundingBox();
+        const raster = await picture.boundingBox();
+        assert.ok(wrapper && raster && Math.abs(wrapper.width - raster.width) <= 1 && Math.abs(wrapper.height - raster.height) <= 1, "Original raster must fit its overlay coordinate system");
+
         measurements.push(await measure(page, viewport, stage + ":silent"));
         const slotBefore = await page.getByTestId("narration-caption-slot").boundingBox();
         await activate(page.getByTestId("narration-captions-toggle"));
