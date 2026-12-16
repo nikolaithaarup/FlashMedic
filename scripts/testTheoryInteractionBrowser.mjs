@@ -163,6 +163,15 @@ export async function assertTheoryInteractionBrowser(browser, origin) {
     await page.setViewportSize(desktop);
     await fits(page, matching, "Desktop editing a complete matching board");
     assert.equal(await choice(firstAnswer).getAttribute("aria-pressed"), "true", "Resizing preserves the active pair and draft");
+    // A compact layout can already fit inside the larger viewport before
+    // React Native Web handles the resize. Wait for the desktop geometry,
+    // not merely for the footer fit check, without relaxing the assertion.
+    const sideBySide = await page.waitForFunction(({ leftId, rightId }) => {
+      const left = document.querySelector(`[data-testid="${leftId}"]`)?.getBoundingClientRect();
+      const right = document.querySelector(`[data-testid="${rightId}"]`)?.getBoundingClientRect();
+      return Boolean(left && right && left.width > 0 && right.width > 0 && right.x >= left.x + left.width);
+    }, { leftId: "learning-pair-row-" + first.id, rightId: "learning-pair-choice-" + firstAnswer }, { timeout: 3000, polling: "raf" });
+    await sideBySide.dispose();
     const leftBox = await row(first.id).boundingBox();
     const rightBox = await choice(firstAnswer).boundingBox();
     assert.ok(rightBox.x >= leftBox.x + leftBox.width, "Desktop places the board beside the answer choices");
