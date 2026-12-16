@@ -39,6 +39,7 @@ jobs:
         run: npm run validate:pwa
       - name: Validate learning content and progress
         run: |
+          npx tsx scripts/testSupport.ts
           npm run validate:audit
           npm run test:progress-queue
           npm run test:desktop-navigation

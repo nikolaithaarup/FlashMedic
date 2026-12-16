@@ -14,6 +14,7 @@ import { assertTheoryScenarioBrowser } from "./testTheoryScenarioBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
+import { assertSupportBrowser } from "./testSupportBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
@@ -64,7 +65,6 @@ async function run() {
       await mkdir("artifacts", { recursive: true });
       await page.screenshot({ path: "artifacts/home-" + viewport.width + ".png" });
       await navigation("Kontakt").click();
-      await page.getByTestId("flash-contact-details-toggle").click();
       const message = page.getByRole("textbox", { name: "Besked", exact: true });
       await message.fill("Lokal browser regressionstest");
       await message.scrollIntoViewIfNeeded();
@@ -75,7 +75,6 @@ async function run() {
       await assertVisibleInViewport(page.getByText("Besvarede spørgsmål", { exact: true }), viewport);
       await assertVisibleInViewport(nav, viewport);
       await navigation("Kontakt").click();
-      await page.getByTestId("flash-contact-details-toggle").click();
       assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
       await navigation("Indstillinger").click();
       await assertVisibleInViewport(page.getByTestId("flash-settings").getByRole("heading", { name: "Indstillinger", exact: true }), viewport);
@@ -276,6 +275,7 @@ async function run() {
         throw error;
       } finally { await context.close(); }
     }
+    await assertSupportBrowser(browser, origin);
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
     if (theoryPreview) {
@@ -292,6 +292,7 @@ async function run() {
     if (theoryPreview) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertSupportBrowser(safariEngine, origin, "webkit");
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
         await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
       }
