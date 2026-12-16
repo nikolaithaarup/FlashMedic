@@ -151,7 +151,7 @@ export const CONTENT_TAXONOMY: readonly TaxonomySubject[] = [
   { id: "akutte-tilstande", label: "Akutte tilstande", topics: topics(["Akut abdomen", "Akut binyrebarkinsufficiens", "Akut cerebral apopleksi", "Akut koronart syndrom", "Akutte obstetriske tilstande", "Anafylaksi", "Aortaaneurisme", "Diabetes mellitus", "Ebola og blødningsfebervirus", "Forgiftninger", "Grovreponering", "Hjertestop", "Hovedtraume", "Kramper", "Meningitis og meningokoksyndrom", "Tonsillektomi efterblødning"]) },
   { id: "anatomi-fysiologi", label: "Anatomi og fysiologi", topics: topics(["Bevægeapparatet", "Celler og væv", "Endokrine system", "Fordøjelse", "Graviditet", "Kredsløb", "Nervesystemet", "Nyrer og væskebalance", "Respiration"]) },
   { id: "ekg", label: "EKG", topics: topics(["Avancerede diagnoser", "Billeder", "Grundlæggende EKG"]) },
-  { id: "farmakologi", label: "Farmakologi", topics: topics(["Administration", "Bivirkninger", "Farmakodynamik", "Farmakokinetik", "Lægemiddelregning"]) },
+  { id: "farmakologi", label: "Farmakologi", topics: topics(["Administration", "Bivirkninger", "Farmakodynamik", "Farmakokinetik", "Lægemiddelregning", "Patientens lægemidler"]) },
   { id: "kliniske-parametre", label: "Kliniske parametre", topics: topics(["Cirkulation, perfusion & acidose/alkalose", "Differentialdiagnoser", "Farmakologi & sepsis", "Infektion & neurologi", "Klinisk integration", "Shock", "VGAS, CRP og blodprøver"]) },
   { id: "korekort", label: "Kørekort", topics: topics(["Lastbil", "Taxa/chauffør", "Udrykningskørsel"]) },
   { id: "mikrobiologi", label: "Mikrobiologi", topics: topics(["Bakterier", "Sepsis og immunrespons", "Smitteveje og isolation", "Svampe og parasitter", "Virus"]) },

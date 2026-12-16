@@ -28,7 +28,7 @@ const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
   icons?: { src?: string; sizes?: string; purpose?: string }[];
 };
 
-assert(BUNDLED_FLASHCARD_COUNT === 1970, `Expected 1,970 bundled cards; found ${BUNDLED_FLASHCARD_COUNT}.`);
+assert(BUNDLED_FLASHCARD_COUNT === 1994, `Expected 1,994 bundled cards; found ${BUNDLED_FLASHCARD_COUNT}.`);
 assert(manifest.name === "FlashMedic", "PWA manifest name is missing or incorrect.");
 assert(manifest.short_name === "FlashMedic", "PWA short name is missing or incorrect.");
 assert(manifest.display === "standalone", "PWA display mode must be standalone.");

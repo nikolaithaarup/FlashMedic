@@ -27,7 +27,7 @@ const rawBundledCards = [
 
 /**
  * The validated Backend subject exports are the repository's authoritative
- * 1,970-card inventory. Keeping them in the application bundle makes the core
+ * 1,994-card inventory. Keeping them in the application bundle makes the core
  * learning modes available without a network connection; Firestore may still
  * supply newer revisions at runtime.
  */
