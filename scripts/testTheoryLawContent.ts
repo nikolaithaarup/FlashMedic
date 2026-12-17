@@ -15,7 +15,7 @@ for (const topic of lawSubject.topics) {
   assert.equal(topic.review.status, "independent-review-required");
   assert.equal(topic.steps.length, 5);
   assert.equal(topic.assessment.length, 4);
-  assert.equal(topic.steps.filter(step => step.diagram).length, 4);
+  assert.equal(topic.steps.filter(step => step.diagram || step.illustration).length, 4);
   for (const id of topic.legacyLessonIds) assert.ok(lessonById(id));
   for (const id of topic.prerequisites ?? []) assert.ok(topicIds.has(id), "Missing prerequisite " + id);
   const registeredSources = new Set(topic.sources.map(source => source.id));

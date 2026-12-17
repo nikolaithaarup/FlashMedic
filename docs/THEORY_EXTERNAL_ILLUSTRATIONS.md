@@ -39,3 +39,20 @@ Tilføjet i beskyttet review. Originalfiler (eller angivne Wikimedia-størrelses
 Blæreillustrationen er den publicerede danske bearbejdning af [OpenStax-originalen](https://commons.wikimedia.org/wiki/File:2605_The_Bladder.jpg). Triagefotografiet er Wikimedia Commons’ 960 px variant af en dokumenteret amerikansk øvelse i 2013. De øvrige nye filer er uændrede kildefiler. Fotos af udstyr og øvelser er ikke danske standarder eller kliniske facit.
 
 SHA-256, byteantal og billedmål: `externalIllustrations.ts`. Proteinbilleder viser eksperimentelle komplekser, ikke film af binding, effekt, dosis eller en målfast fysiologisk simulering. Nogle bruger stabiliserende forskningskomponenter. Billedtekster skelner mellem det præcise lægemiddel og en stofgruppeanalogi. Røntgen/SEM er publicerede enkelteksempler, ikke diagnostiske facitlister. Klinisk og pædagogisk fagfællebedømmelse af billedvalg og markeringer udestår.
+
+### Danske retskilder
+
+Beskårne billeder af de angivne udgaver af Lovtidende; ingen AI-genereret grafik. Offentlige aktstykker er omfattet af ophavsretslovens § 9. Udsnit er kildeøvelser, ikke en ajourført konsolidering eller selvstændig instruks. § 19 er samlet fra to spalter på samme side.
+
+| Fil | Ophav | Genbrug | Kilde |
+|---|---|---|---|
+| `law-source-consent.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Sundhedsloven § 15, stk. 1 · 2026/896, side 4](https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=4) |
+| `law-source-youth.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Sundhedsloven § 17, stk. 1 · 2026/896, side 4](https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=4) |
+| `law-source-report.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Barnets lov § 133 · 2026/642, side 24](https://www.retsinformation.dk/eli/lta/2026/642/pdf#page=24) |
+| `law-source-urgent.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Sundhedsloven § 19 · 2026/896, side 5](https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=5) |
+| `law-source-psychiatry.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Psykiatriloven § 5 · 2024/1045, side 3](https://www.retsinformation.dk/eli/lta/2024/1045/pdf#page=3) |
+| `law-source-defence.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Straffeloven § 13, stk. 1 · 2025/1294, side 3](https://www.retsinformation.dk/eli/lta/2025/1294/pdf#page=3) |
+| `law-source-necessity.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Straffeloven § 14 · 2025/1294, side 3](https://www.retsinformation.dk/eli/lta/2025/1294/pdf#page=3) |
+| `law-source-confidential.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Sundhedsloven § 40, stk. 1 · 2026/896, side 9](https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=9) |
+| `law-source-records.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Journalføringsbekendtgørelsen § 11 · 2025/1361, side 2](https://www.retsinformation.dk/eli/lta/2025/1361/pdf#page=2) |
+| `law-source-delegation.png` | Lovtidende A / Retsinformation | [Offentligt aktstykke, ophavsretslovens § 9](https://www.retsinformation.dk/eli/lta/2023/1093) | [Medhjælpsbekendtgørelsen § 3 · 2009/1219, side 1](https://www.retsinformation.dk/eli/lta/2009/1219/pdf#page=1) |

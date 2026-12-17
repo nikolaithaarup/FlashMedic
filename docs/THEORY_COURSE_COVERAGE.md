@@ -18,9 +18,9 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 27 subjects, 184 topics (157 Elev, 24 Behandler, 3 Paramediciner), 996 learning steps, 890 distinct questions, 495 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-312 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+302 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-18 source-backed interactive mechanism explorers (including one calculated graph); 148/184 topics contain licensed imagery and 154/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 30 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+18 source-backed interactive mechanism explorers (including one calculated graph); 157/184 topics contain licensed imagery and 163/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 21 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -178,15 +178,15 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Kommunikation og psykologi / Kommunikationsform, sanser og ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | 4 diagrams, 1 branching cases / observation panels | Independent review required |
 | Kommunikation og psykologi / Hvornår føler man sig syg? | 4 | 4 | choice, match, multi, oral, order | 3 diagrams | Independent review required |
 | Kommunikation og psykologi / Hvem kan bruge den samme plan? | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Information, samtykke og afslag | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Børn og unge: hvem tager stilling? | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Underretning og barnets sikkerhed | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Fordybelse: § 19 og manglende samtykke | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Fordybelse: psykiatrilovens betingelser og roller | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Fordybelse: nødværge og nødret | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Tavshedspligt og nødvendig videregivelse | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / En journal, næste behandler kan bruge | 5 | 4 | choice, classify, multi, oral | 4 diagrams | Independent review required |
-| Samtykke og patientrettigheder / Fordybelse: kompetence, delegation og ansvar | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Information, samtykke og afslag | 5 | 4 | choice, match, multi, oral | law-source-consent, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Børn og unge: hvem tager stilling? | 5 | 4 | choice, classify, multi, oral | law-source-youth, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Underretning og barnets sikkerhed | 5 | 4 | choice, classify, multi, oral | law-source-report, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: § 19 og manglende samtykke | 5 | 4 | choice, match, multi, oral | law-source-urgent, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: psykiatrilovens betingelser og roller | 5 | 4 | choice, match, multi, oral | law-source-psychiatry, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: nødværge og nødret | 5 | 4 | choice, classify, match, multi, oral | law-source-defence, law-source-necessity, 2 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Tavshedspligt og nødvendig videregivelse | 5 | 4 | choice, classify, multi, oral | law-source-confidential, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / En journal, næste behandler kan bruge | 5 | 4 | choice, classify, multi, oral | law-source-records, 3 diagrams | Independent review required |
+| Samtykke og patientrettigheder / Fordybelse: kompetence, delegation og ansvar | 5 | 4 | choice, match, multi, oral | law-source-delegation, 3 diagrams | Independent review required |
 | Beredskab og skadested / Sikker adgang og nye farer | 5 | 4 | choice, classify, multi, oral | operation-ambulance, 3 diagrams | Independent review required |
 | Beredskab og skadested / Indsatsledelse og AMK | 5 | 4 | choice, match, multi, oral, order | operation-ambulance, 3 diagrams | Independent review required |
 | Beredskab og skadested / Triage: prioritet kan ændre sig | 5 | 4 | choice, classify, oral, order | operations-triage, 3 diagrams | Independent review required |

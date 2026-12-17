@@ -189,6 +189,66 @@ export const externalIllustrations = {
     attribution: { creator: "TSgt Michael O’Halloran · US National Guard", title: "Emergency medical services providers triage a simulated patient in a 105th Airlift Wing hangar during the National Disaster Medical System (NDMS) exercise Golden Eagle III at Stewart Air National Guard Base 130601-Z-GJ424-054.jpg", sourceUrl: "https://commons.wikimedia.org/wiki/File:Emergency_medical_services_providers_triage_a_simulated_patient_in_a_105th_Airlift_Wing_hangar_during_the_National_Disaster_Medical_System_(NDMS)_exercise_Golden_Eagle_III_at_Stewart_Air_National_Guard_Base_130601-Z-GJ424-054.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Wikimedia Commons’ 960 px variant af originalfotografiet; ingen yderligere pixelændringer. Dansk forklaring i brugerfladen." },
     regions: [],
   },
+  "law-source-consent": {
+    id: "law-source-consent", title: "Sundhedsloven § 15, stk. 1",
+    image: require("../../../../assets/theory/law-source-consent.png"), width: 769, height: 154, assessmentUse: "exploration-only",
+    alt: "Sundhedsloven § 15, stk. 1 – Udgangspunktet er informeret samtykke; bestemmelsen henviser også til lovbestemte undtagelser.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Sundhedsloven § 15, stk. 1 · 2026/896", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=4", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 4 (2026/896); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-youth": {
+    id: "law-source-youth", title: "Sundhedsloven § 17, stk. 1",
+    image: require("../../../../assets/theory/law-source-youth.png"), width: 769, height: 154, assessmentUse: "exploration-only",
+    alt: "Sundhedsloven § 17, stk. 1 – Læs forskellen mellem den unges beslutningsret og forældremyndighedsindehaverens information og inddragelse.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Sundhedsloven § 17, stk. 1 · 2026/896", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=4", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 4 (2026/896); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-report": {
+    id: "law-source-report", title: "Barnets lov § 133",
+    image: require("../../../../assets/theory/law-source-report.png"), width: 769, height: 658, assessmentUse: "exploration-only",
+    alt: "Barnets lov § 133 – Bemærk formuleringen om kendskab eller grund til at antage; pligten er ikke betinget af bevis.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Barnets lov § 133 · 2026/642", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2026/642/pdf#page=24", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 24 (2026/642); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-urgent": {
+    id: "law-source-urgent", title: "Sundhedsloven § 19",
+    image: require("../../../../assets/theory/law-source-urgent.png"), width: 769, height: 356, assessmentUse: "exploration-only",
+    alt: "Sundhedsloven § 19 – Læs både personkredsen og kravet om øjeblikkelig behandling. Uddragets to spalter læses oppefra og ned.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Sundhedsloven § 19 · 2026/896", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=5", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 5 (2026/896); uændret ordlyd; de to spalter er lagt efter hinanden. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-psychiatry": {
+    id: "law-source-psychiatry", title: "Psykiatriloven § 5",
+    image: require("../../../../assets/theory/law-source-psychiatry.png"), width: 769, height: 370, assessmentUse: "exploration-only",
+    alt: "Psykiatriloven § 5 – Tilstandskravet skal være opfyldt sammen med mindst én af de to yderligere betingelser.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Psykiatriloven § 5 · 2024/1045", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2024/1045/pdf#page=3", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 3 (2024/1045); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-defence": {
+    id: "law-source-defence", title: "Straffeloven § 13, stk. 1",
+    image: require("../../../../assets/theory/law-source-defence.png"), width: 769, height: 226, assessmentUse: "exploration-only",
+    alt: "Straffeloven § 13, stk. 1 – Nødværge handler om et uretmæssigt angreb og har en nødvendigheds- og proportionalitetsgrænse.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Straffeloven § 13, stk. 1 · 2025/1294", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2025/1294/pdf#page=3", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 3 (2025/1294); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-necessity": {
+    id: "law-source-necessity", title: "Straffeloven § 14",
+    image: require("../../../../assets/theory/law-source-necessity.png"), width: 769, height: 154, assessmentUse: "exploration-only",
+    alt: "Straffeloven § 14 – Nødret handler om afværgelse af truende skade og afvejningen mod lovovertrædelsen.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Straffeloven § 14 · 2025/1294", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2025/1294/pdf#page=3", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 3 (2025/1294); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-confidential": {
+    id: "law-source-confidential", title: "Sundhedsloven § 40, stk. 1",
+    image: require("../../../../assets/theory/law-source-confidential.png"), width: 769, height: 154, assessmentUse: "exploration-only",
+    alt: "Sundhedsloven § 40, stk. 1 – Tavshedspligten omfatter fortrolige forhold; læs også lovens øvrige regler om videregivelse.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Sundhedsloven § 40, stk. 1 · 2026/896", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2026/896/pdf#page=9", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 9 (2026/896); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-records": {
+    id: "law-source-records", title: "Journalføringsbekendtgørelsen § 11",
+    image: require("../../../../assets/theory/law-source-records.png"), width: 769, height: 82, assessmentUse: "exploration-only",
+    alt: "Journalføringsbekendtgørelsen § 11 – Det centrale formål er god og sikker patientbehandling.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Journalføringsbekendtgørelsen § 11 · 2025/1361", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2025/1361/pdf#page=2", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 2 (2025/1361); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
+  "law-source-delegation": {
+    id: "law-source-delegation", title: "Medhjælpsbekendtgørelsen § 3",
+    image: require("../../../../assets/theory/law-source-delegation.png"), width: 762, height: 227, assessmentUse: "exploration-only",
+    alt: "Medhjælpsbekendtgørelsen § 3 – Den delegerende skal sikre egnet medhjælp, instruktion og nødvendigt tilsyn. Medhjælpens eget ansvar behandles i teksten.",
+    attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Medhjælpsbekendtgørelsen § 3 · 2009/1219", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2009/1219/pdf#page=1", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 1 (2009/1219); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
+  },
 } satisfies Record<string, MedicalIllustration>;
 
 export type ExternalIllustrationId = keyof typeof externalIllustrations;
@@ -224,4 +284,14 @@ export const externalIllustrationIntegrity = {
   "trauma-haemothorax": { sha256: "8f325a4571c4ecaa09057cedf288fbf4060b81fc8d384bd594af384434693153", width: 750, height: 559, bytes: 53092 },
   "pharm-synapse": { sha256: "8752ae045e2a10caea43978c648785cb74346f2e189cb9b5e7092fb53e4a03d5", width: 598, height: 1007, bytes: 65557 },
   "trauma-pneumothorax": { sha256: "8c7c8b5deb495a4f7c424c1ffcde2162e16722616ff414511729b7336f364015", width: 1067, height: 1218, bytes: 264598 },
+  "law-source-consent": { sha256: "862f7ff05fb76bfbf2a2c14e710d935813b206c7ae5ded932cbf76d792c448c0", width: 769, height: 154, bytes: 26808 },
+  "law-source-youth": { sha256: "8a6fcc07054d2f1bd67e427e936999470db08c877bc7d60899475a2925c58823", width: 769, height: 154, bytes: 30701 },
+  "law-source-report": { sha256: "2a4891fd8d17a9cb71f081807a65bb5958301b34e562d5e34c00dd4d55770280", width: 769, height: 658, bytes: 123447 },
+  "law-source-urgent": { sha256: "cc716eb830e22bfbdbfc7faa62955f80fa01202ce1a55e1556fd743cdcc3737e", width: 769, height: 356, bytes: 71671 },
+  "law-source-psychiatry": { sha256: "b6faf12d70e55106b9539027060cb4b3635f43bfd2611cf00936ebb72aa2335e", width: 769, height: 370, bytes: 73387 },
+  "law-source-defence": { sha256: "86f2b0ad072ef9fbce8c036a565e7d7dba172f436a247f11674099d2069876ce", width: 769, height: 226, bytes: 47537 },
+  "law-source-necessity": { sha256: "af37a4e4b7c4adaf02025ca7528476fc61163d0f9c85dabc3d46391f08fbe220", width: 769, height: 154, bytes: 32682 },
+  "law-source-confidential": { sha256: "0a93bb198b58270953a90db3e94749af971bf08d8e17aa8e7cd3fdf9f44a8235", width: 769, height: 154, bytes: 31092 },
+  "law-source-records": { sha256: "b5bbd70fa0ce9046572e0c1223524bf3d5be5fc06515cdd1a12404a9210321f4", width: 769, height: 82, bytes: 16201 },
+  "law-source-delegation": { sha256: "76f7a4cdc8dd52b6ea7e9afb7f976fb56728f9077a9ed768cf3f440cf5b56999", width: 762, height: 227, bytes: 40629 },
 } as const;
