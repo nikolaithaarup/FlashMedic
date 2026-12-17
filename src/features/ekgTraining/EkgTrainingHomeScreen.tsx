@@ -192,6 +192,7 @@ function InfoBlock({ title, text }: { title: string; text: string }) {
 export function EkgTrainingHomeScreen({
   onBack,
   onStartImageDrill,
+  onStartRhythmTrainer,
   onStartIntro,
   imageDrillCount,
   imageDrillLoading,
@@ -243,7 +244,7 @@ export function EkgTrainingHomeScreen({
             <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
               <SectionHeader compact label="TRÆNING"/>
               <MenuGroup testID="ekg-training-menu" items={[
-                ...(onStartIntro ? [{ id:"intro", title:"Grundlæggende EKG", description:"Ledningssystem, sinusrytme og rytmeanalyse", onPress:onStartIntro, testID:"start-ekg-intro" }] : []),
+                ...(onStartIntro ? [{ id:"intro", title:"Grundlæggende EKG", description:"Ledningssystem, sinusrytme og rytmeanalyse", onPress:onStartIntro, testID:"start-ekg-intro" }, { id:"guided", title:"Guidet rytmeanalyse", description:"Undersøg EKG trin for trin", onPress:onStartRhythmTrainer, testID:"start-ekg-guided" }] : []),
                 {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
                 {id:"analysis",title:"EKG-analyse",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
               ]}/>

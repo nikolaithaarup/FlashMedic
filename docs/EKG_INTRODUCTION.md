@@ -34,3 +34,7 @@ The published strip has eight R peaks inside outer timing ticks, 1 second interv
 The broader `Hjerte og kredsløb` guided course already teaches anatomy, impulse conduction, electrical/mechanical distinction and haemodynamics; `Infektion og hygiejne` teaches microorganisms, immune defences, hygiene and sepsis. This entry isolates the basic rhythm-reading skill, complementing rather than replacing these courses.
 
 Independent clinical and pedagogical review remains outstanding, including source-image interpretation and educational reference ranges. Device-specific Safari/Android checks remain required.
+
+The separate [guided rhythm analysis](EKG_GUIDED_ANALYSIS.md) now uses 11
+unidentified source-backed ECG examples, with seven formative observations per
+case; it no longer asks learners to imagine a named rhythm.

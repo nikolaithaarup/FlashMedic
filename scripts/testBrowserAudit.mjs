@@ -25,6 +25,7 @@ import { assertTheoryCompleteVisualsBrowser } from "./testTheoryCompleteVisualsB
 import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBrowser.mjs";
 
 import { assertEkgIntroBrowser } from "./testEkgIntroBrowser.mjs";
+import { assertEkgGuidedBrowser } from "./testEkgGuidedBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
@@ -293,6 +294,7 @@ async function run() {
       } finally { await context.close(); }
     }
     await assertEkgIntroBrowser(browser, origin, "chromium", theoryPreview);
+    await assertEkgGuidedBrowser(browser, origin, "chromium", theoryPreview);
     await assertProfileBootstrapBrowser(browser, origin, "chromium", theoryPreview);
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
@@ -319,6 +321,7 @@ async function run() {
       const safariEngine = await webkit.launch({ headless: true });
       try {
         await assertEkgIntroBrowser(safariEngine, origin, "webkit");
+        await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
         await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
         await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryPreview);
         await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");

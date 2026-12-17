@@ -1,271 +1,203 @@
+/** Ungraded, image-specific rhythm analysis. Keep the existing rhythm IDs. */
+export const ekgRhythmSteps = [
+  { key: "rate", title: "Frekvens", prompt: "Hvor hurtigt aktiveres ventriklerne?" },
+  { key: "regularity", title: "Regelmæssighed", prompt: "Sammenlign afstanden mellem QRS-komplekserne." },
+  { key: "p", title: "P-takker", prompt: "Find P-takkerne, og se hvordan de hænger sammen med QRS." },
+  { key: "pr", title: "PR-interval", prompt: "Vurder tiden fra P-takkens start til QRS-start." },
+  { key: "qrs", title: "QRS-bredde", prompt: "Vurder hele QRS-komplekset, ikke kun R-takken." },
+  { key: "rhythm", title: "Rytmeforslag", prompt: "Saml dine observationer. Hvad passer bedst til dette EKG?" },
+  { key: "clinical", title: "Patienten", prompt: "Hvad betyder fundene for din vurdering af patienten?" },
+] as const;
+export type EkgRhythmStepKey = typeof ekgRhythmSteps[number]["key"];
+export type RhythmCheck = {
+  options: readonly string[];
+  correct: number;
+  explanation: string;
+  hint: string;
+  prompt?: string;
+};
 export type EkgRhythmExample = {
   id: string;
   title: string;
-  shortDescription: string;
-  rateDescription: string;
-  regularity: string;
-  pWaveDescription: string;
-  prDescription: string;
-  qrsDescription: string;
-  likelyRhythm: string;
-  ambulanceRelevance: string;
+  context: string;
+  checks: Record<EkgRhythmStepKey, RhythmCheck>;
   commonPitfall: string;
-  explanation: string;
 };
+const check = (options: readonly string[], correct: number, explanation: string, hint: string, prompt?: string): RhythmCheck => ({ options, correct, explanation, hint, prompt });
 
-export type EkgRhythmStepKey =
-  | "rateDescription"
-  | "regularity"
-  | "pWaveDescription"
-  | "prDescription"
-  | "qrsDescription"
-  | "likelyRhythm"
-  | "ambulanceRelevance";
-
-export type EkgRhythmStep = {
-  key: EkgRhythmStepKey;
-  title: string;
-  prompt: string;
-};
-
-export const ekgRhythmSteps: EkgRhythmStep[] = [
-  {
-    key: "rateDescription",
-    title: "Frekvens",
-    prompt: "Start med tempoet. Er rytmen langsom, normal eller hurtig?",
-  },
-  {
-    key: "regularity",
-    title: "Regelmæssighed",
-    prompt: "Kig på afstanden mellem komplekserne. Er rytmen regelmæssig?",
-  },
-  {
-    key: "pWaveDescription",
-    title: "P-takker",
-    prompt: "Led efter P-takker. Er de synlige, ensartede og koblet til QRS?",
-  },
-  {
-    key: "prDescription",
-    title: "PR-interval",
-    prompt: "Vurder overledningen fra atrier til ventrikler.",
-  },
-  {
-    key: "qrsDescription",
-    title: "QRS-bredde",
-    prompt: "Er QRS smalt eller bredt, og ændrer det din mistanke?",
-  },
-  {
-    key: "likelyRhythm",
-    title: "Rytmeforslag",
-    prompt: "Saml observationerne til et forsigtigt rytmeforslag.",
-  },
-  {
-    key: "ambulanceRelevance",
-    title: "Ambulancefaglig betydning",
-    prompt: "Vurder, hvor akut situationen er, og overlever rytmefundene tydeligt.",
-  },
-];
+const rates = ["Under 60/min", "60–100/min", "Over 100/min", "Ingen organiserede QRS"] as const;
+const reg = ["Regelmæssig", "Uregelmæssig uden fast mønster", "Regelmæssige slag med mønster af pauser", "Ingen organiseret rytme"] as const;
+const ps = ["Ensartet P-tak før hvert QRS", "Ingen sikre, ensartede P-takker", "P-takker uden efterfølgende QRS"] as const;
+const prs = ["120–200 ms og konstant", "Over 200 ms og konstant", "Ingen målelig, fast PR-relation"] as const;
+const widths = ["Smalt (under 120 ms)", "Bredt (mindst 120 ms)", "Intet QRS at måle"] as const;
+const rateHint = "Tæl QRS, ikke P- eller T-takker. Brug den viste varighed; ved uregelmæssig rytme skal frekvensen estimeres over længere tid.";
+const regHint = "Sammenlign flere afstande fra samme punkt i ét QRS til det næste.";
+const pHint = "Se på grundlinjen før QRS, også mellem slagene. T-takken efter QRS er ikke en P-tak.";
+const prHint = "Mål fra starten af P til starten af QRS. Er der en P-tak med en fast relation?";
+const widthHint = "Find den første og sidste afvigelse i QRS, og brug gitteret. Mål ikke ST-segmentet eller T-takken med.";
+const clinicalHint = "EKG beskriver elektrisk aktivitet; kredsløbspåvirkning og symptomer skal vurderes hos patienten.";
+const rhythmHint = "Brug dine fund fra frekvens, regelmæssighed, P/PR og QRS i sammenhæng.";
+const clinical = (options: string[], correct: number, explanation: string) => check(options, correct, explanation, clinicalHint);
+const regCheck = (correct: number, explanation: string) => check(reg, correct, explanation, regHint);
+const pCheck = (correct: number, explanation: string) => check(ps, correct, explanation, pHint);
+const prCheck = (correct: number, explanation: string) => check(prs, correct, explanation, prHint);
+const widthCheck = (correct: number, explanation: string) => check(widths, correct, explanation, widthHint);
+const rateCheck = (correct: number, explanation: string) => check(rates, correct, explanation, rateHint);
+const rhythm = (options: string[], correct: number, explanation: string) => check(options, correct, explanation, rhythmHint);
 
 export const ekgRhythmExamples: EkgRhythmExample[] = [
   {
-    id: "sinus-rhythm",
-    title: "Sinusrytme",
-    shortDescription:
-      "Regelmæssig rytme hos en vågen patient uden tydelige alarmsymptomer.",
-    rateDescription: "Frekvensen ligger omtrent i normalområdet.",
-    regularity: "Rytmen er regelmæssig med jævne RR-intervaller.",
-    pWaveDescription:
-      "Der ses P-takker før hvert QRS, og P-takkerne ligner hinanden.",
-    prDescription: "PR-intervallet virker stabilt og uden tydelig forlængelse.",
-    qrsDescription: "QRS-komplekserne er smalle.",
-    likelyRhythm: "Fundene passer bedst med sinusrytme.",
-    ambulanceRelevance:
-      "Rytmen er ofte et roligt udgangspunkt; vurder stadig patientens symptomer, vitale værdier og udvikling.",
-    commonPitfall:
-      "At kalde en rytme normal uden at sammenholde den med patientens kliniske tilstand.",
-    explanation:
-      "Sinusrytme beskriver en organiseret rytme fra sinusknuden. Det er ikke det samme som at patienten er rask.",
+    id: "sinus-rhythm", title: "Sinusrytme",
+    context: "En vågen voksen patient. Der er endnu ikke oplysninger om symptomer eller vitale værdier.",
+    checks: {
+      rate: rateCheck(1, "Der er otte QRS på seks sekunder: 8 × 10 = ca. 80/min."),
+      regularity: regCheck(0, "RR-intervallerne er omtrent lige lange."),
+      p: pCheck(0, "Positiv P-tak i afledning II før hvert QRS, med ensartet udseende."),
+      pr: prCheck(0, "PR er ca. 165 ms. Overledningen er stabil og ligger inden for det normale interval."),
+      qrs: widthCheck(0, "QRS er ca. 100 ms. Ventriklerne aktiveres hurtigt via det normale ledningssystem."),
+      rhythm: rhythm(["Sinustakykardi", "Sinusrytme", "Atrieflimren"], 1, "Ca. 80/min, regelmæssige RR, ensartet positiv P før QRS og stabilt PR passer med sinusrytme."),
+      clinical: clinical(["Rytmen beviser normal perfusion", "Afslut vurderingen; EKG er normalt", "Vurdér symptomer, puls, blodtryk og udvikling"], 2, "Sinusrytme fortæller om impulsens oprindelse, ikke om patientens samlede tilstand eller et normalt 12-aflednings-EKG."),
+    },
+    commonPitfall: "En normal rytme er ikke ensbetydende med en rask patient.",
   },
   {
-    id: "sinus-tachycardia",
-    title: "Sinustakykardi",
-    shortDescription:
-      "Hurtig, regelmæssig rytme hos en patient med mulig smerte, feber, angst, hypovolæmi eller anden belastning.",
-    rateDescription: "Frekvensen er hurtig.",
-    regularity: "Rytmen er regelmæssig.",
-    pWaveDescription:
-      "Der ses P-takker før QRS, hvilket taler for sinusudløst rytme.",
-    prDescription: "PR-intervallet er stabilt.",
-    qrsDescription: "QRS er smalt, medmindre der er anden ledningspåvirkning.",
-    likelyRhythm: "Fundene passer med sinustakykardi.",
-    ambulanceRelevance:
-      "Fokus er at vurdere hvorfor patienten er takykard, og om der er tegn på kredsløbspåvirkning.",
-    commonPitfall:
-      "At fokusere på rytmen alene og overse den udløsende årsag eller patientens samlede tilstand.",
-    explanation:
-      "Sinustakykardi er ofte en fysiologisk reaktion. Den skal forstås sammen med kontekst, symptomer og vitale værdier.",
+    id: "sinus-tachycardia", title: "Sinustakykardi",
+    context: "En voksen patient er utilpas og har gået rundt inden ambulancen kom.",
+    checks: {
+      rate: rateCheck(2, "Tolv QRS på seks sekunder giver ca. 120/min."),
+      regularity: regCheck(0, "Afstandene mellem QRS-komplekserne er næsten ens."),
+      p: pCheck(0, "En positiv, ensartet P-tak ses før hvert QRS. Se tæt på grundlinjen mellem T og næste QRS."),
+      pr: prCheck(0, "PR er stabilt og ligger rundt regnet inden for normalområdet. Der er ikke stigende PR eller udfald."),
+      qrs: widthCheck(0, "De hurtige QRS-komplekser er smalle. En høj frekvens i sig selv gør dem ikke brede."),
+      rhythm: rhythm(["Atrieflimren", "Sinusbradykardi", "Sinustakykardi"], 2, "En hurtig, regelmæssig rytme med sinus-P-takker taler for sinustakykardi."),
+      clinical: clinical(["Vurdér mulige årsager og tegn på kredsløbspåvirkning", "Antag at rytmen alene forklarer alle symptomer", "En regelmæssig rytme kan ikke være alvorlig"], 0, "Sinustakykardi kan være kompensation, fx ved smerte, feber eller hypovolæmi. Undersøg årsagen og udviklingen."),
+    },
+    commonPitfall: "Se ikke kun på pulstallet: vurder årsagen til den øgede frekvens.",
   },
   {
-    id: "sinus-bradycardia",
-    title: "Sinusbradykardi",
-    shortDescription:
-      "Langsom, regelmæssig rytme med bevaret sinusmønster.",
-    rateDescription: "Frekvensen er langsom.",
-    regularity: "Rytmen er regelmæssig.",
-    pWaveDescription: "Der ses P-takker før QRS-komplekserne.",
-    prDescription: "PR-intervallet virker stabilt.",
-    qrsDescription: "QRS er typisk smalt.",
-    likelyRhythm: "Fundene passer med sinusbradykardi.",
-    ambulanceRelevance:
-      "Vurder om patienten er påvirket, og om den langsomme rytme hænger sammen med symptomer eller kredsløb.",
-    commonPitfall:
-      "At reagere på tallet alene uden at vurdere bevidsthed, blodtryk, respiration og symptomer.",
-    explanation:
-      "En langsom sinusrytme kan være benign i nogle situationer og alvorlig i andre. Klinikken afgør tyngden.",
+    id: "sinus-bradycardia", title: "Sinusbradykardi",
+    context: "En voksen patient har oplevet svimmelhed.",
+    checks: {
+      rate: rateCheck(0, "Fem QRS på seks sekunder giver ca. 50/min."),
+      regularity: regCheck(0, "Komplekserne står med lange, men ensartede intervaller."),
+      p: pCheck(0, "Der ses positive P-takker før hvert QRS; der er ikke ekstra ikke-overledte P-takker."),
+      pr: prCheck(0, "PR er omtrent konstant og inden for normalområdet i dette eksempel."),
+      qrs: widthCheck(0, "QRS er smalt til trods for den lave frekvens."),
+      rhythm: rhythm(["Sinusbradykardi", "Atrieflimren", "3. grads AV-blok"], 0, "Lav frekvens med bevaret, regelmæssig P-QRS-relation taler her for sinusbradykardi."),
+      clinical: clinical(["50/min er altid farligt", "Sammenhold svimmelhed, perfusion og vitale værdier med rytmen", "Ignorér symptomerne ved sinusrytme"], 1, "En lav sinusfrekvens kan være fysiologisk; symptomer og kredsløbspåvirkning er afgørende."),
+    },
+    commonPitfall: "Bradykardi beskriver frekvensen, ikke i sig selv behandlingens nødvendighed.",
   },
   {
-    id: "atrial-fibrillation",
-    title: "Atrieflimren",
-    shortDescription:
-      "Uregelmæssig rytme uden tydelige ensartede P-takker.",
-    rateDescription: "Frekvensen kan være normal, hurtig eller langsom.",
-    regularity: "Rytmen er uregelmæssig uden fast mønster.",
-    pWaveDescription: "Der ses ikke tydelige, ensartede P-takker før hvert QRS.",
-    prDescription:
-      "PR-intervallet kan ikke vurderes sikkert, fordi P-takker ikke er tydelige.",
-    qrsDescription: "QRS er ofte smalt, medmindre der er anden ledningspåvirkning.",
-    likelyRhythm: "Fundene taler for atrieflimren.",
-    ambulanceRelevance:
-      "Beskriv frekvens, symptomer, varighed hvis kendt, og tegn på kredsløbspåvirkning ved overlevering.",
-    commonPitfall:
-      "At kalde enhver uregelmæssig rytme atrieflimren uden at lede efter P-takker og mønster.",
-    explanation:
-      "Atrieflimren genkendes især på uregelmæssig rytme og manglende organiserede P-takker.",
+    id: "atrial-fibrillation", title: "Atrieflimren",
+    context: "En voksen patient fortæller om hjertebanken.",
+    checks: {
+      rate: check(["Ca. 40/min", "Ca. 100/min, groft estimat", "Ca. 200/min"], 1, "Fem QRS i det publicerede tresekunders eksempel giver et groft estimat på 100/min. Brug længere optagelse for en mere pålidelig frekvens.", "Tæl alle QRS i tre sekunder og gang med 20; ved uregelmæssig rytme er estimatet usikkert."),
+      regularity: regCheck(1, "RR-intervallerne skifter uden et gentagende kort-langt mønster."),
+      p: pCheck(1, "Grundlinjen varierer, men der er ingen ensartede P-takker koblet til hvert QRS."),
+      pr: prCheck(2, "Uden sikre P-takker med fast relation til QRS kan PR ikke måles."),
+      qrs: widthCheck(0, "Komplekserne er smalle i dette eksempel. Det er ikke en universel egenskab ved atrieflimren."),
+      rhythm: rhythm(["Sinusrytme med faste RR-intervaller", "Atrieflimren", "Regelmæssig SVT"], 1, "Uregelmæssigt uregelmæssige RR uden organiserede P-takker passer med atrieflimren."),
+      clinical: clinical(["Frekvensen alene afgør stabilitet", "Rytmen giver altid akut kredsløbssvigt", "Afklar debut, symptomer, frekvens og perfusion"], 2, "Atrieflimren kan være kendt eller nyopstået, og patientens tilstand skal vurderes selvstændigt."),
+    },
+    commonPitfall: "En uregelmæssig rytme er ikke automatisk atrieflimren; se også efter P-takker.",
   },
   {
-    id: "svt",
-    title: "SVT",
-    shortDescription:
-      "Meget hurtig og regelmæssig smalkomplekset rytme.",
-    rateDescription: "Frekvensen er tydeligt hurtig.",
-    regularity: "Rytmen er regelmæssig.",
-    pWaveDescription: "P-takker kan være skjulte eller svære at adskille.",
-    prDescription: "PR-intervallet kan ofte ikke vurderes sikkert.",
-    qrsDescription: "QRS er smalt.",
-    likelyRhythm:
-      "Fundene kan passe med supraventrikulær takykardi, afhængigt af klinik og optagelse.",
-    ambulanceRelevance:
-      "Vurder patientens påvirkning og kommuniker debut, symptomer, frekvens og stabilitet klart.",
-    commonPitfall:
-      "At overse at hurtige regelmæssige rytmer skal vurderes sammen med QRS-bredde og patientens tilstand.",
-    explanation:
-      "SVT bruges ofte som praktisk betegnelse for hurtige rytmer over ventriklerne, typisk med smalt QRS.",
+    id: "svt", title: "Regelmæssig smalkomplekset takykardi (mulig SVT)",
+    context: "En voksen patient fortæller, at hjertebanken begyndte pludseligt.",
+    checks: {
+      rate: rateCheck(2, "Omtrent ni QRS på tre sekunder svarer til ca. 180/min."),
+      regularity: regCheck(0, "QRS følger hinanden med meget ens RR-afstande."),
+      p: pCheck(1, "Sikre, adskilte P-takker før QRS kan ikke identificeres i eksemplet. De kan være skjult i andre takker."),
+      pr: prCheck(2, "Når P-takken ikke kan afgrænses, kan PR ikke måles sikkert."),
+      qrs: widthCheck(0, "De stejle QRS-komplekser er smalle; T-takken efter komplekset må ikke regnes med."),
+      rhythm: rhythm(["Atrieflimren", "Regelmæssig smalkomplekset takykardi (mulig SVT)", "Sinusbradykardi"], 1, "Hurtig regelmæssig smalkomplekset takykardi uden sikre P-takker taler for SVT. Denne korte strimmel afgør ikke den præcise mekanisme."),
+      clinical: clinical(["Vurdér påvirkning, symptomer og tidspunkt for debut", "Antag altid AVNRT fra strimlen", "Se bort fra blodtrykket"], 0, "Den præcise mekanisme kræver mere information. Patientens tilstand og overlevering af rytmefundene er centrale."),
+    },
+    commonPitfall: "Smal takykardi er en beskrivelse, ikke i sig selv en sikker specifik arytmidiagnose.",
   },
   {
-    id: "wide-complex-tachycardia",
-    title: "Bredkomplekset takykardi / mulig VT",
-    shortDescription:
-      "Hurtig rytme med brede QRS-komplekser og potentiel alvorlig betydning.",
-    rateDescription: "Frekvensen er hurtig.",
-    regularity: "Rytmen er ofte regelmæssig, men vurder optagelsen nøje.",
-    pWaveDescription: "P-takker er ofte ikke tydelige eller ikke sikkert koblet til QRS.",
-    prDescription: "PR-intervallet kan ikke vurderes pålideligt.",
-    qrsDescription: "QRS-komplekserne er brede.",
-    likelyRhythm:
-      "Fundene skal give mistanke om bredkomplekset takykardi, herunder mulig VT.",
-    ambulanceRelevance:
-      "Dette er en rytme, hvor klinisk påvirkning, hurtig vurdering og tydelig overlevering er særligt vigtig.",
-    commonPitfall:
-      "At antage at en bred takykardi er ufarlig SVT med aberration uden at tænke mulig VT.",
-    explanation:
-      "Bred QRS ved takykardi er et alvorligt fund. I træning bør rytmen håndteres konservativt og beskrives præcist.",
+    id: "wide-complex-tachycardia", title: "Bredkomplekset takykardi (mistanke om VT)",
+    context: "En voksen patient er pludselig blevet svimmel og utilpas.",
+    checks: {
+      rate: rateCheck(2, "De ventrikulære komplekser følger meget hurtigt efter hinanden i denne tresekunders strimmel."),
+      regularity: regCheck(0, "De gentagne brede komplekser har næsten samme afstand og form."),
+      p: pCheck(1, "Der ses ingen sikre P-takker med fast relation til QRS i dette udsnit."),
+      pr: prCheck(2, "P-QRS-relationen kan ikke identificeres, så PR er ikke sikkert måleligt."),
+      qrs: widthCheck(1, "Komplekserne er brede og ensartede; QRS og repolarisering kan være svære at adskille."),
+      rhythm: rhythm(["Sinustakykardi med smalt QRS", "Bredkomplekset takykardi (mistanke om VT)", "Sinusbradykardi"], 1, "Regelmæssig hurtig bredkomplekset rytme giver mistanke om ventrikulær takykardi. Korte strimler kan ikke altid skelne VT fra supraventrikulær takykardi med aberrans."),
+      clinical: clinical(["En regelmæssig rytme er betryggende", "Vurder kun EKG uden at se patienten", "Hurtig klinisk vurdering af bevidsthed, perfusion og symptomer"], 2, "Fundet kan være alvorligt. Puls, bevidsthed og kredsløbspåvirkning skal vurderes, og den lokale instruks følges."),
+    },
+    commonPitfall: "Antag ikke, at en bred takykardi er ufarlig, blot fordi den er regelmæssig.",
   },
   {
-    id: "asystole",
-    title: "Asystoli / ekstremt alvorlig rytme",
-    shortDescription:
-      "Ingen tydelig organiseret elektrisk aktivitet i en kritisk situation.",
-    rateDescription: "Der ses ingen egentlig ventrikulær frekvens.",
-    regularity: "Der er ingen organiseret rytme at vurdere.",
-    pWaveDescription: "Der ses ingen brugbare P-takker.",
-    prDescription: "PR-interval kan ikke vurderes.",
-    qrsDescription: "Der ses ingen tydelige QRS-komplekser.",
-    likelyRhythm: "Fundene passer med asystoli, hvis optagelsen er teknisk valid.",
-    ambulanceRelevance:
-      "Bekræft altid kontekst, patienttilstand og teknisk signal; overlever fund og usikkerhed tydeligt.",
-    commonPitfall:
-      "At overse tekniske årsager som løs elektrode, lav amplitude eller forkert visning.",
-    explanation:
-      "Asystoli er en ekstremt alvorlig rytmebeskrivelse, men den skal altid holdes op mod patient og signalteknik.",
+    id: "asystole", title: "Asystoli (ved validt signal)",
+    context: "En voksen patient er bevidstløs og trækker ikke vejret normalt.",
+    checks: {
+      rate: rateCheck(3, "Der ses ingen organiserede ventrikulære komplekser og derfor ingen ventrikulær frekvens at tælle."),
+      regularity: regCheck(3, "Der er ingen QRS at sammenligne RR-afstanden imellem."),
+      p: pCheck(1, "Der er ikke sikre P-takker på denne strimmel."),
+      pr: prCheck(2, "Hverken en sikker P-tak eller et QRS kan identificeres."),
+      qrs: widthCheck(2, "Der er ingen organiserede QRS-komplekser at måle."),
+      rhythm: rhythm(["Normal sinusrytme", "Asystoli, forudsat teknisk validt signal", "Regelmæssig SVT"], 1, "Den næsten flade linje passer med asystoli, hvis signalet er validt. Teknisk svigt og meget fin ventrikelflimren kan være faldgruber."),
+      clinical: clinical(["Hjertestopvurdering og behandling må ikke forsinkes; kontrollér samtidig signalet", "Vent på et nyt EKG før vurdering af patienten", "En flad linje er alene bevis for sikker diagnose"], 0, "Bevidstløshed og unormal vejrtrækning kræver akut hjertestopvurdering. Kontrollér elektroder/afledning og følg lokal genoplivningsinstruks uden unødig forsinkelse."),
+    },
+    commonPitfall: "En flad linje kan skyldes signaltab. Vurder patienten og optagelsen, ikke skærmen alene.",
   },
   {
-    id: "av-block",
-    title: "AV-blok som genkendelseseksempel",
-    shortDescription:
-      "Langsom rytme hvor forholdet mellem P-takker og QRS kræver ekstra opmærksomhed.",
-    rateDescription: "Frekvensen kan være langsom.",
-    regularity:
-      "Rytmen kan virke regelmæssig eller have pauser afhængigt af bloktypen.",
-    pWaveDescription:
-      "P-takker kan ses, men de leder ikke nødvendigvis til hvert QRS.",
-    prDescription:
-      "PR-intervallet kan være forlænget, varierende eller have manglende overledning.",
-    qrsDescription: "QRS kan være smalt eller bredt afhængigt af blokniveau.",
-    likelyRhythm:
-      "Fundene bør give mistanke om AV-ledningsforstyrrelse frem for simpel sinusbradykardi.",
-    ambulanceRelevance:
-      "Vurder påvirkning, pauser, frekvens og overledningsmønster, og overlever observationerne tydeligt.",
-    commonPitfall:
-      "At kalde alle langsomme rytmer sinusbradykardi uden at undersøge P-takker og PR-forhold.",
-    explanation:
-      "AV-blok handler om overledning. Derfor er P-takker, PR-interval og sammenhængen med QRS centrale.",
+    id: "first-degree-av-block", title: "Sinusrytme med 1. grads AV-blok",
+    context: "En voksen patient har fået optaget EKG under den præhospitale vurdering.",
+    checks: {
+      rate: rateCheck(1, "Omtrent tre QRS på tre sekunder svarer til ca. 60–65/min; RR er knap ét sekund."),
+      regularity: regCheck(0, "RR-intervallerne er ensartede, selv om overledningen er forsinket."),
+      p: pCheck(0, "Der er én P-tak før hvert QRS; ingen P-takker falder ud."),
+      pr: prCheck(1, "PR spænder over mere end fem små tern ved standardhastighed. Det er over 200 ms og omtrent konstant."),
+      qrs: check(["Omtrent tre små tern; tæt på grænsen", "Ingen QRS-komplekser", "Hele P-QRS-T forløbet er QRS"], 0, "Det tegnede QRS spænder over omtrent tre små tern. Stregtykkelsen gør en præcis grænsemåling usikker; det centrale fund er det forlængede PR.", widthHint),
+      rhythm: rhythm(["Sinusrytme med 1. grads AV-blok", "Atrieflimren", "3. grads AV-blok"], 0, "Alle P-takker overledes, men PR er forlænget. Det er karakteristisk for 1. grads AV-blok."),
+      clinical: clinical(["Alle AV-blok er ens", "Beskriv fundet, symptomer og eventuel tidligere optagelse", "Rytmen beviser at ingen vurdering er nødvendig"], 1, "1. grads AV-blok er et ledningsfund. Vurder hele EKG'et og patientens klinik; det er ikke det samme som manglende overledning."),
+    },
+    commonPitfall: "En P-tak før hvert QRS udelukker ikke 1. grads AV-blok.",
   },
   {
-    id: "lbbb",
-    title: "Venstresidigt grenblok (LBBB)",
-    shortDescription:
-      "Bredt QRS med et venstresidigt grenblokmønster, hvor morfologien vurderes i flere afledninger.",
-    rateDescription:
-      "Frekvensen fastlægges af den underliggende rytme og kan være langsom, normal eller hurtig.",
-    regularity:
-      "Regelmæssigheden afhænger af den underliggende rytme; LBBB gør ikke i sig selv rytmen uregelmæssig.",
-    pWaveDescription:
-      "P-takker og deres relation til QRS vurderes separat fra grenblokmønstret.",
-    prDescription:
-      "PR-intervallet skal måles, hvis P-takkerne er tydelige; LBBB fastlægger det ikke.",
-    qrsDescription:
-      "QRS er bredt. Hvor morfologien er typisk, kan der ses brede eller hakkede overvejende positive komplekser lateralt, overvejende negativ højreprækordial morfologi og sekundære modsat rettede ST-T-forandringer.",
-    likelyRhythm:
-      "Fundene kan passe med venstresidigt grenblok, men morfologien er ikke identisk hos alle patienter og skal vurderes i 12 afledninger.",
-    ambulanceRelevance:
-      "Beskriv QRS-bredde, mønster, symptomer og om fundet er kendt fra et tidligere EKG. Nyt eller ukendt fund kræver klinisk kontekst og videre vurdering.",
-    commonPitfall:
-      "At bruge ét morfologisk tegn som absolut regel eller at kalde ethvert bredt QRS for ventrikulær rytme. Ved hurtig bredkomplekset rytme skal mulig VT fortsat overvejes forsigtigt.",
-    explanation:
-      "Ved LBBB forsinkes aktiveringen af venstre ventrikel. Det giver et bredt QRS og sekundære repolarisationsforandringer; den underliggende rytme skal stadig analyseres trin for trin.",
+    id: "av-block", title: "2. grads AV-blok, foreneligt med Mobitz II",
+    context: "En voksen patient beskriver episoder med nærbesvimelse.",
+    checks: {
+      rate: check(["Tæl P-takker og kald det ventrikelfrekvens", "Ventrikelfrekvensen vurderes fra QRS; hastighed mangler", "Ventrikelfrekvensen er altid den samme som atriefrekvensen"], 1, "Nogle atrieimpulser fører ikke til QRS. Frekvensen skal vurderes fra QRS over kendt tid; den oprindelige strimmels hastighed er ikke angivet.", "Tæl P og QRS hver for sig, og kontrollér tidsskalaen."),
+      regularity: regCheck(2, "Der ses slagpar med længere pauser, svarende til manglende overledning af enkelte impulser."),
+      p: pCheck(2, "Små P-takker kan ses mellem komplekserne, herunder P-takker uden efterfølgende QRS."),
+      pr: check(["PR forlænges tydeligt slag for slag", "Omtrent konstant ved overledte slag", "PR kan aldrig vurderes ved AV-blok"], 1, "Overledte slag har omtrent samme PR; nogle P-takker efterfølges ikke af QRS. Den manglende tidskalibrering begrænser absolut måling.", "Sammenlign afstanden ved slagene, der faktisk overledes."),
+      qrs: check(["QRS ser bredt ud, men præcis varighed kræver kendt hastighed", "Alle P-takker er brede QRS", "Der er ingen QRS"], 0, "Komplekserne har bredt udseende; strimlen alene giver ikke sikker millisekundmåling uden kalibrering.", "Find de store negative ventrikulære komplekser."),
+      rhythm: rhythm(["Sinusrytme uden ledningsforstyrrelse", "2. grads AV-blok, foreneligt med Mobitz II", "Atrieflimren"], 1, "P-takker uden overledning og forholdsvis stabilt PR ved overledte slag passer med kildens Mobitz II-eksempel. En længere og kalibreret optagelse kan afklare mønstret."),
+      clinical: clinical(["Ignorér pauserne", "Diagnosen afgør alle handlinger uden patientvurdering", "Vurdér symptomer, perfusion og betydningen af pauserne"], 2, "Forsinket eller manglende overledning kan give nedsat minutvolumen. Overlever rytmefund og klinisk påvirkning tydeligt."),
+    },
+    commonPitfall: "Tæl ikke atriernes P-takker som ventrikulære slag. Se både P-P og RR.",
   },
   {
-    id: "rbbb",
-    title: "Højresidigt grenblok (RBBB)",
-    shortDescription:
-      "Bredt QRS med et højresidigt grenblokmønster og karakteristiske terminale ledningsfund, hvor de er til stede.",
-    rateDescription:
-      "Frekvensen bestemmes af den underliggende rytme og skal tælles separat.",
-    regularity:
-      "Regelmæssigheden afhænger af den underliggende rytme og ikke af RBBB alene.",
-    pWaveDescription:
-      "P-takker og P-QRS relation vurderes som et selvstændigt analysetrin.",
-    prDescription:
-      "PR-intervallet skal vurderes særskilt; RBBB fastlægger ikke AV-overledningstiden.",
-    qrsDescription:
-      "QRS er bredt. Hvor mønstret er typisk, kan der ses terminal positivitet eller rSR'-lignende morfologi højreprækordialt, bred/sløret terminal S-tak lateralt og sekundære repolarisationsforandringer.",
-    likelyRhythm:
-      "Fundene kan passe med højresidigt grenblok, men morfologien varierer og bør samles med rytme, akse og øvrige 12-afledningsfund.",
-    ambulanceRelevance:
-      "Beskriv QRS-bredde, mønster, symptomer og eventuelle samtidige ledningsfund. Ved RBBB med LAFB skal begge fund bevares i overleveringen.",
-    commonPitfall:
-      "At diagnosticere RBBB ud fra rSR'-udseende alene, overse en bred terminal S-tak eller reducere RBBB med LAFB til rent RBBB.",
-    explanation:
-      "Ved RBBB forsinkes aktiveringen af højre ventrikel. Den underliggende rytme analyseres fortsat ud fra frekvens, regelmæssighed, P-takker og PR-forhold.",
+    id: "lbbb", title: "Sinusrytme med venstresidigt grenblok (LBBB)",
+    context: "En voksen patient har fået optaget et 12-aflednings-EKG.",
+    checks: {
+      rate: check(["Ca. 35/min ved 25 mm/s", "Ca. 70/min ved 25 mm/s", "Ca. 150/min ved 25 mm/s"], 1, "RR i afledning II spænder over lidt over fire store tern. Ved 25 mm/s svarer det til ca. 70/min. Kildens hastighed er ikke trykt, så tallet er betinget.", "Ved 25 mm/s: 300 divideret med antal store tern mellem to R-takker."),
+      regularity: regCheck(0, "RR i rytmestrimlen (afledning II) er regelmæssige."),
+      p: pCheck(0, "Små ensartede P-takker er synlige foran QRS i afledning II. Ventrikelmorfologien ændrer ikke sinusoprindelsen."),
+      pr: check(["Forløbet fra P til QRS varierer tydeligt", "P før QRS med omtrent konstant PR", "Ingen forbindelse mellem P og QRS"], 1, "I afledning II ligger P foran QRS med stabil relation. Hastighedens fravær begrænser absolut PR-måling.", prHint),
+      qrs: widthCheck(1, "Kilden beskriver QRS over 120 ms. I flere afledninger er komplekserne brede; i V1 er de overvejende negative, og I/V6 har dominerende R."),
+      rhythm: rhythm(["Ventrikulær takykardi", "Sinusrytme uden ledningsfund", "Sinusrytme med venstresidigt grenblok"], 2, "Sinus-P og regelmæssig frekvens bevares. Det brede QRS med karakteristisk morfologi i I, V1 og V6 taler for LBBB i dette 12-aflednings-EKG."),
+      clinical: clinical(["Beskriv fund, symptomer og om grenblokken er kendt", "Kald ethvert bredt QRS for VT", "Betragt det som normalt uden klinisk sammenhæng"], 0, "Grenblok er en ledningsforstyrrelse. Nyt eller ukendt mønster kræver klinisk vurdering og kan gøre iskæmifund sværere at tolke."),
+    },
+    commonPitfall: "Et enkelt bredt kompleks eller én afledning er ikke nok til at typebestemme grenblok.",
+  },
+  {
+    id: "rbbb", title: "Sinusrytme med højresidigt grenblok og venstre anteriort fascikelblok",
+    context: "En voksen patient har fået optaget et 12-aflednings-EKG.",
+    checks: {
+      rate: check(["Ca. 85/min ved 25 mm/s", "Ca. 30/min ved 25 mm/s", "Ca. 180/min ved 25 mm/s"], 0, "RR i afledning II spænder over ca. 3½ store tern; ved 25 mm/s giver det ca. 85/min. Kildens hastighed er ikke trykt.", "Ved 25 mm/s: 300 divideret med antal store tern mellem komplekserne."),
+      regularity: regCheck(0, "De ventrikulære komplekser følger med ensartede intervaller."),
+      p: pCheck(0, "P-takkerne ses foran QRS i afledning II, selv om QRS overvejende vender nedad."),
+      pr: check(["Ingen P-takker", "Omtrent konstant P-QRS-relation", "Tydeligt stigende PR med udfald"], 1, "P ligger foran QRS med omtrent samme afstand. Absolut PR-måling kræver bekræftet hastighed.", prHint),
+      qrs: widthCheck(1, "Kilden beskriver QRS over 120 ms. Se terminal positivitet i V1 og bred terminal S-tak lateralt samt de overvejende negative inferiore komplekser."),
+      rhythm: rhythm(["Sinusrytme med RBBB og venstre anteriort fascikelblok", "Sinusbradykardi uden ledningsfund", "Ventrikelflimren"], 0, "Kildens 12-aflednings-EKG viser sinusrytme, RBBB og udtalt venstreakse med venstre anteriort fascikelblok. Grenblok og rytme beskrives hver for sig."),
+      clinical: clinical(["Kald fundet isoleret RBBB og udelad øvrige fund", "Beskriv begge ledningsfund og sammenhold med klinikken", "Se bort fra tidligere EKG'er"], 1, "Det er vigtigt at overlevere både RBBB og det samtidige fascikelblok, symptomer og eventuelle kendte tidligere fund."),
+    },
+    commonPitfall: "Undgå at reducere RBBB med yderligere ledningsforstyrrelse til blot RBBB.",
   },
 ];
