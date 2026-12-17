@@ -1,8 +1,8 @@
 const requiredTarget = process.env.FLASHMEDIC_REQUIRE_VERCEL_TARGET;
 
-// Theory remains an explicitly isolated development feature until the owner approves release.
+// Guided theory may be released, but the narration-enabled preview cannot be public.
 if (process.env.VERCEL_ENV === "production" && process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true") {
-  throw new Error("Refusing public release of Faglig teori: the theory preview flag must remain off in production.");
+  throw new Error("Refusing public release of the protected narration pilot: the theory preview flag must remain off in production.");
 }
 
 if (requiredTarget) {

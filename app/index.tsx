@@ -30,7 +30,7 @@ import StatsScreen from "../src/features/stats/StatsScreen";
 
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
 import TheoryScreen from "../src/features/theory/TheoryScreen";
-import { THEORY_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
+import { THEORY_ENABLED, NARRATION_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
 import { lessonById } from "../src/features/theory/lessons";
 import { questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
 import { useLearningProgress } from "../src/features/theory/learning/useLearningProgress";
@@ -182,8 +182,8 @@ function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
   const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
-  if (!THEORY_PREVIEW_ENABLED && exact === "theory") return "home";
-  if (!THEORY_PREVIEW_ENABLED && exact === "ekgIntro") return "ekgTrainingHome";
+  if (!THEORY_ENABLED && exact === "theory") return "home";
+  if (!THEORY_ENABLED && exact === "ekgIntro") return "ekgTrainingHome";
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
   return exact ?? "home";
 }
@@ -336,7 +336,7 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const nextScreen = ownedState && (THEORY_PREVIEW_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
+      const nextScreen = ownedState && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
@@ -398,15 +398,15 @@ export default function Index() {
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
-  // Keep the signed-in outbox alive after leaving a lesson. A public build
-  // never reads guided storage or attaches its Firestore listener.
+  // Keep local guided progress per owner. The unapproved cloud rule rollout
+  // remains separate; only the protected preview may attach its listener.
   const syncLearning = useMemo(() => learningConnector(auth, db), []);
-  const courseOwner = THEORY_PREVIEW_ENABLED && (screen === "theory" || profile?.isAnonymous === false) ? trainingOwner : null;
-  const learning = useLearningProgress(courseOwner, courseOwner && profile?.isAnonymous === false ? syncLearning : undefined);
+  const courseOwner = THEORY_ENABLED && (screen === "theory" || profile?.isAnonymous === false) ? trainingOwner : null;
+  const learning = useLearningProgress(courseOwner, NARRATION_PREVIEW_ENABLED && courseOwner && profile?.isAnonymous === false ? syncLearning : undefined);
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
   const navigateDesktop = (destination: DesktopDestination) => {
-    if (!THEORY_PREVIEW_ENABLED && destination === "theory") return;
+    if (!THEORY_ENABLED && destination === "theory") return;
     const target = DESKTOP_ROUTES[destination];
     if (target === screen && ["home", "stats", "profile", "contact"].includes(target)) return;
     setLessonPractice(null);
@@ -420,9 +420,9 @@ export default function Index() {
   };
   const theoryBrowserHash = Platform.OS === "web" && typeof window !== "undefined" ? window.location.hash : "";
   const explicitBankRoute = screen === "questionBank" && theoryBrowserHash.split("?")[0] === "#/question-bank";
-  const activeTheoryLesson = THEORY_PREVIEW_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(theoryBrowserHash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
+  const activeTheoryLesson = THEORY_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(theoryBrowserHash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
   const activePracticeReturn = useMemo(() => {
-    if (!THEORY_PREVIEW_ENABLED || !activeTheoryLesson) return undefined;
+    if (!THEORY_ENABLED || !activeTheoryLesson) return undefined;
     return explicitBankRoute ? practiceReturnFromHash(theoryBrowserHash) : ownedPracticeReturn(lessonPractice, trainingOwner);
   }, [activeTheoryLesson, explicitBankRoute, theoryBrowserHash, lessonPractice, trainingOwner]);
   const returnFromQuestionBank = useCallback(() => {
@@ -1486,7 +1486,7 @@ export default function Index() {
     );
   }
 
-  if (THEORY_PREVIEW_ENABLED && screen === "theory" && trainingOwner) {
+  if (THEORY_ENABLED && screen === "theory" && trainingOwner) {
     return <TheoryScreen learning={learning} key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
@@ -1550,7 +1550,7 @@ export default function Index() {
         imageDrillLoading={loadingCards}
         onBack={() => navigateBack("home")}
         onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")}
-        onStartIntro={THEORY_PREVIEW_ENABLED ? () => setScreen("ekgIntro") : undefined}
+        onStartIntro={THEORY_ENABLED ? () => setScreen("ekgIntro") : undefined}
         onStartImageDrill={() => setScreen("ekgImageDrill")}
       />
     );
@@ -1579,7 +1579,7 @@ export default function Index() {
     return <BloodGasPatternTrainerScreen onResult={(correct, total) => recordModule("vgas", correct, total)} onBack={() => navigateBack("bloodGasTrainingHome")} />;
   }
 
-  if (screen === "ekgIntro" && THEORY_PREVIEW_ENABLED) {
+  if (screen === "ekgIntro" && THEORY_ENABLED) {
     return <EkgIntroScreen onBack={() => navigateBack("ekgTrainingHome")} onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")} />;
   }
 
@@ -1623,7 +1623,7 @@ export default function Index() {
       onOpenProfile={() => setScreen("profile")}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
-      onOpenTheory={THEORY_PREVIEW_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
+      onOpenTheory={THEORY_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
       onOpenQuestionBank={() => {setLessonPractice(null);setScreen("questionBank");}}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
       onOpenPatientCases={() => setScreen("patientCases")}

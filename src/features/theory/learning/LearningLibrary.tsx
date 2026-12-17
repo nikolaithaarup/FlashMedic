@@ -11,6 +11,7 @@ import type { LearningSubject, LearningTopic, ProgressState } from "./types";
 import type { useLearningProgress } from "./useLearningProgress";
 import { TheorySelect } from "./TheorySelect";
 import { SlidePanel } from "../../../ui/SlidePanel";
+import { NARRATION_PREVIEW_ENABLED } from "../availability";
 
 type Area = LearningSubject["area"] | "all";
 type Level = LearningTopic["level"] | "all";
@@ -44,7 +45,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
   const count = subject ? selectedTopics.length : selectedSubjects.length;
   // Reserve room for the header, picker, pager, optional resume/pilot and utilities.
   // Rows can grow for longer titles or larger system text; scrolling is the fallback.
-  const overhead = subject ? 180 + (subject.id === "heart" ? 64 : 0) : 208 + (canResume ? 64 : 0) + (bookmarks.length && needsPractice.length ? 44 : 0);
+  const overhead = subject ? 180 + (NARRATION_PREVIEW_ENABLED && subject.id === "heart" ? 64 : 0) : 208 + (canResume ? 64 : 0) + (bookmarks.length && needsPractice.length ? 44 : 0);
   const rows = Math.max(2, Math.min(8, Math.floor((height - overhead) / (subject ? 82 : 78))));
   const perPage = rows * columns;
   const pageCount = Math.max(1, Math.ceil(count / perPage));
@@ -133,7 +134,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
         {canResume && <Pressable accessibilityRole="button" testID="learning-resume" accessibilityLabel={"Fortsæt: " + lastTopic.title} onPress={() => openTopic(lastTopic, lastSubject)} style={s.resume}>
           <Feather name="play-circle" size={23} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTSÆT</Text><Text style={s.rowTitle}>{lastTopic.title}</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus} />
         </Pressable>}
-        {subject?.id === "heart" && <Pressable accessibilityRole="button" accessibilityLabel="Åbn fortællepiloten Fra impuls til hjerteslag" testID="learning-open-narration" onPress={() => navigate({ view: "narrated", subject: "heart" })} style={s.resume}>
+        {NARRATION_PREVIEW_ENABLED && subject?.id === "heart" && <Pressable accessibilityRole="button" accessibilityLabel="Åbn fortællepiloten Fra impuls til hjerteslag" testID="learning-open-narration" onPress={() => navigate({ view: "narrated", subject: "heart" })} style={s.resume}>
           <Feather name="play-circle" size={23} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTÆLLEPILOT</Text><Text style={s.rowTitle}>Fra impuls til hjerteslag</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus} />
         </Pressable>}
         <View style={s.toolbar}>

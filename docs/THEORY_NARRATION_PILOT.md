@@ -39,7 +39,7 @@ Before enabling that source:
 1. Compare the actual spoken words with the versioned manuscript and caption phrases. Update the script version if the words change.
 2. Measure the MP3 duration and align phrase/reveal boundaries by listening to that exact file, especially the first naming of each structure. Estimated word-count timing is not accepted.
 3. Use an existing protected preview route or private storage with a short-lived URL. Keep the approved file and access mechanism outside the public app bundle. Return `Cache-Control: private, no-store` and suitable range/audio responses; do not expose long-lived signed URLs or secrets in Expo public variables.
-4. Configure the resolver only for the protected pilot, preserving the public release hold. Retain the exact disclosure **“AI-genereret oplæsning baseret på Nikolais stemme.”**
+4. Configure the resolver only for the protected pilot, preserving the separate protected narration hold (public guided theory is independently enabled). Retain the exact disclosure **“AI-genereret oplæsning baseret på Nikolais stemme.”**
 5. Test the actual MP3, caption/reveal timing, replay, seek, rates, expired access and iPhone Safari before any broader release decision.
 
 No microphone, recording, speech recognition, real-time TTS, rendered video or paid provider is introduced.

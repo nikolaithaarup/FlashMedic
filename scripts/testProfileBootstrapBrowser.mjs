@@ -234,7 +234,7 @@ async function standalone() {
   try {
     await new Promise((ok, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", ok); });
     browser = await (engine === "webkit" ? webkit : chromium).launch({ headless: true });
-    await assertProfileBootstrapBrowser(browser, `http://127.0.0.1:${server.address().port}`, engine, process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true");
+    await assertProfileBootstrapBrowser(browser, `http://127.0.0.1:${server.address().port}`, engine, (process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true" || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true"));
   } finally {
     await browser?.close();
     await new Promise(ok => server.close(ok));

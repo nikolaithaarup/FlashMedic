@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 
 const desktop = { width: 1280, height: 800 };
 const mobile = { width: 430, height: 780 };
-const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+const theoryPreview = (process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true" || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true");
 const destinations = ["home", ...(theoryPreview?["theory"]:[]), "flashcards", "qbank", "cases", "ekg", "drug", "vgas", "challenges", "stats", "settings", "contact"];
 
 /** Real offline guest UI; the caller owns the server, export and browser. */

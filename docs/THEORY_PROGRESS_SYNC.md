@@ -2,7 +2,7 @@
 
 ## Status pr. 15. december 2026
 
-Funktionen er implementeret i gennemgangsgrenen og afprøvet med syntetiske konti i Firestore-emulatoren. Den offentlige teorispærring gælder stadig. En offentlig webbuild opretter ingen forbindelse til denne samling. Der er ikke udrullet Firebase-regler eller flyttet elevdata som led i arbejdet.
+Funktionen er implementeret og afprøvet med syntetiske konti i Firestore-emulatoren. Ved den ejer-godkendte teoriudgivelse 17. december 2026 forbliver den offentlige synkronisering deaktiveret: en offentlig webbuild gemmer lokalt pr. ejer og opretter ingen forbindelse til denne samling. Der er ikke udrullet Firebase-regler eller flyttet elevdata som led i arbejdet.
 
 En beskyttet webbuild kan først synkronisere mod en rigtig database, når det pågældende Firebase-projekt har reglerne for `guidedLearning`. Indtil da gemmes fremgangen på enheden. Ved manglende adgang viser teorioversigten, at synkronisering ikke er tilgængelig. En Vercel-udrulning ændrer ikke Firestore-regler.
 

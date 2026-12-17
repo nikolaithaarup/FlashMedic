@@ -1,20 +1,20 @@
-# Faglig teori: learning paths and release hold
+# Faglig teori: learning paths and release boundary
 
-Updated 16 December 2026. This is development material, not an approved public course. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
+Updated 17 December 2026. The owner authorized releasing guided theory and introductory/guided ECG as learning material, not independently clinically approved curriculum. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
 
 ## Release boundary
 
-`src/features/theory/availability.ts` defaults `EXPO_PUBLIC_THEORY_PREVIEW` to disabled. Public menus, direct theory URLs and old theory-focused QBank URLs respect the restriction. Existing EKG, VGAS and medicine-calculation learning stays available.
+The public Vercel release uses `EXPO_PUBLIC_THEORY_RELEASE=true` to make guided theory and basic/guided ECG visible. With both flags off, menus and direct theory/QBank/ECG introduction URLs retain the earlier release hold as a rollback mode. Public theory uses local owner-scoped progress; cross-device synchronization and Firebase rules deployment are separate.
 
-Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW=true`. `scripts/assertVercelTarget.mjs` rejects a production Vercel build with that flag enabled. Do not remove the hold, enable the production flag or attach an enabled preview to a public custom domain without the owner's explicit approval. A technically green build is not permission to release the curriculum.
+Protected local/review builds use `EXPO_PUBLIC_THEORY_PREVIEW=true` (which also enables the courses). This is the only mode exposing the narration pilot. Its navigation and direct URLs are blocked in the released build; a pilot URL leads to Hjerte og kredsløb. The production guard rejects the preview flag independently of the release flag. No approved narration audio is configured or published. Do not attach this preview to production.
 
-`build:web` clears Metro's transform cache before export. Sequential local exports exposed a stale inlined preview flag when changing the environment without clearing that cache. The public and preview variants must be checked as rendered builds; checking only the environment variable is insufficient. Use the complete build command when switching modes.
+`build:web` clears Metro's transform cache before export. CI checks all three rendered modes (disabled, released, protected). A green technical build is not independent clinical, legal or educational sign-off.
 
 ## Architecture
 
 The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links. The [objective audit](LUP_OBJECTIVES.md) distinguishes explicit practice, partial coverage and tasks requiring supervised assessment. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
-`TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. The guided library is the normal entry point; the “Øvrige lektioner” shortcut was removed at the owner's request on 16 December 2026. Old `?lesson=`, `?course=` and `?archive=1` URLs still resolve to their original content in an enabled preview. Original lessons and read flags are retained, and are not silently converted into passed new topics.
+`TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. The guided library is the normal entry point; the “Øvrige lektioner” shortcut was removed at the owner's request on 16 December 2026. Old `?lesson=`, `?course=` and `?archive=1` URLs still resolve to their original content with theory enabled. Original lessons and read flags are retained, and are not silently converted into passed new topics.
 
 New routes use `?subject=skin&topic=skin-layers&step=skin-layers-dermis` and `&test=1`. Moving between learning steps replaces the current topic URL; Browser Back therefore leaves the topic rather than traversing dozens of slide entries. The on-screen previous control revisits the preceding step. Browser Forward and reload recover the topic URL. Last position is also stored per owner for the continue shortcut.
 
@@ -110,8 +110,10 @@ npm run validate:progress-sync
 npm run test:desktop-navigation
 EXPO_PUBLIC_THEORY_PREVIEW=true npm run build:web
 EXPO_PUBLIC_THEORY_PREVIEW=true node scripts/testBrowserAudit.mjs
-EXPO_PUBLIC_THEORY_PREVIEW=false npm run build:web
-EXPO_PUBLIC_THEORY_PREVIEW=false node scripts/testBrowserAudit.mjs
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=true npm run build:web
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=true node scripts/testBrowserAudit.mjs
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=false npm run build:web
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=false node scripts/testBrowserAudit.mjs
 ```
 
 `validateTheoryLearning.ts` checks content links, IDs, every grading family, independent known-answer fixtures, progress semantics and original asset hashes. `testTheoryEcgTrace.ts` checks signal reuse/alignment. `testTheoryPracticeNavigation.ts` checks validated topic returns and owner isolation. `testTheoryReleaseGuard.mjs` exercises the production hold.

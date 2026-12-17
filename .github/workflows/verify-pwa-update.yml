@@ -3,6 +3,7 @@ name: Verify FlashMedic PWA updates
 on:
   push:
     branches:
+      - main
       - ux/centered-update-modal-20261116
   pull_request:
     branches:
@@ -17,12 +18,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theory-preview: ["false", "true"]
+        include:
+          - theory-preview: "false"
+            theory-release: "false"
+            theory-enabled: "false"
+          - theory-preview: "true"
+            theory-release: "false"
+            theory-enabled: "true"
+          - theory-preview: "false"
+            theory-release: "true"
+            theory-enabled: "true"
     env:
       EXPO_PUBLIC_THEORY_PREVIEW: ${{ matrix.theory-preview }}
-    # Preview exercises every lesson plus all case paths and depth checks
-    # sequentially in Chromium and WebKit. Keep the public build limit intact.
-    timeout-minutes: ${{ matrix.theory-preview == 'true' && 90 || 45 }}
+      EXPO_PUBLIC_THEORY_RELEASE: ${{ matrix.theory-release }}
+    # Both enabled builds exercise every lesson in Chromium and WebKit;
+    # only the protected build exercises the narration pilot.
+    timeout-minutes: ${{ matrix.theory-enabled == 'true' && 90 || 45 }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -57,7 +68,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/flashmedic-browser" --no-save --package-lock=false playwright@1.56.1
           ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright" node_modules/playwright
           ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright-core" node_modules/playwright-core
-          if [ "$EXPO_PUBLIC_THEORY_PREVIEW" = "true" ]; then
+          if [ "$EXPO_PUBLIC_THEORY_PREVIEW" = "true" ] || [ "$EXPO_PUBLIC_THEORY_RELEASE" = "true" ]; then
             node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium webkit
           else
             node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium

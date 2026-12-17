@@ -1,12 +1,17 @@
-// Deliberately hidden from the public product until its pedagogy and visuals are reviewed.
-// Explicit opt-in for local development and isolated CI preview builds only.
-// Never enable this flag in production Vercel settings.
-export const THEORY_PREVIEW_ENABLED = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+// The owner-approved theory release and the protected narration pilot are
+// independent. Never enable the preview flag on production Vercel.
+export const NARRATION_PREVIEW_ENABLED = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+export const THEORY_ENABLED = NARRATION_PREVIEW_ENABLED || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true";
+
 export function publicLearningHash(hash: string): string {
-  if (THEORY_PREVIEW_ENABLED) return hash;
   const [route, query] = hash.split("?");
-  if (route === "#/theory") return "";
-  if (route === "#/ekg/intro") return "#/ekg";
-  if (route === "#/question-bank" && new URLSearchParams(query ?? "").has("lesson")) return route;
+  if (!THEORY_ENABLED) {
+    if (route === "#/theory") return "";
+    if (route === "#/ekg/intro") return "#/ekg";
+    if (route === "#/question-bank" && new URLSearchParams(query ?? "").has("lesson")) return route;
+  }
+  if (!NARRATION_PREVIEW_ENABLED && route === "#/theory" && new URLSearchParams(query ?? "").has("pilot")) {
+    return "#/theory?subject=heart";
+  }
   return hash;
 }
