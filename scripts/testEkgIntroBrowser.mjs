@@ -43,7 +43,24 @@ export async function assertEkgIntroBrowser(browser, origin, engine = "chromium"
         }
         const image = step.locator('[data-testid^="ekg-intro-image-"]');
         if(await image.count()) {
-          await image.waitFor(); await image.evaluate(async el=>{const img=el.tagName==="IMG"?el:el.querySelector("img"); if(img) await img.decode(); else {const url=getComputedStyle(el).backgroundImage; if(url==="none") throw new Error("Missing ECG visual");}});
+          await image.waitFor();
+          // React Native Web applies the image background only after its async
+          // loader finishes; visibility of its wrapper alone is not readiness.
+          await page.waitForFunction(stepId => {
+            const el = document.querySelector('[data-testid="ekg-intro-step-'+stepId+'"] [data-testid^="ekg-intro-image-"]');
+            if (!el) return false;
+            const img = el.tagName === "IMG" ? el : el.querySelector("img");
+            return (img && img.complete && img.naturalWidth > 0) || getComputedStyle(el).backgroundImage !== "none";
+          }, id);
+          await image.evaluate(async el => {
+            const img = el.tagName === "IMG" ? el : el.querySelector("img");
+            if (img && img.complete && img.naturalWidth > 0) await img.decode();
+            else {
+              const url = getComputedStyle(el).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+              if (!url) throw new Error("Missing ECG visual");
+              const probe = new Image(); probe.src = url; await probe.decode();
+            }
+          });
         }
         if(id === "leads" && (viewport.width===390 || viewport.width===1280)) {
           await page.getByTestId("ekg-intro-enlarge").click();
