@@ -1,6 +1,4 @@
 // app/index.tsx
-import * as Linking from "expo-linking";
-import * as MailComposer from "expo-mail-composer";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Alert, BackHandler, Platform, useWindowDimensions } from "react-native";
 
@@ -66,6 +64,7 @@ import { BloodGasValueTrainerScreen } from "../src/features/bloodGasTraining/Blo
 import { BloodGasPatternTrainerScreen } from "../src/features/bloodGasTraining/BloodGasPatternTrainerScreen";
 
 import { ContactScreen } from "../src/features/contact/ContactScreen";
+import { useSupportForm } from "../src/features/contact/useSupportForm";
 import AuthScreen from "../src/features/profile/AuthScreen";
 import ProfileScreen from "../src/features/profile/ProfileScreen";
 
@@ -230,9 +229,6 @@ type WeeklyDevOverride =
   | { enabled: false };
 
 // ---------- App identity ----------
-
-const APP_ID = "FlashMedic";
-const SUPPORT_EMAIL = "nikolai_91@live.com";
 
 const APP_LOGO = require("../assets/her-icon.png");
 
@@ -508,9 +504,11 @@ export default function Index() {
   >("neutral");
 
   // -------- Contact form state --------
-  const [contactName, setContactName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactMessage, setContactMessage] = useState("");
+  const supportForm = useSupportForm(trainingOwner);
+  const [supportReturnOwner, setSupportReturnOwner] = useState<string | null>(null);
+  useEffect(() => {
+    if (screen !== "contact") setSupportReturnOwner(null);
+  }, [screen]);
   const [weeklyLockRefreshToken, setWeeklyLockRefreshToken] = useState(0);
 
   const notifyWeeklyLockChanged = () => {
@@ -1064,59 +1062,12 @@ export default function Index() {
     examSubmittedRef.current = false;
   };
 
-  // ---------- Report error via MailComposer ----------
-  const handleReportError = async () => {
+  // Report the selected flashcard through the same in-app support form.
+  const handleReportError = () => {
     if (!currentCard) return;
-
-    const subject = `[${APP_ID}] Fejl i kort ${
-      (currentCard as any).id
-    } – ${(currentCard as any).question?.slice?.(0, 80) ?? ""}`;
-
-    const bodyLines = [
-      "Hej Nikolai,",
-      "",
-      "Jeg vil gerne rapportere en fejl i FlashMedic.",
-      "",
-      `Kort-ID: ${(currentCard as any).id}`,
-      `Fag: ${(currentCard as any).subject ?? "Ukendt"}`,
-      `Emne: ${(currentCard as any).topic ?? "Ukendt"}${
-        (currentCard as any).subtopic
-          ? " · " + (currentCard as any).subtopic
-          : ""
-      }`,
-      "",
-      "Spørgsmål:",
-      (currentCard as any).question ?? "",
-      "",
-      "Svar:",
-      (currentCard as any).answer ?? "",
-      "",
-      "Min kommentar til fejlen / forbedringsforslag:",
-      "",
-      "",
-      "— Automatisk sendt fra FlashMedic appen",
-    ];
-
-    const body = bodyLines.join("\n");
-
-    try {
-      const isAvailable = await MailComposer.isAvailableAsync();
-      if (isAvailable) {
-        await MailComposer.composeAsync({
-          recipients: [SUPPORT_EMAIL],
-          subject,
-          body,
-        });
-        return;
-      }
-    } catch (err) {
-      console.warn("MailComposer failed, falling back to mailto:", err);
-    }
-
-    const mailtoSubject = encodeURIComponent(subject);
-    const mailtoBody = encodeURIComponent(body);
-    const url = `mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
-    try { await Linking.openURL(url); } catch { setContactMessage(body); setScreen("contact"); }
+    supportForm.reportCard(String(currentCard.id), currentCard.question);
+    setSupportReturnOwner(trainingOwner);
+    setScreen("contact");
   };
 
   // ---------- Spaced repetition actions ----------
@@ -1510,15 +1461,12 @@ export default function Index() {
     return (
       <ContactScreen
         footer={<HomeBottomBar active="contact" onSelect={setScreen}/>}
-        headingFont={headingFont}
-        buttonFont={buttonFont}
-        contactName={contactName}
-        setContactName={setContactName}
-        contactEmail={contactEmail}
-        setContactEmail={setContactEmail}
-        contactMessage={contactMessage}
-        setContactMessage={setContactMessage}
-        onBack={() => navigateBack("home")}
+        form={supportForm}
+        returnToCard={Boolean(supportReturnOwner && supportReturnOwner === trainingOwner && currentCard && quizOwner.current === trainingOwner)}
+        onBack={() => {
+          if (supportReturnOwner && supportReturnOwner === trainingOwner && currentCard && quizOwner.current === trainingOwner) navigateBack("quiz");
+          else navigateBack("home");
+        }}
       />
     );
   }

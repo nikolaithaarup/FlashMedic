@@ -4,7 +4,7 @@ import { useReducedMotionPreference } from "./motion";
 import { SLIDE_DURATION, type SlidePanelProps } from "./SlidePanel.types";
 
 type Props = SlidePanelProps & { reduced: boolean };
-type Snapshot = { node: HTMLElement; direction: number; transform: string; opacity: string; top: number } | null;
+type Snapshot = { node: HTMLElement; direction: number; transform: string; opacity: string; top: number; height: number } | null;
 
 /**
  * One live React tree. The leaving page is an inert DOM picture, never a second
@@ -18,7 +18,6 @@ class WebSlidePanel extends Component<Props, Record<string, never>, Snapshot> {
   private animations: Animation[] = [];
   private observer: ResizeObserver | null = null;
   private width = 0;
-  private reservedHeight = 0;
 
   private element = (ref: React.RefObject<View | null>) => ref.current as unknown as HTMLElement | null;
 
@@ -29,21 +28,13 @@ class WebSlidePanel extends Component<Props, Record<string, never>, Snapshot> {
     }
     this.animations = [];
     this.element(this.overlay)?.replaceChildren();
-  };
-
-  private reserve = () => {
-    const viewport = this.element(this.viewport), current = this.element(this.current);
-    if (!viewport || !current) return;
-    if (!this.props.reserveSpace) { viewport.style.minHeight = ""; return; }
-    this.reservedHeight = Math.max(this.reservedHeight, current.offsetHeight);
-    viewport.style.minHeight = `${this.reservedHeight}px`;
+    const viewport = this.element(this.viewport);
+    if (viewport) viewport.style.minHeight = "";
   };
 
   private resize = () => {
     this.stop();
     this.width = this.element(this.viewport)?.clientWidth ?? 0;
-    this.reservedHeight = 0;
-    this.reserve();
   };
 
   private visibility = () => { if (document.hidden) this.stop(); };
@@ -53,12 +44,10 @@ class WebSlidePanel extends Component<Props, Record<string, never>, Snapshot> {
     if (!viewport || !current) return;
     this.width = viewport.clientWidth;
     this.element(this.overlay)?.setAttribute("inert", "");
-    this.reserve();
     if (typeof ResizeObserver !== "undefined") {
       this.observer = new ResizeObserver(() => {
         // Text may reflow vertically; only a width change invalidates travel.
         if (viewport.clientWidth !== this.width) this.resize();
-        else this.reserve();
       });
       this.observer.observe(viewport);
       this.observer.observe(current);
@@ -92,17 +81,19 @@ class WebSlidePanel extends Component<Props, Record<string, never>, Snapshot> {
       height: `${current.offsetHeight}px`, pointerEvents: "none", userSelect: "none", margin: "0" });
     const appearance = getComputedStyle(current);
     return { node, direction: this.props.order > previous.order ? 1 : -1,
-      transform: appearance.transform, opacity: appearance.opacity, top: current.getBoundingClientRect().top };
+      transform: appearance.transform, opacity: appearance.opacity, top: current.getBoundingClientRect().top, height: current.offsetHeight };
   }
 
   componentDidUpdate(previous: Props, _state: Record<string, never>, snapshot: Snapshot) {
-    if (previous.scope !== this.props.scope) { this.stop(); this.reservedHeight = 0; }
+    if (previous.scope !== this.props.scope) this.stop();
     if (this.props.reduced) this.stop();
-    this.reserve();
     if (!snapshot) return;
     this.stop();
-    const current = this.element(this.current), overlay = this.element(this.overlay);
-    if (!current || !overlay) return;
+    const current = this.element(this.current), overlay = this.element(this.overlay), viewport = this.element(this.viewport);
+    if (!current || !overlay || !viewport) return;
+    // Keep the pager stationary only during a genuine page turn. Never persist
+    // transient resize/column/font measurements into a later layout.
+    if (this.props.reserveSpace) viewport.style.minHeight = `${Math.max(snapshot.height, current.offsetHeight)}px`;
     // A small gap keeps adjacent pages visually distinct during the push.
     const travel = (current.clientWidth + 16) * snapshot.direction;
     snapshot.node.style.top = `${snapshot.top - current.getBoundingClientRect().top}px`;

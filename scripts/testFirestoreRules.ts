@@ -89,6 +89,19 @@ try {
   }).firestore();
   const guest = testEnvironment.unauthenticatedContext().firestore();
   const eventRef = doc(alice, "flashmedic_users/alice/progressEvents", event.eventId);
+  await testEnvironment.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "support_messages/synthetic-support"), { message: "Synthetic support fixture" });
+    await setDoc(doc(context.firestore(), "support_internal/daily_limit"), { total: 1 });
+  });
+  for (const client of [alice, bob, anonymousUser, guest]) {
+    for (const privatePath of ["support_messages/synthetic-support", "support_internal/daily_limit"]) {
+      await assertFails(getDoc(doc(client, privatePath)));
+      await assertFails(setDoc(doc(client, privatePath), { message: "Unauthorised write" }));
+      await assertFails(deleteDoc(doc(client, privatePath)));
+    }
+    await assertFails(getDocs(collection(client, "support_messages")));
+  }
+
 
   const deviceId = "device-0123456789abcdef";
   const devicePath = "flashmedic_users/alice/moduleDevices/" + deviceId;

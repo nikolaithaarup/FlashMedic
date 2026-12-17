@@ -129,6 +129,8 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
       assert.equal(await picker.inputValue(),returningArea);
       await page.getByTestId("learning-subject-" + longest.id).waitFor({state:"visible"});
       await check("Resized library " + viewport.width);
+      assert.equal(await page.getByTestId("learning-library-motion").evaluate(el => el.style.minHeight), "",
+        "No page-turn height reservation may survive resize in reduced motion");
       // Zoomed/large text may scroll, but there must be no hidden rows or clipped actions.
       await page.addStyleTag({content:'[data-testid="theory-library"] * { font-size: 24px !important; line-height: 1.35 !important; }'});
       await check("Large text " + viewport.width, true);
