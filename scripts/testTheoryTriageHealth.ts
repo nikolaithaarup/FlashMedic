@@ -8,7 +8,7 @@ import { initialScenarioState, reduceScenario, scenarioNode, scenarioProblems } 
 const questions = [["operations", "preparedness-triage-practice"], ["communication", "com-health-illness"]].flatMap(([subject, id]) => {
   const topic = subjectById(subject)!.topics.find(item => item.id === id)!;
   assert.equal(topic.level, "Elev");
-  assert.ok(topic.steps.every(step => step.diagram || step.check || step.scenario));
+  assert.ok(topic.steps.every(step => step.illustration || step.diagram || step.check || step.scenario));
   assert.equal(topic.assessment.filter(q => q.kind === "oral").length, 1);
   return [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].filter(q => q.kind !== "oral");
 });

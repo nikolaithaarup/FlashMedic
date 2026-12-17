@@ -51,7 +51,7 @@ export const statisticsTopics: readonly LearningTopic[] = [
         id: "research-centre-outlier", title: "En afvigende værdi skal forklares",
         body: ["En usædvanligt lang tid kan være en registreringsfejl eller et reelt forløb, fx en afbrudt øvelse. Undersøg årsagen, før en observation eventuelt udelades.", "Medianen er mindre følsom for ekstreme værdier. Gennemsnittet er stadig nyttigt, fx når samlet tidsforbrug skal forstås. Vis også variationen; ét tal kan ikke fortælle hele forløbet."],
         sourceIds: [S.centre.id, S.outliers.id],
-        diagram: { kind: "comparison", title: "Spørg til den lange øvelse", items: [{ label: "Registrering", detail: "Er start, slut og enhed korrekte?" }, { label: "Forløb", detail: "Hvad skete der under øvelsen?" }] },
+        illustration: { id: "research-mean-median", caption: "I de viste fordelinger trækker den lange hale gennemsnittet mod sig; medianen er mindre følsom. Undersøg først, om en ekstrem observation er reel eller en fejl. Figuren illustrerer typiske fordelinger, ikke øvelsernes tider." },
       },
       {
         id: "research-centre-check", title: "Find den midterste værdi",
@@ -101,7 +101,7 @@ export const statisticsTopics: readonly LearningTopic[] = [
         id: "research-spread-choice", title: "Vælg mål efter spørgsmålet",
         body: ["Gennemsnit med SD kan beskrive midte og spredning. Ved skæve data kan median og IQR være en nyttig supplerende beskrivelse.", "Ingen kombination viser alle detaljer. Undersøg yderpunkterne og de enkelte forløb, især når et fåtal adskiller sig meget. En statistisk beskrivelse er ikke en grænse for, hvad et patientforløb bør tage."],
         sourceIds: [S.centre.id, S.spread.id, S.quartiles.id, S.outliers.id],
-        diagram: { kind: "comparison", title: "To spørgsmål til samme datasæt", items: [{ label: "Hvor ligger midten?", detail: "Gennemsnit eller median" }, { label: "Hvor meget varierer det?", detail: "SD, IQR, yderpunkter og selve forløbene" }] },
+        illustration: { id: "research-boxplot", caption: "Boksen går fra nedre til øvre kvartil, og stregen i boksen er medianen. Punkterne under endestregen er mulige afvigende observationer. Figuren viser andre eksempeldata end øvelsestiderne." },
       },
       {
         id: "research-spread-check", title: "Midte eller spredning?", body: [], sourceIds: [S.centre.id, S.spread.id],
@@ -138,7 +138,7 @@ export const statisticsTopics: readonly LearningTopic[] = [
         id: "research-sampling-ci", title: "Et konfidensinterval beskriver en metode",
         body: ["Et 95 % konfidensinterval viser statistisk usikkerhed på et estimat under analysens antagelser. Ved mange tilsvarende stikprøver vil metoden give intervaller, der omfatter den sande værdi i cirka 95 % af tilfældene.", "Det er ikke et interval for 95 % af de enkelte observationer. Det betyder heller ikke, at den faste, sande værdi har 95 % sandsynlighed for at ligge i netop dette beregnede interval."],
         sourceIds: [S.confidence.id, S.intervals.id],
-        diagram: { kind: "comparison", title: "Læs altid, hvad intervallet gælder", items: [{ label: "Gennemsnit: 7 min", detail: "Punktestimat fra en fiktiv stikprøve" }, { label: "95 % KI: 6–8 min", detail: "Usikkerhed på populationens gennemsnit; ingen grænse for enkelttider" }], caption: "Illustrative tal. Intervallet er oplyst, ikke beregnet ud fra de syv tider i modellen." },
+        illustration: { id: "research-interval", caption: "De røde streger viser konfidensintervaller omkring søjlernes estimater, ikke grænser for enkelttider. Figuren har andre eksempeldata end det fiktive gennemsnit på 7 min og det oplyste interval på 6–8 min." },
       },
       {
         id: "research-sampling-effect", title: "Se på hele intervallet for forskellen",

@@ -39,10 +39,7 @@ export const presentationTopic: LearningTopic = {
     {
       id: "presentation-aid", title: "Hvad skal stå på skærmen?", sourceIds: [access.id, preparation.id],
       body: ["Vis søjlerne stort med tal og enhed. Giv figuren en kort overskrift. Gem de lange noter til dem, der skal undersøge forløbet bagefter."],
-      diagram: { kind: "comparison", title: "To måder at vise samme resultat på", items: [
-        { label: "Tæt tekst", detail: "Tiderne i minutter var 4, 5, 6, 7, 8, 9 og 24." },
-        { label: "Overskrift til figuren", detail: "Én af syv øvelser tog over 20 minutter" },
-      ] },
+      illustration: { id: "research-interval", caption: "En søjlefigur kan vise forskelle og usikkerhed, men kræver en tydelig overskrift, enheder og forklaring. Figuren er et publiceret grafeksempel, ikke jeres syv øvelser. Giv jeres eget resultat en overskrift: Én af syv øvelser tog over 20 minutter." },
     },
     {
       id: "presentation-check", title: "Du mister billedet", body: [], sourceIds: [access.id],

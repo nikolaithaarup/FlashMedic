@@ -66,7 +66,7 @@ const presentation = researchSubject.topics.find(topic => topic.id === "research
 assert.ok(presentation && presentation.level === "Elev");
 assert.equal(presentation.steps.length, 6);
 assert.equal(presentation.steps.find(step => step.id === "presentation-chart")?.model?.kind, "distribution");
-assert.deepEqual(presentation.steps.flatMap(step => step.diagram?.kind ?? []), ["comparison", "sequence", "comparison"]);
+assert.deepEqual(presentation.steps.flatMap(step => step.diagram?.kind ?? step.illustration?.id ?? []), ["comparison", "sequence", "research-interval"]);
 const rehearsal = distributionExample(24);
 assert.deepEqual(rehearsal.values, [4, 5, 6, 7, 8, 9, 24]);
 assert.equal(rehearsal.summary.mean, 9, "The average distractor must be true but conceal the difference");

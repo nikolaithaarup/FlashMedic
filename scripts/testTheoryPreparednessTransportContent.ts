@@ -46,8 +46,8 @@ for (const topic of topics) {
 }
 assert.equal(steps.size, 50);
 assert.equal(questions.size, 50);
-assert.equal(diagrams, 31);
-assert.equal(illustrations, 9);
+assert.equal(diagrams, 30);
+assert.equal(illustrations, 10);
 assert.equal(diagrams + illustrations, 40);
 for (const id of ["operations-command", "transport-bariatric"]) {
   assert.equal(topics.find(topic => topic.id === id)?.level, "Behandler", id + ": preserve advanced legacy level");

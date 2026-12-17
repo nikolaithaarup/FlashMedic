@@ -18,9 +18,9 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 27 subjects, 184 topics (157 Elev, 24 Behandler, 3 Paramediciner), 996 learning steps, 890 distinct questions, 495 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-302 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+276 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-18 source-backed interactive mechanism explorers (including one calculated graph); 157/184 topics contain licensed imagery and 163/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 21 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+18 source-backed interactive mechanism explorers (including one calculated graph); 184/184 topics contain licensed imagery and 184/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -157,27 +157,27 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Graviditet og fødsel / Fordybelse: den nyfødtes omstilling | 6 | 4 | choice, classify, multi, oral, order | resp-alveoli, obstetric-fetal-circulation, skin-servier, 2 diagrams | Independent review required |
 | Graviditet og fødsel / For tidlig vandafgang og truende præterm fødsel | 6 | 4 | choice, match, multi, oral, order | obstetric-fetus, resp-alveoli, 3 diagrams | Independent review required |
 | Graviditet og fødsel / Venøs trombose under graviditet og i barslen | 6 | 4 | choice, classify, match, multi, oral | clinical-dvt, 4 diagrams | Independent review required |
-| Ældre og komplekse patienter / Skrøbelighed og patientens hverdag | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
+| Ældre og komplekse patienter / Skrøbelighed og patientens hverdag | 5 | 4 | choice, classify, match, multi, oral | geriatrics-rollator, 3 diagrams | Independent review required |
 | Ældre og komplekse patienter / Akut sygdom kan vise sig som funktionstab | 5 | 4 | choice, classify, multi, oral, order | clinical-pulseox, 3 diagrams | Independent review required |
 | Ældre og komplekse patienter / Delirium: akut ændret opmærksomhed | 5 | 4 | choice, classify, match, multi, oral | neuro-brain, 3 diagrams | Independent review required |
 | Ældre og komplekse patienter / Fordybelse: polyfarmaci og ændret fysiologi | 5 | 4 | choice, classify, match, multi, oral | renal-kidney, 3 diagrams | Independent review required |
 | Ældre og komplekse patienter / Lindring, mål og en brugbar plan | 5 | 4 | choice, classify, match, multi, oral | clinical-pulseox, 3 diagrams | Independent review required |
-| Ældre og komplekse patienter / Ønsker og ritualer ved livets afslutning | 5 | 4 | choice, match, multi, oral | 4 diagrams | Independent review required |
-| Psykiatri / Sanser, tanker, stemningsleje og angst | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
+| Ældre og komplekse patienter / Ønsker og ritualer ved livets afslutning | 5 | 4 | choice, match, multi, oral | communication-consultation, 3 diagrams | Independent review required |
+| Psykiatri / Sanser, tanker, stemningsleje og angst | 6 | 4 | choice, classify, match, multi, oral | endocrine-adrenal, 4 diagrams | Independent review required |
 | Psykiatri / Fordybelse: når adfærd skyldes akut sygdom | 5 | 4 | choice, classify, match, multi, oral | clinical-pulseox, 3 diagrams | Independent review required |
-| Psykiatri / Fordybelse: kontakt og deeskalering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Psykiatri / Fordybelse: selvmordstanker og sikker overgang | 6 | 4 | choice, classify, multi, oral | 5 diagrams | Independent review required |
-| Psykiatri / Hvorfor trækker hun armen til sig? | 6 | 4 | choice, match, multi, oral | 5 diagrams | Independent review required |
-| Kommunikation og psykologi / En samtale, patienten kan bruge | 5 | 4 | choice, match, multi, oral, order | 4 diagrams | Independent review required |
-| Kommunikation og psykologi / Udvikling, sprog og individuelle behov | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Kommunikation og psykologi / Krise, sorg og stress | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
+| Psykiatri / Fordybelse: kontakt og deeskalering | 5 | 4 | choice, classify, match, multi, oral | communication-consultation, 3 diagrams | Independent review required |
+| Psykiatri / Fordybelse: selvmordstanker og sikker overgang | 6 | 4 | choice, classify, multi, oral | communication-consultation, 4 diagrams | Independent review required |
+| Psykiatri / Hvorfor trækker hun armen til sig? | 6 | 4 | choice, match, multi, oral | psychology-conditioning, 4 diagrams | Independent review required |
+| Kommunikation og psykologi / En samtale, patienten kan bruge | 5 | 4 | choice, match, multi, oral, order | communication-booklet, 3 diagrams | Independent review required |
+| Kommunikation og psykologi / Udvikling, sprog og individuelle behov | 5 | 4 | choice, classify, match, multi, oral | communication-child-bp, 3 diagrams | Independent review required |
+| Kommunikation og psykologi / Krise, sorg og stress | 6 | 4 | choice, classify, match, multi, oral | endocrine-adrenal, 4 diagrams | Independent review required |
 | Kommunikation og psykologi / Fordybelse: CRM og fælles situationsforståelse | 5 | 4 | choice, classify, multi, oral, order | operations-triage, 3 diagrams | Independent review required |
-| Kommunikation og psykologi / Fordybelse: overlevering med ISBAR | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Kommunikation og psykologi / Barnets tryghed, opmærksomhed og samregulering | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Kommunikation og psykologi / Fra konkrete spørgsmål til egen deltagelse | 5 | 4 | choice, classify, match, multi, oral | 4 diagrams | Independent review required |
-| Kommunikation og psykologi / Kommunikationsform, sanser og ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | 4 diagrams, 1 branching cases / observation panels | Independent review required |
-| Kommunikation og psykologi / Hvornår føler man sig syg? | 4 | 4 | choice, match, multi, oral, order | 3 diagrams | Independent review required |
-| Kommunikation og psykologi / Hvem kan bruge den samme plan? | 6 | 4 | choice, classify, match, multi, oral | 5 diagrams | Independent review required |
+| Kommunikation og psykologi / Fordybelse: overlevering med ISBAR | 5 | 4 | choice, classify, match, multi, oral | transport-monitor, 3 diagrams | Independent review required |
+| Kommunikation og psykologi / Barnets tryghed, opmærksomhed og samregulering | 5 | 4 | choice, classify, match, multi, oral | transport-monitor, 3 diagrams | Independent review required |
+| Kommunikation og psykologi / Fra konkrete spørgsmål til egen deltagelse | 5 | 4 | choice, classify, match, multi, oral | body-orientation, 3 diagrams | Independent review required |
+| Kommunikation og psykologi / Kommunikationsform, sanser og ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | communication-hearing-aid, 3 diagrams, 1 branching cases / observation panels | Independent review required |
+| Kommunikation og psykologi / Hvornår føler man sig syg? | 4 | 4 | choice, match, multi, oral, order | communication-blood-pressure, 2 diagrams | Independent review required |
+| Kommunikation og psykologi / Hvem kan bruge den samme plan? | 6 | 4 | choice, classify, match, multi, oral | communication-booklet, 4 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Information, samtykke og afslag | 5 | 4 | choice, match, multi, oral | law-source-consent, 3 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Børn og unge: hvem tager stilling? | 5 | 4 | choice, classify, multi, oral | law-source-youth, 3 diagrams | Independent review required |
 | Samtykke og patientrettigheder / Underretning og barnets sikkerhed | 5 | 4 | choice, classify, multi, oral | law-source-report, 3 diagrams | Independent review required |
@@ -190,24 +190,24 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Beredskab og skadested / Sikker adgang og nye farer | 5 | 4 | choice, classify, multi, oral | operation-ambulance, 3 diagrams | Independent review required |
 | Beredskab og skadested / Indsatsledelse og AMK | 5 | 4 | choice, match, multi, oral, order | operation-ambulance, 3 diagrams | Independent review required |
 | Beredskab og skadested / Triage: prioritet kan ændre sig | 5 | 4 | choice, classify, oral, order | operations-triage, 3 diagrams | Independent review required |
-| Beredskab og skadested / Triage med flere patienter | 4 | 4 | choice, classify, match, multi, oral | 2 diagrams, 1 branching cases / observation panels | Independent review required |
-| Beredskab og skadested / Radio og brugbare situationsmeldinger | 5 | 4 | choice, classify, oral, order | 4 diagrams | Independent review required |
+| Beredskab og skadested / Triage med flere patienter | 4 | 4 | choice, classify, match, multi, oral | operations-triage, 1 diagrams, 1 branching cases / observation panels | Independent review required |
+| Beredskab og skadested / Radio og brugbare situationsmeldinger | 5 | 4 | choice, classify, oral, order | operations-tetra, 3 diagrams | Independent review required |
 | Beredskab og skadested / En fælles plan omkring patienten | 5 | 4 | choice, match, multi, oral | operations-triage, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Udstyr: formål, signal og funktion | 5 | 4 | choice, match, multi, oral | transport-monitor, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Planlæg forflytningen | 5 | 4 | choice, match, oral, order | transport-interior, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Ergonomi: ændr belastningen | 5 | 4 | choice, classify, multi, oral | locomotor-muscle, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Klar til hele transporten | 5 | 4 | choice, multi, number, oral | transport-monitor, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Den bariatriske patient | 5 | 4 | choice, match, multi, oral | resp-pleura, 3 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Fra undren til et undersøgeligt spørgsmål | 5 | 4 | choice, classify, match, multi, oral | 3 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Sammenhæng, årsag og usikkerhed | 5 | 4 | choice, classify, multi, oral | 2 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Nævnere, risiko og klinisk betydning | 5 | 4 | match, number, oral | model: absoluteRisk, 2 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Fordybelse: hvad fortæller en positiv test? | 5 | 4 | choice, classify, number, oral | model: diagnosticTest, 2 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Fra utilsigtet hændelse til læring | 5 | 4 | choice, match, multi, oral | 2 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Afprøv en forbedring og lær af resultatet | 5 | 4 | choice, classify, oral, order | 2 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Gennemsnit, median og de enkelte målinger | 6 | 4 | choice, match, number, oral | model: distribution, 4 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Spredning: hvad gemmer sig bag midten? | 6 | 4 | classify, multi, number, oral | 5 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Fra stikprøve til et usikkert estimat | 6 | 4 | choice, match, multi, oral | 5 diagrams | Independent review required |
-| Læring, evidens og kvalitet / Forklar dit resultat på ét minut | 6 | 4 | choice, match, multi, oral, order | model: distribution, 3 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fra undren til et undersøgeligt spørgsmål | 5 | 4 | choice, classify, match, multi, oral | research-randomised-trial, 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Sammenhæng, årsag og usikkerhed | 5 | 4 | choice, classify, multi, oral | research-forest, 1 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Nævnere, risiko og klinisk betydning | 5 | 4 | match, number, oral | research-randomised-trial, model: absoluteRisk, 1 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fordybelse: hvad fortæller en positiv test? | 5 | 4 | choice, classify, number, oral | research-test-properties, model: diagnosticTest, 1 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fra utilsigtet hændelse til læring | 5 | 4 | choice, match, multi, oral | research-cheese, 1 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Afprøv en forbedring og lær af resultatet | 5 | 4 | choice, classify, oral, order | research-run-chart, 2 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Gennemsnit, median og de enkelte målinger | 6 | 4 | choice, match, number, oral | model: distribution, research-mean-median, 3 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Spredning: hvad gemmer sig bag midten? | 6 | 4 | classify, multi, number, oral | research-boxplot, 4 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Fra stikprøve til et usikkert estimat | 6 | 4 | choice, match, multi, oral | research-interval, 4 diagrams | Independent review required |
+| Læring, evidens og kvalitet / Forklar dit resultat på ét minut | 6 | 4 | choice, match, multi, oral, order | model: distribution, research-interval, 2 diagrams | Independent review required |
 
 ## Separate narrated teaching pilot
 

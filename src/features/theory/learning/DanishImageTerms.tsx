@@ -47,6 +47,12 @@ export const danishImageTerms: Partial<Record<IllustrationId, readonly (readonly
     ["M. sphincter urethrae internus", "Indre lukkemuskel"], ["M. sphincter urethrae externus", "Ydre lukkemuskel"],
     ["Lamina propria", "Bindevæv under epitelet"], ["Submucosa", "Væv under slimhinden"],
   ],
+  "psychology-conditioning": [["Forward conditioning", "Fremadrettet betingning"], ["Simultaneous conditioning", "Samtidig betingning"], ["Second-order conditioning", "Andenordensbetingning"], ["Temporal conditioning", "Tidsmæssig betingning"], ["Blocking", "Blokering"], ["Inhibition", "Hæmning"]],
+  "research-randomised-trial": [["Randomized", "Fordelt ved lodtrækning"], ["Excluded", "Udelukket"], ["Vegan diet", "Vegansk kost"], ["Omnivore diet", "Blandet kost med animalske og vegetabilske fødevarer"], ["Finished", "Gennemførte"], ["Discontinued", "Udtrådte"], ["Contributed to final analyses", "Indgik i slutanalysen"]],
+  "research-forest": [["OR", "Oddsratio"], ["95% CI", "95 % konfidensinterval"], ["Pooled OR", "Samlet oddsratio"], ["Heterogeneity", "Heterogenitet · variation mellem studier"]],
+  "research-test-properties": [["Relevant elements", "Personer med tilstanden"], ["Selected elements", "Positive testresultater"], ["True positives", "Sandt positive"], ["False positives", "Falsk positive"], ["True negatives", "Sandt negative"], ["False negatives", "Falsk negative"], ["Sensitivity", "Sensitivitet"], ["Specificity", "Specificitet"]],
+  "research-cheese": [["Hazards", "Risici"], ["Losses", "Skade eller tab"]],
+  "research-mean-median": [["Mean", "Gennemsnit"], ["Median", "Median"], ["Mode", "Typetal"], ["Longer tail", "Længere hale"], ["Negative skew", "Venstreskæv"], ["Symmetric", "Symmetrisk"], ["Positive skew", "Højreskæv"]],
   "clinical-pulseox": [["SpO₂", "Iltmætning"], ["PR bpm", "Puls i slag pr. minut"]],
 };
 

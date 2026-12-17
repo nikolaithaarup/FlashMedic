@@ -21,10 +21,7 @@ export const psychologyMethodsTopic: LearningTopic = {
     {
       id: "psy-fear-cue", title: "Lyden af en pakke",
       body: ["I ambulancen trækker Sara armen til sig, da din makker åbner en pakke. Hun fortæller, at samme lyd flere gange har været fulgt af smertefulde stik."],
-      diagram: { kind: "sequence", title: "Klassisk betingning", items: [
-        { label: "Før", detail: "En neutral lyd følges af et smertefuldt stik." },
-        { label: "Nu", detail: "Lyden alene kan udløse frygt, før noget rører armen." },
-      ], caption: "En mulig indlært reaktion. Bevægelsen alene afgør ikke årsagen." },
+      illustration: { id: "psychology-conditioning", caption: "Øverste række: når en lyd gentagne gange følges af føde, kan lyden efterhånden udløse en indlært reaktion. I Saras eksempel kan pakkelyden være forbundet med tidligere smerte; det er en hypotese." },
       sourceIds: [S.learning.id, S.recall.id],
     },
     {

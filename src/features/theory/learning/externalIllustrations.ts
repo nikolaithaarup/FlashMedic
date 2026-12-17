@@ -249,6 +249,86 @@ export const externalIllustrations = {
     alt: "Medhjælpsbekendtgørelsen § 3 – Den delegerende skal sikre egnet medhjælp, instruktion og nødvendigt tilsyn. Medhjælpens eget ansvar behandles i teksten.",
     attribution: {"creator": "Lovtidende A / Retsinformation", "title": "Medhjælpsbekendtgørelsen § 3 · 2009/1219", "sourceUrl": "https://www.retsinformation.dk/eli/lta/2009/1219/pdf#page=1", "license": "Public domain", "licenseUrl": "https://www.retsinformation.dk/eli/lta/2023/1093", "changes": "Udsnit af Lovtidende PDF side 1 (2009/1219); uændret ordlyd. Læs den fulde forskrift og senere ændringer."}, regions: [],
   },
+  "communication-consultation": {
+    id: "communication-consultation", title: "Samtale med patienten", image: require("../../../../assets/theory/communication-consultation.jpg"), width: 960, height: 710, assessmentUse: "exploration-only",
+    alt: "Læge og patient taler sammen, vendt mod hinanden. Fotografiet dokumenterer ikke en bestemt psykisk tilstand.",
+    attribution: {"creator": "National Cancer Institute (NCI), ID 4187", "title": "Samtale med patienten", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Doctor_talking_with_a_patient.jpg", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "communication-booklet": {
+    id: "communication-booklet", title: "Samtale med skriftligt materiale", image: require("../../../../assets/theory/communication-booklet.jpg"), width: 960, height: 1440, assessmentUse: "exploration-only",
+    alt: "Sundhedsperson og patient ser sammen på en trykt informationsfolder.",
+    attribution: {"creator": "Bill Branson · National Cancer Institute, ID 2387", "title": "Samtale med skriftligt materiale", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nurse_with_patient.jpg", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "communication-blood-pressure": {
+    id: "communication-blood-pressure", title: "Blodtryksmåling i samtalen", image: require("../../../../assets/theory/communication-blood-pressure.jpg"), width: 960, height: 1440, assessmentUse: "exploration-only",
+    alt: "Sundhedsperson måler blodtryk med manchet og stetoskop under kontakt med en patient.",
+    attribution: {"creator": "Bill Branson · National Cancer Institute", "title": "Blodtryksmåling i samtalen", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nurse_takes_a_patient%27s_blood_pressure.jpg", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "communication-hearing-aid": {
+    id: "communication-hearing-aid", title: "Høreapparat bag øret", image: require("../../../../assets/theory/communication-hearing-aid.jpg"), width: 960, height: 640, assessmentUse: "exploration-only",
+    alt: "Fotografi af høreapparat med ørestykke og forbindelse til apparathuset.",
+    attribution: {"creator": "Cary Bass-Deschênes (Bastique)", "title": "Høreapparat bag øret", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oticon_hearing_aid_top_view.jpg", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [{"id": "earpiece", "label": "Ørestykke", "x": 46, "y": 29, "description": "Den runde, mørke del øverst.", "detail": "Spørg, om høreapparatet sidder og fungerer, før du tolker manglende svar."}, {"id": "housing", "label": "Apparathus", "x": 50, "y": 71, "description": "Det lyse, buede apparat nederst.", "detail": "Hjælpemidlet kan kræve strøm eller anden tilpasning."}],
+  },
+  "geriatrics-rollator": {
+    id: "geriatrics-rollator", title: "Rollator som ganghjælpemiddel", image: require("../../../../assets/theory/geriatrics-rollator.jpg"), width: 960, height: 1280, assessmentUse: "exploration-only",
+    alt: "Fotografi af rollator med hjul, håndtag og sæde. Ikke en vurdering af skrøbelighed.",
+    attribution: {"creator": "DirkvdM", "title": "Rollator som ganghjælpemiddel", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rollator.jpg", "license": "CC BY 3.0", "licenseUrl": "https://creativecommons.org/licenses/by/3.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [{"id": "seat", "label": "Sæde", "x": 47, "y": 46, "description": "Den mørke siddeflade mellem siderne.", "detail": "Spørg om patienten normalt kan sætte sig og rejse sig selv."}, {"id": "wheels", "label": "Hjul", "x": 56, "y": 83, "description": "Hjulene nederst på rollatoren.", "detail": "Ganghjælpemidlet fortæller ikke, hvor meget hjælp patienten normalt behøver."}],
+  },
+  "communication-child-bp": {
+    id: "communication-child-bp", title: "Forklaring af blodtryksmåling til et barn", image: require("../../../../assets/theory/communication-child-bp.png"), width: 960, height: 960, assessmentUse: "exploration-only",
+    alt: "Publiceret medicinsk illustration af barn med overarmsmanchet, en sundhedsperson og en ledsagende voksen.",
+    attribution: {"creator": "DataBase Center for Life Science (DBCLS)", "title": "Forklaring af blodtryksmåling til et barn", "sourceUrl": "https://commons.wikimedia.org/wiki/File:202306_Blood_Pressure_Measurement_Child.svg", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "960 px PNG-gengivelse af SVG fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "operations-tetra": {
+    id: "operations-tetra", title: "Håndholdt TETRA-radio", image: require("../../../../assets/theory/operations-tetra.jpg"), width: 960, height: 591, assessmentUse: "exploration-only",
+    alt: "Fotografi af radio med antenne, display, tastatur og tilsluttet mikrofon. Tysk amatørradioeksempel, ikke en dansk terminalinstruks.",
+    attribution: {"creator": "Fabian Horst", "title": "Håndholdt TETRA-radio", "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021-02-13_-_TETRA_MTP850_vor_DM0SL.jpg", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "psychology-conditioning": {
+    id: "psychology-conditioning", title: "Klassisk betingning", image: require("../../../../assets/theory/psychology-conditioning.png"), width: 960, height: 1358, assessmentUse: "exploration-only",
+    alt: "Publiceret oversigt af flere betingningsforsøg med lyd, føde og reaktion samt et portræt af Pavlov. Øverste række illustrerer fremadrettet betingning.",
+    attribution: {"creator": "Nicolas P. Rougier", "title": "Klassisk betingning", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Classical_Conditioning.svg", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "changes": "960 px PNG-gengivelse af SVG fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-randomised-trial": {
+    id: "research-randomised-trial", title: "Deltagerflow i et randomiseret studie", image: require("../../../../assets/theory/research-randomised-trial.png"), width: 1680, height: 1135, assessmentUse: "exploration-only",
+    alt: "Publiceret CONSORT-diagram fra et tvillingestudie: 44 deltagere fordelt ligeligt på to grupper; 21 i hver gruppe bidrog til slutanalysen.",
+    attribution: {"creator": "Landry, Ward, Cunanan, Durand, Perelman, Robinson, Hennings, Koh, Dant, Zeitlin, Ebel, Sonnenburg, Sonnenburg og Gardner (2023)", "title": "Deltagerflow i et randomiseret studie", "sourceUrl": "https://commons.wikimedia.org/wiki/File:TwiNS_CONSORT_Flow_Diagram_of_identical_twins_diet_trial.png", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "Originalfil fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-interval": {
+    id: "research-interval", title: "Søjler med konfidensintervaller", image: require("../../../../assets/theory/research-interval.png"), width: 960, height: 495, assessmentUse: "exploration-only",
+    alt: "To grupper af søjler A og B med røde intervalstreger. Eksempelgraf, ikke resultaterne fra denne lektion.",
+    attribution: {"creator": "Audrius Meskauskas · Chen-Pan Liao (SVG-version)", "title": "Søjler med konfidensintervaller", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Confidenceinterval.svg", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "changes": "960 px PNG-gengivelse af SVG fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-boxplot": {
+    id: "research-boxplot", title: "Boksplot med kvartiler", image: require("../../../../assets/theory/research-boxplot.png"), width: 500, height: 1000, assessmentUse: "exploration-only",
+    alt: "Boksplot med medianstreger, øvre og nedre kvartil, endestreger og to punkter under den nedre endestreg.",
+    attribution: {"creator": "StefanPohl", "title": "Boksplot med kvartiler", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Example_Boxplot.svg", "license": "CC0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "changes": "500 px PNG-gengivelse af SVG fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-cheese": {
+    id: "research-cheese", title: "Sikkerhedsbarrierer og deres svagheder", image: require("../../../../assets/theory/research-cheese.png"), width: 2129, height: 1433, assessmentUse: "exploration-only",
+    alt: "Fire lag med huller; en rød linje viser en risiko, der passerer alle barrierer og fører til et tab.",
+    attribution: {"creator": "Davidmack, efter James Reason og Dante Orlandella", "title": "Sikkerhedsbarrierer og deres svagheder", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Swiss_cheese_model_of_accident_causation.png", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "changes": "Originalfil fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-test-properties": {
+    id: "research-test-properties", title: "Sensitivitet og specificitet", image: require("../../../../assets/theory/research-test-properties.png"), width: 500, height: 910, assessmentUse: "exploration-only",
+    alt: "Diagram af sandt positive, falsk positive, sandt negative og falsk negative resultater; nederst vises sensitivitet og specificitet.",
+    attribution: {"creator": "Walber, FeanDoe og Beeren.vogel", "title": "Sensitivitet og specificitet", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sensitivity_and_specificity_2.0.1.svg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "changes": "500 px PNG-gengivelse af SVG fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-run-chart": {
+    id: "research-run-chart", title: "Målinger over tid", image: require("../../../../assets/theory/research-run-chart.png"), width: 1161, height: 754, assessmentUse: "exploration-only",
+    alt: "Eksempel på et tidsseriediagram med tre kurver. Linjerne varierer mellem måletidspunkter.",
+    attribution: {"creator": "Carrotkit", "title": "Målinger over tid", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Run_chart.PNG", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "changes": "Originalfil fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-mean-median": {
+    id: "research-mean-median", title: "Gennemsnit, median og typetal", image: require("../../../../assets/theory/research-mean-median.png"), width: 1280, height: 459, assessmentUse: "exploration-only",
+    alt: "Tre teoretiske fordelinger: venstreskæv, symmetrisk og højreskæv; gennemsnit, median og typetal er markeret.",
+    attribution: {"creator": "Derek Jansen, Grad Coach", "title": "Gennemsnit, median og typetal", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mean%2C_median_and_mode_in_skewed_and_symmetric_distributions.svg", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "1280 px PNG-gengivelse af SVG fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
+  "research-forest": {
+    id: "research-forest", title: "Effektestimater i en metaanalyse", image: require("../../../../assets/theory/research-forest.png"), width: 3379, height: 2875, assessmentUse: "exploration-only",
+    alt: "Publiceret forest plot fra en metaanalyse af post-COVID-tilstande. Hver række viser et estimat med konfidensinterval; den samlede analyse vises nederst.",
+    attribution: {"creator": "Marra, Kobayashi, Callado, Pardo, Gutfreund, Hsieh, Lin, Alsuhaibani, Hasegawa, Tholany, Perencevich, Salinas, Edmond og Rizzo (2023)", "title": "Effektestimater i en metaanalyse", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meta-analysis_results_for_effectiveness_of_COVID-19_vaccine_in_the_prevention_of_post-COVID_conditions_%28forest_plot%29.png", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "Originalfil fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+  },
 } satisfies Record<string, MedicalIllustration>;
 
 export type ExternalIllustrationId = keyof typeof externalIllustrations;
@@ -294,4 +374,20 @@ export const externalIllustrationIntegrity = {
   "law-source-confidential": { sha256: "0a93bb198b58270953a90db3e94749af971bf08d8e17aa8e7cd3fdf9f44a8235", width: 769, height: 154, bytes: 31092 },
   "law-source-records": { sha256: "b5bbd70fa0ce9046572e0c1223524bf3d5be5fc06515cdd1a12404a9210321f4", width: 769, height: 82, bytes: 16201 },
   "law-source-delegation": { sha256: "76f7a4cdc8dd52b6ea7e9afb7f976fb56728f9077a9ed768cf3f440cf5b56999", width: 762, height: 227, bytes: 40629 },
+  "communication-consultation": { sha256: "0719e018e85526ea6e8f3e525eaa704f9288f8748b7d61439a47361cec535c65", width: 960, height: 710, bytes: 123965 },
+  "communication-booklet": { sha256: "ac9a33d2437b89dc59f1c8152b1d5842c8a2f074d2e0415a4aef71de67d9a478", width: 960, height: 1440, bytes: 339410 },
+  "communication-blood-pressure": { sha256: "17938deb3ee006604d7f741ba9457b5cb73c3cbfdba91f4d3f4570a3b6b2003d", width: 960, height: 1440, bytes: 301774 },
+  "communication-hearing-aid": { sha256: "af191cecad37a74dcefaa0808277357deb1499bd262f017393280fff7c4164d1", width: 960, height: 640, bytes: 84283 },
+  "geriatrics-rollator": { sha256: "603dc0631ba64e5eb2717a89673cb627b2cb9fc0e1f5116a1ef23785297eddee", width: 960, height: 1280, bytes: 358382 },
+  "communication-child-bp": { sha256: "dcd953acda5afef64c06e52e2ba7034300a822578d675cdb72b5d76d4eb59ed5", width: 960, height: 960, bytes: 74075 },
+  "operations-tetra": { sha256: "5fcbdb464e45d2bda7eaa44800edb419de028ac5f858c12a9f7d75964b05bca7", width: 960, height: 591, bytes: 112771 },
+  "psychology-conditioning": { sha256: "36c74d6ad9fd0036a483b1a5e77a10889cf30e78e701e5d18c6e2184f8af92ff", width: 960, height: 1358, bytes: 303607 },
+  "research-randomised-trial": { sha256: "815a26f9c7812d62b58717cb026a0a1e6303505183073e146ca163df9a0601fa", width: 1680, height: 1135, bytes: 110887 },
+  "research-interval": { sha256: "b57bc3aa5c46131020614f848cb0c0ca5e1a4e0c4abe94734b1c4b5b55005d23", width: 960, height: 495, bytes: 9321 },
+  "research-boxplot": { sha256: "879f406d1c4caf1783a4ee3d8dd0f548fd0568521062524c2d8beea9f825a307", width: 500, height: 1000, bytes: 10270 },
+  "research-cheese": { sha256: "b3af7d23998427433271e1a05a9bf8b1e1972944eb8199ac496647a738a1cafa", width: 2129, height: 1433, bytes: 194156 },
+  "research-test-properties": { sha256: "ab9e4b9bd24e4fe7396b11dcde78bdd37447ed46b9171f2adb6afdede0c3fab6", width: 500, height: 910, bytes: 89679 },
+  "research-run-chart": { sha256: "d2c3e2adee127741c1c5bf4d32dc07d36e72545d8bd3fbdf47d14c4f59028479", width: 1161, height: 754, bytes: 79782 },
+  "research-mean-median": { sha256: "7dab62cfb168072dc57699f99742ecd5b4a2d058a2f514806a25fba3aa038d00", width: 1280, height: 459, bytes: 64793 },
+  "research-forest": { sha256: "ee090a87a218c2e0ae1b45d47fcecd4cf305ea2925dbe1857d012296aa666504", width: 3379, height: 2875, bytes: 552514 },
 } as const;

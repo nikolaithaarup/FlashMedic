@@ -8,7 +8,7 @@ assert.ok(topic);
 assert.equal(topic.level, "Elev");
 assert.equal(topic.steps.length, 6);
 assert.equal(topic.assessment.length, 4);
-assert.ok(topic.steps.every(step => step.diagram || step.check));
+assert.ok(topic.steps.every(step => step.illustration || step.diagram || step.check));
 const questions = [...topic.steps.flatMap(step => step.check ? [step.check] : []), ...topic.assessment];
 const fixtures: [string, Answer, Answer][] = [
   ["control", "agency", "cue"],

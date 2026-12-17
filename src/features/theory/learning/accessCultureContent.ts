@@ -69,11 +69,7 @@ export const accessCulture: LearningTopic = {
       id: "com-access-followup", title: "Kan planen bruges i morgen?", sourceIds: [access.id, equity.id, care.id],
       body: ["Når den akutte situation er håndteret, så afklar kontaktvejen med patienten og det ansvarlige team. Bo vil gerne have nummeret på papir ved telefonen.",
         "Bed Bo vise, hvordan han vil finde nummeret næste gang. Giv teamet besked om hindringen, så løsningen også virker, når datteren er på arbejde."],
-      diagram: { kind: "sequence", title: "Gør aftalen konkret", items: [
-        { label: "Find", detail: "Bekræft den aftalte kontakt" },
-        { label: "Tilpas", detail: "Vælg en form, Bo kan bruge" },
-        { label: "Afprøv", detail: "Kan Bo finde nummeret alene?" },
-      ] },
+      illustration: { id: "communication-booklet", caption: "En trykt kontaktplan kan være et alternativ til en digital besked. Aftal en kontaktvej, og bed patienten vise, hvordan den findes igen." },
     },
   ],
   assessment: [

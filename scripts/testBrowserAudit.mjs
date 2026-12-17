@@ -21,6 +21,7 @@ import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs
 import { assertNarrationBrowser } from "./testNarrationBrowser.mjs";
 import { assertTheoryMechanismsBrowser } from "./testTheoryMechanismsBrowser.mjs";
 import { assertTheoryDanishVisualsBrowser } from "./testTheoryDanishVisualsBrowser.mjs";
+import { assertTheoryCompleteVisualsBrowser } from "./testTheoryCompleteVisualsBrowser.mjs";
 import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBrowser.mjs";
 
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
@@ -306,6 +307,7 @@ async function run() {
       await assertTheoryDepthBrowser(browser, origin);
       await assertTheoryMechanismsBrowser(browser, origin);
       await assertTheoryDanishVisualsBrowser(browser, origin);
+      await assertTheoryCompleteVisualsBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertClinicalPharmacologyBrowser(browser, origin);
@@ -322,6 +324,7 @@ async function run() {
         await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
         await assertTheoryMechanismsBrowser(safariEngine, origin, "webkit");
         await assertTheoryDanishVisualsBrowser(safariEngine, origin, "webkit");
+        await assertTheoryCompleteVisualsBrowser(safariEngine, origin, "webkit");
       }
       finally { await safariEngine.close(); }
     }

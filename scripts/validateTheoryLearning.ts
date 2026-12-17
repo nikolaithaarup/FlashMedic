@@ -43,6 +43,12 @@ try {
   else delete localRequire.extensions[".jpg"];
 }
 
+// A full guided topic must include at least one source-traceable local visual.
+const topicsWithoutLicensedArt = learningTopics.filter(topic => !topic.steps.some(step =>
+  step.illustration || (step.diagram?.mechanism && mechanisms[step.diagram.mechanism].frames.some(frame => frame.visual.kind === "art")))
+  && ![...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])].some(question => question.kind === "anatomy"));
+assert.deepEqual(topicsWithoutLicensedArt.map(topic => topic.id), [], "Every guided topic needs a locally licensed visual; text-only diagrams are not sufficient.");
+
 const unique = (values: readonly string[], label: string) => {
   assert.ok(values.every(value => typeof value === "string" && value.trim().length > 0), label + " contains an empty ID/text");
   assert.equal(new Set(values).size, values.length, label + " contains duplicates");

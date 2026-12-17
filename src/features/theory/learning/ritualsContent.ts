@@ -35,11 +35,7 @@ export const ritualsTopic: LearningTopic = {
     {
       id: "rituals-ask", title: "Fra ønske til aftale",
       body: ["Når situationen tillader det, så tal direkte til patienten. Giv tid til svaret. Accepter også et nej til samtalen."],
-      diagram: { kind: "sequence", title: "Patienten ønsker en bøn", items: [
-        { label: "Spørg", detail: "»Hvordan vil du gerne gøre det?«" },
-        { label: "Afklar", detail: "»Er der nogen, du gerne vil have hjælp til at kontakte?«" },
-        { label: "Bekræft", detail: "»Du vil helst bede alene. Har jeg forstået dig rigtigt?«" },
-      ] },
+      illustration: { id: "communication-consultation", caption: "En almindelig samtale om individuelle ønsker: spørg, lyt og aftal, hvad der er muligt. Fotoet viser ikke en døende patient." },
       sourceIds: [care.id, wishes.id, communication.id],
     },
     {

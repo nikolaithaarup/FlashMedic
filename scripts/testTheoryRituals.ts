@@ -12,7 +12,7 @@ assert.equal(topic.review.status, "independent-review-required");
 assert.deepEqual(topic.legacyLessonIds, ["palliative-goals"]);
 assert.deepEqual(topic.prerequisites, ["ger-palliation"]);
 assert.equal(topic.steps.length, 5);
-assert.deepEqual(topic.steps.map(step => step.diagram?.kind ?? step.check?.kind), ["comparison", "comparison", "sequence", "comparison", "choice"]);
+assert.deepEqual(topic.steps.map(step => step.diagram?.kind ?? step.illustration?.id ?? step.check?.kind), ["comparison", "comparison", "communication-consultation", "comparison", "choice"]);
 const forms = topic.steps.find(step => step.id === "rituals-forms")?.diagram?.items;
 assert.ok(forms?.some(item => item.label === "En salme"));
 assert.ok(forms?.some(item => item.detail.includes("Koranen")));

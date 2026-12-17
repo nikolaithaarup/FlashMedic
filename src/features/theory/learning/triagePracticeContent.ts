@@ -72,10 +72,7 @@ export const triagePractice: LearningTopic = {
     {
       id: "triage-practice-compare", title: "Hvad kan ikke vente?", sourceIds,
       body: ["To voksne er kommet til skade. Adgangen er sikker. Se efter umiddelbare trusler mod livet hos begge, og bed tidligt om hjælp.", "Her øver du at begrunde dit valg. Brug det aftalte triagesystem i praksis."],
-      diagram: { kind: "comparison", title: "To forskellige behov", items: [
-        { label: "Kan tale frit", detail: "En smertefuld skade skal vurderes." },
-        { label: "Gisper efter luft", detail: "Vejrtrækningen kræver akut hjælp." },
-      ] },
+      illustration: { id: "operations-triage", caption: "Foto fra en amerikansk beredskabsøvelse med simuleret patient. Sammenlign umiddelbare livstrusler hos de to fiktive patienter; brug den lokalt aftalte triagemetode i praksis." },
     },
     {
       id: "triage-practice-change", title: "Sammenlign med første kontakt", sourceIds,

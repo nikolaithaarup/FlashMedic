@@ -32,7 +32,7 @@ for (const topic of developmentTopics) {
     assert.ok(!stepIds.has(step.id));
     stepIds.add(step.id);
     assert.ok(step.body.length <= 2);
-    assert.ok(step.diagram || step.check || step.scenario, "Meaningful teaching support missing from " + step.id);
+    assert.ok(step.illustration || step.diagram || step.check || step.scenario, "Meaningful teaching support missing from " + step.id);
     assert.ok(step.sourceIds.length > 0);
     for (const id of step.sourceIds) assert.ok(topicSources.has(id), "Missing source for " + step.id + ": " + id);
     if (step.diagram) {
@@ -50,7 +50,8 @@ for (const topic of developmentTopics) {
 }
 assert.equal(stepIds.size, 16);
 assert.equal(questions.size, 15);
-assert.equal(diagrams, 12);
+assert.equal(diagrams, 9);
+assert.equal(developmentTopics.flatMap(topic => topic.steps).filter(step => step.illustration).length, 3);
 assert.equal(sourceIds.size, 9);
 
 // Separate answer expectations: these are stated from the source-backed teaching

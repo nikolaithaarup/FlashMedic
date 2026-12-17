@@ -11,10 +11,7 @@ export const healthIllness: LearningTopic = {
     {
       id: "health-feeling", title: "»Jeg føler mig jo rask«", sourceIds: [health, pressure],
       body: ["Poul har fået påvist forhøjet blodtryk. Han mærker intet og passer sit arbejde som før. Kan begge dele være rigtige?", "Ja. Sygdom kan være til stede uden mærkbare symptomer. Omvendt kan et menneske føle sig sygt, længe før årsagen er afklaret."],
-      diagram: { kind: "comparison", title: "To oplysninger om Poul", items: [
-        { label: "Sygdom", detail: "Forhøjet blodtryk er påvist" },
-        { label: "Oplevelse", detail: "»Jeg har det som jeg plejer«" },
-      ] },
+      illustration: { id: "communication-blood-pressure", caption: "En måling kan finde forhøjet blodtryk, også hos en person der ikke oplever symptomer. Fotoet viser ikke et bestemt blodtryk eller en diagnose." },
     },
     {
       id: "health-context", title: "Hvad betyder det i hverdagen?", sourceIds: [health, functionId],

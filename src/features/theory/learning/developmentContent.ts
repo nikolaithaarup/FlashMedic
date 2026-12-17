@@ -35,7 +35,7 @@ export const developmentTopics: readonly LearningTopic[] = [
       {
         id: "com-child-regulation-predict", title: "Forklar det, barnet skal opleve",
         body: ["En forklaring bliver mere brugbar, når den forbinder udstyr med en konkret oplevelse. Før en blodtryksmåling kan du vise manchetten: 'Båndet kommer om overarmen. Det strammer, mens maskinen måler, og bliver så slapt igen.'", "Afklar, hvad barnet forventer eller frygter. Fortæl ærligt, hvis noget kan gøre ondt, og hvordan I vil hjælpe. Et løfte om ingen smerte er ikke en erstatning for forberedelse og relevant smertelindring."],
-        diagram: { kind: "sequence", title: "Gør målingen forudsigelig", items: [{ label: "Udstyr", detail: "Se båndet før det sættes på" }, { label: "Oplevelse", detail: "Tryk under målingen" }, { label: "Afslutning", detail: "Trykket slipper igen" }] },
+        illustration: { id: "transport-monitor", focus: ["cuff"], caption: "Vis barnet manchetten: den kommer om armen, strammer kort og slipper igen. Giv tid til spørgsmål inden målingen." },
         sourceIds: [S.procedures.id, S.experience.id],
       },
       {
@@ -73,7 +73,7 @@ export const developmentTopics: readonly LearningTopic[] = [
       {
         id: "com-participation-purpose", title: "Gør årsag og formål synlige",
         body: ["Et barn spørger, hvorfor I undersøger fingrene, når armen gør ondt. Forklar sammenhængen: 'Jeg undersøger, hvordan hånden har det efter faldet. Derfor ser og mærker jeg også på fingrene.' Vis det relevante område.", "Bed barnet fortælle eller vise, hvad der nu skal ske. Tilpas forklaringen til svaret. Konkrete ord og en tegning kan også hjælpe unge og voksne, når situationen er uvant."],
-        diagram: { kind: "sequence", title: "Forbind spørgsmålet med handlingen", items: [{ label: "Spørgsmål", detail: "Hvorfor fingrene?" }, { label: "Formål", detail: "Undersøge hånden efter skaden" }, { label: "Handling", detail: "Se, mærke og forklare næste trin" }] },
+        illustration: { id: "body-orientation", focus: ["right-elbow"], caption: "Vis sammenhængen mellem stedet, der gør ondt, og den del af armen, du undersøger længere distalt. Forklar undersøgelsen, ikke en bestemt diagnose." },
         sourceIds: [S.experience.id, S.procedures.id],
       },
       {
@@ -111,7 +111,7 @@ export const developmentTopics: readonly LearningTopic[] = [
       {
         id: "com-individual-channels", title: "At forstå og at udtrykke sig er forskellige opgaver",
         body: ["En person kan bruge tale, tegn, billeder, skrift eller en kommunikationsenhed. Behovet kan variere med situationen; et hjælpemiddel er også relevant for nogle, der kan tale.", "Afklar den kendte svarform med barnet og en person, der kender det. Giv tid, og undersøg betydningen af signalerne. Få talte ord er ikke i sig selv et mål for, hvor meget barnet forstår."],
-        diagram: { kind: "comparison", title: "Gør begge veje tilgængelige", items: [{ label: "Modtage", detail: "Hvordan bliver din forklaring forståelig?" }, { label: "Udtrykke", detail: "Hvordan kan barnet vise sit svar?" }], caption: "Kommunikationsformen vælges efter behov; ikke alene efter diagnose." },
+        illustration: { id: "communication-hearing-aid", focus: ["earpiece", "housing"], caption: "Et høreapparat er et eksempel på et hjælpemiddel. Spørg også, om personen foretrækker tale, tegn, billeder, skrift eller en anden svarform." },
         sourceIds: [S.aac.id, S.experience.id],
       },
       {
