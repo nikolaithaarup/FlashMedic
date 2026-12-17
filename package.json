@@ -20,6 +20,8 @@
     "validate:content-quality": "tsx scripts/validateContentQuality.ts",
     "validate:weekly-safety": "tsx scripts/validateWeeklySafety.ts",
     "validate:firestore-migration": "tsx scripts/validateFlashcardMigration.ts",
+    "validate:skills": "node --import tsx scripts/validateSkills.ts && node scripts/testSkillsRelease.mjs",
+    "test:skills-browser": "node scripts/testSkillsRelease.mjs dist --review && node --import tsx scripts/testSkillsBrowser.mjs",
     "validate:learning": "tsx scripts/validateLearning.ts && tsx scripts/validateQuestionBank.ts && tsx scripts/validateTheory.ts && tsx scripts/reportTheoryCoverage.ts --check && npm run validate:theory-learning",
     "validate:pwa": "node scripts/buildBrandIcons.mjs --flash && tsx scripts/validatePwa.ts",
     "validate:progress-sync": "tsx scripts/validateProgressSync.ts",

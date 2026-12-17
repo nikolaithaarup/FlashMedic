@@ -17,7 +17,7 @@ import { THEORY_ENABLED } from "../features/theory/availability";
 import { createLatestNavigationGuard, createNavigationGuardRegistry, type NavigationGuard } from "./navigationGuards";
 
 export type DesktopDestination =
-  | "home" | "theory" | "flashcards" | "qbank" | "cases"
+  | "home" | "skills" | "theory" | "flashcards" | "qbank" | "cases"
   | "ekg" | "drug" | "vgas" | "challenges"
   | "stats" | "settings" | "contact";
 
@@ -26,6 +26,7 @@ export type DesktopShellProps = {
   enabled: boolean;
   active: DesktopDestination;
   focused?: boolean;
+  skillsEnabled?: boolean;
   onNavigate: (destination: DesktopDestination) => void;
 };
 
@@ -68,6 +69,7 @@ const groups: readonly { id: string; label: string; items: readonly DestinationI
   {
     id: "theory", label: "Faglig træning",
     items: [
+      { id: "skills", label: "Skillsstationer", icon: "check-square" },
       { id: "theory", label: "Faglig teori", icon: "book-open" },
       { id: "flashcards", label: "Flashcards", icon: "layers" },
       { id: "qbank", label: "Spørgsmålsbank", icon: "help-circle" },
@@ -145,7 +147,7 @@ function NavigationButton({
 }
 
 /** Persistent desktop navigation. Mobile/native retain their existing layouts. */
-export function DesktopShell({ children, enabled, active, focused = false, onNavigate }: DesktopShellProps) {
+export function DesktopShell({ children, enabled, active, skillsEnabled = false, focused = false, onNavigate }: DesktopShellProps) {
   const { width, height } = useWindowDimensions();
   const isActive = Platform.OS === "web" && enabled && width >= 1100;
   const focusRegistrations = React.useRef(new Set<symbol>());
@@ -246,7 +248,7 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
             {navigationItem(home)}
             {groups.map(group => <View key={group.label} style={styles.group}>
               {compact ? <View style={styles.compactDivider} /> : <Text testID={"desktop-nav-group-"+group.id} style={styles.groupLabel}>{group.label}</Text>}
-              {group.items.filter(item=>THEORY_ENABLED||item.id!=="theory").map(navigationItem)}
+              {group.items.filter(item => (THEORY_ENABLED || item.id !== "theory") && (skillsEnabled || item.id !== "skills")).map(navigationItem)}
             </View>)}
             <View style={styles.challengeGroup}>{navigationItem(challenges)}</View>
             <View style={styles.utilities}>{utilities.map(navigationItem)}</View>

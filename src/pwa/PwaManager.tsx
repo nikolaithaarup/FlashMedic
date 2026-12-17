@@ -233,7 +233,7 @@ export function PwaManager() {
         />
       ) : null}
       {!showUpdate && showOtherBanner ? (
-        <View accessibilityLiveRegion="polite" style={styles.container}>
+        <View testID="pwa-banner" accessibilityLiveRegion="polite" style={styles.container}>
           {!online ? (
             <Text style={styles.message}>Offline · Fremgang gemmes på enheden.</Text>
           ) : (

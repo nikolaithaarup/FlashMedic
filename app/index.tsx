@@ -29,6 +29,7 @@ import { useStats } from "../src/features/stats/StatsContext";
 import StatsScreen from "../src/features/stats/StatsScreen";
 
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
+import { SKILLS_ENABLED, SkillsScreen } from "../src/features/skills/entry";
 import TheoryScreen from "../src/features/theory/TheoryScreen";
 import { THEORY_ENABLED, NARRATION_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
 import { lessonById } from "../src/features/theory/lessons";
@@ -127,6 +128,7 @@ type Screen =
   | "drugCalcPractice"
   | "drugCalcTheory"
   | "questionBank"
+  | "skills"
   | "theory"
   | "patientCases";
 
@@ -156,11 +158,12 @@ const SCREEN_PATHS: Record<Screen, string> = {
   drugCalcTheory: "/#/drug-calculation/theory",
   patientCases: "/#/patient-cases",
   questionBank: "/#/question-bank",
+  skills: "/#/skills",
   theory: "/#/theory",
 };
 
 const DESKTOP_ROUTES: Record<DesktopDestination, Screen> = {
-  home: "home", theory: "theory", flashcards: "flashcardsHome", qbank: "questionBank",
+  home: "home", skills: "skills", theory: "theory", flashcards: "flashcardsHome", qbank: "questionBank",
   cases: "patientCases", ekg: "ekgTrainingHome", drug: "drugCalcHome", vgas: "bloodGasTrainingHome",
   challenges: "weeklyHome", stats: "stats", settings: "profile", contact: "contact",
 };
@@ -170,7 +173,7 @@ function desktopDestination(screen: Screen): DesktopDestination {
   if (screen.startsWith("bloodGas")) return "vgas";
   if (screen.startsWith("drugCalc")) return "drug";
   if (screen.startsWith("weekly")) return "challenges";
-  return ({ theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
+  return ({ skills: "skills", theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
 }
 const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
@@ -182,6 +185,7 @@ function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
   const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
+  if (!SKILLS_ENABLED && exact === "skills") return "home";
   if (!THEORY_ENABLED && exact === "theory") return "home";
   if (!THEORY_ENABLED && exact === "ekgIntro") return "ekgTrainingHome";
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
@@ -336,7 +340,7 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const nextScreen = ownedState && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
+      const nextScreen = ownedState && (SKILLS_ENABLED || state.screen !== "skills") && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
@@ -406,6 +410,7 @@ export default function Index() {
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
   const navigateDesktop = (destination: DesktopDestination) => {
+    if (!SKILLS_ENABLED && destination === "skills") return;
     if (!THEORY_ENABLED && destination === "theory") return;
     const target = DESKTOP_ROUTES[destination];
     if (target === screen && ["home", "stats", "profile", "contact"].includes(target)) return;
@@ -1486,6 +1491,10 @@ export default function Index() {
     );
   }
 
+  if (SKILLS_ENABLED && screen === "skills" && profile && trainingOwner) {
+    const owner = profile.isAnonymous ? "guest:" + trainingOwner : "account:" + trainingOwner;
+    return <SkillsScreen key={owner + ":" + desktopNavigationKey} owner={owner} onBack={() => navigateDesktop("home")} />;
+  }
   if (THEORY_ENABLED && screen === "theory" && trainingOwner) {
     return <TheoryScreen learning={learning} key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
@@ -1623,6 +1632,7 @@ export default function Index() {
       onOpenProfile={() => setScreen("profile")}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
+      onOpenSkills={SKILLS_ENABLED ? () => setScreen("skills") : undefined}
       onOpenTheory={THEORY_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
       onOpenQuestionBank={() => {setLessonPractice(null);setScreen("questionBank");}}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
@@ -1633,7 +1643,7 @@ export default function Index() {
     />
   );
   };
-  return <DesktopShell enabled={profileBootstrapReady && minimumSplashElapsed && Boolean(profile) && screen !== "auth"} active={desktopDestination(screen)} focused={FOCUSED_DESKTOP_SCREENS.has(screen)} onNavigate={navigateDesktop}>
+  return <DesktopShell skillsEnabled={SKILLS_ENABLED} enabled={profileBootstrapReady && minimumSplashElapsed && Boolean(profile) && screen !== "auth"} active={desktopDestination(screen)} focused={FOCUSED_DESKTOP_SCREENS.has(screen)} onNavigate={navigateDesktop}>
     <React.Fragment key={desktopNavigationKey}>{renderScreen()}</React.Fragment>
   </DesktopShell>;
 }

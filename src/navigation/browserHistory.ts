@@ -1,3 +1,5 @@
+import { publicLearningHash } from "../features/theory/availability";
+
 export const HASH_ROUTE_EVENT = "flashmedic:hash-route";
 let popListener: ((event: PopStateEvent) => void) | null = null;
 
@@ -5,6 +7,13 @@ let popListener: ((event: PopStateEvent) => void) | null = null;
 // the custom entry before Expo Router, and attach the mounted screen callback
 // later. Native and server rendering have no browser history to intercept.
 if (typeof window !== "undefined" && window.history && typeof window.addEventListener === "function") {
+  // Expo captures the initial URL before Index mounts and can restore it later.
+  // Sanitize private lesson links before that snapshot as well as on popstate.
+  const { pathname, search, hash } = window.location;
+  if (hash.startsWith("#/theory?") && new URLSearchParams(hash.slice("#/theory?".length)).has("pilot")) {
+    const safe = publicLearningHash(hash);
+    if (safe !== hash) window.history.replaceState(window.history.state, "", pathname + search + safe);
+  }
   window.addEventListener("popstate", event => popListener?.(event));
 }
 export function listenToHashHistory(listener: (event: PopStateEvent) => void): () => void {

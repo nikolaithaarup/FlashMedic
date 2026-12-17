@@ -49,6 +49,7 @@ type HomeScreenProps = {
   onOpenProfile: () => void;
   onOpenWeeklyHome: () => void;
   onOpenWeeklyDev?: () => void;
+  onOpenSkills?: () => void;
   onOpenTheory?: () => void;
   onOpenQuestionBank: () => void;
   onOpenFlashcardsHome: () => void;
@@ -76,6 +77,7 @@ export default function HomeScreen({
   onOpenProfile,
   onOpenWeeklyHome,
   onOpenWeeklyDev,
+  onOpenSkills,
   onOpenTheory,
   onOpenQuestionBank,
   onOpenFlashcardsHome,
@@ -89,6 +91,7 @@ export default function HomeScreen({
   const desktopNav = useDesktopNavigation();
   const groups: {id:string;label:string;modules:{id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[]}[] = [
     {id:"core",label:"FAGLIG TRÆNING",modules:[
+      ...(onOpenSkills ? [{id:"skills",title:"Skillsstationer",onPress:onOpenSkills,color:ColorTokens.accent.focus}] : []),
       ...(onOpenTheory?[{id:"theory",title:"Faglig teori",onPress:onOpenTheory,color:ColorTokens.accent.focus}]:[]),
       {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
       {id:"question-bank",title:"Spørgsmålsbank",onPress:onOpenQuestionBank,color:ColorTokens.semantic.success},
@@ -109,7 +112,7 @@ export default function HomeScreen({
   const twoColumns = layoutWidth >= 900;
   const [labelWidths, setLabelWidths] = React.useState<Record<string, number>>({});
   const navigationLabels = [
-    ...(onOpenTheory?["Faglig teori"]:[]), "Flashcards", "Spørgsmålsbank", "Ugens udfordringer", "Lægemiddelregning",
+    ...(onOpenSkills ? ["Skillsstationer"] : []), ...(onOpenTheory?["Faglig teori"]:[]), "Flashcards", "Spørgsmålsbank", "Ugens udfordringer", "Lægemiddelregning",
     "EKG-træning", "VGAS & CRP", "Patientcases",
   ];
   // Measure real label widths rather than estimating from character counts.
@@ -134,6 +137,7 @@ export default function HomeScreen({
     );
   };
   const moduleDescriptions: Record<string, string> = {
+    skills: "Øv en station alene eller med en makker",
     theory: "Fag, lektioner og selvvurdering",
     flashcards: "Gentag fag og emner",
     "question-bank": "Forklaringer og eksamenstræning",
