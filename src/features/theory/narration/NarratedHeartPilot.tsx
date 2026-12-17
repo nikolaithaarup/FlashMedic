@@ -102,9 +102,9 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
         {checking ? <>
           <Text accessibilityRole="header" style={s.question}>Hvor bremses impulsledningen kort?</Text>
           <Text style={s.body}>Tryk på et markeret sted i figuren.</Text>
-          <View testID="narration-feedback" accessibilityLiveRegion="polite" style={s.feedback}>
-            {selected === "av" ? <Text style={s.body}><Text style={s.feedbackLead}>Rigtigt. </Text>I AV-knuden ledes impulsen langsommere. Det giver tid til, at forkamrene kan afslutte deres sammentrækning, før hjertekamrene aktiveres.</Text>
-              : selected ? <Text style={s.body}><Text style={s.feedbackLead}>Ikke helt. </Text>{selected === "sinus" ? "Sinusknuden starter normalt impulsen. " : "Purkinjefibrene fordeler impulsen hurtigt til hjertekamrene. "}Den korte forsinkelse ligger i AV-knuden, før His’ bundt.</Text>
+          <View testID="narration-feedback" accessibilityLiveRegion="polite" style={[s.feedback, compact && s.feedbackCompact]}>
+            {selected === "av" ? <Text style={s.body}><Text style={s.feedbackLead}>Rigtigt. </Text>AV-knuden forsinker impulsen, så forkamrene kan afslutte deres sammentrækning, før hjertekamrene aktiveres.</Text>
+              : selected ? <Text style={s.body}><Text style={s.feedbackLead}>Ikke helt. </Text>{selected === "sinus" ? "Sinusknuden starter impulsen. " : "Purkinjefibrene leder impulsen hurtigt videre. "}Forsinkelsen sker i AV-knuden før His’ bundt.</Text>
                 : <Text style={s.muted}>Du får en forklaring med det samme. Du kan vælge om.</Text>}
           </View>
           <Text style={s.muted}>Tjekket påvirker ikke din fremgang.</Text>
@@ -142,7 +142,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
       <Text style={s.muted}>{hasAudio ? NARRATION_AUDIO_LABEL : "Manuskript til den kommende oplæsning. Der er endnu ingen lydfil i piloten."}</Text>
       {heartNarrationStages.map(item => <View key={item.id} style={s.transcriptSection}><Text style={s.transcriptTitle}>{item.title}</Text><Text selectable style={s.body}>{item.transcript}</Text></View>)}
       <Text style={s.transcriptTitle}>Kilder og figur</Text>
-      <Text style={s.body}>Original FlashMedic-figur. Skematisk placering og rækkefølge; ingen fysiologisk tidsmålestok. Fagligt grundlag: NHLBI og OpenStax.</Text>
+      <Text style={s.body}>Hjerteillustrationer: Servier Medical Art (CC BY 4.0), med fremhævninger i FlashMedic. Ingen fysiologisk tidsmålestok. Fagligt grundlag: NHLBI og OpenStax.</Text>
       {heartNarrationSources.map(source => <Pressable key={source.url} accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(source.url).catch(() => setLinkError(true)); }} style={s.sourceLink}><Text style={s.buttonText}>{source.title}</Text><Feather name="external-link" size={15} color={C.accent.focus} /></Pressable>)}
       {linkError && <Text accessibilityLiveRegion="polite" style={s.body}>Kilden kunne ikke åbnes. Prøv igen, når du er online.</Text>}
       <Text style={s.muted}>Udviklingspilot. Faglig og pædagogisk vurdering med undervisere og elever mangler.</Text>
@@ -170,7 +170,7 @@ const s = StyleSheet.create({
   button: { minHeight: 44, minWidth: 44, flexShrink: 1, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, borderRadius: 12 }, iconButton: { width: 44, paddingHorizontal: 0 },
   primary: { backgroundColor: "#68E1CC", flexGrow: 1 }, buttonText: { color: C.accent.focus, fontSize: 14, lineHeight: 20, fontWeight: "500", flexShrink: 1 }, primaryText: { color: "#062F31", fontWeight: "600" }, disabled: { opacity: .3 }, pressed: { opacity: .75 },
   timeline: { flexDirection: "row", alignItems: "center", gap: 10 }, time: { color: "#B1C6D0", fontSize: 12, lineHeight: 18, fontVariant: ["tabular-nums"] },
-  question: { fontSize: 21, lineHeight: 28, fontWeight: "600", color: "#DCF5EF" }, body: { fontSize: 15, lineHeight: 23, color: "#C2D3DC" }, feedback: { paddingVertical: 12, minHeight: 118 }, feedbackLead: { color: "#DDF5EF", fontWeight: "600" },
+  question: { fontSize: 21, lineHeight: 28, fontWeight: "600", color: "#DCF5EF" }, body: { fontSize: 15, lineHeight: 23, color: "#C2D3DC" }, feedback: { paddingVertical: 12, minHeight: 118 }, feedbackCompact: { paddingVertical: 4, minHeight: 84 }, feedbackLead: { color: "#DDF5EF", fontWeight: "600" },
   error: { borderLeftWidth: 2, borderColor: "#D7B97A", paddingLeft: 10, marginTop: 8 }, transcriptSection: { gap: 6, paddingBottom: 10 }, transcriptTitle: { color: "#DDF5EF", fontSize: 16, lineHeight: 24, fontWeight: "600" },
   sourceLink: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }, outlineStep: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderColor: C.border.divider },
 });
