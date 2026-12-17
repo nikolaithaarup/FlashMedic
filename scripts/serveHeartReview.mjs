@@ -1,4 +1,5 @@
 // Local review only. Never copy the recording into the export or the project.
+import { Buffer } from "node:buffer";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import { createServer } from "node:http";

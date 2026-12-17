@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build:web",
+  "buildCommand": "FLASHMEDIC_REQUIRE_VERCEL_TARGET=preview EXPO_PUBLIC_THEORY_PREVIEW=true EXPO_PUBLIC_NARRATION_MODE=file npm run build:web",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "headers": [
