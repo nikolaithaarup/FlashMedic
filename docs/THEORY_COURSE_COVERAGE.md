@@ -16,11 +16,11 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Implemented guided material
 
-27 subjects, 184 topics (157 Elev, 24 Behandler, 3 Paramediciner), 996 learning steps, 890 distinct questions, 495 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 185 topics (158 Elev, 24 Behandler, 3 Paramediciner), 1001 learning steps, 895 distinct questions, 498 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
 276 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-18 source-backed interactive mechanism explorers (including one calculated graph); 184/184 topics contain licensed imagery and 184/184 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+18 source-backed interactive mechanism explorers (including one calculated graph); 185/185 topics contain licensed imagery and 185/185 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -193,6 +193,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Beredskab og skadested / Triage med flere patienter | 4 | 4 | choice, classify, match, multi, oral | operations-triage, 1 diagrams, 1 branching cases / observation panels | Independent review required |
 | Beredskab og skadested / Radio og brugbare situationsmeldinger | 5 | 4 | choice, classify, oral, order | operations-tetra, 3 diagrams | Independent review required |
 | Beredskab og skadested / En fælles plan omkring patienten | 5 | 4 | choice, match, multi, oral | operations-triage, 3 diagrams | Independent review required |
+| Beredskab og skadested / Taktisk medicin: faglige rammer og samarbejde med politiet | 5 | 4 | choice, match, multi, oral | operations-police, operations-triage, operation-ambulance, law-source-confidential | Independent review required |
 | Udstyr og patienttransport / Udstyr: formål, signal og funktion | 5 | 4 | choice, match, multi, oral | transport-monitor, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Planlæg forflytningen | 5 | 4 | choice, match, oral, order | transport-interior, 3 diagrams | Independent review required |
 | Udstyr og patienttransport / Ergonomi: ændr belastningen | 5 | 4 | choice, classify, multi, oral | locomotor-muscle, 3 diagrams | Independent review required |

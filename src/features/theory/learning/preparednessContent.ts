@@ -1,3 +1,4 @@
+import { preparednessPolice } from "./preparednessPoliceContent";
 import { triagePractice } from "./triagePracticeContent";
 import type { LearningSubject, Source } from "./types";
 
@@ -126,5 +127,6 @@ export const preparednessSubject: LearningSubject = {
       ],
       sources: sources("refil", "health", "checkback", "handoff", "abcde"), review: { status: "independent-review-required", notes: ["Review skal kontrollere lokal registrering, patientflow og ansvarsoverdragelse. Samarbejdscases er undervisningsmodeller; konkrete indsatstaktikker og visitation kræver lokal træning."] },
     },
+    preparednessPolice,
   ],
 };

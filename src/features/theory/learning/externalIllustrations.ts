@@ -329,6 +329,11 @@ export const externalIllustrations = {
     alt: "Publiceret forest plot fra en metaanalyse af post-COVID-tilstande. Hver række viser et estimat med konfidensinterval; den samlede analyse vises nederst.",
     attribution: {"creator": "Marra, Kobayashi, Callado, Pardo, Gutfreund, Hsieh, Lin, Alsuhaibani, Hasegawa, Tholany, Perencevich, Salinas, Edmond og Rizzo (2023)", "title": "Effektestimater i en metaanalyse", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meta-analysis_results_for_effectiveness_of_COVID-19_vaccine_in_the_prevention_of_post-COVID_conditions_%28forest_plot%29.png", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": "Originalfil fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
   },
+  "operations-police": {
+    id: "operations-police", title: "Dansk politibil", image: require("../../../../assets/theory/operations-police.jpg"), width: 960, height: 561, assessmentUse: "exploration-only",
+    alt: "Fotografi af dansk politibil med blå blink. Billedet viser ikke en konkret indsats.",
+    attribution: { creator: "Foxiyy", title: "Dansk politibil", sourceUrl: "https://commons.wikimedia.org/wiki/File:Dansk_politibil.jpg", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", changes: "Wikimedia Commons’ 960 px variant; ingen yderligere pixelændringer." }, regions: [],
+  },
 } satisfies Record<string, MedicalIllustration>;
 
 export type ExternalIllustrationId = keyof typeof externalIllustrations;
@@ -390,4 +395,5 @@ export const externalIllustrationIntegrity = {
   "research-run-chart": { sha256: "d2c3e2adee127741c1c5bf4d32dc07d36e72545d8bd3fbdf47d14c4f59028479", width: 1161, height: 754, bytes: 79782 },
   "research-mean-median": { sha256: "7dab62cfb168072dc57699f99742ecd5b4a2d058a2f514806a25fba3aa038d00", width: 1280, height: 459, bytes: 64793 },
   "research-forest": { sha256: "ee090a87a218c2e0ae1b45d47fcecd4cf305ea2925dbe1857d012296aa666504", width: 3379, height: 2875, bytes: 552514 },
+  "operations-police": { sha256: "9acb7c59d9b82443c84adc653793754bd21105e022b9d95cc464df4fe5258ad5", width: 960, height: 561, bytes: 112725 },
 } as const;

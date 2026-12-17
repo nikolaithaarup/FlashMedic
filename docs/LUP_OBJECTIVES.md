@@ -6,7 +6,7 @@
 
 | Forløb | Grundlag | Delvist | Mangler | Praksis | Eksternt | I alt |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Hovedforløb](#hovedforløb) | 27 | 87 | 2 | 39 | 13 | 168 |
+| [Hovedforløb](#hovedforløb) | 27 | 89 | 0 | 39 | 13 | 168 |
 | [GF2](#grundforløb) | 19 | 35 | 44 | 57 | 16 | 171 |
 
 Hovedforløbet har 168 nummererede lokale mål i 47 fagafsnit, også valgfag og prøver. [Merit](#meritmodel-1-og-2) har 58 målpunkter med betydeligt overlap. De tælles særskilt. GF2 har punktlister med forskellige detaljeringsgrader. De 171 rækker samler målene fra 12- og 20-ugersforløbet. Tallene kan derfor hverken summeres til unikke mål eller bruges som en procent for gennemført uddannelse.
@@ -419,8 +419,8 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
 | B3.1 | 48 | Varetage ambulanceledelse efter REFIL | Praksis | `operations-command` B, `operations-radio` | Gennemfør planspil med funktionsskift og bedømt skadestedsrapport. |
-| B3.2 | 48 | Kende rammer og uddannelseskrav for taktisk medicin | Mangler | — | Afgræns til relevant godkendt undervisning og lokale krav. |
-| B3.3 | 48 | Forstå politiets rolle ved mulige gerningssteder | Mangler | — | Mangler afgrænsning af ansvar og samarbejde med politiet. |
+| B3.2 | 48 | Kende rammer og uddannelseskrav for taktisk medicin | Delvist | `operations-police-cooperation` | Grundlæggende begreb, uddannelses- og kompetencegrænser. Aktuelle konkrete krav, koncept og praktisk træning afklares hos skole og arbejdsgiver. |
+| B3.3 | 48 | Forstå politiets rolle ved mulige gerningssteder | Delvist | `operations-police-cooperation` | Rollefordeling, livreddende indsats, sporbevaringens formål og tavshedspligt er trænede principper. Samarbejde og konkret håndtering kræver vejledt øvelse. |
 | B3.4 | 48 | Triagere og rådgive andre om prioritering og frigørelse | Delvist | `operations-triage`, `operations-cooperation`, `preparedness-triage-practice`, `environment-crush` B | Prioritering og revurdering trænes. Afprøv kommunikationen med redningspersonel i praksis. |
 
 #### Teori og metode 4 · 17787
@@ -511,7 +511,7 @@ Hver henvisning går fra det trykte målnummer i meritafsnittet til vurdering, e
 | 58–59 | Projektopgave | 1 → PR.1 (Delvist), 2 → PR.2 (Delvist), 3 → PR.3 (Eksternt), 4 → PR.4 (Eksternt) |
 | 59 | Samfundslære 4 | 5 → SA4.1 (Delvist) |
 | 59 | Præhospitalt virke 6 | 1 → V6.1 (Praksis), 2 → V6.2 (Praksis), 3 → V6.4 (Praksis), 4 → V6.5 (Delvist) |
-| 60 | Beredskabet 3 | 1 → B3.2 (Mangler) |
+| 60 | Beredskabet 3 | 1 → B3.2 (Delvist) |
 | 60 | Teori og metode 5 | 1 → T5.1 (Delvist), 2 → T5.2 (Delvist), 3 → T5.3 (Eksternt) |
 | 60 | Kommunikation 3 | 1 → K3.1 (Praksis), 2 → K3.2 (Praksis) |
 | 61 | Samfundslære 3 | 1 → SA3.1 (Delvist), 2 → SA3.2 (Delvist) |

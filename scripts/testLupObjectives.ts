@@ -88,6 +88,8 @@ const examples: Record<string, string[]> = {
   "S3.4": ["endo-hyperosmolar", "endo-adrenal-crisis"],
   "S4.8": ["endo-thyroid-emergencies", "renal-flank-pain", "renal-chronic-dialysis", "renal-urology"],
   "F4.2": ["pharm-antithrombotics", "pharm-diabetes-medicines", "pharm-psychotropics"],
+  "B3.2": ["operations-police-cooperation"],
+  "B3.3": ["operations-police-cooperation"],
   "B3.4": ["preparedness-triage-practice"],
 };
 for (const [goal, topicIds] of Object.entries(examples)) {

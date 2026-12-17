@@ -12,7 +12,7 @@ export async function assertTheoryCompleteVisualsBrowser(browser, origin, engine
     "com-understanding-participation", "com-individual-communication", "com-health-illness", "com-access-culture",
     "law-consent", "law-children", "law-safeguarding", "law-urgent-care", "law-psychiatric-coercion",
     "law-emergency-force", "law-confidentiality", "law-records", "law-delegation",
-    "preparedness-triage-practice", "operations-radio", "research-question", "research-appraisal",
+    "preparedness-triage-practice", "operations-radio", "operations-police-cooperation", "research-question", "research-appraisal",
     "research-numbers", "research-tests", "research-safety", "research-improvement", "research-descriptive-centre",
     "research-descriptive-spread", "research-sampling-uncertainty", "research-presentation",
   ]);
