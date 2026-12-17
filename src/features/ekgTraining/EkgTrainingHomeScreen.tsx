@@ -11,6 +11,7 @@ import {
 } from "../../../constants/theme";
 import { EkgRhythmGameScreen } from "./game/EkgRhythmGameScreen";
 import { ekgImageLookup } from "../../data/ekg/imageLookup";
+import { ekgIntroVisuals } from "./ekgIntroVisuals";
 import { additionalEkgReferences } from "./ekgReferenceExtras";
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import {
@@ -24,6 +25,7 @@ import {
 type Props = {
   onBack: () => void;
   onStartRhythmTrainer: () => void;
+  onStartIntro?: () => void;
   onStartImageDrill: () => void;
   imageDrillCount: number;
   imageDrillLoading: boolean;
@@ -47,6 +49,16 @@ type AcuteRhythmInfo = {
   sourceNote?: string;
 };
 
+const normalSinusReference: AcuteRhythmInfo = {
+  key: "normal-sinus", title: "Sinusrytme",
+  shortDefinition: "Impulsen starter i sinusknuden. Normal sinusrytme hos en voksen i hvile er typisk 60–100/min.",
+  physiology: "Impulsen breder sig gennem atrierne, AV-knuden, His' bundt, ledningsgrene og Purkinjefibre.",
+  ekgClues: "Ensartede sinus-P-takker (typisk positive i II, negative i aVR), P før hvert QRS og QRS efter hver P, stabil PR omkring 120–200 ms og normalt smalt QRS under 120 ms.",
+  ambulanceRelevance: "Beskriv rytmen og vurder patientens klinik, perfusion og øvrige EKG-fund.",
+  commonPitfalls: "Sinusrytme udelukker ikke iskæmi, anden akut sygdom eller ledningsforstyrrelser. Sinusbradykardi, sinustakykardi og sinusarytmi er også sinusudløste.",
+  exampleImageKey: "normal-sinus",
+  sourceNote: "Optaget EKG, afledning II · Bionerd, CC BY 3.0 (beskåret). Original og licens: Grundlæggende EKG.",
+};
 const acuteRhythms: AcuteRhythmInfo[] = [
   {
     key: "vf",
@@ -180,6 +192,7 @@ function InfoBlock({ title, text }: { title: string; text: string }) {
 export function EkgTrainingHomeScreen({
   onBack,
   onStartImageDrill,
+  onStartIntro,
   imageDrillCount,
   imageDrillLoading,
 }: Props) {
@@ -193,8 +206,8 @@ export function EkgTrainingHomeScreen({
     null,
   );
   const [modalImageKey, setModalImageKey] = useState<string | null>(null);
-  const modalImageSource = modalImageKey ? ekgImageLookup[modalImageKey] : null;
-  const visibleRhythms = acuteRhythms
+  const modalImageSource = modalImageKey === "normal-sinus" ? ekgIntroVisuals.leadII.source : modalImageKey ? ekgImageLookup[modalImageKey] : null;
+  const visibleRhythms = (onStartIntro ? [normalSinusReference, ...acuteRhythms] : acuteRhythms)
     .filter((rhythm) =>
       `${rhythm.title} ${rhythm.shortDefinition}`.toLocaleLowerCase("da-DK").includes(searchQuery.trim().toLocaleLowerCase("da-DK")),
     )
@@ -230,6 +243,7 @@ export function EkgTrainingHomeScreen({
             <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
               <SectionHeader compact label="TRÆNING"/>
               <MenuGroup testID="ekg-training-menu" items={[
+                ...(onStartIntro ? [{ id:"intro", title:"Grundlæggende EKG", description:"Ledningssystem, sinusrytme og rytmeanalyse", onPress:onStartIntro, testID:"start-ekg-intro" }] : []),
                 {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
                 {id:"analysis",title:"EKG-analyse",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
               ]}/>
@@ -257,9 +271,7 @@ export function EkgTrainingHomeScreen({
             <View style={styles.rhythmList}>
               {visibleRhythms.map((rhythm) => {
                 const expanded = expandedRhythmKey === rhythm.key;
-                const imageSource = rhythm.exampleImageKey
-                  ? ekgImageLookup[rhythm.exampleImageKey]
-                  : null;
+                const imageSource = rhythm.key === "normal-sinus" ? ekgIntroVisuals.leadII.source : rhythm.exampleImageKey ? ekgImageLookup[rhythm.exampleImageKey] : null;
                 return (
                   <Accordion
                     expanded={expanded}

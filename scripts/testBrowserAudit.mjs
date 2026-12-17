@@ -24,6 +24,8 @@ import { assertTheoryDanishVisualsBrowser } from "./testTheoryDanishVisualsBrows
 import { assertTheoryCompleteVisualsBrowser } from "./testTheoryCompleteVisualsBrowser.mjs";
 import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBrowser.mjs";
 
+import { assertEkgIntroBrowser } from "./testEkgIntroBrowser.mjs";
+
 const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const root = resolve("dist");
 const port = Number(process.env.BROWSER_AUDIT_PORT || 4173);
@@ -290,6 +292,7 @@ async function run() {
         throw error;
       } finally { await context.close(); }
     }
+    await assertEkgIntroBrowser(browser, origin, "chromium", theoryPreview);
     await assertProfileBootstrapBrowser(browser, origin, "chromium", theoryPreview);
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
@@ -315,6 +318,7 @@ async function run() {
     if (theoryPreview) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertEkgIntroBrowser(safariEngine, origin, "webkit");
         await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
         await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryPreview);
         await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");

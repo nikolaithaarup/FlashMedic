@@ -57,6 +57,7 @@ import DrugCalcHomeScreen from "../src/features/drugCalc/DrugCalcHomeScreen";
 import { DrugCalcPracticeScreen } from "../src/features/drugCalc/DrugCalcPracticeScreen";
 import { DrugCalcTheoryScreen } from "../src/features/drugCalc/DrugCalcTheoryScreen";
 import { EkgImageDrillScreen } from "../src/features/ekgTraining/EkgImageDrillScreen";
+import { EkgIntroScreen } from "../src/features/ekgTraining/EkgIntroScreen";
 import { EkgTrainingHomeScreen } from "../src/features/ekgTraining/EkgTrainingHomeScreen";
 import { EkgRhythmTrainerScreen } from "../src/features/ekgTraining/EkgRhythmTrainerScreen";
 import { buildEkgInteractiveImageDrillPool } from "../src/features/ekgTraining/ekgImageDrills";
@@ -117,6 +118,7 @@ type Screen =
   | "weeklyWord"
   | "contact"
   | "ekgTrainingHome"
+  | "ekgIntro"
   | "ekgRhythmTrainer"
   | "ekgImageDrill"
   | "bloodGasTrainingHome"
@@ -144,6 +146,7 @@ const SCREEN_PATHS: Record<Screen, string> = {
   weeklyWord: "/#/weekly/word",
   contact: "/#/contact",
   ekgTrainingHome: "/#/ekg",
+  ekgIntro: "/#/ekg/intro",
   ekgRhythmTrainer: "/#/ekg/rhythm",
   ekgImageDrill: "/#/ekg/images",
   bloodGasTrainingHome: "/#/vgas",
@@ -170,7 +173,7 @@ function desktopDestination(screen: Screen): DesktopDestination {
   if (screen.startsWith("weekly")) return "challenges";
   return ({ theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
 }
-const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
+const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
 const PATH_SCREENS = new Map(
   Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen as Screen]),
@@ -181,6 +184,7 @@ function screenForBrowserLocation(): Screen {
   const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
   if (!THEORY_PREVIEW_ENABLED && exact === "theory") return "home";
+  if (!THEORY_PREVIEW_ENABLED && exact === "ekgIntro") return "ekgTrainingHome";
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
   return exact ?? "home";
 }
@@ -336,7 +340,7 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const nextScreen = ownedState && (THEORY_PREVIEW_ENABLED || state.screen !== "theory") ? state.screen! : screenForBrowserLocation();
+      const nextScreen = ownedState && (THEORY_PREVIEW_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
@@ -1598,6 +1602,7 @@ export default function Index() {
         imageDrillLoading={loadingCards}
         onBack={() => navigateBack("home")}
         onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")}
+        onStartIntro={THEORY_PREVIEW_ENABLED ? () => setScreen("ekgIntro") : undefined}
         onStartImageDrill={() => setScreen("ekgImageDrill")}
       />
     );
@@ -1624,6 +1629,10 @@ export default function Index() {
 
   if (screen === "bloodGasPatternTrainer") {
     return <BloodGasPatternTrainerScreen onResult={(correct, total) => recordModule("vgas", correct, total)} onBack={() => navigateBack("bloodGasTrainingHome")} />;
+  }
+
+  if (screen === "ekgIntro" && THEORY_PREVIEW_ENABLED) {
+    return <EkgIntroScreen onBack={() => navigateBack("ekgTrainingHome")} onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")} />;
   }
 
   if (screen === "ekgRhythmTrainer") {
