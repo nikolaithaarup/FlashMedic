@@ -6,17 +6,17 @@ import { CONDUCTION_STAGE_LABELS, CONDUCTION_TARGETS, STAGE_FOCUS, conductionDes
 export type { ConductionDiagramProps, ConductionTarget } from "./conductionDiagramModel";
 
 /** Published anatomy with independent, cue-driven highlight overlays. */
-export function ConductionDiagram({ stage, reducedMotion = false, interactive = false, selected, onSelect, compact = false }: ConductionDiagramProps) {
-  const electrical = interactive || !["overview", "atria", "contraction"].includes(stage);
+export function ConductionDiagram({ stage, ventricularActivation = false, reducedMotion = false, interactive = false, selected, onSelect, compact = false }: ConductionDiagramProps) {
+  const electrical = interactive || !ventricularActivation && !["overview", "atria", "contraction"].includes(stage);
   const asset = illustrations[electrical ? "heart-conduction" : "heart-internal"];
-  const description = conductionDescription(stage, interactive, selected);
+  const description = ventricularActivation ? "Elektrisk aktivering af begge hjertekamres muskelceller." : conductionDescription(stage, interactive, selected);
   const attributes = Platform.OS === "web" ? { dataSet: { stage, interactive, motion: "static", reducedMotion } } : {};
   return <View style={[s.wrap, compact && s.compact]}>
     <View style={s.orientation} accessible={false}><Text style={s.orientationText}>Patientens højre</Text><Text style={s.orientationText}>Patientens venstre</Text></View>
     <View {...attributes} testID="narration-conduction-diagram" accessibilityLabel={description}
       style={s.figure}>
       <Image source={asset.image} resizeMode="contain" accessibilityLabel={asset.alt} testID="narration-source-art" style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} />
-      {!interactive && STAGE_FOCUS[stage].map(({ x, y, radius }, i) => <View key={i}
+      {!interactive && STAGE_FOCUS[ventricularActivation ? "contraction" : stage].map(({ x, y, radius }, i) => <View key={i}
         accessible={false} pointerEvents="none" style={[s.focus, { left: `${x-radius}%`, top: `${y-radius*383/460}%`,
           width: `${radius*2}%`, aspectRatio: 1, borderColor: stage === "contraction" ? "#087C70" : "#B44D00",
           backgroundColor: stage === "contraction" ? "#00D6AB33" : "#FFC10033" }]} />)}
@@ -27,7 +27,7 @@ export function ConductionDiagram({ stage, reducedMotion = false, interactive = 
         <View style={[s.marker, selected === target.id && s.selected]}><Text style={s.markerText}>{target.number}</Text></View>
       </Pressable>)}
     </View>
-    {!interactive && <Text style={s.stageLabel}>{CONDUCTION_STAGE_LABELS[stage]}</Text>}
+    {!interactive && <Text style={s.stageLabel}>{ventricularActivation ? "Elektrisk aktivering af hjertekamrene" : CONDUCTION_STAGE_LABELS[stage]}</Text>}
     <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.attribution.sourceUrl).catch(() => undefined)}>
       <Text style={s.credit}>Servier Medical Art · CC BY 4.0 ↗</Text>
     </Pressable>
