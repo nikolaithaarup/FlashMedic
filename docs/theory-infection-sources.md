@@ -49,3 +49,7 @@ The questions use three or four short options/items and explicit situations. Han
 ## Verification
 
 `node --import tsx scripts/testTheoryAssessmentInfectionContent.ts` imports this subject directly alongside Patientvurdering and checks all deterministic keys against independently written positive and misconception responses. It additionally checks exact retained lesson coverage and levels, per-item source/revision links, image variety, incomplete classification gating and oral self-assessment. Public theory remains held; shared question grading, old study records, authentication and release flags are untouched.
+
+## Microbiology expansion — 17 December 2026
+
+Four additional short steps and one formative question distinguish bacterial cells, host-dependent virus replication, fungi/parasites and selection of resistant bacteria. Four published microscopy images replace the animal cell example and extend the visual sequence. See the [microscopy licence records](THEORY_CLINICAL_PHOTOS.md#mikrobiologi-tilføjet-17-december-2026). Newly checked sources: [SSI MRSA](https://antibiotika.ssi.dk/resistens/resistente-bakterier/mrsa), [OpenStax Drug Resistance](https://openstax.org/books/microbiology/pages/14-5-drug-resistance). Old step and question IDs, final assessment and scope remain unchanged. Resistens is a microbial property, not patient tolerance or a visible colour finding. This is general knowledge, not an organism-specific ambulance procedure.

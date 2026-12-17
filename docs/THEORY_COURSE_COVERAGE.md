@@ -16,7 +16,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Implemented guided material
 
-27 subjects, 185 topics (158 Elev, 24 Behandler, 3 Paramediciner), 1001 learning steps, 895 distinct questions, 498 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 185 topics (158 Elev, 24 Behandler, 3 Paramediciner), 1005 learning steps, 896 distinct questions, 500 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
 276 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
@@ -102,7 +102,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Hjertestop og genoplivning / Hvad gør HLR effektiv? | 5 | 4 | choice, multi, oral, scale | heart-internal, resp-lungs | Independent review required |
 | Hjertestop og genoplivning / Stødbar og ikke-stødbar rytme | 5 | 4 | choice, classify, multi, oral | heart-conduction, heart-internal | Independent review required |
 | Hjertestop og genoplivning / Fordybelse: efter genoprettet cirkulation | 5 | 4 | choice, multi, oral, short | heart-internal, resp-alveoli, neuro-brain | Independent review required |
-| Infektion og hygiejne / Mikroorganismer møder kroppens forsvar | 6 | 4 | choice, classify, multi, oral | body-cell, skin-epidermis, clinical-leg-redness | Independent review required |
+| Infektion og hygiejne / Mikroorganismer møder kroppens forsvar | 10 | 4 | choice, classify, multi, oral | microbe-staphylococci, microbe-influenza, microbe-candida, microbe-phagocytosis, skin-epidermis, clinical-leg-redness | Independent review required |
 | Infektion og hygiejne / Bryd smittekæden under arbejdet | 5 | 4 | choice, classify, multi, oral, order | skin-servier, resp-airways | Independent review required |
 | Infektion og hygiejne / Infektion med tegn på organpåvirkning | 6 | 4 | choice, match, multi, oral | neuro-brain, renal-kidney, 1 diagrams | Independent review required |
 | Infektion og hygiejne / Meningitis og meningokoksygdom | 6 | 4 | choice, match, multi, oral | neuro-brain-sagittal, 2 diagrams, 1 branching cases / observation panels | Independent review required |

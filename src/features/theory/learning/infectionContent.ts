@@ -6,6 +6,8 @@ const ap = "https://openstax.org/books/anatomy-and-physiology-2e/pages/";
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "clinical"): Source => ({ id, title, url, scope, checked });
 const S = {
   microbes: source("infection-os-microbes", "OpenStax · Types of Microorganisms, 1.3", "https://openstax.org/books/microbiology/pages/1-3-types-of-microorganisms", "physiology"),
+  mrsa: { id: "infection-ssi-mrsa", title: "SSI · MRSA, resistens og bærertilstand", url: "https://antibiotika.ssi.dk/resistens/resistente-bakterier/mrsa", scope: "clinical", checked: "2026-12-17" } satisfies Source,
+  resistance: { id: "infection-os-resistance", title: "OpenStax · Drug Resistance, 14.5", url: "https://openstax.org/books/microbiology/pages/14-5-drug-resistance", scope: "physiology", checked: "2026-12-17" } satisfies Source,
   colonisation: source("infection-cdc-colonisation", "CDC · Infection Control: glossary", "https://www.cdc.gov/infection-control/hcp/isolation-precautions/glossary.html"),
   disease: source("infection-os-disease", "OpenStax · Characteristics of Infectious Disease, 15.1", "https://openstax.org/books/microbiology/pages/15-1-characteristics-of-infectious-disease"),
   innate: source("infection-os-innate", "OpenStax · Barrier Defenses and the Innate Immune Response, 21.2", ap + "21-2-barrier-defenses-and-the-innate-immune-response", "physiology"),
@@ -32,13 +34,42 @@ export const infectionSubject: LearningSubject = {
     {
       id: "infection-microbes", title: "Mikroorganismer møder kroppens forsvar",
       objective: "Skeln mellem mikroorganismer, kolonisation og infektion, og forklar medfødt og adaptivt forsvar.",
-      minutes: 7, level: "Elev", legacyLessonIds: ["clinical-microbes"],
+      minutes: 10, level: "Elev", legacyLessonIds: ["clinical-microbes"],
       steps: [
         {
-          id: "infection-microbes-types", title: "En bakterie og en virus arbejder forskelligt",
-          body: ["Bakterier er celler. Virus består ikke af celler og bruger en værtscelles processer til at danne nye viruspartikler. Svampe og parasitter kan også give infektion.", "Antibiotika rettet mod bakterier behandler ikke selve virusset. Feber eller hoste fortæller heller ikke alene, hvilken mikroorganisme der er årsag."],
-          sourceIds: [S.microbes.id, S.antibiotics.id, S.disease.id],
-          illustration: { id: "body-cell", focus: ["membrane", "cytoplasm"], caption: "Dyrecellen er et eksempel på en mulig værtscelle." },
+          id: "infection-microbes-types", title: "Bakteriens egen celle",
+          body: ["En bakterie er en encellet organisme uden cellekerne. Den har cellemembran, genetisk materiale og ribosomer, så den kan danne egne proteiner. Mange bakterier har en cellevæg; det er blandt andet et mål for visse antibiotika.", "Stafylokokker er runde bakterier (kokker). De kan findes på huden uden sygdom, men kan også give infektion, fx når hudbarrieren brydes."],
+          sourceIds: [S.microbes.id, S.mrsa.id],
+          illustration: { id: "microbe-staphylococci", caption: "Scanningselektronmikroskopi. Bakterierne er små i forhold til den hvide blodcelle." },
+        },
+        {
+          id: "infection-microbes-virus", title: "Virus bruger værtscellen",
+          body: ["En viruspartikel har arvemateriale i en proteinkapsel og hos nogle virus også en membran. Virus har ikke eget proteinsynteseapparat. Når virus kommer ind i en modtagelig celle, kan cellens processer bruges til at danne nye viruspartikler.", "Influenza er et eksempel på en virusinfektion i luftvejene. Antibakterielle antibiotika rammer ikke selve virusset. Feber eller hoste afslører ikke alene årsagen."],
+          sourceIds: [S.microbes.id, S.antibiotics.id],
+          illustration: { id: "microbe-influenza", caption: "Influenzavirus A i transmissionselektronmikroskop. Forstørrelsen er ikke den samme som på bakteriebilledet." },
+        },
+        {
+          id: "infection-microbes-fungi", title: "Svampe er også celler",
+          body: ["Svampeceller har cellekerne. Nogle svampe lever som gærceller, andre vokser som tråde. Candida kan indgå i normalfloraen, men kan også give infektion, især under bestemte forhold hos værten.", "Parasitter dækker blandt andet encellede organismer og flercellede orme. Organismernes forskelle er vigtige for at forstå smitte og hvorfor behandlinger ikke er ens."],
+          sourceIds: [S.microbes.id, S.disease.id],
+          illustration: { id: "microbe-candida", caption: "Candida albicans: runde gærceller og pseudohyfer i et opspytpræparat. Fundet beviser ikke alene infektion." },
+        },
+        {
+          id: "infection-microbes-resistance", title: "Resistens sidder i mikroorganismen",
+          body: ["Ved antibiotikaresistens tåler bakterier et antibiotikum, der ellers kan hæmme eller dræbe følsomme bakterier. Antibiotikaeksponering kan selektere resistente bakterier, så de udgør en større del af populationen. Resistens er ikke det samme som, at patientens krop har vænnet sig til antibiotika.", "MRSA er resistente stafylokokker. En bærer behøver ikke at være syg. Følg relevante infektionshygiejniske instrukser, uanset om der er symptomer."],
+          sourceIds: [S.resistance.id, S.mrsa.id, S.nir.id],
+          illustration: { id: "microbe-phagocytosis", caption: "En hvid blodcelle optager MRSA-bakterier. Resistens er en egenskab hos bakterierne, ikke et synligt farvefund." },
+        },
+        {
+          id: "infection-microbes-resistance-check", title: "Hvem er resistent?",
+          body: [], sourceIds: [S.resistance.id, S.mrsa.id],
+          check: {
+            id: "theory-infection-resistance-selection", kind: "choice",
+            prompt: "Efter antibiotikaeksponering er en større andel af bakterierne resistente. Hvilken forklaring passer?",
+            options: [{ id: "host", text: "Patienten har vænnet sig til antibiotika" }, { id: "selection", text: "Følsomme bakterier hæmmes, mens resistente kan overleve og formere sig" }, { id: "virus", text: "Bakterierne er blevet til virus" }],
+            correct: "selection", explanation: "Antibiotika kan selektere bakterier med resistensegenskaber. Det er mikroorganismen, ikke patientens krop, som er resistent over for lægemidlet.",
+            concept: "Selektion af resistente bakterier", revisitStepId: "infection-microbes-resistance", sourceIds: [S.resistance.id, S.mrsa.id],
+          },
         },
         {
           id: "infection-microbes-colonisation", title: "Et fund er ikke automatisk sygdom",
@@ -100,8 +131,8 @@ export const infectionSubject: LearningSubject = {
           concept: "Samarbejde i immunforsvaret", revisitStepId: "infection-microbes-adaptive", sourceIds: [S.innate.id, S.adaptive.id, S.antibodies.id],
         },
       ],
-      sources: sources("microbes", "colonisation", "disease", "innate", "skinFindings", "adaptive", "antibodies", "antibiotics", "nir", "prehospital"),
-      review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem kolonisation, asymptomatisk infektion og sygdom. Dyrecellen er kun et værtscelleeksempel, aldrig en bakteriefigur. Barrierer er en del af det medfødte forsvar; kategoriseringsopgaven adskiller fysisk barriere og medfødte celler af pædagogiske grunde."] },
+      sources: sources("microbes", "mrsa", "resistance", "colonisation", "disease", "innate", "skinFindings", "adaptive", "antibodies", "antibiotics", "nir", "prehospital"),
+      review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem kolonisation, asymptomatisk infektion og sygdom. Mikroskopifigurerne har forskellige forstørrelser; farvelægning er ikke naturlig farve, og resistens kan ikke ses på figuren. Barrierer er en del af det medfødte forsvar; kategoriseringsopgaven adskiller fysisk barriere og medfødte celler af pædagogiske grunde."] },
     },
     {
       id: "infection-control", title: "Bryd smittekæden under arbejdet",

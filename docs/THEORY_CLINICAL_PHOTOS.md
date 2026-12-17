@@ -31,3 +31,16 @@ Integreret uden nye emner eller ændrede svarnøgler:
 - `infection-microbes-innate`: `clinical-leg-redness`. Billedtekst: **“Rødme er ét fund. Varme, ømhed, tidsforløb og almen tilstand må undersøges; farven alene beviser ikke infektion.”** OpenStax-kilden om inflammation er bevaret, og Lægehåndbogens kliniske kilde er knyttet til billedtekstens vurderingsprincip.
 
 Brug originalt billedforhold og den eksisterende forstørrelse. Fotografierne supplerer mekanismediagrammer; de erstatter ikke anatomiske forklaringer eller et bredere udvalg af hudtoner. Billed- og kildekontrollen er AI-assisteret og udgør ikke uafhængig klinisk eller juridisk godkendelse. Endelig faglig billedudvælgelse og den beskyttede builds visning/offlinefunktion kontrolleres ved integration.
+
+## Mikrobiologi, tilføjet 17. december 2026
+
+Fire publicerede mikroskopiske billeder, integreret i `infection-microbes`. Billederne har forskellige forstørrelser; farvelagte billeder viser ikke organismers naturlige farve. Ingen bruges til at stille diagnose eller bestemme resistens.
+
+| Lokal fil | Ophav og original | Licens | Ændring |
+| --- | --- | --- | --- |
+| `microbe-staphylococci.jpg` | [Staphylococcus aureus Bacteria.jpg](https://commons.wikimedia.org/wiki/File:Staphylococcus_aureus_Bacteria.jpg) · NIAID/NIH | Public domain | Uændret (299×199). |
+| `microbe-influenza.jpg` | [Influenza A virus – early passage TEM PHIL 279 lores.jpg](https://commons.wikimedia.org/wiki/File:Influenza_A_virus_-_early_passage_TEM_PHIL_279_lores.jpg) · CDC/Dr. Erskine Palmer | Public domain | Uændret (642×500). |
+| `microbe-candida.jpg` | [Candida albicans 1964.jpg](https://commons.wikimedia.org/wiki/File:Candida_albicans_1964.jpg) · CDC | CC0 1.0 | Uændret (700×460). |
+| `microbe-phagocytosis.jpg` | [White blood cell with MRSA.jpg](https://commons.wikimedia.org/wiki/File:White_blood_cell_with_MRSA.jpg) · NIAID/NIH | Public domain | Nedskaleret til 1051×1100, JPEG-genkodet, uden beskæring; original SHA-256 `92a639e6305cd8b398b75481d81184e60af495a17633dc3bba2e19ef45df6a93`. |
+
+Filenes lokale integritet, danske titler og alttekster er registreret i `clinicalPhotoIllustrations.ts`. Resistensafsnittet bruger [SSI: MRSA](https://antibiotika.ssi.dk/resistens/resistente-bakterier/mrsa) og [OpenStax: Drug Resistance](https://openstax.org/books/microbiology/pages/14-5-drug-resistance). Uafhængig klinisk og pædagogisk vurdering afventer.
