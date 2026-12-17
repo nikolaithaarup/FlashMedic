@@ -1,0 +1,170 @@
+import React, { useState } from "react";
+import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { ColorTokens as C } from "../../../constants/theme";
+import { PrimaryButton, SecondaryButton, Screen, SelectableChoice, SetupDialog, ToolPageHeader } from "../../ui/primitives";
+import { ConductionDiagram } from "../theory/narration/ConductionDiagram";
+import { heartNarrationStages } from "../theory/narration/content";
+import { EcgTeachingTrace } from "../theory/learning/EcgTeachingTrace";
+import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
+import { ekgIntroSteps, ekgIntroSources, type IntroVisual } from "./ekgIntroContent";
+import { ekgIntroVisuals } from "./ekgIntroVisuals";
+
+function ConductionWalkthrough({ compact }: { compact: boolean }) {
+  const [index, setIndex] = useState(0);
+  const stage = heartNarrationStages[index];
+  return <View style={s.visual} testID="ekg-intro-conduction">
+    <ConductionDiagram stage={stage.id} compact={compact} reducedMotion />
+    <Text style={s.caption}>Skematisk forløb · ikke i virkelig tid</Text>
+    <Text style={s.takeaway} accessibilityLiveRegion="polite">{stage.takeaway}</Text>
+    <View style={s.controls}>
+      <SecondaryButton label="‹" accessibilityHint="Forrige del af ledningssystemet" disabled={index === 0} onPress={() => setIndex(i => i - 1)} testID="ekg-conduction-prev" style={s.smallButton} />
+      <Text style={s.counter}>{index + 1} / {heartNarrationStages.length}</Text>
+      <SecondaryButton label={index === heartNarrationStages.length - 1 ? "Gentag" : "Følg impulsen ›"} onPress={() => setIndex(i => (i + 1) % heartNarrationStages.length)} testID="ekg-conduction-next" style={s.flexButton} />
+    </View>
+  </View>;
+}
+
+// Source-coordinate brackets on the reviewed raster, not inferred diagnostic
+// calipers. Dimensions match the exact derivatives recorded in the source doc.
+const guideRegions: Record<string, { from: number; to: number; y: number; label: string }[]> = {
+  grid: [{ from: 8/491, to: 59/491, y: 0.48, label: "5 små tern" }],
+  "p-wave": [{ from: 199/491, to: 229/491, y: 0.53, label: "P" }],
+  pr: [{ from: 199/491, to: 242/491, y: 0.83, label: "PR" }],
+  qrs: [{ from: 242/491, to: 269/491, y: 0.83, label: "QRS" }],
+  regularity: [{ from: 81/1598, to: 274/1598, y: 0.15, label: "RR" }, { from: 274/1598, to: 467/1598, y: 0.15, label: "RR" }],
+};
+
+function PublishedVisual({ kind, compact, stepId }: { kind: Exclude<IntroVisual, "conduction" | "waves">; compact: boolean; stepId: string }) {
+  const asset = ekgIntroVisuals[kind];
+  const [enlarged, setEnlarged] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const regions = guideRegions[stepId];
+  const count = stepId === "rate";
+  const maxHeight = compact ? (kind === "detail" ? 144 : 200) : 325;
+  return <View style={s.visual}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Forstør EKG" accessibilityHint={asset.alt} onPress={() => setEnlarged(true)}
+      testID="ekg-intro-enlarge" style={s.imageFrame}>
+      <View style={{ width: "100%", maxWidth: maxHeight * asset.ratio, aspectRatio: asset.ratio, position: "relative" }}>
+        <Image source={asset.source} resizeMode="contain" accessibilityLabel={asset.alt}
+          style={{ width: "100%", height: "100%" }} testID={"ekg-intro-image-" + kind} />
+        {guide && regions?.map(region => <View key={region.from} pointerEvents="none" style={[s.bracket, { left: `${region.from * 100}%`, width: `${(region.to-region.from)*100}%`, top: `${region.y*100}%` }]}>
+          <Text style={[s.bracketLabel, { width: region.label.length > 4 ? 56 : 26 }]}>{region.label}</Text>
+        </View>)}
+        {guide && count && [81,274,467,660,853,1046,1240,1434].map((x, i) => <View pointerEvents="none" key={x} style={[s.peak, { left: `${x/1598*100}%` }]}><Text style={s.peakText}>{i+1}</Text></View>)}
+      </View>
+      <View style={s.enlarge}><Feather name="maximize-2" size={17} color="#173842" /></View>
+    </Pressable>
+    <View style={s.creditRow}>
+      <Text style={s.caption}>{kind === "twelve" || kind === "leadII" ? "Optaget EKG · 25 mm/s · 10 mm/mV" : kind === "strip" ? "Illustreret strimmel · 6 sek. · 25 mm/s" : "Nærbillede · 25 mm/s"}</Text>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.url).catch(() => undefined)} style={s.creditLink}><Text style={s.credit}>{asset.credit} ↗</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.licenseUrl).catch(() => undefined)} style={s.creditLink}><Text style={s.credit}>Licens ↗</Text></Pressable>
+    </View>
+    {(regions || count) && <Pressable accessibilityRole="button" accessibilityState={{ selected: guide }} onPress={() => setGuide(v => !v)} style={s.guideAction} testID="ekg-intro-measure-guide"><Feather name={guide ? "eye-off" : "eye"} size={16} color={C.accent.focus} /><Text style={s.link}>{guide ? "Skjul markeringer" : count ? "Vis QRS-markeringer" : "Vis målepunkter"}</Text></Pressable>}
+    {guide && (regions || count) && <Text accessibilityLiveRegion="polite" style={s.caption}>{count ? "Otte R-takker er markeret." : stepId === "grid" ? "Ét stort tern spænder over fem små." : stepId === "regularity" ? "RR: fra R-tak til næste R-tak." : stepId === "p-wave" ? "P-takken ligger før QRS." : stepId === "pr" ? "PR: fra P-takkens start til QRS-start." : "QRS: fra kompleksets start til slut."} Markeringerne er skematiske.</Text>}
+    {enlarged && <FullscreenEkgImageModal visible imageSource={asset.source} rotate={false} onClose={() => setEnlarged(false)} />}
+  </View>;
+}
+
+export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () => void; onStartRhythmTrainer: () => void }) {
+  const { width, height } = useWindowDimensions();
+  const wide = width >= 980;
+  const compact = !wide || height < 740;
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [sources, setSources] = useState(false);
+  const done = index === ekgIntroSteps.length;
+  const step = ekgIntroSteps[index];
+  const answer = step ? answers[step.id] : undefined;
+  const selected = answer === undefined ? undefined : step?.check?.options[answer];
+  const canAdvance = !step?.check || selected?.correct === true;
+  const next = () => { if (!done && canAdvance) setIndex(i => i + 1); };
+  return <Screen width="wide" backgroundVariant="quiet" testID="ekg-intro-screen" contentContainerStyle={s.content}
+    footerPlacement="bottom" footer={<View style={s.footer}>
+      <SecondaryButton label="Forrige" onPress={() => setIndex(i => Math.max(0, i - 1))} disabled={index === 0} testID="ekg-intro-prev" style={s.prev} />
+      <PrimaryButton label={done ? "Til EKG-træning" : index === ekgIntroSteps.length - 1 ? "Afslut" : "Næste trin"} onPress={done ? onBack : next}
+        disabled={!done && !canAdvance} testID="ekg-intro-next" style={s.flexButton} />
+    </View>}>
+    <ToolPageHeader compact title="Grundlæggende EKG" backLabel="Tilbage til EKG-træning" onBack={onBack}
+      action={<Pressable accessibilityRole="button" accessibilityLabel="Kilder og faglig afgrænsning" style={s.info} onPress={() => setSources(true)}><Feather name="info" color={C.accent.focus} size={22} /></Pressable>} />
+    <View style={s.progressRow}><Text style={s.kicker}>ELEV · RYTMEANALYSE</Text><Text style={s.caption}>{done ? "Gennemgået" : "Trin " + (index + 1) + "/" + ekgIntroSteps.length}</Text></View>
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: ekgIntroSteps.length, now: index }} style={s.progress}>
+      {ekgIntroSteps.map((item, i) => <View key={item.id} style={[s.segment, i <= index && s.activeSegment]} />)}
+    </View>
+    {done ? <View style={s.summary} testID="ekg-intro-summary">
+      <Text accessibilityRole="header" style={s.title}>Din faste rytmeanalyse</Text>
+      {["Kontrollér signal, hastighed og kalibrering.", "Bestem frekvens og regelmæssighed.", "Se efter P-takker og P-QRS-relation.", "Mål PR-interval og QRS-bredde.", "Beskriv rytmen og vurder patienten."].map((line, i) => <View key={line} style={s.summaryRow}><Text style={s.number}>{i + 1}</Text><Text style={s.body}>{line}</Text></View>)}
+      <Text style={s.caption}>Gennemgangen giver ikke dokumentation for klinisk kompetence.</Text>
+      <PrimaryButton label="Prøv guidet rytmeanalyse" onPress={onStartRhythmTrainer} testID="ekg-intro-game" />
+      <SecondaryButton label="Gentag gennemgangen" onPress={() => { setAnswers({}); setIndex(0); }} testID="ekg-intro-restart" />
+    </View> : <View style={[s.lesson, wide && s.wideLesson]} testID={"ekg-intro-step-" + step.id}>
+      <View style={[s.copy, wide && s.column]}>
+        <Text accessibilityRole="header" style={s.title}>{step.title}</Text>
+        <Text style={s.body}>{step.body}</Text>
+        {wide && step.check && <Check step={step} selected={answer} setAnswer={i => setAnswers(a => ({ ...a, [step.id]: i }))} />}
+      </View>
+      <View style={[s.picture, wide && s.column]}>
+        {step.visual === "conduction" ? <ConductionWalkthrough compact={compact} /> : step.visual === "waves" ? <EcgTeachingTrace /> : <PublishedVisual key={step.id} kind={step.visual} compact={compact} stepId={step.id} />}
+      </View>
+      {!wide && step.check && <Check step={step} selected={answer} setAnswer={i => setAnswers(a => ({ ...a, [step.id]: i }))} />}
+    </View>}
+    <SetupDialog visible={sources} title="Kilder og faglig afgrænsning" onClose={() => setSources(false)} testID="ekg-intro-sources">
+      <Text style={s.body}>Voksen-EKG · grundprincipper for rytmeanalyse, ikke en lokal behandlingsinstruks. Materialet er kildekontrolleret, men afventer uafhængig klinisk og pædagogisk vurdering.</Text>
+      {ekgIntroSources.map(source => <Pressable style={s.creditLink} key={source.url} accessibilityRole="link" onPress={() => void Linking.openURL(source.url).catch(() => undefined)}><Text style={s.link}>{source.title} ↗</Text></Pressable>)}
+    </SetupDialog>
+  </Screen>;
+}
+
+function Check({ step, selected, setAnswer }: { step: (typeof ekgIntroSteps)[number]; selected?: number; setAnswer: (i: number) => void }) {
+  const check = step.check!;
+  const option = selected === undefined ? undefined : check.options[selected];
+  return <View style={s.check} testID="ekg-intro-check">
+    <Text style={s.prompt}>{check.prompt}</Text>
+    {check.options.map((answer, i) => <SelectableChoice key={i} variant="row" label={answer.label} state={selected === i ? answer.correct ? "correct" : "incorrect" : "default"}
+      onPress={() => setAnswer(i)} testID={"ekg-intro-answer-" + i} style={s.choice} />)}
+    {option && <Text accessibilityLiveRegion="polite" testID="ekg-intro-feedback" style={[s.feedback, !option.correct && s.retry]}>{option.correct ? "Korrekt. " : "Prøv igen. "}{option.feedback}</Text>}
+  </View>;
+}
+
+const s = StyleSheet.create({
+  content: { paddingBottom: 8, flexGrow: 1 },
+  progressRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  kicker: { color: C.accent.focus, fontSize: 11, fontWeight: "700" },
+  caption: { color: C.text.secondary, fontSize: 12, lineHeight: 16 },
+  progress: { flexDirection: "row", gap: 3, marginTop: 6, marginBottom: 14 },
+  segment: { flex: 1, height: 4, backgroundColor: "#577581", borderRadius: 2 },
+  activeSegment: { backgroundColor: C.accent.focus },
+  lesson: { gap: 10, paddingVertical: 6, flexGrow: 1, justifyContent: "center" },
+  wideLesson: { flexDirection: "row", alignItems: "center", gap: 28 },
+  column: { flex: 1, minWidth: 0 },
+  copy: { gap: 7 }, picture: { minWidth: 0 }, title: { color: C.text.primary, fontSize: 22, lineHeight: 27, fontWeight: "700" },
+  body: { color: C.text.primary, fontSize: 15, lineHeight: 21, flexShrink: 1 },
+  visual: { gap: 4, width: "100%", alignSelf: "center", alignItems: "center" },
+  takeaway: { color: C.text.primary, textAlign: "center", fontSize: 14, lineHeight: 19, minHeight: 38 },
+  controls: { flexDirection: "row", gap: 8, width: "100%", alignItems: "center" },
+  smallButton: { width: 48, minHeight: 44, paddingHorizontal: 0 },
+  counter: { color: C.text.secondary, fontSize: 13 },
+  flexButton: { flex: 1, minHeight: 48 },
+  imageFrame: { width: "100%", backgroundColor: "#FFFFFF", borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  bracket: { position: "absolute", borderBottomWidth: 2, borderLeftWidth: 2, borderRightWidth: 2, borderColor: "#075E66", height: 9, alignItems: "center" },
+  bracketLabel: { position: "absolute", top: 9, textAlign: "center", fontSize: 10, lineHeight: 13, fontWeight: "700", color: "#07505A", backgroundColor: "#F1FFFE" },
+  peak: { position: "absolute", top: "6%", marginLeft: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: "#07505A", alignItems: "center", justifyContent: "center" },
+  peakText: { color: "white", fontWeight: "700", fontSize: 10 },
+  guideAction: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 44, alignSelf: "stretch" },
+  enlarge: { position: "absolute", bottom: 3, right: 3, width: 32, height: 32, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: "#ECF5F5E8" },
+  creditRow: { width: "100%", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  creditLink: { minHeight: 34, justifyContent: "center" },
+  credit: { color: C.accent.focus, fontSize: 11, lineHeight: 16 },
+  link: { color: C.accent.focus, fontSize: 14, lineHeight: 20 },
+  check: { gap: 3, marginTop: 3 },
+  prompt: { color: C.text.primary, fontSize: 15, fontWeight: "700", lineHeight: 21, marginBottom: 3 },
+  choice: { minHeight: 44, paddingVertical: 5 },
+  feedback: { color: "#B7F4D6", fontSize: 14, lineHeight: 20, paddingTop: 3 },
+  retry: { color: "#FFE1A8" },
+  info: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  footer: { flexDirection: "row", gap: 8, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border.divider },
+  prev: { minWidth: 88, minHeight: 48 },
+  summary: { gap: 12, paddingVertical: 12, maxWidth: 580, alignSelf: "center", width: "100%" },
+  summaryRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  number: { color: C.accent.focus, fontSize: 18, fontWeight: "700", minWidth: 20 },
+});

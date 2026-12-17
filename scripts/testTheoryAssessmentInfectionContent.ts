@@ -10,7 +10,11 @@ import type { LearningQuestion } from "../src/features/theory/learning/types";
 // Import content directly: this fixture also runs before catalogue registration.
 // Preserve the original batch fixtures; integrated cases have their own independent expectations.
 const originalAssessmentTopics = new Set(["assessment-abcde", "assessment-history", "assessment-monitoring", "assessment-oxygen-delivery"]);
-const subjects = [{ ...assessmentSubject, topics: assessmentSubject.topics.filter(topic => originalAssessmentTopics.has(topic.id)) }, infectionSubject];
+const originalInfectionTopics = new Set(["infection-microbes", "infection-control", "infection-sepsis"]);
+const subjects = [
+  { ...assessmentSubject, topics: assessmentSubject.topics.filter(topic => originalAssessmentTopics.has(topic.id)) },
+  { ...infectionSubject, topics: infectionSubject.topics.filter(topic => originalInfectionTopics.has(topic.id)) },
+];
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 const topicIds = new Set(subjects.flatMap(subject => subject.topics.map(topic => topic.id)));
@@ -40,7 +44,7 @@ for (const subject of subjects) {
       assert.equal(new URL(source.url).protocol, "https:");
       // The later clinical photograph adds one separately dated source;
       // historical source checks keep their original dates.
-      assert.equal(source.checked, source.id === "infection-lh-skin-findings" ? "2026-12-15" : "2026-12-14");
+      assert.equal(source.checked, source.id === "infection-lh-skin-findings" ? "2026-12-15" : ["infection-ssi-mrsa", "infection-os-resistance"].includes(source.id) ? "2026-12-17" : "2026-12-14");
     }
     for (const step of topic.steps) {
       assert.ok(!steps.has(step.id), "Duplicate step " + step.id);
@@ -81,6 +85,7 @@ const fixtures: { id: string; accepted: Answer; misconception: Answer }[] = [
   { id: "theory-infection-inflammation-check", accepted: "inflammation", misconception: "bacteria" },
   { id: "theory-infection-defence-classify", accepted: { skin: "barrier", phagocyte: "innate-cell", memory: "adaptive" }, misconception: { skin: "barrier", phagocyte: "adaptive", memory: "innate-cell" } },
   { id: "theory-infection-colonisation-choice", accepted: "transmission", misconception: "always" },
+  { id: "theory-infection-resistance-selection", accepted: "selection", misconception: "host" },
   { id: "theory-infection-microbes-multi", accepted: ["host", "other"], misconception: ["host", "antibiotic-virus"] },
   { id: "theory-infection-handwashing-order", accepted: ["wash", "dry", "disinfect"], misconception: ["disinfect", "wash", "dry"] },
   { id: "theory-infection-hygiene-classify", accepted: { clean: "disinfect", wet: "wash-disinfect", faecal: "wash-disinfect" }, misconception: { clean: "disinfect", wet: "wash-disinfect", faecal: "disinfect" } },

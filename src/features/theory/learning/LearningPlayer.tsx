@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWi
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../../constants/theme";
 import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui/primitives";
+import { SlidePanel } from "../../../ui/SlidePanel";
 import type { Answer } from "../../patientCases/caseEngine";
 import { lessonById } from "../lessons";
 import type { Lesson } from "../types";
@@ -27,19 +28,24 @@ type Props = { subject: LearningSubject; topic: LearningTopic; route: LearningRo
 
 export function LearningPlayer({ subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
   const { width, height } = useWindowDimensions();
-  const wide = width >= 980;
+  const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
+  const availableWidth = stageSize?.width ?? width - 32;
+  const wide = availableWidth >= 850;
+  const shortStage = (stageSize?.height ?? height - 160) < 510;
   // Narrow text columns wrap earlier; retain readable text and reserve room
   // for captions/labels. The full original remains available in enlargement.
-  const compactIllustration = height < 835 || width < 390;
+  const compactIllustration = height < 835 || availableWidth < 355 || shortStage;
   const { progress, status, saveError, save, reload } = learning;
   const saved = progress.topics[topic.id];
   const stepIndex = Math.max(0, topic.steps.findIndex(step => step.id === (route.step ?? saved?.lastStepId)));
   const step = topic.steps[stepIndex];
   const assessmentMode = Boolean(route.assessment);
   const attempt = saved?.attempts.at(-1);
+  const assessmentAttemptId = assessmentMode ? attempt?.id : undefined;
   const [cursor, setCursor] = useState<number | null>(null);
   const initializedAttempt = useRef<string | null>(null);
   const [answer, setAnswer] = useState<Answer>(null);
+  const [submittedHere, setSubmittedHere] = useState<{ attemptId: string; questionId: string; correct: boolean } | null>(null);
   const [checkResult, setCheckResult] = useState<QuestionResult | null>(null);
   const [completedScenarioStep, setCompletedScenarioStep] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,6 +56,10 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const heading = useRef<Text>(null);
   const currentQuestion = assessmentMode && cursor !== null && cursor < topic.assessment.length ? topic.assessment[cursor] : undefined;
   const storedResult = currentQuestion && attempt?.results.find(result => result.questionId === currentQuestion.id);
+  // A second device can submit while this one has an uncommitted draft.
+  // Never label that draft as the answer which earned the stored result.
+  const visibleAnswer = !storedResult || (submittedHere && submittedHere.attemptId === assessmentAttemptId &&
+    submittedHere.questionId === storedResult.questionId && submittedHere.correct === storedResult.correct) ? answer : null;
   const showingResult = assessmentMode && cursor === topic.assessment.length;
   const result = assessmentMode ? storedResult : checkResult;
   const question = assessmentMode ? currentQuestion : step.check;
@@ -74,7 +84,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       const element = heading.current as unknown as HTMLElement | null;
       element?.focus?.({ preventScroll: true });
     }
-  }, [step.id, currentQuestion?.id, showingResult, assessmentMode]);
+  }, [step.id, currentQuestion?.id, showingResult, assessmentMode, assessmentAttemptId]);
   async function startAssessment() {
     if (locked.current || status !== "ready") return;
     locked.current = true; setBusy(true);
@@ -98,6 +108,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     if (!attempt || status !== "ready") return;
     locked.current = true; setBusy(true);
     try {
+      setSubmittedHere({ attemptId: attempt.id, questionId: question.id, correct: evaluated.correct });
       await save({ kind: "answer", topicId: topic.id, attemptId: attempt.id, result: evaluated,
         questionIds: topic.assessment.map(item => item.id), now: new Date().toISOString() });
     } finally { locked.current = false; setBusy(false); }
@@ -154,7 +165,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   </View>;
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
     <View style={s.top}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text style={s.backText}>{subject.title}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" accessibilityHint={subject.title} onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text numberOfLines={1} style={s.backText}>{subject.title}</Text></Pressable>
       <View style={s.tools}><Pressable accessibilityRole="button" accessibilityLabel={saved?.bookmark ? "Fjern bogmærke" : "Gem emne"} disabled={status !== "ready"}
         onPress={() => void save({ kind: "bookmark", topicId: topic.id, value: !saved?.bookmark, now: new Date().toISOString() })} style={s.icon}><Feather name="bookmark" size={19} color={saved?.bookmark ? C.accent.focus : "#A4B8C5"} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Emnets trin og begreber" onPress={() => setDialog("outline")} style={s.icon}><Feather name="list" size={20} color={C.accent.focus} /></Pressable>
@@ -165,9 +176,13 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       {topic.steps.map((item, index) => <View key={item.id} style={[s.segment, saved?.completedStepIds.includes(item.id) && s.segmentDone, position === index && s.segmentActive]} />)}
       <View style={[s.segment, savedState === "complete" && s.segmentDone, assessmentMode && s.segmentActive]} />
     </View>
-    <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, !wide && compactIllustration && s.compactStage, wide && s.desktopStage]} showsVerticalScrollIndicator>
+    <ScrollView ref={scroller} onLayout={event => {
+      const { width, height } = event.nativeEvent.layout;
+      if (width > 0 && height > 0) setStageSize(previous => previous?.width === width && previous.height === height ? previous : { width, height });
+    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
-      {assessmentMode ? showingResult ? <View style={s.result} testID="learning-result">
+      {assessmentMode ? <SlidePanel testID="learning-assessment-motion" identity={showingResult ? "result" : currentQuestion?.id ?? "intro"} order={cursor ?? -1} scope={topic.id + ":" + (assessmentAttemptId ?? "intro")}>
+        {showingResult ? <View style={s.result} testID="learning-result">
         <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
         <Text style={s.body}>{autoResults.filter(item => item.correct).length} af {autoResults.length} automatisk rettede svar er korrekte.</Text>
         {finalAttempt && topic.assessment.some(item => !finalAttempt.results.some(result => result.questionId === item.id)) && <Text style={s.note}>Emnet er opdateret siden dette forsøg. Tag emnetesten igen for at afprøve de nye spørgsmål.</Text>}
@@ -176,22 +191,25 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         {missedSteps.length > 0 && <View style={s.revision}><Text style={s.note}>Du mangler at gennemføre {missedSteps.length} læringstrin.</Text><SecondaryButton label="Fortsæt læringstrinene" onPress={() => moveToStep(topic.steps.findIndex(item => item.id === missedSteps[0].id))} /></View>}
         <SecondaryButton label="Prøv emnetesten igen" onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
         {legacy && <SecondaryButton label="Træn emnet i Spørgsmålsbanken" onPress={() => onPractice(legacy, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
+        {saved?.attempts.some(item => item.id.startsWith("fork-")) && <Text style={s.note}>Du har svaret forskelligt på samme test på to enheder. Begge besvarelser er gemt som separate forsøg.</Text>}
         <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
-      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={answer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
+      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
-      </View> : <View style={[s.lesson, !wide && (step.check || step.scenario) && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
-        <View style={[s.copy, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.copyColumn]}>
+      </View>}</SlidePanel> : <View style={[s.lesson, !wide && s.phoneLesson, !wide && (step.check || step.scenario || shortStage) && s.checkLesson, wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
+        <SlidePanel testID="learning-copy-motion" identity={step.id} order={stepIndex} scope={topic.id}
+          style={wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) ? s.copyColumn : undefined}
+          contentStyle={[s.copy, !wide && shortStage && s.compactCopy]}>
           <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
           {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
           {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
-        </View>
-        {step.illustration && <View style={[s.visual, wide && s.visualColumn]}><Illustration key={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.min(390, height - 250) : compactIllustration ? 155 : 200} /></View>}
+        </SlidePanel>
+        {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id} style={[s.visual, wide && s.visualColumn]}><Illustration key={step.illustration.id} teachingStepId={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={step.illustration.caption} maxHeight={wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} /></SlidePanel>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
         {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram diagram={step.diagram} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
         {step.scenario && <View style={[s.visual, wide && s.visualColumn]}><ScenarioExplorer key={step.id} scenario={step.scenario} onComplete={scenarioCompleted} /></View>}
-        {step.check && <View style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></View>}
+        {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}
       </View>}
     </ScrollView>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)} title={dialog === "outline" ? topic.title : dialog === "terms" ? "Begreber" : "Kilder og faglig afgrænsning"} testID="learning-details-dialog">
@@ -210,12 +228,12 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
 }
 const s = StyleSheet.create({
   screen: { paddingVertical: 0 }, top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 50 }, back: { flexDirection: "row", alignItems: "center", gap: 2, minHeight: 44, flexShrink: 1 }, backText: { color: "#CEDFE5", fontSize: 14, lineHeight: 21, flexShrink: 1 },
-  tools: { flexDirection: "row" }, icon: { width: 40, height: 44, justifyContent: "center", alignItems: "center" },
+  tools: { flexDirection: "row" }, icon: { width: 44, height: 44, justifyContent: "center", alignItems: "center" },
   progressInfo: { flexDirection: "row", justifyContent: "space-between", gap: 10, paddingVertical: 4, alignItems: "center" }, topicLabel: { color: C.accent.focus, fontSize: 12, lineHeight: 18, flexShrink: 1 }, counter: { color: "#ACC1CC", fontSize: 11, lineHeight: 17, fontVariant: ["tabular-nums"] },
   segments: { flexDirection: "row", gap: 4, paddingBottom: 8, paddingTop: 2 }, segment: { flex: 1, height: 4, backgroundColor: "#304650", borderRadius: 2 }, segmentDone: { backgroundColor: "#56BCA9" }, segmentActive: { backgroundColor: "#97E6D8" },
   scroller: { flex: 1, minHeight: 0 }, stage: { flexGrow: 1, paddingTop: 10, paddingBottom: 18, gap: 16 }, desktopStage: { paddingTop: 26, paddingBottom: 22, justifyContent: "center" },
   compactStage: { paddingTop: 8, paddingBottom: 8 },
-  lesson: { gap: 16, width: "100%", maxWidth: 1120, alignSelf: "center" }, checkLesson: { gap: 8 }, lessonColumns: { flexDirection: "row", alignItems: "center", gap: 44 }, copy: { gap: 13, minWidth: 0 }, copyColumn: { flex: 1.05, maxWidth: 540 },
+  lesson: { gap: 16, width: "100%", maxWidth: 1120, alignSelf: "center" }, phoneLesson: { gap: 12 }, checkLesson: { gap: 8 }, lessonColumns: { flexDirection: "row", alignItems: "center", gap: 44 }, copy: { gap: 13, minWidth: 0 }, compactCopy: { gap: 9 }, copyColumn: { flex: 1.05, maxWidth: 540 },
   title: { fontSize: 30, lineHeight: 37, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.6 },
   phoneTitle: { fontSize: 23, lineHeight: 29, letterSpacing: -.3 }, body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 }, note: { color: "#A4BBC8", fontSize: 12, lineHeight: 19 }, eyebrow: { color: C.accent.focus, fontSize: 11, lineHeight: 17, fontWeight: "600", letterSpacing: .7 },
   clinical: { gap: 5, borderLeftWidth: 2, borderColor: C.accent.focus, paddingLeft: 12 }, termLink: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 40, alignSelf: "flex-start" }, linkText: { color: C.accent.focus, fontSize: 14, lineHeight: 21, flexShrink: 1 },

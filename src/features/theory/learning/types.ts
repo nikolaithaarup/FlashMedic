@@ -1,11 +1,12 @@
 import type { Step } from "../../patientCases/caseEngine";
 import type { Level } from "../../questionBank/questions";
 
-export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./traumaEnvironmentIllustrations").TraumaEnvironmentIllustrationId | import("./clinicalPhotoIllustrations").ClinicalPhotoIllustrationId;
-export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance" | "halfLife" | "diagnosticTest" | "absoluteRisk" | "pressureFlow";
+export type IllustrationId = "skin-servier" | "skin-epidermis" | "heart-internal" | "heart-conduction" | import("./foundationIllustrations").FoundationIllustrationId | import("./maternalChildIllustrations").MaternalChildIllustrationId | import("./externalIllustrations").ExternalIllustrationId | import("./clinicalPhotoIllustrations").ClinicalPhotoIllustrationId | import("./abdominalIllustrations").AbdominalIllustrationId;
+export type LearningModelKind = "cardiac" | "oxygenTransport" | "ventilation" | "fluidBalance" | "halfLife" | "diagnosticTest" | "absoluteRisk" | "pressureFlow" | "distribution";
 export type Source = { id: string; title: string; url: string; scope: "anatomy" | "physiology" | "clinical" | "national" | "regional" | "methodology" | "law" | "professional"; checked: string };
 export type TeachingDiagramData = {
   kind: "sequence" | "comparison";
+  mechanism?: import("./mechanismModels").MechanismId;
   title: string;
   items: readonly { label: string; detail: string }[];
   /** Explain the figure's limits, not a second copy of the lesson. */
@@ -24,7 +25,14 @@ export type ScenarioNode = { id: string; observation: string; readings?: readonl
   kind: "decision";
   stage: number;
   prompt: string;
-  choices: readonly { id: string; label: string; feedback: string; nextNodeId: string }[];
+  choices: readonly {
+    id: string;
+    label: string;
+    feedback: string;
+    nextNodeId: string;
+    /** Three successive observations, oldest to newest. Present for every choice in a monitor decision. */
+    trend?: { field: "pulse" | "saturation" | "respiration"; unit: string; values: readonly [number, number, number] };
+  }[];
 } | {
   kind: "summary";
   points: readonly string[];
@@ -84,7 +92,7 @@ export type LearningSubject = {
   topics: readonly LearningTopic[];
 };
 
-/** Local learning evidence, separate from legacy read flags and all scored training. */
+/** Learning evidence, separate from legacy read flags and all scored training. */
 export type QuestionResult = { questionId: string; correct: boolean; selfAssessed: boolean; concept: string; revisitStepId: string };
 export type AssessmentAttempt = { id: string; startedAt: string; completedAt?: string; results: readonly QuestionResult[] };
 export type TopicProgress = {
@@ -93,6 +101,9 @@ export type TopicProgress = {
   lastStepId?: string;
   updatedAt: string;
   bookmark: boolean;
+  /** Independent logical times, absent on original v1 devices. */
+  bookmarkAt?: number;
+  lastStepAt?: number;
   attempts: readonly AssessmentAttempt[];
 };
 export type LearningProgress = { version: 1; topics: Record<string, TopicProgress>; lastTopicId?: string };

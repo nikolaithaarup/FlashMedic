@@ -130,6 +130,69 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Private guided courses. This is learner-owned practice evidence, never
+    // an entitlement, a public score or clinical certification.
+    function guidedOwner(uid) {
+      return isVerifiedSynapseUser(uid) && uid != 'local-guest'
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function guidedId(id) {
+      return id is string && id.matches('^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$');
+    }
+    function guidedTime(time) {
+      return time is int && time >= 0 && time <= 253402300799999;
+    }
+    function guidedSteps(steps) {
+      return steps is list && steps.size() <= 32 && steps.toSet().size() == steps.size()
+        && (steps.size() == 0 || (steps.join(',').matches('^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}(,[a-zA-Z0-9][a-zA-Z0-9_-]{0,127})*$')
+          && steps.join(',').split(',').size() == steps.size()));
+    }
+    function guidedActivity(key, data) {
+      return data.keys().hasOnly(['version','topicId','updatedAt','viewedStepIds','completedStepIds',
+        'lastStepId','lastStepAt','bookmark','bookmarkAt'])
+        && key == 't-' + data.topicId
+        && guidedTime(data.updatedAt) && guidedTime(data.lastStepAt) && guidedTime(data.bookmarkAt)
+        && data.updatedAt >= data.lastStepAt && data.updatedAt >= data.bookmarkAt && data.bookmark is bool
+        && guidedSteps(data.viewedStepIds) && guidedSteps(data.completedStepIds)
+        && data.viewedStepIds.hasAll(data.completedStepIds)
+        && ((data.lastStepId == null && data.lastStepAt == 0) || data.lastStepId in data.viewedStepIds);
+    }
+    function guidedAnswer(results, i) {
+      return results.size() <= i || (results[i] is map
+        && results[i].keys().hasOnly(['questionId','revisitStepId','concept','correct','selfAssessed'])
+        && guidedId(results[i].questionId) && guidedId(results[i].revisitStepId)
+        && results[i].concept is string && results[i].concept.size() > 0 && results[i].concept.size() <= 240
+        && results[i].correct is bool && results[i].selfAssessed is bool);
+    }
+    function guidedAttempt(key, data) {
+      let r = data.results;
+      return data.keys().hasOnly(['version','topicId','attemptId','startedAt','completedAt','results'])
+        && key == 'a-' + data.topicId + '~' + data.attemptId
+        && data.attemptId is string && data.attemptId.matches('^[a-zA-Z0-9:._-]{1,256}$')
+        && guidedTime(data.startedAt) && r is list && r.size() <= 8
+        && (data.completedAt == null || (guidedTime(data.completedAt) && r.size() > 0))
+        && guidedAnswer(r,0) && guidedAnswer(r,1) && guidedAnswer(r,2) && guidedAnswer(r,3)
+        && guidedAnswer(r,4) && guidedAnswer(r,5) && guidedAnswer(r,6) && guidedAnswer(r,7);
+    }
+    function validGuided(key, data) {
+      return data.version == 1 && guidedId(data.topicId)
+        && ('attemptId' in data ? guidedAttempt(key, data) : guidedActivity(key, data));
+    }
+    function guidedUpdate(old, next) {
+      return 'attemptId' in old
+        ? (next == old || (old.completedAt == null && next.startedAt == old.startedAt
+          && next.results.size() >= old.results.size() && (old.results.size() == 0 || next.results[0:old.results.size()] == old.results)))
+        : (next.updatedAt >= old.updatedAt && next.bookmarkAt >= old.bookmarkAt && next.lastStepAt >= old.lastStepAt
+          && next.viewedStepIds.hasAll(old.viewedStepIds) && next.completedStepIds.hasAll(old.completedStepIds));
+    }
+    match /flashmedic_users/{uid}/guidedLearning/{key} {
+      allow read: if guidedOwner(uid);
+      allow create: if guidedOwner(uid) && validGuided(key, request.resource.data);
+      allow update: if guidedOwner(uid) && validGuided(key, request.resource.data)
+        && guidedUpdate(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+
     match /weekly_index/{docId} {
       allow read: if true;
       allow write: if false;

@@ -99,11 +99,7 @@ export const assessmentScenariosTopic: LearningTopic = {
   steps: [
     { id: "assessment-reasoning-functions", title: "Hvad fortæller fundet om funktionen?",
       body: ["Cellerne behøver ilt og energi. Lungerne skal udskifte luft, kredsløbet skal levere blod, og hjernen skal have brændstof. En måling belyser kun en del af denne kæde."],
-      diagram: { kind: "comparison", title: "Tre vigtige skel", items: [
-        { label: "Mætning og ventilation", detail: "SpO₂ beskriver iltmætning, ikke CO₂-udskillelse." },
-        { label: "Blodtryk og blodflow", detail: "Tryk påvirkes af både pumpning og karmodstand." },
-        { label: "Adfærd og årsag", detail: "Ny uro kan være et tegn på svigtende hjernefunktion." },
-      ] }, sourceIds: [S.oxygen.id, S.pressure.id, S.glucose.id, S.abcde.id] },
+      illustration: { id: "clinical-pulseox", focus: ["saturation", "pulse"], caption: "Iltmætning er ikke ventilation. Blodtryk er ikke blodflow, og adfærd alene forklarer ikke årsagen." }, sourceIds: [S.oxygen.id, S.pressure.id, S.glucose.id, S.abcde.id] },
     { id: "assessment-reasoning-pressure-flow", title: "Samme tryk, forskelligt flow",
       body: ["En trykforskel driver blod gennem karrenes modstand."],
       model: { kind: "pressureFlow", task: "Kan trykforskellen bevares ved mindre flow?" }, sourceIds: [S.pressure.id, S.compensation.id] },

@@ -11,11 +11,25 @@ import { assertTheoryInteractionBrowser } from "./testTheoryInteractionBrowser.m
 import { assertTheoryCurriculumBrowser } from "./testTheoryCurriculumBrowser.mjs";
 import { assertTheoryExpansionBrowser } from "./testTheoryExpansionBrowser.mjs";
 import { assertTheoryScenarioBrowser } from "./testTheoryScenarioBrowser.mjs";
+import { assertTheoryDepthBrowser } from "./testTheoryDepthBrowser.mjs";
+import { assertTheoryLibraryBrowser } from "./testTheoryLibraryBrowser.mjs";
+import { assertTheoryMotionBrowser } from "./testTheoryMotionBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
 import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
+import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs";
+import { assertNarrationBrowser } from "./testNarrationBrowser.mjs";
+import { assertTheoryMechanismsBrowser } from "./testTheoryMechanismsBrowser.mjs";
+import { assertTheoryDanishVisualsBrowser } from "./testTheoryDanishVisualsBrowser.mjs";
+import { assertTheoryCompleteVisualsBrowser } from "./testTheoryCompleteVisualsBrowser.mjs";
+import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBrowser.mjs";
 
-const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+import { assertEkgIntroBrowser } from "./testEkgIntroBrowser.mjs";
+import { assertEkgGuidedBrowser } from "./testEkgGuidedBrowser.mjs";
+import { assertSupportBrowser } from "./testSupportBrowser.mjs";
+
+const narrationPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+const theoryEnabled = narrationPreview || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true";
 const root = resolve("dist");
 const port = Number(process.env.BROWSER_AUDIT_PORT || 4173);
 const origin = `http://127.0.0.1:${port}`;
@@ -64,7 +78,6 @@ async function run() {
       await mkdir("artifacts", { recursive: true });
       await page.screenshot({ path: "artifacts/home-" + viewport.width + ".png" });
       await navigation("Kontakt").click();
-      await page.getByTestId("flash-contact-details-toggle").click();
       const message = page.getByRole("textbox", { name: "Besked", exact: true });
       await message.fill("Lokal browser regressionstest");
       await message.scrollIntoViewIfNeeded();
@@ -75,7 +88,6 @@ async function run() {
       await assertVisibleInViewport(page.getByText("Besvarede spørgsmål", { exact: true }), viewport);
       await assertVisibleInViewport(nav, viewport);
       await navigation("Kontakt").click();
-      await page.getByTestId("flash-contact-details-toggle").click();
       assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
       await navigation("Indstillinger").click();
       await assertVisibleInViewport(page.getByTestId("flash-settings").getByRole("heading", { name: "Indstillinger", exact: true }), viewport);
@@ -86,9 +98,10 @@ async function run() {
       await assertVisibleInViewport(nav, viewport);
       const navBox = await nav.boundingBox();
       if (viewport.width >= 1100) assert.ok(navBox.x < 220 && navBox.height > navBox.width, "Desktop navigation must be a left rail");
-      if (theoryPreview) {
+      if (theoryEnabled) {
       await page.getByTestId("flash-home-group-core").getByRole("button",{name:/^Faglig teori(?:\.|$)/}).click();
-      await page.getByTestId("learning-open-archive").click();
+      // Exercise retained lesson/history/QBank paths through the canonical legacy URL.
+      await page.goto(origin + "/#/theory?archive=1");
       await page.getByTestId("theory-course-circulation").click();
       await page.getByTestId("theory-lesson-cardiac-output").click();
       await page.getByTestId("theory-lesson").waitFor({state:"visible"});
@@ -125,6 +138,10 @@ async function run() {
         await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
         assert.equal(await page.getByTestId("theory-library").count(),0);
         assert.equal(new URL(page.url()).hash,"");
+        await page.goto(origin+"/#/theory?pilot=heart-impulse");
+        await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
+        assert.equal(await page.getByTestId("narrated-heart-pilot").count(),0,"Narrated pilot must respect the public release hold");
+        assert.equal(new URL(page.url()).hash,"");
         await page.goto(origin+"/#/theory?subject=skin&topic=skin-layers&step=skin-layers-dermis");
         await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
         assert.equal(await page.getByTestId("learning-player").count(),0,"New course URLs must also respect the public release hold");
@@ -133,6 +150,20 @@ async function run() {
         await page.getByTestId("question-bank-setup").waitFor({state:"visible"});
         assert.equal(new URL(page.url()).hash,"#/question-bank");
         assert.equal(await page.getByTestId("question-bank-lesson-focus").count(),0);
+        await page.goto(origin);
+        await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
+      }
+      if (theoryEnabled && !narrationPreview) {
+        // Public courses and ECG are available, but even a saved pilot URL
+        // or a reload must land on the ordinary heart subject instead.
+        await page.goto(origin + "/#/theory?pilot=heart-impulse");
+        await page.getByTestId("learning-subject").waitFor({state:"visible"});
+        assert.equal(await page.getByTestId("narrated-heart-pilot").count(),0);
+        assert.equal(await page.getByTestId("learning-open-narration").count(),0);
+        assert.equal(new URL(page.url()).hash,"#/theory?subject=heart");
+        await page.reload();
+        await page.getByTestId("learning-subject").waitFor({state:"visible"});
+        assert.equal(await page.getByTestId("learning-open-narration").count(),0);
         await page.goto(origin);
         await page.getByTestId("flash-home-menu").waitFor({state:"visible"});
       }
@@ -276,9 +307,16 @@ async function run() {
         throw error;
       } finally { await context.close(); }
     }
+    await assertEkgIntroBrowser(browser, origin, "chromium", theoryEnabled);
+    await assertEkgGuidedBrowser(browser, origin, "chromium", theoryEnabled);
+    await assertProfileBootstrapBrowser(browser, origin, "chromium", theoryEnabled);
+    await assertSupportBrowser(browser, origin);
     await assertTheoryStorage(browser, origin);
     await assertTheoryLearningStorage(browser, origin);
-    if (theoryPreview) {
+    if (theoryEnabled) {
+      await assertTheoryMotionBrowser(browser, origin, "chromium");
+      await assertTheoryLibraryBrowser(browser, origin, "chromium");
+      if (narrationPreview) await assertNarrationBrowser(browser, origin);
       await assertTheoryBrowser(browser, origin);
       await assertTheoryProgressBrowser(browser, origin);
       await assertTheoryLearningBrowser(browser, origin);
@@ -286,14 +324,30 @@ async function run() {
       await assertTheoryCurriculumBrowser(browser, origin);
       await assertTheoryExpansionBrowser(browser, origin);
       await assertTheoryScenarioBrowser(browser, origin);
+      await assertTheoryDepthBrowser(browser, origin);
+      await assertTheoryMechanismsBrowser(browser, origin);
+      await assertTheoryDanishVisualsBrowser(browser, origin);
+      await assertTheoryCompleteVisualsBrowser(browser, origin);
       await assertTheoryLearningOffline(browser, origin);
     }
+    await assertClinicalPharmacologyBrowser(browser, origin);
     await assertDesktopBrowser(browser, origin);
-    if (theoryPreview) {
+    if (theoryEnabled) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertEkgIntroBrowser(safariEngine, origin, "webkit");
+        await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
+        await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
+        await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryEnabled);
+        await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
+        if (narrationPreview) await assertNarrationBrowser(safariEngine, origin, "webkit");
+        await assertSupportBrowser(safariEngine, origin, "webkit");
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
         await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
+        await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
+        await assertTheoryMechanismsBrowser(safariEngine, origin, "webkit");
+        await assertTheoryDanishVisualsBrowser(safariEngine, origin, "webkit");
+        await assertTheoryCompleteVisualsBrowser(safariEngine, origin, "webkit");
       }
       finally { await safariEngine.close(); }
     }

@@ -27,6 +27,8 @@ type ScreenProps = {
   scroll?: boolean;
   contentContainerStyle?: ViewStyle | ViewStyle[];
   scrollViewProps?: Omit<ScrollViewProps, "contentContainerStyle">;
+  /** Optional step identity; reset vertical scroll on a new teaching step. */
+  scrollToTopKey?: string | number;
   testID?: string;
   width?: "reading" | "wide";
   keyboardAware?: boolean;
@@ -45,6 +47,7 @@ export function Screen({
   scroll = true,
   contentContainerStyle,
   scrollViewProps,
+  scrollToTopKey,
   testID,
   width: contentWidth = "reading",
   keyboardAware = false,
@@ -60,6 +63,9 @@ export function Screen({
     if (trainingFocused) return registerTrainingFocus();
   }, [trainingFocused, registerTrainingFocus]);
   const scrollRef = React.useRef<ScrollView>(null);
+  React.useEffect(() => {
+    if (scrollToTopKey !== undefined && scroll) scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [scrollToTopKey, scroll]);
   const [keyboardSpace, setKeyboardSpace] = React.useState(0);
   React.useEffect(() => {
     if (!keyboardAware || !scroll) return;

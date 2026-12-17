@@ -50,6 +50,15 @@ export function scenarioProblems(scenario: LearningScenario): string[] {
     require(Number.isInteger(node.stage) && node.stage >= 1 && node.stage <= scenario.decisions, node.id + " has an invalid stage");
     require(node.prompt.trim() && node.choices.length >= 2 && node.choices.length <= 3, node.id + " needs a prompt and two or three choices");
     require(new Set(node.choices.map(choice => choice.id)).size === node.choices.length, node.id + " repeats a choice ID");
+    if (node.choices.some(choice => choice.trend)) {
+      require(!node.readings, node.id + " cannot mix static and interactive monitor readings");
+      require(new Set(node.choices.map(choice => choice.label)).size === node.choices.length, node.id + " repeats a monitor channel");
+      require(new Set(node.choices.map(choice => choice.trend?.field)).size === node.choices.length, node.id + " repeats a monitor field");
+      for (const { trend } of node.choices) {
+        require(trend && trend.unit.trim() && trend.values.length === 3 && trend.values.every(value => Number.isFinite(value) && value >= 0 && (trend.field !== "saturation" || value <= 100)),
+          node.id + " needs three valid observations and a unit for each monitor channel");
+      }
+    }
     for (const choice of node.choices) {
       require(choice.id.trim() && choice.label.trim() && choice.feedback.trim(), node.id + " has an unexplained choice");
       const next = scenario.nodes.find(item => item.id === choice.nextNodeId);

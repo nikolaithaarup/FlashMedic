@@ -4,8 +4,8 @@ import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollVi
 import { Borders, ColorTokens, Interaction, Radii, Spacing, Typography } from "../../../constants/theme";
 import { useReducedMotionPreference } from "../motion";
 
-type Props={visible:boolean;title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;testID:string;subtitle?:string;backdropTestID?:string};
-export function SetupDialog({visible,title,onClose,children,footer,testID,subtitle,backdropTestID}:Props){
+type Props={visible:boolean;title:string;onClose:()=>void;children:ReactNode;footer?:ReactNode;testID:string;subtitle?:string;backdropTestID?:string;maxWidth?:number};
+export function SetupDialog({visible,title,onClose,children,footer,testID,subtitle,backdropTestID,maxWidth=520}:Props){
   const {height}=useWindowDimensions();
   const reduced=useReducedMotionPreference();
   const headingRef=useRef<View>(null);
@@ -27,7 +27,7 @@ export function SetupDialog({visible,title,onClose,children,footer,testID,subtit
     <View style={styles.overlay}>
       {Platform.OS==="web"&&<div aria-hidden="true" style={{position:"absolute",inset:0,backdropFilter:"blur(8px)",WebkitBackdropFilter:"blur(8px)",pointerEvents:"none"}}/>}
       <Pressable testID={backdropTestID??testID+"-backdrop"} accessible={false} importantForAccessibility="no" onPress={onClose} style={StyleSheet.absoluteFillObject}/>
-      <View accessibilityViewIsModal testID={testID} style={[styles.shell,{maxHeight:Math.max(160,height-32)}]}>
+      <View accessibilityViewIsModal testID={testID} style={[styles.shell,{maxWidth,maxHeight:Math.max(160,height-32)}]}>
         <View style={styles.header}>
           <View ref={headingRef} style={styles.copy}><Text accessibilityRole="header" style={styles.title}>{title}</Text>{subtitle?<Text style={styles.subtitle}>{subtitle}</Text>:null}</View>
           <Pressable accessibilityRole="button" accessibilityLabel="Luk" onPress={onClose} style={({pressed})=>[styles.close,pressed&&{opacity:Interaction.pressedOpacity}]}><Feather name="x" size={23} color={ColorTokens.text.primary}/></Pressable>

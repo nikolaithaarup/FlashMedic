@@ -6,6 +6,9 @@ import { SecondaryButton } from "../../../ui/primitives";
 import { initialScenarioState, reduceScenario, scenarioNode, type ScenarioAction } from "./scenario";
 import type { LearningScenario } from "./types";
 
+// Match the patient-case monitor. Colours identify channels, never correctness.
+const channelColor = { pulse: "#89ed72", saturation: "#f3dc65", respiration: "#dc98f2" };
+
 export function ScenarioExplorer({ scenario, onComplete }: { scenario: LearningScenario; onComplete: (complete: boolean) => void }) {
   const [state, setState] = useState(initialScenarioState);
   const [editing, setEditing] = useState(false);
@@ -15,6 +18,7 @@ export function ScenarioExplorer({ scenario, onComplete }: { scenario: LearningS
   const mounted = useRef(false);
   const node = scenarioNode(scenario, state);
   const done = node.kind === "summary";
+  const monitor = node.kind === "decision" && !!node.choices[0].trend;
   const selected = node.kind === "decision" ? node.choices.find(choice => choice.id === state.selectedId) : undefined;
   const showFeedback = !!selected && !editing;
   const dispatch = (action: ScenarioAction) => { setEditing(false); setState(current => reduceScenario(scenario, current, action)); };
@@ -44,17 +48,27 @@ export function ScenarioExplorer({ scenario, onComplete }: { scenario: LearningS
     {node.kind === "decision" ? <>
       {!showFeedback ? <>
         <Text style={s.prompt}>{node.prompt}</Text>
-        <View style={s.choices}>
-          {node.choices.map((choice, index) => <Pressable key={choice.id} ref={element => { choiceRefs.current[choice.id] = element; }} accessibilityRole="button" accessibilityLabel={choice.label}
+        <View style={[s.choices, monitor && s.monitor]} testID={monitor ? "scenario-monitor" : undefined}>
+          {monitor && <Text style={s.timeLabel}>MONITOR  ·  Før → nu</Text>}
+          {node.choices.map((choice, index) => <Pressable key={choice.id} ref={element => { choiceRefs.current[choice.id] = element; }} accessibilityRole="button"
+            accessibilityLabel={choice.trend ? choice.label + ", fra før til nu, " + choice.trend.values.join(", ") + " " + choice.trend.unit : choice.label}
             accessibilityState={{ selected: choice.id === state.selectedId }} onPress={() => dispatch({ kind: "select", choiceId: choice.id })}
-            testID={"scenario-choice-" + choice.id} style={[s.choice, index > 0 && s.choiceDivider]}>
-            <Text style={s.letter}>{String.fromCharCode(65 + index)}</Text><Text style={s.choiceText}>{choice.label}</Text>
+            testID={"scenario-choice-" + choice.id} style={({ pressed }) => [s.choice, (index > 0 || monitor) && s.choiceDivider, pressed && s.pressed]}>
+            {choice.trend ? <View style={s.channel}>
+              <Text style={[s.signalName, { color: channelColor[choice.trend.field] }]}>{choice.label} · {choice.trend.unit}</Text>
+              <View style={s.values}>
+                <Text style={s.history}>{choice.trend.values[0]} → {choice.trend.values[1]} →</Text>
+                <Text style={[s.current, { color: channelColor[choice.trend.field] }]}>{choice.trend.values[2]}</Text>
+              </View>
+            </View> : <>
+              <Text style={s.letter}>{String.fromCharCode(65 + index)}</Text><Text style={s.choiceText}>{choice.label}</Text>
+            </>}
             {choice.id === state.selectedId && <Feather name="check" size={17} color={C.accent.focus} />}
           </Pressable>)}
         </View>
-        <Text style={s.note}>Vælg en mulighed for at se begrundelsen.</Text>
+        <Text style={s.note}>{monitor ? "Vælg en række på monitoren." : "Vælg en mulighed for at se begrundelsen."}</Text>
       </> : <View style={s.feedback} testID="scenario-feedback">
-        <View style={s.selection}><Feather name="check-circle" size={17} color={C.accent.focus} /><Text style={s.selectedText}>Dit valg: {selected!.label}</Text></View>
+        <View style={s.selection}><Feather name="info" size={17} color={C.accent.focus} /><Text style={s.selectedText}>Dit valg: {selected!.label}{selected!.trend && " · " + selected!.trend.values.join(" → ") + " " + selected!.trend.unit}</Text></View>
         <Text ref={feedback} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityLiveRegion="polite" style={s.explanation}>{selected!.feedback}</Text>
         <View style={s.answerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel="Ændr dit valg" onPress={() => setEditing(true)} style={s.textButton}><Text style={s.link}>Ændr valg</Text></Pressable>
@@ -91,6 +105,14 @@ const s = StyleSheet.create({
   prompt: { color: "#E2EDF0", fontSize: 15, lineHeight: 22, fontWeight: "600" },
   choices: { borderWidth: 1, borderColor: "#38535F", borderRadius: 9, overflow: "hidden" },
   choice: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 11, paddingVertical: 9, minHeight: 48 },
+  pressed: { backgroundColor: "#24474E" },
+  monitor: { backgroundColor: "#071820", overflow: "visible" },
+  timeLabel: { color: "#AFC5CE", fontSize: 12, lineHeight: 18, paddingHorizontal: 11, paddingVertical: 6 },
+  channel: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", gap: 6 },
+  signalName: { fontSize: 14, lineHeight: 22, fontWeight: "600", flexShrink: 1 },
+  values: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  history: { color: "#B0CDD7", fontSize: 16, lineHeight: 24, fontVariant: ["tabular-nums"] },
+  current: { fontSize: 24, lineHeight: 30, fontWeight: "600", fontVariant: ["tabular-nums"] },
   choiceDivider: { borderTopWidth: 1, borderTopColor: "#38535F" },
   letter: { color: C.accent.focus, fontSize: 12, fontWeight: "600", width: 15 },
   choiceText: { flex: 1, minWidth: 0, color: "#D6E4EA", fontSize: 14, lineHeight: 21 },

@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 import { ColorTokens } from "../../constants/theme";
-import { THEORY_PREVIEW_ENABLED } from "../features/theory/availability";
+import { THEORY_ENABLED } from "../features/theory/availability";
 import { createLatestNavigationGuard, createNavigationGuardRegistry, type NavigationGuard } from "./navigationGuards";
 
 export type DesktopDestination =
@@ -246,7 +246,7 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
             {navigationItem(home)}
             {groups.map(group => <View key={group.label} style={styles.group}>
               {compact ? <View style={styles.compactDivider} /> : <Text testID={"desktop-nav-group-"+group.id} style={styles.groupLabel}>{group.label}</Text>}
-              {group.items.filter(item=>THEORY_PREVIEW_ENABLED||item.id!=="theory").map(navigationItem)}
+              {group.items.filter(item=>THEORY_ENABLED||item.id!=="theory").map(navigationItem)}
             </View>)}
             <View style={styles.challengeGroup}>{navigationItem(challenges)}</View>
             <View style={styles.utilities}>{utilities.map(navigationItem)}</View>

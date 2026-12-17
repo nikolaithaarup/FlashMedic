@@ -1,4 +1,7 @@
+import { accessCulture } from "./accessCultureContent";
+import { healthIllness } from "./healthIllnessContent";
 import type { LearningSubject, Source } from "./types";
+import { developmentTopics } from "./developmentContent";
 
 const checked = "2026-12-14";
 const source = (id: string, title: string, url: string, scope: Source["scope"] = "professional"): Source => ({ id, title, url, scope, checked });
@@ -23,13 +26,13 @@ const sources = (...keys: (keyof typeof ref)[]) => keys.map(key => ref[key]);
 export const communicationSubject: LearningSubject = {
   id: "communication", title: "Kommunikation og psykologi", area: "Det præhospitale arbejde", illustration: "neuro-brain",
   description: "Gør patientens fortælling, forklaringen og teamets plan forståelige – også når alder, sprog eller krise ændrer behovet.",
-  curriculum: { subject: "Kommunikation 1–3 og Psykologi E–C", pages: [30, 36, 37, 38, 43, 44, 45, 46, 47, 49, 50], note: "Tematisk LUP-kobling til patientkommunikation, udviklingspsykologi, krise og teamledelse. Samtaler, CRM og overlevering kræver træning med feedback i praksis." },
+  curriculum: { subject: "Kommunikation 1–3, Psykologi E–C, Samfundslære 2–3 og Sygdomslære 1", pages: [30, 31, 35, 36, 37, 38, 40, 43, 44, 45, 46, 47, 49, 50, 53], note: "Tematisk LUP-kobling til patientkommunikation, udviklingspsykologi, social ulighed, kultur, krise og teamledelse. Samtaler, CRM og overlevering kræver træning med feedback i praksis." },
   topics: [
     {
       id: "com-dialogue", title: "En samtale, patienten kan bruge", minutes: 5, level: "Elev", legacyLessonIds: ["patient-dialogue"],
       objective: "Kombinér åbne spørgsmål, afklaring og teach-back, så misforståelser kan opdages.",
       steps: [
-        { id: "com-dialogue-listen", title: "Lad patienten give begyndelsen",
+        { id: "com-dialogue-listen", title: "Lad patienten fortælle først",
           body: ["Præsenter dig kort og spørg, hvad der er sket, eller hvad patienten er mest bekymret for. Et åbent spørgsmål giver plads til oplysninger, du ikke allerede har tænkt på.", "Lyt og giv tid til svar. Akutte problemer kan kræve afbrydelse, men forklar kort hvorfor og vend tilbage til fortællingen, når det er muligt."],
           diagram: { kind: "comparison", title: "To forskellige indgange", items: [{ label: "Åbent", detail: "Hvad er der sket i dag?" }, { label: "Afgrænset", detail: "Begyndte det før eller efter frokost?" }], caption: "Spørgsmålene supplerer hinanden og bruges på forskellige tidspunkter." }, sourceIds: ["com-clear"] },
         { id: "com-dialogue-clarify", title: "Gør fortællingen præcis",
@@ -37,11 +40,11 @@ export const communicationSubject: LearningSubject = {
           diagram: { kind: "sequence", title: "Fra fortælling til fælles forståelse", items: [{ label: "Fortælling", detail: "Patientens egne ord" }, { label: "Afklaring", detail: "Præcise opfølgende spørgsmål" }, { label: "Opsummering", detail: "Patienten kan rette forståelsen" }] }, sourceIds: ["com-clear"] },
         { id: "com-dialogue-explain", title: "Giv den nødvendige information i små dele",
           body: ["Brug konkrete ord om det, der skal ske. Forklar fagord, hvis de er nødvendige, og prioritér de vigtigste oplysninger først.", "Et høfligt nik fortæller ikke sikkert, hvad patienten har forstået. Pause og spørgsmål er en del af forklaringen, ikke en forsinkelse af den."],
-          diagram: { kind: "comparison", title: "Gør næste skridt anvendeligt", items: [{ label: "Indhold", detail: "Hvad skal patienten vide eller gøre?" }, { label: "Form", detail: "Korte dele, konkrete ord og mulighed for spørgsmål" }] }, sourceIds: ["com-clear", "com-teachback"] },
+          illustration: { id: "communication-booklet", caption: "Skriftligt materiale kan støtte en forklaring, når patienten kan bruge det. Giv små bidder, lyt til spørgsmål og afklar forståelsen." }, sourceIds: ["com-clear", "com-teachback"] },
         { id: "com-dialogue-teachback", title: "Kontrollér din forklaring med patientens ord",
           body: ["Ved teach-back beder du patienten beskrive planen med egne ord. Du undersøger, om din forklaring var forståelig; du tester ikke patientens hukommelse.", "Hvis svaret viser en misforståelse, forklar på en anden måde og afklar igen. 'Har du forstået?' alene giver mindre indblik."],
           diagram: { kind: "sequence", title: "Teach-back kan gentages", items: [{ label: "Forklar", detail: "Et vigtigt næste skridt" }, { label: "Egne ord", detail: "Patienten beskriver forståelsen" }, { label: "Tilpas", detail: "Forklar anderledes ved misforståelse" }] }, sourceIds: ["com-teachback"] },
-        { id: "com-dialogue-check", title: "Vælg en forståelseskontrol", body: [], sourceIds: ["com-teachback"],
+        { id: "com-dialogue-check", title: "Har du forklaret det tydeligt?", body: [], sourceIds: ["com-teachback"],
           check: { id: "theory-com-teachback-choice", kind: "choice", prompt: "Hvilken formulering undersøger bedst, om din forklaring af planen var tydelig?", options: [{ id: "yes", text: "Du har vel forstået det?" }, { id: "own", text: "For at tjekke min forklaring: hvordan vil du beskrive næste skridt med egne ord?" }, { id: "repeat", text: "Gentag mine sætninger ord for ord" }], correct: "own", explanation: "Patientens egen formulering kan afsløre en misforståelse. Et ja eller ordret gentagelse beviser ikke, at planen er forstået.", concept: "Teach-back som kontrol af forklaringen", revisitStepId: "com-dialogue-teachback", sourceIds: ["com-teachback"] } },
       ],
       assessment: [
@@ -60,7 +63,7 @@ export const communicationSubject: LearningSubject = {
           diagram: { kind: "comparison", title: "Teori og person skal mødes", items: [{ label: "Udviklingsmodel", detail: "En hjælp til at tænke over forståelsesformer" }, { label: "Den enkelte", detail: "Spørg og observer, hvad der virker nu" }], caption: "Der bruges ingen faste aldersgrænser for en persons evne til at forstå." }, sourceIds: ["com-development", "com-children"] },
         { id: "com-development-child", title: "Gør det konkret for barnet",
           body: ["Forklar det næste trin tæt på handlingen, eventuelt ved at vise udstyret eller bruge en enkel tegning. Spørg barnet direkte, når det kan deltage.", "En kendt omsorgsperson kan hjælpe med tryghed og viden om barnets sædvanlige signaler. Giv barnet tid og spørg, hvad der plejer at hjælpe."],
-          diagram: { kind: "sequence", title: "En overskuelig forklaring", items: [{ label: "Vis", detail: "Det relevante udstyr eller et billede" }, { label: "Forklar", detail: "Hvad sker der lige om lidt?" }, { label: "Afklar", detail: "Barnets spørgsmål og forståelse" }] }, sourceIds: ["com-children", "com-development"] },
+          illustration: { id: "communication-child-bp", caption: "Vis manchetten og forklar, hvad barnet vil mærke. Illustrationen viser en ledsagende voksen; behovet for støtte afklares med barnet." }, sourceIds: ["com-children", "com-development"] },
         { id: "com-development-young", title: "Inddrag den unge som person",
           body: ["Unge kan have brug for både støtte og selvstændighed. Henvend dig til den unge selv og spørg, hvem der ønskes med i samtalen.", "Følsomme emner kan være lettere at tale om i mere private rammer. Forklar fortrolighedens rammer og følg de gældende regler; kommunikativ inddragelse og juridisk samtykke er forskellige spørgsmål."],
           diagram: { kind: "comparison", title: "Afklar behov frem for at antage dem", items: [{ label: "Deltagelse", detail: "Hvad vil den unge gerne forstå og spørge om?" }, { label: "Støtte og privathed", detail: "Hvem og hvilke rammer hjælper samtalen?" }] }, sourceIds: ["com-children"] },
@@ -83,7 +86,7 @@ export const communicationSubject: LearningSubject = {
       steps: [
         { id: "com-crisis-stress", title: "Stress er også en kropslig respons",
           body: ["En oplevet trussel kan aktivere det sympatiske nervesystem og kroppens hormonsvar. Puls, respiration og beredskab kan stige, så personen er klar til at reagere.", "Reaktionen afhænger også af oplevede muligheder for at håndtere situationen. Samme hændelse påvirker ikke alle ens, og fysiske symptomer skal stadig vurderes klinisk."],
-          diagram: { kind: "sequence", title: "En forenklet belastningsreaktion", items: [{ label: "Oplevet krav eller fare", detail: "Hvad betyder situationen for personen?" }, { label: "Aktivering", detail: "Nervesystem og hormonsvar" }, { label: "Respons", detail: "Kropslige, følelsesmæssige og adfærdsmæssige ændringer" }] }, sourceIds: ["com-stress"] },
+          illustration: { id: "endocrine-adrenal", focus: ["sympathetic-fibres", "medulla"], caption: "Den sympatiske nerveforsyning aktiverer binyremarven, som frigiver katekolaminer. Stressresponsen er bredere end dette ene organs funktion." }, sourceIds: ["com-stress"] },
         { id: "com-crisis-grief", title: "Sorg følger ikke en fast rute",
           body: ["Efter tab eller en voldsom hændelse kan en person græde, være vred, gentage spørgsmål eller virke stille. Udtrykket fortæller ikke alene, hvor stærkt personen er påvirket.", "Sorgreaktioner skal ikke passe ind i en bestemt rækkefølge af faser. Spørg til behovet nu frem for at vurdere, om personen reagerer 'rigtigt'."],
           diagram: { kind: "comparison", title: "Forskellige udtryk kræver nysgerrighed", items: [{ label: "Tydelig reaktion", detail: "Fx gråd eller vrede" }, { label: "Stille reaktion", detail: "Fx få ord eller gentagne spørgsmål" }], caption: "Ingen af delene er en måling af sorgens styrke." }, sourceIds: ["com-grief", "com-pfa"] },
@@ -112,7 +115,7 @@ export const communicationSubject: LearningSubject = {
       steps: [
         { id: "com-crm-roles", title: "Et team skal vide, hvem der gør hvad",
           body: ["CRM handler om at bruge information, mennesker og ressourcer til at støtte sikker opgaveløsning under pres. Aftal lederrolle, opgaver og behov for hjælp tydeligt.", "En opgave skal have en konkret modtager. En besked ud i rummet fortæller ikke, om nogen har hørt den eller taget ansvar."],
-          diagram: { kind: "comparison", title: "En tydelig opgave har tre dele", items: [{ label: "Modtager", detail: "Hvem?" }, { label: "Handling", detail: "Hvad skal gøres?" }, { label: "Tilbagemelding", detail: "Hvad skal meldes tilbage?" }] }, sourceIds: ["com-teamwork", "com-checkback"] },
+          illustration: { id: "operations-triage", caption: "Øvelsesfoto: flere hold arbejder samtidig. Afklar konkrete modtagere af opgaver og fælles ledelse; ikke dansk procedure." }, sourceIds: ["com-teamwork", "com-checkback"] },
         { id: "com-crm-loop", title: "Tjek-svar lukker beskedens kredsløb",
           body: ["Afsenderen giver en tydelig besked. Modtageren gentager indholdet, og afsenderen bekræfter eller retter det. Dermed kan en misforståelse opdages, før den bliver en handling.", "At sige 'okay' viser ikke nødvendigvis, hvad der blev forstået. Meld også tilbage, når en opgave er udført, eller hvis noget forhindrer den."],
           diagram: { kind: "sequence", title: "Closed-loop / tjek-svar", items: [{ label: "Besked", detail: "Afsender → konkret modtager" }, { label: "Gentagelse", detail: "Modtager gengiver indholdet" }, { label: "Bekræftelse", detail: "Afsender godkender eller retter" }] }, sourceIds: ["com-checkback", "com-teamwork"] },
@@ -144,7 +147,7 @@ export const communicationSubject: LearningSubject = {
           diagram: { kind: "sequence", title: "ISB: skab fælles reference", items: [{ label: "I · Identifikation", detail: "Hvem taler, og hvilken patient?" }, { label: "S · Situation", detail: "Hvad er problemet nu?" }, { label: "B · Baggrund", detail: "Hvad skal modtageren vide for at forstå det?" }] }, sourceIds: ["com-isbar"] },
         { id: "com-handover-ar", title: "Analyse og råd skal være tydelige",
           body: ["Analyse er din begrundede vurdering ud fra observationerne. Skeln mellem målt værdi, patientens udsagn og en mulig forklaring; angiv væsentlig usikkerhed.", "Afslut med at give eller bede om et konkret råd og aftale næste skridt. Formålet er en fælles plan, ikke blot at komme til det sidste bogstav."],
-          diagram: { kind: "comparison", title: "AR: fra fund til videre handling", items: [{ label: "A · Analyse", detail: "Vurdering, begrundelse og usikkerhed" }, { label: "R · Råd", detail: "Behov, aftale og næste skridt" }] }, sourceIds: ["com-isbar"] },
+          illustration: { id: "transport-monitor", focus: ["display"], caption: "Tal og kurver kan understøtte en overlevering. Skeln mellem måling, vurdering og konkret råd. Tallene på fotoet stammer ikke fra en undervisningscase." }, sourceIds: ["com-isbar"] },
         { id: "com-handover-receiver", title: "Kontrollér de afgørende oplysninger",
           body: ["Giv mulighed for spørgsmål og ret misforståelser. Brug tjek-svar ved vigtige beskeder og aftaler, og vær tydelig om opgaver, der endnu ikke er udført.", "Afklar, hvem der har ansvaret for den næste handling. At oplysninger er sagt højt betyder ikke automatisk, at ansvar og plan er overtaget."],
           diagram: { kind: "sequence", title: "Gør overgangen konkret", items: [{ label: "Afklar", detail: "Spørgsmål og manglende oplysninger" }, { label: "Bekræft", detail: "Vigtige beskeder og aftaler" }, { label: "Fordel", detail: "Næste handling og ansvarlig person" }] }, sourceIds: ["com-isbar", "com-checkback", "com-teamwork"] },
@@ -158,5 +161,8 @@ export const communicationSubject: LearningSubject = {
         { id: "theory-com-handover-oral", kind: "oral", prompt: "Overlevér en selvvalgt patient i en kort ISBAR. Lad en kollega gentage den aftalte næste handling.", points: ["Identificér, beskriv situation og udvælg relevant baggrund.", "Angiv fund, vurdering, udvikling og vigtig usikkerhed.", "Bed om eller giv et konkret råd, afklar spørgsmål og næste ansvar."], explanation: "Brug modtagerens gentagelse som feedback. Formålet er en fælles forståelse og plan, ikke at recitere en huskeregel.", concept: "Sammenhængende struktureret overlevering", revisitStepId: "com-handover-receiver", sourceIds: ["com-isbar", "com-checkback"] },
       ], sources: sources("isbar", "checkback", "teamwork"), review: { status: "independent-review-required", notes: ["Behandler-fordybelse. Kliniske overleveringer og lokale krav skal øves med modtagende personale. Eksempelværdier illustrerer datatyper og er ikke alene en diagnose eller behandlingstærskel."] },
     },
+    ...developmentTopics,
+    healthIllness,
+    accessCulture,
   ],
 };

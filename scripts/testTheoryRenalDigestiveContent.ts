@@ -6,7 +6,17 @@ import { courseLessons, lessonById } from "../src/features/theory/lessons";
 import { parseNumber, type Answer } from "../src/features/patientCases/caseEngine";
 import type { LearningQuestion } from "../src/features/theory/learning/types";
 
-const subjects = [renalSubject, digestionSubject];
+// Preserve the original four-topic digestive contract. Newly added abdominal
+// mechanisms are checked independently by testTheoryAbdominalDepth.ts.
+const digestionBaselineIds = ["digest-food-route", "digest-accessory-organs", "digest-abdominal-assessment", "digest-bleeding-signs"];
+const digestionBaseline = digestionSubject.topics.filter(topic => digestionBaselineIds.includes(topic.id));
+assert.deepEqual(digestionBaseline.map(topic => topic.id), digestionBaselineIds);
+// Keep the full original renal mapping and levels under the same checks.
+// Additional Elev topics revisit those lessons in testTheoryEndocrineRenalDepth.ts.
+const renalBaselineIds = ["renal-urine-formation", "renal-water-balance", "renal-electrolyte-balance", "renal-hormonal-control", "renal-injury"];
+const renalBaseline = renalSubject.topics.filter(topic => renalBaselineIds.includes(topic.id));
+assert.deepEqual(renalBaseline.map(topic => topic.id), renalBaselineIds);
+const subjects = [{ ...renalSubject, topics: renalBaseline }, { ...digestionSubject, topics: digestionBaseline }];
 const questions = new Map<string, LearningQuestion>();
 for (const subject of subjects) {
   const expectedLegacyIds = courseLessons(subject.id as "renal" | "digestion").map(lesson => lesson.id).sort();

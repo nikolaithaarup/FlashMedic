@@ -1,3 +1,4 @@
+import { endocrineEmergencyTopics } from "./endocrineEmergencyContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -460,5 +461,6 @@ export const endocrineSubject: LearningSubject = {
       sources: sources("thyroid", "pituitary", "hyperthyroid", "hypothyroid", "adrenals", "adrenalInsufficiency", "adrenalSymptoms", "adrenalTreatment", "assessment"),
       review: { status: "independent-review-required", notes: ["Kontrollér skelnen mellem binyrebark og binyremarv samt betydningen af kortisol versus aldosteron.", "Mistænkt binyrekrise og alvorlig thyroideasygdom kræver klinisk vurdering. Substitutionsdoser og regionale behandlingsbeføjelser er ikke angivet.", "Aktuel steroidbehandling kan også have andre indikationer; den er ikke i sig selv dokumentation for binyrebarkinsufficiens."] },
     },
+    ...endocrineEmergencyTopics,
   ],
 };

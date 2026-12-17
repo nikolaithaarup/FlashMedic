@@ -7,10 +7,22 @@ import { courseLessons, lessonById, type CourseId } from "../src/features/theory
 import type { Answer } from "../src/features/patientCases/caseEngine";
 import type { LearningQuestion, LearningSubject } from "../src/features/theory/learning/types";
 
+// Developmental communication and rituals have separate fixtures for new topics.
+// Keep the original counts, linked lessons and answer keys intact.
+const geriatricsBaselineIds = ["ger-reserves", "ger-atypical", "ger-delirium", "ger-medication", "ger-palliation"];
+const geriatricsBaseline = geriatricsSubject.topics.filter(topic => geriatricsBaselineIds.includes(topic.id));
+assert.deepEqual(geriatricsBaseline.map(topic => topic.id), geriatricsBaselineIds);
+// Psychology methods is covered separately by testTheoryPsychologyMethods.
+const psychiatryBaselineIds = ["psy-symptoms", "psy-somatic", "psy-contact", "psy-suicide"];
+const psychiatryBaseline = psychiatrySubject.topics.filter(topic => psychiatryBaselineIds.includes(topic.id));
+assert.deepEqual(psychiatryBaseline.map(topic => topic.id), psychiatryBaselineIds);
+const communicationBaselineIds = ["com-dialogue", "com-development", "com-crisis", "com-crm", "com-handover"];
+const communicationBaseline = communicationSubject.topics.filter(topic => communicationBaselineIds.includes(topic.id));
+assert.deepEqual(communicationBaseline.map(topic => topic.id), communicationBaselineIds);
 const batches: { subject: LearningSubject; courseId: CourseId; topics: number; steps: number; questions: number }[] = [
-  { subject: geriatricsSubject, courseId: "geriatrics", topics: 5, steps: 25, questions: 25 },
-  { subject: psychiatrySubject, courseId: "psychiatry", topics: 4, steps: 22, questions: 20 },
-  { subject: communicationSubject, courseId: "communication", topics: 5, steps: 26, questions: 25 },
+  { subject: { ...geriatricsSubject, topics: geriatricsBaseline }, courseId: "geriatrics", topics: 5, steps: 25, questions: 25 },
+  { subject: { ...psychiatrySubject, topics: psychiatryBaseline }, courseId: "psychiatry", topics: 4, steps: 22, questions: 20 },
+  { subject: { ...communicationSubject, topics: communicationBaseline }, courseId: "communication", topics: 5, steps: 26, questions: 25 },
 ];
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();

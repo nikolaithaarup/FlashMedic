@@ -1,6 +1,4 @@
 // app/index.tsx
-import * as Linking from "expo-linking";
-import * as MailComposer from "expo-mail-composer";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Alert, BackHandler, Platform, useWindowDimensions } from "react-native";
 
@@ -32,9 +30,11 @@ import StatsScreen from "../src/features/stats/StatsScreen";
 
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
 import TheoryScreen from "../src/features/theory/TheoryScreen";
-import { THEORY_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
+import { THEORY_ENABLED, NARRATION_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
 import { lessonById } from "../src/features/theory/lessons";
 import { questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
+import { useLearningProgress } from "../src/features/theory/learning/useLearningProgress";
+import { learningConnector } from "../src/features/theory/learning/learningSync";
 import { learningPath } from "../src/features/theory/learning/catalogue";
 import { ownedPracticeReturn, practiceReturnFromHash, theoryPracticePath, validatedPracticeReturn, type TheoryPracticeContext } from "../src/features/theory/learning/practiceNavigation";
 import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
@@ -55,6 +55,7 @@ import DrugCalcHomeScreen from "../src/features/drugCalc/DrugCalcHomeScreen";
 import { DrugCalcPracticeScreen } from "../src/features/drugCalc/DrugCalcPracticeScreen";
 import { DrugCalcTheoryScreen } from "../src/features/drugCalc/DrugCalcTheoryScreen";
 import { EkgImageDrillScreen } from "../src/features/ekgTraining/EkgImageDrillScreen";
+import { EkgIntroScreen } from "../src/features/ekgTraining/EkgIntroScreen";
 import { EkgTrainingHomeScreen } from "../src/features/ekgTraining/EkgTrainingHomeScreen";
 import { EkgRhythmTrainerScreen } from "../src/features/ekgTraining/EkgRhythmTrainerScreen";
 import { buildEkgInteractiveImageDrillPool } from "../src/features/ekgTraining/ekgImageDrills";
@@ -63,6 +64,7 @@ import { BloodGasValueTrainerScreen } from "../src/features/bloodGasTraining/Blo
 import { BloodGasPatternTrainerScreen } from "../src/features/bloodGasTraining/BloodGasPatternTrainerScreen";
 
 import { ContactScreen } from "../src/features/contact/ContactScreen";
+import { useSupportForm } from "../src/features/contact/useSupportForm";
 import AuthScreen from "../src/features/profile/AuthScreen";
 import ProfileScreen from "../src/features/profile/ProfileScreen";
 
@@ -115,6 +117,7 @@ type Screen =
   | "weeklyWord"
   | "contact"
   | "ekgTrainingHome"
+  | "ekgIntro"
   | "ekgRhythmTrainer"
   | "ekgImageDrill"
   | "bloodGasTrainingHome"
@@ -142,6 +145,7 @@ const SCREEN_PATHS: Record<Screen, string> = {
   weeklyWord: "/#/weekly/word",
   contact: "/#/contact",
   ekgTrainingHome: "/#/ekg",
+  ekgIntro: "/#/ekg/intro",
   ekgRhythmTrainer: "/#/ekg/rhythm",
   ekgImageDrill: "/#/ekg/images",
   bloodGasTrainingHome: "/#/vgas",
@@ -168,7 +172,7 @@ function desktopDestination(screen: Screen): DesktopDestination {
   if (screen.startsWith("weekly")) return "challenges";
   return ({ theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
 }
-const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
+const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
 const PATH_SCREENS = new Map(
   Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen as Screen]),
@@ -178,7 +182,8 @@ function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
   const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
-  if (!THEORY_PREVIEW_ENABLED && exact === "theory") return "home";
+  if (!THEORY_ENABLED && exact === "theory") return "home";
+  if (!THEORY_ENABLED && exact === "ekgIntro") return "ekgTrainingHome";
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
   return exact ?? "home";
 }
@@ -224,9 +229,6 @@ type WeeklyDevOverride =
   | { enabled: false };
 
 // ---------- App identity ----------
-
-const APP_ID = "FlashMedic";
-const SUPPORT_EMAIL = "nikolai_91@live.com";
 
 const APP_LOGO = require("../assets/her-icon.png");
 
@@ -334,7 +336,7 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const nextScreen = ownedState && (THEORY_PREVIEW_ENABLED || state.screen !== "theory") ? state.screen! : screenForBrowserLocation();
+      const nextScreen = ownedState && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
@@ -396,10 +398,15 @@ export default function Index() {
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
+  // Keep local guided progress per owner. The unapproved cloud rule rollout
+  // remains separate; only the protected preview may attach its listener.
+  const syncLearning = useMemo(() => learningConnector(auth, db), []);
+  const courseOwner = THEORY_ENABLED && (screen === "theory" || profile?.isAnonymous === false) ? trainingOwner : null;
+  const learning = useLearningProgress(courseOwner, NARRATION_PREVIEW_ENABLED && courseOwner && profile?.isAnonymous === false ? syncLearning : undefined);
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
   const navigateDesktop = (destination: DesktopDestination) => {
-    if (!THEORY_PREVIEW_ENABLED && destination === "theory") return;
+    if (!THEORY_ENABLED && destination === "theory") return;
     const target = DESKTOP_ROUTES[destination];
     if (target === screen && ["home", "stats", "profile", "contact"].includes(target)) return;
     setLessonPractice(null);
@@ -413,9 +420,9 @@ export default function Index() {
   };
   const theoryBrowserHash = Platform.OS === "web" && typeof window !== "undefined" ? window.location.hash : "";
   const explicitBankRoute = screen === "questionBank" && theoryBrowserHash.split("?")[0] === "#/question-bank";
-  const activeTheoryLesson = THEORY_PREVIEW_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(theoryBrowserHash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
+  const activeTheoryLesson = THEORY_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(theoryBrowserHash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
   const activePracticeReturn = useMemo(() => {
-    if (!THEORY_PREVIEW_ENABLED || !activeTheoryLesson) return undefined;
+    if (!THEORY_ENABLED || !activeTheoryLesson) return undefined;
     return explicitBankRoute ? practiceReturnFromHash(theoryBrowserHash) : ownedPracticeReturn(lessonPractice, trainingOwner);
   }, [activeTheoryLesson, explicitBankRoute, theoryBrowserHash, lessonPractice, trainingOwner]);
   const returnFromQuestionBank = useCallback(() => {
@@ -497,9 +504,11 @@ export default function Index() {
   >("neutral");
 
   // -------- Contact form state --------
-  const [contactName, setContactName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactMessage, setContactMessage] = useState("");
+  const supportForm = useSupportForm(trainingOwner);
+  const [supportReturnOwner, setSupportReturnOwner] = useState<string | null>(null);
+  useEffect(() => {
+    if (screen !== "contact") setSupportReturnOwner(null);
+  }, [screen]);
   const [weeklyLockRefreshToken, setWeeklyLockRefreshToken] = useState(0);
 
   const notifyWeeklyLockChanged = () => {
@@ -633,7 +642,10 @@ export default function Index() {
             setAuthError(
               "FlashMedic kunne ikke oprette den anonyme forbindelse, som appen bruger til indhold og resultater.",
             );
-            setProfileBootstrapReady(true);
+            // Web readiness belongs to the local-profile bootstrap. A network
+            // failure must not send a returning offline learner to the welcome gate
+            // while their IndexedDB profile is still loading.
+            if (Platform.OS !== "web") setProfileBootstrapReady(true);
           }
         }
         return;
@@ -1050,59 +1062,12 @@ export default function Index() {
     examSubmittedRef.current = false;
   };
 
-  // ---------- Report error via MailComposer ----------
-  const handleReportError = async () => {
+  // Report the selected flashcard through the same in-app support form.
+  const handleReportError = () => {
     if (!currentCard) return;
-
-    const subject = `[${APP_ID}] Fejl i kort ${
-      (currentCard as any).id
-    } – ${(currentCard as any).question?.slice?.(0, 80) ?? ""}`;
-
-    const bodyLines = [
-      "Hej Nikolai,",
-      "",
-      "Jeg vil gerne rapportere en fejl i FlashMedic.",
-      "",
-      `Kort-ID: ${(currentCard as any).id}`,
-      `Fag: ${(currentCard as any).subject ?? "Ukendt"}`,
-      `Emne: ${(currentCard as any).topic ?? "Ukendt"}${
-        (currentCard as any).subtopic
-          ? " · " + (currentCard as any).subtopic
-          : ""
-      }`,
-      "",
-      "Spørgsmål:",
-      (currentCard as any).question ?? "",
-      "",
-      "Svar:",
-      (currentCard as any).answer ?? "",
-      "",
-      "Min kommentar til fejlen / forbedringsforslag:",
-      "",
-      "",
-      "— Automatisk sendt fra FlashMedic appen",
-    ];
-
-    const body = bodyLines.join("\n");
-
-    try {
-      const isAvailable = await MailComposer.isAvailableAsync();
-      if (isAvailable) {
-        await MailComposer.composeAsync({
-          recipients: [SUPPORT_EMAIL],
-          subject,
-          body,
-        });
-        return;
-      }
-    } catch (err) {
-      console.warn("MailComposer failed, falling back to mailto:", err);
-    }
-
-    const mailtoSubject = encodeURIComponent(subject);
-    const mailtoBody = encodeURIComponent(body);
-    const url = `mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
-    try { await Linking.openURL(url); } catch { setContactMessage(body); setScreen("contact"); }
+    supportForm.reportCard(String(currentCard.id), currentCard.question);
+    setSupportReturnOwner(trainingOwner);
+    setScreen("contact");
   };
 
   // ---------- Spaced repetition actions ----------
@@ -1496,15 +1461,12 @@ export default function Index() {
     return (
       <ContactScreen
         footer={<HomeBottomBar active="contact" onSelect={setScreen}/>}
-        headingFont={headingFont}
-        buttonFont={buttonFont}
-        contactName={contactName}
-        setContactName={setContactName}
-        contactEmail={contactEmail}
-        setContactEmail={setContactEmail}
-        contactMessage={contactMessage}
-        setContactMessage={setContactMessage}
-        onBack={() => navigateBack("home")}
+        form={supportForm}
+        returnToCard={Boolean(supportReturnOwner && supportReturnOwner === trainingOwner && currentCard && quizOwner.current === trainingOwner)}
+        onBack={() => {
+          if (supportReturnOwner && supportReturnOwner === trainingOwner && currentCard && quizOwner.current === trainingOwner) navigateBack("quiz");
+          else navigateBack("home");
+        }}
       />
     );
   }
@@ -1524,8 +1486,8 @@ export default function Index() {
     );
   }
 
-  if (THEORY_PREVIEW_ENABLED && screen === "theory" && trainingOwner) {
-    return <TheoryScreen key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
+  if (THEORY_ENABLED && screen === "theory" && trainingOwner) {
+    return <TheoryScreen learning={learning} key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
     return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={returnFromQuestionBank} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
@@ -1588,6 +1550,7 @@ export default function Index() {
         imageDrillLoading={loadingCards}
         onBack={() => navigateBack("home")}
         onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")}
+        onStartIntro={THEORY_ENABLED ? () => setScreen("ekgIntro") : undefined}
         onStartImageDrill={() => setScreen("ekgImageDrill")}
       />
     );
@@ -1614,6 +1577,10 @@ export default function Index() {
 
   if (screen === "bloodGasPatternTrainer") {
     return <BloodGasPatternTrainerScreen onResult={(correct, total) => recordModule("vgas", correct, total)} onBack={() => navigateBack("bloodGasTrainingHome")} />;
+  }
+
+  if (screen === "ekgIntro" && THEORY_ENABLED) {
+    return <EkgIntroScreen onBack={() => navigateBack("ekgTrainingHome")} onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")} />;
   }
 
   if (screen === "ekgRhythmTrainer") {
@@ -1656,7 +1623,7 @@ export default function Index() {
       onOpenProfile={() => setScreen("profile")}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
-      onOpenTheory={THEORY_PREVIEW_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
+      onOpenTheory={THEORY_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
       onOpenQuestionBank={() => {setLessonPractice(null);setScreen("questionBank");}}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
       onOpenPatientCases={() => setScreen("patientCases")}

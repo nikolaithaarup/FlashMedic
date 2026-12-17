@@ -181,8 +181,12 @@ export const assessmentSubject: LearningSubject = {
           illustration: { id: "resp-alveoli", caption: "Luftens bevægelse til og fra alveolerne skal vurderes sammen med iltmætningen." },
         },
         {
-          id: "assessment-monitoring-trend", title: "Sæt tiden og betingelserne ved siden af tallet",
-          body: ["Sammenlign gentagne målinger med tidspunkter og kliniske fund. Notér også relevante indsatser og ændrede målebetingelser, eksempelvis ilttilskud eller en flyttet sensor.", "‘SpO₂ steg’ er ufuldstændigt, hvis ilttilskuddet samtidig blev ændret. Beskriv både værdierne, betingelserne og patientens udvikling."],
+          id: "assessment-monitoring-trend", title: "Hvad ændrede sig mellem målingerne?",
+          body: ["En kollega siger, at patientens iltmætning er steget. Hvad mangler du at vide?", "Sammenlign tidspunkt, ilttilskud og kliniske fund. Her bliver patienten mere sløv, selv om mætningen stiger. Revurdér straks patienten, herunder vejrtrækningen."],
+          diagram: { kind: "comparison", title: "To målinger hos samme patient", items: [
+            { label: "Kl. 14.05", detail: "SpO₂ 90 % uden ilttilskud. Vågen." },
+            { label: "Kl. 14.10", detail: "SpO₂ 96 % med ilttilskud. Sløv." },
+          ] },
           sourceIds: [S.abcde.id, S.oximetry.id],
         },
         {

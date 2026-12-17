@@ -107,8 +107,21 @@ The current Patienthåndbogen “Huden” page contains an inconsistent Danish d
 - NIH BioArt 228 “Human Heart” is explicitly public domain and was inspected, but shows external anatomy rather than the chambers needed for these steps.
 - NCI Visuals Online 4604 “Anatomy The Skin” was found on Wikimedia with a public-domain statement. The original NCI page could not be retrieved during this audit; no file from that source was added.
 - Wikimedia Commons and AnatomyTOOL are discovery routes, not blanket licences. No asset was selected solely because it appeared on either site. Some older Commons copies of Servier artwork carry different licence metadata; these four selected files were downloaded directly from their verified original publishers.
-- No OpenStax illustrations, commercial atlas material, MedEasy/Highlight content or photographs of patients were imported.
+- The initial two pilots imported no OpenStax illustrations, commercial atlas material, MedEasy/Highlight content or patient photographs. Later individually licensed additions are documented in the separate registers; this statement is not a blanket claim about the expanded catalogue.
 
 ## Independent review still required
 
 Before public theory release, an independent anatomy/ambulance educator should verify hotspot placement, all Danish labels, the accessibility descriptions and their assessment fairness, and whether the simplified views teach the intended relationships without misconceptions. The clinical connection to burns needs clinical review separately from the artwork rights check. Browser screenshots, automated tests and AI-assisted source checking do not constitute that approval. Keep the public theory feature flag disabled until the user explicitly approves re-enablement.
+
+
+## Abdominal depth addition · 15 December 2026
+
+`gi-peritoneum` adds the unchanged **2013 OpenStax College** original `2403 The PeritoneumN.jpg`, individually licensed **CC BY 3.0**. Its [source/licence record](https://commons.wikimedia.org/wiki/File:2403_The_PeritoneumN.jpg) was checked and its exact original downloaded and inspected. The current book edition's licence is not used to infer rights to this older file.
+
+The local original is `assets/theory/peritoneum-openstax-2013.jpg`: 826 × 589 px, 299303 bytes, SHA-256 `465731f09d40e2bf5ad8db4cdd1fbd47a95f70a41811152d907194b9bcba1d22`. Danish labels are separate overlays on the uncropped image. Original English labels remain visible, so the registry marks it **exploration-only**.
+
+The figure explains parietal/visceral membrane surfaces and the potential space between them. It is not a precise anatomical plane, appendix localisation exercise, CT slice or image of inflammation. Coordinates and original integrity are registered in `abdominalIllustrations.ts` and checked by `validateTheoryLearning.ts`. Detailed provenance and claim limits are in [the abdominal source ledger](theory-abdominal-depth-sources.md). Independent anatomical and educational review remains outstanding.
+
+## Eksterne medicinske og molekylære originaler
+
+Se [THEORY_EXTERNAL_ILLUSTRATIONS.md](THEORY_EXTERNAL_ILLUSTRATIONS.md) for nye RCSB PDB, NIH, CDC, OpenStax, Servier og kliniske originalfiler. De seks oprindelige FlashMedic-rasterprincipskitser er fjernet.

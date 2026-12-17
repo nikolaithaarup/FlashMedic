@@ -7,10 +7,11 @@ import type { LearningQuestion } from "../src/features/theory/learning/types";
 import type { Answer } from "../src/features/patientCases/caseEngine";
 
 const subjects = [preparednessSubject, transportSubject];
-const topics = subjects.flatMap(subject => subject.topics);
+const topics = subjects.flatMap(subject => subject.topics).filter(topic => !["preparedness-triage-practice", "operations-police-cooperation"].includes(topic.id));
 const questions = new Map<string, LearningQuestion>();
 const steps = new Set<string>();
 let diagrams = 0;
+let illustrations = 0;
 assert.equal(topics.length, 10);
 assert.equal(new Set(topics.map(topic => topic.id)).size, 10);
 for (const topic of topics) {
@@ -25,6 +26,7 @@ for (const topic of topics) {
     const words = step.body.join(" ").trim().split(/\s+/).filter(Boolean).length;
     assert.ok(words <= 60, step.id + ": teaching block exceeds 60 words (" + words + ")");
     assert.ok(step.illustration || step.diagram || step.check, step.id + ": missing meaningful visual or task");
+    if (step.illustration) illustrations++;
     if (step.diagram) {
       diagrams++;
       assert.ok(step.diagram.items.length >= 2 && step.diagram.items.length <= 4, step.id + ": diagram needs two to four clear parts");
@@ -44,7 +46,9 @@ for (const topic of topics) {
 }
 assert.equal(steps.size, 50);
 assert.equal(questions.size, 50);
-assert.equal(diagrams, 38);
+assert.equal(diagrams, 30);
+assert.equal(illustrations, 10);
+assert.equal(diagrams + illustrations, 40);
 for (const id of ["operations-command", "transport-bariatric"]) {
   assert.equal(topics.find(topic => topic.id === id)?.level, "Behandler", id + ": preserve advanced legacy level");
 }
@@ -123,3 +127,29 @@ for (const question of questions.values()) {
 assert.equal(oralCount, 10);
 
 console.log(`Preparedness/transport fixtures passed: ${subjects.length} subjects, ${topics.length} topics, ${steps.size} short steps, ${questions.size} questions, ${diagrams} accessible diagrams; 40 independent right/wrong fixtures and 10 explicit oral self-assessments. Professional review remains outstanding.`);
+
+
+// Deliberately separate answer expectations for the two newly mapped B3 objectives.
+const policeTopic = subjects.flatMap(subject => subject.topics).find(topic => topic.id === "operations-police-cooperation");
+assert.ok(policeTopic);
+assert.equal(policeTopic.level, "Elev");
+assert.equal(policeTopic.review.status, "independent-review-required");
+assert.equal(policeTopic.steps.length, 5);
+assert.ok(policeTopic.steps.some(step => step.illustration?.id === "operations-police"));
+const policeQuestions = [...policeTopic.assessment, ...policeTopic.steps.flatMap(step => step.check ? [step.check] : [])];
+const policeFixtures: { id: string; correct: Answer; wrong: Answer }[] = [
+  { id: "theory-ops-police-duty", correct: "care", wrong: "wait" },
+  { id: "theory-ops-police-match", correct: { police: "investigation", rescue: "technical", health: "clinical" }, wrong: { police: "clinical", rescue: "technical", health: "investigation" } },
+  { id: "theory-ops-police-training", correct: ["competence", "local"], wrong: ["reading", "assumption"] },
+  { id: "theory-ops-police-confidential", correct: "basis", wrong: "all" },
+];
+for (const fixture of policeFixtures) {
+  const question = policeQuestions.find(q => q.id === fixture.id);
+  assert.ok(question, fixture.id);
+  assert.ok(answerReady(question, fixture.correct));
+  assert.ok(assessAnswer(question, fixture.correct).correct);
+  assert.ok(answerReady(question, fixture.wrong));
+  assert.equal(assessAnswer(question, fixture.wrong).correct, false);
+}
+assert.equal(policeQuestions.filter(q => q.kind === "oral").length, 1);
+console.log("Police cooperation and training boundaries: four separate decision pairs and one oral rehearsal passed; local and practical training remain external.");

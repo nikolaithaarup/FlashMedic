@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { assessAnswer } from "../src/features/theory/learning/assessment";
 import { researchSubject } from "../src/features/theory/learning/researchContent";
+import { distributionExample } from "../src/features/theory/learning/descriptiveStatistics";
 import { diagnosticExample, riskExample } from "../src/features/theory/learning/evidenceModels";
 import type { Answer } from "../src/features/patientCases/caseEngine";
 
-const questions = researchSubject.topics.flatMap(topic => [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])]);
+// Freeze the original answer-key contract. Statistics depth has its own complete
+// independent fixtures in testTheoryStatisticsDepth.ts.
+const baselineIds = ["research-question", "research-appraisal", "research-numbers", "research-tests", "research-safety", "research-improvement"];
+const baselineTopics = researchSubject.topics.filter(topic => baselineIds.includes(topic.id));
+assert.deepEqual(baselineTopics.map(topic => topic.id), baselineIds);
+const questions = baselineTopics.flatMap(topic => [...topic.assessment, ...topic.steps.flatMap(step => step.check ? [step.check] : [])]);
 // Expected responses and contrasting misconceptions are authored separately from
 // the answer keys. All numbers describe synthetic teaching examples.
 const fixtures: { id: string; yes: Answer; no: Answer }[] = [
@@ -54,4 +60,30 @@ assert.equal(riskExample(20).numberNeeded, 10);
 assert.equal(riskExample(3).numberNeeded, 67, "NNT rounds up after computing the reciprocal absolute difference");
 for (const invalid of [-1, 0, 0.5, 51, NaN, Infinity]) assert.throws(() => diagnosticExample(invalid));
 for (const invalid of [-1, 0, 0.5, 41, NaN, Infinity]) assert.throws(() => riskExample(invalid));
-console.log(`Research and quality: ${researchSubject.topics.length} topics, ${fixtures.length} independent answer pairs; risk and diagnostic-cohort invariants passed.`);
+console.log(`Research and quality baseline: ${baselineTopics.length} topics, ${fixtures.length} independent answer pairs; risk and diagnostic-cohort invariants passed.`);
+
+const presentation = researchSubject.topics.find(topic => topic.id === "research-presentation");
+assert.ok(presentation && presentation.level === "Elev");
+assert.equal(presentation.steps.length, 6);
+assert.equal(presentation.steps.find(step => step.id === "presentation-chart")?.model?.kind, "distribution");
+assert.deepEqual(presentation.steps.flatMap(step => step.diagram?.kind ?? step.illustration?.id ?? []), ["comparison", "sequence", "research-interval"]);
+const rehearsal = distributionExample(24);
+assert.deepEqual(rehearsal.values, [4, 5, 6, 7, 8, 9, 24]);
+assert.equal(rehearsal.summary.mean, 9, "The average distractor must be true but conceal the difference");
+const presentationQuestions = [...presentation.assessment, ...presentation.steps.flatMap(step => step.check ? [step.check] : [])];
+const presentationFixtures: { id: string; yes: Answer; no: Answer }[] = [
+  { id: "screen", yes: "describe", no: "average" },
+  { id: "aids", yes: { compare: "bars", recall: "card", inspect: "notes" }, no: { compare: "notes", recall: "card", inspect: "bars" } },
+  { id: "outline", yes: ["ask", "show", "follow"], no: ["ask", "follow", "show"] },
+  { id: "access", yes: ["voice", "size"], no: ["size", "colour"] },
+];
+assert.deepEqual(presentationQuestions.filter(q => q.kind !== "oral").map(q => q.id).sort(),
+  presentationFixtures.map(f => "theory-presentation-" + f.id).sort());
+for (const fixture of presentationFixtures) {
+  const q = presentationQuestions.find(item => item.id === "theory-presentation-" + fixture.id);
+  assert.ok(q, fixture.id);
+  assert.equal(assessAnswer(q, fixture.yes).correct, true, fixture.id);
+  assert.equal(assessAnswer(q, fixture.no).correct, false, fixture.id);
+}
+assert.equal(presentationQuestions.filter(q => q.kind === "oral").length, 1);
+console.log("Presentation: fictional chart values, 4 answer pairs and 1 oral rehearsal checked.");

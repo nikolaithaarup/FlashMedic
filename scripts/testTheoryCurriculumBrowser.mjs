@@ -103,6 +103,21 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
   page.setDefaultTimeout(15000);
   const errors = [], failures = [], metrics = [], assessmentMetrics = [];
   page.on("pageerror", error => errors.push(error.message));
+  // The responsive library now remembers the page containing the last
+  // visited lesson, including Back/Forward and viewport changes.
+  const firstCataloguePage = async () => {
+    const grid = page.getByTestId("learning-subject-grid");
+    await grid.waitFor({ state: "visible" });
+    await page.evaluate(async () => { for (let i = 0; i < 5; i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
+    const previousPage = page.getByRole("button", { name: "Forrige fag", exact: true });
+    while (await previousPage.count() && await previousPage.isEnabled()) {
+      const current = await grid.innerText();
+      await previousPage.click();
+      await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, current);
+    }
+    await grid.getByTestId("learning-subject-" + subjects[0].id).waitFor({ state: "visible" });
+    return grid;
+  };
   const go = async (subject, topic, step) => {
     await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
     await page.getByTestId("learning-step").getByRole("heading", { name: step.title, exact: true }).waitFor({ state: "visible" });
@@ -116,8 +131,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     for (const [viewportIndex, viewport] of viewports.entries()) {
       await page.setViewportSize(viewport);
       await page.goto(`${origin}/#/theory`);
-      const grid = page.getByTestId("learning-subject-grid");
-      await grid.waitFor({ state: "visible" });
+      const grid = await firstCataloguePage();
       const seen = new Set();
       while (true) {
         for (const id of await grid.locator('[data-testid^="learning-subject-"]').evaluateAll(elements => elements.map(element => element.dataset.testid))) seen.add(id);
@@ -226,8 +240,7 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     await zoom.waitFor({ state: "hidden" });
 
     await page.goto(`${origin}/#/theory`);
-    const grid = page.getByTestId("learning-subject-grid");
-    await grid.waitFor({ state: "visible" });
+    const grid = await firstCataloguePage();
     const nextPage = page.getByRole("button", { name: "Næste fag", exact: true });
     await nextPage.focus();
     const firstPage = await grid.innerText();
@@ -236,8 +249,13 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     await page.setViewportSize(viewports[1]);
     await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
     assert.ok(await grid.locator('[data-testid^="learning-subject-"]').count(), "Resizing a paginated library must keep subjects available");
-    await page.getByRole("button", { name: "Forrige fag", exact: true }).focus();
-    await page.keyboard.press("Enter");
+    const previousPage = page.getByRole("button", { name: "Forrige fag", exact: true });
+    while (await previousPage.isEnabled()) {
+      const current = await grid.innerText();
+      await previousPage.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, current);
+    }
     await page.getByTestId("learning-subject-" + subjects[0].id).waitFor({ state: "visible" });
     await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
     assert.deepEqual(errors, [], "No runtime errors in the expanded curriculum");

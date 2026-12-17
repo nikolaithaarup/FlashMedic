@@ -3485,5 +3485,778 @@
     "reviewStatus": "reviewed",
     "reviewedAt": "2026-07-13",
     "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-metoprolol-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "Hvorfor falder pulsen typisk under behandling med metoprolol?",
+    "answer": "Metoprolol blokerer især β₁-receptorer i hjertet og dæmper den sympatiske påvirkning af sinus- og AV-knuden.",
+    "difficulty": "medium",
+    "tags": [
+      "metoprolol",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Puls og AV-overledning kan derfor falde. β₁-selektiviteten er ikke absolut.",
+    "prehospitalRelevance": "Ved en langsom puls er både lægemidler, patientens normale puls og den aktuelle perfusion relevante.",
+    "references": [
+      {
+        "title": "Metoprololtartrat – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/102200/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.1: beta-receptorblokade; pkt. 4.4: bradykardi og AV-overledning."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-metoprolol-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "Hvordan kan langsom CYP2D6-metabolisme påvirke eksponeringen for metoprolol?",
+    "answer": "Langsommere nedbrydning i leveren kan øge koncentrationen af metoprolol i blodet.",
+    "difficulty": "hard",
+    "tags": [
+      "metoprolol",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "CYP2D6 er et vigtigt enzym i omsætningen. Genetiske forskelle og enzymhæmmende lægemidler kan ændre eksponeringen.",
+    "prehospitalRelevance": "En medicinændring kan være relevant, når patientens puls eller blodtryk har ændret sig.",
+    "references": [
+      {
+        "title": "Metoprololtartrat – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/102200/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.5 og 5.2: interaktioner og levermetabolisme."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-metoprolol-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "En insulinbehandlet patient tager metoprolol og er konfus, men pulsen er normal. Hvad kan mangle?",
+    "answer": "Den forventede pulsøgning ved hypoglykæmi kan være dæmpet af betablokaden.",
+    "difficulty": "medium",
+    "tags": [
+      "metoprolol",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Lavt blodsukker kan give neuroglykopene symptomer som konfusion, selv om adrenerge tegn er mindre tydelige.",
+    "prehospitalRelevance": "Blodsukkermåling og øvrige fund er vigtigere end at bruge normal puls som bevis mod hypoglykæmi.",
+    "references": [
+      {
+        "title": "Metoprololtartrat – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/102200/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4 og 4.5: maskering af hypoglykæmisymptomer."
+      },
+      {
+        "title": "Metoprolol (oral)",
+        "publisher": "Medicin.dk via sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6309",
+        "accessedAt": "2026-12-16",
+        "note": "Hypoglykæmisymptomer og beta-blokade."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-furosemid-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "Hvor i nefronet virker furosemid, og hvad hæmmer det?",
+    "answer": "Det hæmmer Na⁺/K⁺/2Cl⁻-transportøren i det tykke ascenderende ben af Henles slynge.",
+    "difficulty": "medium",
+    "tags": [
+      "furosemid",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Når mindre salt genoptages, øges udskillelsen af salt og vand.",
+    "prehospitalRelevance": "Mekanismen binder diuretisk behandling sammen med væskestatus og elektrolytter.",
+    "references": [
+      {
+        "title": "Furix – faglig lægemiddelbeskrivelse",
+        "publisher": "Medicin.dk",
+        "url": "https://pro.medicin.dk/Medicin/Praeparater/288",
+        "accessedAt": "2026-12-16",
+        "note": "Farmakodynamik: transportør og natriumreabsorption."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-furosemid-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "Hvorfor kan nedsat nyrefunktion forlænge furosemids halveringstid?",
+    "answer": "En stor del af furosemid udskilles uomdannet via nyrerne; nedsat elimination kan forlænge halveringstiden.",
+    "difficulty": "medium",
+    "tags": [
+      "furosemid",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Udskillelse via tubulær sekretion er vigtig. Halveringstiden siger ikke i sig selv, hvor stor den diuretiske effekt er.",
+    "prehospitalRelevance": "Nyrestatus er relevant for både eksponering og forventet virkning.",
+    "references": [
+      {
+        "title": "Furix – faglig lægemiddelbeskrivelse",
+        "publisher": "Medicin.dk",
+        "url": "https://pro.medicin.dk/Medicin/Praeparater/288",
+        "accessedAt": "2026-12-16",
+        "note": "Farmakokinetik: renal udskillelse, halveringstid ved nyreinsufficiens."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-furosemid-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "En patient i behandling med furosemid har haft diarré og er svimmel. Hvilke ubalancer er relevante?",
+    "answer": "Væskemangel og elektrolytforstyrrelser, blandt andet lavt kalium.",
+    "difficulty": "medium",
+    "tags": [
+      "furosemid",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Både diuresen og væsketabet fra tarmen kan bidrage. Symptomerne alene kan ikke fastslå elektrolytniveauet.",
+    "prehospitalRelevance": "Vurdér perfusion og væskeanamnese, og tænk bredt ved svaghed eller rytmeforstyrrelser.",
+    "references": [
+      {
+        "title": "Furix – faglig lægemiddelbeskrivelse",
+        "publisher": "Medicin.dk",
+        "url": "https://pro.medicin.dk/Medicin/Praeparater/288",
+        "accessedAt": "2026-12-16",
+        "note": "Bivirkninger, forsigtighedsregler og farmakodynamik: væske- og elektrolyttab."
+      },
+      {
+        "title": "Hypokaliæmi",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hypokaliaemi/",
+        "accessedAt": "2026-12-16",
+        "note": "Diuretika og gastrointestinale tab; intracellulær forskydning ved beta-2-agonister."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-apixaban-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "Hvordan påvirker apixaban dannelsen af fibrin?",
+    "answer": "Apixaban hæmmer faktor Xa, så dannelsen af trombin og dermed fibrin mindskes.",
+    "difficulty": "medium",
+    "tags": [
+      "apixaban",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Trombin er med til at omdanne fibrinogen til fibrin. Apixaban virker på koagulationen, ikke ved at opløse en eksisterende trombe.",
+    "prehospitalRelevance": "Skelnen mellem antikoagulation, trombocythæmning og trombolyse er vigtig ved både blødning og iskæmi.",
+    "references": [
+      {
+        "title": "Eliquis – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/eliquis-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.1: direkte faktor Xa-hæmning."
+      },
+      {
+        "title": "Apixaban",
+        "publisher": "Medicin.dk",
+        "url": "https://pro.medicin.dk/Medicin/Indholdsstoffer/3517",
+        "accessedAt": "2026-12-16",
+        "note": "Dansk præparatoversigt."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-apixaban-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "Hvad er apixabans omtrentlige halveringstid hos voksne?",
+    "answer": "Omkring 12 timer; udskillelsen sker gennem flere veje, herunder nyrerne.",
+    "difficulty": "medium",
+    "tags": [
+      "apixaban",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Ved nedsat nyrefunktion kan eksponeringen stige. En gennemsnitlig halveringstid er ikke en sikker tidsgrænse for ophørt antikoagulation.",
+    "prehospitalRelevance": "Tidspunktet for seneste indtag og kendt nyrefunktion er relevante ved overlevering.",
+    "references": [
+      {
+        "title": "Eliquis – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/eliquis-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.2: halveringstid, elimination og nyrefunktion."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-apixaban-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Hjerte og kredsløb",
+    "question": "En patient på apixaban har slået hovedet. Hvorfor er fravær af synlig blødning ikke betryggende?",
+    "answer": "Antikoagulation øger bekymringen for skjult blødning, herunder intrakraniel blødning.",
+    "difficulty": "medium",
+    "tags": [
+      "apixaban",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Blødning behøver ikke kunne ses udefra, og neurologiske fund kan udvikle sig over tid.",
+    "prehospitalRelevance": "Medicin, skadesmekanisme, bevidsthed og udvikling er centrale oplysninger.",
+    "references": [
+      {
+        "title": "Eliquis – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/eliquis-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4 og 4.8: blødningsrisiko."
+      },
+      {
+        "title": "Hovedtraume",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/hovedtraume/",
+        "accessedAt": "2026-12-16",
+        "note": "Vurdering af hovedtraume ved antikoagulation."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-metformin-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "Hvordan sænker metformin blodsukkeret uden direkte at stimulere insulinsekretionen?",
+    "answer": "Det reducerer blandt andet leverens glukoseproduktion og forbedrer insulinfølsomheden.",
+    "difficulty": "medium",
+    "tags": [
+      "metformin",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Stoffet har flere virkningsmekanismer. I modsætning til sulfonylurinstoffer stimulerer det ikke direkte betacellernes insulinfrigivelse.",
+    "prehospitalRelevance": "Metformin alene giver normalt ikke hypoglykæmi; øvrig behandling og sygdom kan ændre risikoen.",
+    "references": [
+      {
+        "title": "Metformin – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/13959/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.1: antihyperglykæmisk virkning og mekanismer."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-metformin-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "Hvorfor kan akut nyrepåvirkning øge koncentrationen af metformin?",
+    "answer": "Metformin elimineres via nyrerne, så nedsat renal clearance kan medføre ophobning.",
+    "difficulty": "medium",
+    "tags": [
+      "metformin",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Metformin udskilles uomdannet; både filtration og tubulær sekretion bidrager.",
+    "prehospitalRelevance": "Ved akut sygdom er den vanlige medicinliste og ændringer i nyrefunktion relevante.",
+    "references": [
+      {
+        "title": "Metformin – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/13959/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.2: renal clearance og uomdannet udskillelse."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-metformin-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "En patient på metformin er svært dehydreret og dyspnøisk. Hvilken sjælden komplikation er relevant at overveje?",
+    "answer": "Metforminassocieret laktatacidose, især ved samtidig akut nyrepåvirkning.",
+    "difficulty": "hard",
+    "tags": [
+      "metformin",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Nedsat elimination kan øge eksponeringen. Laktatacidose kan også skyldes fx shock eller sepsis; metforminlisten beviser ikke årsagen.",
+    "prehospitalRelevance": "Medicin, væsketab, respiration og perfusion skal ses samlet.",
+    "references": [
+      {
+        "title": "Metformin – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/13959/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4: risikofaktorer og tegn på laktatacidose."
+      },
+      {
+        "title": "Metformin",
+        "publisher": "Medicin.dk via sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5445",
+        "accessedAt": "2026-12-16",
+        "note": "Laktatacidose i forbindelse med akut sygdom og nedsat nyrefunktion."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-empagliflozin-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "Hvilken transportør hæmmer empagliflozin (Jardiance)?",
+    "answer": "SGLT2 i nyrernes proksimale tubulus; mindre glukose genoptages, og mere udskilles i urinen.",
+    "difficulty": "medium",
+    "tags": [
+      "empagliflozin",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Den øgede mængde glukose i tubulusvæsken bidrager til osmotisk diurese.",
+    "prehospitalRelevance": "Stoffet bruges også ved hjertesvigt og kronisk nyresygdom; medicinlisten alene beviser ikke diabetes.",
+    "references": [
+      {
+        "title": "Jardiance – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/jardiance-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.1 og 5.1: indikationer og renal glukosetransport."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-empagliflozin-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "Hvorfor kan virkningsrelaterede problemer fortsætte efter fald i empagliflozins plasmakoncentration?",
+    "answer": "Den kliniske virkningsvarighed svarer ikke nødvendigvis til stoffets plasmahalveringstid.",
+    "difficulty": "hard",
+    "tags": [
+      "empagliflozin",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Forlænget glukosuri og ketoacidose er beskrevet efter ophør. Andre forhold, fx insulinmangel, kan også bidrage.",
+    "prehospitalRelevance": "Seneste indtag alene kan ikke udelukke en relevant lægemiddelbidragende komplikation.",
+    "references": [
+      {
+        "title": "Jardiance – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/jardiance-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4 og 5.2: forlænget ketoacidose/glukosuri; halveringstid."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-empagliflozin-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "En patient på empagliflozin har kvalme, mavesmerter og dyb respiration uden udtalt hyperglykæmi. Hvad skal overvejes?",
+    "answer": "Ketoacidose, også selv om glukosen ikke er markant forhøjet.",
+    "difficulty": "medium",
+    "tags": [
+      "empagliflozin",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "SGLT2-hæmning øger glukoseudskillelsen i urinen. Ketoacidose kan derfor optræde med mindre glukosestigning end forventet.",
+    "prehospitalRelevance": "Blodsukker alene udelukker ikke ketoacidose; symptomer og medicinliste er vigtige for den samlede vurdering.",
+    "references": [
+      {
+        "title": "Jardiance – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/jardiance-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4: atypisk præsentation af ketoacidose."
+      },
+      {
+        "title": "Empagliflozin",
+        "publisher": "Medicin.dk via sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=7517",
+        "accessedAt": "2026-12-16",
+        "note": "Ketoacidose og risikofaktorer."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-semaglutid-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "Hvordan påvirker semaglutid (Ozempic) insulin og glukagon ved højt blodsukker?",
+    "answer": "Det aktiverer GLP-1-receptorer og øger insulinsekretionen samt dæmper glukagonsekretionen glukoseafhængigt.",
+    "difficulty": "medium",
+    "tags": [
+      "semaglutid",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Insulinstimulationen aftager ved lavere glukose. Risikoen for hypoglykæmi kan stige ved samtidig insulin eller sulfonylurinstof.",
+    "prehospitalRelevance": "Skeln mellem GLP-1-receptoragonister og lægemidler, som direkte tilfører insulin.",
+    "references": [
+      {
+        "title": "Ozempic – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/ozempic-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4 og 5.1: glukoseafhængig virkning og kombinationsbehandling."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-semaglutid-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "Hvorfor kan semaglutid i ugentlig injektionsform have en lang halveringstid?",
+    "answer": "Stærk binding til albumin og modstand mod nedbrydning bidrager til en halveringstid omkring en uge.",
+    "difficulty": "medium",
+    "tags": [
+      "semaglutid",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Albuminbinding mindsker renal clearance og beskytter mod metabolisk nedbrydning.",
+    "prehospitalRelevance": "Effekten kan ikke vurderes ud fra, om patienten tog lægemidlet samme dag.",
+    "references": [
+      {
+        "title": "Ozempic – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/ozempic-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.2: albuminbinding og farmakokinetik for subkutant semaglutid."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-semaglutid-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Diabetes og stofskifte",
+    "question": "En patient på semaglutid har haft flere dages opkast og svimmelhed. Hvilken sammenhæng er relevant?",
+    "answer": "Gastrointestinale bivirkninger kan føre til væskemangel og påvirket nyrefunktion.",
+    "difficulty": "medium",
+    "tags": [
+      "semaglutid",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Vedvarende opkast kan have mange årsager; behandling med semaglutid udelukker ikke anden akut sygdom.",
+    "prehospitalRelevance": "Spørg til nye lægemidler, ændringer, væskeindtag og symptomer på dehydrering.",
+    "references": [
+      {
+        "title": "Ozempic – EU-produktinformation",
+        "publisher": "EMA",
+        "url": "https://www.ema.europa.eu/en/documents/product-information/ozempic-epar-product-information_en.pdf",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4 og 4.8: gastrointestinale bivirkninger og dehydrering."
+      },
+      {
+        "title": "Semaglutid (parenteral – type 2 diabetes)",
+        "publisher": "Medicin.dk via sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=8861",
+        "accessedAt": "2026-12-16",
+        "note": "Dehydrering ved gastrointestinale bivirkninger."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-salbutamol-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Luftveje",
+    "question": "Hvordan får salbutamol luftvejenes glatte muskulatur til at slappe af?",
+    "answer": "Det stimulerer β₂-receptorer, så bronkiernes glatte muskulatur afslappes.",
+    "difficulty": "medium",
+    "tags": [
+      "salbutamol",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Dette giver bronkodilatation; det er ikke samme mekanisme som antiinflammatorisk behandling med glukokortikoider.",
+    "prehospitalRelevance": "Skeln mellem bronkospasme og andre mekanismer bag dyspnø.",
+    "references": [
+      {
+        "title": "Ventolin Respirator Solution – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/medicine/103",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.1: beta-2-agonisme og bronkodilatation."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-salbutamol-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Luftveje",
+    "question": "Hvorfor kan inhaleret salbutamol også give systemiske virkninger?",
+    "answer": "En del af stoffet optages i blodet fra luftvejene, og en del af den inhalerede mængde synkes.",
+    "difficulty": "medium",
+    "tags": [
+      "salbutamol",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Lokal administration betyder ikke, at hele lægemidlet forbliver ved målorganet.",
+    "prehospitalRelevance": "Palpitationer og tremor efter inhalation kan være lægemiddelrelaterede, men andre årsager skal også vurderes.",
+    "references": [
+      {
+        "title": "Ventolin Respirator Solution – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/medicine/103",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.2: deposition og absorption efter inhalation; pkt. 4.8: bivirkninger."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-salbutamol-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Luftveje",
+    "question": "Efter gentagne salbutamolinhalationer får en patient tremor og hjertebanken. Hvilken elektrolytforstyrrelse er også relevant?",
+    "answer": "Hypokaliæmi: β₂-stimulation kan flytte kalium ind i cellerne.",
+    "difficulty": "medium",
+    "tags": [
+      "salbutamol",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "En forskydning mellem intra- og ekstracellulærvæsken kan sænke plasmakalium uden tilsvarende tab af kroppens samlede kalium.",
+    "prehospitalRelevance": "Lægemiddelindtag og EKG-fund kan være relevante; symptomerne alene fastslår ikke kaliumværdien.",
+    "references": [
+      {
+        "title": "Ventolin Respirator Solution – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/medicine/103",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4, 4.8 og 4.9: hypokaliæmi og systemiske beta-agonisteffekter."
+      },
+      {
+        "title": "Hypokaliæmi",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hypokaliaemi/",
+        "accessedAt": "2026-12-16",
+        "note": "Diuretika og gastrointestinale tab; intracellulær forskydning ved beta-2-agonister."
+      },
+      {
+        "title": "Salbutamol",
+        "publisher": "Medicin.dk via sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6176",
+        "accessedAt": "2026-12-16",
+        "note": "Dansk lægemiddelbeskrivelse."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-sertralin-pd",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Nervesystem og psykiatri",
+    "question": "Hvilken proces hæmmer det antidepressive lægemiddel sertralin?",
+    "answer": "Sertralin hæmmer serotonintransportøren (SERT), så genoptagelsen af serotonin fra synapsen mindskes.",
+    "difficulty": "medium",
+    "tags": [
+      "sertralin",
+      "farmakodynamik"
+    ],
+    "schemaVersion": 2,
+    "kind": "recall",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Det er en selektiv serotoningenoptagelseshæmmer (SSRI), ikke en direkte serotoninreceptoragonist.",
+    "prehospitalRelevance": "Lægemiddelgruppen er relevant ved ændret adfærd, bivirkninger og interaktioner.",
+    "references": [
+      {
+        "title": "Sertralin – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/5759/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 5.1: selektiv serotoningenoptagelseshæmning."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-sertralin-pk",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Nervesystem og psykiatri",
+    "question": "Hvorfor er det relevant at skelne mellem sertralins halveringstid og den antidepressive virknings indsættelse?",
+    "answer": "Fald eller stigning i plasmakoncentration og udvikling af den kliniske antidepressive effekt følger ikke samme tidsforløb.",
+    "difficulty": "medium",
+    "tags": [
+      "sertralin",
+      "farmakokinetik"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Sertralin når omtrent steady state efter en uges daglig behandling; antidepressiv effekt kan udvikles over længere tid.",
+    "prehospitalRelevance": "Ved medicinanamnese er både tidspunkt for ændring og symptomdebut relevante.",
+    "references": [
+      {
+        "title": "Sertralin – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/5759/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.2 og 5.2: terapeutisk effekt, halveringstid og steady state."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
+  },
+  {
+    "id": "pharm-clinical-sertralin-clinical",
+    "subject": "Farmakologi",
+    "topic": "Patientens lægemidler",
+    "subtopic": "Nervesystem og psykiatri",
+    "question": "En patient på sertralin har fået et ekstra serotonergt lægemiddel og udvikler uro, klonus og temperaturstigning. Hvad kan det være?",
+    "answer": "Serotonergt syndrom; kombinationen kan øge den serotonerge aktivitet for meget.",
+    "difficulty": "hard",
+    "tags": [
+      "sertralin",
+      "præhospital vurdering"
+    ],
+    "schemaVersion": 2,
+    "kind": "applied",
+    "learningObjectiveId": "lo.farmakologi.patientens-l-gemidler.grundlag",
+    "rationale": "Neuromuskulære, autonome og mentale fund kan optræde sammen. Andre årsager til akut sygdom kan ligne syndromet.",
+    "prehospitalRelevance": "En præcis medicinanamnese og fysisk undersøgelse er vigtigere end at antage, at uro alene er psykisk.",
+    "references": [
+      {
+        "title": "Sertralin – produktresumé",
+        "publisher": "electronic medicines compendium (UK)",
+        "url": "https://www.medicines.org.uk/emc/product/5759/smpc",
+        "accessedAt": "2026-12-16",
+        "note": "Pkt. 4.4 og 4.5: serotonergt syndrom og interaktioner."
+      },
+      {
+        "title": "Serotonergt syndrom",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/psykiatri/tilstande-og-sygdomme/medikamentrelaterede/serotonergt-syndrom/",
+        "accessedAt": "2026-12-16",
+        "note": "Kliniske fund og differentialdiagnoser."
+      },
+      {
+        "title": "Sertralin",
+        "publisher": "Medicin.dk via sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5634",
+        "accessedAt": "2026-12-16",
+        "note": "Dansk lægemiddelbeskrivelse og interaktioner."
+      }
+    ],
+    "reviewStatus": "draft",
+    "contentRevision": 1
   }
 ]

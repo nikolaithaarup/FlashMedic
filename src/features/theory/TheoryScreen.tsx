@@ -2,18 +2,38 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { HASH_ROUTE_EVENT } from "../../navigation/browserHistory";
 import LegacyTheoryScreen from "./LegacyTheoryScreen";
-import { LearningLibrary } from "./learning/LearningLibrary";
+import { LearningLibrary, type LibraryPosition } from "./learning/LearningLibrary";
 import { LearningPlayer } from "./learning/LearningPlayer";
-import { learningPath, parseLearningRoute, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
-import { useLearningProgress } from "./learning/useLearningProgress";
+import { learningPath, parseLearningRoute, learningSubjects, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
+import type { useLearningProgress } from "./learning/useLearningProgress";
 import type { Lesson } from "./types";
+import { NarratedHeartPilot } from "./narration/NarratedHeartPilot";
+import { NARRATION_PREVIEW_ENABLED, publicLearningHash } from "./availability";
 
-type Props = { owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
+const safeRoute = (route: LearningRoute): LearningRoute => route.view === "narrated" && !NARRATION_PREVIEW_ENABLED ? { view: "subject", subject: "heart" } : route;
+
+type Props = { learning: ReturnType<typeof useLearningProgress>; owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 export default function TheoryScreen(props: Props) {
   const [route, setRoute] = useState<LearningRoute>(() => Platform.OS === "web" && typeof window !== "undefined"
-    ? parseLearningRoute(window.location.hash) : props.initialRoute ?? { view: props.initialLessonId ? "legacy" : "home" });
-  const learning = useLearningProgress(props.owner);
-  const navigate = useCallback((next: LearningRoute, replace = false) => {
+    ? parseLearningRoute(publicLearningHash(window.location.hash)) : safeRoute(props.initialRoute ?? { view: props.initialLessonId ? "legacy" : "home" }));
+  const { learning } = props;
+  const [position, setPosition] = useState<LibraryPosition>({ area: "all", subjectOffset: 0, topics: {} });
+  // Deep links, reloads and browser history should return to the page
+  // containing the current lesson, including topics beyond the first page.
+  useEffect(() => {
+    const subject = subjectById(route.subject), topic = topicById(route.topic);
+    if (!subject || !topic || !subject.topics.some(item => item.id === topic.id)) return;
+    setPosition(previous => {
+      const area = previous.area === "all" || previous.area === subject.area ? previous.area : subject.area;
+      const subjects = area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === area);
+      const oldLevel = previous.topics[subject.id]?.level ?? "all";
+      const level = oldLevel === "all" || oldLevel === topic.level ? oldLevel : "all";
+      const topics = subject.topics.filter(item => level === "all" || item.level === level);
+      return { area, subjectOffset: subjects.indexOf(subject), topics: { ...previous.topics, [subject.id]: { level, offset: topics.indexOf(topic) } } };
+    });
+  }, [route.subject, route.topic]);
+  const navigate = useCallback((requested: LearningRoute, replace = false) => {
+    const next = safeRoute(requested);
     if (Platform.OS === "web" && typeof window !== "undefined") {
       const old = window.history.state ?? {};
       const url = learningPath(next);
@@ -25,13 +45,18 @@ export default function TheoryScreen(props: Props) {
   }, [props.owner]);
   useEffect(() => {
     if (Platform.OS !== "web") return;
-    const update = () => { if (window.location.hash.split("?")[0] === "#/theory") setRoute(parseLearningRoute(window.location.hash)); };
+    const update = () => {
+      if (window.location.hash.split("?")[0] !== "#/theory") return;
+      const hash = publicLearningHash(window.location.hash);
+      if (hash !== window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + hash);
+      setRoute(parseLearningRoute(hash));
+    };
     window.addEventListener("popstate", update);
     window.addEventListener(HASH_ROUTE_EVENT, update);
     return () => { window.removeEventListener("popstate", update); window.removeEventListener(HASH_ROUTE_EVENT, update); };
   }, []);
   const back = useCallback(() => {
-    if (route.view === "topic") navigate({ view: "subject", subject: route.subject });
+    if (route.view === "topic" || route.view === "narrated") navigate({ view: "subject", subject: route.subject });
     else if (route.view !== "home") navigate({ view: "home" });
     else props.onBack();
   }, [route, navigate, props]);
@@ -41,7 +66,8 @@ export default function TheoryScreen(props: Props) {
     return () => subscription.remove();
   }, [back, route.view]);
   const subject = subjectById(route.subject), topic = topicById(route.topic);
+  if (NARRATION_PREVIEW_ENABLED && route.view === "narrated") return <NarratedHeartPilot key={props.owner + ":heart-impulse"} onBack={back} />;
   if (route.view === "legacy") return <LegacyTheoryScreen {...props} />;
   if (route.view === "topic" && subject && topic) return <LearningPlayer key={props.owner + ":" + topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
-  return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} />;
+  return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
 }

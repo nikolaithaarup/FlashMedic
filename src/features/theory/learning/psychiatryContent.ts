@@ -1,3 +1,4 @@
+import { psychologyMethodsTopic } from "./psychologyMethodsContent";
 import type { LearningSubject, Source } from "./types";
 
 const checked = "2026-12-14";
@@ -22,7 +23,7 @@ const sources = (...keys: (keyof typeof ref)[]) => keys.map(key => ref[key]);
 export const psychiatrySubject: LearningSubject = {
   id: "psychiatry", title: "Psykiatri", area: "Sygdomme og patientgrupper", illustration: "neuro-brain",
   description: "Beskriv psykiske symptomer, undersøg mulige somatiske årsager, og skab en respektfuld og sikker overgang til videre hjælp.",
-  curriculum: { subject: "Sundheds- og sygdomslære 4 og Psykologi", pages: [41, 42, 43, 46], note: "Tematisk LUP-kobling. Psykiatrisk undersøgelse, visitation, deeskalering og risikovurdering kræver praktisk undervisning og lokale kontaktveje." },
+  curriculum: { subject: "Sundheds- og sygdomslære 4 og Psykologi", pages: [41, 42, 43, 45, 46], note: "Tematisk LUP-kobling. Psykiatrisk undersøgelse, visitation, deeskalering og risikovurdering kræver praktisk undervisning og lokale kontaktveje." },
   topics: [
     {
       id: "psy-symptoms", title: "Sanser, tanker, stemningsleje og angst", minutes: 6, level: "Elev", legacyLessonIds: ["psychiatric-symptoms"],
@@ -39,7 +40,7 @@ export const psychiatrySubject: LearningSubject = {
           diagram: { kind: "comparison", title: "Spørg til mønstret", items: [{ label: "Ændring", detail: "Hvordan adskiller personen sig fra vanligt?" }, { label: "Tid", detail: "Hvor længe har det stået på?" }, { label: "Funktion", detail: "Hvad er konsekvensen i hverdagen?" }] }, sourceIds: ["psy-depression", "psy-mania"] },
         { id: "psy-symptoms-anxiety", title: "Angst mærkes også i kroppen",
           body: ["Ved stærk angst kan kroppens autonome aktivering give hjertebanken, sved, rysten og åndenød. Symptomerne opleves fysisk og kan være meget skræmmende.", "De samme symptomer kan også forekomme ved akut somatisk sygdom. En kendt angstlidelse eller bedring ved ro udelukker derfor ikke en anden årsag."],
-          diagram: { kind: "comparison", title: "Symptomer kan overlappe", items: [{ label: "Angstreaktion", detail: "Autonom aktivering og oplevet fare" }, { label: "Somatisk sygdom", detail: "Kan også give åndenød og hjertebanken" }], caption: "Samtalen og den somatiske vurdering supplerer hinanden." }, sourceIds: ["psy-panic", "psy-abcde"] },
+          illustration: { id: "endocrine-adrenal", focus: ["medulla", "sympathetic-fibres"], caption: "Binyremarven frigiver katekolaminer ved sympatisk aktivering. Angst kan give kropslige symptomer, men billedet kan ikke afgøre, om årsagen er angst." }, sourceIds: ["psy-panic", "psy-abcde"] },
         { id: "psy-symptoms-describe", title: "Observation, udsagn og fortolkning",
           body: ["Skriv konkrete observationer som 'taler hurtigt og skifter ofte emne' og gengiv relevante udsagn præcist. Angiv, hvad patienten fortæller, og hvad du selv ser.", "Ord som 'besværlig' eller 'opmærksomhedssøgende' beskriver en antaget hensigt. De hjælper ikke modtageren med at forstå symptomer, behov eller ændringer."],
           diagram: { kind: "comparison", title: "Et konstrueret eksempel", items: [{ label: "Observation", detail: "Patienten går frem og tilbage" }, { label: "Patientens udsagn", detail: "Jeg er bange for at blive her" }, { label: "Uafklaret", detail: "Årsagen til utrygheden" }] }, sourceIds: ["psy-confusion", "psy-deescalation", "psy-pfa"] },
@@ -62,7 +63,7 @@ export const psychiatrySubject: LearningSubject = {
           diagram: { kind: "comparison", title: "Skil baggrund fra ny ændring", items: [{ label: "Kendt", detail: "Tidligere sygdom og vanligt mønster" }, { label: "Nyt", detail: "Debut, kontakt, funktion og målinger" }] }, sourceIds: ["psy-confusion"] },
         { id: "psy-somatic-brain", title: "Hjernen afhænger af kroppens forsyning",
           body: ["Utilstrækkelig iltning eller perfusion og lav blodglukose kan påvirke hjernens funktion. Patienten kan virke urolig, forvirret eller sløv.", "Relevant ABCDE og blodglukose indgår derfor i vurderingen. Samtalen og den somatiske undersøgelse kan foregå parallelt med tydelig opgavefordeling."],
-          diagram: { kind: "comparison", title: "Undersøg forsyning og funktion", items: [{ label: "Forsyning", detail: "Respiration, kredsløb og blodglukose" }, { label: "Funktion", detail: "Kontakt, opmærksomhed og neurologiske fund" }] }, sourceIds: ["psy-abcde", "psy-confusion"] },
+          illustration: { id: "clinical-pulseox", focus: ["saturation"], caption: "Iltmætning er ét af flere fund om hjernens forsyning. Vurdér også kredsløb, blodglukose og kontakt." }, sourceIds: ["psy-abcde", "psy-confusion"] },
         { id: "psy-somatic-toxic", title: "Både indtag og ophør kan være relevante",
           body: ["Medicin og rusmidler kan ændre bevidsthed og adfærd. Abstinens efter reduceret eller ophørt indtag kan også give alvorlig påvirkning.", "Spørg neutralt til stof, tidspunkt, ændringer og samtidige indtag. Se efter infektion, neurologisk sygdom og andre årsager; et oplyst rusmiddel afslutter ikke vurderingen."],
           diagram: { kind: "comparison", title: "Tidslinjen ændrer hypotesen", items: [{ label: "Indtag", detail: "Hvad er taget og hvornår?" }, { label: "Ændring", detail: "Hvad er reduceret eller stoppet?" }, { label: "Øvrige fund", detail: "Hvad forklarer hypotesen ikke?" }] }, sourceIds: ["psy-confusion"] },
@@ -88,7 +89,7 @@ export const psychiatrySubject: LearningSubject = {
           diagram: { kind: "comparison", title: "Anerkend oplevelsen præcist", items: [{ label: "Følelse", detail: "Jeg kan høre, at du er bange" }, { label: "Næste skridt", detail: "Jeg vil gerne forklare, hvad vi kan hjælpe med" }], caption: "Eksemplerne er ikke løfter om et bestemt udfald." }, sourceIds: ["psy-deescalation", "psy-paranoia", "psy-pfa"] },
         { id: "psy-contact-voice", title: "Lad én person føre samtalen",
           body: ["Aftal én tydelig samtalepartner, mens andre understøtter vurdering og sikkerhed. Brug korte udsagn, en rolig stemme og pauser, så patienten kan svare.", "Stil et spørgsmål ad gangen. Gentagne krav fra flere personer kan gøre situationen vanskeligere at overskue."],
-          diagram: { kind: "comparison", title: "Et team med forskellige opgaver", items: [{ label: "Samtalepartner", detail: "Lytter, forklarer og afklarer" }, { label: "Øvrigt team", detail: "Observerer, støtter og deler vigtige fund" }] }, sourceIds: ["psy-deescalation"] },
+          illustration: { id: "communication-consultation", caption: "Illustration af én tydelig samtalepartner: rolig stemme, ét spørgsmål ad gangen og plads til svar. Fotoet viser ikke en psykiatrisk patient." }, sourceIds: ["psy-deescalation"] },
         { id: "psy-contact-space", title: "Plads og forudsigelighed betyder noget",
           body: ["Respektér personligt rum, begræns unødige stimuli og undgå konfronterende bevægelser. Tilbyd realistiske valg, hvor det er muligt, eksempelvis hvor samtalen kan foregå.", "Sikkerheden vurderes løbende for patient, pårørende og personale. Ved fare tilpasses afstand og ressourcer; en samtaleteknik kan ikke garantere et sikkert udfald."],
           diagram: { kind: "comparison", title: "Tilpas rammerne", items: [{ label: "Omgivelser", detail: "Plads, støj og antal personer" }, { label: "Kontrol", detail: "Forståelige og realistiske valgmuligheder" }, { label: "Sikkerhed", detail: "Løbende vurdering og relevant assistance" }] }, sourceIds: ["psy-deescalation"] },
@@ -111,7 +112,7 @@ export const psychiatrySubject: LearningSubject = {
       steps: [
         { id: "psy-suicide-ask", title: "Spørg direkte og respektfuldt",
           body: ["Spørg roligt til aktuelle tanker om selvmord, for eksempel: 'Har du tanker om at tage dit eget liv?' Et direkte spørgsmål giver mulighed for at beskrive noget, der kan være svært at sige.", "Forskning støtter ikke frygten for, at det at spørge skaber selvmordstanker. Udsagn om selvmord tages alvorligt, også når de gentages eller fremsættes roligt."],
-          diagram: { kind: "sequence", title: "Åbn samtalen", items: [{ label: "Spørg konkret", detail: "Aktuelle tanker" }, { label: "Lyt", detail: "Patientens egne ord" }, { label: "Afklar", detail: "Hensigt, forløb og behov for hjælp" }] }, sourceIds: ["psy-asking", "psy-suicide-dk"] },
+          illustration: { id: "communication-consultation", caption: "Øv et direkte, respektfuldt spørgsmål i en rolig samtale. Fotografiet viser almindelig patientkontakt og ikke en person med selvmordstanker." }, sourceIds: ["psy-asking", "psy-suicide-dk"] },
         { id: "psy-suicide-context", title: "Afklar hensigt og aktuelle forhold",
           body: ["Spørg til hensigt, konkrete planer, forberedelser, tidligere forsøg og adgang til midler. Afklar også belastninger, rusmidler og ændringer i den psykiske tilstand.", "Selvskade og ønske om at dø er ikke automatisk det samme. Hensigten skal undersøges i hver situation, samtidig med at eventuelle skader eller forgiftning vurderes."],
           diagram: { kind: "comparison", title: "Flere samtidige vurderingsspor", items: [{ label: "Psykisk tilstand", detail: "Tanker, hensigt og belastning" }, { label: "Handling og sikkerhed", detail: "Forberedelser, adgang og tidligere hændelser" }, { label: "Somatisk behov", detail: "Skade, indtag og akut påvirkning" }] }, sourceIds: ["psy-selfharm", "psy-suicide-dk", "psy-asking"] },
@@ -134,5 +135,6 @@ export const psychiatrySubject: LearningSubject = {
         { id: "theory-psy-suicide-oral", kind: "oral", prompt: "Øv en indledning til samtalen og en kort afslutning, der gør næste skridt tydeligt.", points: ["Spørg direkte og respektfuldt uden at antage hensigt.", "Afklar aktuelle forhold og behov for somatisk og psykiatrisk hjælp.", "Beskriv aftalt sikkerhed, modtager og hvad der endnu er uafklaret."], explanation: "Øvelsen træner samtale og overlevering. Den er ikke en klinisk godkendelse af en risikovurdering.", concept: "Samtale og konkret overgang", revisitStepId: "psy-suicide-handover", sourceIds: ["psy-selfharm", "psy-asking", "psy-suicide-dk"] },
       ], sources: sources("selfharm", "suicide", "asking"), review: { status: "independent-review-required", notes: ["Behandler-fordybelse. Psykiatrisk og juridisk review kræves. Ingen score, lav/middel/høj-grænser, prognose eller automatisk afslutning. NICE NG225's behovs- og sikkerhedsfokus har forrang frem for ældre skematiske risikokategorier.", "Lægehåndbogens generalisering om hensigten ved de fleste forsøg gengives ikke. Hensigt undersøges individuelt; selvskade eller gentagne henvendelser bagatelliseres ikke. Ingen metodebeskrivelser eller uverificerede hjælpenumre indføres."] },
     },
+    psychologyMethodsTopic,
   ],
 };

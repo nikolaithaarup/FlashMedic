@@ -3,8 +3,16 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'app/index.tsx'
       - 'firestore.rules'
+      - 'src/server/supportStore.ts'
+      - 'api/support.ts'
+      - 'scripts/testSupportStore.ts'
       - 'scripts/testFirestoreRules.ts'
+      - 'scripts/testGuidedProgressSync.ts'
+      - 'src/features/theory/learning/learningSync*.ts'
+      - 'src/features/theory/learning/types.ts'
+      - 'src/features/theory/TheoryScreen.tsx'
       - 'src/features/stats/moduleProgress.ts'
       - 'src/features/stats/moduleCounters.ts'
       - 'src/storage/appStorage*'
@@ -39,4 +47,4 @@ jobs:
           npm install --no-save --package-lock=false fake-indexeddb@6.2.4
           npx tsx scripts/testAtomicStorage.ts
       - name: Test only against isolated Firestore emulator
-        run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testFirestoreRules.ts"
+        run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testFirestoreRules.ts && npx tsx scripts/testSupportStore.ts"

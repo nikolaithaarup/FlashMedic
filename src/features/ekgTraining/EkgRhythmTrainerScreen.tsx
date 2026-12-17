@@ -1,338 +1,203 @@
-import { StatusBar } from "expo-status-bar";
-import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import React, { useState } from "react";
+import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ColorTokens as C } from "../../../constants/theme";
+import { PrimaryButton, Screen, SecondaryButton, SelectableChoice, SetupDialog, ToolPageHeader } from "../../ui/primitives";
+import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
+import { ekgRhythmExamples, ekgRhythmSteps, type EkgRhythmExample, type EkgRhythmStepKey } from "./ekgRhythmExamples";
+import { ekgRhythmVisuals } from "./ekgRhythmVisuals";
 
-import {
-  Borders,
-  ColorTokens,
-  Radii,
-  Spacing,
-  Typography,
-} from "../../../constants/theme";
-import {
-  Card,
-  PrimaryButton,
-  Screen,
-  SecondaryButton,
-  ToolPageHeader,
-} from "../../ui/primitives";
-import {
-  ekgRhythmExamples,
-  ekgRhythmSteps,
-  type EkgRhythmExample,
-} from "./ekgRhythmExamples";
+type Response = { selected?: number; revealed?: boolean };
+const clinicalSources = [
+  ["Lægehåndbogen · EKG, tjekliste", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/"],
+  ["Lægehåndbogen · EKG, hjerterytmer", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-hjerterytmer/"],
+  ["Lægehåndbogen · Ledningsforstyrrelser", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/"],
+  ["Lægehåndbogen · Atrieflimren og -flagren", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/"],
+  ["OpenStax · Cardiac muscle and electrical activity", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"],
+  ["ERC · Adult Advanced Life Support 2025", "https://www.erc.edu/media/vedoa2ga/gl2025-05-als-e.pdf"],
+];
 
-type Props = {
-  onBack: () => void;
-};
+function RhythmPicture({ example, step, compact, short }: { example: EkgRhythmExample; step: EkgRhythmStepKey | "summary"; compact: boolean; short: boolean }) {
+  const visual = ekgRhythmVisuals[example.id];
+  const measureStep = step === "p" || step === "pr" || step === "qrs";
+  const twelveLead = example.id === "lbbb" || example.id === "rbbb";
+  const preferDetail = Boolean(visual.detail && (example.id === "av-block" ? step !== "summary" : twelveLead ? step === "rate" || step === "regularity" || step === "p" || step === "pr" : measureStep));
+  const [detailChoice, setDetailChoice] = useState<boolean | undefined>(undefined);
+  const showingDetail = detailChoice ?? preferDetail;
+  const [enlarged, setEnlarged] = useState(false);
+  const [guides, setGuides] = useState(false);
+  const raster = showingDetail && visual.detail ? visual.detail : visual;
+  const rr = !showingDetail && step === "regularity" && visual.peaks && visual.peaks.length >= 3;
+  const count = !showingDetail && step === "rate" && visual.peaks;
+  const measure = measureStep && raster.measures?.[step];
+  const hasGuides = Boolean(rr || count || measure);
+  const markY = measure ? "82%" : "12%";
+  const maxHeight = compact ? (short ? 120 : 198) : short ? 210 : 365;
 
-function getStepValue(example: EkgRhythmExample, stepIndex: number) {
-  const step = ekgRhythmSteps[stepIndex];
-  return example[step.key];
-}
-
-function KeyFinding({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.findingRow}>
-      <Text style={styles.findingLabel}>{label}</Text>
-      <Text style={styles.findingValue}>{value}</Text>
-    </View>
-  );
-}
-
-export function EkgRhythmTrainerScreen({ onBack }: Props) {
-  const [exampleIndex, setExampleIndex] = useState(0);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-
-  const example = ekgRhythmExamples[exampleIndex];
-  const isSummary = stepIndex >= ekgRhythmSteps.length;
-  const currentStep = isSummary ? null : ekgRhythmSteps[stepIndex];
-  const progressText = isSummary
-    ? "Opsummering"
-    : `${stepIndex + 1} af ${ekgRhythmSteps.length}`;
-
-  const nextExampleLabel = useMemo(() => {
-    const nextIndex = (exampleIndex + 1) % ekgRhythmExamples.length;
-    return ekgRhythmExamples[nextIndex].title;
-  }, [exampleIndex]);
-
-  const handleContinue = () => {
-    if (!revealed) {
-      setRevealed(true);
-      return;
-    }
-    setRevealed(false);
-    setStepIndex((current) => current + 1);
-  };
-
-  const handleNextExample = () => {
-    setExampleIndex((current) => (current + 1) % ekgRhythmExamples.length);
-    setStepIndex(0);
-    setRevealed(false);
-  };
-
-  return (
-    <Screen backgroundVariant="quiet"
-      contentContainerStyle={styles.content}
-      testID="ekg-rhythm-trainer-screen"
-    >
-      <StatusBar style="light" />
-      <ToolPageHeader compact
-        backLabel="Tilbage til EKG-træning"
-        onBack={onBack}
-        subtitle="Guidet rytmeanalyse uden scoring."
-        title="Rytmeanalyse"
-      />
-
-      <Card variant="flat" style={styles.exampleCard}>
-        <View style={styles.exampleHeader}>
-          <View style={styles.exampleTitleGroup}>
-            <Text style={styles.eyebrow}>RYTME {exampleIndex + 1}</Text>
-            <Text style={styles.exampleTitle}>{example.title}</Text>
-          </View>
-          <View style={styles.progressPill}>
-            <Text style={styles.progressText}>{progressText}</Text>
-          </View>
-        </View>
-        <Text style={styles.bodyText}>{example.shortDescription}</Text>
-      </Card>
-
-      {isSummary ? (
-        <Card variant="flat" style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>Opsummering</Text>
-          <Text style={styles.summaryRhythm}>{example.likelyRhythm}</Text>
-
-          <View style={styles.findingList}>
-            <KeyFinding label="Frekvens" value={example.rateDescription} />
-            <KeyFinding label="Regelmæssighed" value={example.regularity} />
-            <KeyFinding label="P-takker" value={example.pWaveDescription} />
-            <KeyFinding label="PR-interval" value={example.prDescription} />
-            <KeyFinding label="QRS-bredde" value={example.qrsDescription} />
-          </View>
-
-          <View style={styles.summaryBlock}>
-            <Text style={styles.summaryLabel}>Ambulancefaglig betydning</Text>
-            <Text style={styles.bodyText}>{example.ambulanceRelevance}</Text>
-          </View>
-
-          <View style={styles.summaryBlock}>
-            <Text style={styles.summaryLabel}>Typisk faldgrube</Text>
-            <Text style={styles.bodyText}>{example.commonPitfall}</Text>
-          </View>
-
-          <View style={styles.summaryBlock}>
-            <Text style={styles.summaryLabel}>Forklaring</Text>
-            <Text style={styles.bodyText}>{example.explanation}</Text>
-          </View>
-        </Card>
-      ) : currentStep ? (
-        <Card variant="flat" style={styles.sectionCard}>
-          <Text style={styles.eyebrow}>TRIN {stepIndex + 1}</Text>
-          <Text style={styles.sectionTitle}>{currentStep.title}</Text>
-          <Text style={styles.bodyText}>{currentStep.prompt}</Text>
-
-          <View style={styles.thinkBox}>
-            <Text style={styles.thinkLabel}>Tænk først</Text>
-            <Text style={styles.bodyText}>
-              Sig din observation for dig selv, før du viser vurderingen.
-            </Text>
-          </View>
-
-          {revealed ? (
-            <View style={styles.revealBox}>
-              <Text style={styles.revealLabel}>Vurdering</Text>
-              <Text style={styles.revealText}>
-                {getStepValue(example, stepIndex)}
-              </Text>
-            </View>
-          ) : null}
-        </Card>
-      ) : null}
-
-      <View style={styles.buttonStack}>
-        {isSummary ? (
-          <>
-            <PrimaryButton
-              label="Næste rytme"
-              onPress={handleNextExample}
-              testID="ekg-next-rhythm-button"
-            />
-            <Text style={styles.nextHint}>Næste: {nextExampleLabel}</Text>
-          </>
-        ) : (
-          <PrimaryButton
-            label={revealed ? "Næste trin" : "Vis vurdering"}
-            onPress={handleContinue}
-            testID="ekg-step-action-button"
-          />
-        )}
-        <SecondaryButton
-          label="Tilbage til EKG-træning"
-          onPress={onBack}
-          testID="ekg-trainer-back-button"
-        />
+  return <View style={s.picture} testID="ekg-guided-picture">
+    <Pressable testID="ekg-guided-enlarge" accessibilityRole="button" accessibilityLabel="Forstør EKG" accessibilityHint="Åbner den viste strimmel med zoom"
+      onPress={() => setEnlarged(true)} style={s.imageFrame}>
+      <View style={{ width:"100%", maxWidth: maxHeight * raster.ratio, aspectRatio:raster.ratio, position:"relative" }}>
+        <Image source={raster.source} accessibilityLabel={showingDetail ? "Nærbillede af EKG-kurven og gitteret" : "EKG til rytmeanalyse. Tryk for at forstørre."} resizeMode="contain" style={s.image} testID="ekg-guided-image" />
+        {guides && count && visual.peaks?.map((x,i) => <View pointerEvents="none" key={x} style={[s.peak, {left:`${x*100}%`}]}>
+          <Text style={s.peakText}>{i+1}</Text>
+        </View>)}
+        {guides && rr && visual.peaks?.slice(0,2).map((x,i) => <View pointerEvents="none" key={x}
+          style={[s.bracket,{left:`${x*100}%`,width:`${(visual.peaks![i+1]-x)*100}%`,top:markY}]}>
+          <Text style={s.bracketLabel}>RR</Text>
+        </View>)}
+        {guides && measure && <View pointerEvents="none" style={[s.bracket,{left:`${measure[0]*100}%`,width:`${(measure[1]-measure[0])*100}%`,top:markY}]}>
+          <Text style={s.bracketLabel}>{step === "qrs" ? "QRS" : step === "pr" ? "PR" : "P"}</Text>
+        </View>}
       </View>
-    </Screen>
-  );
+      <View style={s.zoom}><Feather name="maximize-2" size={18} color="#183E48" /></View>
+    </Pressable>
+    <View style={s.imageMeta}>
+      <Text style={s.caption}>{visual.caption}{showingDetail ? " · nærbillede" : ""}</Text>
+      <View style={s.actions}>
+        {visual.detail && <Pressable accessibilityRole="button" testID="ekg-guided-detail" onPress={() => {setDetailChoice(!showingDetail);setGuides(false);}} style={s.textButton}>
+          <Feather name={showingDetail ? "maximize" : "zoom-in"} size={15} color={C.accent.focus}/><Text style={s.link}>{showingDetail ? "Hele EKG" : "Nærbillede"}</Text>
+        </Pressable>}
+        {hasGuides && <Pressable accessibilityRole="button" accessibilityState={{selected:guides}} testID="ekg-guided-guide" onPress={() => setGuides(v => !v)} style={s.textButton}>
+          <Feather name={guides?"eye-off":"eye"} size={16} color={C.accent.focus}/><Text style={s.link}>{guides ? "Skjul markeringer" : "Vis målepunkter"}</Text>
+        </Pressable>}
+      </View>
+    </View>
+    {guides && hasGuides && <Text style={s.caption} accessibilityLiveRegion="polite" testID="ekg-guided-guide-caption">{count ? "Numrene viser de ventrikulære slag (QRS)." : rr ? "Sammenlign de markerede RR-intervaller." : "Markering viser den omtrentlige afgrænsning; brug gitteret."}</Text>}
+    <Text style={s.credit}>{visual.credit}</Text>
+    {enlarged && <FullscreenEkgImageModal visible imageSource={raster.source} rotate={false} onClose={() => setEnlarged(false)}/>}
+  </View>;
+}
+
+export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
+  const {width,height} = useWindowDimensions();
+  const wide = width >= 980;
+  const [exampleIndex,setExampleIndex] = useState(0);
+  const [stepIndex,setStepIndex] = useState(0);
+  const [answers,setAnswers] = useState<Partial<Record<EkgRhythmStepKey,Response>>>({});
+  const [sources,setSources] = useState(false);
+  const example = ekgRhythmExamples[exampleIndex];
+  const isSummary = stepIndex === ekgRhythmSteps.length;
+  const step = ekgRhythmSteps[stepIndex];
+  const task = step ? example.checks[step.key] : undefined;
+  const response = step ? answers[step.key] : undefined;
+  const correct = task && response?.selected === task.correct;
+  const revealed = Boolean(response?.revealed);
+  const canAdvance = Boolean(correct || revealed || isSummary);
+  const feedback = task && (correct || revealed) ? <Text style={s.feedback} accessibilityLiveRegion="polite" testID="ekg-guided-feedback">{revealed?"Forklaring. ":"Korrekt. "}{task.explanation}</Text>
+    : task && response?.selected!==undefined ? <Text style={[s.feedback,s.wrong]} accessibilityLiveRegion="polite" testID="ekg-guided-feedback">Prøv igen. {task.hint}</Text> : null;
+  const feedbackAbove = !wide && height < 740;
+  const last = exampleIndex === ekgRhythmExamples.length-1;
+  const next = () => {
+    if (isSummary) {
+      setExampleIndex(i=>(i+1)%ekgRhythmExamples.length);
+      setStepIndex(0);setAnswers({});
+    } else if (canAdvance) setStepIndex(i=>i+1);
+  };
+  const setAnswer = (selected: number) => {
+    if (!step) return;
+    setAnswers(a => ({...a,[step.key]:{selected}}));
+  };
+  const reveal = () => {
+    if (!step) return;
+    setAnswers(a=>({...a,[step.key]:{...a[step.key],revealed:true}}));
+  };
+  const reset = () => {setStepIndex(0);setAnswers({});};
+  const source = ekgRhythmVisuals[example.id];
+
+  return <Screen width="wide" backgroundVariant="quiet" testID="ekg-rhythm-trainer-screen" contentContainerStyle={s.content} scrollToTopKey={example.id+"-"+stepIndex}
+    footerPlacement="bottom" footer={<View style={s.footer}>
+      <SecondaryButton label="Forrige" onPress={()=>setStepIndex(i=>Math.max(0,i-1))} disabled={stepIndex===0} testID="ekg-guided-prev" style={s.prev}/>
+      <PrimaryButton label={isSummary ? last?"Start forfra":"Næste EKG" : stepIndex === ekgRhythmSteps.length-1?"Se opsummering":"Næste trin"} disabled={!canAdvance}
+        testID={isSummary?"ekg-next-rhythm-button":"ekg-step-action-button"} onPress={next} style={s.mainAction}/>
+    </View>}>
+    <ToolPageHeader compact title={width<360?"Rytmeanalyse":"Guidet rytmeanalyse"} backLabel="Tilbage til EKG-træning" onBack={onBack}
+      action={<Pressable accessibilityRole="button" accessibilityLabel="Kilder og faglig afgrænsning" testID="ekg-guided-sources" onPress={()=>setSources(true)} style={s.iconButton}>
+        <Feather name="info" size={22} color={C.accent.focus}/>
+      </Pressable>}/>
+    <View style={s.progressRow}>
+      <Text style={s.caseTitle} testID="ekg-guided-case">EKG {exampleIndex+1} af {ekgRhythmExamples.length}</Text>
+      <Text style={s.caption}>{isSummary?"Opsummering":`Trin ${stepIndex+1}/${ekgRhythmSteps.length}`}</Text>
+    </View>
+    <View accessibilityRole="progressbar" accessibilityValue={{min:0,max:ekgRhythmSteps.length,now:stepIndex}} style={s.progress}>
+      {ekgRhythmSteps.map((item,i)=><View key={item.key} style={[s.segment,i<=stepIndex&&s.activeSegment]}/>)}
+    </View>
+    <View style={[s.lesson, wide&&s.wide]} testID={isSummary?"ekg-guided-summary":"ekg-guided-step-"+step.key}>
+      <View style={wide?s.visualColumn:undefined}>
+        <RhythmPicture key={example.id+"-"+stepIndex} example={example} step={step?.key??"summary"} compact={!wide} short={height<700}/>
+      </View>
+      <View style={[s.copy,wide&&s.copyColumn]}>
+        {isSummary ? <>
+          <Text accessibilityRole="header" style={s.heading}>{example.title}</Text>
+          <View style={s.findingList}>
+          {ekgRhythmSteps.slice(0,5).map(item => <View key={item.key} style={s.finding}><Text style={s.findingLabel}>{item.title}</Text><Text style={s.findingText}>{example.checks[item.key].options[example.checks[item.key].correct]}</Text></View>)}
+          </View>
+          <Text style={s.body}>{example.checks.clinical.explanation}</Text>
+          <Text style={s.pitfall}>{example.commonPitfall}</Text>
+          <SecondaryButton label="Gentag dette EKG" onPress={reset} testID="ekg-guided-retry"/>
+        </> : <>
+          <Text accessibilityRole="header" style={s.heading}>{step.title}</Text>
+          <Text style={s.body}>{step.key==="clinical" ? example.context + " " + step.prompt : task?.prompt ?? step.prompt}</Text>
+          {feedbackAbove && feedback}
+          {task && <View style={s.choices}>
+            {task.options.map((option,i)=><SelectableChoice variant="row" key={i} label={option} testID={"ekg-guided-answer-"+i}
+              state={(response?.selected===i||revealed&&i===task.correct) ? i===task.correct?"correct":"incorrect":"default"}
+              onPress={()=>setAnswer(i)} style={s.choice}/>)}
+          </View>}
+          {!feedbackAbove && feedback}
+          {!canAdvance && <Pressable accessibilityRole="button" onPress={reveal} testID="ekg-guided-reveal" style={s.reveal}><Text style={s.link}>Vis forklaring</Text></Pressable>}
+        </>}
+      </View>
+    </View>
+    <SetupDialog visible={sources} title="Kilder og faglig afgrænsning" onClose={()=>setSources(false)} testID="ekg-guided-source-dialog">
+      <Text style={s.body}>Rytmeanalyse hos voksne. Eksemplerne er til træning uden scoring, ikke en behandlingsinstruks. EKG-fund kan ikke stå alene. Faglig godkendelse afventer uafhængig klinisk gennemgang.</Text>
+      <Text style={s.body}>{source.credit}. De viste nærbilleder er beskårne; illustrationerne er rasteriseret.</Text>
+      {([["Originalt EKG / illustration",source.sourceUrl],["Billedlicens",source.licenseUrl],...clinicalSources]).map(([label,url])=><Pressable accessibilityRole="link" key={url} onPress={()=>void Linking.openURL(url).catch(()=>undefined)} style={s.textButton}><Text style={s.link}>{label} ↗</Text></Pressable>)}
+    </SetupDialog>
+  </Screen>;
 }
 
 export default EkgRhythmTrainerScreen;
-
-const styles = StyleSheet.create({
-  content: {
-    paddingBottom: Spacing.xl,
-  },
-  exampleCard: {
-    marginBottom: Spacing.sm,
-    gap: Spacing.sm,
-  },
-  exampleHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: Spacing.sm,
-  },
-  exampleTitleGroup: {
-    flex: 1,
-    minWidth: 0,
-  },
-  eyebrow: {
-    color: ColorTokens.accent.muted,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.7,
-  },
-  exampleTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.cardTitle,
-    lineHeight: Typography.lineHeights.cardTitle,
-    fontWeight: Typography.weights.bold,
-    marginTop: 2,
-  },
-  progressPill: {
-    minHeight: 32,
-    justifyContent: "center",
-    borderRadius: Radii.control,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.inverse,
-    paddingHorizontal: Spacing.sm,
-  },
-  progressText: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.bold,
-  },
-  sectionCard: {
-    gap: Spacing.xs,
-    marginBottom: Spacing.sm,
-  },
-  sectionTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.bold,
-  },
-  bodyText: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.body,
-    lineHeight: Typography.lineHeights.body,
-  },
-  thinkBox: {
-    borderRadius: 0,
-    borderLeftWidth: 2,
-    borderColor: ColorTokens.border.divider,
-    backgroundColor: "transparent",
-    paddingLeft: Spacing.sm,
-    gap: Spacing.xs,
-  },
-  thinkLabel: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-    fontWeight: Typography.weights.bold,
-  },
-  revealBox: {
-    borderRadius: 0,
-    borderLeftWidth: 3,
-    borderColor: ColorTokens.accent.focus,
-    backgroundColor: "transparent",
-    padding: Spacing.md,
-    gap: Spacing.xs,
-  },
-  revealLabel: {
-    color: ColorTokens.accent.muted,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.6,
-  },
-  revealText: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.body,
-    lineHeight: Typography.lineHeights.body,
-    fontWeight: Typography.weights.bold,
-  },
-  summaryRhythm: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.body,
-    lineHeight: Typography.lineHeights.body,
-    fontWeight: Typography.weights.bold,
-  },
-  findingList: {
-    borderTopWidth: Borders.hairline,
-    borderTopColor: ColorTokens.border.divider,
-    marginTop: Spacing.xs,
-  },
-  findingRow: {
-    gap: Spacing.xs,
-    borderBottomWidth: Borders.hairline,
-    borderBottomColor: ColorTokens.border.divider,
-    paddingVertical: Spacing.sm,
-  },
-  findingLabel: {
-    color: ColorTokens.accent.muted,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.4,
-  },
-  findingValue: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-  },
-  summaryBlock: {
-    gap: Spacing.xs,
-  },
-  summaryLabel: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-    fontWeight: Typography.weights.bold,
-  },
-  buttonStack: {
-    gap: Spacing.sm,
-  },
-  nextHint: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    textAlign: "center",
-  },
+const s = StyleSheet.create({
+  content:{paddingBottom:8,flexGrow:1},
+  progressRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},
+  caseTitle:{fontSize:13,fontWeight:"700",color:C.accent.focus},
+  caption:{fontSize:12,lineHeight:16,color:C.text.secondary,flexShrink:1},
+  progress:{flexDirection:"row",gap:3,marginTop:6,marginBottom:12},
+  segment:{height:4,flex:1,borderRadius:2,backgroundColor:"#587681"},
+  activeSegment:{backgroundColor:C.accent.focus},
+  lesson:{flexGrow:1,justifyContent:"center",gap:12,paddingVertical:4},
+  wide:{flexDirection:"row",alignItems:"center",gap:24},
+  visualColumn:{flex:1.45,minWidth:0},
+  copyColumn:{flex:1,minWidth:0},
+  picture:{alignItems:"stretch",gap:4,minWidth:0},
+  imageFrame:{backgroundColor:"#fff",borderRadius:8,overflow:"hidden",alignItems:"center",justifyContent:"center",width:"100%"},
+  image:{width:"100%",height:"100%"},
+  zoom:{position:"absolute",right:0,bottom:0,backgroundColor:"#F3FFFFFF",borderTopLeftRadius:8,width:34,height:34,alignItems:"center",justifyContent:"center"},
+  peak:{position:"absolute",top:"15%",alignItems:"center",width:15,marginLeft:-7.5},
+  peakText:{fontSize:10,lineHeight:14,color:"#07505A",backgroundColor:"#F1FFFE",fontWeight:"700",textAlign:"center"},
+  bracket:{position:"absolute",borderColor:"#075E66",borderLeftWidth:2,borderRightWidth:2,borderBottomWidth:2,height:8,alignItems:"center"},
+  bracketLabel:{position:"absolute",top:8,width:28,fontSize:10,lineHeight:13,textAlign:"center",fontWeight:"700",color:"#07505A",backgroundColor:"#F1FFFE"},
+  imageMeta:{gap:2},
+  actions:{flexDirection:"row",flexWrap:"wrap",alignItems:"center",gap:12},
+  textButton:{flexDirection:"row",alignItems:"center",gap:5,minHeight:36},
+  link:{color:C.accent.focus,fontWeight:"700",fontSize:13,lineHeight:17},
+  credit:{color:C.text.secondary,fontSize:10,lineHeight:13},
+  copy:{gap:7,minWidth:0},
+  heading:{fontSize:22,lineHeight:27,fontWeight:"700",color:C.text.primary},
+  body:{fontSize:15,lineHeight:21,color:C.text.primary},
+  choices:{gap:2},
+  choice:{minHeight:44},
+  feedback:{fontSize:14,lineHeight:19,color:C.text.primary,borderLeftWidth:3,borderLeftColor:"#69DBA7",paddingLeft:8},
+  wrong:{borderLeftColor:"#EF9B89"},
+  reveal:{minHeight:36,alignSelf:"flex-start",justifyContent:"center"},
+  iconButton:{minWidth:44,minHeight:44,alignItems:"center",justifyContent:"center"},
+  footer:{flexDirection:"row",alignItems:"center",gap:8},
+  prev:{flex:.55,minHeight:48},
+  mainAction:{flex:1,minHeight:48},
+  findingList:{gap:0},
+  finding:{flexDirection:"row",gap:8,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:C.border.divider,paddingVertical:5,alignItems:"center"},
+  findingLabel:{color:C.accent.focus,fontWeight:"700",fontSize:12,flex:.75},
+  findingText:{color:C.text.primary,fontSize:13,lineHeight:17,flex:1.25},
+  pitfall:{color:C.text.secondary,fontSize:13,lineHeight:18},
 });

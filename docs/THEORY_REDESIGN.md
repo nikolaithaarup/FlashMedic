@@ -1,20 +1,20 @@
-# Faglig teori: learning paths and release hold
+# Faglig teori: learning paths and release boundary
 
-Updated 15 December 2026. This is development material, not an approved public course. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
+Updated 17 December 2026. The owner authorized releasing guided theory and introductory/guided ECG as learning material, not independently clinically approved curriculum. The original 105 lessons, 26-subject catalogue, models, source notes, QBank links and owner-scoped read flags are retained.
 
 ## Release boundary
 
-`src/features/theory/availability.ts` defaults `EXPO_PUBLIC_THEORY_PREVIEW` to disabled. Public menus, direct theory URLs and old theory-focused QBank URLs respect the restriction. Existing EKG, VGAS and medicine-calculation learning stays available.
+The public Vercel release uses `EXPO_PUBLIC_THEORY_RELEASE=true` to make guided theory and basic/guided ECG visible. With both flags off, menus and direct theory/QBank/ECG introduction URLs retain the earlier release hold as a rollback mode. Public theory uses local owner-scoped progress; cross-device synchronization and Firebase rules deployment are separate.
 
-Local and isolated preview builds can explicitly use `EXPO_PUBLIC_THEORY_PREVIEW=true`. `scripts/assertVercelTarget.mjs` rejects a production Vercel build with that flag enabled. Do not remove the hold, enable the production flag or attach an enabled preview to a public custom domain without the owner's explicit approval. A technically green build is not permission to release the curriculum.
+Protected local/review builds use `EXPO_PUBLIC_THEORY_PREVIEW=true` (which also enables the courses). This is the only mode exposing the narration pilot. Its navigation and direct URLs are blocked in the released build; a pilot URL leads to Hjerte og kredsløb. The production guard rejects the preview flag independently of the release flag. No approved narration audio is configured or published. Do not attach this preview to production.
 
-`build:web` clears Metro's transform cache before export. Sequential local exports exposed a stale inlined preview flag when changing the environment without clearing that cache. The public and preview variants must be checked as rendered builds; checking only the environment variable is insufficient. Use the complete build command when switching modes.
+`build:web` clears Metro's transform cache before export. CI checks all three rendered modes (disabled, released, protected). A green technical build is not independent clinical, legal or educational sign-off.
 
 ## Architecture
 
-The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links; checking individual LUP objectives, clinical depth and practical competence remains separate work. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
+The hierarchy is **fagområde → fag → emne → læringstrin → emnetest**. Dedicated courses now cover all 13 previously outstanding subjects, alongside the retained pilots and foundations. This depth pass adds Elev-level neurological, cardiac, pharmacological, poisoning, paediatric, obstetric and integrated assessment depth. All original lessons have guided links. The [objective audit](LUP_OBJECTIVES.md) distinguishes explicit practice, partial coverage and tasks requiring supervised assessment. The current inventory and review gaps are generated in [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md); the thematic LUP mapping remains in [CURRICULUM_COVERAGE.md](CURRICULUM_COVERAGE.md).
 
-`TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. Old `?lesson=` and `?course=` URLs still resolve to their original content in an enabled preview. The full legacy catalogue remains available from “Alle øvrige lektioner”. Original lessons are not silently converted into passed new topics.
+`TheoryScreen` selects the new learning library/player or the retained `LegacyTheoryScreen`. The guided library is the normal entry point; the “Øvrige lektioner” shortcut was removed at the owner's request on 16 December 2026. Old `?lesson=`, `?course=` and `?archive=1` URLs still resolve to their original content with theory enabled. Original lessons and read flags are retained, and are not silently converted into passed new topics.
 
 New routes use `?subject=skin&topic=skin-layers&step=skin-layers-dermis` and `&test=1`. Moving between learning steps replaces the current topic URL; Browser Back therefore leaves the topic rather than traversing dozens of slide entries. The on-screen previous control revisits the preceding step. Browser Forward and reload recover the topic URL. Last position is also stored per owner for the continue shortcut.
 
@@ -79,7 +79,7 @@ Atomic `appStorage.updateItem` is reused: IndexedDB on web, the existing seriali
 
 The hook captures the original owner for saves and guards callbacks by generation. An outstanding save can finish for account A after switching to B, but cannot update B's screen or navigate it through the old callback. Stale callbacks cannot begin new writes. The real-hook/IndexedDB browser fixture tests these timing cases, guest use, offline writes and reconnect.
 
-The existing cloud synchronisation code was inspected. Its event schema covers flashcard attempts/baselines/mistakes; module counters and QBank have separate contracts. Course steps and oral evidence are not interchangeable with those events. This preview therefore stores course progress **locally per account**, clearly stated in the interface. It does not claim cross-device sync or inclusion in the old manual backup format. A later extension needs a versioned contract, conflict rules and emulator tests; no new infrastructure or production migration is included here.
+The protected preview adds [owner-scoped Firestore synchronisation](THEORY_PROGRESS_SYNC.md) for verified Synapse accounts. Guests keep local records. The existing per-owner v1 data is the durable source of pending changes across reloads. Server rules, transactions and isolation tests are separate from the flashcard, QBank, counter and backup contracts. Enabling server access requires a separate rules rollout.
 
 ## Editorial and clinical boundaries
 
@@ -88,6 +88,16 @@ Content is original Danish teaching text, not copied textbook passages. It expla
 Per-step and per-question source IDs resolve to verified URLs. Claim/review records for all guided courses are linked from [THEORY_COURSE_COVERAGE.md](THEORY_COURSE_COVERAGE.md). Fundamental anatomy/physiology, clinical principles, national/regional material, scientific methods, law and professional practice have separate scope labels. The expansion introduces no medication doses, regional treatment permissions or locally specific transport rules.
 
 Independent review is still required for anatomical placement, clinical interpretations, Danish terminology, question validity and usefulness. Source checking, another AI review and automated answer-key tests are not independent professional approval. The owner reviewed the pilots on 14 December 2026 and authorised continuing the curriculum with more visual variety and clearer interaction. That authorisation is not a clinical sign-off or permission to expose theory publicly. Wider educator/learner evaluation remains outstanding.
+
+## Directional page transitions
+
+The protected learning library pushes each subject/topic page to the left on Next and to the right on Previous. Lesson copy and assessment questions use the same 260 ms direction cue. The header, topic progress and action controls remain outside the moving content. Initial entry, filters and page-size changes do not pretend to be a page turn.
+
+`SlidePanel` observes committed navigation; it does not delay a save, change routes, award completion or remount the player. On the web, the outgoing page is a short-lived inert DOM snapshot, hidden from assistive technology and stripped of IDs, live regions and test selectors. Only the current React lesson/question is mounted and interactive. Animation cancels on another destination, resizing, unmount or enabling reduced motion. Browsers without Web Animations fall back to the immediate content update. Native uses a directional entrance with one mounted tree and still requires device verification.
+
+Identical anatomical images keep their existing image node while text, focus markers and captions change. Step-specific expanded details/dialogs reset without reloading the image. A different image slides with the new step. No audio, narration timeline, IDs, answers, progress schema or release flag changes are introduced by motion.
+
+Horizontal travel is clipped without fixing lesson height or disabling vertical reflow. Catalogue pages reserve their measured height so a shorter final page does not pull the pager upward. Reduced motion skips the transition entirely. `testTheoryMotionBrowser.mjs` measures actual paused animation frames in Chromium and WebKit, separately from the existing reduced-motion catalogue and curriculum tests.
 
 ## Verification
 
@@ -100,8 +110,10 @@ npm run validate:progress-sync
 npm run test:desktop-navigation
 EXPO_PUBLIC_THEORY_PREVIEW=true npm run build:web
 EXPO_PUBLIC_THEORY_PREVIEW=true node scripts/testBrowserAudit.mjs
-EXPO_PUBLIC_THEORY_PREVIEW=false npm run build:web
-EXPO_PUBLIC_THEORY_PREVIEW=false node scripts/testBrowserAudit.mjs
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=true npm run build:web
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=true node scripts/testBrowserAudit.mjs
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=false npm run build:web
+EXPO_PUBLIC_THEORY_PREVIEW=false EXPO_PUBLIC_THEORY_RELEASE=false node scripts/testBrowserAudit.mjs
 ```
 
 `validateTheoryLearning.ts` checks content links, IDs, every grading family, independent known-answer fixtures, progress semantics and original asset hashes. `testTheoryEcgTrace.ts` checks signal reuse/alignment. `testTheoryPracticeNavigation.ts` checks validated topic returns and owner isolation. `testTheoryReleaseGuard.mjs` exercises the production hold.
@@ -116,8 +128,27 @@ Priority-subject and research answer fixtures are also included in `validate:the
 
 ## Remaining work
 
+The separate [narrated heart pilot](THEORY_NARRATION_PILOT.md) explores eight diagram reveals, exact captions and a manual walkthrough without changing these course counts or progress semantics. It stays in protected review. Its approved MP3 and measured cue alignment are absent; the implementation does not publish a voice or enable public theory.
+
 - Independent medical, anatomical, accessibility and teaching review; learner evaluation before curriculum-wide scaling.
 - Check the depth of every mapped LUP objective with an educator; authored topic coverage does not demonstrate practical competence or a complete course approval.
-- Cross-device course sync and owner-scoped backup after their data contract is designed.
+- Verify two signed-in physical devices against an isolated backend with the reviewed rules. Manual backup support remains separate.
 - Native device/build verification before any native release; web screenshots do not certify iOS/Android behaviour.
 - Optional spaced-repetition intervals and Danish device speech are deferred until core teaching/progress is evaluated. Bookmarks, continue, glossary, weak-topic revision, targeted QBank and oral preparation are already implemented.
+
+
+## Third depth pass · December 2026
+
+Twelve additional Elev topics deepen four existing subjects without changing the prior 151 topic IDs or their steps/answer keys. That pass brought the catalogue to 27 subjects, 163 topics, 871 steps and 785 questions. The added batch covers abdominal disease, developmentally adapted communication, descriptive statistics and airway/cardiorenal medicine mechanisms. See [the depth review](theory-curriculum-depth-review.md) and the generated coverage reports for scope and outstanding review.
+
+The `distribution` model compares seven fictional exercise times on one fixed 0–40-minute axis. Moving one observation changes the mean while preserving the median in this particular dataset; the teaching material does not imply that medians are always unchanged by a new observation. Values, labels, an outlined selected bar, a keyboard/touch range control and reset provide alternatives to colour and dragging. The shared `CaseScale` remains the control implementation. A pure statistics helper has independent arithmetic fixtures, including an asymmetric even-count example that rejects the mean and midrange.
+
+Two additional authored cases cover child communication and regular medicines during acute illness in an older patient. Both have three decisions and eight possible routes. The existing transient case state and account-owned course progress are retained, with no new storage schema or backend. The browser case walker now traverses both two- and three-decision graphs and checks every branch, change, undo, reset and completion gate. This is exploration of authored observations, not a physiological simulation or treatment score.
+
+The additional peritoneum original is locally bundled under its individually verified CC BY 3.0 licence. It uses the existing enlargement, attribution and offline-asset system and cannot be selected for a scored anatomy question because its English labels reveal the structures.
+
+## U/NORD objective review · 15 December 2026
+
+[The matrix](LUP_OBJECTIVES.md) links individual goals, levels and remaining work. [The generated inventory](THEORY_COURSE_COVERAGE.md) lists the current topics, exercises and source notes. The new cases include a second patient whose priority changes, monitor rows with three successive observations and decisions about medication history. Values and responses are authored for teaching. No treatment effects are computed.
+
+The narrated-heart pilot now shares this protected branch. It retains its manual walkthrough and private playback contract. No voice asset or provider configuration is included. The public release hold remains active.

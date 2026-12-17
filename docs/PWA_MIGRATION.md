@@ -13,7 +13,7 @@ reload-safe deep links without duplicating the native navigation tree.
 ## Offline content and updates
 
 The ten validated JSON files in `Backend/data/subjects/` are bundled into the
-web application. They contain the authoritative 1,970 flashcards. Firestore is
+web application. They contain the authoritative 1,994 flashcards. Firestore is
 still queried when authentication and networking are available; matching card
 IDs from Firestore override the bundled revision, while a partial response
 cannot remove bundled cards.

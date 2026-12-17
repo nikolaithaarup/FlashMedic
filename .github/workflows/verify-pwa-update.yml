@@ -3,6 +3,7 @@ name: Verify FlashMedic PWA updates
 on:
   push:
     branches:
+      - main
       - ux/centered-update-modal-20261116
   pull_request:
     branches:
@@ -17,10 +18,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theory-preview: ["false", "true"]
+        include:
+          - theory-preview: "false"
+            theory-release: "false"
+            theory-enabled: "false"
+          - theory-preview: "true"
+            theory-release: "false"
+            theory-enabled: "true"
+          - theory-preview: "false"
+            theory-release: "true"
+            theory-enabled: "true"
     env:
       EXPO_PUBLIC_THEORY_PREVIEW: ${{ matrix.theory-preview }}
-    timeout-minutes: 45
+      EXPO_PUBLIC_THEORY_RELEASE: ${{ matrix.theory-release }}
+    # Both enabled builds exercise every lesson in Chromium and WebKit;
+    # only the protected build exercises the narration pilot.
+    timeout-minutes: ${{ matrix.theory-enabled == 'true' && 90 || 45 }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -39,6 +52,7 @@ jobs:
         run: npm run validate:pwa
       - name: Validate learning content and progress
         run: |
+          npx tsx scripts/testSupport.ts
           npm run validate:audit
           npm run test:progress-queue
           npm run test:desktop-navigation
@@ -51,11 +65,16 @@ jobs:
         run: npm run build:web
       - name: Install isolated browser test dependency
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
-          if [ "$EXPO_PUBLIC_THEORY_PREVIEW" = "true" ]; then
-            npx playwright install --with-deps chromium webkit
+          npm install --prefix "$RUNNER_TEMP/flashmedic-browser" --no-save --package-lock=false playwright@1.56.1
+          ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright" node_modules/playwright
+          ln -s "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright-core" node_modules/playwright-core
+          if [ "$EXPO_PUBLIC_THEORY_PREVIEW" = "true" ] || [ "$EXPO_PUBLIC_THEORY_RELEASE" = "true" ]; then
+            node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium webkit
           else
-            npx playwright install --with-deps chromium
+            node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium
           fi
       - name: Browser navigation and recovery smoke tests
         run: node scripts/testBrowserAudit.mjs
+      - name: Narration media clock and recovery
+        if: matrix.theory-preview == 'true'
+        run: node scripts/testNarrationMediaBrowser.mjs

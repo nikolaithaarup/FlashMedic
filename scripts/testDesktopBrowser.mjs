@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 
 const desktop = { width: 1280, height: 800 };
 const mobile = { width: 430, height: 780 };
-const theoryPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
+const theoryPreview = (process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true" || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true");
 const destinations = ["home", ...(theoryPreview?["theory"]:[]), "flashcards", "qbank", "cases", "ekg", "drug", "vgas", "challenges", "stats", "settings", "contact"];
 
 /** Real offline guest UI; the caller owns the server, export and browser. */
@@ -114,13 +114,11 @@ export async function assertDesktopBrowser(browser, origin) {
     // Sidebar navigation remounts screens, while the parent-owned draft survives.
     const draft = "Desktopnavigation: denne besked skal bevares.";
     await nav("contact").click();
-    await page.getByTestId("flash-contact-details-toggle").click();
     await page.getByRole("textbox", { name: "Besked", exact: true }).fill(draft);
     await nav("stats").click();
     await page.getByTestId("flash-statistics").waitFor({ state: "visible" });
     await expectRail(224);
     await nav("contact").click();
-    await page.getByTestId("flash-contact-details-toggle").click();
     assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), draft);
 
     // QBank compacts only once a deck is active; toggling/resizing keeps its answer.

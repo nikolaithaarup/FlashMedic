@@ -38,8 +38,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-consent-choice", title: "Patienten tager stilling til en konkret indsats",
           body: ["Udgangspunktet i sundhedslovens § 15 er informeret samtykke før undersøgelse og behandling. En habil patient kan også vælge et fagligt frarådet alternativ eller afslå hjælp.", "Et ja til én undersøgelse er ikke automatisk et ja til alle efterfølgende handlinger."],
-          diagram: { kind: "comparison", title: "To forskellige beslutninger", items: [{ label: "Sundhedspersonen", detail: "Vurderer, hvad der fagligt kan tilbydes" }, { label: "Patienten", detail: "Tager stilling på et informeret grundlag" }] },
-          sourceIds: [L.health.id, L.consent.id],
+          illustration: { id: "law-source-consent", caption: "Udgangspunktet er informeret samtykke; bestemmelsen henviser også til lovbestemte undtagelser. Udsnit af 2026/896; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.health.id, L.consent.id],
         },
         {
           id: "law-consent-information", title: "Informationen skal kunne bruges",
@@ -85,7 +84,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-child-youth", title: "Fra 15 år er udgangspunktet den unges valg",
           body: ["En 15–17-årig, som forstår konsekvenserne, kan selv samtykke efter sundhedslovens § 17. Forældremyndighedens indehaver skal som udgangspunkt informeres og inddrages.", "Inddragelse er ikke det samme som vetoret. Ved uenighed er det den habile unges stillingtagen, der er afgørende."],
-          diagram: { kind: "comparison", title: "Beslutning og inddragelse", items: [{ label: "Den habile 15–17-årige", detail: "Giver eller afslår samtykke" }, { label: "Forældremyndighedsindehaveren", detail: "Informeres og inddrages som udgangspunkt" }] }, sourceIds: [L.health.id, L.children.id],
+          illustration: { id: "law-source-youth", caption: "Læs forskellen mellem den unges beslutningsret og forældremyndighedsindehaverens information og inddragelse. Udsnit af 2026/896; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.health.id, L.children.id],
         },
         {
           id: "law-child-understanding", title: "Fødselsdatoen er ikke hele vurderingen",
@@ -118,7 +117,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-report-threshold", title: "Bekymringen behøver ikke være bevist",
           body: ["Barnets lov § 133 pålægger personer i offentlig tjeneste eller offentligt hverv at underrette kommunen ved kendskab til eller saglig grund til at antage, at et barn kan behøve særlig støtte eller har været udsat for overgreb.", "Du skal beskrive bekymringen, ikke først bevise en forbrydelse."],
-          diagram: { kind: "sequence", title: "Fra observation til rette myndighed", items: [{ label: "Konkrete forhold", detail: "Det sete, hørte og oplyste" }, { label: "Saglig bekymring", detail: "Muligt støtte- eller beskyttelsesbehov" }, { label: "Underret kommunen", detail: "Kommunen vurderer videre indsats" }] }, sourceIds: [L.childAct.id, L.reporting.id],
+          illustration: { id: "law-source-report", caption: "Bemærk formuleringen om kendskab eller grund til at antage; pligten er ikke betinget af bevis. Udsnit af 2026/642; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.childAct.id, L.reporting.id],
         },
         {
           id: "law-report-personal", title: "Pligten følger den enkelte",
@@ -156,7 +155,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-urgent-conditions", title: "§ 19 kræver både en personkreds og et akut behov",
           body: ["§ 19 omfatter patienter under 15 år eller patienter, der midlertidigt eller varigt ikke kan samtykke. Behandlingen skal være øjeblikkeligt nødvendig for overlevelse, bedre overlevelseschance på længere sigt eller et væsentligt bedre behandlingsresultat.", "Almindelig travlhed er ikke tilstrækkeligt."],
-          diagram: { kind: "sequence", title: "To betingelser skal være opfyldt", items: [{ label: "Personkreds", detail: "Under 15 år eller uden evne til at samtykke" }, { label: "Øjeblikkeligt behov", detail: "Behandling kan ikke afvente relevant samtykke" }, { label: "Afgrænset behandling", detail: "Kun den indsats, der er begrundet i behovet" }] }, sourceIds: [L.health.id, L.incapacity.id],
+          illustration: { id: "law-source-urgent", caption: "Læs både personkredsen og kravet om øjeblikkelig behandling. Uddragets to spalter læses oppefra og ned. Udsnit af 2026/896; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.health.id, L.incapacity.id],
         },
         {
           id: "law-urgent-substitute", title: "Pårørende overtager ikke altid beslutningen",
@@ -194,7 +193,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-psych-criteria", title: "§ 5 har flere betingelser",
           body: ["Tvangsindlæggelse kræver sindssygdom eller en ganske ligestillet tilstand og, at det er uforsvarligt ikke at frihedsberøve med behandlingsformål.", "Der skal samtidig være væsentligt forringet udsigt til helbredelse eller betydelig og afgørende bedring, eller nærliggende og væsentlig fare for patienten selv eller andre. Uro alene er ikke nok."],
-          diagram: { kind: "comparison", title: "Tilstandskrav plus ét af to kriterier", items: [{ label: "Behandlingskriterium", detail: "Udsigt til helbredelse eller betydelig og afgørende bedring forringes væsentligt" }, { label: "Farekriterium", detail: "Nærliggende og væsentlig fare for personen eller andre" }], caption: "En lægelig vurdering skal forbinde de konkrete fund med lovens betingelser." }, sourceIds: [L.psychiatry.id, L.psychiatricPrinciples.id],
+          illustration: { id: "law-source-psychiatry", caption: "Tilstandskravet skal være opfyldt sammen med mindst én af de to yderligere betingelser. Udsnit af 2024/1045; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.psychiatry.id, L.psychiatricPrinciples.id],
         },
         {
           id: "law-psych-roles", title: "Undersøgelse, iværksættelse og modtagelse har forskellige ansvar",
@@ -232,12 +231,12 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-force-defence", title: "Nødværge retter sig mod et uretmæssigt angreb",
           body: ["Straffelovens § 13 vedrører nødvendig afværgelse af et påbegyndt eller overhængende uretmæssigt angreb. Handlingen må ikke åbenbart gå ud over det forsvarlige i forhold til angrebet.", "Bestemmelsen handler om at standse angrebet. Den giver ikke adgang til gengældelse efterfølgende."],
-          diagram: { kind: "sequence", title: "Nødværgens afgrænsning", items: [{ label: "Aktuelt eller overhængende angreb", detail: "Et uretmæssigt angreb skal foreligge" }, { label: "Nødvendig afværgelse", detail: "Handlingen skal rette sig mod faren" }, { label: "Forsvarlig grænse", detail: "Indgrebet vurderes i forhold til angrebet" }] }, sourceIds: [L.penal.id],
+          illustration: { id: "law-source-defence", caption: "Nødværge handler om et uretmæssigt angreb og har en nødvendigheds- og proportionalitetsgrænse. Udsnit af 2025/1294; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.penal.id],
         },
         {
           id: "law-force-necessity", title: "Nødret retter sig mod truende skade",
           body: ["Straffelovens § 14 kan fritage en ellers strafbar handling for straf, når den er nødvendig for at afværge truende skade på person eller gods, og lovovertrædelsen er forholdsvis underordnet.", "Det er en snæver konkret vurdering, ikke en generel tilladelse til at fravige patientrettigheder."],
-          diagram: { kind: "comparison", title: "To forskellige udgangspunkter", items: [{ label: "§ 13 · Nødværge", detail: "Afværgelse af uretmæssigt angreb" }, { label: "§ 14 · Nødret", detail: "Afværgelse af truende skade under snævre betingelser" }] }, sourceIds: [L.penal.id],
+          illustration: { id: "law-source-necessity", caption: "Nødret handler om afværgelse af truende skade og afvejningen mod lovovertrædelsen. Udsnit af 2025/1294; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.penal.id],
         },
         {
           id: "law-force-boundary", title: "Bekymring er ikke i sig selv nødret",
@@ -270,7 +269,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-confidential-scope", title: "Fortrolighed gælder også som elev",
           body: ["Sundhedslovens § 40 beskytter helbredsoplysninger og andre fortrolige forhold. Tavshedspligten gælder også studerende, der deltager i behandling som led i uddannelsen.", "En spændende patientkontakt er ikke frit undervisningsmateriale. Undlad genkendelige oplysninger i privat chat, opslag og uformelle samtaler uden lovligt grundlag."],
-          diagram: { kind: "comparison", title: "Adgang er knyttet til opgaven", items: [{ label: "Relevant patientarbejde", detail: "Afklar nødvendighed og lovligt grundlag" }, { label: "Privat interesse", detail: "Nysgerrighed giver ingen adgang til oplysninger" }] }, sourceIds: [L.health.id, L.confidentiality.id],
+          illustration: { id: "law-source-confidential", caption: "Tavshedspligten omfatter fortrolige forhold; læs også lovens øvrige regler om videregivelse. Udsnit af 2026/896; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.health.id, L.confidentiality.id],
         },
         {
           id: "law-confidential-family", title: "At lytte er ikke det samme som at videregive",
@@ -308,7 +307,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-record-purpose", title: "Journalen skal støtte den næste beslutning",
           body: ["Journalen beskriver patientens tilstand, planlagt og udført behandling samt opfølgning. Skriv nødvendige oplysninger, så en anden sundhedsperson kan forstå forløbet.", "Du har ansvar for egne notater og for at journalføre udførte sundhedsfaglige opgaver, også når opgaven er delegeret. Mundtlig overlevering erstatter ikke journalen."],
-          diagram: { kind: "sequence", title: "Et forståeligt behandlingsforløb", items: [{ label: "Fund og vurdering", detail: "Hvad var problemet og beslutningsgrundlaget?" }, { label: "Handling", detail: "Hvad blev faktisk gjort?" }, { label: "Respons og plan", detail: "Hvad ændrede sig, og hvad skal følges?" }] }, sourceIds: [L.journalAct.id, L.records.id],
+          illustration: { id: "law-source-records", caption: "Det centrale formål er god og sikker patientbehandling. Udsnit af 2025/1361; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.journalAct.id, L.records.id],
         },
         {
           id: "law-record-sources", title: "Lad kilden følge oplysningen",
@@ -356,7 +355,7 @@ export const lawSubject: LearningSubject = {
         {
           id: "law-delegation-responsibility", title: "Begge sider har pligter",
           body: ["Den delegerende skal sikre egnet medhjælp, forståelig instruktion og nødvendigt tilsyn. Modtageren skal følge instruktionen og sige fra, hvis opgaven ikke kan udføres forsvarligt.", "En uklar besked skal afklares. Du skal som udgangspunkt selv journalføre den sundhedsfaglige opgave, du udfører på delegation."],
-          diagram: { kind: "comparison", title: "Ansvar i samarbejdet", items: [{ label: "Den delegerende", detail: "Udvælgelse, instruktion og nødvendigt tilsyn" }, { label: "Medhjælpen", detail: "Følg instruktionen, sig fra ved utilstrækkelige forudsætninger" }] }, sourceIds: [L.delegationAct.id, L.delegation.id, L.records.id],
+          illustration: { id: "law-source-delegation", caption: "Den delegerende skal sikre egnet medhjælp, instruktion og nødvendigt tilsyn. Medhjælpens eget ansvar behandles i teksten. Udsnit af 2009/1219; læs gældende forskrift med eventuelle senere ændringer." }, sourceIds: [L.delegationAct.id, L.delegation.id, L.records.id],
         },
         {
           id: "law-delegation-readback", title: "En telefonisk besked skal blive entydig",

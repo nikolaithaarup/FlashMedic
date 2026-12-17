@@ -1,13 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ColorTokens as C } from "../../../../constants/theme";
+import { mechanisms } from "./mechanismModels";
+import { MechanismExplorer } from "./MechanismExplorer";
 import type { TeachingDiagramData } from "./types";
 
 /** Original explanatory diagrams. Text stays selectable, scalable and available to screen readers. */
 export function TeachingDiagram({ diagram }: { diagram: TeachingDiagramData }) {
+  const [expanded, setExpanded] = useState(false);
   const sequence = diagram.kind === "sequence";
   return <View style={s.wrap} testID="learning-diagram">
-    <Text style={s.title}>{diagram.title}</Text>
+    {!diagram.mechanism && <Text style={s.title}>{diagram.title}</Text>}
+    {diagram.mechanism && <MechanismExplorer key={diagram.mechanism} id={diagram.mechanism} expanded={expanded} onToggle={() => setExpanded(value => !value)} />}
+    {(!diagram.mechanism || expanded) && <>
+    {diagram.mechanism && <Text style={s.caption}>{mechanisms[diagram.mechanism].note}</Text>}
     <View style={s.items}>
       {diagram.items.map((item, index) => <View key={item.label} style={s.row}>
         {sequence && <View style={s.rail}>
@@ -20,6 +26,7 @@ export function TeachingDiagram({ diagram }: { diagram: TeachingDiagramData }) {
       </View>)}
     </View>
     {diagram.caption && <Text style={s.caption}>{diagram.caption}</Text>}
+    </>}
   </View>;
 }
 const s = StyleSheet.create({
