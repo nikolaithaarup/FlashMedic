@@ -6,6 +6,9 @@ import { PrimaryButton, Screen, SecondaryButton, SelectableChoice, SetupDialog, 
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import { ekgRhythmExamples, ekgRhythmSteps, type EkgRhythmExample, type EkgRhythmStepKey } from "./ekgRhythmExamples";
 import { ekgRhythmVisuals } from "./ekgRhythmVisuals";
+import { EkgNarration, ekgStepMap, useEkgNarrationTimeline } from "./EkgNarration";
+
+const rhythmNarrationSteps = ekgStepMap(["intro", ...ekgRhythmSteps.map(step => step.key), "outro"]);
 
 type Response = { selected?: number; revealed?: boolean };
 const clinicalSources = [
@@ -17,7 +20,7 @@ const clinicalSources = [
   ["ERC · Adult Advanced Life Support 2025", "https://www.erc.edu/media/vedoa2ga/gl2025-05-als-e.pdf"],
 ];
 
-function RhythmPicture({ example, step, compact, short }: { example: EkgRhythmExample; step: EkgRhythmStepKey | "summary"; compact: boolean; short: boolean }) {
+function RhythmPicture({ example, step, compact, short, narrated = false }: { example: EkgRhythmExample; step: EkgRhythmStepKey | "summary"; compact: boolean; short: boolean; narrated?: boolean }) {
   const visual = ekgRhythmVisuals[example.id];
   const measureStep = step === "p" || step === "pr" || step === "qrs";
   const twelveLead = example.id === "lbbb" || example.id === "rbbb";
@@ -25,7 +28,7 @@ function RhythmPicture({ example, step, compact, short }: { example: EkgRhythmEx
   const [detailChoice, setDetailChoice] = useState<boolean | undefined>(undefined);
   const showingDetail = detailChoice ?? preferDetail;
   const [enlarged, setEnlarged] = useState(false);
-  const [guides, setGuides] = useState(false);
+  const [guides, setGuides] = useState(narrated);
   const raster = showingDetail && visual.detail ? visual.detail : visual;
   const rr = !showingDetail && step === "regularity" && visual.peaks && visual.peaks.length >= 3;
   const count = !showingDetail && step === "rate" && visual.peaks;
@@ -76,6 +79,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   const [stepIndex,setStepIndex] = useState(0);
   const [answers,setAnswers] = useState<Partial<Record<EkgRhythmStepKey,Response>>>({});
   const [sources,setSources] = useState(false);
+  const [narrating, setNarrating] = useState(false);
   const example = ekgRhythmExamples[exampleIndex];
   const isSummary = stepIndex === ekgRhythmSteps.length;
   const step = ekgRhythmSteps[stepIndex];
@@ -105,6 +109,20 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   const reset = () => {setStepIndex(0);setAnswers({});};
   const source = ekgRhythmVisuals[example.id];
 
+  const timeline = useEkgNarrationTimeline("ekg-" + example.id, rhythmNarrationSteps);
+  if (narrating && timeline) return <EkgNarration id={"ekg-" + example.id} title="Guidet rytmeanalyse"
+    steps={rhythmNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
+    introduction="Gennemgangen afslører svarene. Vil du prøve selv først, kan du gå tilbage."
+    renderStep={id => {
+      const current = ekgRhythmSteps.find(item => item.key === id);
+      return <View style={[s.lesson, wide && s.wide]}>
+        <View style={wide ? s.visualColumn : undefined}><RhythmPicture key={id} example={example} step={current?.key ?? "summary"} compact={!wide} short={height < 700} narrated /></View>
+        <View style={[s.copy, wide && s.copyColumn]}>
+          <Text accessibilityRole="header" style={s.heading}>{current?.title ?? (id === "outro" ? example.title : "Se på strimlen")}</Text>
+          <Text style={s.body}>{current ? example.checks[current.key].explanation : id === "outro" ? example.commonPitfall : "Følg hvordan frekvens, regelmæssighed og kurvens form bruges i gennemgangen."}</Text>
+        </View>
+      </View>;
+    }} />;
   return <Screen width="wide" backgroundVariant="quiet" testID="ekg-rhythm-trainer-screen" contentContainerStyle={s.content} scrollToTopKey={example.id+"-"+stepIndex}
     footerPlacement="bottom" footer={<View style={s.footer}>
       <SecondaryButton label="Forrige" onPress={()=>setStepIndex(i=>Math.max(0,i-1))} disabled={stepIndex===0} testID="ekg-guided-prev" style={s.prev}/>
@@ -115,6 +133,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
       action={<Pressable accessibilityRole="button" accessibilityLabel="Kilder og faglig afgrænsning" testID="ekg-guided-sources" onPress={()=>setSources(true)} style={s.iconButton}>
         <Feather name="info" size={22} color={C.accent.focus}/>
       </Pressable>}/>
+    {timeline && <SecondaryButton label="Lyt til gennemgangen" onPress={() => setNarrating(true)} testID="ekg-open-narration" />}
     <View style={s.progressRow}>
       <Text style={s.caseTitle} testID="ekg-guided-case">EKG {exampleIndex+1} af {ekgRhythmExamples.length}</Text>
       <Text style={s.caption}>{isSummary?"Opsummering":`Trin ${stepIndex+1}/${ekgRhythmSteps.length}`}</Text>

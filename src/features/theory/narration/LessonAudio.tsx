@@ -1,0 +1,28 @@
+import type { ReactNode, Ref } from "react";
+import type { LessonHighlight, LessonTimeline, StepRegionMap } from "./batchTimeline";
+export type LessonAudioControls = {
+  play: (stepId?: string, withOpening?: boolean) => void;
+  clock: () => number;
+  stop: () => void;
+  skip: (direction: 1 | -1) => boolean;
+};
+export type LessonAudioProps = {
+  controls: Ref<LessonAudioControls>;
+  topicId: string;
+  playbackUrl?: string;
+  reviewedTimeline?: LessonTimeline;
+  steps: StepRegionMap;
+  currentStepId: string;
+  onHighlight: (value: LessonHighlight | null) => void;
+  onRead: () => void;
+  onEnded: () => void;
+  onCaption: (value: string) => void;
+  onError: (value: string) => void;
+  visible: boolean;
+  showSeek: boolean;
+  setShowSeek: (value: boolean) => void;
+  renderFooter: (buttons?: ReactNode, seekPanel?: ReactNode) => ReactNode;
+};
+export function LessonAudio(_props: LessonAudioProps) {
+  return null;
+}

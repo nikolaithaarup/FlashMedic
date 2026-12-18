@@ -1,8 +1,6 @@
 # Fra impuls til hjerteslag: manuskript til fortællepilot
 
-Status: én beskyttet udviklingspilot til **Elev**. Manuskript og faglige kilder er gennemgået med AI den 15. december 2026. Det er ikke uafhængig klinisk eller didaktisk godkendelse. Faglig teori er fortsat under den eksisterende offentlige release hold.
-
-Manuskriptet indeholder **139 ord**, talt som ord adskilt af mellemrum. Målet er omtrent ét minuts rolig, naturlig dansk fortælling. Der findes endnu ingen endelig MP3, og hverken varighed, tidskoder eller synkronisering er målt. Frasegrænserne nedenfor er et redaktionelt udkast; de er ikke en færdig cue-fil.
+Nikolais egen optagelse, 17. december 2026. Kun til beskyttet gennemgang. Teksten gengiver også talesproglige afvigelser. Se lyttebemærkningerne i [pilotens dokumentation](THEORY_NARRATION_PILOT.md).
 
 Fagligt grundlag, kildeafgrænsninger og den originale FlashMedic-figurs ophav findes i [theory-narrated-heart-sources.md](theory-narrated-heart-sources.md).
 
@@ -29,46 +27,37 @@ Den synlige modeltekst ved figuren er: **“Skematisk forløb – ikke i virkeli
 
 ## Fuldt manuskript og ordrette undertekstfraser
 
-Tabellen indeholder hele oplæsningen, i rækkefølge og uden udeladelser. Ved sammenkædning med ét mellemrum mellem fraserne er kolonnen **Ordret tekst** den fulde transskription. Samme ord skal bruges som undertekster. Cue-ID'erne angiver kun rækkefølge og tilhørsforhold; de indeholder ingen timing.
+Tider i sekunder fra optagelsens start. Trin angiver, hvor sætningen hører til. Figuren følger de enkelte ord.
 
-| Cue-ID | Trin-ID | Ordret tekst |
-| --- | --- | --- |
-| `overview-01` | `overview` | Se først hjertet som en helhed. |
-| `overview-02` | `overview` | Et normalt hjerteslag begynder med elektrisk aktivitet, som sætter musklen i gang. |
-| `overview-03` | `overview` | Følg impulsens vej gennem ledningssystemet. |
-| `sinus-01` | `overview` | Her, øverst i højre forkammer, |
-| `sinus-02` | `sinus` | ligger sinusknuden. |
-| `sinus-03` | `sinus` | Den starter normalt impulsen. |
-| `atria-01` | `atria` | Impulsen breder sig gennem begge forkamre, atrierne, |
-| `atria-02` | `atria` | og udløser deres sammentrækning. |
-| `av-01` | `av` | Så når den AV-knuden. |
-| `av-02` | `av` | Her går ledningen kortvarigt langsommere, |
-| `av-03` | `av` | så forkamrene kan afslutte deres sammentrækning, før hjertekamrene aktiveres. |
-| `av-04` | `av` | Pausen på tegningen er ikke vist i virkelig tid. |
-| `his-01` | `his` | Derefter fortsætter impulsen gennem His’ bundt ned i skillevæggen. |
-| `branches-01` | `branches` | Bundtet deler sig i en højre og en venstre ledningsgren, |
-| `branches-02` | `branches` | én mod hvert hjertekammer. |
-| `purkinje-01` | `purkinje` | Via Purkinjefibrene fordeles impulsen hurtigt til hjertekamrenes muskelceller. |
-| `purkinje-02` | `purkinje` | Det gør den elektriske aktivering af de to hjertekamre hurtig og koordineret. |
-| `contraction-01` | `contraction` | Læg mærke til forskellen: Først aktiveres muskelcellerne elektrisk. |
-| `contraction-02` | `contraction` | Derefter trækker de sig sammen. |
-| `contraction-03` | `contraction` | Den elektriske impuls er signalet; |
-| `contraction-04` | `contraction` | selve sammentrækningen er hjertets mekaniske arbejde. |
-
-Frasegrænserne er mulige undertekstskift, ikke påbudte talepauser. Fortælleren skal fx lade “Her, øverst i højre forkammer, ligger sinusknuden” og de to fraser om ledningsgrenene flyde som hele sætninger. Tonen er rolig og forklarende. Den korte AV-forsinkelse fremhæves i billedet; der skal ikke indsættes en unaturligt lang stilhed i fortællingen.
-
-## Timing, når den faktiske lyd findes
-
-Den nuværende leverance består af et ordret manuskript og mulige frasegrænser. En manuel tekstvisning kan følge samme rækkefølge, men må ikke præsenteres som lydsynkroniseret afspilning.
-
-Når den endelige, godkendte lydfil er til rådighed:
-
-1. Mål den faktiske filvarighed. “Omtrent ét minut” er et mål, indtil denne måling findes.
-2. Aflyt filen, og sæt start og slut for hver frase ved de faktisk udtalte ord. Frasegrænserne kan justeres, hvis en undertekst ellers skifter midt i et naturligt sprogligt forløb. Ordlyden skal fortsat svare til optagelsen.
-3. Knyt de otte visuelle trin til deres faktisk indtalte fraser. Kontrollér især navnet Sinusknuden, AV-forsinkelsen, forgreningen og overgangen til sammentrækning.
-4. Kontrollér undertekster, fuld transskription og billede ved almindelig afspilning, pause, søgning frem og tilbage og reduceret bevægelse. Efter en klipning eller en ny indtaling skal cue-tiderne kontrolleres igen.
-
-Der leveres ingen opdigtede sekundtal, tomme lydklip eller påstand om færdig synkronisering. Denne opgave har ikke fremstillet en stemme, kontaktet en TTS-tjeneste eller udgivet lyd.
+| Cue-ID | Trin-ID | Start | Ordret tekst |
+| --- | --- | --- | --- |
+| `overview-01` | `overview` | 1.78 | Se først hjertet som en helhed. |
+| `overview-02` | `overview` | 4.62 | Et normalt hjerteslag begynder med elektrisk aktivitet, |
+| `overview-02b` | `overview` | 8.24 | som sætter musklen i gang. |
+| `overview-03` | `overview` | 10.69 | Følg impulsens vej igennem ledningssystemet. |
+| `sinus-01` | `sinus` | 15.03 | Her, øverst i højre forkammer, |
+| `sinus-02` | `sinus` | 17.63 | ligger sinusknuden. |
+| `sinus-03` | `sinus` | 19.83 | Den starter normalt impulsen. |
+| `atria-01` | `atria` | 22.13 | Impulsen breder sig igennem begge forkamre, atrierne, |
+| `atria-02` | `atria` | 26.69 | og udløser deres sammentrækningen. |
+| `av-01` | `av` | 29.88 | Så når den AV-knuden. |
+| `av-02` | `av` | 32.62 | Her går ledningen kortvarigt langsommere, |
+| `av-03` | `av` | 36.03 | så forkamrene kan afslutte deres sammentrækning, |
+| `av-03b` | `av` | 38.83 | før hjertekamrene aktiveres. |
+| `av-04` | `av` | 41.54 | Pausen på tegningen er ikke vist i virkelig tid. |
+| `his-01` | `his` | 45.91 | Derefter fortsætter impulserne |
+| `his-01b` | `his` | 47.95 | igennem His’ bundt ned i skillevæggen. |
+| `branches-01` | `branches` | 51.93 | Bundtet deler sig i en højre og en venstre ledningsgren, |
+| `branches-02` | `branches` | 55.65 | én mod hvert hjertekammer. |
+| `purkinje-01` | `purkinje` | 58.9 | Via Purkinjefibrene fordeles impulsen |
+| `purkinje-01b` | `purkinje` | 61.82 | hurtigt til hjertekamrenes muskelceller. |
+| `purkinje-02` | `purkinje` | 65.19 | Det gør den elektriske aktivering |
+| `purkinje-02b` | `purkinje` | 67.38 | af de to hjertekamre hurtig og koordineret. |
+| `contraction-01` | `contraction` | 71.56 | Læg mærke til forskellen. |
+| `contraction-01b` | `contraction` | 73.41 | Først aktiveres muskelcellerne elektrisk. |
+| `contraction-02` | `contraction` | 76.87 | Derefter trækker de sig sammen. |
+| `contraction-03` | `contraction` | 79.36 | Den elektriske impuls er signalet. |
+| `contraction-04` | `contraction` | 82.3 | Selve sammentrækningen er hjertets mekaniske arbejde. |
 
 ## Afsluttende forståelsestjek
 

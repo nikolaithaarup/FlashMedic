@@ -9,19 +9,22 @@ import { EcgTeachingTrace } from "../theory/learning/EcgTeachingTrace";
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import { ekgIntroSteps, ekgIntroSources, type IntroVisual } from "./ekgIntroContent";
 import { ekgIntroVisuals } from "./ekgIntroVisuals";
+import { EkgNarration, ekgStepMap, useEkgNarrationTimeline } from "./EkgNarration";
 
-function ConductionWalkthrough({ compact }: { compact: boolean }) {
+const introNarrationSteps = ekgStepMap(["intro", ...ekgIntroSteps.map(step => step.id), "outro"], { conduction: ["sinus", "contraction"], waves: ["qrs"] });
+
+function ConductionWalkthrough({ compact, narratedStage }: { compact: boolean; narratedStage?: "overview" | "sinus" | "contraction" }) {
   const [index, setIndex] = useState(0);
-  const stage = heartNarrationStages[index];
+  const stage = (narratedStage && heartNarrationStages.find(item => item.id === narratedStage)) || heartNarrationStages[index];
   return <View style={s.visual} testID="ekg-intro-conduction">
     <ConductionDiagram stage={stage.id} compact={compact} reducedMotion />
     <Text style={s.caption}>Skematisk forløb · ikke i virkelig tid</Text>
     <Text style={s.takeaway} accessibilityLiveRegion="polite">{stage.takeaway}</Text>
-    <View style={s.controls}>
+    {!narratedStage && <View style={s.controls}>
       <SecondaryButton label="‹" accessibilityHint="Forrige del af ledningssystemet" disabled={index === 0} onPress={() => setIndex(i => i - 1)} testID="ekg-conduction-prev" style={s.smallButton} />
       <Text style={s.counter}>{index + 1} / {heartNarrationStages.length}</Text>
       <SecondaryButton label={index === heartNarrationStages.length - 1 ? "Gentag" : "Følg impulsen ›"} onPress={() => setIndex(i => (i + 1) % heartNarrationStages.length)} testID="ekg-conduction-next" style={s.flexButton} />
-    </View>
+    </View>}
   </View>;
 }
 
@@ -35,10 +38,10 @@ const guideRegions: Record<string, { from: number; to: number; y: number; label:
   regularity: [{ from: 81/1598, to: 274/1598, y: 0.15, label: "RR" }, { from: 274/1598, to: 467/1598, y: 0.15, label: "RR" }],
 };
 
-function PublishedVisual({ kind, compact, stepId }: { kind: Exclude<IntroVisual, "conduction" | "waves">; compact: boolean; stepId: string }) {
+function PublishedVisual({ kind, compact, stepId, narrated = false }: { kind: Exclude<IntroVisual, "conduction" | "waves">; compact: boolean; stepId: string; narrated?: boolean }) {
   const asset = ekgIntroVisuals[kind];
   const [enlarged, setEnlarged] = useState(false);
-  const [guide, setGuide] = useState(false);
+  const [guide, setGuide] = useState(narrated);
   const regions = guideRegions[stepId];
   const count = stepId === "rate";
   const maxHeight = compact ? (kind === "detail" ? 144 : 200) : 325;
@@ -73,12 +76,27 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [sources, setSources] = useState(false);
+  const [narrating, setNarrating] = useState(false);
   const done = index === ekgIntroSteps.length;
   const step = ekgIntroSteps[index];
   const answer = step ? answers[step.id] : undefined;
   const selected = answer === undefined ? undefined : step?.check?.options[answer];
   const canAdvance = !step?.check || selected?.correct === true;
   const next = () => { if (!done && canAdvance) setIndex(i => i + 1); };
+  const timeline = useEkgNarrationTimeline("ekg-grundlaeggende", introNarrationSteps);
+  if (narrating && timeline) return <EkgNarration id="ekg-grundlaeggende" title="Grundlæggende EKG"
+    steps={introNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
+    introduction="Lyt til gennemgangen. Du kan tage spørgsmålene bagefter."
+    renderStep={(id, regions) => {
+      const current = ekgIntroSteps.find(item => item.id === id);
+      if (!current) return <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>;
+      return <View style={[s.lesson, wide && s.wideLesson]}>
+        <View style={[s.copy, wide && s.column]}><Text accessibilityRole="header" style={s.title}>{current.title}</Text><Text style={s.body}>{current.body}</Text></View>
+        <View style={[s.picture, wide && s.column]}>
+          {current.visual === "conduction" ? <ConductionWalkthrough compact={compact} narratedStage={regions?.[0] === "sinus" ? "sinus" : regions?.[0] === "contraction" ? "contraction" : "overview"} /> : current.visual === "waves" ? <EcgTeachingTrace narrationRegion={regions?.[0] === "qrs" ? "qrs" : null} /> : <PublishedVisual key={id} kind={current.visual} compact={compact} stepId={id} narrated />}
+        </View>
+      </View>;
+    }} />;
   return <Screen width="wide" backgroundVariant="quiet" testID="ekg-intro-screen" contentContainerStyle={s.content}
     footerPlacement="bottom" footer={<View style={s.footer}>
       <SecondaryButton label="Forrige" onPress={() => setIndex(i => Math.max(0, i - 1))} disabled={index === 0} testID="ekg-intro-prev" style={s.prev} />
@@ -87,6 +105,7 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
     </View>}>
     <ToolPageHeader compact title="Grundlæggende EKG" backLabel="Tilbage til EKG-træning" onBack={onBack}
       action={<Pressable accessibilityRole="button" accessibilityLabel="Kilder og faglig afgrænsning" style={s.info} onPress={() => setSources(true)}><Feather name="info" color={C.accent.focus} size={22} /></Pressable>} />
+    {timeline && <SecondaryButton label="Lyt til gennemgangen" onPress={() => setNarrating(true)} testID="ekg-open-narration" />}
     <View style={s.progressRow}><Text style={s.kicker}>ELEV · RYTMEANALYSE</Text><Text style={s.caption}>{done ? "Gennemgået" : "Trin " + (index + 1) + "/" + ekgIntroSteps.length}</Text></View>
     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: ekgIntroSteps.length, now: index }} style={s.progress}>
       {ekgIntroSteps.map((item, i) => <View key={item.id} style={[s.segment, i <= index && s.activeSegment]} />)}

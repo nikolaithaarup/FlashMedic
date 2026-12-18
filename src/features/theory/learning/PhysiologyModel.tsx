@@ -6,9 +6,9 @@ import { modelOutput } from "../../patientCases/visualModels";
 import { relativeOxygenDelivery } from "../theoryModels";
 import { SetupDialog } from "../../../ui/primitives";
 import { BalanceModels } from "./BalanceModels";
-import { HalfLifeModel } from "./HalfLifeModel";
+import { HalfLifeModel } from "./HalfLifeModelView";
 import { EvidenceModel } from "./EvidenceModel";
-import { PerfusionModel } from "./PerfusionModel";
+import { PerfusionModel } from "./PerfusionModelView";
 import { DistributionModel } from "./DistributionModel";
 import type { LearningModelKind } from "./types";
 

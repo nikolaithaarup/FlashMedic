@@ -8,11 +8,11 @@ import { DanishImageTerms, danishImageTerms } from "./DanishImageTerms";
 import type { IllustrationId } from "./types";
 
 type Props = { id: IllustrationId; focus?: readonly string[]; maxHeight?: number; assessment?: boolean;
-  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void; caption?: string; teachingStepId?: string };
+  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void; caption?: string; teachingStepId?: string; narrationFocus?: readonly string[] };
 const canvasPadding = 8;
 
 /** Uses the original licensed image. Markers are a reversible UI overlay, never painted into its anatomy. */
-export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct, onSelect, onClear, caption, teachingStepId }: Props) {
+export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct, onSelect, onClear, caption, teachingStepId, narrationFocus }: Props) {
   const asset = illustrations[id];
   const { height: viewportHeight } = useWindowDimensions();
   const [dialog, setDialog] = useState<"image" | "credit" | null>(null);
@@ -47,6 +47,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
         style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} testID={"theory-art-" + id} />
       {regions.map((region, index) => {
         const chosen = assessment ? selected === region.id : active === region.id;
+        const spoken = !assessment && narrationFocus?.includes(region.id);
         const isCorrect = revealed && correct === region.id;
         const isIncorrect = assessment && revealed && chosen && !isCorrect;
         return <Pressable key={region.id} accessibilityRole="button" disabled={assessment && revealed}
@@ -55,8 +56,12 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
           {...(Platform.OS === "web" ? { "aria-pressed": chosen } : {})}
           testID={(large ? "anatomy-enlarged-marker-" : "anatomy-marker-") + region.id}
           onPress={() => { if (assessment) { onSelect?.(region.id); if (large) setDialog(null); } else setActive(region.id); }}
-          style={[s.markerTouch, { left: `${region.x}%`, top: `${region.y}%` }, chosen && { zIndex: 2 }]}>
-          <View style={[s.marker, chosen && s.chosen, isIncorrect && s.incorrect, isCorrect && s.correct]}><Text style={s.markerText}>{String.fromCharCode(65 + index)}</Text></View>
+          style={[s.markerTouch, { left: `${region.x}%`, top: `${region.y}%` }, spoken && { zIndex: 1 }, chosen && { zIndex: 2 }]}>
+          <View pointerEvents="none" testID={spoken ? "anatomy-spoken-marker" : undefined} style={[s.keyline, spoken && s.spokenKeyline]}>
+            <View style={[s.marker, chosen && s.chosen, spoken && s.spoken, isIncorrect && s.incorrect, isCorrect && s.correct]}>
+              <Text style={s.markerText}>{String.fromCharCode(65 + index)}</Text>
+            </View>
+          </View>
         </Pressable>;
       })}
     </View>;
@@ -75,7 +80,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
       accessibilityState={{ selected: assessment ? selected === region.id : active === region.id, disabled: assessment && revealed }}
       {...(Platform.OS === "web" ? { "aria-pressed": assessment ? selected === region.id : active === region.id } : {})}
       disabled={assessment && revealed} onPress={() => assessment ? onSelect?.(region.id) : setActive(region.id)}
-      style={[s.label, (assessment ? selected === region.id : active === region.id) && s.activeLabel]}>
+      style={[s.label, (assessment ? selected === region.id : active === region.id) && s.activeLabel, !assessment && narrationFocus?.includes(region.id) && s.activeLabel]}>
       <Text style={s.labelText}>{String.fromCharCode(65 + index)}{!assessment || revealed ? " · " + region.label : ""}</Text>
     </Pressable>)}</View>}
     {assessment && !revealed && <View style={s.selectionRow}>
@@ -101,6 +106,9 @@ const s = StyleSheet.create({
   picture: { alignSelf: "center", position: "relative", maxWidth: "100%" },
   markerTouch: { position: "absolute", width: 44, height: 44, marginLeft: -22, marginTop: -22, alignItems: "center", justifyContent: "center" },
   marker: { width: 23, height: 23, borderRadius: 12, backgroundColor: "#102F38", borderWidth: 1.5, borderColor: "#F8F9FA", alignItems: "center", justifyContent: "center" },
+  keyline: { backgroundColor: "#102631", borderRadius: 999, padding: 1 },
+  spokenKeyline: { padding: 2 },
+  spoken: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#102631", borderColor: "#FFFFFF", borderWidth: 2 },
   chosen: { backgroundColor: "#075F66", borderColor: C.accent.focus, borderWidth: 2 }, correct: { backgroundColor: "#18694A", borderColor: "#A1F0C9" },
   incorrect: { backgroundColor: "#714E1E", borderColor: "#F8D398" },
   markerText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" }, tools: { flexDirection: "row", alignItems: "center", gap: 2 },

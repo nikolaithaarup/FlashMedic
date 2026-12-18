@@ -57,3 +57,9 @@ artifacts/
 
 # Private narration working files must never enter the public repository.
 .narration-private/
+flashmedic-fra-impuls-til-hjerteslag*.mp3
+
+/public/private-narration/
+
+.vercel
+.env*

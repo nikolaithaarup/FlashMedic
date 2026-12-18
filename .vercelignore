@@ -20,3 +20,9 @@ Backend/data/weekly-*.json
 *.p8
 *.p12
 *.mobileprovision
+
+.narration-private/
+**/flashmedic-fra-impuls-til-hjerteslag*.mp3
+
+!public/private-narration/
+!public/private-narration/**

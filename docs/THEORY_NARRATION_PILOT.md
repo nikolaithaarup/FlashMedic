@@ -1,6 +1,6 @@
 # Narrated heart pilot
 
-Status: protected review only. The owner authorised implementation and protected testing on 15 December 2026, explicitly withholding permission to merge to `main`, expose public theory or publish the cloned voice. This branch does none of those things.
+Status: this describes the separate protected pilot, not the public lesson player. The guest-facing guided lessons and ECG walkthroughs use only approved, versioned playback assets. Original recordings, source files and private QA are not public assets. Production builds reject the protected pilot flag.
 
 ## Review entry
 

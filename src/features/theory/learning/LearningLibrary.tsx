@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
 import { Screen, SecondaryButton, SetupDialog, ToolPageHeader } from "../../../ui/primitives";
@@ -12,6 +12,7 @@ import type { useLearningProgress } from "./useLearningProgress";
 import { TheorySelect } from "./TheorySelect";
 import { SlidePanel } from "../../../ui/SlidePanel";
 import { NARRATION_PREVIEW_ENABLED } from "../availability";
+import { lessonPlaybackUrl } from "../narration/batchPreview";
 
 type Area = LearningSubject["area"] | "all";
 type Level = LearningTopic["level"] | "all";
@@ -20,6 +21,7 @@ export type LibraryPosition = { area: Area; subjectOffset: number; topics: Recor
 type Props = { subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void; position: LibraryPosition; onPosition: (position: LibraryPosition) => void };
 const areas = [...new Set(learningSubjects.map(item => item.area))];
 const areaOptions = [{ value: "all" as const, label: "Alle fag" }, ...areas.map(value => ({ value, label: value }))];
+const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlaybackUrl(id));
 const entries = learningSubjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic })));
 
 export function LearningLibrary({ subject, navigate, learning, onBack, position, onPosition }: Props) {
@@ -63,7 +65,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
     onPosition({ ...position, topics: { ...position.topics, [inSubject.id]: { level, offset } } });
     setDialog(null);
     navigate({ view: "topic", subject: inSubject.id, topic: item.id,
-      ...(unfinishedAttempt(saved) ? { assessment: true } : last ? { step: last.id } : {}) });
+      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !hasNarration(item.id) ? { step: last.id } : {}) });
   };
   const setPage = (next: number) => {
     const offset = next * perPage;
@@ -84,10 +86,15 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
 
   const topicRow = (topic: LearningTopic, parent: LearningSubject, inDialog = false) => {
     const saved = progress.topics[topic.id], state = topicState(topic, saved);
-    return <Pressable key={topic.id} testID={"learning-topic-" + topic.id} accessibilityRole="button" accessibilityLabel={topic.title + ". " + progressLabels[state]}
+    const narrated = hasNarration(topic.id);
+    return <Pressable key={topic.id} testID={"learning-topic-" + topic.id} accessibilityRole="button"
+      accessibilityLabel={topic.title + ". " + progressLabels[state] + (narrated ? ". Med oplæsning" : "")}
       onPress={() => openTopic(topic, parent)} style={({ pressed }) => [s.listRow, !inDialog && columns === 2 && s.half, pressed && s.pressed]}>
       <ProgressCircle fraction={topicFraction(topic, saved)} state={state} label={topic.title} size={34} />
-      <View style={s.grow}><Text style={s.rowTitle}>{topic.title}</Text>
+      <View style={s.grow}><View style={s.topicTitleRow}>
+        <Text style={[s.rowTitle, s.topicTitle]}>{topic.title}</Text>
+        {narrated && <View testID={"learning-narration-" + topic.id} aria-hidden={true} style={s.narrationMark}><Feather name="volume-2" size={15} color={C.accent.focus} /></View>}
+      </View>
         <Text style={s.meta}>{inDialog ? parent.title + " · " : ""}{topic.steps.length} trin · {topic.minutes} min. · {topic.level}</Text>
         {state !== "not-started" && <Text style={[s.meta, { color: progressColors[state] }]}>{progressLabels[state]}</Text>}
       </View>
@@ -187,6 +194,9 @@ const s = StyleSheet.create({
   list: { gap: 0 }, columns: { flexDirection: "row", flexWrap: "wrap", columnGap: "4%" },
   listRow: { width: "100%", minWidth: 0, flexDirection: "row", minHeight: 62, alignItems: "center", borderBottomWidth: 1, borderColor: C.border.divider, paddingVertical: 8, gap: 10 },
   half: { width: "48%" }, rowTitle: { fontSize: 16, lineHeight: 21, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.12 },
+  topicTitleRow: { flexDirection: "row", alignItems: "flex-start", gap: 7 },
+  topicTitle: { flexShrink: 1 },
+  narrationMark: { flexShrink: 0, paddingTop: 3 },
   thumbnail: { width: 42, height: 46, borderRadius: Radii.sm, backgroundColor: "#DCE5E3", padding: 3 }, thumbnailImage: { flex: 1, width: "100%" },
   resume: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radii.control, backgroundColor: C.accent.surface, borderWidth: 1, borderColor: C.border.divider },
   pressed: { opacity: .8 }, notice: { gap: 6 }, icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },

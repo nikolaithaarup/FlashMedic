@@ -7,7 +7,7 @@ import { useReducedMotionPreference } from "../../../ui/motion";
 import { createNarrationController } from "./controller";
 import { ConductionDiagram } from "./ConductionDiagram";
 import NarrationSeek from "./NarrationSeek";
-import { heartNarrationSource, heartNarrationSources, heartNarrationStages, NARRATION_AUDIO_LABEL, NARRATION_SCRIPT_VERSION } from "./content";
+import { diagramAt, ownerMap, previewMode, RECORDING_SHA256, speaking, heartNarrationSource, heartNarrationSources, heartNarrationStages, NARRATION_AUDIO_LABEL, NARRATION_SCRIPT_VERSION } from "./content";
 import type { HeartStageId, NarrationController, NarrationSourceResolver, NarrationState } from "./types";
 
 type Props = { onBack: () => void; resolveSource?: NarrationSourceResolver };
@@ -17,7 +17,37 @@ const initialState: NarrationState = { mode: "silent", status: "idle", stage: fi
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 /** A self-contained, transient pilot: no course progress or assessment writes. */
-export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSource }: Props) {
+export function NarratedHeartPilot({ onBack, resolveSource: supplied }: Props) {
+  const localFile = Platform.OS === "web" && previewMode === "file" && !supplied && !heartNarrationSource;
+  const [picked, setPicked] = useState<NarrationSourceResolver>();
+  const [fileError, setFileError] = useState(false);
+  const objectUrl = useRef<string | null>(null);
+  const selection = useRef(0);
+  const selectedStep = useRef<HeartStageId>("overview");
+  const resolveSource = supplied ?? picked ?? heartNarrationSource;
+  const ownerAudio = !supplied && Boolean(resolveSource);
+  useEffect(() => () => {
+    selection.current++;
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
+  }, []);
+  const selectRecording = async (file?: File) => {
+    if (!file) return;
+    const attempt = ++selection.current;
+    try {
+      if (file.size !== 1060909) throw new Error();
+      const bytes = await file.arrayBuffer();
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      if (Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("") !== RECORDING_SHA256) throw new Error();
+      if (attempt !== selection.current) return;
+      const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+      objectUrl.current = url;
+      setFileError(false);
+      setPicked(() => async () => ({ url, cueMap: ownerMap }));
+    } catch {
+      if (attempt === selection.current) setFileError(true);
+    }
+  };
   const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotionPreference();
   const controller = useRef<NarrationController | null>(null);
@@ -32,14 +62,21 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
   const compact = height < 600 || (!wide && height < 760);
   const index = Math.max(0, heartNarrationStages.findIndex(item => item.id === state.stage));
   const stage = heartNarrationStages[index];
+  const synced = ownerAudio && state.mode === "audio" && state.duration > 0;
+  const focus = synced ? diagramAt(state.currentTime) : state.stage;
+  const electrical = synced && focus === "purkinje" && state.currentTime >= 63.53;
 
   useEffect(() => {
     const active = createNarrationController({ stages: heartNarrationStages, scriptVersion: NARRATION_SCRIPT_VERSION, resolveSource });
+    if (picked) active.goToStage(selectedStep.current);
     controller.current = active;
     setState(active.getSnapshot());
-    const unsubscribe = active.subscribe(() => setState(active.getSnapshot()));
+    const unsubscribe = active.subscribe(() => {
+      selectedStep.current = active.getSnapshot().stage;
+      setState(active.getSnapshot());
+    });
     return () => { unsubscribe(); active.dispose(); if (controller.current === active) controller.current = null; };
-  }, [resolveSource]);
+  }, [resolveSource, picked]);
 
   const goTo = (id: HeartStageId) => {
     setChecking(false); setSelected(undefined);
@@ -94,7 +131,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
     <View style={[s.teaching, wide && s.teachingWide]}>
       <View style={[s.visual, wide && s.visualWide]}>
         <View style={{ width: "100%", maxWidth: wide ? 500 : compact ? 248 : 360, alignSelf: "center" }}>
-          <ConductionDiagram stage={checking ? "overview" : state.stage} reducedMotion={reducedMotion} compact={compact} interactive={checking} selected={selected} onSelect={setSelected} />
+          <ConductionDiagram stage={checking ? "overview" : focus} ventricularActivation={!checking && electrical} reducedMotion={reducedMotion} compact={compact} interactive={checking} selected={selected} onSelect={setSelected} />
         </View>
         {!checking && <Text style={s.figureNote}>Fremhævninger – ikke i virkelig tid.</Text>}
       </View>
@@ -111,7 +148,7 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
         </> : <>
           <Text testID="narration-takeaway" accessibilityLiveRegion={state.mode === "silent" ? "polite" : "none"} style={s.takeaway}>{stage.takeaway}</Text>
           <View testID="narration-caption-slot" style={[s.captionSlot, !wide && s.phoneCaptionSlot]}>
-            {captions && state.mode === "audio" && state.duration > 0 ? <Text testID="narration-caption" style={s.caption}>{state.caption}</Text>
+            {captions && state.mode === "audio" && state.duration > 0 ? <Text testID="narration-caption" style={s.caption}>{synced && !speaking(state.currentTime) ? "" : state.caption}</Text>
               : <Text testID={captions ? "narration-caption" : undefined} style={s.captionHint}>{state.status === "loading" ? "Henter lyd…" : captions ? "Undertekster følger lyden. Hele manuskriptet kan åbnes nedenfor." : state.mode === "silent" ? "Følg figuren i dit eget tempo." : "Lyt og følg figuren."}</Text>}
           </View>
         </>}
@@ -124,13 +161,18 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
           </Pressable>
         </View>
         {!checking && <View style={s.audioOptions}>
-          {hasAudio ? state.mode === "silent" ? button("Afspil med lyd", "headphones", () => { void controller.current?.play(); }, { testID: "narration-enable-audio" }) : <>
+          {localFile && !picked ? <View style={{ maxWidth: "100%", gap: 4 }}>
+            <Text style={s.muted}>Vælg Nikolais MP3. Filen bliver på din enhed.</Text>
+            <input aria-label="Vælg Nikolais MP3" type="file" accept=".mp3,audio/mpeg" style={{ maxWidth: "100%", color: "#E6F4F4", minHeight: 44 }}
+              onChange={event => { void selectRecording(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
+            {fileError && <Text accessibilityRole="alert" style={s.body}>Filen passer ikke til denne optagelse. Vælg den originale MP3.</Text>}
+          </View> : hasAudio ? state.mode === "silent" ? button("Afspil med lyd", "headphones", () => { void controller.current?.play(); }, { testID: "narration-enable-audio" }) : <>
             {button("Uden lyd", "volume-x", () => controller.current?.useSilentMode(), { testID: "narration-silent" })}
             <Pressable accessibilityRole="button" accessibilityLabel={`Afspilningshastighed ${state.playbackRate.toLocaleString("da-DK")}. Tryk for at ændre`} testID="narration-speed"
               onPress={() => { const rates = [.75, 1, 1.25, 1.5]; controller.current?.setPlaybackRate(rates[(rates.indexOf(state.playbackRate) + 1) % rates.length]); }} style={s.button}>
               <Text style={s.buttonText}>{state.playbackRate.toLocaleString("da-DK")}×</Text>
             </Pressable>
-          </> : <Text testID="narration-audio-pending" style={s.muted}>Uden lyd · Oplæsningen afventer din MP3.</Text>}
+          </> : <Text testID="narration-audio-pending" style={s.muted}>Uden lyd · Brug pilene til at skifte trin.</Text>}
         </View>}
         {state.error && !checking && <View accessibilityLiveRegion="polite" testID="narration-audio-error" style={s.error}>
           <Text style={s.body}>{state.error}</Text>
@@ -139,7 +181,8 @@ export function NarratedHeartPilot({ onBack, resolveSource = heartNarrationSourc
       </View>
     </View>
     <SetupDialog visible={dialog === "transcript"} title="Manuskript og kilder" onClose={() => setDialog(null)} testID="narration-transcript">
-      <Text style={s.muted}>{hasAudio ? NARRATION_AUDIO_LABEL : "Manuskript til den kommende oplæsning. Der er endnu ingen lydfil i piloten."}</Text>
+      <Text style={s.muted}>{hasAudio ? NARRATION_AUDIO_LABEL : "Lyd er ikke tilgængelig i denne visning."}</Text>
+      {ownerAudio && <Text style={s.muted}>Ved 0:28 er endelsen i “sammentrækningen” usikker.</Text>}
       {heartNarrationStages.map(item => <View key={item.id} style={s.transcriptSection}><Text style={s.transcriptTitle}>{item.title}</Text><Text selectable style={s.body}>{item.transcript}</Text></View>)}
       <Text style={s.transcriptTitle}>Kilder og figur</Text>
       <Text style={s.body}>Hjerteillustrationer: Servier Medical Art (CC BY 4.0), med fremhævninger i FlashMedic. Ingen fysiologisk tidsmålestok. Fagligt grundlag: NHLBI og OpenStax.</Text>

@@ -1,52 +1,95 @@
-import type { NarrationSourceResolver, NarrationStage } from "./types";
+import type { AlignedNarrationCueMap, HeartStageId, NarrationSourceResolver, NarrationStage } from "./types";
 
-export const NARRATION_SCRIPT_VERSION = "heart-impulse-da-v1";
-export const NARRATION_AUDIO_LABEL = "AI-genereret oplæsning baseret på Nikolais stemme.";
+export const NARRATION_SCRIPT_VERSION = "heart-impulse-da-owner-v1";
+export const NARRATION_AUDIO_LABEL = "Indtalt af Nikolai.";
 export const NARRATION_AUDIO_FILENAME = "flashmedic-fra-impuls-til-hjerteslag-da-v1.mp3";
+export const RECORDING_SHA256 = "f535600a4e8de68ba192c8f9e193723bbbf6b955171f90a3fa07869e4962496e";
 
-/** Deliberately absent: no approved MP3 or measured cue map has been supplied. */
-export const heartNarrationSource: NarrationSourceResolver | undefined = undefined;
+const steps = [
+  { id: "overview", title: "Et elektrisk startsignal", takeaway: "Elektrisk aktivitet starter et normalt hjerteslag." },
+  { id: "sinus", title: "Sinusknuden", takeaway: "Sinusknuden starter normalt impulsen." },
+  { id: "atria", title: "Gennem forkamrene", takeaway: "Impulsen spreder sig gennem begge forkamre." },
+  { id: "av", title: "En kort forsinkelse", takeaway: "AV-knuden forsinker impulsen kort." },
+  { id: "his", title: "His’ bundt", takeaway: "His’ bundt fører impulsen videre mod hjertekamrene." },
+  { id: "branches", title: "To ledningsgrene", takeaway: "Højre og venstre ledningsgren fordeler impulsen." },
+  { id: "purkinje", title: "Ud i muskelcellerne", takeaway: "Purkinjefibrene fordeler impulsen til hjertekamrenes muskelceller." },
+  { id: "contraction", title: "Fra signal til arbejde", takeaway: "Elektrisk aktivering kommer før sammentrækningen." },
+] as const;
 
-export const heartNarrationStages: readonly NarrationStage[] = [
-  { id: "overview", title: "Et elektrisk startsignal", takeaway: "Elektrisk aktivitet starter et normalt hjerteslag.", transcript: "Se først hjertet som en helhed. Et normalt hjerteslag begynder med elektrisk aktivitet, som sætter musklen i gang. Følg impulsens vej gennem ledningssystemet." },
-  { id: "sinus", title: "Sinusknuden", takeaway: "Sinusknuden starter normalt impulsen.", transcript: "Her, øverst i højre forkammer, ligger sinusknuden. Den starter normalt impulsen." },
-  { id: "atria", title: "Gennem forkamrene", takeaway: "Impulsen spreder sig gennem begge forkamre.", transcript: "Impulsen breder sig gennem begge forkamre, atrierne, og udløser deres sammentrækning." },
-  { id: "av", title: "En kort forsinkelse", takeaway: "AV-knuden forsinker impulsen kort.", transcript: "Så når den AV-knuden. Her går ledningen kortvarigt langsommere, så forkamrene kan afslutte deres sammentrækning, før hjertekamrene aktiveres. Pausen på tegningen er ikke vist i virkelig tid." },
-  { id: "his", title: "His’ bundt", takeaway: "His’ bundt fører impulsen videre mod hjertekamrene.", transcript: "Derefter fortsætter impulsen gennem His’ bundt ned i skillevæggen." },
-  { id: "branches", title: "To ledningsgrene", takeaway: "Højre og venstre ledningsgren fordeler impulsen.", transcript: "Bundtet deler sig i en højre og en venstre ledningsgren, én mod hvert hjertekammer." },
-  { id: "purkinje", title: "Ud i muskelcellerne", takeaway: "Purkinjefibrene fordeler impulsen til hjertekamrenes muskelceller.", transcript: "Via Purkinjefibrene fordeles impulsen hurtigt til hjertekamrenes muskelceller. Det gør den elektriske aktivering af de to hjertekamre hurtig og koordineret." },
-  { id: "contraction", title: "Fra signal til arbejde", takeaway: "Elektrisk aktivering kommer før sammentrækningen.", transcript: "Læg mærke til forskellen: Først aktiveres muskelcellerne elektrisk. Derefter trækker de sig sammen. Den elektriske impuls er signalet; selve sammentrækningen er hjertets mekaniske arbejde." },
+// Caption starts on the decoded MP3 clock. Hold text through short breaths.
+const phrases: readonly [string, HeartStageId, number, string][] = [
+  ["overview-01", "overview", 1.78, "Se først hjertet som en helhed."],
+  ["overview-02", "overview", 4.62, "Et normalt hjerteslag begynder med elektrisk aktivitet,"],
+  ["overview-02b", "overview", 8.24, "som sætter musklen i gang."],
+  ["overview-03", "overview", 10.69, "Følg impulsens vej igennem ledningssystemet."],
+  ["sinus-01", "sinus", 15.03, "Her, øverst i højre forkammer,"],
+  ["sinus-02", "sinus", 17.63, "ligger sinusknuden."],
+  ["sinus-03", "sinus", 19.83, "Den starter normalt impulsen."],
+  ["atria-01", "atria", 22.13, "Impulsen breder sig igennem begge forkamre, atrierne,"],
+  ["atria-02", "atria", 26.69, "og udløser deres sammentrækningen."],
+  ["av-01", "av", 29.88, "Så når den AV-knuden."],
+  ["av-02", "av", 32.62, "Her går ledningen kortvarigt langsommere,"],
+  ["av-03", "av", 36.03, "så forkamrene kan afslutte deres sammentrækning,"],
+  ["av-03b", "av", 38.83, "før hjertekamrene aktiveres."],
+  ["av-04", "av", 41.54, "Pausen på tegningen er ikke vist i virkelig tid."],
+  ["his-01", "his", 45.91, "Derefter fortsætter impulserne"],
+  ["his-01b", "his", 47.95, "igennem His’ bundt ned i skillevæggen."],
+  ["branches-01", "branches", 51.93, "Bundtet deler sig i en højre og en venstre ledningsgren,"],
+  ["branches-02", "branches", 55.65, "én mod hvert hjertekammer."],
+  ["purkinje-01", "purkinje", 58.9, "Via Purkinjefibrene fordeles impulsen"],
+  ["purkinje-01b", "purkinje", 61.82, "hurtigt til hjertekamrenes muskelceller."],
+  ["purkinje-02", "purkinje", 65.19, "Det gør den elektriske aktivering"],
+  ["purkinje-02b", "purkinje", 67.38, "af de to hjertekamre hurtig og koordineret."],
+  ["contraction-01", "contraction", 71.56, "Læg mærke til forskellen."],
+  ["contraction-01b", "contraction", 73.41, "Først aktiveres muskelcellerne elektrisk."],
+  ["contraction-02", "contraction", 76.87, "Derefter trækker de sig sammen."],
+  ["contraction-03", "contraction", 79.36, "Den elektriske impuls er signalet."],
+  ["contraction-04", "contraction", 82.3, "Selve sammentrækningen er hjertets mekaniske arbejde."],
 ];
 
-/** Phrase boundaries only. No estimated timestamps masquerade as an aligned map. */
-export const heartNarrationDraft = {
-  schemaVersion: 1,
-  scriptVersion: NARRATION_SCRIPT_VERSION,
-  alignment: "awaiting-approved-audio",
-  phrases: [
-    ["overview", "Se først hjertet som en helhed."],
-    ["overview", "Et normalt hjerteslag begynder med elektrisk aktivitet, som sætter musklen i gang."],
-    ["overview", "Følg impulsens vej gennem ledningssystemet."],
-    ["overview", "Her, øverst i højre forkammer,"],
-    ["sinus", "ligger sinusknuden."],
-    ["sinus", "Den starter normalt impulsen."],
-    ["atria", "Impulsen breder sig gennem begge forkamre, atrierne,"],
-    ["atria", "og udløser deres sammentrækning."],
-    ["av", "Så når den AV-knuden."],
-    ["av", "Her går ledningen kortvarigt langsommere,"],
-    ["av", "så forkamrene kan afslutte deres sammentrækning, før hjertekamrene aktiveres."],
-    ["av", "Pausen på tegningen er ikke vist i virkelig tid."],
-    ["his", "Derefter fortsætter impulsen gennem His’ bundt ned i skillevæggen."],
-    ["branches", "Bundtet deler sig i en højre og en venstre ledningsgren,"],
-    ["branches", "én mod hvert hjertekammer."],
-    ["purkinje", "Via Purkinjefibrene fordeles impulsen hurtigt til hjertekamrenes muskelceller."],
-    ["purkinje", "Det gør den elektriske aktivering af de to hjertekamre hurtig og koordineret."],
-    ["contraction", "Læg mærke til forskellen: Først aktiveres muskelcellerne elektrisk."],
-    ["contraction", "Derefter trækker de sig sammen."],
-    ["contraction", "Den elektriske impuls er signalet;"],
-    ["contraction", "selve sammentrækningen er hjertets mekaniske arbejde."],
-  ],
-} as const;
+export const heartNarrationStages: readonly NarrationStage[] = steps.map(step => ({
+  ...step,
+  transcript: phrases.filter(([, stage]) => stage === step.id).map(([, , , text]) => text).join(" "),
+}));
+
+const duration = 88.368; // encoded duration, including MP3 padding
+export const ownerMap: AlignedNarrationCueMap = {
+  schemaVersion: 1, scriptVersion: NARRATION_SCRIPT_VERSION,
+  audioVersion: "owner-voice-" + RECORDING_SHA256.slice(0, 16),
+  alignment: "verified-against-audio", duration,
+  cues: phrases.map(([id, stage, start, text], index) => ({
+    id, stage, start: index === 0 ? 0 : start, end: phrases[index + 1]?.[2] ?? duration, text,
+  })),
+};
+
+export function speaking(time: number) {
+  return time >= phrases[0][2] && time < 85.9;
+}
+
+// Sentence boundaries and the spoken names differ. Recompute on every seek,
+// including the final contrast between electrical and mechanical activity.
+const highlights: readonly [number, HeartStageId][] = [
+  [0, "overview"], [18.02, "sinus"], [24.12, "atria"], [31.24, "av"],
+  [48.73, "his"], [53.29, "branches"], [59.37, "purkinje"],
+  [77.6, "contraction"], [79.36, "purkinje"], [82.56, "contraction"],
+];
+export function diagramAt(time: number) {
+  let focus: HeartStageId = "overview";
+  for (const [start, stage] of highlights) {
+    if (time < start) break;
+    focus = stage;
+  }
+  return focus;
+}
+
+export const previewMode = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true"
+  ? process.env.EXPO_PUBLIC_NARRATION_MODE : undefined;
+import { batchPreviewEnabled, guidedHeartId, lessonPlaybackUrl } from "./batchPreview";
+export const heartNarrationSource: NarrationSourceResolver | undefined =
+  batchPreviewEnabled ? async () => ({ url: lessonPlaybackUrl(guidedHeartId)!, cueMap: ownerMap })
+  : previewMode === "loopback" && typeof location !== "undefined" && location.hostname === "127.0.0.1"
+    ? async () => ({ url: "/private-narration/heart.mp3", cueMap: ownerMap })
+    : undefined;
 
 export const heartNarrationSources = [
   { title: "NHLBI · How the Heart Beats", url: "https://www.nhlbi.nih.gov/health/heart/heart-beats" },
