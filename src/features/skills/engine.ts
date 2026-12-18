@@ -1,5 +1,5 @@
 import { parseNumber } from "../patientCases/caseEngine";
-import type { Option, Station, Task } from "./model";
+import type { Option, ExamStation as Station, Task } from "./model";
 
 export type Draft = {
   picks: string[];
@@ -82,8 +82,20 @@ export type RecordCard = {
   rounds: number;
   results: Result[];
   checks: number[];
+  oral: OralRun;
+  read: number[];
+  mode: Mode;
 };
-export const blankCard = (): RecordCard => ({ guide: 0, guided: false, rounds: 0, results: [], checks: [] });
+export const blankCard = (): RecordCard => ({
+  guide: 0,
+  guided: false,
+  rounds: 0,
+  results: [],
+  checks: [],
+  oral: emptyRun(),
+  read: [],
+  mode: "theory",
+});
 
 export function cursor(s: Station, card: RecordCard) {
   const end = card.results.length;
@@ -112,34 +124,127 @@ export function record(s: Station, card: RecordCard, result: Result) {
   return next;
 }
 
-export const progressKey = (owner: string) => "flashmedic:skills:v1:" + encodeURIComponent(owner);
-export type Progress = { cards: Record<string, RecordCard>; last?: string };
+// A prompt stores only indices of points the learner wants to revisit.
+// No recording, typed response, transcript or medical information is retained.
+export type Mode = "theory" | "quiz" | "oral" | "kit";
+export type Prompt = { no: number; index: number }; // -1 is the practical demonstration
+export type OralRun = { prompts: Prompt[]; revisit: number[][] };
+export type Draw = { numbers: number[]; run: OralRun; all: boolean; started: boolean; retry: boolean };
+export const emptyRun = (): OralRun => ({ prompts: [], revisit: [] });
+export function shuffle<T>(items: T[], random = Math.random) {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+export function solo(s: Station): OralRun {
+  return { prompts: s.oral.map((_, index) => ({ no: s.no, index })), revisit: [] };
+}
+export function drawFour(stations: Station[], all = false, chosen?: number[]): Draw {
+  const numbers = chosen ?? shuffle(stations.map((s) => s.no)).slice(0, 4);
+  const prompts = numbers.flatMap((no) => {
+    const station = stations.find((s) => s.no === no)!;
+    const picked = shuffle(solo(station).prompts).slice(0, all ? station.oral.length : 3);
+    if (station.checklist?.length) picked.push({ no, index: -1 });
+    return picked;
+  });
+  return { numbers, run: { prompts, revisit: [] }, all, started: false, retry: false };
+}
+export function criteria(station: Station, index: number) {
+  return index < 0 ? station.checklist! : station.oral[index][3];
+}
+export function assess(run: OralRun, station: Station, included: number[]): OralRun {
+  const item = run.prompts[run.revisit.length];
+  if (!item || item.no !== station.no) throw new Error("Wrong station");
+  const missed = criteria(station, item.index).flatMap((_, i) => (included.includes(i) ? [] : [i]));
+  return { ...run, revisit: [...run.revisit, missed] };
+}
+export function repeatMissed(run: OralRun): OralRun {
+  return { prompts: run.prompts.filter((_, i) => run.revisit[i]?.length), revisit: [] };
+}
+
+// Keep v1 (the retired case rehearsal) untouched. Its indices have a different meaning.
+export const progressKey = (owner: string) => "flashmedic:skills:v2:" + encodeURIComponent(owner);
+export type Progress = { cards: Record<number, RecordCard>; last?: number; draw?: Draw };
 const integer = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const indices = (a: unknown, n: number) =>
   Array.isArray(a) && a.every((x) => integer(x) && x < n) && new Set(a).size === a.length;
-
+function validRun(r: OralRun, stations: Station[], allowed: number[], practical: boolean) {
+  if (!r || !Array.isArray(r.prompts) || !Array.isArray(r.revisit) || r.revisit.length > r.prompts.length)
+    return false;
+  const seen = new Set<string>();
+  return r.prompts.every((item, i) => {
+    const s = stations.find((v) => v.no === item?.no);
+    if (!s || !allowed.includes(s.no)) return false;
+    const j = item.index;
+    if (!(integer(j) && j < s.oral.length) && !(j === -1 && practical && s.checklist?.length)) return false;
+    const key = s.no + "-" + j;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return i >= r.revisit.length || indices(r.revisit[i], criteria(s, j).length);
+  });
+}
 export function decode(raw: string | null, stations: Station[]): Progress {
   if (raw === null) return { cards: {} };
   const data = JSON.parse(raw) as Progress;
-  if (!data?.cards || typeof data.cards !== "object" || Array.isArray(data.cards))
+  const known = (n: number) => stations.some((s) => s.no === n);
+  if (
+    !data?.cards ||
+    typeof data.cards !== "object" ||
+    Array.isArray(data.cards) ||
+    Object.keys(data.cards).some((k) => !known(Number(k)) || String(Number(k)) !== k) ||
+    (data.last !== undefined && !known(data.last))
+  )
     throw new Error("Unsupported practice data");
+  if (data.draw !== undefined) {
+    const d = data.draw;
+    if (
+      !d ||
+      !Array.isArray(d.numbers) ||
+      d.numbers.length !== 4 ||
+      new Set(d.numbers).size !== 4 ||
+      !d.numbers.every(known) ||
+      [d.all, d.started, d.retry].some((v) => typeof v !== "boolean") ||
+      !validRun(d.run, stations, d.numbers, true) ||
+      !d.run.prompts.length ||
+      (!d.started && d.run.revisit.length)
+    )
+      throw new Error("Unreadable draw");
+    if (!d.retry) {
+      const expected = d.numbers.flatMap((no) => {
+        const s = stations.find((v) => v.no === no)!;
+        return Array(d.all ? s.oral.length : 3)
+          .fill(no)
+          .concat(s.checklist?.length ? [-no] : []);
+      });
+      if (
+        d.run.prompts.length !== expected.length ||
+        d.run.prompts.some(({ no, index }, i) => expected[i] !== (index < 0 ? -no : no))
+      )
+        throw new Error("Incomplete draw");
+    }
+  }
   for (const s of stations) {
-    const c = data.cards[s.id];
+    const c = data.cards[s.no];
     if (c === undefined) continue;
     if (
       !c ||
       !integer(c.rounds) ||
       typeof c.guided !== "boolean" ||
       !integer(c.guide) ||
-      c.guide >= s.tasks.length ||
-      !indices(c.checks, s.checklist.length) ||
+      c.guide >= s.oral.length ||
+      !["theory", "quiz", "oral", "kit"].includes(c.mode) ||
+      (c.mode === "kit" && !s.checklist?.length) ||
+      !indices(c.checks, s.checklist?.length ?? 0) ||
+      !indices(c.read, s.oral.length) ||
+      !validRun(c.oral, stations, [s.no], false) ||
       !Array.isArray(c.results) ||
       c.results.length > s.tasks.length ||
       !c.results.every((v, i) => {
-        const t = s.tasks[i];
-        if (t.kind === "say") return v?.kind === "reflection" && indices(v.revisit, t.rubric.length);
         if (v?.kind !== "decision" || typeof v.correct !== "boolean") return false;
-        if (!v.correct && t.recovery)
+        if (!v.correct && s.tasks[i].recovery)
           return typeof v.recovery === "boolean" || (i === c.results.length - 1 && v.recovery === undefined);
         return v.recovery === undefined;
       })
@@ -148,18 +253,21 @@ export function decode(raw: string | null, stations: Station[]): Progress {
   }
   return data;
 }
-
-export function saveCard(
+export function update(
   raw: string | null,
   stations: Station[],
-  id: string,
-  before: RecordCard,
-  after: RecordCard,
+  before: Progress,
+  after: Progress,
+  no?: number,
 ) {
   const data = decode(raw, stations);
-  if (JSON.stringify(data.cards[id] ?? blankCard()) !== JSON.stringify(before))
-    throw new Error("Practice changed in another tab");
-  data.cards[id] = after;
-  data.last = id;
+  const value = (p: Progress) => (no === undefined ? p.draw : p.cards[no]);
+  if (JSON.stringify(value(data)) !== JSON.stringify(value(before)))
+    throw new Error("Changed in another tab");
+  if (no === undefined) data.draw = after.draw;
+  else {
+    data.cards[no] = after.cards[no];
+    data.last = no;
+  }
   return JSON.stringify(data);
 }

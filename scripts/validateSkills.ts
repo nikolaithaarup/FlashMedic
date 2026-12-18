@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { groups, stations } from "../src/features/skills/catalogue";
+
+import { stations } from "../src/features/skills/catalogue";
 import { visuals } from "../src/features/skills/visuals";
 import {
   blankCard,
@@ -12,12 +12,17 @@ import {
   question,
   ready,
   record,
-  saveCard,
+  update,
+  drawFour,
+  assess,
+  criteria,
+  repeatMissed,
+  solo,
+  type Progress,
   type RecordCard,
 } from "../src/features/skills/engine";
 import type { Option, Task } from "../src/features/skills/model";
 
-const map = readFileSync("docs/SKILLS_CURRICULUM.md", "utf8");
 const checkIds = (items: Option[]) => {
   const ids = items.map(([id]) => id);
   assert(
@@ -30,26 +35,49 @@ const checkIds = (items: Option[]) => {
 };
 const counts: Record<string, number> = {};
 let branches = 0;
-assert.equal(new Set(stations.map((s) => s.id)).size, stations.length);
-assert.equal(groups.length, 6);
-assert.equal(groups.flatMap((g) => g.items).length, stations.length);
+
+assert.deepEqual(
+  stations.map((s) => s.no),
+  Array.from({ length: 16 }, (_, i) => i + 1),
+);
+assert.deepEqual(
+  stations.map((s) => s.oral.length),
+  [7, 7, 8, 11, 12, 10, 9, 8, 8, 12, 7, 8, 8, 9, 14, 18],
+);
 const seen = new Set<string>();
+const prompts = new Set<string>();
+const checkVisual = (id: string) => {
+  seen.add(id);
+  const v = visuals[id];
+  assert(v?.alt && v.credit && v.changes && v.license && v.title, id);
+  if (v.credit !== "FlashMedic") assert(v.url && v.licenseUrl);
+};
 for (const s of stations) {
-  assert(map.includes("`" + s.id + "`"));
-  assert(s.tasks.length >= 4 && s.tasks.some((t) => t.recovery) && s.tasks.some((t) => t.kind === "say"));
-  assert(s.checklist.length >= 3 && s.patient && s.goal && s.kit && s.limits);
+  assert(s.name && s.intro && s.limits);
+  assert(s.tasks.length >= 4 && s.tasks.some((t) => t.recovery) && s.tasks.some((t) => t.kind === "choice"));
+  assert(s.tasks.filter((t) => !["choice", "tray", "say"].includes(t.kind)).length >= 2);
+  assert(!s.tasks.some((t) => t.kind === "say"));
+  if (s.checklist) assert(s.checklist.length >= 3 && s.kit);
   assert(
     s.sources.length >= 2 && s.sources.every(([label, url]) => label && new URL(url).protocol === "https:"),
   );
+  let oral = solo(s);
+  for (const [title, prompt, answer, points, refs, visual] of s.oral) {
+    assert(
+      title && prompt && answer.length > 45 && points.length >= 2 && new Set(points).size === points.length,
+      prompt,
+    );
+    assert(refs.length && refs.every((i) => Number.isInteger(i) && s.sources[i - 1]), prompt);
+    assert(!prompts.has(prompt), prompt);
+    prompts.add(prompt);
+    if (visual) checkVisual(visual);
+    oral = assess(oral, s, [0]);
+  }
+  assert.deepEqual(repeatMissed(oral), solo(s));
   for (const t of s.tasks) {
     counts[t.kind] = (counts[t.kind] ?? 0) + 1;
     assert(t.title && t.prompt && t.why && t.guide && t.scene);
-    if (t.visual) {
-      seen.add(t.visual);
-      const v = visuals[t.visual];
-      assert(v?.alt && v.credit && v.changes && v.license && v.title, t.visual);
-      if (v.credit !== "FlashMedic") assert(v.url && v.licenseUrl);
-    }
+    if (t.visual) checkVisual(t.visual);
     const items = t.kind === "spot" ? visuals[t.visual].options! : "options" in t ? t.options : [];
     const ids = checkIds(items);
     const good = emptyDraft(),
@@ -82,10 +110,10 @@ for (const s of stations) {
       good.picks = t.kind === "tray" ? [...t.correct].reverse() : [t.correct];
       bad.picks = [ids.find((x) => !good.picks.includes(x))!];
       for (const [id, , reason] of items)
-        if (!good.picks.includes(id)) assert(reason || t.kind === "spot", s.id + " " + id);
+        if (!good.picks.includes(id)) assert(reason || t.kind === "spot", s.name + " " + id);
     }
-    assert(evaluate(t, good, items).correct, s.id);
-    assert(!evaluate(t, bad, items).correct, s.id);
+    assert(evaluate(t, good, items).correct, s.name);
+    assert(!evaluate(t, bad, items).correct, s.name);
     if (t.recovery) {
       branches++;
       assert(t.recovery.scene && t.recovery.prompt && t.recovery.why);
@@ -97,8 +125,9 @@ for (const s of stations) {
     let c = blankCard(),
       raw: string | null = null;
     const commit = (next: RecordCard) => {
-      raw = saveCard(raw, stations, s.id, c, next);
-      c = decode(raw, stations).cards[s.id];
+      const prev = decode(raw, stations);
+      raw = update(raw, stations, prev, { cards: { [s.no]: next } }, s.no);
+      c = decode(raw, stations).cards[s.no];
     };
     for (let i = 0; i < s.tasks.length; i++) {
       const task = s.tasks[i];
@@ -126,33 +155,53 @@ for (const s of stations) {
       }
     }
     assert(cursor(s, c).done && c.rounds === 1);
-    assert.throws(() => saveCard(raw, stations, s.id, blankCard(), blankCard()));
+    assert.throws(() => update(raw, stations, { cards: {} }, { cards: {} }, s.no));
     commit({ ...c, results: [] });
     assert.equal(cursor(s, c).index, 0);
     assert.equal(c.rounds, 1);
   }
 }
-assert.deepEqual(seen, new Set(Object.keys(visuals)));
-assert.throws(() => decode('{"cards":{"mask":{"results":[{}]}}}', stations));
+
+assert.equal(prompts.size, 156);
+assert.throws(() => decode('{"cards":{"1":{"results":[{}]}}}', stations));
 assert.equal(new Set(["guest:local-guest", "account:a/b", "account:a%2Fb"].map(progressKey)).size, 3);
-for (const batch of [stations, stations.filter((s) => ["mask", "pvk", "capno", "ekg12"].includes(s.id))]) {
-  const tasks: Task[] = batch.flatMap((s) => s.tasks);
-  const closed =
-    tasks.filter((t) => t.kind === "choice" || t.kind === "tray").length +
-    tasks.filter((t) => t.recovery).length;
-  assert(closed < tasks.filter((t) => t.kind !== "choice" && t.kind !== "tray").length);
-}
-// Clinically consequential anchors independent of the content's supplied keys.
-for (const [id, index, pick] of [
-  ["mask", 1, "mask"],
-  ["capno", 1, "c"],
-  ["ekg12", 3, "b"],
-  ["spo2", 2, "c"],
-  ["label", 1, "strength"],
-] as const) {
-  const t = stations.find((s) => s.id === id)!.tasks[index];
-  assert(
-    t.kind === "spot" && evaluate(t, { ...emptyDraft(), picks: [pick] }, visuals[t.visual].options!).correct,
-  );
-}
-console.log("Skills checks passed", stations.length, counts, { branches, figures: seen.size });
+for (const all of [false, true])
+  for (let n = 0; n < 16; n++) {
+    const chosen = Array.from({ length: 4 }, (_, i) => 1 + ((n + i) % 16));
+    const d = drawFour(stations, all, chosen);
+    assert.deepEqual(d.numbers, chosen);
+    let data: Progress = { cards: {}, draw: { ...d, started: true } };
+    let raw = JSON.stringify(data);
+    for (const [i, p] of d.run.prompts.entries()) {
+      const s = stations[p.no - 1];
+      const run = assess(data.draw!.run, s, i === 0 ? [] : criteria(s, p.index).map((_, j) => j));
+      raw = update(raw, stations, data, { ...data, draw: { ...data.draw!, run } });
+      data = decode(raw, stations);
+      assert.equal(data.draw!.run.revisit.length, i + 1);
+    }
+    const retry = repeatMissed(data.draw!.run);
+    assert.deepEqual(retry.prompts, d.run.prompts.slice(0, 1));
+    const after = { ...data, draw: { ...data.draw!, retry: true, run: retry } };
+    assert.deepEqual(decode(update(raw, stations, data, after), stations), after);
+    assert.throws(() => update(raw, stations, after, data));
+    assert.throws(() =>
+      decode(JSON.stringify({ cards: {}, draw: { ...d, numbers: [1, 1, 1, 2] } }), stations),
+    );
+    assert.throws(() =>
+      decode(
+        JSON.stringify({ cards: {}, draw: { ...d, started: true, run: { ...d.run, revisit: [[999]] } } }),
+        stations,
+      ),
+    );
+    const random = drawFour(stations);
+    assert.equal(new Set(random.numbers).size, 4);
+  }
+assert(
+  counts.match + counts.order + counts.spot + counts.measure + prompts.size >
+    counts.choice + counts.tray + branches,
+);
+console.log("Skills checks passed", stations.length, counts, {
+  oral: prompts.size,
+  branches,
+  figures: seen.size,
+});

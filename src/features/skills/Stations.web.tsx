@@ -1,456 +1,386 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Feather } from "@expo/vector-icons";
-import { ColorTokens as C } from "../../../constants/theme";
 import { PrimaryButton, ProgressHeader, Screen, SecondaryButton, ToolPageHeader } from "../../ui/primitives";
-import { ProgressCircle } from "../theory/learning/ProgressCircle";
 import type { SkillsProps } from "./entry";
-import type { Group, Station } from "./model";
-import { groups, stations } from "./catalogue";
+import type { ExamStation as Station } from "./model";
+import { stations } from "./catalogue";
 import {
+  assess,
   blankCard,
   cursor,
+  drawFour,
   emptyDraft,
   evaluate,
   question,
   ready,
   record,
+  repeatMissed,
+  shuffle,
+  solo,
   type Feedback,
-  type Progress,
+  type Mode,
+  type OralRun,
   type RecordCard,
 } from "./engine";
 import { usePractice } from "./usePractice";
 import { visuals } from "./visuals";
 import { Visual } from "./Visual.web";
 import { Checks, TaskInput, toggle } from "./Tasks.web";
+import { byNo, DrawOverview, Library, OralQuestion, OralSummary, References } from "./Exam.web";
 import { css } from "./styles";
 
-const symbols: Record<Group, React.ComponentProps<typeof Feather>["name"]> = {
-  assessment: "clipboard",
-  airway: "wind",
-  monitor: "activity",
-  access: "droplet",
-  trauma: "shield",
-  special: "users",
-};
+const nato =
+  "Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu".split(
+    " ",
+  );
+function Radio() {
+  const [words, setWords] = useState(() => shuffle(nato).slice(0, 4));
+  const [show, reveal] = useState(false);
+  return (
+    <section className="radio">
+      <b>Stav koden over radioen</b>
+      <p aria-live="polite" className="code">
+        {words.map((w) => w[0]).join(" ")}
+      </p>
+      {show && <p role="status">{words.join(" · ")}</p>}
+      <button
+        className="link"
+        onClick={() => {
+          if (show) setWords(shuffle(nato).slice(0, 4));
+          reveal(!show);
+        }}
+      >
+        {show ? "Ny kode" : "Vis kodeord"}
+      </button>
+      <details>
+        <summary>Hele alfabetet</summary>
+        <div className="alphabet">
+          {nato.map((w) => (
+            <span key={w}>
+              <b>{w[0]}</b> {w}
+            </span>
+          ))}
+        </div>
+      </details>
+    </section>
+  );
+}
 
-function Library({ data, open }: { data: Progress; open: (s: Station) => void }) {
-  const last = stations.find((s) => s.id === data.last);
-  const [expanded, setExpanded] = useState<Group | undefined>(last?.group);
+function QuizSummary({ s, card }: { s: Station; card: RecordCard }) {
+  const missed = card.results.flatMap((r, i) =>
+    r.kind === "decision" && !r.correct ? [{ t: s.tasks[i], repair: r.recovery }] : [],
+  );
   return (
     <>
-      <p className="muted">Vælg en station. Øv dig på telefonen, og tag tjeklisten med til dukken.</p>
-      {last && !cursor(last, data.cards[last.id] ?? blankCard()).done && (
-        <button className="resume" onClick={() => open(last)}>
-          Fortsæt med {last.name}
-          <span aria-hidden>›</span>
-        </button>
+      <h2>
+        {s.tasks.length - missed.length} af {s.tasks.length} rigtige i første forsøg
+      </h2>
+      {missed.length === 0 ? (
+        <p>Prøv nu at forklare stoffet uden svarmuligheder.</p>
+      ) : (
+        <h3>Det skal du især huske</h3>
       )}
-      <div className="groups">
-        {groups.map((g) => {
-          const active = expanded === g.id;
-          const count = g.items.filter((s) => data.cards[s.id]?.rounds).length;
-          return (
-            <section key={g.id} data-group={g.id}>
-              <button
-                className="group"
-                aria-expanded={active}
-                aria-controls={"stations-" + g.id}
-                onClick={(e) => {
-                  const section = e.currentTarget.parentElement;
-                  setExpanded(active ? undefined : g.id);
-                  if (!active) requestAnimationFrame(() => section?.scrollIntoView({ block: "nearest" }));
-                }}
-              >
-                <Feather name={symbols[g.id]} size={21} color={C.accent.focus} />
-                <span>
-                  {g.name}
-                  <small>
-                    {count} af {g.items.length} øvet
-                  </small>
-                </span>
-                <Feather name={active ? "chevron-up" : "chevron-down"} size={20} color={C.text.secondary} />
-              </button>
-              <div id={"stations-" + g.id} hidden={!active}>
-                {g.items.map((s) => {
-                  const c = data.cards[s.id] ?? blankCard();
-                  const p = cursor(s, c);
-                  const state = p.done
-                    ? "complete"
-                    : p.index || p.repair
-                      ? "practice"
-                      : c.guided || c.guide
-                        ? "learning"
-                        : "not-started";
-                  return (
-                    <button key={s.id} data-station={s.id} className="station" onClick={() => open(s)}>
-                      <ProgressCircle
-                        size={34}
-                        label={s.name}
-                        fraction={p.index / s.tasks.length}
-                        state={state}
-                      />
-                      <span>
-                        {s.name}
-                        <small>
-                          {p.done
-                            ? "Øvet · Se opsamling"
-                            : p.index || p.repair
-                              ? "Fortsæt ved opgave " + (p.index + 1)
-                              : s.tasks.length + " opgaver"}
-                        </small>
-                      </span>
-                      <span aria-hidden>›</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-      <p className="note">
-        Klinisk udkast til undervisning. Få en instruktør til at vurdere dine greb. Kun din fremgang på denne
-        enhed bliver gemt.
-      </p>
-    </>
-  );
-}
-
-function References({ s }: { s: Station }) {
-  const ids = [...new Set(s.tasks.flatMap((t) => (t.visual ? [t.visual] : [])))];
-  return (
-    <details>
-      <summary>Kilder og illustrationer</summary>
-      <p>
-        Øvelsen er skrevet til elever. Den er hverken en lokal instruks eller et officielt bedømmelsesskema.
-      </p>
-      <ul>
-        {s.sources.map(([label, url]) => (
-          <li key={url}>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-      {ids.map((id) => {
-        const v = visuals[id];
-        return (
-          <p key={id}>
-            <strong>{v.title}</strong> ·{" "}
-            {v.url ? (
-              <a href={v.url} target="_blank" rel="noopener noreferrer">
-                {v.credit}
-              </a>
-            ) : (
-              v.credit
-            )}{" "}
-            ·{" "}
-            {v.licenseUrl ? (
-              <a href={v.licenseUrl} target="_blank" rel="noopener noreferrer">
-                {v.license}
-              </a>
-            ) : (
-              v.license
-            )}
-            <small>{v.changes}</small>
-          </p>
-        );
-      })}
-    </details>
-  );
-}
-
-function Review({ s, card }: { s: Station; card: RecordCard }) {
-  const misses = card.results.flatMap((r, i) =>
-    r.kind === "decision" && !r.correct ? [{ task: s.tasks[i], repair: r.recovery }] : [],
-  );
-  const revisit = card.results.flatMap((r, i) => {
-    const task = s.tasks[i];
-    return r.kind === "reflection" && task.kind === "say" ? r.revisit.map((n) => task.rubric[n]) : [];
-  });
-  return (
-    <>
-      <h2>Det kan du øve videre</h2>
-      <h3>Beslutninger</h3>
-      {!misses.length && <p>Dine valg passede til situationen.</p>}
-      {misses.map(({ task, repair }) => (
-        <div key={task.title} className="review">
-          <strong>{task.title}</strong>
-          <p>{task.why}</p>
+      {missed.map(({ t, repair }) => (
+        <div key={t.title} className="review">
+          <strong>{t.title}</strong>
+          <p>{t.why}</p>
           {repair !== undefined && (
-            <small>{repair ? "Du rettede op i næste situation." : task.recovery?.why}</small>
+            <small>{repair ? "Du rettede op i næste situation." : t.recovery?.why}</small>
           )}
         </div>
       ))}
-      <h3>Din egen vurdering</h3>
-      {revisit.length ? (
-        <ul>
-          {revisit.map((r, i) => (
-            <li key={i}>{r}</li>
-          ))}
-        </ul>
-      ) : (
-        <p>Du fik alle dine talepunkter med.</p>
-      )}
-      <p className="note">
-        Kun øvelsen på skærmen er gennemført. Vis nu teknikken for en makker eller instruktør.
-      </p>
+      <References s={s} />
     </>
   );
 }
 
-type Page = "brief" | "guide" | "run" | "check" | "summary";
+const bar = (label: string, i: number, n: number) => (
+  <ProgressHeader label={label} current={i + 1} total={n} style={{ marginBottom: 15 }} />
+);
+const primary = (label: string, onPress: () => void, disabled = false) => (
+  <PrimaryButton style={{ flex: 1 }} label={label} onPress={onPress} disabled={disabled} />
+);
+const secondary = (label: string, onPress: () => void) => <SecondaryButton label={label} onPress={onPress} />;
+
 export function Stations({ owner, onBack }: SkillsProps) {
-  const { data, error, save } = usePractice(owner);
-  const [s, select] = useState<Station>();
-  const [page, setPage] = useState<Page>("brief");
-  const [returnPage, from] = useState<"brief" | "summary">("brief");
+  const { data, error, save, saveDraw } = usePractice(owner);
+  const [view, setView] = useState<"index" | "round" | number>("index");
   const [draft, setDraft] = useState(emptyDraft);
-  const [rubric, setRubric] = useState<number[] | null>(null);
+  const [marked, setMarked] = useState<number[] | null>(null);
   const [feedback, setFeedback] = useState<Feedback>();
   const [confirm, setConfirm] = useState(false);
   const focus = useRef<HTMLDivElement>(null);
-  const card = (s && data?.cards[s.id]) || blankCard();
-  const pos = s ? cursor(s, card) : { index: 0, repair: false, done: false };
+  const s = typeof view === "number" ? byNo(view) : undefined;
+  const card = (s && data?.cards[s.no]) || blankCard();
+  const draw = view === "round" ? data?.draw : undefined;
+  const mode = card.mode;
+  const pos = s ? cursor(s, card) : null;
+  const run = draw?.run ?? (s && mode === "oral" ? card.oral : undefined);
   const key = [
-    s?.id,
-    page,
-    page === "guide" ? card.guide : pos.index,
-    pos.repair,
-    rubric !== null,
+    view,
+    mode,
+    card.guide,
+    pos?.index,
+    pos?.repair,
     !!feedback,
+    draw?.started,
+    run?.revisit.length,
+    marked !== null,
     confirm,
   ].join("-");
   const loaded = !!data;
   useEffect(() => {
     if (loaded) focus.current?.focus({ preventScroll: true });
   }, [key, loaded]);
-  function go(p: Page) {
+  function reset() {
     setDraft(emptyDraft());
-    setRubric(null);
+    setMarked(null);
     setFeedback(undefined);
     setConfirm(false);
-    setPage(p);
+  }
+  function home() {
+    reset();
+    setView("index");
   }
   function back() {
-    if (!s) return onBack();
-    if (confirm) return setConfirm(false);
-    if (page === "brief") select(undefined);
-    go(page === "check" ? returnPage : "brief");
+    if (confirm) setConfirm(false);
+    else if (view === "index") onBack();
+    else home();
   }
-  let body: React.ReactNode, footer: React.ReactNode, progress: React.ReactNode;
-  if (!data) body = <p role="status">Henter øvelser …</p>;
-  else if (!s)
+  function patch(p: Partial<RecordCard>) {
+    if (s) save(s.no, { ...card, ...p });
+  }
+  function tab(next: Mode) {
+    if (!s || next === mode) return;
+    reset();
+    patch({ mode: next, ...(next === "oral" && !card.oral.prompts.length ? { oral: solo(s) } : {}) });
+  }
+  function newRound() {
+    reset();
+    saveDraw(drawFour(stations));
+    setView("round");
+  }
+  let body: React.ReactNode, footer: React.ReactNode, tabs: React.ReactNode, progress: React.ReactNode;
+  let title = s?.name ?? (draw ? "Din runde" : "Skillsstationer");
+  if (s)
+    tabs = (
+      <div className="segments" role="group" aria-label="Vælg træning">
+        {(["theory", "quiz", "oral", "kit"] as Mode[]).map((id, i) =>
+          id === "kit" && !s.checklist?.length ? null : (
+            <button key={id} aria-pressed={mode === id} onClick={() => tab(id)}>
+              {["Teori", "Opgaver", "Svar højt", "Praktik"][i]}
+            </button>
+          ),
+        )}
+      </div>
+    );
+  if (!data) body = <p role="status">Henter stationer …</p>;
+  else if (view === "index") {
     body = (
       <Library
         data={data}
         open={(station) => {
-          select(station);
-          go("brief");
+          reset();
+          setView(station.no);
+        }}
+        draw={() => (data.draw ? setView("round") : newRound())}
+      />
+    );
+  } else if (confirm) {
+    body = (
+      <>
+        <h2>{draw ? "Træk fire nye stationer?" : "Start forfra?"}</h2>
+        <p>
+          {draw
+            ? "Du erstatter den nuværende runde. Øvelser på de enkelte stationer bliver gemt."
+            : "Det erstatter dine svar i denne øvelse. Du beholder din øvrige fremgang."}
+        </p>
+      </>
+    );
+    footer = (
+      <>
+        {secondary("Fortryd", () => setConfirm(false))}
+        {primary(draw ? "Træk igen" : "Start forfra", () => {
+          if (draw) return newRound();
+          if (!s) return;
+          reset();
+          patch(mode === "oral" ? { oral: solo(s) } : { results: [] });
+        })}
+      </>
+    );
+  } else if (draw && !draw.started) {
+    body = (
+      <DrawOverview
+        draw={draw}
+        reset={newRound}
+        length={(all) => {
+          if (draw.all !== all) saveDraw(drawFour(stations, all, draw.numbers));
         }}
       />
     );
-  else {
-    const store = (next: RecordCard) => save(s.id, next);
-    const practice = () => go(pos.done ? "summary" : "run");
-    const again = () => {
-      store({ ...card, results: [] });
-      go("run");
+    footer = primary("Start runden", () => saveDraw({ ...draw, started: true }));
+  } else if (run) {
+    const i = run.revisit.length;
+    const item = run.prompts[i];
+    const setRun = (updated: OralRun, retry = false) => {
+      reset();
+      if (draw) saveDraw({ ...draw, run: updated, retry: retry || draw.retry });
+      else patch({ oral: updated });
     };
-    const check = () => {
-      from(page === "summary" ? "summary" : "brief");
-      go("check");
-    };
-    const n = s.tasks.length;
-    const bar = (label: string, i: number) => (
-      <ProgressHeader label={label} current={i + 1} total={n} style={{ marginBottom: 14 }} />
-    );
-    if (page === "brief") {
+    if (!item) {
+      title = draw ? "Din opsamling" : title;
       body = (
         <>
-          <h2>{s.patient}</h2>
-          <p>{s.goal}</p>
-          <h3>Udstyr</h3>
-          <p>{s.kit}</p>
-          <div className="actions">
-            <PrimaryButton
-              label={
-                pos.done ? "Se opsamling" : pos.index || pos.repair ? "Fortsæt øvelsen" : "Øv uden hjælp"
-              }
-              onPress={practice}
-            />
-            <SecondaryButton
-              label={card.guide ? "Fortsæt gennemgang" : "Gå trin for trin"}
-              onPress={() => go("guide")}
-            />
-            <button className="link" onClick={check}>
-              Tjekliste til makker
+          <OralSummary run={run} />
+          {draw && (
+            <button className="link" onClick={home}>
+              Til alle stationer
             </button>
-          </div>
+          )}
+        </>
+      );
+      const repeat = repeatMissed(run);
+      footer = (
+        <>
+          {repeat.prompts.length > 0 && secondary("Øv igen", () => setRun(repeat, true))}
+          {primary(draw ? "Træk 4 nye" : "Alle spørgsmål", () => (draw ? newRound() : setRun(solo(s!))))}
+        </>
+      );
+    } else {
+      const current = byNo(item.no);
+      if (draw) title = current.name;
+      const label = draw
+        ? draw.retry
+          ? "GENTAGELSE"
+          : "STATION " + (draw.numbers.indexOf(item.no) + 1) + " AF 4"
+        : "MUNDTLIGT";
+      progress = bar(label, i, run.prompts.length);
+      const advance = (checked: number[]) => setRun(assess(run, current, checked));
+      body = (
+        <>
+          <OralQuestion s={current} index={item.index} marked={marked} change={setMarked} />
+          {item.index < 0 && marked === null && (
+            <button className="link" onClick={() => advance([])}>
+              Gem til praktik
+            </button>
+          )}
+          {marked === null && (
+            <button className="link subtle" onClick={() => setConfirm(true)}>
+              {draw ? "Træk om" : "Start forfra"}
+            </button>
+          )}
+        </>
+      );
+      const next = run.prompts[i + 1];
+      footer =
+        marked === null
+          ? primary(item.index < 0 ? "Vis tjekliste" : "Vis svar", () => setMarked([]))
+          : primary(
+              !next
+                ? "Se opsamling"
+                : next.no !== item.no
+                  ? "Næste station"
+                  : !marked.length
+                    ? "Gem til gentagelse"
+                    : next.index < 0
+                      ? "Til praktik"
+                      : "Næste spørgsmål",
+              () => advance(marked),
+            );
+    }
+  } else if (s && pos) {
+    if (mode === "theory") {
+      const i = card.guide,
+        n = s.oral.length,
+        last = i === n - 1;
+      const [, prompt, answer, , refs, image] = s.oral[i];
+      const go = (j: number) => {
+        const read = Array.from(new Set([...card.read, i]));
+        patch({ read, guide: j === n ? 0 : j, guided: read.length === n, mode: j === n ? "quiz" : "theory" });
+      };
+      progress = bar("TEORI", i, n);
+      body = (
+        <>
+          <h2>{prompt}</h2>
+          {image && !(image === "locomotor-bone" || image === "gi-digestive") && <Visual id={image} guide />}
+          <p className="lesson">{answer}</p>
+          {s.no === 6 && i === 9 && <Radio />}
+          {(image === "locomotor-bone" || image === "gi-digestive") && <Visual id={image} guide />}
+          <details className="jump">
+            <summary>Gå til et spørgsmål</summary>
+            {s.oral.map(([heading], j) => (
+              <button
+                key={j}
+                className="jumpTo"
+                aria-current={j === i ? "step" : undefined}
+                onClick={() => go(j)}
+              >
+                {j + 1}. {heading} {card.read.includes(j) ? "✓" : ""}
+              </button>
+            ))}
+          </details>
+          <References s={s} refs={refs} image={image} />
+        </>
+      );
+      footer = (
+        <>
+          {i > 0 && secondary("Forrige", () => go(i - 1))}
+          {primary(last ? "Til opgaver" : "Næste", () => go(i + 1))}
+        </>
+      );
+    } else if (mode === "kit") {
+      body = (
+        <>
+          <h2>Øv med en makker</h2>
+          <p>{s.intro}</p>
+          <h3>Øvelsesudstyr</h3>
+          <p>{s.kit}</p>
+          <p className="muted">Lad din makker krydse af, mens du viser og forklarer. Byt roller bagefter.</p>
+          <Checks items={s.checklist!} marked={card.checks} onChange={(checks) => patch({ checks })} />
+          <button className="link" disabled={!card.checks.length} onClick={() => patch({ checks: [] })}>
+            Ryd krydser
+          </button>
           <p className="note">{s.limits}</p>
           <References s={s} />
         </>
       );
-    } else if (page === "guide") {
-      const t = s.tasks[card.guide],
-        last = card.guide === n - 1;
-      progress = bar("GENNEMGANG", card.guide);
-      body = (
-        <>
-          <h2>{t.title}</h2>
-          <p>{t.guide}</p>
-          {t.visual && <Visual id={t.visual} guide />}
-          <details>
-            <summary>Prøv at forklare det</summary>
-            <p>{t.scene}</p>
-            <p>{t.prompt}</p>
-            <p>{t.why}</p>
-          </details>
-        </>
-      );
+      footer = primary("Til alle stationer", home);
+    } else if (pos.done) {
+      body = <QuizSummary s={s} card={card} />;
       footer = (
         <>
-          {card.guide > 0 && (
-            <SecondaryButton label="Forrige" onPress={() => store({ ...card, guide: card.guide - 1 })} />
-          )}
-          <PrimaryButton
-            style={{ flex: 1 }}
-            label={
-              last
-                ? pos.done
-                  ? "Til stationen"
-                  : pos.index || pos.repair
-                    ? "Fortsæt øvelsen"
-                    : "Øv uden hjælp"
-                : "Næste trin"
-            }
-            onPress={() => {
-              store({ ...card, guide: last ? 0 : card.guide + 1, guided: last || card.guided });
-              if (last) go(pos.done ? "brief" : "run");
-            }}
-          />
-        </>
-      );
-    } else if (page === "check") {
-      body = (
-        <>
-          <h2>Vis det på dukken</h2>
-          <p className="muted">Lad din makker krydse af, mens du viser og forklarer. Byt roller bagefter.</p>
-          <Checks
-            items={s.checklist}
-            marked={card.checks}
-            onChange={(checks) => store({ ...card, checks })}
-          />
-          <button
-            className="link"
-            disabled={!card.checks.length}
-            onClick={() => store({ ...card, checks: [] })}
-          >
-            Ryd krydser
-          </button>
-          <p className="note">Brug øvelsesudstyr under vejledning. Krydserne er kun til jer.</p>
-        </>
-      );
-      footer = (
-        <PrimaryButton
-          style={{ flex: 1 }}
-          label={pos.done ? "Prøv igen" : "Til stationen"}
-          onPress={pos.done ? again : back}
-        />
-      );
-    } else if (page === "summary" || pos.done) {
-      body = (
-        <>
-          <Review s={s} card={card} />
-          <References s={s} />
-        </>
-      );
-      footer = (
-        <>
-          <SecondaryButton label="Prøv igen" onPress={again} />
-          <PrimaryButton style={{ flex: 1 }} label="Tjekliste" onPress={check} />
+          {secondary("Prøv igen", () => {
+            reset();
+            patch({ results: [] });
+          })}
+          {primary("Øv mundtligt", () => tab("oral"))}
         </>
       );
     } else {
-      const t = question(s, card);
-      const spots = t.visual ? (visuals[t.visual].options ?? []) : [];
-      progress = bar(pos.repair ? "NY SITUATION" : "ØVELSE", pos.index);
-      const advance = () => {
-        if (t.kind === "say") {
-          if (!rubric) return;
-          const next = record(s, card, {
-            kind: "reflection",
-            revisit: t.rubric.map((_, i) => i).filter((i) => !rubric.includes(i)),
-          });
-          store(next);
-          go(cursor(s, next).done ? "summary" : "run");
-        } else if (feedback) {
-          const next = record(s, card, { kind: "decision", correct: feedback.correct });
-          store(next);
-          go(cursor(s, next).done ? "summary" : "run");
-        }
-      };
-      if (confirm) {
-        body = (
-          <>
-            <h2>Start øvelsen forfra?</h2>
-            <p>Dine svar i dette forsøg bliver ryddet. Du beholder tjeklisten og gennemgangen.</p>
-          </>
-        );
-        footer = (
-          <>
-            <SecondaryButton label="Fortryd" onPress={() => setConfirm(false)} />
-            <PrimaryButton style={{ flex: 1 }} label="Start forfra" onPress={again} />
-          </>
-        );
-      } else if (t.kind === "say" && rubric) {
-        body = (
-          <>
-            <h2>Hvad fik du med?</h2>
-            <p className="muted">Sæt kryds ved det, du nævnte. Brug gerne andre ord.</p>
-            <Checks items={t.rubric} marked={rubric} onChange={setRubric} />
-            <h3>Sådan kan det lyde</h3>
-            <p>{t.example}</p>
-            <p className="muted">{t.why}</p>
-          </>
-        );
-        footer = (
-          <PrimaryButton
-            style={{ flex: 1 }}
-            label={
-              !rubric.length
-                ? "Gem uden krydser"
-                : pos.index === n - 1
-                  ? "Se opsamling"
-                  : "Gem egen vurdering"
-            }
-            onPress={advance}
-          />
-        );
-      } else if (feedback) {
+      const t = question(s, card),
+        spots = t.visual ? (visuals[t.visual].options ?? []) : [];
+      progress = bar(pos.repair ? "NY SITUATION" : "OPGAVER", pos.index, s.tasks.length);
+      if (feedback) {
         body = (
           <div role="status" className={feedback.correct ? "feedback" : "feedback miss"}>
-            <h2>{feedback.correct ? "Det passer her" : "Stop op et øjeblik"}</h2>
-            {feedback.details.map((d) => (
-              <p key={d}>{d}</p>
+            <h2>{feedback.correct ? "Rigtigt" : "Tænk på det her"}</h2>
+            {feedback.details.map((d, i) => (
+              <p key={i}>{d}</p>
             ))}
             <p>{t.why}</p>
             {t.visual && <Visual id={t.visual} guide selected={t.kind === "spot" ? t.correct : undefined} />}
+            <References s={s} />
           </div>
         );
-        footer = (
-          <PrimaryButton
-            style={{ flex: 1 }}
-            label={
-              !feedback.correct && t.recovery
-                ? "Se hvad der sker"
-                : pos.index === n - 1
-                  ? "Se opsamling"
-                  : "Videre"
-            }
-            onPress={advance}
-          />
+        footer = primary(
+          !feedback.correct && t.recovery
+            ? "Ny situation"
+            : pos.index === s.tasks.length - 1
+              ? "Se opsamling"
+              : "Videre",
+          () => {
+            save(s.no, record(s, card, { kind: "decision", correct: feedback.correct }));
+            reset();
+          },
         );
       } else {
         body = (
@@ -477,25 +407,17 @@ export function Stations({ owner, onBack }: SkillsProps) {
             )}
             <TaskInput key={key} task={t} spots={spots} draft={draft} change={setDraft} />
             <details>
-              <summary>Patient og udstyr</summary>
-              <p>{s.patient}</p>
-              <p>{s.kit}</p>
-              {pos.index + Number(pos.repair) > 0 && (
-                <button className="link" onClick={() => setConfirm(true)}>
-                  Start forfra
-                </button>
-              )}
+              <summary>Få et tip</summary>
+              <p>{t.guide}</p>
             </details>
+            {!!(pos.index || pos.repair) && (
+              <button className="link subtle" onClick={() => setConfirm(true)}>
+                Start forfra
+              </button>
+            )}
           </>
         );
-        footer = (
-          <PrimaryButton
-            style={{ flex: 1 }}
-            label={t.kind === "say" ? "Vis eksempel og vurder selv" : "Tjek svar"}
-            disabled={!ready(t, draft, spots)}
-            onPress={() => (t.kind === "say" ? setRubric([]) : setFeedback(evaluate(t, draft, spots)))}
-          />
-        );
+        footer = primary("Tjek svar", () => setFeedback(evaluate(t, draft, spots)), !ready(t, draft, spots));
       }
     }
   }
@@ -503,26 +425,38 @@ export function Stations({ owner, onBack }: SkillsProps) {
     <Screen
       testID="skills"
       backgroundVariant="quiet"
-      focusNavigation={!!s}
+      focusNavigation={view !== "index"}
       keyboardAware
       scrollToTopKey={key}
       footerPlacement="bottom"
-      footer={footer ? <div className="fmActions">{footer}</div> : undefined}
+      footer={
+        footer ? (
+          <div
+            className="fmActions"
+            lang="da"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") back();
+            }}
+          >
+            {footer}
+          </div>
+        ) : undefined
+      }
     >
       <style>{css}</style>
       <main
         lang="da"
-        className={"fmSkills" + (s ? " focused" : "")}
+        className={"fmSkills" + (view !== "index" ? " focused" : "")}
         onKeyDown={(e) => {
           if (e.key === "Escape") back();
         }}
       >
         <ToolPageHeader
           compact
-          title={s?.name ?? "Skillsstationer"}
+          title={title}
           onBack={back}
-          backLabel={!s ? "Hjem" : page === "brief" ? "Alle stationer" : "Tilbage"}
-          action={<span className="draft">Udkast</span>}
+          backLabel={view === "index" ? "Hjem" : confirm ? "Fortryd" : "Alle stationer"}
+          action={view === "index" ? <span className="draft">Udkast</span> : undefined}
         />
         {error && (
           <p role="alert">
@@ -530,9 +464,12 @@ export function Stations({ owner, onBack }: SkillsProps) {
             stationerne.
           </p>
         )}
-        <div tabIndex={-1} ref={focus} className="stage" role="group" aria-label={s?.name ?? "Vælg station"}>
+        {tabs}
+        <div ref={focus} tabIndex={-1} className="stage" role="group" aria-label={title}>
           {progress}
-          {body}
+          <div key={key} className="exercise">
+            {body}
+          </div>
         </div>
       </main>
     </Screen>

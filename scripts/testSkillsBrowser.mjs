@@ -50,12 +50,9 @@ async function check(browser, width, height, all) {
   const stage = p.locator(".fmSkills");
   const next = () => p.locator(".fmActions [role=button]").last().click();
   const pick = (id) => p.locator('[data-pick="' + id + '"]');
-  const open = async (s) => {
-    const button = stage.locator('[data-group="' + s.group + '"] button.group');
-    if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
-    await stage.locator('[data-station="' + s.id + '"]').click();
-    await btn("Øv uden hjælp").waitFor();
-  };
+  const visit = (no) => stage.locator('[data-station="' + no + '"]').click();
+  const back = () => btn("Alle stationer").first().click();
+
   const fit = async () => {
     assert(await stage.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), await stage.innerText());
     const footer = p.locator(".fmActions");
@@ -102,7 +99,7 @@ async function check(browser, width, height, all) {
       userId,
     );
     await p.reload();
-    await stage.locator(".group").first().waitFor();
+    await stage.locator(".station").first().waitFor();
   }
   async function checkPilot() {
     // A cold deep link must resolve to the ordinary heart library. Run on a
@@ -129,7 +126,7 @@ async function check(browser, width, height, all) {
       return;
     }
     if (t.visual === "pvk") {
-      const field = stage.locator('[role="group"] button[aria-label*="Uåbnet PVK"]');
+      const field = stage.locator('[role="group"] button[aria-label*="PVK i intakt"]');
       await press(field);
       assert.equal(await pick("catheter").getAttribute("aria-pressed"), "true");
       await pick("catheter").click();
@@ -148,7 +145,7 @@ async function check(browser, width, height, all) {
           : [t.correct])
         await pick(id).click();
     await next();
-    await stage.getByText("Det passer her", { exact: true }).waitFor();
+    await stage.getByText("Rigtigt", { exact: true }).waitFor();
     await next();
   }
   try {
@@ -164,88 +161,145 @@ async function check(browser, width, height, all) {
       return;
     }
     await p.getByText("Skillsstationer", { exact: true }).last().click();
-    await stage.locator(".group").first().waitFor();
+    await stage.locator(".station").first().waitFor();
     await fit();
     await shot("index");
-    const mask = stations.find((s) => s.id === "mask");
-    await open(mask);
-    await press(btn("Gå trin for trin"));
-    await stage.getByText(mask.tasks[0].guide, { exact: true }).waitFor();
-    await next();
-    await stage.getByText(mask.tasks[1].guide, { exact: true }).waitFor();
-    await btn("Tilbage").click();
-    await btn("Øv uden hjælp").click();
-    await answer(mask.tasks[0]);
-    const imageButton = stage.locator('[role="group"] button[aria-label*="blå ballon"]');
-    await imageButton.waitFor();
+
+    assert.equal(await stage.locator(".station").count(), 16);
+    const mask = stations[0];
+    const search = stage.locator('input[type="search"]');
+    await search.fill("kapnogra");
+    assert.equal(await stage.locator(".station").count(), 1);
+    await search.fill("");
+    await press(stage.locator('[data-station="1"]'));
+    await stage.getByText(mask.oral[0][1], { exact: true }).waitFor();
     await fit();
-    await shot("mask");
-    await press(imageButton);
-    assert.equal(await pick("balloon").getAttribute("aria-pressed"), "true");
+    await shot("theory");
+    await next();
+    await stage.getByText(mask.oral[1][1], { exact: true }).waitFor();
+    await fit();
+    await shot("bag");
+    await press(btn("Svar højt"));
+    await stage.getByText(mask.oral[0][1], { exact: true }).waitFor();
+    assert.equal(await stage.locator(".lesson").count(), 0);
+    await shot("oral");
+    await next();
+    await stage.locator('input[type="checkbox"]').first().check();
+    await shot("answer");
+    await next();
+    await stage.getByText(mask.oral[1][1], { exact: true }).waitFor();
+    await btn("Praktik").click();
+    await stage.locator('input[type="checkbox"]').first().check();
+    await btn("Opgaver").click();
+    const wrong = mask.tasks[0];
+    const bad = wrong.options.find(([id]) => id !== wrong.correct);
+    await press(pick(bad[0]));
     await press(btn("Tjek svar"));
-    await stage.getByText(/Ballonen er den del/).waitFor();
-    await btn("Se hvad der sker").click();
-    await stage.getByText(mask.tasks[1].recovery.scene, { exact: true }).waitFor();
+    await stage.getByText(bad[2], { exact: true }).waitFor();
+    await fit();
+    await shot("miss");
+    await next();
+    await stage.getByText(wrong.recovery.prompt, { exact: true }).waitFor();
     await p.reload();
     await stage.locator(".resume").click();
-    await btn("Fortsæt øvelsen").click();
-    await stage.getByText(mask.tasks[1].recovery.scene, { exact: true }).waitFor();
+    await stage.getByText(wrong.recovery.prompt, { exact: true }).waitFor();
     await shot("repair");
-    await pick("open").click();
+    await pick(wrong.recovery.correct).click();
     await next();
     await next();
-    for (const t of mask.tasks.slice(2)) await answer(t);
+    for (const t of mask.tasks.slice(1)) await answer(t);
     await stage.getByText("Du rettede op i næste situation.", { exact: true }).waitFor();
-    await btn("Tjekliste").click();
-    await stage.locator("input").first().check();
     await btn("Prøv igen").click();
-    await stage.getByText(mask.tasks[0].prompt, { exact: true }).waitFor();
-    await btn("Tilbage").click();
-    await btn("Tjekliste til makker").click();
-    assert(await stage.locator("input").first().isChecked());
-    await btn("Tilbage").click();
-    await btn("Alle stationer").click();
+    await stage.getByText(wrong.prompt, { exact: true }).waitFor();
+    await btn("Svar højt").click();
+    await stage.getByText(mask.oral[1][1], { exact: true }).waitFor();
+    await back();
+    await press(stage.locator(".draw"));
+    await fit();
+    await shot("draw");
+    const tickets = await stage.locator(".tickets li").allTextContents();
+    assert.equal(new Set(tickets.map((t) => t.slice(1))).size, 4);
+    await btn("Alle spørgsmål").click();
+    await btn("3 pr. station").click();
+    assert.deepEqual(tickets, await stage.locator(".tickets li").allTextContents());
+    await next();
+    const first = await stage.locator(".spoken").innerText();
+    await shot("spoken");
+    if (all) await c.setOffline(true);
+    await next();
+    await stage.locator("input").first().check();
+    await fit();
+    await next();
+    const second = await stage.locator(".spoken").innerText();
+    assert.notEqual(first, second);
+    if (all) await c.setOffline(false);
+    await p.reload();
+    await stage.locator(".draw").click();
+    assert.equal(await stage.locator(".spoken").innerText(), second);
+    let answered = 1;
+    while (await stage.locator(".spoken").count()) {
+      await fit();
+      await next();
+      for (const check of await stage.locator('input[type="checkbox"]').all()) await check.check();
+      await next();
+      answered++;
+      assert(answered <= 16);
+    }
+    assert(answered >= 12);
+    await stage.getByText("Det vil du øve igen", { exact: true }).waitFor();
+    await shot("review");
+    await btn("Øv igen").click();
+    assert.equal(await stage.locator(".spoken").innerText(), first);
+    await next();
+    for (const check of await stage.locator("input").all()) await check.check();
+    await next();
+    await stage.getByText("Du kom hele vejen rundt", { exact: true }).waitFor();
+    await back();
     if (all) {
       for (const uid of ["synthetic/A", "synthetic%2FA", null]) {
         await profile(uid);
         assert.equal(await stage.locator(".resume").count(), uid ? 0 : 1);
-        await open(mask);
-        await btn("Tjekliste til makker").click();
+        assert(
+          (await stage.locator(".draw").innerText()).includes(uid ? "Træk 4 stationer" : "Se din runde"),
+        );
+        await visit(1);
+        await btn("Praktik").click();
         assert.equal(await stage.locator("input").first().isChecked(), !uid);
         if (uid) await stage.locator("input").first().check();
-        await btn("Tilbage").click();
-        await btn("Alle stationer").click();
+        await back();
       }
-      await c.setOffline(true);
-      await open(mask);
-      await btn("Øv uden hjælp").click();
-      await answer(mask.tasks[0]);
-      await c.setOffline(false);
-      await p.reload();
-      await stage.locator(".resume").click();
-      await btn("Fortsæt øvelsen").click();
-      await stage.getByText(mask.tasks[1].prompt, { exact: true }).waitFor();
-      await btn("Tilbage").click();
-      await btn("Alle stationer").click();
     }
-    for (const s of stations.filter(
-      (s) => s.id !== "mask" && (all || ["capno", "ekg12", "pvk"].includes(s.id)),
-    )) {
-      await open(s);
+    for (const s of stations.filter((s) => s.no !== 1 && (all || [7, 9, 11].includes(s.no)))) {
+      await visit(s.no);
       await fit();
-      await btn("Øv uden hjælp").click();
+      if (all) {
+        for (const [i, o] of s.oral.entries()) {
+          await stage.getByText(o[1], { exact: true }).waitFor();
+          await fit();
+          if (["burn9", "capno-shape", "gi-digestive", "locomotor-bone", "rhythm-sinus"].includes(o[5]))
+            await shot(o[5]);
+          if (s.no === 8 && i === 0) await shot("law");
+          if (s.no === 6 && i === 9) {
+            await btn("Vis kodeord").click();
+            const initials = (await stage.locator(".radio [role=status]").innerText())
+              .split(" · ")
+              .map((w) => w[0])
+              .join(" ");
+            assert.equal(initials, await stage.locator(".code").innerText());
+            await btn("Ny kode").click();
+            await fit();
+          }
+          if (o[5] === "capno-phases" || o[5]?.startsWith("rhythm-")) await shot(o[5]);
+          await next();
+        }
+      } else await btn("Opgaver").click();
       for (const t of s.tasks) {
-        if (
-          t.visual &&
-          ["ecg", "capno", "precordial", "pvk", "bp", "label", "rhythm-sinus"].includes(t.visual)
-        )
-          await shot(t.visual);
+        if (t.visual) await shot("quiz-" + t.visual);
         await answer(t);
       }
-      await stage.getByText("Det kan du øve videre", { exact: true }).waitFor();
-      await btn("Tilbage").click();
-      await btn("Alle stationer").click();
-      console.log(width, s.id);
+      await stage.getByText(/rigtige i første forsøg/).waitFor();
+      await back();
+      console.log(width, s.no);
     }
     await checkPilot();
     assert.deepEqual(errors, []);

@@ -46,8 +46,9 @@ if (process.argv[2]) {
     .filter((f) => f.endsWith(".js"))
     .map((f) => readFileSync(join(dist, f), "utf8"))
     .join("");
-  assert.equal(js.includes("flashmedic:skills:v1:"), enabled);
-  assert.equal(js.includes("Giv vejlederen en kort"), enabled);
+  assert.equal(js.includes("flashmedic:skills:v2:"), enabled);
+  assert.equal(js.includes("Dine 4 stationer"), enabled);
+  assert.equal(js.includes("Vælg en station. Øv dig på telefonen"), false);
   assert.equal(
     files.some((f) => f.includes("assets/skills/")),
     enabled,

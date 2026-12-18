@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { appStorage } from "../../storage/appStorage";
 import { createKeyedSerialExecutor } from "../../sync/serialExecutor";
 import { stations } from "./catalogue";
-import { blankCard, decode, progressKey, saveCard, type Progress, type RecordCard } from "./engine";
+import { decode, progressKey, update, type Progress, type Draw, type RecordCard } from "./engine";
 
 const enqueue = createKeyedSerialExecutor();
 
@@ -32,15 +32,20 @@ export function usePractice(owner: string) {
       alive = false;
     };
   }, [key]);
-  function save(id: string, card: RecordCard) {
-    const before = current.current.cards[id] ?? blankCard();
-    const next = { last: id, cards: { ...current.current.cards, [id]: card } };
+  function commit(next: Progress, no?: number) {
+    const before = current.current;
     current.current = next;
     setData(next);
     if (!error)
       void enqueue(key, () =>
-        appStorage.updateItem(key, (raw) => saveCard(raw, stations, id, before, card)),
+        appStorage.updateItem(key, (raw) => update(raw, stations, before, next, no)),
       ).catch(() => setError(true));
   }
-  return { data, error, save };
+  function save(no: number, card: RecordCard) {
+    commit({ ...current.current, last: no, cards: { ...current.current.cards, [no]: card } }, no);
+  }
+  function saveDraw(draw: Draw) {
+    commit({ ...current.current, draw });
+  }
+  return { data, error, save, saveDraw };
 }

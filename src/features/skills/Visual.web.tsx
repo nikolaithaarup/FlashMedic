@@ -1,6 +1,6 @@
 import React, { type CSSProperties } from 'react';
 import { Asset } from 'expo-asset';
-import { createTimeline, ecgAmplitude, getRhythm, pulseAmplitude } from '../ekgTraining/game/rhythmModel';
+import { createTimeline, ecgAmplitude, getRhythm, pulseAmplitude, type RhythmId } from '../ekgTraining/game/rhythmModel';
 import { createTeachingTrace } from '../theory/learning/ecgTeachingModel';
 import type { Option } from './model';
 import { comparisons, visuals } from './visuals';
@@ -96,7 +96,7 @@ function Signal(props: Props) {
 
 function Rhythm({ id, guide }: Props) {
   const normal = id === 'rhythm-sinus';
-  const r = getRhythm(normal ? 'sinus' : id === 'rhythm-vf' ? 'vf' : 'sinus_brady');
+  const r = getRhythm(id === 'rhythm-pea' ? 'sinus_brady' : id.slice(7) as RhythmId);
   const line = React.useMemo(() => {
     const train = createTimeline(r, 41, -2, 10);
     return Array.from({ length: 1201 }, (_, i) =>
@@ -108,7 +108,7 @@ function Rhythm({ id, guide }: Props) {
   const pct = (t: number) => 100 * (t - closeUp.from) / (closeUp.to - closeUp.from);
   return <div style={{ ...panel, padding: '7px 8px' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-      <b>EKG · én afledning</b><span>6 × 1 sek.</span>
+      <b>{guide ? visuals[id].title : "EKG · én afledning"}</b><span>6 × 1 sek.</span>
     </div>
     <svg width="100%" height="56" viewBox="0 0 300 56" preserveAspectRatio="none" style={{ display: 'block' }}>
       {[0, 50, 100, 150, 200, 250, 300].map(x =>
@@ -265,8 +265,71 @@ function LabelOrTimeline(props: Props) {
   </div>;
 }
 
+function Anatomy({id,guide}:Props) {
+  const bone=id==="locomotor-bone";
+  const source=bone?require('../../../assets/theory/locomotor-bone.png'):require('../../../assets/theory/gi-digestive.png');
+  // Registered percentage coordinates in THEORY_FOUNDATION_ILLUSTRATIONS.md
+  const labels:[number,number,string,number][]=bone?
+    [[68,7,"Spongiøs knogle",26],[30,47,"Kompakt knogle",105],[44,55,"Marvhule",151],[35,67,"Knoglehinde",203]]:
+    [[34,20,"Mund",32],[54,34,"Spiserør",73],[29,51,"Lever",112],[72,59,"Mavesæk",148],[42,66,"Bugspytkirtel",183],[48,80,"Tyndtarm",221],[87,80,"Tyktarm",254]];
+  const w=bone?62:72;
+  return <div style={{...panel,background:"white",maxWidth:304,textAlign:"center"}}>
+    <svg viewBox="0 0 270 290" style={{width:"100%",display:"block"}}>
+      <image href={Asset.fromModule(source).uri} width={w} height="270" x={guide?19:(270-w)/2} y="10"/>
+      {guide&&labels.map(([x,y,label,ty])=><g key={label}>
+        <path d={"M"+(19+x*w/100)+" "+(10+y*2.7)+" L107 "+ty+" H123"} fill="none" stroke="#075065" strokeWidth="1.5"/>
+        <circle cx={19+x*w/100} cy={10+y*2.7} r="4" fill="#075065" stroke="white" strokeWidth="1.5"/>
+        <text x="129" y={ty+5} fill="#06394c" fontWeight="600" fontSize="15">{label}</text>
+      </g>)}
+    </svg>
+  </div>;
+}
+function BurnRegions(){
+  return <div style={{...panel,padding:10,maxWidth:395}}>
+    <b>Voksen · hele områder</b>
+    <svg viewBox="0 0 324 192" style={{width:"100%",display:"block"}} fontSize="15" fontWeight="600" fill="white">
+      <g stroke="#0a222c" strokeWidth={2} fill="#74dfcf">
+        <ellipse cx="70" cy="21" rx="14" ry="17"/>
+        <path d="M63 32H77V42H63Z" stroke="none"/>
+        <path d="M46 42L61 37H79L94 42L88 77L91 100H49L52 77Z" fill="#a2c6fc"/>
+        <path d="M46 41Q38 41 35 54L14 103Q13 112 22 109L49 64Z M94 41Q102 41 105 54L126 103Q127 112 118 109L91 64Z"/>
+        <path d="M49 100H70L64 178L48 184Q42 179 51 174Z M91 100H70L76 178L92 184Q98 179 89 174Z" fill="#f3c282"/>
+        <path d="M62 100H78L70 111Z" fill="#fff"/>
+      </g>
+      {["Hoved og hals · 9 %","Hver arm · 9 %","Krop foran · 18 %","Krop bagpå · 18 %","Mellemkød · 1 %","Hvert ben · 18 %"].map((t,i)=><g key={t}>
+        <circle cx={141} cy={23+i*29} r={4} fill={["#74dfcf","#74dfcf","#a2c6fc","#a2c6fc","#fff","#f3c282"][i]}/>
+        <text x="153" y={28+i*29}>{t}</text>
+      </g>)}
+    </svg>
+  </div>;
+}
+function CapnoShapes(){
+ return <div style={{...panel,padding:10}}>
+  {["Normalt plateau","Skrå udånding · hajfinne"].map((label,i)=><div key={label}>
+    <b>{label}</b>
+    <svg viewBox="0 0 300 48" style={{display:"block",width:"100%",marginBottom:i?0:8}}>
+      <path d="M0 10H300 M0 26H300 M0 42H300" stroke="#395766" strokeWidth=".7"/>
+      {[0,100,200].map(x=><path key={x} transform={"translate("+x+",0)"} d={i?"M0 42H17Q21 42 25 36Q40 15 79 6Q81 6 82 26T88 42H100":"M0 42H17C23 42 18 12 30 10L78 6C85 6 79 42 88 42H100"} stroke={i?"#ffe09a":mint} strokeWidth="2.6" fill="none"/>)}
+    </svg>
+  </div>)}
+ </div>;
+}
+
 function Panel(props: Props) {
   const {id}=props;
+  if(id==="capno-phases")return <div style={{...panel,padding:6}}>
+    <svg viewBox="0 0 310 126" width="100%" style={{display:"block"}} fontWeight="600" fontSize="14" fill="white">
+      <path d="M7 103H53Q59 103 59 94L74 57Q77 48 84 47L226 36Q234 36 236 51L242 96Q243 103 251 103H303" fill="none" stroke="#ffe289" strokeWidth="3" strokeLinejoin="round"/>
+      <path d="M226 36L202 15H162 M66 80H42 M145 42V64" fill="none" stroke={mint} strokeWidth="1.5"/>
+      <circle cx="226" cy="36" r="5" fill="#192027" stroke="white" strokeWidth="2"/>
+      <text x="17" y="95">I</text><text x="21" y="84">II</text><text x="108" y="80">III · Plateau</text>
+      <text x="53" y="20">EtCO₂ · 5,1 kPa</text>
+      <text x="11" y="121">Udånding</text><text x="215" y="121">Indånding</text>
+    </svg>
+  </div>;
+  if (id==='capno-shape') return <CapnoShapes/>;
+  if (id==='burn9') return <BurnRegions/>;
+  if (id==='gi-digestive'||id==='locomotor-bone') return <Anatomy {...props}/>;
   if (id === 'route') return <Route />;
   if (id === 'bp') return <Pressure />;
   if (id === 'pvk') return <Tray {...props} />;

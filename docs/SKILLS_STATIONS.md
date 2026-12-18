@@ -1,45 +1,51 @@
-# Skillsstationer i FlashMedic
+# Skillsstationer · Mundtlig træning til svendeprøven
 
-**Klinisk udkast til faglig gennemgang · 17. december 2026.** Til ambulancebehandlerelever på hovedforløbet. Brug træningsudstyr og aftal praktisk supervision med underviseren. Ingen godkendelse af færdigheder, ingen officiel eksamensrubrik og ingen patientbehandling.
+**18. december 2026 · Undervisningsudkast til faglig gennemgang.** De to elevark har givet emnerne. De er ikke kliniske instrukser. Trækningen efterligner en elevs beskrivelse af fire stationer. Ingen officiel opgavebank, prøvetid, karakter eller godkendelse af færdigheder er lagt ind.
 
-## Afprøv en station
+## Prøv det i FlashMedic
 
-Åbn **Faglig træning → Skillsstationer → Luftvej og vejrtrækning → Maskeventilation**. Vælg **Gå trin for trin** for at få vist handlingerne. Vælg **Øv uden hjælp** for at møde situationerne uden gennemgangen. Alle stationer har en separat tjekliste, som også kan åbnes direkte.
+Åbn **Faglig træning → Skillsstationer**. Vælg en station direkte, eller tryk **Træk 4 stationer**. Søg fx på *hoste*, *shock* eller *ICD* i titler og spørgsmål.
 
-1. Sig, hvad du gør med hænderne. Se eksemplet og markér, hvad du selv fik med. Andre formuleringer er velkomne.
-2. Prøv at vælge ballonen, når luften siver ved kinden. Læs forklaringen. Fortsæt til den ændrede situation, hvor masken slutter tæt, men brystet stadig ikke bevæger sig.
-3. Genindlæs siden og fortsæt fra oversigten. Fordel opgaverne. Sig, hvad du vil gøre efter løftet, og vis forskellen på spædbarnsdukken.
-4. Se egne talepunkter og valg hver for sig i opsamlingen. Tag tjeklisten med til dukken. Lad makkeren skabe en lækage, observere og give feedback. Byt roller.
+- **Teori** viser ét mundtligt spørgsmål med et kort, fagligt svar ad gangen. Brug **Gå til et spørgsmål** til at hoppe. Under **Kilder til svaret** står de konkrete kilder og forbehold. Det sidste trin åbner opgaverne.
+- **Opgaver** afprøver forståelsen. Ved fejl får du en forklaring. I hver station er der også et valg, der ved fejl udløser en ny situation. Det første forsøg står fortsat i opsamlingen. Rækkefølger bruges kun ved afhængige trin.
+- **Svar højt** viser spørgsmålet alene. Svar selv eller bed din makker spørge. Tryk **Vis svar**, sammenlign med eksemplet og markér, hvad du fik med. Øv de spørgsmål, hvor du manglede noget, igen. Der er ingen talegenkendelse.
+- **Praktik** findes i 14 stationer. Brug træningsudstyr under vejledning. En makker ser, hvad du viser og forklarer. Ved station 8 og 15 ligger fokus på den mundtlige begrundelse.
+- **Træk 4 stationer** giver fire forskellige stationer i tilfældig rækkefølge. Vælg tre mundtlige spørgsmål pr. station til en kort runde eller alle spørgsmål fra de fire. Praktiske opgaver kan gemmes til senere. **Øv igen** gentager spørgsmål og demonstrationer med uafkrydsede punkter. **Træk 4 nye** starter en ny runde. Længderne er valg til træning.
 
-## Indhold og afgrænsning
+## Dækning og faglig kontrol
 
-| Gruppe | Spilbare stationer | Klinisk gennemgang |
-| --- | --- | --- |
-| Første kontakt og vurdering | Første kontakt og ABCDE, mistanke om stroke | [Fund, tidspunkter og overlevering](SKILLS_ASSESSMENT.md) |
-| Luftvej og vejrtrækning | Maskeventilation, kapnografi, fri luftvej og sug, iltudstyr og reservoir | [Udstyr, teknik og begrænsninger](SKILLS_AIRWAY.md) |
-| Målinger og genoplivning | 12-aflednings-EKG, manuelt blodtryk, SpO₂, voksen-HLR med AED, rytme og puls | [Målekvalitet, kurver og rollefordeling](SKILLS_MONITOR.md) |
-| Kredsløb, adgang og medicin | [PVK](SKILLS_AIRWAY.md), [fra etiket til sprøjte](SKILLS_ASSESSMENT.md) | Øvearm og fiktiv etiket. Ingen regional ordination. |
-| Traumer og håndtering | [Blødning og shock, skinne](SKILLS_ASSESSMENT.md), [flytning efter fald](#flytning-efter-fald), [skoldning](SKILLS_SPECIAL.md) | Effekt, distal status, sikkerhed og varmetab |
-| Særlige patienter og samarbejde | Barnet med åndenød, basal genoplivning af et barn, de første minutter efter fødslen, triage | [Afgrænsede hold og situationer](SKILLS_SPECIAL.md) |
+Det samlede elevark fra juni 2026 har 16 emner med 152 spørgsmål. Afsnit 17 er en kildeoversigt. Hvert spørgsmål har en ny, selvstændig øvelse på samme plads i rækkefølgen. Det andet ark har givet supplerende detaljer og fire særskilte spørgsmål sidst i station 15 og 16. Der er 156 mundtlige spørgsmål, 83 interaktive opgaver og 16 opfølgninger ved fejl. Derudover kan man øve nye bogstavkoder i station 6.
 
-[Årgange, dokumentation pr. læringsmål og prioriteret restliste](SKILLS_CURRICULUM.md) skelner mellem verificerede mål, supplerende træning og uafklarede forhold. [Billedregister og optageliste](SKILLS_VISUALS.md) beskriver ophav, rettigheder, felter og præcis hvilke optagelser og godkendelser der mangler. Se også **Kilder og illustrationer** på hver station.
+| Nr. | Station | Mundtlige | Opgaver | Faglig kontrol |
+| --- | --- | ---: | ---: | --- |
+| 1 | Luftvejshåndtering · maskeventilation og ilt | 7 | 4 | [Ilt, udstyr og dødt rum](SVENDE_examAir.md) |
+| 2 | Luftvejshåndtering · NPA, OPA og sugning | 7 | 4 | [Udmåling og forbehold](SVENDE_examAir.md) |
+| 3 | Fremmedlegeme i luftvejene hos børn | 8 | 4 | [Hoste, alder og bevidsthed](SVENDE_examAir.md) |
+| 4 | HLR og defibrillering | 11 | 4 | [Stødserier og holdets rolle](SVENDE_examHeart.md) |
+| 5 | Brandsår, ætsninger og inhalationsskader | 12 | 5 | [Køling, ætsning, væske og røg](SVENDE_examTrauma.md) |
+| 6 | Skadestedslære | 10 | 5 | [REFIL, prioritering og radiomelding](SVENDE_examLaw.md) |
+| 7 | Væske og PVK | 9 | 5 | [Koncentration, funktion og revurdering](SVENDE_examMove.md) |
+| 8 | Lovgivning og samtykke | 8 | 8 | [Lovgrundlag, afslag og hastende hjælp](SVENDE_examLaw.md) |
+| 9 | EKG og manuel defibrillering | 8 | 5 | [Sinusrytme, sikkerhed og BT](SVENDE_examHeart.md) |
+| 10 | Blødninger, brud, forbindinger og shock | 12 | 5 | [Blødning og ændret kredsløb](SVENDE_examTrauma.md) |
+| 11 | Kapnografi | 7 | 5 | [Kurver, tal og målefejl](SVENDE_examAir.md) |
+| 12 | Spinal stabilisering | 8 | 4 | [Dansk NKR og forskelle fra NICE](SVENDE_examMove.md) |
+| 13 | Ergonomi, forflytninger og indpakning | 8 | 5 | [Personhåndtering og varmetab](SVENDE_examMove.md) |
+| 14 | Topografisk anatomi og grundlæggende fysiologi | 9 | 6 | [Anatomi og fysiologi](SVENDE_examMed.md) |
+| 15 | Sygdomslære 1 · diabetes og cerebrale tilstande | 14 | 7 | [Blodsukker, stroke, traume og kramper](SVENDE_examMed.md) |
+| 16 | Sygdomslære 2 · AKS, arytmier og ICD | 18 | 7 | [AKS, EKG, rytmer og ICD](SVENDE_examHeart.md) |
 
-Der er 100 hovedopgaver fordelt på 41 mundtlige egenvurderinger, 14 sammenkoblinger, 6 figurvalg, 6 rækkefølger, 4 aflæsninger eller beregninger, 21 opgaver med flere valg og 8 med ét valg. Derudover har 22 valg en opfølgende situation ved fejl. 71 af 122 mulige opgaver bruger andre formater end enkeltvalg og flervalg. Et korrekt valg efter en fejl sletter ikke den første fejl. Opsamlingen skelner mellem egne markeringer og lukkede opgaver. Der beregnes ingen karakter.
+Faglig kontrol betyder her, at de nye svar er sammenholdt med offentliggjorte kilder. Få en underviser og klinisk ansvarlig til at gennemgå svar, figurer, udstyr og regionale forhold inden frigivelse. Uafklarede behandlingsvalg, medicindoser, beføjelser og lokale rutiner giver ingen automatiske point. De to private ark og deres billeder følger ikke med appen eller koden.
 
-### Flytning efter fald
+[Uddannelsesmål og årgange](SKILLS_CURRICULUM.md) giver baggrund for færdighederne. Det gamle katalog med 21 cases blev erstattet af de 16 stationer. De gamle gruppenavne og øvelser indgår ikke i den nye spiller. [Illustrationer og optagelser](SKILLS_VISUALS.md) beskriver genbrugte kilder og de nye figurer.
 
-- [Dansk NKR, afsnit 8](https://www.sst.dk/media/anldheui/p2-puljenkr-for-spinal-stabilisering-af-voksne-traumepatienter.pdf#page=25) og [NICE NG41, afsnit 1.1](https://www.nice.org.uk/guidance/NG41/chapter/recommendations) støtter vurdering af neurologiske udfald, begrænsning af bevægelse ved mistanke og prioritering af truet luftvej. [ABCDE](https://www.resus.org.uk/library/abcde-approach) underbygger den gentagne vurdering. Bruges i trin 1–2 og 4–5.
-- [Arbejdstilsynet om forflytning](https://at.dk/faa-viden/fysisk-arbejde/pas-paa-kroppen-i-fysisk-arbejde/forflytninger-og-manuel-haandtering-af-personer/) underbygger planlægning, plads, samarbejde og hjælpemidler i trin 3. Ruten er fiktiv.
-- Den danske vejledning fraråder rutinemæssig stiv krave. NICE 1.1.13 inkluderer halvstiv krave i udvalgt fuld stabilisering, med undtagelser. Vejlederen har valgt stabilisering i casen. Ingen automatisk bedømmelse af krave, indikationstærskel, frigørelse, metode eller bemanding. En traumeinstruktør og forflytningsvejleder skal kontrollere forløbet med den lokale båre.
+## Lagring og udgivelse
 
-## Teknisk afprøvning
+Lokale data til øvelserne har egen v2-nøgle pr. gæst eller konto i IndexedDB. Den gamle v1-nøgle bevares, da de gamle opgaver og spørgsmål har andre betydninger. Fremgang gemmes ved skift af teoritrin, valg af tilstand, videregang fra feedback eller egenvurdering samt ændring i praktiktjeklisten. Et åbenstående svar før videregang gemmes ikke. Et træk gemmes med stationsnumre, spørgsmålsnumre og valgte gentagelsespunkter. Data bliver i den pågældende browser og webadresse. Ingen lyd, billeder, fri tekst eller indtastede tal gemmes.
 
-Den angivne pilotgren og forkortede commit kunne ikke hentes. Indgangen er bygget fra main ved 4dca7a5. Den eksisterende struktur er bevaret. PWA'en bruger hjemmemenuen, skrivebordsnavigationen, Screen, ToolPageHeader, ProgressHeader, ProgressCircle og de almindelige handlingsknapper. Talvalidering og simulerede EKG-signaler bruger patientcasenes og EKG-spillets modeller. Stationsmotoren er adskilt fra teorispillerens karaktergivning, så egenvurderinger og makkerkryds aldrig indgår i resultater eller eksamensstatistik.
+Et nyt forsøg erstatter svarene i det pågældende forsøg. En ny trækning påvirker ikke enkeltstationerne. Modstridende ændringer i to faner samt ugyldige data udløser en advarsel. Lagring, vurderinger og statistik for andre funktioner er uændret.
 
-- Metro bruger en tom indgang på native, i almindelige builds og i produktion. Kun det eksplicit valgte lokale web-build og den angivne reviewgren i Vercels preview-miljø får indholdet med. Adgangskontrol til preview-URL'en ligger hos Vercel. Kildekoden i GitHub er offentlig.
-- Vercel starter scripts/buildVercel.mjs. På reviewgrenen slår den fortællerstemmen fra i byggeprocessen og bruger frigivet teori. Projektets miljøvariabler ændres ikke. Den normale eksport rydder Metros cache. Produktionskontrollen afviser både det lokale flag og aktiveret fortællerstemme.
-- Lokal fremgang følger gæst eller konto via en separat versionsnøgle i appens IndexedDB. Den gemmer station, trin, afkrydsninger, antal runder og resultat pr. trin i det aktuelle eller seneste forsøg. Svar gemmes ved videregang fra feedback eller egenvurdering. Et nyt forsøg erstatter stationens svar og beholder antal runder, gennemgang og makkerkryds. Brug **Ryd krydser** til en ny makker. Der gemmes ingen rå måleværdier, fri tekst, lyd eller billeder. Lagring er lokal for den konkrete browser og webadresse.
-- Ændringer på samme station fra to faner afvises ved konflikt. Ulæselige data overskrives ikke. Ved lagringsfejl vises en advarsel. Der køres ingen migration. Ingen ændring af regler, anden fremgang, favoritter, statistik eller synkronisering.
+Metro medtager kun stationerne i webbygget til den angivne reviewgren og i eksplicit lokal afprøvning. Vercel kræver login til forhåndsvisning. GitHub-koden er offentlig. På reviewgrenen slås fortællerstemmen fra i byggeprocessen. Intet ændres i projektets miljøvariabler eller Firestore-regler.
 
 Kør fra projektroden med Node 24, npm ci og den isolerede Playwright-installation fra projektets PWA-workflow.
 

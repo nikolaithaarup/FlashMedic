@@ -1,5 +1,23 @@
 # Skillsstationer · Billedregister og optagelser i øvelseslokalet
 
+## Mundtlig træning · 18. december 2026
+
+Der bruges 28 forskellige undervisningsfigurer på 39 trin og opgaver. Alle afventer faglig gennemgang. Det tidligere register herunder dokumenterer de genbrugte filer og placeringer. De to elevarks figurer er ikke kopieret. **Kilder til svaret** viser kreditering ved teori. Ved opgaver kan **Kilder og illustrationer** åbnes i feedback og opsamling. Se [metadata og danske tekster](../src/features/skills/visuals.ts) og [visning](../src/features/skills/Visual.web.tsx).
+
+| Nye visninger | Ophav, udformning og kontrol |
+| --- | --- |
+| `gi-digestive` og `locomotor-bone` | Servier Medical Art / Les Laboratoires Servier, CC BY 4.0. Lokale originaler med separate danske linjer og mærker i teorien. [Fordøjelseskanal, ophav, fil og punkter](THEORY_FOUNDATION_ILLUSTRATIONS.md#gi-digestive) og [rørknogle, ophav, fil og punkter](THEORY_FOUNDATION_ILLUSTRATIONS.md#locomotor-bone). Kontroller linjernes slutpunkter med anatomiunderviser. |
+| `burn9` | FlashMedic, egen skematisk markering af hele kropsregioner hos voksne. [Arealer fra American Burn Association](https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral). Ingen visuel angivelse af dybde. En brandsårsunderviser skal kontrollere regionerne. |
+| `capno-phases`, `capno-shape` | FlashMedic, egne enkeltkurver for faser og en sammenligning af to hældninger. Værdien og hajfinnen er eksempler. [Kontrol af kurvernes betydning](SVENDE_examAir.md). Ingen patientdata. Gennemgå med luftvejsinstruktør. |
+| `rhythm-af`, `rhythm-flutter_2_1`, `rhythm-mobitz_i`, `rhythm-vt`, `rhythm-svt`, `rhythm-pvc` | FlashMedic, seks sekunders syntetiske EKG-eksempler fra [rytmemodellen](../src/features/ekgTraining/game/rhythmModel.ts). Visuelle kendetegn, ingen kalibreret måling. En EKG-underviser skal kontrollere morfologi, intervaller og eksemplernes variation. |
+
+De nye figurer har ingen klikfelter. De interaktive felter findes på maske og ballon, PVK-bakken, kapnografien, EKG-signalet og tidslinjen for stroke. Alle har tilsvarende tekstvalg. Tre lukkede målepunkter på brystkassen trænes ved at sammenkoble bogstav og tekst. V5/V6 indgår ikke i figuren.
+
+**Tilføjelser til optagelisten.** Film luftvejsstop på dukker i to aldre med børne-HLR-instruktør. Brug et skråt billede forfra og et fra siden. Vis hovedstøtte, placering af hænder, reaktion på ændret hoste og skift til gulv. For station 6 filmes en bordøvelse lodret oppefra med tre modelbiler, indsatstavle og en markeret fare. Vis sikker adgang, meldingen, flytning af faren og den nye placering. En indsatsleder skal kontrollere betegnelserne. Øv station 14 med torso og proximal femurmodel. Kamera vinkelret på modellen, navngiv patientens sider samt ledhoved, hals og skaft. Anatomilærer kontrollerer mærker og vinkler. Ingen af disse optagelser indgår endnu.
+
+## Register fra den tidligere casepilot
+
+
 **Udkast, 17. december 2026.** De 24 visninger bruges på 31 trin. De er gennemgået for billedkilde, størrelse, mærkning og sammenhæng med opgaven. En kliniker har endnu ikke godkendt placeringer, kurver, simulatorfund eller teknik. Ingen af figurerne dokumenterer en elevs praktiske færdigheder.
 
 Alle danske billedbeskrivelser, valgmuligheder, krediteringer og links ligger i [visuals.ts](../src/features/skills/visuals.ts). [Visual.web.tsx](../src/features/skills/Visual.web.tsx) viser dem med lokale filer, SVG og tekst. Åbn *Kilder og illustrationer* på stationen for at se ophav og licens. Kildeopslag er valgfrie. Der hentes ingen billeder udefra under øvelsen.

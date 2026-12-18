@@ -32,3 +32,25 @@ export type Station = {
   tasks: Task[];
   checklist: string[];
 };
+
+// An oral prompt also serves as a short lesson. References are 1-based within
+// the station so reviewing an answer does not require searching a bibliography.
+export type Oral = [
+  heading: string,
+  question: string,
+  teaching: string,
+  points: string[],
+  sourceNumbers: number[],
+  visualId?: string,
+];
+export type ExamStation = {
+  no: number;
+  name: string;
+  intro: string;
+  kit?: string;
+  checklist?: string[];
+  limits: string;
+  sources: [string, string][];
+  oral: Oral[];
+  tasks: Task[];
+};

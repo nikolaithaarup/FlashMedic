@@ -1,5 +1,8 @@
 # Skillsstationer · Hvad står der faktisk i uddannelsesmålene?
 
+> **18. december 2026.** Den aktuelle spiller bruger [16 stationer til mundtlig træning](SKILLS_STATIONS.md). Kortet nedenfor gælder uddannelsesmålene og den tidligere casepilot. Dets stations-id’er, restliste og status beskriver det daværende katalog. De 16 navne kommer fra øveark og kan ikke bruges til at udlede officielle bedømmelseskriterier.
+
+
 **Fagligt udkast til gennemgang, 17. december 2026.** Kortet gælder ambulancebehandlerelever på hovedforløbet. Det viser, hvor en øvelse hører hjemme i undervisningen. Den fysiske færdighed skal ses af en vejleder. FlashMedic fastsætter ingen prøvekrav, giver ingen beføjelser og registrerer ingen klinisk godkendelse.
 
 ## Hvilke hold?

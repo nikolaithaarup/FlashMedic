@@ -69,6 +69,37 @@ function comparison(id: string, title: string): Figure {
 }
 
 export const visuals: Record<string, Figure> = {
+  'gi-digestive': {
+    title: 'Fra mund til tarm',
+    alt: 'Oversigt fra mundhulen via spiserør og mavesæk til tarmene. Lever og bugspytkirtel er også vist. Figuren viser ikke alle organer i bughulen.',
+    credit: 'Servier Medical Art / Les Laboratoires Servier · Complete digestive apparatus',
+    url: 'https://smart.servier.com/smart_image/complete-overview-digestive-apparatus/',
+    license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    changes: 'Uændret illustration med danske markører i teorien. Afventer faglig gennemgang.',
+  },
+  'locomotor-bone': {
+    title: 'Rørknoglen',
+    alt: 'Rørknogle i snit med spongiøs knogle i enden, en kompakt væg, marvhule i skaftet og en del af knoglehinden løftet.',
+    credit: 'Servier Medical Art / Les Laboratoires Servier · Bone structure',
+    url: 'https://smart.servier.com/smart_image/smart-bone/',
+    license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    changes: 'Uændret illustration med danske markører i teorien. Afventer faglig gennemgang.',
+  },
+  'capno-phases': { ...original, title:'Et åndedrag',alt:'I viser luft fra dødt rum nær nul, II den stejle stigning og III det alveolære plateau. Prikken ved slutningen af plateauet viser EtCO₂ på 5,1 kPa før indåndingen.' },
+  'capno-shape': {
+    ...original, title:'To udåndingskurver',
+    alt:'Øverst ses hurtig stigning og et næsten fladt plateau. Nederst stiger kurven langsomt og skråt som en hajfinne. Det kan tyde på modstand under udåndingen.',
+  },
+  burn9: {
+    ...original, title:'9 %-reglen hos voksne',
+    alt:'Hoved og hals 9 procent. Hver arm 9, hvert ben 18, kroppens forside og bagside hver 18, mellemkød 1. Tallene er for hele de angivne områder.',
+  },
+  'rhythm-af': {...original,title:'Atrieflimren',alt:'Seks sekunder med tydeligt varierende RR-intervaller og uden ens P-takker.'},
+  'rhythm-flutter_2_1': {...original,title:'Atrieflagren, 2:1',alt:'Savtakkede atriebølger. To atrieimpulser for hvert smalt QRS.'},
+  'rhythm-mobitz_i': {...original,title:'AV-blok, Mobitz I',alt:'PR forlænges i en gruppe slag, og så kommer en P-tak uden efterfølgende QRS.'},
+  'rhythm-vt': {...original,title:'Monomorf VT',alt:'Hurtige, brede komplekser med ens udseende. Kurven viser ikke, om der er puls.'},
+  'rhythm-svt': {...original,title:'Regelmæssig SVT',alt:'Hurtig regelmæssig rytme med smalle komplekser. P-takkerne er svære at skelne.'},
+  'rhythm-pvc': {...original,title:'Ventrikulært ekstraslag',alt:'Et for tidligt, bredt kompleks adskiller sig fra de øvrige slag og efterfølges af en pause.'},
   airway: {
     title: 'Tungen og svælget',
     credit: 'Servier Medical Art / Les Laboratoires Servier · Swallowing System',

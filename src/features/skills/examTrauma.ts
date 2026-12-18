@@ -1,0 +1,597 @@
+import type { ExamStation } from "./model";
+
+export const examTrauma: ExamStation[] = [
+  {
+    no: 5,
+    name: "Brandsår, ætsninger og inhalationsskader",
+    intro:
+      "Tegn 9 %-reglen og vis, hvordan du håndterer en skoldet arm. Forklar så, hvad hæshed efter en brand ændrer.",
+    kit: "Tavle, pen, dukke, løst ærme, tæppe og en ren, ikke-klæbende forbinding.",
+    checklist: [
+      "Tegn en voksen forfra og bagfra. Fordel de 100 % på kroppen, og forklar, hvilke skader du tæller med.",
+      "Makker markerer en skoldning på armen. Vis, hvor du vil køle, og hvordan du holder resten af dukken varm.",
+      "Dæk løst. Vis, hvordan du undersøger hånden, og fortæl, hvad du vil kontrollere igen.",
+      "Skift til en person fra en lejlighedsbrand. Makker melder hæshed og SpO₂ på 99 %. Forklar din reaktion højt.",
+    ],
+    limits: "Afklar skylletid, væske og visitation med lokal vejleder. Formlerne er regnemodeller.",
+    sources: [
+      [
+        "Rigshospitalet · Guidelines til behandling af brandsår, lommekort",
+        "https://brandsaar.dk/wp-content/uploads/2022/01/Brandsa%CC%8Ar-lommekort-A5-23.01.22-1.pdf",
+      ],
+      ["NHS · Burns and scalds", "https://www.nhs.uk/conditions/Burns-and-scalds/"],
+      [
+        "American Burn Association · Guidelines for Burn Patient Referral, dybde og areal",
+        "https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral",
+      ],
+      [
+        "WHO · Standards and recommendations for burns care in mass casualty incidents, bilag 3",
+        "https://www.ncbi.nlm.nih.gov/sites/books/NBK609549/?report=classic",
+      ],
+      ["Rigshospitalet · Brandsår.dk, væskebehandling", "https://brandsaar.dk/vaeskebehandling/"],
+      [
+        "Victorian Adult Burns Service · Circumferential Burn",
+        "https://www.vicburns.org.au/severe-burns/secondary-survey/circumferential-burn",
+      ],
+      [
+        "Giftlinjen · Ætsende kemikalier",
+        "https://www.bispebjerghospital.dk/giftlinjen/alt-om-gift/kemikalier/sider/%C3%A6tsende-kemikalier.aspx",
+      ],
+      ["NHS · Acid and chemical burns", "https://www.nhs.uk/conditions/acid-and-chemical-burns/"],
+      [
+        "MSD Manual Professional · Caustic Ingestion",
+        "https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/caustic-ingestion",
+      ],
+      ["Rigshospitalet · Brandsår.dk, inhalationsskader", "https://brandsaar.dk/inhalationsskader-2/"],
+      [
+        "Lægehåndbogen · Kulilteforgiftning",
+        "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/kulilteforgiftning/",
+      ],
+      [
+        "CDC · Clinical Guidance for Carbon Monoxide Poisoning Following Disasters and Severe Weather",
+        "https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/index.html",
+      ],
+      [
+        "NSW Statewide Burn Injury Service · Burn patient management guidelines",
+        "https://aci.health.nsw.gov.au/__data/assets/pdf_file/0009/250020/ACI-Burn-patient-management-guidelines.pdf",
+      ],
+      [
+        "Victorian Adult Burns Service · Wound care",
+        "https://www.vicburns.org.au/severe-burns/early-management-of-severe-burns/wound-care",
+      ],
+      [
+        "East London NHS Foundation Trust · Management of Scalds and Burns, dybe fuldhudsskader",
+        "https://www.elft.nhs.uk/sites/default/files/2024-01/Management%20of%20Scalds%20and%20Burns%20Procedural%20Document%201.0.pdf",
+      ],
+      [
+        "Rigshospitalet · Inhalationsskade, tværfaglig vejledning",
+        "https://vip.regionh.dk/VIP/Redaktoer/1301.nsf/vLookupUpload/ATTACH-RHAP-DHPDUE/%24FILE/Inhalationskade_F%C3%A6llesvejledning_160625.pdf",
+      ],
+    ],
+    oral: [
+      [
+        "Tid og temperatur",
+        "En voksen har lige skoldet underarmen. Hvad køler du med, og hvor længe?",
+        "Jeg køler straks armen under køligt rindende vand, gerne omkring 15 °C. Cirka 20 minutter er et godt udgangspunkt. Rigshospitalets lommekort angiver 20–30 minutter, højst 20 ved risiko for hypotermi. Jeg holder resten af kroppen varm og stopper tidligere, hvis patienten bliver nedkølet.",
+        ["Køligt rindende vand straks", "Tid og risiko for nedkøling", "Varme til resten af kroppen"],
+        [1, 2, 13, 14],
+      ],
+      [
+        "Effekten af køling",
+        "Vandet fra kedlen er væk. Hvorfor bliver du ved med at køle?",
+        "Varmen i vævet kan stadig gøre skade. Vandet leder varme væk, begrænser den fortsatte varmepåvirkning og lindrer smerterne. Jeg undgår is, som kan skade huden yderligere.",
+        ["Restvarme i vævet", "Smertelindring", "Ingen is direkte på skaden"],
+        [1, 2, 13],
+      ],
+      [
+        "Tegn 9 %-reglen",
+        "Tegn 9 %-reglen på tavlen. Hvad tæller med, og hvad ændrer sig hos et barn?",
+        "Hos en voksen tæller hoved og hals 9 %, hver arm 9 %, hvert ben 18 %, kropstammens forside og bagside hver 18 % og mellemkødet 1 %. Jeg tæller kun delhuds- og fuldhudsskader med. Ved små, spredte skader svarer patientens håndflade med fingre til cirka 1 %. Til børn bruger jeg et aldersjusteret skema som Lund-Browder.",
+        [
+          "Fordeling på hele kroppen",
+          "Simpel rødme tæller ikke",
+          "Patientens egen hånd med fingre",
+          "Børns andre proportioner",
+        ],
+        [1, 3],
+        "burn9",
+      ],
+      [
+        "De første minutter",
+        "Du kommer til en patient med en større forbrænding. Hvad kan du og din makker gøre samtidig?",
+        "Vi sikrer stedet, stopper varmepåvirkningen og går i gang med ABCDE. Jeg ser straks efter tegn på røgskade, mens min makker fjerner løst tøj og smykker og lader fastbrændt stof sidde. Vi køler lokalt, dækker løst og rent og begrænser varmetabet. Jeg får tidligt hjælp til smerter, væske og valg af modtagested.",
+        [
+          "Sikkerhed og ABCDE",
+          "Luftvej og røg",
+          "Løst og fastsiddende materiale",
+          "Køling, afdækning og hjælp",
+        ],
+        [1, 2, 13, 14],
+      ],
+      [
+        "Parkland og uret",
+        "En kollega nævner 3 ml, en anden 4 ml. Hvad regner de på, og hvornår starter uret?",
+        "Klassisk Parkland anslår første døgns væske i ml som 4 × vægt i kg × forbrændt areal i procent. Rigshospitalets modificerede model bruger 3 som faktor. Halvdelen ligger i de første 8 timer fra skadestidspunktet, resten i de næste 16. Det er et startskøn, som justeres efter patientens respons og diurese under faglig vejledning.",
+        [
+          "Vægt og areal i hele procent",
+          "Klassisk og modificeret model",
+          "8 og 16 timer fra skaden",
+          "Skøn til løbende justering",
+        ],
+        [1, 4, 5],
+      ],
+      [
+        "Skadens dybde",
+        "Hvilke fund bruger du til at vurdere dybden, og hvorfor kan en dyb skade gøre mindre ondt?",
+        "Første grad giver tør, rød hud. Ved anden grad er en overfladisk delhudsskade tit fugtig og meget øm med blærer, mens en dyb er blegere med langsommere kapillærrespons og mindre følesans. Ved tredje grad er hele huden ramt og kan være tør, læderagtig og følelsesløs centralt, fordi nerveender er ødelagt. Skader ned i muskel eller knogle kaldes også fjerde grad.",
+        ["Overhud, delhud og fuldhud", "Farve, blærer og kapillærrespons", "Følesans og nerveender"],
+        [3, 13, 15],
+      ],
+      [
+        "Hele vejen rundt",
+        "Hvad frygter du, når et dybt brandsår går hele vejen rundt om en arm eller brystkassen?",
+        "Vævet hæver under en stiv sårskorpe. På armen kan det afklemme blodforsyningen, så jeg gentager kontrol af farve, kapillærrespons, puls, følesans og bevægelse i hånden. På brystkassen kan skorpen hæmme brystløftet. Jeg melder forværring straks og beder tidligt om specialistvurdering.",
+        ["Hævelse under stiv skorpe", "Gentagen kontrol af hånden", "Brystløft og tidlig hjælp"],
+        [6, 13],
+      ],
+      [
+        "Ætsning af hud og øjne",
+        "Vis, hvordan du vil hjælpe ved et stænk af almindelig flydende afløbsrens. Hvad ændrer tørt pulver?",
+        "Jeg beskytter os med værnemidler og skyller straks med rigeligt lunkent vand i en blød stråle, også ved stænk i øjet. Vi tager forurenet tøj af og leder skyllevandet væk fra rask hud og det andet øje. Tørt pulver på huden børstes forsigtigt af først. Skylning kan tage lang tid, og vi får råd om netop stoffet hos Giftlinjen.",
+        [
+          "Egen sikkerhed og forurenet tøj",
+          "Straks og rigeligt ved stænk",
+          "Pulver af huden først",
+          "Stofspecifik vejledning",
+        ],
+        [7, 8, 13],
+      ],
+      [
+        "Ætsning ved indtag",
+        "En patient savler efter at have drukket rengøringsmiddel med stærk base. Hvordan griber du det an?",
+        "Jeg vurderer luftvejen med det samme, gør sug klar og tilkalder hjælp. Ved savlen eller synkebesvær giver jeg intet at drikke. Jeg fremkalder ikke opkast, forsøger ikke at neutralisere stoffet og giver ikke aktivt kul. Vi finder produktnavn, tidspunkt og mængde og får akut rådgivning fra læge og Giftlinjen.",
+        [
+          "Truet luftvej og hjælp",
+          "Intet at drikke ved synkebesvær",
+          "Ingen opkast, neutralisering eller kul",
+          "Produkt og tidspunkt",
+        ],
+        [7, 9],
+      ],
+      [
+        "Syre og base",
+        "Hvad gør henholdsvis en stærk syre og en stærk base ved vævet?",
+        "Syre får typisk proteiner til at størkne og danne en skorpe. Det kaldes koagulationsnekrose. Base kan opløse vævet og trænge dybt, så der opstår henflydende nekrose. Begge kan give alvorlige skader, og et forsøg på at neutralisere dem med hinanden kan udvikle varme.",
+        ["Koagulationsnekrose ved syre", "Henflydende nekrose ved base", "Risiko ved neutralisering"],
+        [9],
+      ],
+      [
+        "Røg i luftvejene",
+        "Patienten går selv ud af en brændende lejlighed, men stemmen ændrer sig. Hvad vil du se og lytte efter?",
+        "Jeg spørger til røg i et lukket rum og ser efter sod i mund, ansigtsforbrænding og besværet vejrtrækning. Hæshed, hoste og stridor skærper mistanken om inhalationsskade. Luftvejen kan hæve hurtigt, så jeg giver ilt i høj koncentration, gentager A og B og tilkalder avanceret luftvejshjælp tidligt.",
+        ["Eksponering og sod", "Ny hæshed og støj ved indånding", "Ilt, gentagen vurdering og tidlig hjælp"],
+        [10, 11, 13, 16],
+      ],
+      [
+        "Kulilte og SpO₂",
+        "To personer fra samme bolig har hovedpine og kvalme. Den ene har en SpO₂ på 99 %. Hvad kan du overse?",
+        "Jeg mistænker kulilte, CO, som binder sig til hæmoglobin og hæmmer iltforsyningen til vævene. Et almindeligt pulsoximeter kan vise en falsk tryg værdi. Jeg sørger for sikkerhed, får eksponeringen stoppet og giver straks den højest mulige iltkoncentration. Jeg melder symptomer og eksponering, så hospitalet kan måle CO-hæmoglobin og vurdere behovet for trykkammer.",
+        [
+          "Fælles eksponering",
+          "CO og hæmoglobin",
+          "Begrænsning ved SpO₂",
+          "Sikkerhed, ilt og videre vurdering",
+        ],
+        [11, 12, 16],
+      ],
+    ],
+    tasks: [
+      {
+        kind: "measure",
+        title: "Hvad tæller med?",
+        guide: "Tænk på hele kropsdele, forside og bagside. Vurdér dybden for hvert område.",
+        scene:
+          "En voksen har delhudsskader på hele venstre arm og hele forsiden af højre ben. Ryggen er kun let rød uden blærer.",
+        prompt: "Hvor mange procent af kropsoverfladen tæller med efter 9 %-reglen?",
+        unit: "%",
+        min: 18,
+        max: 18,
+        answer: "9 % for hele armen + 9 % for benets forside = 18 %.",
+        why: "Hele benet udgør 18 %, men her er kun forsiden ramt. Simpel rødme på ryggen skal ikke med.",
+      },
+      {
+        kind: "match",
+        title: "Dybde ud fra fund",
+        guide: "Kombinér farve og fugt med smerter og følesans.",
+        scene: "Tre hudområder ser forskellige ud på den samme patient.",
+        prompt: "Hvilken dybde passer bedst til hvert fund?",
+        options: [
+          ["dry", "Tør rød hud, ingen blærer, øm"],
+          ["wet", "Rosa, fugtig, blærer, meget øm"],
+          ["hard", "Hvid og læderagtig, følelsesløs centralt"],
+        ],
+        targets: [
+          ["first", "Overhud"],
+          ["partial", "Overfladisk delhud"],
+          ["full", "Fuldhud"],
+        ],
+        pairs: { dry: "first", wet: "partial", hard: "full" },
+        why: "En dyb skade kan ødelægge nerveender. Derfor kan det mindst smertefulde område være det dybeste.",
+      },
+      {
+        kind: "choice",
+        title: "Efter lejlighedsbranden",
+        guide: "Tænk over, hvad der får stemmen til at ændre sig.",
+        scene:
+          "En mand står udenfor efter en brand i et lille køkken. Han bliver hæs og hoster sod op. SpO₂ er 99 %.",
+        prompt: "Hvad prioriterer du?",
+        options: [
+          ["air", "Gentag A og B, giv ilt i høj koncentration og tilkald luftvejshjælp"],
+          [
+            "wait",
+            "Afvent lavere SpO₂, mens du køler hænderne",
+            "Hæsheden kan varsle hævelse, og almindelig SpO₂ kan snyde ved CO.",
+          ],
+          [
+            "area",
+            "Beregn først brandsårsarealet for at afgøre behovet for hjælp",
+            "Selv med små hudskader kan luftvejen være truet.",
+          ],
+        ],
+        correct: "air",
+        why: "Den nye hæshed efter røg i et lukket rum kræver handling, mens han stadig kan tale.",
+        recovery: {
+          scene: "Du hører nu en skarp lyd ved indånding. Han svarer kun med enkelte ord.",
+          prompt: "Hvad melder du straks til det tilkaldte hold?",
+          options: [
+            ["worse", "Ny stridor og kortere svar. Luftvejen er truet."],
+            [
+              "steady",
+              "Fortsat stabil luftvej, fordi han kan tale.",
+              "Han kan stadig få lidt luft igennem, men den nye lyd og den korte tale tyder på forværring.",
+            ],
+          ],
+          correct: "worse",
+          why: "Stridor tyder på forsnævring i de øvre luftveje. Revurdér luftvej og vejrtrækning under hjælpen.",
+        },
+      },
+      {
+        kind: "tray",
+        title: "Afløbsrens på ærmet",
+        guide: "Tænk på både patienten, din makker og hvor skyllevandet løber hen.",
+        scene:
+          "Flydende basisk afløbsrens har gennemvædet et løst ærme. Produktets sikkerhedsblad angiver skylning med vand.",
+        prompt: "Hvilke handlinger passer her?",
+        options: [
+          ["safe", "Beskyt hænder og øjne mod stænk"],
+          ["rinse", "Skyl straks og fjern det forurenede ærme"],
+          ["runoff", "Led skyllevandet væk fra rask hud"],
+          [
+            "acid",
+            "Neutralisér først med en svag syre",
+            "Den kemiske reaktion kan udvikle varme og forværre skaden.",
+          ],
+          [
+            "ice",
+            "Brug is i stedet for rindende vand",
+            "Is fjerner ikke stoffet fra huden og kan give en kuldeskade.",
+          ],
+        ],
+        correct: ["safe", "rinse", "runoff"],
+        why: "Her skal du fjerne og fortynde stoffet uden at sprede det. Få stofspecifik hjælp, mens skylningen fortsætter.",
+      },
+      {
+        kind: "measure",
+        title: "Hvornår starter uret?",
+        guide: "Find startpunktet for de første otte timer i Parkland-modellen.",
+        scene: "Skaden skete kl. 13.00. Patienten ankommer til brandsårscentret kl. 15.30 samme dag.",
+        prompt: "Hvor mange timer er der tilbage af modellens første otte timer? Svar i decimaltimer.",
+        unit: "timer",
+        min: 5.5,
+        max: 5.5,
+        answer: "Der er 5,5 timer fra kl. 15.30 til kl. 21.00.",
+        why: "Uret starter ved skaden. Der er gået 2,5 timer, da patienten ankommer. Det afgør ikke alene, hvor meget væske patienten skal have.",
+      },
+    ],
+  },
+  {
+    no: 10,
+    name: "Blødninger, brud, forbindinger og shock",
+    intro:
+      "Vis blødningskontrol på lårmodellen og støtte af et åbent underarmsbrud. Meld en ændring i kredsløbet til din makker.",
+    kit: "Blødningsmodel, handsker, gaze, trykforbinding, øvelsestourniquet, skinne, tæppe og pen.",
+    checklist: [
+      "Find blødningsstedet på modellen. Vis direkte tryk, og forklar, hvordan du vurderer effekten.",
+      "Makker melder fortsat livstruende blødning fra låret. Vis tourniquet på modellen, kontrollér effekten og notér tiden.",
+      "Skift til et åbent underarmsbrud uden stor blødning. Dæk såret, støt armen og kontrollér håndens puls, følesans og bevægelse før og efter skinnen.",
+      "Makker melder stigende puls og ny forvirring. Giv en kort overlevering med udvikling, indgreb, tidspunkter og effekt.",
+    ],
+    limits:
+      "Øv kun tourniquet på en model. Få vejlederen til at vise lokal sårpakning, udstyr og håndtering ved truet blodforsyning.",
+    sources: [
+      [
+        "Dansk Råd for Genoplivning · ERC 2025, Førstehjælp, figur 9 og 10 med tekst",
+        "https://genoplivning.dk/wp-content/uploads/2025/10/ERC-Guidelines-2025-First-Aid-final.pdf",
+      ],
+      [
+        "Resuscitation Council UK · First Aid Guidelines 2025, trauma emergencies",
+        "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines",
+      ],
+      [
+        "Rossaint m.fl. · The European guideline on management of major bleeding and coagulopathy following trauma, sixth edition",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+      ],
+      [
+        "MSD Manual Professional · Overview of Fractures",
+        "https://www.msdmanuals.com/professional/injuries-poisoning/fractures/overview-of-fractures",
+      ],
+      [
+        "Patienthåndbogen · Knoglebrud",
+        "https://www.sundhed.dk/borger/patienthaandbogen/akutte-sygdomme/foerstehjaelp/ben-led-muskler/knoglebrud/",
+      ],
+      [
+        "NICE NG37 · Fractures (complex), assessment and management, afsnit 1.1 og 1.3",
+        "https://www.nice.org.uk/guidance/ng37/resources/fractures-complex-assessment-and-managementpdf-1837397402053",
+      ],
+      [
+        "Lægehåndbogen · Ledbåndsskade, forstuvning",
+        "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/foerstehjaelp/skader/ledskader-akutte/",
+      ],
+      [
+        "Patienthåndbogen · Ankelskade",
+        "https://www.sundhed.dk/borger/patienthaandbogen/knogler-muskler-og-led/sygdomme/laeg-ankel-fod/ankelskade/",
+      ],
+      [
+        "Lægehåndbogen · Shock",
+        "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+      ],
+      [
+        "MSD Manual Professional · Shock",
+        "https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock?ruleredirectid=741",
+      ],
+      [
+        "British Orthopaedic Association · BOAST Open Fractures, punkt 4",
+        "https://www.boa.ac.uk/static/3b91ad0a-9081-4253-92f7d90e8df0fb2c/29bf80f1-1cb6-46b7-afc761119341447f/open%20fractures.pdf",
+      ],
+      [
+        "American College of Surgeons · Hartford Consensus Compendium, kontrol af distal puls",
+        "https://www.facs.org/media/xf0dpmxq/hartford-consensus-compendium.pdf",
+      ],
+    ],
+    oral: [
+      [
+        "Direkte tryk",
+        "Vis på modellen, hvordan du standser en kraftig blødning. Hvornår bruger du en trykforbinding?",
+        "Jeg finder, hvor blodet kommer fra, og trykker straks fast og vedvarende direkte på stedet. Ved et egnet dybt sår kan jeg pakke med gaze og holde tryk efter oplæring. Når blødningen er under kontrol, fastholder jeg trykket med en forbinding og ser efter ny blødning, især efter flytning.",
+        ["Direkte vedvarende tryk", "Sårpakning ved egnet sår", "Trykforbinding og ny kontrol"],
+        [1, 2, 3],
+      ],
+      [
+        "Tourniquet på modellen",
+        "Du kan ikke standse en livstruende blødning midt på låret med tryk. Hvor sætter du din tourniquet, og hvad tjekker du?",
+        "Jeg placerer den 5–7 cm fra såret mod kroppen, fri af led. Jeg strammer, til blødningen stopper, tjekker, at pulsen nedenfor er væk, og noterer tiden synligt. Ved fortsat blødning eller mærkbar puls tjekker jeg stramningen og kan få brug for en ekstra tourniquet tættere på kroppen. Jeg løsner den ikke på eget initiativ.",
+        [
+          "Livstruende blødning trods tryk",
+          "Mod kroppen og fri af led",
+          "Effekt og eventuel ekstra tourniquet",
+          "Tid og fortsat kontrol",
+        ],
+        [1, 2, 12],
+      ],
+      [
+        "Den traumatiske dødstriade",
+        "Hvorfor får din makker besked på at finde et tæppe, mens du standser blødningen?",
+        "Ved stort blodtab får vævet for lidt ilt, og der kan udvikles acidose. Både en lav pH og nedkøling gør det sværere for blodet at størkne. Koagulopati kan igen øge blødningen. Derfor begrænser vi varmetabet, samtidig med at vi standser blødningen og får hjælp.",
+        ["Hypotermi", "Acidose", "Koagulopati", "Sammenhæng og handling"],
+        [3],
+      ],
+      [
+        "Amputeret finger",
+        "En finger er revet af. Hvad beder du din makker om at gøre med den, mens du hjælper patienten?",
+        "Patienten og blødningen kommer først. Min makker pakker fingeren i ren eller steril gaze fugtet med saltvand og lukker den i en vandtæt pose. Posen lægges i en anden pose med isvand, så vævet holdes køligt uden direkte kontakt med is eller vand. Vi mærker den med identitet og tidspunkt og sender den med patienten uden at forsinke transporten.",
+        [
+          "Patienten først",
+          "Fugtet gaze og tæt pose",
+          "Køling uden direkte iskontakt",
+          "Mærkning og transport",
+        ],
+        [1, 2],
+      ],
+      [
+        "Beskriv et brud",
+        "Hvordan kan du beskrive et brud, og hvad er særligt ved et greenstickbrud hos børn?",
+        "Jeg skelner mellem åbne og lukkede brud og mellem brud med og uden forskydning. Et åbent brud har forbindelse til et sår, selv hvis jeg ikke ser knoglen. Brudlinjen kan fx være tværgående, skrå eller spiralformet, og knoglen kan være knust i flere stykker. Hos børn kan knoglen knække på den ene side og bøje på den anden som en frisk gren.",
+        ["Åbent og lukket", "Forskydning", "Eksempler på brudlinjer", "Ufuldstændigt brud hos børn"],
+        [4, 5],
+      ],
+      [
+        "Fund ved brud",
+        "Hvad får dig til at mistænke et brud, og hvad undersøger du længere ude på armen?",
+        "Jeg ser efter smerter, hævelse, misfarvning, nedsat funktion, fejlstilling og sår. Forkortning eller knasen kan være tegn på brud, men jeg forsøger ikke at fremkalde det. Jeg sammenligner begge hænder og undersøger puls, farve, følesans og bevægelse i fingrene.",
+        [
+          "Smerte, hævelse og funktion",
+          "Fejlstilling eller sår",
+          "Sammenlign blodforsyning og nervefunktion",
+        ],
+        [4, 5, 6],
+      ],
+      [
+        "Åbent underarmsbrud",
+        "Du ser en knogleende i et sår på underarmen. Hvad gør du før og efter anlæggelse af skinnen?",
+        "Jeg prioriterer livstruende problemer og standser blødningen. Jeg dækker såret sterilt uden at skylle bruddet eller skubbe knoglen på plads. Jeg støtter armen, sørger for smertelindring og kontrollerer puls, følesans og bevægelse i hånden før og efter stabilisering. Ved nye udfald tjekker jeg straks, om skinnen klemmer, og tilkalder hjælp.",
+        [
+          "Blødningskontrol og dækning",
+          "Skånsom støtte og smertelindring",
+          "Kontrol af hånden før og efter",
+          "Straksreaktion ved nye udfald",
+        ],
+        [4, 5, 6, 11],
+        "splint",
+      ],
+      [
+        "RICE ved forstuvning",
+        "Hvad står RICE for, og hvad siger du til en patient, der vil holde anklen helt i ro i ugevis?",
+        "RICE står for Rest, Ice, Compression og Elevation. Ved en ukompliceret forstuvning kan jeg aflaste, bruge kortvarig kulde gennem et klæde mod smerter, lægge en støttende forbinding og hæve benet. Når alvorlig skade er udelukket, er gradvis bevægelse og belastning efter evne en del af genoptræningen.",
+        ["De fire bogstaver", "Kulde med beskyttet hud", "Gradvis aktivitet ved ukompliceret skade"],
+        [7, 8],
+      ],
+      [
+        "Forklar shock",
+        "Din makker siger, at patientens blodtryk stadig er fint. Hvorfor kan patienten alligevel være i shock?",
+        "Ved shock leverer kredsløbet for lidt ilt til vævene i forhold til deres behov. Ved blødning kan hurtigere puls og sammentrækning af blodkar holde blodtrykket oppe i starten. Jeg vurderer derfor også bevidsthed, hud, puls og vejrtrækning flere gange.",
+        ["Utilstrækkelig iltforsyning til væv", "Kroppens kompensation", "Gentagne vurderinger"],
+        [3, 9, 10],
+      ],
+      [
+        "Shock under udvikling",
+        "Efter et traume stiger pulsen fra 94 til 122, og patienten bliver konfus. Hvilke andre tegn på shock leder du efter?",
+        "Den hurtigere puls og nye forvirring bekymrer mig. Jeg ser efter stigende respirationsfrekvens, faldende blodtryk, svag puls, kold og klam hud, langsom kapillærrespons og fortsat blødning. Ved distributivt shock kan huden i starten være varm, så jeg ser på hele forløbet.",
+        ["Udvikling i puls, blodtryk og vejrtrækning", "Ændret kontakt", "Hud, kapillærrespons og årsag"],
+        [3, 9, 10],
+        "bleeding",
+      ],
+      [
+        "Fire mekanismer",
+        "Forklar de fire shocktyper med et eksempel på hver. Hvor hører anafylaksi til?",
+        "Ved hypovolæmisk shock mangler der volumen, fx efter blodtab. Ved kardiogent shock svigter pumpen, fx efter et stort infarkt. Ved obstruktivt shock hindres blodets vej mekanisk, fx ved trykpneumothorax. Ved distributivt shock er blodfordelingen forstyrret, som ved sepsis, anafylaksi eller neurogent shock.",
+        ["Volumentab", "Pumpesvigt", "Mekanisk hindring", "Fordelingsproblem og eksempler"],
+        [9, 10],
+      ],
+      [
+        "Blodtab i fire klasser",
+        "Hvordan inddeler den klassiske ATLS-model blodtab, og hvorfor kan du ikke regne baglæns fra pulsen?",
+        "Klasse I svarer til et skøn under 15 % af blodvolumen, II til 15–30 %, III til over 30 og op til 40 % og IV til over 40 %. Blodtrykket kan være bevaret tidligt og falde senere. Alder, medicin og kroppens kompensation påvirker tegnene, så jeg bruger udviklingen og skadesmekanismen sammen med fundene.",
+        [
+          "Fire klasser med omtrentlige grænser",
+          "Blodtrykket kan holde sig i starten",
+          "Ingen præcis mængde fra en enkelt måling",
+        ],
+        [3, 10],
+      ],
+    ],
+    tasks: [
+      {
+        kind: "choice",
+        title: "Trykket er ikke nok",
+        guide: "Vurdér blødningens alvor og om du kan komme rundt om den skadede kropsdel.",
+        scene:
+          "Et dybt sår midt på låret bløder fortsat livstruende trods fast, direkte tryk. I har en tourniquet klar.",
+        prompt: "Hvad gør I nu?",
+        options: [
+          ["tq", "Anlæg tourniquet på låret mellem sår og krop"],
+          [
+            "wrap",
+            "Erstat det manuelle tryk med en almindelig trykforbinding",
+            "Forbindingen skal fastholde en opnået kontrol. Her løber blodet stadig kraftigt.",
+          ],
+          [
+            "up",
+            "Løft benet og vent på effekten",
+            "Elevation alene kan koste tid, mens den livstruende blødning fortsætter.",
+          ],
+        ],
+        correct: "tq",
+        why: "Blødningen er fortsat livstruende trods tryk. Kontrollér effekten med det samme, og notér tidspunktet.",
+        recovery: {
+          scene:
+            "Efter anlæggelsen løber der stadig frisk blod fra såret. Patienten siger, at det gør meget ondt.",
+          prompt: "Hvad styrer din næste handling?",
+          options: [
+            [
+              "effect",
+              "Blødningen fortsætter. Tjek placering og stramning straks, og gør en ekstra tourniquet klar.",
+            ],
+            [
+              "pain",
+              "Smerterne viser, at den er stram nok. Vent med at gøre mere.",
+              "Smerter kan opstå før blødningen er standset. Du skal kontrollere effekten på selve såret.",
+            ],
+          ],
+          correct: "effect",
+          why: "Ved fortsat blødning kan der blive brug for endnu en tourniquet tættere på kroppen. Smertelindring kan ske sideløbende.",
+        },
+      },
+      {
+        kind: "order",
+        title: "To poser og isvand",
+        guide: "Væv skal beskyttes mod både udtørring og direkte kontakt med isen.",
+        scene: "Din makker har styr på patienten og blødningen. Du står med den amputerede finger.",
+        prompt: "Pak fingeren fra inderst til yderst.",
+        options: [
+          ["gauze", "Pak fingeren ind i let fugtet gaze"],
+          ["inner", "Luk den indpakkede finger i en vandtæt pose"],
+          ["outer", "Læg den lukkede pose i en pose med isvand"],
+        ],
+        orders: [["gauze", "inner", "outer"]],
+        why: "Den tætte inderpose adskiller vævet fra isvandet. Mærk pakken, og sørg for, at den kommer med patienten.",
+      },
+      {
+        kind: "tray",
+        title: "Efter skinnen",
+        visual: "splint",
+        guide: "Sammenlign både blodforsyningen og nervefunktionen før og efter.",
+        scene: "Du har lagt en skinne på en skadet underarm uden stor blødning.",
+        prompt: "Hvad kræver de nye fund?",
+        options: [
+          ["test", "Gentag kontrollen af blodforsyning, følesans og bevægelse nu"],
+          ["fit", "Støt armen og undersøg straks, om skinnen klemmer"],
+          ["help", "Meld ændringen og få akut hjælp ved truet blodforsyning"],
+          [
+            "skip",
+            "Vent til aflevering, hvis du kan mærke puls",
+            "En følbar puls udelukker hverken nervepåvirkning eller trykproblemer.",
+          ],
+        ],
+        correct: ["test", "fit", "help"],
+        why: "Kølig hud, prikken og mindre bevægelse er nye fund. Tjek igen efter enhver justering, og dokumentér ændringen.",
+      },
+      {
+        kind: "match",
+        title: "Hvad svigter?",
+        guide: "Tænk på fyldning, pumpekraft, hindring og fordeling.",
+        scene: "Fire patienter er i shock af forskellige årsager.",
+        prompt: "Vælg den primære mekanisme i hvert eksempel.",
+        options: [
+          ["loss", "Stort blodtab fra bækkenet"],
+          ["pump", "Pumpesvigt efter infarkt"],
+          ["block", "Trykpneumothorax"],
+          ["allergy", "Anafylaksi med udvidede blodkar"],
+        ],
+        targets: [
+          ["hypo", "Hypovolæmisk"],
+          ["card", "Kardiogent"],
+          ["obs", "Obstruktivt"],
+          ["dist", "Distributivt"],
+        ],
+        pairs: { loss: "hypo", pump: "card", block: "obs", allergy: "dist" },
+        why: "Ved trykpneumothorax hindrer trykket blodets vej tilbage til hjertet. Ved anafylaksi udvides kar, og der kan samtidig sive væske ud i vævene.",
+      },
+      {
+        kind: "choice",
+        title: "Fire minutter senere",
+        visual: "bleeding",
+        guide: "Sammenhold ændringen i kontakt med hele rækken af vitalværdier.",
+        scene: "En tilskadekommen har fået en trykforbinding. Du kan ikke se frisk blod uden på den.",
+        prompt: "Hvilken melding passer bedst nu?",
+        options: [
+          [
+            "shock",
+            "Mistanke om tiltagende shock. Vi gentager ABCDE og leder efter ny eller skjult blødning straks.",
+          ],
+          [
+            "ok",
+            "Blodtrykket ligger over 90 systolisk, så kredsløbet er stabilt.",
+            "Den faldende værdi, hurtige puls og nye forvirring vejer tungere end en enkelt grænse.",
+          ],
+          [
+            "litres",
+            "Målingerne viser et blodtab på præcis to liter.",
+            "Shockklasserne giver grove skøn. De samme målinger kan ses ved forskellige blodtab.",
+          ],
+        ],
+        correct: "shock",
+        why: "Konfusion, hurtigere vejrtrækning og puls samt faldende blodtryk tyder på forværring. Revurdér blødningskontrollen, få hjælp og undgå unødig forsinkelse.",
+      },
+    ],
+  },
+];

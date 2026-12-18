@@ -59,7 +59,7 @@ export const css = `
 .fmSkills .matchValue:focus-within {outline:3px solid var(--mint);border-radius:10px}
 .fmSkills .feedback h2{color:var(--mint)}
 .fmSkills .miss h2 {color:#ffce85}
-.fmSkills .stage > [role=img],.fmSkills .stage > [role=group] { margin:8px auto 12px;max-width:470px }
+.fmSkills .exercise [role=img],.fmSkills .exercise > [role=group]:not(.segments) { margin:8px auto 12px;max-width:470px }
 .fmSkills .sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fmActions {display:flex;gap:8px; padding:10px 0 12px}
 .fmActions > * {min-width:0}
@@ -74,4 +74,45 @@ body:has([data-testid="pwa-banner"]):not(:has(.fmActions)) .fmSkills {padding-bo
   .fmSkills .choices > :is(button,label) {gap:9px;padding:9px}
   .fmActions > * {padding-left:9px!important;padding-right:9px!important}
 }
+.fmSkills .draw,.fmSkills .segments,.fmSkills .indexLine,.fmSkills .finder,.fmSkills .tickets li {display:flex;align-items:center}
+.fmSkills .draw {width:100%;padding:17px 19px; gap:17px;text-align:left;background:linear-gradient(110deg,#103e46,#0a2b36);border:1px solid #29616a; color:white; border-radius:17px;cursor:pointer;font:inherit;}
+.fmSkills .draw b {font-size:clamp(18px,2.1vw,21px);line-height:1.25;color:white}
+.fmSkills .draw > span:nth-child(2) {flex:1}
+.fmSkills .draw small {color:#b4dadc;font-size:14px}
+.fmSkills button.resume {font-size:14px;margin:6px 0 -7px}
+.fmSkills .indexLine {justify-content:space-between;gap:8px;margin:17px 0 11px}
+.fmSkills .indexLine h2 {margin:0;font-size:17px}
+.fmSkills .finder {width:38%;max-width:225px;padding:0 10px;gap:5px;border:1px solid var(--divider);border-radius:11px;background:#0a222e}
+.fmSkills .finder input {font:inherit;font-size:16px;min-width:0;width:100%;height:43px;background:none;border:0;color:white}
+.fmSkills .finder input::placeholder {color:#aac3cd}
+.fmSkills .stationList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(343px,100%),1fr));gap:0 24px}
+.fmSkills button.station {padding:12px 3px; color:#f3f9ff;font-size:15px;font-weight:600;line-height:1.36;min-height:74px}
+.fmSkills .ordinal {display:grid;place-items:center;min-width:35px;height:35px;border-radius:11px;background:#10353e;color:var(--mint);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.fmSkills .complete {background:var(--mint);color:#082633}
+.fmSkills .exercise .lesson {font-size:clamp(16px,1.5vw,18px);line-height:1.55;color:#d0e1e9;margin-top:12px}
+.fmSkills .exercise .spoken {font-size:clamp(21px,2.3vw,26px);margin-bottom:20px;line-height:1.4}
+.fmSkills .segments {border-radius:13px;border:1px solid #274452;background:#071e2a;padding:3px;margin:2px 0 18px;gap:2px}
+.fmSkills .segments button {flex:1 1 0;min-height:44px;min-width:0;font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:none;background:none;border-radius:10px;padding:4px 1px;color:#bed3dc}
+.fmSkills .segments button[aria-pressed=true] {color:var(--mint);background:#14444a}
+.fmSkills .exercise .subtle {color:#b4cad3;font-size:14px;margin:10px 0}
+.fmSkills .eyebrow {color:var(--mint);margin:24px 0 6px;font-size:15px;font-weight:600}
+.fmSkills .tickets {list-style:none;padding:0;margin:6px 0 18px}
+.fmSkills .tickets li {border-bottom:1px solid var(--divider);gap:12px;padding:10px 0;font-weight:600;color:white;font-size:15px}
+.fmSkills .jumpTo {display:block;border:none;background:none;font:inherit;text-align:left;width:100%;min-height:44px;color:white;cursor:pointer}
+.fmSkills .jumpTo[aria-current] {color:var(--mint);font-weight:600}
+@media (max-width:460px){
+ .fmSkills .draw {padding:12px;gap:11px}
+ .fmSkills .draw svg {width:44px;height:44px}
+ .fmSkills .draw small {font-size:13px}
+ .fmSkills .segments button {font-size:13px;letter-spacing:-.3px}
+ .fmSkills .segments {margin-bottom:14px}
+ .fmSkills button.station {gap:10px}
+ .fmSkills .indexLine h2 {font-size:16px}
+}
+@media (max-width:350px){.fmSkills .segments button {font-size:12px}}
+
+.fmSkills .radio{padding:12px 12px 0;text-align:center;margin:15px auto}
+.fmSkills .radio .code{letter-spacing:.2em;color:white;font-size:24px;font-weight:700;margin:5px 0}
+.fmSkills .radio .alphabet{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;padding:0 6px 12px;text-align:left}
+.fmSkills .alphabet b{color:var(--mint);display:inline-block;width:20px}
 `;
