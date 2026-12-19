@@ -77,7 +77,7 @@ const directions = Array.from({ length: 16 }, (_, i) => ({
 /** Give badges their own 44 pt hit areas beside (never over) the precise
  * source points. Prefer short outward leaders and avoid crossing other
  * markers or leaders. Preserve each original index when panning off-screen. */
-export function placePins(box: Box, frame: Frame, regions: readonly Point[]): Pin[] {
+export function placePins(box: Box, frame: Frame, regions: readonly Point[], avoid: readonly Point[] = []): Pin[] {
   const targets = regions.map((r, index) => ({ index, anchor: {
     x: frame.left + r.x * frame.width / 100,
     y: frame.top + r.y * frame.height / 100,
@@ -97,6 +97,7 @@ export function placePins(box: Box, frame: Frame, regions: readonly Point[]): Pi
         Math.abs(pin.button.x - p.x) < markerSize && Math.abs(pin.button.y - p.y) < markerSize)) return;
       let cost = length + Math.min(Math.abs(p.x - anchor.x), Math.abs(p.y - anchor.y)) * .2;
       if ((p.x - anchor.x) * (anchor.x - box.width / 2) + (p.y - anchor.y) * (anchor.y - box.height / 2) < 0) cost += 14;
+      for (const tap of avoid) cost += Math.max(0, 31 - distance(p, tap)) * 150;
       for (const other of targets) if (other !== target) {
         cost += Math.max(0, 28 - distance(p, other.anchor)) * 100;
         cost += Math.max(0, 10 - segmentDistance(other.anchor, anchor, p)) * 8;

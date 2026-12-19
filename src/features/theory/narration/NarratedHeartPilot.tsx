@@ -7,7 +7,7 @@ import { useReducedMotionPreference } from "../../../ui/motion";
 import { createNarrationController } from "./controller";
 import { ConductionDiagram } from "./ConductionDiagram";
 import NarrationSeek from "./NarrationSeek";
-import { diagramAt, ownerMap, previewMode, RECORDING_SHA256, speaking, heartNarrationSource, heartNarrationSources, heartNarrationStages, NARRATION_AUDIO_LABEL, NARRATION_SCRIPT_VERSION } from "./content";
+import { activationTime, diagramAt, ownerMap, previewMode, RECORDING_SHA256, speaking, heartNarrationSource, heartNarrationSources, heartNarrationStages, NARRATION_AUDIO_LABEL, NARRATION_SCRIPT_VERSION } from "./content";
 import type { HeartStageId, NarrationController, NarrationSourceResolver, NarrationState } from "./types";
 
 type Props = { onBack: () => void; resolveSource?: NarrationSourceResolver };
@@ -64,7 +64,7 @@ export function NarratedHeartPilot({ onBack, resolveSource: supplied }: Props) {
   const stage = heartNarrationStages[index];
   const synced = ownerAudio && state.mode === "audio" && state.duration > 0;
   const focus = synced ? diagramAt(state.currentTime) : state.stage;
-  const electrical = synced && focus === "purkinje" && state.currentTime >= 63.53;
+  const electrical = synced && focus === "purkinje" && state.currentTime >= activationTime;
 
   useEffect(() => {
     const active = createNarrationController({ stages: heartNarrationStages, scriptVersion: NARRATION_SCRIPT_VERSION, resolveSource });

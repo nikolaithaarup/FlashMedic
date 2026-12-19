@@ -10,7 +10,7 @@ export async function assertTheoryFiguresBrowser(browser, origin) {
   const topics = subjects.flatMap(s => s.topics.map(t => ({ ...t, subject: s.id })));
   await mkdir("artifacts", { recursive: true });
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 320, height: 640 }]) {
-    const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+    const page = await browser.newPage({ viewport, reducedMotion: "reduce", serviceWorkers: "block" });
     page.setDefaultTimeout(10000);
     try {
       const byId = id => page.getByTestId(id);
@@ -32,17 +32,37 @@ export async function assertTheoryFiguresBrowser(browser, origin) {
         const image = document.querySelector('[data-testid="' + id + '"] img');
         return image?.complete && image.naturalWidth > 0;
       }, testId);
+      // Check the red cell at its location in the original microscope field.
+      // Zoom should move the whole image and tip together, keeping a plain,
+      // touch-sized A beside the cell.
+      const checkRedCell = async () => {
+        const [plate, tip, badge] = await Promise.all(["scene-image", "scene-tip-0", "scene-pin-0"].map(id => byId(id).boundingBox()));
+        assert.ok(badge.width >= 44 && badge.height >= 44);
+        assert.equal((await byId("scene-pin-0").innerText()).trim(), "A");
+        assert.ok(Math.abs(tip.x + tip.width / 2 - (plate.x + plate.width * .14)) < 1);
+        assert.ok(Math.abs(tip.y + tip.height / 2 - (plate.y + plate.height * .623)) < 1);
+      };
       await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       await page.goto(origin);
       await named("Fortsæt som gæst").click({ timeout: 30000 });
       await byId("flash-home-menu").waitFor();
       await go("body-cells-energy");
-      await ready("scene-image");
+      await ready("theory-art-body-cell");
+      await byId("anatomy-marker-mitochondrion").waitFor();
       await snap("cells");
-      const width = (await byId("scene-image").boundingBox()).width;
+      await go("blood-components");
+      await ready("scene-image");
+      const smear = await byId("scene-image").locator("img").evaluate(img => img.currentSrc);
+      await snap("smear");
+      await checkRedCell();
       await click("scene-pin-0");
       await snap("focused");
-      assert.ok((await byId("scene-image").boundingBox()).width > width * 1.6);
+      await checkRedCell();
+      // The detail text may shorten the inline frame. Verify magnification
+      // against the visible field at its current height.
+      const zoom = await byId("scene-image").evaluate(plate =>
+        plate.getBoundingClientRect().height / plate.parentElement.getBoundingClientRect().height);
+      assert.ok(zoom > 1.6);
       await click("scene-label-0");
       await click("scene-enlarge");
       await ready("scene-detail-image");
@@ -60,10 +80,9 @@ export async function assertTheoryFiguresBrowser(browser, origin) {
       await click("art-zoom-reset");
       await named("Luk").click();
       await go("heart-anatomy-outflow");
-      await ready("scene-image");
-      await snap("alternate");
-      await click("switch-teaching-figure");
-      await byId("art-viewport").waitFor({ state: "visible" });
+      await ready("theory-art-heart-internal");
+      await byId("anatomy-marker-aorta").waitFor();
+      await snap("outflow");
       await click("visual-practice-shortcut");
       await click("visual-pin-surface");
       await byId("visual-pin").waitFor();
@@ -83,8 +102,27 @@ export async function assertTheoryFiguresBrowser(browser, origin) {
       assert.ok(page.url().endsWith("step=heart-anatomy-outflow"));
       await go("marrow-production");
       await click("visual-practice-shortcut");
-      await byId("visual-canvas").waitFor();
+      await ready("visual-practice-image");
+      const microscope = byId("visual-practice-image");
+      assert.equal(await microscope.locator("img").evaluate(img => img.currentSrc), smear);
+      const field = expected => page.waitForFunction(ratio => {
+        const plate = document.querySelector('[data-testid="visual-practice-image"]');
+        return plate && Math.abs(plate.getBoundingClientRect().height /
+          plate.parentElement.getBoundingClientRect().height - ratio) < .01;
+      }, expected);
+      await byId("visual-marker-neutrophil").waitFor();
+      await field(1.65);
       await snap("blood");
+      await click("visual-toggle-markers");
+      await byId("visual-marker-neutrophil").waitFor({ state: "hidden" });
+      await click("visual-zoom");
+      await byId("visual-zoom").getByText("Se udsnit", { exact: true }).waitFor();
+      await field(1);
+      await click("visual-toggle-markers");
+      await click("visual-marker-neutrophil");
+      await click("visual-check");
+      await byId("visual-feedback").getByText("Rigtigt", { exact: true }).waitFor();
+      await snap("microscope-feedback");
       await named("Luk").click();
       const step = await go("heart-anatomy-pressure-check");
       await ready("scene-image");

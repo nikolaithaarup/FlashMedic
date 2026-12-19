@@ -324,6 +324,10 @@ export default function Index() {
   screenRef.current = screen;
   const [, refreshBrowserRoute] = useState(0);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  // A new guest can press play while Firebase is still assigning their first
+  // anonymous UID. Keep only the presentation mounted through that handoff.
+  // Storage, sync and writes always use the real owner (trainingOwner).
+  const [initialGuestUid, setInitialGuestUid] = useState<string | null>(null);
   const [profileBootstrapReady, setProfileBootstrapReady] = useState(false);
   // Give the FlashMedic welcome screen a calm, consistent minimum display time
   // without cutting short genuinely slow profile restoration.
@@ -764,6 +768,7 @@ export default function Index() {
           ) {
             await saveStoredProfile(patched);
           }
+          if (stored.isAnonymous && user.isAnonymous && !stored.userId) setInitialGuestUid(user.uid);
           setProfile({
             userId: user.uid,
             nickname: patched.nickname,
@@ -1591,7 +1596,8 @@ export default function Index() {
   }
 
   if (THEORY_ENABLED && screen === "theory" && trainingOwner) {
-    return <TheoryScreen learning={learning} key={trainingOwner} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
+    const session = profile?.isAnonymous && trainingOwner === initialGuestUid ? "local-guest" : trainingOwner;
+    return <TheoryScreen learning={learning} key={session} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
     return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={returnFromQuestionBank} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;

@@ -62,8 +62,6 @@ async function noRoutineScroll(page, label) {
 }
 
 async function imageLoaded(page, id) {
-  const original = page.getByRole("button", { name: "Vis original illustration", exact: true });
-  if (await original.isVisible()) await original.click();
   await page.getByTestId("theory-art-" + id).first().waitFor({ state: "visible" });
   await page.waitForFunction(testId => {
     const root = document.querySelector(`[data-testid="${testId}"]`);

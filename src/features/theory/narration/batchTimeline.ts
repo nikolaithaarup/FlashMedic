@@ -1,5 +1,5 @@
 import type { HeartStageId } from "./types";
-export type LessonHighlight = { stepId: string; regions?: readonly string[]; heartStage?: HeartStageId; heartDiagram?: HeartStageId };
+export type LessonHighlight = { stepId: string; regions?: readonly string[]; heartStage?: HeartStageId; heartDiagram?: HeartStageId; ventricularActivation?: boolean };
 export type LessonCue = LessonHighlight & { start: number };
 export type LessonCaption = { start: number; end: number; text: string };
 export type LessonTimeline = { sha256: string; duration: number; cues: LessonCue[]; waitForFirstCue?: boolean; captions?: LessonCaption[] };

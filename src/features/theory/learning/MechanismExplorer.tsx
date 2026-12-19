@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Animated, Easing, Image, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { useReducedMotionPreference } from "../../../ui/motion";
-import { accumulation, mechanismCanvas, mechanisms, palette, type FrameVisual, type MechanismFrame, type MechanismId, type Shape } from "./mechanismModels";
+import { accumulation, mechanismCanvas, mechanisms, mechanismView, palette, type FrameVisual, type MechanismFrame, type MechanismId, type Shape } from "./mechanismModels";
 
 import { Feather } from "@expo/vector-icons";
 import { SetupDialog } from "../../../ui/primitives";
@@ -15,15 +15,7 @@ type Art = Extract<FrameVisual, { kind: "art" }>;
 function SourcePicture({ visual, width, maxHeight, reduced, large = false }: { visual: Art; width: number; maxHeight: number; reduced: boolean; large?: boolean }) {
   const asset = illustrations[visual.id];
   const focus = visual.focus;
-  // Fit the ring as well as the image. Some marks are only 5% from the
-  // edge, so clipping to the source cuts the outline in half on a phone.
-  const radius = focus ? Math.min(asset.width, asset.height) * focus.radius / 100 : 0;
-  const fit = (space: number, length: number, position = 50) => {
-    const distance = Math.min(position, 100 - position) / 100 * length;
-    return focus ? Math.min(space / length, Math.max(0, space - 12) / (length + 2 * (radius - distance))) : space / length;
-  };
-  const scale = Math.min(fit(width, asset.width, focus?.x), fit(maxHeight, asset.height, focus?.y));
-  const w = asset.width * scale, h = asset.height * scale;
+  const { x, y, diameter } = mechanismView(asset, width, maxHeight, focus, large);
   const opacity = useRef(new Animated.Value(1)).current;
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -34,12 +26,12 @@ function SourcePicture({ visual, width, maxHeight, reduced, large = false }: { v
     animation.start();
     return () => animation.stop();
   }, [visual.id, opacity, reduced, large]);
-  const diameter = 2 * radius * scale;
-  return <Animated.View style={{ width: w, height: h, opacity, backgroundColor: asset.canvasColor ?? "#FFFFFF", borderRadius: 8 }}>
+  return <Animated.View style={{ width: x.viewport, height: y.viewport, opacity, overflow: "hidden", backgroundColor: asset.canvasColor ?? "#FFFFFF", borderRadius: 8 }}>
     <Image source={asset.image} resizeMode="contain" accessibilityLabel={asset.alt}
-      testID={`mechanism-art-${visual.id}`} onError={() => setFailed(true)} style={{ width: w, height: h, borderRadius: 8 }} />
+      testID={`mechanism-art-${visual.id}`} onError={() => setFailed(true)}
+      style={{ position: "absolute", left: x.offset, top: y.offset, width: x.size, height: y.size }} />
     {focus && <FocusRing testID="mechanism-focus" width={diameter}
-      left={focus.x / 100 * w - diameter / 2} top={focus.y / 100 * h - diameter / 2} />}
+      left={x.ringStart} top={y.ringStart} />}
     {failed && <View style={[StyleSheet.absoluteFill, { backgroundColor: "#102C35", justifyContent: "center", padding: 8 }]}>
       <Text style={{ color: "#FFFFFF" }}>Billedet kunne ikke indlæses. Forklaringen kan stadig læses.</Text></View>}
   </Animated.View>;
@@ -92,9 +84,17 @@ function ShapeLayer({ shape, scale, reduced }: { shape: Shape; scale: number; re
 }
 
 /** User-controlled comparison of published source figures; only the mathematical curve is generated locally. */
-export function MechanismExplorer({ id, expanded, onToggle }: { id: MechanismId; expanded: boolean; onToggle: () => void }) {
+export function MechanismExplorer({ id, expanded, onToggle, spoken }: {
+  id: MechanismId; expanded: boolean; onToggle: () => void; spoken?: readonly string[];
+}) {
   const model = mechanisms[id];
-  const [selected, setSelected] = useState(0);
+  const cue = model.frames.findIndex((_, i) => spoken?.includes("frame:" + i));
+  const [selected, setSelected] = useState(Math.max(cue, 0));
+  // A tap may override the current cue. Only a change of narrated frame
+  // (including seeking backwards) should follow the voice again.
+  useEffect(() => {
+    if (cue >= 0) setSelected(cue);
+  }, [cue]);
   const [width, setWidth] = useState(280);
   const reduced = useReducedMotionPreference();
   const current: MechanismFrame = model.frames[selected] ?? model.frames[0];
@@ -119,13 +119,16 @@ export function MechanismExplorer({ id, expanded, onToggle }: { id: MechanismId;
     <View style={s.controls}>
       {model.frames.map((frame, i) => <Pressable key={frame.label} testID={`mechanism-control-${i}`}
         accessibilityRole="button" accessibilityState={{ selected: i === selected }}
+        {...(Platform.OS === "web" && { "aria-pressed": i === selected })}
         onPress={() => { setSelected(i); setLinkError(false); }}
         style={({ pressed }) => [s.control, i === selected && s.selected, pressed && s.pressed]}>
-        <Text style={[s.controlText, i === selected && s.selectedText]}>{frame.label}</Text>
+        <Text testID={i === cue && i === selected ? "spoken-mechanism-frame" : undefined}
+          style={[s.controlText, i === selected && s.selectedText]}>{frame.label}</Text>
       </Pressable>)}
     </View>
     <Text testID="mechanism-takeaway" accessibilityLiveRegion="polite" style={s.takeaway}>{current.takeaway}</Text>
-    <Text style={s.note}>{visual.kind === "art" ? visual.caption : "Tænkt regneeksempel · ingen bestemt medicin"}</Text>
+    <Text style={s.note}>{visual.kind === "art" && visual.focus?.label &&
+      <Text style={s.focusLabel}>{visual.focus.label} · </Text>}{visual.kind === "art" ? visual.caption : "Tænkt regneeksempel · ingen bestemt medicin"}</Text>
     <View style={s.footer}>
       {asset && <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onToggle} style={s.toggle}>
@@ -166,6 +169,7 @@ const s = StyleSheet.create({
   sourceButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   credit: { flex: 1, minWidth: 60, color: "#A9BCC4", fontSize: 10, lineHeight: 14 },
   footer: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", columnGap: 4 },
+  focusLabel: { color: "#FFD260", fontWeight: "600" },
   note: { color: "#ADC4CE", fontSize: 12, lineHeight: 17, flexShrink: 1 },
   toggle: { minHeight: 44, justifyContent: "center" },
   toggleText: { color: "#AFECE2", fontSize: 13, lineHeight: 18, fontWeight: "600" },

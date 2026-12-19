@@ -52,10 +52,43 @@ export function accumulation(n: number): Shape[] {
 
 
 export type FrameVisual =
-  | { kind: "art"; id: IllustrationId; caption: string; sourceNote?: string; focus?: { x: number; y: number; radius: number } }
+  | { kind: "art"; id: IllustrationId; caption: string; sourceNote?: string; focus?: { x: number; y: number; radius: number; label?: string } }
   | { kind: "accumulation"; additions: 1 | 2 | 4 };
 export type MechanismFrame = { label: string; takeaway: string; description: string; visual: FrameVisual };
 export type Mechanism = { title: string; task: string; note: string; frames: readonly MechanismFrame[] };
+
+/** Fit a readable detail on a phone. Keep the complete source in the enlarged view.
+ * The outer keyline extends 5 pt beyond the ring, even on a target near an edge. */
+export function mechanismView(
+  asset: { width: number; height: number },
+  width: number,
+  height: number,
+  focus: Extract<FrameVisual, { kind: "art" }>["focus"],
+  overview: boolean,
+) {
+  const radius = focus ? Math.min(asset.width, asset.height) * focus.radius / 100 : 0;
+  const fit = (space: number, length: number, position = 50) => {
+    const distance = Math.min(position, 100 - position) / 100 * length;
+    return focus ? Math.min(space / length, Math.max(0, space - 12) / (length + 2 * (radius - distance))) : space / length;
+  };
+  const full = Math.min(fit(width, asset.width, focus?.x), fit(height, asset.height, focus?.y));
+  const scale = overview || !radius ? full : Math.min(full * 3, Math.max(full, 13 / radius));
+  const r = radius * scale;
+  const axis = (space: number, length: number, position = 50) => {
+    const size = length * scale;
+    const target = size * position / 100;
+    const first = Math.min(0, target - r - 6);
+    const last = Math.max(size, target + r + 6);
+    const viewport = Math.min(space, last - first);
+    const offset = -Math.max(first, Math.min(last - viewport, target - viewport / 2));
+    return { viewport, size, offset, ringStart: target + offset - r };
+  };
+  return {
+    x: axis(width, asset.width, focus?.x),
+    y: axis(height, asset.height, focus?.y),
+    diameter: 2 * r,
+  };
+}
 
 export const mechanisms = {
   "first-pass": {
@@ -267,7 +300,7 @@ export const mechanisms = {
           "caption": "Nefronet er et af kroppens eliminationssteder.",
           "focus": {
             "x": 26,
-            "y": 18,
+            "y": 17,
             "radius": 9
           }
         }
@@ -368,6 +401,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-clot-sem",
+          "focus": { "x": 51, "y": 64, "radius": 8 },
           "caption": "Elektronmikroskopi af røde blodlegemer i fibrinnet på et kateter; ikke efter tranexamsyre.",
           "sourceNote": "SEM af erytrocytter i fibrinnet på et kateter; ikke efter tranexamsyre."
         }
@@ -469,9 +503,10 @@ export const mechanisms = {
           "id": "renal-nephron",
           "caption": "Henles slynge: NKCC2 findes i det tykke opadgående afsnit.",
           "focus": {
-            "x": 57,
-            "y": 74,
-            "radius": 13
+            "label": "Virkningssted",
+            "x": 61,
+            "y": 35,
+            "radius": 4.5
           }
         }
       },
@@ -484,6 +519,7 @@ export const mechanisms = {
           "id": "renal-nephron",
           "caption": "Mere salt og vand fortsætter i tubulus mod samlerøret, når genoptagelsen hæmmes.",
           "focus": {
+            "label": "Videre til samlerøret",
             "x": 92,
             "y": 79,
             "radius": 9
@@ -546,6 +582,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-clot-sem",
+          "focus": { "x": 51, "y": 64, "radius": 8 },
           "caption": "Fibrinnet i en elektronmikroskopisk optagelse af et kateter."
         }
       },
@@ -576,8 +613,8 @@ export const mechanisms = {
           "id": "renal-nephron",
           "caption": "SGLT2 findes i den proksimale tubulus.",
           "focus": {
-            "x": 38,
-            "y": 5,
+            "x": 35,
+            "y": 3.8,
             "radius": 9
           }
         }

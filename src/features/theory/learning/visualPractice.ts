@@ -1,5 +1,6 @@
 import type { IllustrationId } from "./types";
 import type { MedicalIllustration } from "./illustrations";
+import { bloodSmear } from "./visualPracticeCells";
 import type { Point } from "./imageViewport";
 import { assignPair } from "../../patientCases/caseEngine";
 
@@ -176,18 +177,6 @@ export function hasVisualPractice(topicId: string): boolean {
 export type Landmark = MedicalIllustration["regions"][number];
 export type AnatomyLibrary = Record<IllustrationId, MedicalIllustration>;
 
-const cells: Landmark[] = [
-  { id: "rbc", x: 17, y: 58, label: "Erytrocyt · rød blodcelle",
-    description: "En rød skive med lysere midte og uden synlig kerne.",
-    detail: "Den røde blodcelle har ingen kerne. Hæmoglobinet i den transporterer ilt." },
-  { id: "neutrophil", x: 50, y: 40, label: "Neutrofil granulocyt",
-    description: "En stor, lys celle med en mørk, fliget kerne.",
-    detail: "Den fligede kerne er et kendetegn. Neutrofile er hvide blodceller, der blandt andet bekæmper bakterier." },
-  { id: "platelet", x: 83, y: 58, label: "Trombocyt · blodplade",
-    description: "Et lille, uregelmæssigt, lilla fragment.",
-    detail: "Blodpladen er et cellefragment. Blodplader kan hæfte sig ved en karskade og danne en prop." },
-];
-
 // Use short descriptions of the functions already taught with these landmarks.
 // The rest of the sets practise the actual Danish anatomical names.
 const cellRoles = {
@@ -242,7 +231,7 @@ const rolesByPanel: Partial<Record<Panel, Record<string, string>>> = {
 
 export type VisualTask = {
   kind: "pin" | "name" | "match";
-  image: MedicalIllustration | null;
+  image: MedicalIllustration;
   regions: Landmark[];
   target: Landmark;
   options: Landmark[];
@@ -265,10 +254,10 @@ export function visualTasks(topicId: string, library: AnatomyLibrary, random = M
   if (!hasVisualPractice(topicId)) return [];
   return visualSets[topicId].map((panel, index) => {
     const [imageId, ...ids] = scenes[panel];
-    const image = imageId === "cells" ? null : library[imageId];
-    if (image?.assessmentUse === "exploration-only") throw new Error("Labelled illustration in visual practice: " + panel);
+    const image: MedicalIllustration = imageId === "cells" ? bloodSmear : library[imageId];
+    if (image.assessmentUse === "exploration-only") throw new Error("Labelled illustration in visual practice: " + panel);
     const candidates = ids.map(id => {
-      const landmark = (image ? image.regions : cells).find(region => region.id === id);
+      const landmark = image.regions.find(region => region.id === id);
       if (!landmark) throw new Error("Unknown landmark in " + panel + ": " + id);
       return landmark;
     });
@@ -281,28 +270,53 @@ export function visualTasks(topicId: string, library: AnatomyLibrary, random = M
   });
 }
 
-// Free placement is used only on large, clearly bounded structures. These
-// approximate training areas use percentages of the original, uncropped image.
-// They are neither diagnostic contours nor pixel-perfect anatomical outlines.
+// Percentages of the original, uncropped image.
 type Vertex = readonly [number, number];
+
+// Keep each practice area just inside the visible boundary. Leave a gap
+// between adjacent targets so one tap cannot identify two structures.
 const areas: Partial<Record<Panel, readonly Vertex[]>> = {
-  brain: [[0, 33], [5, 21], [23, 5], [42, 0], [68, 0], [87, 10], [100, 25], [100, 42], [86, 57], [64, 60], [57, 68], [25, 65], [8, 63], [0, 49]],
-  cerebellum: [[19, 65], [45, 66], [41, 81], [34, 79], [20, 72]],
-  rightLung: [[27, 81], [28, 63], [32, 54], [44, 46], [49, 50], [46, 78]],
-  leftLung: [[54, 59], [56, 46], [64, 47], [72, 56], [76, 69], [76, 81], [60, 80], [59, 69]],
-  rightHeart: [[11, 57], [16, 43], [21, 40], [28, 44], [37, 57], [29, 61], [18, 74], [11, 67]],
-  leftHeart: [[50, 41], [56, 36], [66, 34], [83, 42], [86, 55], [79, 57], [69, 51], [52, 47]],
-  aorta: [[29, 41], [29, 20], [40, 8], [41, 1], [60, 0], [63, 7], [74, 19], [49, 18], [47, 31], [51, 41], [40, 49], [34, 49]],
-  liver: [[0, 33], [6, 9], [20, 0], [41, 0], [66, 8], [80, 7], [100, 15], [78, 40], [62, 52], [46, 47], [34, 51], [24, 49], [15, 54], [14, 65], [23, 68], [36, 61], [40, 68], [17, 96], [5, 100], [0, 92]],
-  bile: [[14, 56], [20, 50], [25, 50], [36, 56], [39, 64], [21, 68], [14, 65]],
-  pancreas: [[23, 45], [29, 31], [83, 28], [87, 35], [81, 41], [61, 48], [49, 48], [36, 62], [22, 57]],
-  islet: [[28, 46], [42, 31], [54, 34], [68, 48], [66, 61], [52, 75], [39, 73], [28, 59]],
-  thyroid: [[37, 68], [42, 57], [47, 64], [53, 64], [58, 57], [63, 68], [59, 83], [53, 83], [50, 77], [45, 84], [40, 82]],
-  tongue: [[12, 46], [25, 35], [38, 35], [47, 48], [44, 66], [35, 72], [15, 70], [17, 58]],
-  skin: [[10, 23], [33, 23], [53, 25], [77, 31], [99, 25], [99, 66], [78, 78], [57, 74], [28, 72], [10, 63]],
-  uterus: [[40, 16], [60, 16], [53, 39], [50, 46], [46, 38]],
-  placenta: [[9, 26], [18, 15], [30, 10], [39, 12], [50, 21], [51, 27], [42, 20], [32, 18], [22, 20]],
-  fetus: [[38, 49], [46, 44], [58, 46], [68, 54], [64, 66], [51, 71], [41, 66], [38, 60]],
+  brain: [
+    [1, 36], [4, 24], [11, 16], [25, 6], [36, 3], [50, 1], [66, 4], [80, 8], [90, 14], [96, 23],
+    [99, 34], [98, 44], [92, 52], [85, 56], [75, 58], [64, 58], [60, 65], [55, 67], [45, 67],
+    [35, 65], [21, 65], [10, 62], [5.6, 57.5], [2, 48],
+  ],
+  cerebellum: [[20.8, 66.5], [35, 66.5], [44.5, 68], [44, 71], [40, 74], [39, 78.5], [34, 76], [28, 73], [22, 71], [20.8, 69]],
+  rightLung: [[28, 71], [31, 59], [34, 54], [40, 49], [44, 47.8], [46, 49.5], [46.5, 58], [45, 63], [46, 76], [43, 77], [36, 78], [30, 80], [28, 78]],
+  leftLung: [[55.5, 58], [56, 49], [58, 47.5], [63, 49], [68, 54], [71, 60], [74, 69], [74.5, 79], [61.5, 79], [62, 74], [59, 67], [56, 63]],
+  rightHeart: [[12, 57], [13, 51], [17, 44], [20, 42], [24, 43], [29, 47], [34.5, 56], [28, 60], [20, 71], [16, 72], [12, 65]],
+  leftHeart: [[53, 42], [57, 38], [65, 36], [76, 42], [82, 47], [84, 51], [83, 54], [80, 55], [72, 50], [62, 48], [55, 46]],
+  aorta: [
+    [30, 34], [30, 23], [32, 16], [36, 11], [41, 8], [41.5, 3], [44, 3], [45, 6], [49, 5], [51, 1], [54, 1],
+    [54, 5], [59, 2], [60.5, 2], [60.5, 6.5], [66, 9.5], [70, 13], [72, 17.5], [52, 17.5], [48, 19], [46, 23], [46, 32],
+    [48, 40], [51, 42], [45, 44], [41, 47], [39, 51], [36, 48], [33, 41],
+  ],
+  liver: [
+    [1, 33], [3, 21], [7, 12], [13, 6], [22, 1.5], [36, 1.5], [49, 4], [65, 9], [73, 7], [86, 10], [95, 13],
+    [98, 17], [92, 26], [84, 30], [73, 41], [63, 50], [57, 50], [50, 57], [48, 58], [52, 46], [46, 48],
+    [41, 49], [37, 53], [37, 57], [28, 51], [23, 49], [19, 49], [15, 52], [13, 58], [14, 64], [18, 68],
+    [26, 67], [35, 64], [38, 68], [28, 81], [19, 92], [12, 98], [6, 98], [3, 93], [2, 80],
+  ],
+  bile: [[14.8, 59], [16, 54], [19, 51], [23, 51], [30, 55], [35, 57], [37, 62], [32, 62], [23, 65.5], [18, 65.5], [15, 63]],
+  pancreas: [
+    [24, 46], [26, 40], [32, 33], [48, 30], [59, 31], [69, 30], [83, 30], [85, 32], [83, 38],
+    [74, 42], [60, 46], [50, 46], [44, 49], [37, 59], [32, 59], [26, 55],
+  ],
+  islet: [[29, 48], [31, 41], [42, 32], [50, 34], [58, 39], [60, 44], [63, 44], [67, 49], [66, 58], [58, 69], [53, 73], [44, 72], [37, 69], [29, 57]],
+  thyroid: [[37.5, 68], [41, 59], [42.5, 58], [46, 64], [54, 64], [57, 58], [59, 59], [61.5, 63], [62, 70], [59, 78], [56, 82], [53, 81], [50, 75], [46, 81], [43, 82], [40, 78]],
+  tongue: [
+    [14.5, 43], [17, 39], [24, 36], [32, 34.5], [40, 36], [44, 41], [46, 50], [46, 56], [44, 63],
+    [42, 64], [38, 64], [37, 70], [27, 70], [17, 68], [17, 60], [16.8, 55], [23, 55], [25, 53],
+    [23, 50], [19, 50], [16, 47],
+  ],
+  skin: [
+    [11, 31], [28, 33], [41, 35], [52, 38], [65, 36], [78, 40], [97, 35], [97, 64], [87, 67],
+    [72, 74], [65, 77], [59, 73], [53, 73], [49, 70], [44, 68], [33, 65], [25, 63], [18, 63], [11, 58],
+  ],
+  uterus: [[40.5, 17], [48, 15], [59, 17], [55, 23], [53, 32], [50, 43], [47, 34], [45, 25]],
+  // The foot breaks the lower contour of the placenta on the right.
+  placenta: [[10.5, 24.7], [14, 20], [19, 16], [26, 13], [33, 12], [39, 13], [43, 15], [40, 16], [38, 18], [32, 17.5], [24, 18.5], [16, 21]],
+  fetus: [[40, 48], [46, 45], [56, 46], [61, 48], [65, 53], [65, 59], [63, 64], [58, 67], [51, 69], [46, 67], [40, 62]],
 };
 
 export function insideArea(point: Point, area: readonly Vertex[]) {

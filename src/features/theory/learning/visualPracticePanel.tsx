@@ -5,37 +5,11 @@ import { ColorTokens as C, Radii } from "../../../../constants/theme";
 import { PrimaryButton } from "../../../ui/primitives";
 import { MarkerLayer } from "./Illustration";
 import { illustrations } from "./illustrations";
+import { bloodSmearView } from "./visualPracticeCells";
 import { focusImage, imageBox, imageFrame, wholeImage } from "./imageViewport";
-import { connect, result, visualTasks, type Landmark, type Response, type VisualTask } from "./visualPractice";
+import { connect, result, visualTasks, type Response, type VisualTask } from "./visualPractice";
 
 const letter = (index: number) => String.fromCharCode(65 + index);
-
-// Deliberately simple, original schematics. Keep the centre of each drawing at
-// its metadata point; the same overlay and letter controls work on every card.
-function BloodCells({ width, regions }: { width: number; regions: Landmark[] }) {
-  return <View style={StyleSheet.absoluteFill} pointerEvents="none">
-    {regions.map(({ id, x, y }) => {
-      const size = Math.min(width, 395) * (id === "neutrophil" ? .26 : id === "rbc" ? .21 : .08);
-      return <View key={id} style={{ position: "absolute", left: x * width / 100 - size / 2,
-        top: y * 1.55 - size / 2, width: size, height: size }}>
-        {id === "rbc" ? <View style={[s.disc, s.red]}>
-          <View style={s.centre} />
-        </View> : id === "neutrophil" ? <View style={[s.disc, s.white]}>
-          {Array.from({ length: 22 }, (_, i) =>
-            <View key={i} style={[s.granule, { left: (50 + Math.cos(i * 2.4) * Math.sqrt(i) * 9) + "%" as `${number}%`,
-              top: (50 + Math.sin(i * 2.4) * Math.sqrt(i) * 9) + "%" as `${number}%` }]} />)}
-          <View style={s.bridge} />
-          <View style={[s.nucleus, { left: "14%", top: "26%" }]} />
-          <View style={[s.nucleus, { left: "38%", top: "51%" }]} />
-          <View style={[s.nucleus, { left: "60%", top: "23%" }]} />
-        </View> : <View style={[s.disc, s.platelet]}>
-          <View style={[s.granule, { left: "22%", top: "21%" }]} />
-          <View style={[s.granule, { left: "50%", top: "49%" }]} />
-        </View>}
-      </View>;
-    })}
-  </View>;
-}
 
 type Interaction = {
   task: VisualTask;
@@ -53,30 +27,32 @@ function PracticeImage({ task, answer, active, free, locked, select, respond, to
   const { image, regions, target, kind } = task;
   const [width, setWidth] = useState(0);
   const [overview, setOverview] = useState(free);
+  const [hidden, setHidden] = useState(false);
   const [failed, setFailed] = useState(false);
   const [showCredit, setShowCredit] = useState(false);
   const [linkError, setLinkError] = useState(false);
   const { height } = useWindowDimensions();
   const limit = wide ? 324 : Math.max(190, Math.min(244, height * .28));
-  const box = image ? imageBox(image, width || 255, limit) : imageBox({ width: width || 255, height: 155 }, width || 255, 155);
+  const box = imageBox(image, width || 255, limit);
   const visible = kind === "name" ? [target] : regions;
   // A pin question always frames all candidates, even when letters are hidden.
-  const crop = image ? focusImage(box, visible, 2.2) : wholeImage;
+  const microscopy = image.id === "blood-smear";
+  const crop = microscopy ? bloodSmearView : focusImage(box, visible, 2.2);
   const point = answer.point;
   const frame = imageFrame(box, overview ? wholeImage : crop);
   const px = point && frame.left + point.x * frame.width / 100;
   const py = point && frame.top + point.y * frame.height / 100;
   const pinVisible = px != null && py != null && px >= 0 && py >= 0 && px <= box.width && py <= box.height;
-  const credit = image?.attribution;
+  const credit = image.attribution;
   const open = (url: string) => {
     setLinkError(false);
     void Linking.openURL(url).catch(() => setLinkError(true));
   };
   return <View style={wide && s.column} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
-    <View testID="visual-canvas" style={[s.canvas, { height: box.height, backgroundColor: image?.canvasColor ?? "#ECF0F1" }]}>
+    <View testID="visual-canvas" style={[s.canvas, { height: box.height, backgroundColor: image.canvasColor ?? "#ECF0F1" }]}>
       {width > 0 && <>
-        {image ? <Image source={image.image} resizeMode="contain" style={[s.image, frame]} onError={() => setFailed(true)}
-          accessible={false} /> : <BloodCells width={width} regions={regions} />}
+        <Image testID="visual-practice-image" source={image.image} resizeMode="contain" style={[s.image, frame]} onError={() => setFailed(true)}
+          accessible={false} />
         {free && !locked && <Pressable accessible={false} testID="visual-pin-surface" style={StyleSheet.absoluteFill}
           onPress={({ nativeEvent }) => {
             // RN Web forwards a browser click here. The touch surface has
@@ -87,9 +63,10 @@ function PracticeImage({ task, answer, active, free, locked, select, respond, to
             if (x >= 0 && x <= 100 && y >= 0 && y <= 100) respond({ point: { x, y } });
           }} />}
         {pinVisible && <View pointerEvents="none" style={[s.pin, { left: px - 12, top: py - 12 }]} testID="visual-pin">
-          <View style={s.pinCore} />
+          <View style={s.pinCore}>{!locked && <View style={s.pinPoint} />}</View>
         </View>}
-        {(!free || locked) && <MarkerLayer box={box} frame={frame} regions={free ? [target] : visible}
+        {(!free || locked) && (!hidden || locked) && <MarkerLayer box={box} frame={frame} regions={free ? [target] : visible}
+          avoid={pinVisible ? [{ x: px, y: py }] : undefined}
           onSelect={kind === "name" || locked ? undefined : select}
           selected={kind === "match" ? (locked ? undefined : active) : kind === "pin" ? answer.choice : undefined}
           correct={kind === "match" ? undefined : target.id} revealed={locked}
@@ -99,7 +76,6 @@ function PracticeImage({ task, answer, active, free, locked, select, respond, to
     {point && !pinVisible && <Text style={s.help}>Din nål er uden for udsnittet. Tryk på »Vis hele«.</Text>}
     {failed && <Text style={s.help}>Billedet kunne ikke hentes. Brug beskrivelserne ved bogstaverne.</Text>}
     <View style={s.tools}>
-      {!image && <Text style={[s.help, s.column]}>Skitse uden fast målestok</Text>}
       {task.area && !locked && <Pressable accessibilityRole="button" onPress={toggleMode} style={s.tool} testID="visual-mode">
         <Text style={s.link}>{free ? "Vælg med bogstaver" : "Sæt nålen frit"}</Text>
       </Pressable>}
@@ -107,12 +83,17 @@ function PracticeImage({ task, answer, active, free, locked, select, respond, to
         <Feather name={overview ? "zoom-in" : "zoom-out"} size={16} color={C.accent.focus} />
         <Text style={s.link}>{overview ? "Se udsnit" : "Vis hele"}</Text>
       </Pressable>}
-      {credit && <Pressable style={s.tool} accessibilityRole="button" accessibilityLabel="Kilde og licens"
+      {microscopy && !locked && <Pressable style={s.tool} accessibilityRole="button" testID="visual-toggle-markers"
+        onPress={() => setHidden(!hidden)}>
+        <Feather name={hidden ? "eye" : "eye-off"} size={16} color={C.accent.focus} />
+        <Text style={s.link}>{hidden ? "Vis markeringer" : "Skjul markeringer"}</Text>
+      </Pressable>}
+      <Pressable style={s.tool} accessibilityRole="button" accessibilityLabel="Kilde og licens"
         accessibilityState={{ expanded: showCredit }} onPress={() => setShowCredit(!showCredit)}>
         <Feather name="info" size={18} color={C.accent.focus} />
-      </Pressable>}
+      </Pressable>
     </View>
-    {showCredit && credit && <View>
+    {showCredit && <View>
       <Text style={s.help}>{credit.creator} · {credit.license}</Text>
       <Text style={s.help}>{credit.changes}</Text>
       <View style={s.tools}>
@@ -263,20 +244,12 @@ const s = StyleSheet.create({
   tool: { minHeight: 44, minWidth: 44, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center" },
   canvas: { width: "100%", borderRadius: Radii.md, overflow: "hidden" },
   image: { position: "absolute" },
-  pin: { position: "absolute", width: 24, height: 24, borderRadius: 12, borderWidth: 3, borderColor: "#142434", backgroundColor: "#FFF", alignItems: "center", justifyContent: "center" },
-  pinCore: { width: 12, height: 12, borderRadius: 6, backgroundColor: "#CB4E0C", borderColor: "#80330B", borderWidth: 2 },
+  pin: { position: "absolute", width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: "#142434", alignItems: "center", justifyContent: "center" },
+  pinCore: { width: 20, height: 20, borderRadius: 10, borderWidth: 3, borderColor: "#FFB442", alignItems: "center", justifyContent: "center" },
+  pinPoint: { width: 6, height: 6, borderRadius: 3, borderWidth: 1.5, borderColor: "#142434", backgroundColor: "#FFFFFF" },
   button: { minHeight: 44, borderRadius: Radii.sm, flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingVertical: 6,
     borderColor: C.border.default, borderWidth: 1, backgroundColor: C.surface.toolElevated, gap: 8 },
   centreButton: { justifyContent: "center" },
   chosen: { borderColor: C.accent.selectedBorder, backgroundColor: C.accent.selected },
   badge: { fontSize: 16, color: C.accent.focus, fontWeight: "700", width: 22, textAlign: "center" },
-  disc: { width: "100%", height: "100%", borderWidth: 2, borderRadius: 100, alignItems: "center", justifyContent: "center" },
-  red: { backgroundColor: "#DB4D5C", borderColor: "#9E2336" },
-  centre: { width: "59%", height: "59%", borderRadius: 50, backgroundColor: "#F9B6AA", borderWidth: 3, borderColor: "#B73847" },
-  white: { backgroundColor: "#E9DFF3", borderColor: "#8C74A3" },
-  granule: { position: "absolute", width: 3, height: 3, borderRadius: 3, backgroundColor: "#AA86A4" },
-  bridge: { position: "absolute", width: "44%", height: "31%", borderBottomLeftRadius: 20, borderBottomRightRadius: 20,
-    borderBottomWidth: 4, borderLeftWidth: 4, borderRightWidth: 4, borderColor: "#63336F" },
-  nucleus: { position: "absolute", backgroundColor: "#6A3A80", width: "27%", height: "32%", borderRadius: 16, borderWidth: 2, borderColor: "#492959" },
-  platelet: { borderColor: "#62387C", backgroundColor: "#AB86D4", borderBottomRightRadius: 4, borderTopLeftRadius: 5, transform: [{ rotate: "24deg" }] },
 });

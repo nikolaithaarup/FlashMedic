@@ -74,10 +74,13 @@ const highlights: readonly [number, HeartStageId][] = [
   [48.73, "his"], [53.29, "branches"], [59.37, "purkinje"],
   [77.6, "contraction"], [79.36, "purkinje"], [82.56, "contraction"],
 ];
+export const activationTime = 63.53;
+const guidedStart = (start: number, stage: HeartStageId) => stage === "atria" ? 22.13 : start;
+export const guidedDiagramTimes = [...highlights.map(([start, stage]) => guidedStart(start, stage)), activationTime].sort((a, b) => a - b);
 export function diagramAt(time: number, guided = false) {
   let focus: HeartStageId = "overview";
   for (const [start, stage] of highlights) {
-    if (time < (guided && stage === "atria" ? 22.13 : start)) break;
+    if (time < (guided ? guidedStart(start, stage) : start)) break;
     focus = stage;
   }
   return focus;

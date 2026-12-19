@@ -20,6 +20,7 @@ import { lessonPlaybackUrl } from "../narration/batchPreview";
 import { heartNarrationStages } from "../narration/content";
 import { ConductionDiagram } from "../narration/ConductionDiagram";
 import { useReducedMotionPreference } from "../../../ui/motion";
+import { narrationTargets } from "./visuals/targets";
 import { TopicFigure } from "./visuals/TopicFigure";
 import { SceneFigure } from "./visuals/SceneFigure";
 import { assessmentScene, scenes } from "./visuals/catalogue";
@@ -106,17 +107,16 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     });
   }
   const guideSteps = useMemo(() => Object.fromEntries(topic.steps.map(step => [step.id, step.illustration?.focus ?? []])), [topic]);
+  const visualTargets = useMemo(() => narrationTargets(topic.steps), [topic.steps]);
   const guidedStep = (highlight ? topic.steps.find(item => item.id === highlight.stepId) : undefined) ?? (audioActive ? step : undefined);
   const heartStage = heartNarrationStages.find(stage => stage.id === highlight?.heartStage);
-  const sketch = scenes[step.id];
-  const topicDrawing = !step.illustration && !step.diagram && !step.check ? sketch : undefined;
-  const teachingVisual = !!(topicDrawing || step.illustration || step.model || step.trace || step.diagram);
-  const guidedDrawing = guidedStep && (scenes[guidedStep.id] ?? (guidedStep.check?.kind === "anatomy"
+  const supplement = scenes[step.id];
+  const topicFigure = !step.illustration && !step.diagram && !step.check ? supplement : undefined;
+  const teachingVisual = !!(topicFigure || step.illustration || step.model || step.trace || step.diagram);
+  const guidedFigure = guidedStep && (scenes[guidedStep.id] ?? (guidedStep.check?.kind === "anatomy"
     ? { art: "@" + guidedStep.check.illustration, title: guidedStep.title } : undefined));
-  const hasGuidedVisual = Boolean(highlight?.heartDiagram || guidedDrawing || guidedStep?.illustration ||
+  const hasGuidedVisual = Boolean(highlight?.heartDiagram || guidedFigure || guidedStep?.illustration ||
     guidedStep?.diagram || guidedStep?.model || guidedStep?.trace || guidedStep?.scenario);
-  const repeatedPlate = (index: number) => index > 0 && topic.steps.slice(0, index)
-    .some(prior => prior.illustration?.id === topic.steps[index].illustration?.id);
   const hasPractice = hasVisualPractice(topic.id);
   const expandedVisual = textMode === "visual" && hasGuidedVisual;
   const guidedTitle = heartStage?.title ?? guidedStep?.title;
@@ -318,7 +318,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       </>}
     </View>
   </>;
-  const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps}
+  const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps} visualTargets={visualTargets}
     currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
     onPromptPlaying={setPromptPlaying}
     onEnded={() => {
@@ -387,17 +387,17 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
             {!hasGuidedVisual && <Text style={s.body}>{guidedStep.body[0]}</Text>}
           </View>}
           {hasGuidedVisual && <View testID={expandedVisual ? "audio-guide-expanded-visual" : undefined} style={[s.visual, wide && !expandedVisual && s.visualColumn, expandedVisual && s.expandedVisual]}>
-            {highlight?.heartDiagram ? <ConductionDiagram stage={highlight.heartDiagram} ventricularActivation={heartStage?.id === "contraction" && highlight.heartDiagram === "purkinje"}
+            {highlight?.heartDiagram ? <ConductionDiagram stage={highlight.heartDiagram} ventricularActivation={highlight.ventricularActivation}
               compact={!wide && !expandedVisual} expanded={expandedVisual} maxWidth={expandedVisual ? Math.max(130, Math.min(375, ((stageSize?.height ?? height - 220) - 114) * 383 / 460)) : undefined} reducedMotion={reduce} />
               : guidedStep.illustration && <SlidePanel testID="audio-guide-visual" identity={guidedStep.illustration.id} order={guidedIndex} scope={topic.id + ":audio"}>
                 <TopicFigure key={guidedStep.illustration.id} step={guidedStep} expanded={expandedVisual}
-                  repeated={repeatedPlate(guidedIndex)} spoken={highlight?.regions ?? guidedStep.illustration.focus}
+                  spoken={highlight?.regions ?? []}
                   maxHeight={expandedVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118)) : wide ? 300 : compactIllustration ? 155 : 200} />
               </SlidePanel>}
-            {!highlight?.heartDiagram && !guidedStep.illustration && !guidedStep.diagram && guidedDrawing &&
-              <SceneFigure key={guidedStep.id} scene={guidedDrawing} question={!!guidedStep.check} spoken
+            {!highlight?.heartDiagram && !guidedStep.illustration && !guidedStep.diagram && guidedFigure &&
+              <SceneFigure key={guidedStep.id} scene={guidedFigure} question={!!guidedStep.check} spoken={highlight?.regions}
                 maxHeight={expandedVisual ? 400 : wide ? 260 : compactIllustration ? 135 : 182} />}
-            {guidedStep.diagram && <TeachingDiagram key={guidedStep.id} diagram={guidedStep.diagram} scene={guidedDrawing} expandedView={expandedVisual} />}
+            {guidedStep.diagram && <TeachingDiagram key={guidedStep.id} diagram={guidedStep.diagram} scene={guidedFigure} spoken={highlight?.regions} expandedView={expandedVisual} />}
             {guidedStep.scenario && <ScenarioExplorer key={guidedStep.id} scenario={guidedStep.scenario} onComplete={scenarioCompleted} />}
             {guidedStep.model && <PhysiologyModel kind={guidedStep.model.kind} task={guidedStep.model.task} />}
             {guidedStep.trace && <EcgTeachingTrace />}
@@ -431,7 +431,9 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         onLayout={event => {
           // The first content measurement can arrive before the ScrollView's.
           // Keep the larger height to avoid alternating between two sizes.
-          if (!wide && sketch) {
+          // Tapping a landmark adds a description. Never shrink a teaching image
+          // just as the learner zooms in. Reserve the fallback for tasks and diagrams.
+          if (!wide && supplement && !topicFigure) {
             const h = event.nativeEvent.layout.height;
             setMeasured(prior => prior?.id === layoutId && prior.height >= h ? prior : { id: layoutId, height: h });
           }
@@ -450,18 +452,18 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         </SlidePanel>}
         {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id}
           style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}>
-          <TopicFigure key={step.illustration.id} step={step} expanded={silentVisual} repeated={repeatedPlate(stepIndex)}
+          <TopicFigure key={step.illustration.id} step={step} expanded={silentVisual}
             maxHeight={silentVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118))
               : wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} />
         </SlidePanel>}
-        {topicDrawing && <View style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}>
-          <SceneFigure scene={topicDrawing} key={step.id} maxHeight={silentVisual ? 400 : wide ? 260 : smallFigure ? 108 : compactIllustration ? 145 : 180} />
+        {topicFigure && <View style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}>
+          <SceneFigure scene={topicFigure} key={step.id} maxHeight={silentVisual ? 400 : wide ? 260 : compactIllustration ? 145 : 180} />
         </View>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
-        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram key={step.id} diagram={step.diagram} scene={sketch} expandedView={silentVisual} smallFigure={smallFigure} /></View>}
+        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram key={step.id} diagram={step.diagram} scene={supplement} expandedView={silentVisual} smallFigure={smallFigure} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
         {step.scenario && <View style={[s.visual, wide && s.visualColumn]}><ScenarioExplorer key={step.id} scenario={step.scenario} onComplete={scenarioCompleted} /></View>}
-        {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} scene={sketch} inline={!wide} smallFigure={smallFigure} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}
+        {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} scene={supplement} inline={!wide} smallFigure={smallFigure} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}
       </View>}
     </ScrollView></Animated.View>
     {dialog === "practice" && <SetupDialog visible title="Billedøvelser" maxWidth={760} testID="visual-practice-dialog" onClose={() => setDialog(null)}>

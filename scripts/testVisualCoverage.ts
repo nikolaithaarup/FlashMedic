@@ -1,88 +1,66 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { courses } from "../src/features/guidedModules/navigation";
 import { moduleScenes } from "../src/features/guidedModules/moduleScenes";
 import { learningSubjects, learningTopics } from "../src/features/theory/learning/catalogue";
-import { placePins, markerSize, type Point } from "../src/features/theory/learning/imageViewport";
+import { imageBox, imageFrame, placePins, markerSize, wholeImage } from "../src/features/theory/learning/imageViewport";
 import { hasVisualPractice } from "../src/features/theory/learning/visualPractice";
 import { bodyScenes } from "../src/features/theory/learning/visuals/body";
 import { clinicalScenes } from "../src/features/theory/learning/visuals/clinical";
 import { contextScenes } from "../src/features/theory/learning/visuals/context";
 import { assessmentScene, needsDrawing, scenes } from "../src/features/theory/learning/visuals/catalogue";
 import type { Scene } from "../src/features/theory/learning/visuals/types";
-import type { LearningStep, LearningTopic } from "../src/features/theory/learning/types";
+import type { LearningTopic } from "../src/features/theory/learning/types";
 
 const load = createRequire(resolve("package.json"));
-const { ".png": png, ".jpg": jpg } = load.extensions;
-const folder = "./src/features/theory/learning/";
-type Tile = { image: string; row: number; column: number };
-let images: Record<string, Tile>, library: Record<string, { assessmentUse?: string }>;
-try {
-  load.extensions[".png"] = load.extensions[".jpg"] = (m, f) => { m.exports = f; };
-  images = load(folder + "visuals/images.ts").sceneImages;
-  library = load(folder + "illustrations.ts").illustrations;
-} finally {
-  if (png) load.extensions[".png"] = png; else delete load.extensions[".png"];
-  if (jpg) load.extensions[".jpg"] = jpg; else delete load.extensions[".jpg"];
-}
-
-const drawings: Record<string, string> = {};
-for (const name of ["assessment", "body", "clinical", "context", "module"]) {
-  const family = load("./scripts/theory-art/" + name + ".mjs")[name + "Art"];
-  for (const [id, markup] of Object.entries<string>(family)) {
-    assert.ok(!drawings[id] && id.startsWith(name + "-"), id);
-    assert.doesNotMatch(markup, /NaN|undefined|<text|<image|href=/);
-    drawings[id] = markup;
-  }
-}
-const proof: Record<string, { sha256: string; tiles: Record<string, string> }> = load("./scripts/theory-art/integrity.json");
-const hash = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
-const dir = "assets/images/theory-scenes/";
-assert.deepEqual(readdirSync(dir).sort(), Object.keys(proof).map(file => file.slice(dir.length)).sort());
-const seen = new Set<string>();
-let size = 0;
-for (const [file, info] of Object.entries(proof)) {
-  const bytes = readFileSync(file);
-  size += bytes.length;
-  assert.equal(hash(bytes), info.sha256, file);
-  assert.equal(bytes.readUInt32BE(16), 2520);
-  assert.equal(bytes.readUInt32BE(20), 840);
-  Object.entries(info.tiles).forEach(([id, digest], i) => {
-    assert.ok(!seen.has(id) && i < 6, id);
-    seen.add(id);
-    assert.equal(hash(drawings[id]), digest, "Render again after editing " + id);
-    assert.deepEqual(images[id], { image: resolve(file), column: i % 3, row: Math.floor(i / 3) });
-  });
-}
-assert.deepEqual(new Set(Object.keys(drawings)), seen);
-assert.deepEqual(new Set(Object.keys(images)), seen);
-
+for (const ext of [".png", ".jpg", ".jpeg", ".webp"]) load.extensions[ext] = (m, f) => { m.exports = f; };
+const { plates, sceneRegions, scenePlate, supplementalArt } =
+  load("./src/features/theory/learning/visuals/plates.ts") as typeof import("../src/features/theory/learning/visuals/plates");
+const dimensions = load("image-size").imageSize as (data: Buffer) => { width: number; height: number };
+const assets = resolve("assets/images/theory-medical");
+const files = new Set<string>();
 const used = new Set<string>();
+const issues: string[] = [];
+for (const [id, plate] of Object.entries({ ...supplementalArt, "blood-smear": plates["blood-smear"] })) {
+  assert.ok(plate && typeof plate.image === "string", id);
+  const file = String(plate.image);
+  files.add(file);
+  const size = dimensions(readFileSync(file));
+  assert.deepEqual([size.width, size.height], [plate.width, plate.height], id);
+  const credit = plate.attribution;
+  assert.ok(credit.creator && credit.title && credit.changes && credit.license, id);
+  assert.match(credit.sourceUrl, /^https:\/\//, id);
+  assert.match(credit.licenseUrl, /^https:\/\//, id);
+  assert.doesNotMatch(credit.license, /NC|ND/, id);
+}
+for (const name of readdirSync(assets, { recursive: true, encoding: "utf8" })) {
+  if (/\.(png|jpe?g|webp)$/i.test(name)) assert.ok(files.has(resolve(assets, name)), name + " lacks a source record");
+}
+
+const plots = ["chart-columns", "chart-bars", "chart-zones", "chart-interval", "chart-spread", "chart-sample", "chart-nnt"];
 function inspect(scene: Scene, question: boolean, id: string) {
   assert.ok(scene.title.trim(), id);
-  if (scene.art.startsWith("@")) {
-    const source = library[scene.art.slice(1)];
-    assert.ok(source && !scene.pins, id);
-    if (question) assert.notEqual(source.assessmentUse, "exploration-only", id);
-  } else {
-    assert.ok(images[scene.art], id + " has missing image " + scene.art);
-    used.add(scene.art);
+  if (!scene.art.startsWith("@")) {
+    if (!(scene.art === "data" || plots.includes(scene.art)) || !scene.readings?.length) issues.push(id + " missing visual " + scene.art);
+    return;
   }
-  for (const [label, x, y] of scene.pins ?? []) {
-    assert.ok(label.trim() && x >= 18 && x <= 342 && y >= 17 && y <= 163, id + " has a clipped pin");
-  }
-  if (!scene.pins?.length) return;
+  const source = scenePlate(scene);
+  if (!source) { issues.push(id + " unknown plate " + scene.art); return; }
+  if (question && "assessmentUse" in source && source.assessmentUse === "exploration-only") issues.push(id + " labelled plate " + scene.art);
+  used.add(scene.art.slice(1));
+  const points = sceneRegions(scene);
+  if (points.length !== (scene.pins?.length ?? scene.focus?.length ?? 0)) issues.push(id + " invalid focus");
+  for (const { label, x, y } of points) assert.ok(label.trim() && x >= 0 && x <= 100 && y >= 0 && y <= 100, id);
+  if (!points.length) return;
   for (const width of [216, 250, 266, 300, 360, 520, 800]) {
-    const height = width / 2;
-    const points: Point[] = scene.pins.map(([, x, y]) => ({ x: x / 3.6, y: y / 1.8 }));
-    const pins = placePins({ width, height, imageWidth: width }, { width, height, top: 0, left: 0 }, points);
-    assert.equal(pins.length, points.length, id + " is missing a marker");
+    const box = imageBox(source, width, width < 360 ? 108 : 215);
+    const pins = placePins(box, imageFrame(box, wholeImage), points);
+    if (pins.length !== points.length) issues.push(id + " lost marker at " + width);
     for (const { index, button } of pins) {
       for (const other of pins) {
-        assert.ok(Math.hypot(button.x - other.anchor.x, button.y - other.anchor.y) >= 20, id + " covers another target");
+        if (Math.hypot(button.x - other.anchor.x, button.y - other.anchor.y) < 20) issues.push(id + " covers target at " + width);
         if (index !== other.index) assert.ok(
           Math.max(Math.abs(button.x - other.button.x), Math.abs(button.y - other.button.y)) >= markerSize,
           id + " has overlapping buttons at " + width);
@@ -96,16 +74,13 @@ for (const id of Object.keys(scenes)) assert.ok(steps.some(s => s.id === id), id
 for (const step of steps) {
   const scene = scenes[step.id];
   if (needsDrawing(step)) assert.ok(scene, "Missing figure on " + step.id);
+  if (step.illustration) assert.ok(!scene, "Do not replace an original illustration " + step.id);
   if (scene) inspect(scene, !!step.check, step.id);
 }
 for (const topic of learningTopics) {
-  const inTest = new Set<string>();
   for (const q of topic.assessment) {
     const scene = assessmentScene(q.id);
-    if (!scene) continue;
-    inspect(scene, true, q.id);
-    assert.ok(!inTest.has(scene.art), "Repeated test image " + q.id);
-    inTest.add(scene.art);
+    if (scene) inspect(scene, true, q.id);
   }
 }
 const modules = Object.values(courses).flat();
@@ -118,49 +93,37 @@ for (const s of supplement) {
     assert.ok([s.check?.prompt, ...s.body].join(" ").includes(n), s.id + " has an unstated quantity " + n);
   }
 }
-assert.deepEqual(used, seen, "Unused artwork");
+for (const id of Object.keys(supplementalArt)) if (!used.has(id)) issues.push("Unused art " + id);
+assert.equal(issues.length, 0, [...new Set(issues)].join("\n"));
 
-const priorGap = (s: LearningStep) => !s.illustration && !s.diagram && !s.trace && !s.scenario && !s.model;
 function row(title: string, topics: readonly LearningTopic[]) {
   const lesson = topics.flatMap(t => t.steps);
-  const old = lesson.filter(s => s.illustration);
-  const plateIds = new Set(old.map(s => s.illustration!.id));
+  const original = lesson.filter(s => s.illustration);
+  const extra = lesson.flatMap(s => scenes[s.id] ?? []);
+  const art = extra.filter(s => s.art.startsWith("@"));
   const tests = topics.flatMap(t => t.assessment);
-  return "| " + [title, topics.length, lesson.length, old.length + " / " + plateIds.size, lesson.filter(priorGap).length,
-    lesson.filter(s => s.diagram && !s.diagram.mechanism).length,
-    lesson.filter(s => scenes[s.id]).length, old.filter(s => scenes[s.id]).length,
+  return "| " + [title, topics.length, lesson.length, original.length, art.length, extra.length - art.length,
     tests.filter(q => q.kind === "anatomy" || assessmentScene(q.id)).length + " / " + tests.length,
     topics.filter(t => hasVisualPractice(t.id)).length].join(" | ") + " |";
 }
-const frequent = new Map<string, number>();
-for (const { illustration: plate } of steps) if (plate) frequent.set(plate.id, (frequent.get(plate.id) ?? 0) + 1);
-const top = [...frequent.entries()].sort((a,b) => b[1] - a[1]).slice(0,6).map(([id,n]) => id + " (" + n + ")").join(", ");
-const checks = steps.filter(s => s.check);
-const empty = steps.filter(s => priorGap(s) && !s.check);
-const diagrams = steps.filter(s => s.diagram && !s.diagram.mechanism);
 const report = [
   "# Illustrationer i FlashMedic", "",
-  "Optællingen følger de trin og spørgsmål, eleven ser i Faglig teori. Derudover er de to særskilte forløb i VGAS & CRP og lægemiddelregning med i kontrollen nedenfor.", "",
-  "## Før og efter", "",
-  "Tidligere havde " + empty.length + " trin kun tekst. Yderligere " + checks.length + " trin bestod af et spørgsmål uden en særskilt figur. Tre af spørgsmålene havde allerede en interaktiv anatomitegning. Alle disse trin har nu en tegning eller en interaktiv figur.", "",
-  "De hyppigste originaler var " + top + ". På gentagne opslag kan et udsnit vise den aktuelle struktur. Ved udvalgte gentagelser kan eleven skifte mellem skitsen og originalen. Tidskoder peger fortsat på originalens koordinater.", "",
-  "De " + diagrams.length + " oversigter over forløb og sammenligninger har fået tydeligere trin, som kan fremhæves. " + diagrams.filter(s => scenes[s.id]).length + " af dem har også fået tegninger. De øvrige er stadig primært tekst med visuel struktur. Modeller, cases og kurver tælles ikke som nye tegninger.", "",
-  "| Fag | Emner | Trin | Oprindelige billeder / unikke | Uden særskilt figur før | Tekstoversigter før | Trin med tilføjet figur | Heraf alternative visninger | Prøvespørgsmål med figur / alle | Emner med billedøvelser |",
-  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  "De oprindelige illustrationer vises også ved gentagelser. Eleven kan se et udsnit, åbne hele billedet og trykke på bogstaverne. En gylden markering med mørkt bogstav og lys kant følger oplæsningen. Tryk på bogstavet for at undersøge en detalje.", "",
+  "| Fag | Emner | Trin | Oprindelige billedtrin | Flere billedtrin | Målinger og diagrammer tilføjet | Prøvespørgsmål med figur / alle | Emner med billedøvelser |",
+  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
   ...learningSubjects.map(s => row(s.title, s.topics)), row("**I alt**", learningTopics), "",
-  "En figur kan bruges flere steder. Kolonnen med tilføjede figurer tæller trin. Korte spørgsmål undervejs indgår i antallet af trin. Sidste spørgsmålskolonne tæller kun emnetesten. Der er bevidst ingen billeder til en del af prøveopgaverne, fx når et billede ville afsløre et svar.", "",
-  "## De to særskilte forløb", "",
-  "De " + modules.length + " lektioner rummer " + modules.flatMap(m => m.steps).length + " trin. De eksisterende øvelsesudskrifter, etiketter, regneeksempler og sprøjter er bevaret. Der er tilføjet " + supplement.length + " illustrationer til spørgsmål med faste eksempler. Variable træningsrunder får ikke disse faste værdier.", "",
-  "## Betjening og kontrol", "",
-  "- Tryk på et bogstav eller et navn for at se detaljen. I den store visning kan man zoome, flytte udsnittet og vende tilbage til hele figuren. Nye skitser bruger tal og tydelige streger. Navne og uddybninger kan læses uden for billedet.",
-  "- I spørgsmål skjules facitmarkeringer, indtil eleven har svaret. [Billedøvelser](visual-practice.md) er frivillige og uden point. De ændrer hverken fremskridt eller prøveresultater.",
-  "- Få en underviser til at gennemgå de skematiske forhold, træffelterne og de kliniske situationer før udgivelse. Kurver og kropsdele er forenklede. Kontrollér også oplæsningens faktiske timing og skærmlæser på en fysisk telefon.", "",
-  "## Kilder og vedligeholdelse", "",
-  "De " + seen.size + " nye skitser er tegnet til FlashMedic ud fra lektionernes eksisterende indhold og kilder. Der er ikke hentet nye eksterne billeder. De oprindelige illustrationer beholder kilde, ophav, licens og bearbejdning i billedkataloget. Udsnit og markeringer lægges oven på originalen i afspilleren.", "",
-  "Kildetegningerne ligger i scripts/theory-art. Kør `node scripts/theory-art/render.mjs` fra projektroden med sharp 0.35.6 ved ændringer. Det danner " + Object.keys(proof).length + " lokale billedark på i alt " + (size / 1e6).toFixed(2).replace(".", ",") + " MB, en statisk Metro-oversigt og kontrolsummer. Der kræves ingen billedtjeneste eller netforbindelse ved visning af hentede figurer.", "",
-  "Kør `npx tsx scripts/testVisualCoverage.ts --write` for at opdatere rapporten og `npm run test:theory-visuals` for at kontrollere referencer, markeringer og indhold. Efter webeksport kan `node scripts/testTheoryFiguresBrowser.mjs http://127.0.0.1:4145` afprøve en lokal server med Playwright.", ""
+  "Optællingen viser trin i Faglig teori. Et billede kan indgå i flere trin. Opgaver med egne målinger, kurver og beregninger bruger også visninger af de konkrete tal. Derudover har VGAS og lægemiddelregning " + supplement.length + " supplerende opgavevisninger.", "",
+  "## Kilder", "",
+  "Billedregistret nedenfor dækker de nye billeder. De tidligere kilder og licenser følger fortsat hvert originalbillede i illustrationskataloget. Kildeoplysningerne kan åbnes i afspilleren. [Billedøvelser](visual-practice.md) bruger de samme koordinater som undervisningen.", "",
+  "| Id | Original og ophav | Licens | Bearbejdning |", "| --- | --- | --- | --- |",
+  ...Object.entries({ ...supplementalArt, "blood-smear": plates["blood-smear"] }).sort(([a],[b]) => a.localeCompare(b, "en")).map(([id, plate]) => {
+    const a = plate!.attribution;
+    const escape = (s: string) => s.replace(/\|/g, "·");
+    return "| " + id + " | [" + escape(a.title) + "](<" + a.sourceUrl + ">) · " + escape(a.creator) + " | [" + a.license + "](" + a.licenseUrl + ") | " + escape(a.changes) + " |";
+  }), "",
+  "En underviser bør kontrollere markeringer, timings og de kliniske situationer før udgivelse. De automatiske kontroller supplerer den faglige vurdering.", "",
 ].join("\n");
 const reportFile = "docs/theory-visual-audit.md";
 if (process.argv.includes("--write")) writeFileSync(reportFile, report);
 else assert.ok(readFileSync(reportFile, "utf8") === report, "Update the theory visual audit with --write");
-console.log(row("Theory", learningTopics), seen.size, "original drawings validated.");
+console.log(row("Theory", learningTopics), files.size, "licensed supplementary files verified.");

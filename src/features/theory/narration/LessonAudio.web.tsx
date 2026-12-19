@@ -2,8 +2,9 @@ import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
 import { guidedHeartId, lessonPlaybackUrl, mediaBase } from "./batchPreview";
+import { withRegionTiming } from "./regionTiming";
 import { captionAt, highlightAt, parseLessonTimeline, type LessonCue, type LessonTimeline } from "./batchTimeline";
-import { diagramAt, heartPointsAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
+import { activationTime, guidedDiagramTimes, diagramAt, heartPointsAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
 import { lessonTextLabels, nextLessonTextMode } from "./presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
 import { hasReviewedPoints, reviewedPointsAt } from "./reviewedPoints";
@@ -13,6 +14,7 @@ import type { LessonAudioProps } from "./LessonAudio";
 // Only this guided route uses the padded copy. The standalone heart pilot
 // still plays its original MP3 against its original map.
 const heartOpeningLead = 4.41;
+const heartVisualBoundaries = guidedDiagramTimes.map(t => t + heartOpeningLead);
 const endOfJingle = 4.0;
 const playbackRates = [0.5, 1, 1.5, 2] as const;
 const heartTimeline: LessonTimeline = {
@@ -40,7 +42,7 @@ export function LessonAudio(props: LessonAudioProps) {
   return url ? <AudioControls {...props} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
-function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
+function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visualTargets, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);
   const [requested, setRequested] = useState(false);
@@ -54,6 +56,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
   const lastPoints = useRef<readonly string[]>([]);
   const lastCue = useRef<LessonCue | null>(null);
   const lastDiagram = useRef<ReturnType<typeof diagramAt> | undefined>(undefined);
+  const lastActivation = useRef(false);
   const active = useRef(false);
   const prompt = useRef<QuestionPromptClip | null>(null);
   const pendingStep = useRef<string | undefined>(undefined);
@@ -78,10 +81,10 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     fetch(mediaBase + "/timelines.json", { signal: abort.signal, cache: "no-store" })
       .then(result => result.ok && result.headers.get("content-type")?.includes("json") ? result.json() : null)
       .then(value => {
-        if (!abort.signal.aborted) setTimeline(parseLessonTimeline(value, topicId, steps));
+        if (!abort.signal.aborted) setTimeline(withRegionTiming(topicId, parseLessonTimeline(value, topicId, steps), visualTargets));
       }).catch(() => {});
     return () => abort.abort();
-  }, [heart, requested, topicId, reviewedTimeline, steps]);
+  }, [heart, requested, topicId, reviewedTimeline, steps, visualTargets]);
 
   function editFor(duration: number) {
     return timeline && Math.abs(duration - timeline.duration) <= .20
@@ -118,25 +121,33 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
       if (time >= end - .02) { ended(); return; }
       const skip = edit.skips.find(([, to]) => time < to);
       if (skip && time >= skip[0] - .02) { element.currentTime = skip[1]; return; }
-      // timeupdate intervals vary. Check the actual clock at the quiet boundary,
-      // including when the listener is at 2× or has just scrubbed.
-      if (!element.paused && !element.seeking) {
-        const milliseconds = ((skip?.[0] ?? end) - time) * 1000 / element.playbackRate;
-        if (milliseconds > 175) endTimer.current = setTimeout(sync, milliseconds - 140);
-        else endFrame.current = requestAnimationFrame(sync);
-      }
+    }
+    // A native timeupdate can arrive a quarter of a second late, long enough
+    // to miss a short word at 2× speed. Wake near the next boundary, then
+    // check the media clock itself. A buffering player never advances a cue.
+    if (valid && !element.paused && !element.seeking && element.readyState >= 2) {
+      const nextCue = timeline.cues.find(cue => cue.start > time)?.start;
+      const nextEdit = edit?.skips.find(([, to]) => time < to)?.[0];
+      const nextHeart = heart ? heartVisualBoundaries.find(t => t > time) : undefined;
+      const boundary = Math.min(nextEdit ?? end, nextCue ?? end, nextHeart ?? end);
+      const ms = (boundary - time) * 1000 / element.playbackRate;
+      if (ms > 85) endTimer.current = setTimeout(sync, ms - 55);
+      else if (ms > 0) endFrame.current = requestAnimationFrame(sync);
     }
     if (valid && pendingStep.current) {
       const start = timeline.cues.find(cue => cue.stepId === pendingStep.current)?.start;
       pendingStep.current = undefined;
       if (start !== undefined && start !== time) { element.currentTime = start; return; }
     }
-    const cue = valid ? highlightAt(timeline, time) ?? (timeline.waitForFirstCue ? null : timeline.cues[0]) : null;
+    // Before the first phrase the plate may be visible, but nothing has been named.
+    const cue = valid ? highlightAt(timeline, time) : null;
     const diagram = heart && valid ? diagramAt(Math.max(0, time - heartOpeningLead), true) : undefined;
-    if (cue !== lastCue.current || diagram !== lastDiagram.current) {
+    const ventricularActivation = diagram === "purkinje" && time >= heartOpeningLead + activationTime;
+    if (cue !== lastCue.current || diagram !== lastDiagram.current || ventricularActivation !== lastActivation.current) {
+      lastActivation.current = ventricularActivation;
       lastCue.current = cue;
       lastDiagram.current = diagram;
-      onHighlight(cue && diagram ? { ...cue, heartDiagram: diagram } : cue);
+      onHighlight(cue && diagram ? { ...cue, heartDiagram: diagram, ventricularActivation } : cue);
     }
     onCaption(valid && captions ? captionAt(timeline, time) : "");
     onPointsAvailable?.(valid && cue ? heart || hasReviewedPoints(topicId, timeline, cue) : null);
@@ -245,8 +256,8 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
 
   return <>
     <audio ref={audio} data-testid="lesson-audio" preload="none" hidden
-      onTimeUpdate={sync} onSeeking={sync} onSeeked={sync} onLoadedMetadata={sync} onDurationChange={sync} onEnded={ended}
-      onPlay={() => { setPlaying(true); sync(); }} onPause={event => { if (event.currentTarget.paused) { clearEndTimer(); setPlaying(false); } }}
+      onPlaying={sync} onRateChange={sync} onTimeUpdate={sync} onSeeking={sync} onSeeked={sync} onLoadedMetadata={sync} onDurationChange={sync} onEnded={ended}
+      onPlay={() => { setPlaying(true); sync(); }} onPause={event => { if (event.currentTarget.paused) { clearEndTimer(); setPlaying(false); if (active.current && !prompt.current) sync(); } }}
       onError={() => { if (active.current) { stop(); onError("Lyden kunne ikke indlæses. Du kan fortsætte uden lyd."); } }} />
     {renderFooter(visible && <View style={styles.buttons}>
       <Pressable testID="lesson-play-pause" accessibilityRole="button"

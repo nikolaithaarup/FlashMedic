@@ -66,8 +66,8 @@ export default function TheoryScreen(props: Props) {
     return () => subscription.remove();
   }, [back, route.view]);
   const subject = subjectById(route.subject), topic = topicById(route.topic);
-  if (NARRATION_PREVIEW_ENABLED && route.view === "narrated") return <NarratedHeartPilot key={props.owner + ":heart-impulse"} onBack={back} />;
+  if (NARRATION_PREVIEW_ENABLED && route.view === "narrated") return <NarratedHeartPilot key="heart-impulse" onBack={back} />;
   if (route.view === "legacy") return <LegacyTheoryScreen {...props} />;
-  if (route.view === "topic" && subject && topic) return <LearningPlayer key={props.owner + ":" + topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
+  if (route.view === "topic" && subject && topic) return <LearningPlayer key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
   return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
 }

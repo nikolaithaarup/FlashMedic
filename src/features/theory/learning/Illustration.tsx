@@ -5,7 +5,7 @@ import { ColorTokens as C, Radii } from "../../../../constants/theme";
 import { SetupDialog } from "../../../ui/primitives";
 import { illustrations } from "./illustrations";
 import { DanishImageTerms, danishImageTerms } from "./DanishImageTerms";
-import { focusImage, imageBox, imageFrame, markerSize, maxZoom, panImage, placePins, wholeImage, type ImageView } from "./imageViewport";
+import { focusImage, imageBox, imageFrame, markerSize, maxZoom, panImage, placePins, wholeImage, type ImageView, type Point } from "./imageViewport";
 import type { IllustrationId } from "./types";
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
   selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void;
   caption?: string; teachingStepId?: string; narrationFocus?: readonly string[];
   /** A preferred teaching magnification. We keep all indicated points in view. */
-  initialZoom?: number; extraTool?: React.ReactNode;
+  initialZoom?: number;
 };
 
 const canvasPadding = 6;
@@ -31,8 +31,10 @@ function Tool({ icon, label, onPress, disabled, testID }: {
 
 type LayerProps = {
   box: ReturnType<typeof imageBox>; frame: ReturnType<typeof imageFrame>;
-  regions: readonly { id: string; x: number; y: number; description: string; label?: string; number?: string }[];
+  regions: readonly { id: string; x: number; y: number; description: string; label?: string; number?: string; tipDiameter?: number }[];
   selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void;
+  /** Already projected learner tap to keep clear of the answer badge. */
+  avoid?: readonly Point[];
   spokenRegions?: readonly string[]; showNames?: boolean; testIDPrefix?: string; tipPrefix?: string;
 };
 
@@ -48,15 +50,16 @@ export function FocusRing({ left, top, width, testID, innerID }: {
 }
 
 /** A read-only layer lets a pin-placement exercise receive touches through it. */
-export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed, correct, spokenRegions,
+export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed, correct, spokenRegions, avoid,
   showNames = false, testIDPrefix = "anatomy-marker-", tipPrefix = "art-tip-" }: LayerProps) {
   const canAnswer = !revealed && !!onSelect;
   const { width, height, imageWidth } = box;
   const { left, top, width: w, height: h } = frame;
-  const pins = useMemo(() => placePins({ width, height, imageWidth }, { left, top, width: w, height: h }, regions),
-    [width, height, imageWidth, left, top, w, h, regions]);
+  const pins = useMemo(() => placePins({ width, height, imageWidth }, { left, top, width: w, height: h }, regions, avoid),
+    [width, height, imageWidth, left, top, w, h, regions, avoid]);
   return <View style={StyleSheet.absoluteFill} pointerEvents={canAnswer ? "box-none" : "none"}>
-    {pins.map(({ index, anchor, button, diameter }) => {
+    {pins.map(({ index, anchor, button, diameter: available }) => {
+      const diameter = Math.min(available, Math.max(4, regions[index].tipDiameter ?? available));
       const key = regions[index].id;
       const dx = button.x - anchor.x, dy = button.y - anchor.y;
       const width = Math.hypot(dx, dy);
@@ -64,10 +67,10 @@ export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed,
       // The centre of the pin tip, not the letter badge, marks the source coordinate.
       return <View pointerEvents="none" style={StyleSheet.absoluteFill} key={key}>
         <View style={[s.line, { width, top: (anchor.y + button.y) / 2 - 2, left: (anchor.x + button.x - width) / 2,
-          transform: [{ rotate: Math.atan2(dy, dx) + "rad" }] }, accent && s.lit]} />
+          transform: [{ rotate: Math.atan2(dy, dx) + "rad" }] }, spokenRegions?.includes(key) ? s.lit : accent && s.inspecting]} />
         <View testID={tipPrefix + key}
           style={[s.tip, { width: diameter, height: diameter, left: anchor.x - diameter / 2, top: anchor.y - diameter / 2 },
-            accent && s.lit]} />
+            spokenRegions?.includes(key) ? s.lit : accent && s.inspecting]} />
       </View>;
     })}
     {pins.map(({ index, button }) => {
@@ -78,6 +81,7 @@ export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed,
       const wrong = revealed && chosen && !right;
       return <Pressable key={region.id} accessibilityRole="button" disabled={!canAnswer}
         accessibilityLabel={showNames && region.label ? region.label : "Område " + letter(index) + ": " + region.description}
+        accessibilityValue={talking ? { text: "Fremhævet under oplæsning" } : undefined}
         accessibilityState={{ selected: chosen, disabled: !canAnswer }} {...pressedState(chosen)}
         testID={testIDPrefix + region.id}
         onPress={() => onSelect?.(region.id)}
@@ -87,8 +91,8 @@ export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed,
           <View style={[s.marker, chosen && s.chosen, talking && s.spoken, wrong && s.incorrect, right && s.correct]}>
             <Text maxFontSizeMultiplier={1.2} style={[s.markerText, talking && s.dark]}>{region.number ?? letter(index)}</Text>
           </View>
-          {(wrong || right || chosen || talking) && <View style={s.indicator}>
-            <Feather name={wrong ? "x" : right ? "check" : talking ? "volume-2" : "crosshair"} size={12} color="#FFFFFF" />
+          {(wrong || right) && <View style={s.indicator}>
+            <Feather name={wrong ? "x" : "check"} size={12} color="#FFFFFF" />
           </View>}
         </View>
       </Pressable>;
@@ -98,7 +102,7 @@ export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed,
 
 /** All crops and markers are reversible overlays on the original licensed image. */
 export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct,
-  onSelect, onClear, caption, teachingStepId, narrationFocus, initialZoom, extraTool }: Props) {
+  onSelect, onClear, caption, teachingStepId, narrationFocus, initialZoom }: Props) {
   const asset = illustrations[id];
   const { height: viewportHeight } = useWindowDimensions();
   const [dialog, setDialog] = useState<"image" | "credit" | null>(null);
@@ -130,10 +134,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
   const isSelected = (key: string) => key === (assessment ? selected : active);
   const isSpoken = (key: string) => !assessment && !!narrationFocus?.includes(key);
 
-  // Reserve the extra caption line used by the alternate-view control on phones.
-  const compactTools = !!extraTool && availableWidth < 430 && (caption ?? asset.title).length > 55;
-  const box = imageBox(asset, (availableWidth || 320) - 2 * canvasPadding,
-    compactTools ? Math.max(110, maxHeight - 17) : maxHeight);
+  const box = imageBox(asset, (availableWidth || 320) - 2 * canvasPadding, maxHeight);
   const largeBox = imageBox(asset, (dialogWidth || availableWidth || 320) - 2 * canvasPadding,
     Math.min(540, Math.max(200, viewportHeight - 240)));
   const spoken = regions.filter(region => isSpoken(region.id));
@@ -176,6 +177,12 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
           <Image source={asset.image} accessibilityLabel={imageDescription} resizeMode="contain" onError={() => setFailed(true)}
             style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} testID={"theory-art-" + id} />
         </View>
+        {id === "body-membrane" && !testing && !(large && hidePins) &&
+          (isSpoken("bilayer") || isSelected("bilayer")) &&
+          <View pointerEvents="none" style={[s.bracket, {
+            left: frame.left + frame.width * .8, top: frame.top + frame.height * .33,
+            height: frame.height * .59,
+          }]}><View style={s.bracketLine} /></View>}
         {!(large && hidePins) && <MarkerLayer box={bounds} frame={frame} regions={regions}
           selected={assessment ? selected : active} correct={correct} revealed={assessment && revealed}
           spokenRegions={assessment ? undefined : narrationFocus} showNames={!testing}
@@ -237,7 +244,6 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
     {picture()}
     <View style={s.tools}>
       <Text style={s.caption}>{testing ? "Vælg et område" : caption ?? asset.title}</Text>
-      {extraTool}
       {teachingView.zoom > 1 && <Pressable testID="art-toggle-overview" accessibilityRole="button"
         accessibilityLabel={overview ? "Vis udsnit" : "Vis hele illustrationen"} onPress={() => setOverview(!overview)} style={s.icon}>
         <Text style={s.scale}>{overview ? "1×" : view.zoom.toFixed(1).replace(".", ",") + "×"}</Text>
@@ -285,14 +291,17 @@ const s = StyleSheet.create({
   focusOuter: { position: "absolute", top: -7, bottom: -7, left: -7, right: -7, borderWidth: 2, borderRadius: 999, borderColor: "#102631" },
   focusGold: { ...StyleSheet.absoluteFillObject, borderWidth: 3, borderRadius: 999, borderColor: "#FFD260" },
   line: { position: "absolute", height: 4, backgroundColor: "#FFFFFF", borderColor: "#0D2532", borderWidth: 1.25 },
+  bracket: { position: "absolute", width: 14, borderColor: "#0D2532", borderWidth: 5, borderLeftWidth: 0 },
+  bracketLine: { ...StyleSheet.absoluteFillObject, top: -3.5, bottom: -3.5, right: -3.5, borderColor: "#FFD260", borderWidth: 2, borderLeftWidth: 0 },
   tip: { position: "absolute", borderWidth: 2, borderRadius: 8, backgroundColor: "#FFFFFF", borderColor: "#0D2532" },
   lit: { backgroundColor: "#FFD260" },
+  inspecting: { backgroundColor: "#56FFF0" },
   markerTouch: { position: "absolute", width: markerSize, height: markerSize, alignItems: "center", justifyContent: "center" },
   marker: { width: 29, height: 29, borderRadius: 16, backgroundColor: "#102F38", borderWidth: 2, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   keyline: { backgroundColor: "#102631", borderRadius: 999, padding: 1.5 },
   emphasis: { padding: 3 },
   indicator: { position: "absolute", top: -3, right: -3, width: 17, height: 17, borderRadius: 9, backgroundColor: "#102631", alignItems: "center", justifyContent: "center" },
-  spoken: { backgroundColor: "#FFD260" },
+  spoken: { backgroundColor: "#FFD260", borderColor: "#FFFFFF", width: 34, height: 34, borderRadius: 18 },
   chosen: { backgroundColor: "#00524F", borderColor: "#56FFF0" },
   correct: { backgroundColor: "#18694A", borderColor: "#A1F0C9" },
   incorrect: { backgroundColor: "#714E1E", borderColor: "#F8D398" },

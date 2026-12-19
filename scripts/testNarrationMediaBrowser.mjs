@@ -32,7 +32,9 @@ export async function startNarrationMediaServer() {
     bundle: true, write: false, format: "iife", platform: "browser", target: ["es2022"], jsx: "automatic",
     resolveExtensions: [".web.tsx", ".web.ts", ".web.jsx", ".web.js", ".tsx", ".ts", ".jsx", ".js", ".json"],
     alias: { "react-native": "react-native-web" },
-    define: { "process.env.NODE_ENV": '"production"', "process.env.EXPO_OS": '"web"', "process.env.EXPO_PUBLIC_THEORY_PREVIEW": '"false"', __DEV__: "false", global: "globalThis" },
+    define: { "process.env.NODE_ENV": '"production"', "process.env.EXPO_OS": '"web"', "process.env.EXPO_PUBLIC_THEORY_PREVIEW": '"false"',
+      "process.env.EXPO_PUBLIC_THEORY_RELEASE": '"false"', "process.env.EXPO_PUBLIC_NARRATION_BATCH": '"false"',
+      "process.env.EXPO_PUBLIC_NARRATION_PUBLIC_BASE": '""', "process.env.EXPO_PUBLIC_NARRATION_MODE": '""', __DEV__: "false", global: "globalThis" },
     loader: { ".js": "jsx", ".ttf": "dataurl", ".png": "dataurl", ".jpg": "dataurl", ".webp": "dataurl" },
     logLevel: "silent",
   });
@@ -436,7 +438,7 @@ async function main() {
   try {
     for (const [engine, browserType] of [["chromium", chromium], ["webkit", webkit]]) {
       if (requested && engine !== requested) continue;
-      const browser = await browserType.launch({ headless: true });
+      const browser = await browserType.launch({ headless: true, executablePath: engine === "chromium" ? process.env.CHROMIUM_EXECUTABLE_PATH : undefined });
       try { await assertNarrationMediaBrowser(browser, server.origin, engine); }
       finally { await browser.close(); }
     }

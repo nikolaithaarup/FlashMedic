@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import type { VisualTargets } from "./regionTiming";
 import type { LessonHighlight, LessonTimeline, StepRegionMap } from "./batchTimeline";
 import type { QuestionPromptClip } from "./reviewedQuestionPrompts";
 import type { LessonTextMode } from "./presentation";
@@ -15,6 +16,7 @@ export type LessonAudioProps = {
   playbackUrl?: string;
   reviewedTimeline?: LessonTimeline;
   steps: StepRegionMap;
+  visualTargets?: VisualTargets;
   currentStepId: string;
   onHighlight: (value: LessonHighlight | null) => void;
   onRead: () => void;

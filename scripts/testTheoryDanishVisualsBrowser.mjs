@@ -25,11 +25,8 @@ export async function assertTheoryDanishVisualsBrowser(browser, origin, engine =
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
         const art = page.getByTestId("theory-art-"+id);
         await page.getByTestId("learning-step").getByRole("heading", { name: step.title, exact: true }).waitFor();
-        const original = page.getByRole("button", { name: "Vis original illustration", exact: true });
-        if (await original.isVisible()) await original.click();
         await art.waitFor();
-        // The retained plate is resized twice when opening it from a sketch.
-        // Chromium can cancel a pending decode during that change of frame.
+        // Wait for the full source image to decode at the current lesson size.
         const m = await settledMetrics(page);
         await page.waitForFunction(async id => {
           const image = document.querySelector('[data-testid="theory-art-' + id + '"] img');

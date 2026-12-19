@@ -3,7 +3,7 @@ import { Image, Linking, Platform, Pressable, StyleSheet, Text, View } from "rea
 import { illustrations } from "../learning/illustrations";
 import { FocusRing, MarkerLayer } from "../learning/Illustration";
 import { imageBox, imageFrame, wholeImage } from "../learning/imageViewport";
-import { CONDUCTION_STAGE_LABELS, CONDUCTION_TARGETS, STAGE_FOCUS, conductionDescription, type ConductionDiagramProps } from "./conductionDiagramModel";
+import { CONDUCTION_STAGE_LABELS, CONDUCTION_TARGETS, conductionScene, conductionDescription, type ConductionDiagramProps } from "./conductionDiagramModel";
 
 export type { ConductionDiagramProps, ConductionTarget } from "./conductionDiagramModel";
 
@@ -13,19 +13,19 @@ const targets = CONDUCTION_TARGETS.map(target => ({
 
 /** Published anatomy with independent, cue-driven highlight overlays. */
 export function ConductionDiagram({ stage, ventricularActivation = false, reducedMotion = false, interactive = false, selected, onSelect, compact = false, expanded = false, maxWidth }: ConductionDiagramProps) {
-  const electrical = interactive || !ventricularActivation && !["overview", "atria", "contraction"].includes(stage);
-  const asset = illustrations[electrical ? "heart-conduction" : "heart-internal"];
+  const scene = conductionScene(stage, ventricularActivation);
+  const asset = illustrations[interactive ? "heart-conduction" : scene.plate];
   const [width, setWidth] = useState(0);
   const box = imageBox(asset, width || (compact ? 195 : 250), 460);
   const description = ventricularActivation ? "Elektrisk aktivering af begge hjertekamres muskelceller." : conductionDescription(stage, interactive, selected);
-  const attributes = Platform.OS === "web" ? { dataSet: { stage, interactive, motion: "static", reducedMotion } } : {};
+  const attributes = Platform.OS === "web" ? { dataSet: { stage, phase: scene.phase, interactive, motion: "static", reducedMotion } } : {};
   return <View style={[s.wrap, compact && s.compact, expanded && s.expanded, maxWidth !== undefined && { maxWidth }]}>
     <View style={s.orientation} accessible={false}><Text style={s.orientationText}>Patientens højre</Text><Text style={s.orientationText}>Patientens venstre</Text></View>
     <View {...attributes} testID="narration-conduction-diagram" accessibilityLabel={description}
       onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
       style={s.figure}>
       <Image source={asset.image} resizeMode="contain" accessibilityLabel={asset.alt} testID="narration-source-art" style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} />
-      {!interactive && STAGE_FOCUS[ventricularActivation ? "contraction" : stage].map(({ x, y, radius }, i) =>
+      {!interactive && scene.focus.map(({ x, y, radius }, i) =>
         <FocusRing key={i} testID={`narration-focus-${i}`} innerID="narration-focus-inner"
           left={`${x-radius}%`} top={`${y-radius*383/460}%`} width={`${radius*2}%`} />)}
       {interactive && <MarkerLayer box={box} frame={imageFrame(box, wholeImage)} regions={targets}
