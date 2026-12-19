@@ -328,16 +328,16 @@ export const cardiologySubject: LearningSubject = {
       minutes: 8, level: "Elev", legacyLessonIds: ["clinical-lung-differentials", "clinical-shock-mechanisms"], prerequisites: ["blood-flow", "cardiac-output", "resp-gas-exchange"],
       steps: [
         {
-          id: "cardiology-pe-normal-flow", title: "Højre hjerte driver blodet gennem lungerne",
-          body: ["Højre ventrikel sender venøst blod gennem lungearterierne til lungekapillærerne. Her udveksles gasser med alveolerne, før blodet returnerer til venstre hjerte.", "Lungekredsløbet har normalt lav modstand. Højre ventrikel er derfor tilpasset en lavere trykbelastning end venstre ventrikel, der pumper ud i kroppen."],
+          id: "cardiology-pe-normal-flow", title: "Højre del af hjertet driver blodet gennem lungerne",
+          body: ["Højre ventrikel sender venøst blod gennem lungearterierne til lungekapillærerne. Her udveksles gasser med alveolerne, før blodet returnerer til venstre del af hjertet.", "Lungekredsløbet har normalt lav modstand. Højre ventrikel er derfor tilpasset en lavere trykbelastning end venstre ventrikel, der pumper ud i kroppen."],
           sourceIds: [D.vessels.id, D.pulmonaryDk.id],
-          illustration: { id: "heart-internal", focus: ["ra", "rv", "pulmonary-artery"], caption: "Blodet går fra højre hjerte mod lungearterierne; lungekapillærerne er ikke vist." },
+          illustration: { id: "heart-internal", focus: ["ra", "rv", "pulmonary-artery"], caption: "Blodet går fra højre del af hjertet mod lungearterierne; lungekapillærerne er ikke vist." },
         },
         {
           id: "cardiology-pe-clot-route", title: "En venøs trombe kan ende i en arterie",
-          body: ["En trombe er en blodprop, der dannes på stedet. Løsner en del sig og føres med blodet, er den en embolus. Lungeembolier kommer oftest fra dybe vener i ben eller bækken.", "Embolus følger det venøse tilbageløb gennem højre hjerte og kan sætte sig i en lungearterie. Den behøver ikke passere venstre hjerte først."],
+          body: ["En trombe er en blodprop, der dannes på stedet. Løsner en del sig og føres med blodet, er den en embolus. Lungeembolier kommer oftest fra dybe vener i ben eller bækken.", "Embolus følger det venøse tilbageløb gennem højre del af hjertet og kan sætte sig i en lungearterie. Den behøver ikke passere venstre del af hjertet først."],
           sourceIds: [D.pulmonary.id, D.vessels.id],
-          diagram: { kind: "sequence", title: "Embolus følger blodstrømmen", items: [{ label: "Dyb vene", detail: "Trombemateriale løsner sig" }, { label: "Højre hjerte", detail: "Materialet passerer med blodet" }, { label: "Lungearterie", detail: "Blodgennemstrømning kan blokeres" }] },
+          diagram: { kind: "sequence", title: "Embolus følger blodstrømmen", items: [{ label: "Dyb vene", detail: "Trombemateriale løsner sig" }, { label: "Højre del af hjertet", detail: "Materialet passerer med blodet" }, { label: "Lungearterie", detail: "Blodgennemstrømning kan blokeres" }] },
         },
         {
           id: "cardiology-pe-exchange", title: "Luft er ikke nok uden blodflow",
@@ -347,13 +347,13 @@ export const cardiologySubject: LearningSubject = {
         },
         {
           id: "cardiology-pe-right-load", title: "Modstand i lungen kan sænke hele kredsløbets flow",
-          body: ["En betydelig akut stigning i lungernes karmodstand øger højre ventrikels arbejde. Ventriklen kan udvides og svigte, så mindre blod når venstre hjerte.", "Venstre ventrikels fyldning og minutvolumen kan dermed falde, selv uden et primært venstresidigt infarkt. Ved alvorlig påvirkning kan det give synkope og shock: hindringen ligger i blodets passage gennem lungekredsløbet."],
+          body: ["En betydelig akut stigning i lungernes karmodstand øger højre ventrikels arbejde. Ventriklen kan udvides og svigte, så mindre blod når venstre del af hjertet.", "Venstre ventrikels fyldning og minutvolumen kan dermed falde, selv uden et primært venstresidigt infarkt. Ved alvorlig påvirkning kan det give synkope og shock: hindringen ligger i blodets passage gennem lungekredsløbet."],
           sourceIds: [D.pulmonaryDk.id, D.pulmonary2026.id, D.pulmonary.id],
-          diagram: { kind: "sequence", title: "Mulig kredsløbskonsekvens", items: [{ label: "Øget modstand", detail: "Højre ventrikel skal udvikle mere tryk" }, { label: "Højre svigt", detail: "Mindre blod føres gennem lungerne" }, { label: "Mindre fyldning", detail: "Venstre hjerte får mindre blod at pumpe" }], caption: "En alvorlig mekanisme; den optræder ikke ved enhver lungeemboli." },
+          diagram: { kind: "sequence", title: "Mulig kredsløbskonsekvens", items: [{ label: "Øget modstand", detail: "Højre ventrikel skal udvikle mere tryk" }, { label: "Højre svigt", detail: "Mindre blod føres gennem lungerne" }, { label: "Mindre fyldning", detail: "Venstre del af hjertet får mindre blod at pumpe" }], caption: "En alvorlig mekanisme; den optræder ikke ved enhver lungeemboli." },
         },
         {
           id: "cardiology-pe-symptoms", title: "Smerter og kredsløbspåvirkning fortæller forskelligt",
-          body: ["Perifere embolier kan medføre lungeinfarkt og pleural irritation med respirationsafhængige smerter. Cirkulationssvigt afhænger især af belastningen af højre hjerte og patientens reserve.", "Smerternes styrke viser derfor ikke alene alvoren. Sammenhold respiration, kontakt og perfusion med forløbet. Nylig immobilisering eller operation er relevante spor; fravær af bensymptomer udelukker ikke lungeemboli."],
+          body: ["Perifere embolier kan medføre lungeinfarkt og pleural irritation med respirationsafhængige smerter. Cirkulationssvigt afhænger især af belastningen af højre del af hjertet og patientens reserve.", "Smerternes styrke viser derfor ikke alene alvoren. Sammenhold respiration, kontakt og perfusion med forløbet. Nylig immobilisering eller operation er relevante spor; fravær af bensymptomer udelukker ikke lungeemboli."],
           sourceIds: [D.pulmonaryDk.id, D.pulmonary.id, D.pulmonary2026.id],
           diagram: { kind: "comparison", title: "To forskellige konsekvenser", items: [{ label: "Pleural påvirkning", detail: "Kan give smerter ved vejrtrækning" }, { label: "Højre ventrikels svigt", detail: "Kan give nedsat flow og organperfusion" }] },
         },
@@ -362,7 +362,7 @@ export const cardiologySubject: LearningSubject = {
           body: [], sourceIds: [D.pulmonaryDk.id, D.pulmonary2026.id],
           check: {
             id: "theory-cardiology-pe-filling", kind: "choice", prompt: "Ved en alvorlig lungeemboli svigter højre ventrikel. Hvordan kan venstre hjertes minutvolumen falde uden et venstresidigt infarkt?",
-            options: [{ id: "reduced-filling", text: "Mindre blod passerer lungerne og når venstre hjerte" }, { id: "direct-lv-clot", text: "Den venøse embolus må først blokere venstre ventrikel" }, { id: "airway-main", text: "Det kræver samtidig blokering af hovedbronkierne" }], correct: "reduced-filling",
+            options: [{ id: "reduced-filling", text: "Mindre blod passerer lungerne og når venstre del af hjertet" }, { id: "direct-lv-clot", text: "Den venøse embolus må først blokere venstre ventrikel" }, { id: "airway-main", text: "Det kræver samtidig blokering af hovedbronkierne" }], correct: "reduced-filling",
             explanation: "De to hjertehalvdele arbejder i serie. Når højre side ikke leverer nok flow gennem lungerne, kan venstre sides fyldning og output falde.",
             concept: "Lungekredsløb og venstre hjertes fyldning", revisitStepId: "cardiology-pe-right-load", sourceIds: [D.pulmonaryDk.id, D.pulmonary2026.id, D.vessels.id],
           },
@@ -372,7 +372,7 @@ export const cardiologySubject: LearningSubject = {
         {
           id: "theory-cardiology-pe-route", kind: "order", prompt: "Følg løsnet trombemateriale fra en dyb benvene til det typiske sted for lungeemboli.",
           options: [{ id: "pulmonary", text: "Lungearterie" }, { id: "venous", text: "Venøst tilbageløb mod hjertet" }, { id: "right", text: "Højre atrium og ventrikel" }], correct: ["venous", "right", "pulmonary"],
-          explanation: "Venøst blod passerer højre hjerte på vej til lungearterierne. Arterie betyder et kar væk fra hjertet, ikke nødvendigvis iltrigt blod.",
+          explanation: "Venøst blod passerer højre del af hjertet på vej til lungearterierne. Arterie betyder et kar væk fra hjertet, ikke nødvendigvis iltrigt blod.",
           concept: "Venøs embolus til lungearterien", revisitStepId: "cardiology-pe-clot-route", sourceIds: [D.vessels.id, D.pulmonary.id],
         },
         {
@@ -383,14 +383,14 @@ export const cardiologySubject: LearningSubject = {
         },
         {
           id: "theory-cardiology-pe-mechanism", kind: "match", prompt: "Forbind hver ændring med den nærmeste mekaniske konsekvens.",
-          left: [{ id: "capillary-flow", text: "Blodflow til ventilerede områder falder" }, { id: "resistance", text: "Modstanden i lungekarrene stiger" }, { id: "through-flow", text: "Højre hjerte leverer mindre flow gennem lungerne" }],
+          left: [{ id: "capillary-flow", text: "Blodflow til ventilerede områder falder" }, { id: "resistance", text: "Modstanden i lungekarrene stiger" }, { id: "through-flow", text: "Højre del af hjertet leverer mindre flow gennem lungerne" }],
           right: [{ id: "rv-load", text: "Højre ventrikels trykbelastning øges" }, { id: "lv-filling", text: "Venstre hjertes fyldning kan falde" }, { id: "mismatch", text: "Ventilation og perfusion passer dårligere sammen" }], correct: { "capillary-flow": "mismatch", resistance: "rv-load", "through-flow": "lv-filling" },
-          explanation: "Gasudveksling og kredsløb hænger sammen, men beskriver forskellige led: perfusion ved alveolen, belastning af højre hjerte og tilførsel til venstre hjerte.",
+          explanation: "Gasudveksling og kredsløb hænger sammen, men beskriver forskellige led: perfusion ved alveolen, belastning af højre del af hjertet og tilførsel til venstre del af hjertet.",
           concept: "Tre led i lungeemboliens fysiologi", revisitStepId: "cardiology-pe-right-load", sourceIds: [D.pulmonaryDk.id, D.pulmonary.id, D.pulmonary2026.id],
         },
         {
           id: "theory-cardiology-pe-oral", kind: "oral", prompt: "En patient efter operation får ny åndenød og nærsynkope. Forklar en mulig lungeembolimekanisme og begrænsningen i din konklusion.",
-          points: ["Trombemateriale fra en dyb vene kan følge højre hjerte til en lungearterie og hæmme perfusionen.", "Øget modstand kan belaste højre ventrikel og reducere blodflow til venstre hjerte, så minutvolumen og organperfusion falder.", "Forløbet giver mistanke, ikke en sikker diagnose. Vurdér den aktuelle tilstand og få relevant akut vurdering efter lokal handlevej."],
+          points: ["Trombemateriale fra en dyb vene kan følge højre del af hjertet til en lungearterie og hæmme perfusionen.", "Øget modstand kan belaste højre ventrikel og reducere blodflow til venstre del af hjertet, så minutvolumen og organperfusion falder.", "Forløbet giver mistanke, ikke en sikker diagnose. Vurdér den aktuelle tilstand og få relevant akut vurdering efter lokal handlevej."],
           explanation: "Mekanismen forbinder risikohistorien med både åndenød og kredsløbsfund. Flere sygdomme kan give samme fund, så udredning er stadig nødvendig.",
           concept: "Mistanke om lungeemboli med kredsløbspåvirkning", revisitStepId: "cardiology-pe-right-load", sourceIds: [D.pulmonary.id, D.pulmonaryDk.id, D.pulmonary2026.id],
         },

@@ -134,7 +134,7 @@ export const heartSubject: LearningSubject = {
           title: "Fire kamre, to sider",
           body: [
             "Atrierne er forkamre, der modtager blod. Ventriklerne er hjertekamre, der pumper det videre. En skillevæg, septum, adskiller højre og venstre side.",
-            "Højre og venstre er patientens sider. På tegningen ligger højre hjerte derfor til venstre for dig. Find først de to atrier og derefter ventriklerne.",
+            "Højre og venstre er patientens sider. På tegningen ligger højre del af hjertet derfor til venstre for dig. Find først de to atrier og derefter ventriklerne.",
           ],
           sourceIds: ["heart-nhlbi-structure"],
           illustration: { id: "heart-internal", focus: ["ra", "rv", "la", "lv"], caption: "Et snit gennem hjertet viser rummene inden for muskelvæggen." },
@@ -254,13 +254,13 @@ export const heartSubject: LearningSubject = {
       steps: [
         {
           id: "blood-flow-return",
-          title: "Fra kroppen til højre hjerte",
+          title: "Fra kroppen til højre del af hjertet",
           body: [
             "Efter passage gennem kroppens væv samles blodet i venerne. Vena cava superior og inferior fører det til højre atrium. Det fortsætter gennem trikuspidalklappen til højre ventrikel.",
             "Blodet indeholder stadig ilt, men mindre end før passagen gennem vævene. Blå farve på en tegning betyder relativt iltfattigt blod, ikke at blodet er blåt.",
           ],
           sourceIds: ["heart-nhlbi-flow", "heart-pathways"],
-          illustration: { id: "heart-internal", focus: ["cava", "ra", "rv"], caption: "Følg tilbageløbet til højre hjerte." },
+          illustration: { id: "heart-internal", focus: ["cava", "ra", "rv"], caption: "Følg tilbageløbet til højre del af hjertet." },
         },
         {
           id: "blood-flow-lungs",
@@ -274,7 +274,7 @@ export const heartSubject: LearningSubject = {
         },
         {
           id: "blood-flow-body",
-          title: "Fra venstre hjerte til vævene",
+          title: "Fra venstre del af hjertet til vævene",
           body: [
             "Fra venstre atrium passerer blodet mitralklappen til venstre ventrikel. Det pumpes gennem aortaklappen og aorta ud i kroppens arterier.",
             "Arterierne forgrenes til arterioler og kapillærer. Her sker udvekslingen med vævet. Derefter samles blodet i venoler og vener, og kredsløbet fortsætter.",
@@ -304,8 +304,8 @@ export const heartSubject: LearningSubject = {
           id: "blood-flow-series",
           title: "To kredsløb i serie",
           body: [
-            "Det blod, som højre ventrikel sender gennem lungerne, bliver til fyldning for venstre hjerte. Derfor skal de to ventriklers gennemsnitlige flow følges ad i et stabilt kredsløb.",
-            "Hvis venstre hjerte ikke kan føre det tilkommende blod videre, kan trykket stige bagud mod lungevenerne. Forbindelsen forklarer, hvordan pumpesvigt kan påvirke respirationen.",
+            "Det blod, som højre ventrikel sender gennem lungerne, bliver til fyldning for venstre del af hjertet. Derfor skal de to ventriklers gennemsnitlige flow følges ad i et stabilt kredsløb.",
+            "Hvis venstre del af hjertet ikke kan føre det tilkommende blod videre, kan trykket stige bagud mod lungevenerne. Forbindelsen forklarer, hvordan pumpesvigt kan påvirke respirationen.",
           ],
           sourceIds: ["heart-anatomy-book", "heart-cycle"],
           clinical: "Åndenød behøver ikke begynde i luftvejene. Kredsløbet og lungerne er koblet gennem blodflow og tryk.",

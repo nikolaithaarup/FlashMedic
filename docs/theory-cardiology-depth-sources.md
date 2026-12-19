@@ -32,7 +32,7 @@ Udgivernes egne sider og søgbare udgiveruddrag blev kontrolleret for de anvendt
 
 ## Kliniske og pædagogiske beslutninger
 
-- **Højre og venstre hjerte arbejder i serie.** Forklaringen starter med normal blodvej og modstand. Den alvorlige PE-kæde viser RV-belastning, mindre pulmonalt flow og mindre LV-fyldning; den fremstilles ikke som uundgåelig ved enhver emboli.
+- **Højre og venstre del af hjertet arbejder i serie.** Forklaringen starter med normal blodvej og modstand. Den alvorlige PE-kæde viser RV-belastning, mindre pulmonalt flow og mindre LV-fyldning; den fremstilles ikke som uundgåelig ved enhver emboli.
 - **Perfusion er ikke det samme som ventilation.** Embolus kan reducere blodflow til ventilerede områder. Det forklarer, hvorfor ny åndenød ikke kun undersøges som et luftvejsproblem. Figuren viser normale alveolestrukturer og angives ikke at indeholde en synlig embolus.
 - **Smerteintensitet måler ikke kredsløbsrisiko.** Perifer pleural påvirkning og alvorlig RV-belastning er forskellige konsekvenser. Risikohistorie eller nærsynkope øger opmærksomheden, men beviser ikke diagnosen.
 - **Aortaord beskriver forskellige strukturer.** Udvidelse, opspaltning og gennemgående bristning holdes adskilt. Den klassiske intimarift forklares med en udtrykkelig note om, at andre akutte aortasyndromer findes.

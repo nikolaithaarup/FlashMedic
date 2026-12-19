@@ -396,7 +396,7 @@ export const respirationSubject: LearningSubject = {
             "Denne blodgennemstrømning kaldes perfusion. En alveole kan være fyldt med frisk luft og alligevel bidrage meget lidt til gasudvekslingen, hvis der ikke kommer blod forbi.",
           ],
           sourceIds: ["resp-lung-anatomy", "resp-nhlbi-breathing", "resp-gas-exchange"],
-          illustration: { id: "heart-internal", focus: ["rv", "pulmonary-artery", "pulmonary-veins", "la"], caption: "Blodets vej fra højre hjerte til lungerne og tilbage til venstre hjerte." },
+          illustration: { id: "heart-internal", focus: ["rv", "pulmonary-artery", "pulmonary-veins", "la"], caption: "Blodets vej fra højre del af hjertet til lungerne og tilbage til venstre del af hjertet." },
         },
         {
           id: "resp-vq-balance",
@@ -433,7 +433,7 @@ export const respirationSubject: LearningSubject = {
           id: "theory-resp-gas-direction", kind: "choice",
           prompt: "Hvad bestemmer retningen for ilts diffusion over alveole-kapillærmembranen?",
           options: [
-            { id: "total", text: "Forskellen i samlet blodtryk mellem højre og venstre hjerte" },
+            { id: "total", text: "Forskellen i samlet blodtryk mellem højre og venstre side af hjertet" },
             { id: "partial", text: "Forskellen i iltpartialtryk mellem alveoleluft og blod" },
             { id: "rate", text: "Respirationsfrekvensen uafhængigt af iltpartialtrykket" },
           ],

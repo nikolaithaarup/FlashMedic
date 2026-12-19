@@ -59,7 +59,7 @@ Der anvendes **7 forskellige eksisterende licenserede originalillustrationer**, 
 | Luftvejsobstruktion | `resp-airways` viser svælg/larynx/trachea; `resp-lungs` viser bronkial forgrening i thorax. |
 | Astma og KOL | `resp-lungs` giver makrooverblik; `resp-alveoli` adskiller lille luftvej fra alveoler og kapillærnet. |
 | Akut respirationssvigt | `resp-alveoli` viser gasudvekslingens placering. `resp-pleura` viser mellemgulv og interkostalmuskler. |
-| Alveoler eller perfusion | `resp-alveolar-wall` viser barrieren mellem luft og blod; `heart-internal` viser lungevener og venstre hjerte; `resp-alveoli` viser adskilt luft- og blodtilførsel. |
+| Alveoler eller perfusion | `resp-alveolar-wall` viser barrieren mellem luft og blod; `heart-internal` viser lungevener og venstre del af hjertet; `resp-alveoli` viser adskilt luft- og blodtilførsel. |
 | Anafylaksi | `resp-airways` viser den truede centrale passage; `skin-servier` viser kar tæt ved omgivende væv som støtte til forklaringen om væskeforskydning. |
 
 Det eksisterende illustrationsregister indeholder ophav, originale kildelinks, licens og markører. Servier-originalerne er registreret med CC BY 4.0; alveolevægsillustrationen fra NIAID er registreret som public domain. Figuren om hudkar bruges ikke til at påstå synligt udslæt, ødem eller en lokal måling af kredsløbssvigt. Ingen normal anatomitegning fremstilles som et patientfund eller som et billede af den beskrevne sygdom.

@@ -266,7 +266,7 @@ export const respiratoryEmergenciesSubject: LearningSubject = {
         {
           id: "acute-diff-oedema", title: "Lungeødem: væske i lungevævet",
           body: [
-            "Lungeødem er væskeophobning i interstitiet og eventuelt alveolerne. Ved en kardiel årsag kan øget tryk bagud fra venstre hjerte øge væskefiltrationen i lungekapillærerne.",
+            "Lungeødem er væskeophobning i interstitiet og eventuelt alveolerne. Ved en kardiel årsag kan øget tryk bagud fra venstre del af hjertet øge væskefiltrationen i lungekapillærerne.",
             "Der findes også ikke-kardielle årsager. Ortopnø, hvor åndenøden forværres i liggende stilling, kan støtte mistanken om hjertesvigt, men er ikke alene diagnostisk.",
           ],
           illustration: { id: "heart-internal", focus: ["pulmonary-veins", "la", "lv"], caption: "Følg blodets vej fra lungevenerne til venstre atrium og ventrikel." },
@@ -334,7 +334,7 @@ export const respiratoryEmergenciesSubject: LearningSubject = {
         {
           id: "theory-acute-resp-differential-oral", kind: "oral",
           prompt: "Patient A har hoste og feber gennem tre dage. Patient B får pludselig dyspnø efter immobilisering med benbrud. Forklar mulige problemer med ventilation og perfusion uden at fastslå en diagnose ud fra historien alene.",
-          points: ["Pneumoni er en mulighed hos A; dårligt ventilerede alveoler kan fortsat være perfunderede.", "Lungeemboli er en mulighed hos B; blodflow kan falde til ventilerede områder, og højre hjerte kan belastes.", "Begge kræver samlet ABCDE-vurdering, flere oplysninger og genvurdering. Sygehistorie eller saturation alene afgør ikke diagnosen."],
+          points: ["Pneumoni er en mulighed hos A; dårligt ventilerede alveoler kan fortsat være perfunderede.", "Lungeemboli er en mulighed hos B; blodflow kan falde til ventilerede områder, og højre del af hjertet kan belastes.", "Begge kræver samlet ABCDE-vurdering, flere oplysninger og genvurdering. Sygehistorie eller saturation alene afgør ikke diagnosen."],
           explanation: "Mekanismen hjælper dig med at forklare dine mistanker og indsamle relevante fund. Den erstatter ikke klinisk diagnostik.",
           concept: "Mekanisme og klinisk differentialdiagnostik", revisitStepId: "acute-diff-clinical", sourceIds: ["acute-resp-pneumonia", "acute-resp-embolism", "acute-resp-exchange", "acute-resp-abcde"],
         },

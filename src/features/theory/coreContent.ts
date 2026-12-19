@@ -87,7 +87,7 @@ export const coreLessons:readonly Lesson[]=[
     "sections": [
       [
         "Det lille og det store kredsløb",
-        "Venøst blod fra kroppen vender tilbage til højre hjerte og pumpes til lungerne. Her optages ilt, og kuldioxid afgives. Blodet vender tilbage til venstre hjerte og pumpes ud til organerne."
+        "Venøst blod fra kroppen vender tilbage til højre del af hjertet og pumpes til lungerne. Her optages ilt, og kuldioxid afgives. Blodet vender tilbage til venstre del af hjertet og pumpes ud til organerne."
       ],
       [
         "Arterie eller vene?",

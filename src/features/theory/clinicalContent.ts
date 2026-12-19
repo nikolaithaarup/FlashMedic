@@ -199,7 +199,7 @@ export const clinicalLessons: readonly Lesson[] = [
       ["Undgå én-fund-diagnoser", "Krepitation, hoste og dyspnø kan ses ved flere sygdomme. Symptomerne skal kombineres med debut, temperatur, kredsløb, tidligere sygdom og udvikling. En arbejdsdiagnose skal kunne ændres, når nye oplysninger kommer frem."],
     ],
     clinical: "Åndenød med unilateral læghævelse efter immobilisering skal vække mistanke om tromboemboli, også hvis patientens saturation er normal.",
-    recall: { prompt: "Hvilken del af ventilation-perfusion-forholdet påvirkes først ved en emboli?", points: ["Perfusionen af et lungeområde falder.", "Ventilerede områder med lav perfusion bidrager til fysiologisk dødt rum.", "Alvorlighedsgraden vurderes også ud fra højre hjerte og kredsløb."] },
+    recall: { prompt: "Hvilken del af ventilation-perfusion-forholdet påvirkes først ved en emboli?", points: ["Perfusionen af et lungeområde falder.", "Ventilerede områder med lav perfusion bidrager til fysiologisk dødt rum.", "Alvorlighedsgraden vurderes også ud fra belastningen af højre del af hjertet og påvirkningen af kredsløbet."] },
     questionIds: ["pat-06", "pat-14", "pra-26", "aku-13"], sources: [source.pneumonia, source.embolism, source.oedema],
   },
   {
