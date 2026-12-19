@@ -15,6 +15,10 @@ export function untimedPointsFor(topicId: string, stepId: string) {
   return pointsFor(topicId, stepId).map(([, text]) => text);
 }
 
+export function hasReviewedPoints(topicId: string, timeline: LessonTimeline, cue: LessonCue) {
+  return pointsFor(topicId, cue.stepId, timeline.sha256).length > 0;
+}
+
 export function reviewedPointsAt(topicId: string, timeline: LessonTimeline, cue: LessonCue, time: number) {
   return pointsFor(topicId, cue.stepId, timeline.sha256).filter(([from]) => time >= from).map(([, text]) => text);
 }

@@ -22,6 +22,7 @@ const reviewedEdits: Record<string, PlaybackEdit> = {
   "endo-glucose": { sha256: "2b004fc3c72650853365969f1e28a8bd4cc38a82771e76f05a5f3aeab916ae5b", end: 146.68, skips: [] },
   "endo-thyroid-adrenal": { sha256: "7df3f4778f66dcc1fce74f4b9c88886f6281e006a646e2cd5b5c2daec2684314", end: 140.7, skips: [] },
   "environment-hyperthermia": { sha256: "c6761c9253043ced408fb9c97d370436f85042fc68ddc141c2cf2a5f8269c1db", end: 104.37, skips: [] },
+  "heart-anatomy": { sha256: "54d9f517aaea7593fa52919b07797fca8fb3fe55dc38d5352e7ec4dff9390e59", end: 125.1, skips: [[97.45, 99.22]] },
   "ger-delirium": { sha256: "34a5e3c093d26d05771999a043efc42b9dcdc596994c92f80c6b881285211dd2", end: 89.46, skips: [] },
   "ger-reserves": { sha256: "f88b547abf777f1da1978349acf6c4ccebe4d3bd671688f4e56d54c905561488", end: 96.62, skips: [] },
   "ger-rituals": { sha256: "199a6dc40232f7b6aaa5216e037ea02aa8cdac8d173135f5cc46bb5b3a7bed2e", end: 55.25, skips: [] },

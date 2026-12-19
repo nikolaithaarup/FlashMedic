@@ -49,6 +49,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
   const [cue, setCue] = useState<LessonHighlight | null>(null);
   const [textMode, setTextMode] = useLessonTextMode();
   const [points, setPoints] = useState<readonly string[]>([]);
+  const [pointsAvailable, setPointsAvailable] = useState<boolean | null>(null);
   const [caption, setCaption] = useState("");
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
@@ -76,7 +77,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
     footer={<LessonAudio controls={controls} topicId={id} playbackUrl={mediaBase + "/" + id + ".mp3"}
       reviewedTimeline={timeline} steps={steps} currentStepId={step} onHighlight={setCue} onCaption={setCaption} onRead={close}
       onEnded={() => { setEnded(true); setOpening(false); }} onError={value => { setError(value); if (value) setOpening(false); }}
-      textMode={textMode} onTextMode={setTextMode} onPoints={setPoints} visible={started && !ended && !opening}
+      textMode={textMode} onTextMode={setTextMode} onPoints={setPoints} onPointsAvailable={setPointsAvailable} visible={started && !ended && !opening}
       renderFooter={(buttons, seekPanel) => <View style={s.footer}>
         {seekPanel}
         <View style={s.row}>
@@ -97,7 +98,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
       {error ? <Text style={s.text} accessibilityLiveRegion="polite">{error}</Text> : null}
       {!started || !cue && !ended
         ? <Text style={s.text}>{introduction}</Text>
-        : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions, ended ? "full" : textMode, points)}</View>}
+        : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions, ended ? "full" : textMode, points)}{!ended && textMode === "points" && pointsAvailable === false && <Text style={s.text}>Der er endnu ingen synkroniserede punkter på dette trin.</Text>}</View>}
       {caption ? <Text style={s.caption}>{caption}</Text> : null}
     </View> : null}
     {opening && <LessonOpening readClock={() => controls.current?.clock() ?? 0}

@@ -91,8 +91,8 @@ const heartPoints: Partial<Record<HeartStageId, readonly (readonly [number, stri
   sinus: [[18.02, "Sinusknuden ligger øverst i højre forkammer."], [19.83, "Her starter impulsen normalt."]],
   atria: [[22.13, "Impulsen breder sig gennem begge forkamre."], [26.69, "Forkamrene trækker sig sammen."]],
   av: [[32.62, "AV-knuden forsinker impulsen kort."], [36.03, "Forkamrene trækker sig færdige, før kamrene aktiveres."], [41.54, "Forsinkelsen er ikke vist i virkelig tid."]],
-  his: [[48.73, "His’ bundt fører impulsen ned i skillevæggen."]],
-  branches: [[53.29, "Én ledningsgren mod hvert hjertekammer."]],
+  his: [[45.91, "Efter forsinkelsen fortsætter impulsen."], [48.73, "His’ bundt fører impulsen ned i skillevæggen."]],
+  branches: [[53.29, "Bundtet deler sig i en højre og en venstre gren."], [55.65, "Én ledningsgren mod hvert hjertekammer."]],
   purkinje: [[59.37, "Purkinjefibrene fordeler impulsen."], [65.19, "Kamrenes elektriske aktivering er hurtig og koordineret."]],
   contraction: [[73.41, "Først: elektrisk aktivering."], [77.6, "Derefter: sammentrækning."], [79.36, "Den elektriske impuls er signalet."], [82.56, "Sammentrækningen er det mekaniske arbejde."]],
 };

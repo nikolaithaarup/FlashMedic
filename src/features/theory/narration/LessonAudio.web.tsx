@@ -6,7 +6,7 @@ import { captionAt, highlightAt, parseLessonTimeline, type LessonCue, type Lesso
 import { diagramAt, heartPointsAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
 import { lessonTextLabels, nextLessonTextMode } from "./presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
-import { reviewedPointsAt } from "./reviewedPoints";
+import { hasReviewedPoints, reviewedPointsAt } from "./reviewedPoints";
 import type { LessonAudioProps } from "./LessonAudio";
 
 // Only this guided route uses the padded copy. The standalone heart pilot
@@ -39,7 +39,7 @@ export function LessonAudio(props: LessonAudioProps) {
   return url ? <AudioControls {...props} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
-function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
+function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);
   const [requested, setRequested] = useState(false);
@@ -126,6 +126,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
       onHighlight(cue && diagram ? { ...cue, heartDiagram: diagram } : cue);
     }
     onCaption(valid && captions ? captionAt(timeline, time) : "");
+    onPointsAvailable?.(valid && cue ? heart || hasReviewedPoints(topicId, timeline, cue) : null);
     const points = valid && cue
       ? heart ? heartPointsAt(time - heartOpeningLead, cue.heartStage) : reviewedPointsAt(topicId, timeline, cue, time)
       : [];
@@ -147,6 +148,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     onCaption("");
     lastPoints.current = [];
     onPoints?.(lastPoints.current);
+    onPointsAvailable?.(null);
     onPlaybackActive?.(false);
     setPanel(null);
   }

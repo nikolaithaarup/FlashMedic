@@ -90,12 +90,18 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
     introduction="Lyt til gennemgangen. Du kan tage spørgsmålene bagefter."
     renderStep={(id, regions, mode, points) => {
       const current = ekgIntroSteps.find(item => item.id === id);
-      if (!current) return mode === "visual" ? <Text style={s.caption}>Ingen illustration på dette trin</Text> : <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>;
+      if (!current) return <View style={s.lesson}>
+        <Text accessibilityRole="header" style={s.title}>{id === "outro" ? "Prøv selv" : "Introduktion"}</Text>
+        {mode === "visual" ? <Text style={s.caption}>Ingen illustration på dette trin</Text>
+          : mode === "points" ? <TeachingPointList points={points} />
+          : <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>}
+      </View>;
       return <View style={[s.lesson, wide && mode !== "visual" && s.wideLesson]}>
         {mode !== "visual" && <View style={[s.copy, wide && s.column]}>
           {mode === "full" ? <><Text accessibilityRole="header" style={s.title}>{current.title}</Text><Text style={s.body}>{current.body}</Text></>
             : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.title}>{current.title}</Text><TeachingPointList points={points} /></View>}
         </View>}
+        {mode === "visual" && <Text testID="visual-step-title" accessibilityRole="header" style={s.title}>{current.title}</Text>}
         <View style={[s.picture, wide && mode !== "visual" && s.column]}>
           {current.visual === "conduction" ? <ConductionWalkthrough compact={compact} narratedStage={regions?.[0] === "sinus" ? "sinus" : regions?.[0] === "contraction" ? "contraction" : "overview"} /> : current.visual === "waves" ? <EcgTeachingTrace narrationRegion={regions?.[0] === "qrs" ? "qrs" : null} /> : <PublishedVisual key={id} kind={current.visual} compact={compact} stepId={id} narrated />}
         </View>

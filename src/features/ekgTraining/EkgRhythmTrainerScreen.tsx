@@ -118,6 +118,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
       const current = ekgRhythmSteps.find(item => item.key === id);
       const heading = current?.title ?? (id === "outro" ? example.title : "Se på strimlen");
       return <View style={[s.lesson, wide && mode !== "visual" && s.wide]}>
+        {mode === "visual" && <Text testID="visual-step-title" accessibilityRole="header" style={s.heading}>{heading}</Text>}
         <View style={wide && mode !== "visual" ? s.visualColumn : undefined}><RhythmPicture key={id} example={example} step={current?.key ?? "summary"} compact={!wide && mode !== "visual"} short={height < 700} narrated /></View>
         {mode !== "visual" && <View style={[s.copy, wide && s.copyColumn]}>
           {mode === "full" ? <><Text accessibilityRole="header" style={s.heading}>{heading}</Text>

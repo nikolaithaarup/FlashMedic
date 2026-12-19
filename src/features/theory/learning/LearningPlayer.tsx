@@ -57,6 +57,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const [audioFinished, setAudioFinished] = useState(false);
   const [textMode, setTextMode] = useLessonTextMode();
   const [audioPoints, setAudioPoints] = useState<readonly string[]>([]);
+  const [pointsAvailable, setPointsAvailable] = useState<boolean | null>(null);
   const [audioActive, setAudioActive] = useState(false);
   const [audioCaption, setAudioCaption] = useState("");
   const [audioError, setAudioError] = useState("");
@@ -270,7 +271,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     </View>
   </>;
   const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps}
-    currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
+    currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
     onEnded={() => { setAudioFinished(true); scroller.current?.scrollTo({ y: 0, animated: false }); }}
     textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : renderFooter();
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
@@ -322,17 +323,20 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
           </SlidePanel> : textMode === "points" ? <View testID="audio-guide-points" style={[s.pointArea, wide && hasGuidedVisual && s.copyColumn]}>
             <Text accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{guidedTitle}</Text>
             <TeachingPointList points={audioPoints} />
-            {!heartStage && !untimedPointsFor(topic.id, guidedStep.id).length &&
+            {pointsAvailable === false &&
               <Text style={s.note}>Der er endnu ingen synkroniserede punkter på dette trin.</Text>}
-          </View> : !hasGuidedVisual ? <Text testID="audio-guide-no-visual" style={s.eyebrow}>Ingen illustration på dette trin</Text> : null}
+          </View> : <View>
+            <Text testID="visual-step-title" accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{guidedTitle}</Text>
+            {!hasGuidedVisual && <Text testID="audio-guide-no-visual" style={s.eyebrow}>Ingen illustration på dette trin</Text>}
+          </View>}
           {hasGuidedVisual && <View testID={expandedVisual ? "audio-guide-expanded-visual" : undefined} style={[s.visual, wide && !expandedVisual && s.visualColumn, expandedVisual && s.expandedVisual]}>
             {highlight?.heartDiagram ? <ConductionDiagram stage={highlight.heartDiagram} ventricularActivation={heartStage?.id === "contraction" && highlight.heartDiagram === "purkinje"}
-              compact={!wide && !expandedVisual} expanded={expandedVisual} maxWidth={expandedVisual ? Math.max(130, Math.min(375, ((stageSize?.height ?? height - 220) - 74) * 383 / 460)) : undefined} reducedMotion={reduce} />
+              compact={!wide && !expandedVisual} expanded={expandedVisual} maxWidth={expandedVisual ? Math.max(130, Math.min(375, ((stageSize?.height ?? height - 220) - 114) * 383 / 460)) : undefined} reducedMotion={reduce} />
               : guidedStep.illustration && <SlidePanel testID="audio-guide-visual" identity={guidedStep.illustration.id} order={guidedIndex} scope={topic.id + ":audio"}>
                 <Illustration key={guidedStep.illustration.id} teachingStepId={guidedStep.id} id={guidedStep.illustration.id}
                   focus={guidedStep.illustration.focus} narrationFocus={highlight?.regions ?? guidedStep.illustration.focus}
                   caption={expandedVisual ? undefined : guidedStep.illustration.caption}
-                  maxHeight={expandedVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 78)) : wide ? 300 : compactIllustration ? 155 : 200} />
+                  maxHeight={expandedVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118)) : wide ? 300 : compactIllustration ? 155 : 200} />
               </SlidePanel>}
             {guidedStep.diagram && <TeachingDiagram diagram={guidedStep.diagram} />}
             {guidedStep.model && <PhysiologyModel kind={guidedStep.model.kind} task={guidedStep.model.task} />}
@@ -357,6 +361,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
       </View>}</SlidePanel> : <View style={[s.lesson, !wide && s.phoneLesson, !wide && (step.check || step.scenario || shortStage) && s.checkLesson, wide && !silentVisual && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
+        {silentVisual && <Text testID="visual-step-title" ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>}
         {!silentVisual && <SlidePanel testID="learning-copy-motion" identity={step.id} order={stepIndex} scope={topic.id}
           style={wide && (step.illustration || step.model || step.trace || step.diagram || step.scenario) ? s.copyColumn : undefined}
           contentStyle={[s.copy, !wide && shortStage && s.compactCopy]}>
@@ -368,7 +373,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
             {step.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{step.clinical}</Text></View>}
           </>}
         </SlidePanel>}
-        {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id} style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}><Illustration key={step.illustration.id} teachingStepId={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={silentVisual ? undefined : step.illustration.caption} maxHeight={silentVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 78)) : wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} /></SlidePanel>}
+        {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id} style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}><Illustration key={step.illustration.id} teachingStepId={step.id} id={step.illustration.id} focus={step.illustration.focus} caption={silentVisual ? undefined : step.illustration.caption} maxHeight={silentVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118)) : wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} /></SlidePanel>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
         {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram diagram={step.diagram} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
