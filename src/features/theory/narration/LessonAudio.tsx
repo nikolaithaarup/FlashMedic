@@ -22,7 +22,8 @@ export type LessonAudioProps = {
   visible: boolean;
   textMode: LessonTextMode;
   onTextMode: (value: LessonTextMode) => void;
-  onPoint?: (value: string) => void;
+  onPoints?: (value: readonly string[]) => void;
+  onPlaybackActive?: (value: boolean) => void;
   renderFooter: (buttons?: ReactNode, seekPanel?: ReactNode) => ReactNode;
 };
 export function LessonAudio(_props: LessonAudioProps) {

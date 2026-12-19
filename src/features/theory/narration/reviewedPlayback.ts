@@ -39,6 +39,10 @@ const reviewedEdits: Record<string, PlaybackEdit> = {
   "transport-ergonomics": { sha256: "6079c77be68398987d31d26b62e1f0728198eb55bc3a08dffdb64771f07bbff2", end: 89.97, skips: [] },
   "transport-journey": { sha256: "bc7bd5916ae711617e8bacb8c8761d68f99d21240fa973872aa6d14bd8470dfb", end: 99.97, skips: [] },
   "transport-safe-movement": { sha256: "f5caa52ee881f5f925d3f8011331e14300760c50a274a085fa792297d7e72852", end: 96.86, skips: [] },
+  "skin-layers": { sha256: "5e54bf3637c5c1dd71141a5b16bb07aeab0b85dba0b282bed7ec09a700833bdd", end: 123.35, skips: [] },
+  "skin-sensation": { sha256: "abff8783e023857c3530400133836001716ff33e0fe6979d366b67177216163f", end: 97.3, skips: [] },
+  "skin-injury": { sha256: "8f925925a094e8c5f8eb0ae7eed2bf6ecf875ecb6acdeb857bb119464e1541c6", end: 103.3, skips: [] },
+  "skin-burns": { sha256: "278306b9b559860c86606a5174588b19b5f25e66c3506117a5bf57e05049adbc", end: 128.8, skips: [] },
 };
 
 export function reviewedNarrationEdit(topicId: string, sha256: string, duration: number): PlaybackEdit | undefined {

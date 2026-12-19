@@ -6,6 +6,7 @@ import { PrimaryButton, Screen, SecondaryButton, SelectableChoice, SetupDialog, 
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import { ekgRhythmExamples, ekgRhythmSteps, type EkgRhythmExample, type EkgRhythmStepKey } from "./ekgRhythmExamples";
 import { ekgRhythmVisuals } from "./ekgRhythmVisuals";
+import { TeachingPointList } from "../theory/narration/TeachingPointList";
 import { EkgNarration, ekgStepMap, useEkgNarrationTimeline } from "./EkgNarration";
 
 const rhythmNarrationSteps = ekgStepMap(["intro", ...ekgRhythmSteps.map(step => step.key), "outro"]);
@@ -113,7 +114,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   if (narrating && timeline) return <EkgNarration id={"ekg-" + example.id} title="Guidet rytmeanalyse"
     steps={rhythmNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
     introduction="Gennemgangen afslører svarene. Vil du prøve selv først, kan du gå tilbage."
-    renderStep={(id, _regions, mode, point) => {
+    renderStep={(id, _regions, mode, points) => {
       const current = ekgRhythmSteps.find(item => item.key === id);
       const heading = current?.title ?? (id === "outro" ? example.title : "Se på strimlen");
       return <View style={[s.lesson, wide && mode !== "visual" && s.wide]}>
@@ -121,7 +122,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
         {mode !== "visual" && <View style={[s.copy, wide && s.copyColumn]}>
           {mode === "full" ? <><Text accessibilityRole="header" style={s.heading}>{heading}</Text>
             <Text style={s.body}>{current ? example.checks[current.key].explanation : id === "outro" ? example.commonPitfall : "Følg hvordan frekvens, regelmæssighed og kurvens form bruges i gennemgangen."}</Text></>
-            : <Text testID="ekg-audio-points" style={s.body}>•  {point || heading}</Text>}
+            : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.heading}>{heading}</Text><TeachingPointList points={points} /></View>}
         </View>}
       </View>;
     }} />;

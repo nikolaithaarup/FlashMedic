@@ -9,6 +9,7 @@ import { EcgTeachingTrace } from "../theory/learning/EcgTeachingTrace";
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import { ekgIntroSteps, ekgIntroSources, type IntroVisual } from "./ekgIntroContent";
 import { ekgIntroVisuals } from "./ekgIntroVisuals";
+import { TeachingPointList } from "../theory/narration/TeachingPointList";
 import { EkgNarration, ekgStepMap, useEkgNarrationTimeline } from "./EkgNarration";
 
 const introNarrationSteps = ekgStepMap(["intro", ...ekgIntroSteps.map(step => step.id), "outro"], { conduction: ["sinus", "contraction"], waves: ["qrs"] });
@@ -87,13 +88,13 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
   if (narrating && timeline) return <EkgNarration id="ekg-grundlaeggende" title="Grundlæggende EKG"
     steps={introNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
     introduction="Lyt til gennemgangen. Du kan tage spørgsmålene bagefter."
-    renderStep={(id, regions, mode, point) => {
+    renderStep={(id, regions, mode, points) => {
       const current = ekgIntroSteps.find(item => item.id === id);
       if (!current) return mode === "visual" ? <Text style={s.caption}>Ingen illustration på dette trin</Text> : <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>;
       return <View style={[s.lesson, wide && mode !== "visual" && s.wideLesson]}>
         {mode !== "visual" && <View style={[s.copy, wide && s.column]}>
           {mode === "full" ? <><Text accessibilityRole="header" style={s.title}>{current.title}</Text><Text style={s.body}>{current.body}</Text></>
-            : <Text testID="ekg-audio-points" style={s.body}>•  {point || current.title}</Text>}
+            : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.title}>{current.title}</Text><TeachingPointList points={points} /></View>}
         </View>}
         <View style={[s.picture, wide && mode !== "visual" && s.column]}>
           {current.visual === "conduction" ? <ConductionWalkthrough compact={compact} narratedStage={regions?.[0] === "sinus" ? "sinus" : regions?.[0] === "contraction" ? "contraction" : "overview"} /> : current.visual === "waves" ? <EcgTeachingTrace narrationRegion={regions?.[0] === "qrs" ? "qrs" : null} /> : <PublishedVisual key={id} kind={current.visual} compact={compact} stepId={id} narrated />}

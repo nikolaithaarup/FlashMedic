@@ -1,0 +1,1915 @@
+{
+  "acute-resp-airway": {
+    "sha256": "cf80ca849f298574af661e328e42743d4a6b7267b8ad75aee24fe4a88600c6f9",
+    "steps": {
+      "acute-airway-reassess": [
+        [
+          99.57,
+          "Efter en indsats vurderes luftvej, respiration og kontakt igen."
+        ],
+        [
+          104.27,
+          "Næste vurdering afgør, om indsatsen har hjulpet."
+        ]
+      ]
+    }
+  },
+  "assessment-abcde": {
+    "sha256": "8c96783001255937f1dac95039833d54721752d9c5fd472eafbcf85e5b87e35a",
+    "steps": {
+      "assessment-abcde-cde": [
+        [
+          64.33,
+          "En ændring kan skyldes problemer tidligere i ABCDE."
+        ],
+        [
+          72.53,
+          "Undersøg systematisk, og beskyt samtidig patientens værdighed og varme."
+        ]
+      ],
+      "assessment-abcde-priority": [
+        [
+          21.3,
+          "Tilkald relevant hjælp tidligt."
+        ],
+        [
+          24.18,
+          "ABCDE giver en systematik, mens du undersøger og handler."
+        ]
+      ]
+    }
+  },
+  "body-cells": {
+    "sha256": "b03dcf1f99abce816c43d000e9d32f8ec9b3e05c5321b015bd4e83a99d9197fe",
+    "steps": {
+      "body-cells-organ": [
+        [
+          79.05,
+          "Væv består af celler og det materiale, der ligger mellem dem."
+        ],
+        [
+          82.89,
+          "Flere vævstyper arbejder sammen i et organ."
+        ],
+        [
+          93.94,
+          "Pumpen kræver både levende muskelceller, blodforsyning og en sammenhængende struktur."
+        ]
+      ]
+    }
+  },
+  "body-homeostasis": {
+    "sha256": "813830c17cc6514d17d163154a07160aa31dd4008cd5de2ce494b857cf254de6",
+    "steps": {
+      "body-homeostasis-compensation": [
+        [
+          54.21,
+          "Ved faldende kredsløbsfyldning kan puls og karspænding stige."
+        ],
+        [
+          62.64,
+          "Kompensation fjerner ikke nødvendigvis årsagen."
+        ],
+        [
+          66.04,
+          "Sammenhold derfor målinger med bevidsthed, hud, respiration og udvikling over tid."
+        ]
+      ],
+      "body-homeostasis-loop": [
+        [
+          31.74,
+          "En reguleringssløjfe har noget, der registrerer en ændring, et regulerende led og en effektor, som udfører svaret."
+        ],
+        [
+          39.14,
+          "Ved negativ feedback modvirker svaret den oprindelige ændring."
+        ],
+        [
+          49.1,
+          "Negativ betyder her modvirkende, ikke skadelig."
+        ]
+      ]
+    }
+  },
+  "cardiology-acs": {
+    "sha256": "df2c13c174537e875d1c040cd4d6646f216a6d0d136239d5e781714780f9c1b7",
+    "steps": {
+      "cardiology-acs-ecg": [
+        [
+          69.35,
+          "ACS kan dog forekomme uden vedvarende ST-elevation og med et normalt første EKG."
+        ],
+        [
+          75.65,
+          "Sæt kurven sammen med symptomer og klinisk tilstand."
+        ],
+        [
+          79.01,
+          "Gentagelser kan blive nødvendige ved fortsat mistanke eller ændringer."
+        ],
+        [
+          83.03,
+          "Et enkelt roligt øjeblik ophæver ikke et bekymrende forløb."
+        ]
+      ],
+      "cardiology-acs-injury": [
+        [
+          88.19,
+          "Troponin kan påvise myokardieskade."
+        ],
+        [
+          97.43,
+          "Troponin alene fortæller ikke hele årsagen."
+        ]
+      ]
+    }
+  },
+  "cardiology-aortic-syndromes": {
+    "sha256": "1413006dfadf32d7f4ba9bfed769e3e83325a4a3908b06862abc8f48145cf259",
+    "steps": {
+      "cardiology-aorta-recognition": [
+        [
+          108.47,
+          "Patienten behøver ikke bruge ord som ‘rivende’."
+        ],
+        [
+          111.35,
+          "Kombination med synkope, nye neurologiske udfald eller forskel i ekstremiteternes perfusion er særlig bekymrende."
+        ]
+      ]
+    }
+  },
+  "cardiology-heart-failure": {
+    "sha256": "fa0d66aec16336a0bcc63d4c8de4873c18caa18d55f9ef72fba2fc2bed94714a",
+    "steps": {
+      "cardiology-hf-perfusion": [
+        [
+          82.18,
+          "Ny konfusion, kold klam hud og mindre urin kan indgå i hypoperfusion."
+        ],
+        [
+          95.61,
+          "Tiltagende åndenød og tegn på hypoperfusion kræver hurtig hjælp og gentagen vurdering."
+        ]
+      ]
+    }
+  },
+  "child-arrest-physiology": {
+    "sha256": "c152c278bea06f1c1d5c5c4e3b1dbef864b81b5f265d7e8f8287542a08a35eb5",
+    "steps": {
+      "child-arrest-electricity": [
+        [
+          93.41,
+          "EKG viser elektriske signaler."
+        ],
+        [
+          96.37,
+          "En organiseret rytme kan stadig forekomme uden effektiv blodcirkulation."
+        ],
+        [
+          100.95,
+          "Ved pulsløs elektrisk aktivitet kaldes det PEA."
+        ]
+      ]
+    }
+  },
+  "child-perfusion-shock": {
+    "sha256": "45986fdde4ea9dbb00b959f1d8336f8ca1a33e772789022e17efef0e04d2ed48",
+    "steps": {
+      "child-shock-trend": [
+        [
+          77.62,
+          "Kulde eller uro kan påvirke enkelte fund."
+        ],
+        [
+          80.78,
+          "Sammenhold derfor flere tegn og deres udvikling."
+        ]
+      ]
+    }
+  },
+  "com-crm": {
+    "sha256": "7385f6349e7f29b12f027240e01bbb1ac041d84cca35d79315bbe5cbe35ec9f5",
+    "steps": {
+      "com-crm-loop": [
+        [
+          34.54,
+          "Afsenderen giver en tydelig besked."
+        ],
+        [
+          37.14,
+          "Modtageren gentager indholdet, og afsenderen bekræfter eller retter det."
+        ],
+        [
+          45.06,
+          "At sige 'okay' viser ikke nødvendigvis, hvad der blev forstået."
+        ]
+      ],
+      "com-crm-support": [
+        [
+          72.57,
+          "Hold øje med egen og andres arbejdsbelastning."
+        ],
+        [
+          86.35,
+          "At gøre opmærksom på et fund er ikke det samme som at overtage teamledelsen."
+        ]
+      ]
+    }
+  },
+  "com-development": {
+    "sha256": "db934c361011c0e377511d33e9d2b5ea651e3afc2b70fc063fddcbe18697ecb2",
+    "steps": {
+      "com-development-child": [
+        [
+          43.91,
+          "Spørg barnet direkte, når det kan deltage."
+        ],
+        [
+          52.23,
+          "Giv barnet tid og spørg, hvad der plejer at hjælpe."
+        ]
+      ],
+      "com-development-young": [
+        [
+          56.75,
+          "Unge kan have brug for både støtte og selvstændighed."
+        ],
+        [
+          64.69,
+          "Følsomme emner kan være lettere at tale om i mere private rammer."
+        ]
+      ]
+    }
+  },
+  "com-dialogue": {
+    "sha256": "6a49fdc34bbcc4b6966b3f68edfe51022aaa59c2f74ab8097635720197a0c039",
+    "steps": {
+      "com-dialogue-teachback": [
+        [
+          71.42,
+          "Du undersøger, om din forklaring var forståelig."
+        ],
+        [
+          74.1,
+          "Du tester ikke patientens hukommelse."
+        ]
+      ]
+    }
+  },
+  "com-health-illness": {
+    "sha256": "80c25ea477c66fb06d6105e8835e784fd2af0ddd1d148f564a4b1cca7315e7a2",
+    "steps": {
+      "health-feeling": [
+        [
+          21.53,
+          "Sygdom kan være til stede uden mærkbare symptomer."
+        ],
+        [
+          24.97,
+          "Omvendt kan et menneske føle sig sygt, længe før årsagen er afklaret."
+        ]
+      ]
+    }
+  },
+  "com-individual-communication": {
+    "sha256": "60bace1c37cfd6dc512d9d0155f4c44469cf58a4f02775d3ea93876a929dda87",
+    "steps": {
+      "com-individual-change": [
+        [
+          67.5,
+          "Ny sløvhed, anderledes bevægelse eller ændret kontakt er observationer, som skal vurderes klinisk."
+        ],
+        [
+          74.14,
+          "Spørg, hvad der er nyt og hvornår det begyndte."
+        ],
+        [
+          77.28,
+          "Smerte og fysisk sygdom kan vise sig som ændret adfærd."
+        ],
+        [
+          81.24,
+          "Tilpas kommunikationen samtidig med den nødvendige undersøgelse."
+        ],
+        [
+          85.4,
+          "Mere ro udelukker ikke sygdom."
+        ]
+      ],
+      "com-individual-channels": [
+        [
+          30.39,
+          "Giv tid, og undersøg betydningen af signalerne."
+        ],
+        [
+          33.99,
+          "Få talte ord er ikke i sig selv et mål for, hvor meget barnet forstår."
+        ]
+      ],
+      "com-individual-sensory": [
+        [
+          50.09,
+          "Spørg konkret, hvad der hjælper."
+        ],
+        [
+          61.28,
+          "Støtten skal passe til barnet."
+        ]
+      ]
+    }
+  },
+  "com-understanding-participation": {
+    "sha256": "9cff4272380784a5e47b2fea1ab6483487571f4c8ea2cd114f04091247bc5fc7",
+    "steps": {
+      "com-participation-understanding": [
+        [
+          13.86,
+          "Vi forstår nye oplysninger ved at forbinde dem med noget, vi allerede kender."
+        ],
+        [
+          24.54,
+          "Spørg, hvad barnet tror, undersøgelsen skal afklare."
+        ]
+      ],
+      "com-participation-young": [
+        [
+          63.57,
+          "Behov for støtte er ikke en måling af modenhed."
+        ],
+        [
+          66.85,
+          "Spørg, hvordan den unge vil deltage."
+        ]
+      ]
+    }
+  },
+  "digest-appendicitis-peritoneum": {
+    "sha256": "da7582488b9cf137e6351bfae9f1de8b8fbfc31b7fbdfa11d0e64485b43a6df6",
+    "steps": {
+      "digest-appendix-location": [
+        [
+          26.45,
+          "Appendicitis er inflammation i appendix."
+        ],
+        [
+          29.29,
+          "Variation i placeringen er en af grundene til, at symptomerne ikke altid følger samme mønster."
+        ]
+      ]
+    }
+  },
+  "digest-biliary-obstruction": {
+    "sha256": "b68fb808e77e01072950a1085c200e1bfb1a94f73c18db4a6213fe947a047c31",
+    "steps": {
+      "digest-biliary-attack": [
+        [
+          41.48,
+          "Når hindringen ophører, kan smerten aftage."
+        ],
+        [
+          48.38,
+          "Smerten kan stige til et vedvarende niveau."
+        ]
+      ],
+      "digest-biliary-inflammation": [
+        [
+          59.16,
+          "Tiltagende eller vedvarende smerte, ømhed og feber øger bekymringen."
+        ],
+        [
+          68.72,
+          "Infektionen kan give sepsis."
+        ]
+      ]
+    }
+  },
+  "digest-ileus": {
+    "sha256": "c55342f8cfcafac7d735605047f09c0b2c9093b32639376f3eea259126463d8a",
+    "steps": {
+      "digest-ileus-level": [
+        [
+          44.23,
+          "Et højt stop kan give tidlig opkastning med beskeden udspiling."
+        ],
+        [
+          48.13,
+          "Ved et mere distalt stop kan maven blive udspilet, før opkastning bliver fremtrædende."
+        ]
+      ]
+    }
+  },
+  "ekg-grundlaeggende": {
+    "sha256": "817b5eefffd4b4746ed04c79beb3e9d703844cba7347da0b8c1e5a3d76c01286",
+    "steps": {
+      "conduction": [
+        [
+          18.84,
+          "Hjertet har sit eget elektriske ledningssystem."
+        ],
+        [
+          26.14,
+          "Elektrisk aktivering kommer før sammentrækningen."
+        ]
+      ]
+    }
+  },
+  "endo-hormones": {
+    "sha256": "d8f993328063d27056f797db08f8a5242f2eec1900b692e7f69fce132fed3d9d",
+    "steps": {
+      "endo-hormones-target": [
+        [
+          50.51,
+          "Blodet bringer et hormon mange steder hen."
+        ],
+        [
+          67.07,
+          "Bindingen sætter en reaktion i gang."
+        ]
+      ]
+    }
+  },
+  "endo-hypoglycaemia": {
+    "sha256": "b99ea3382d2d7a0ecb294be9ee429cab1f61b83e35ee3a14de0ee0e80fce8ba3",
+    "steps": {
+      "endo-hypo-recurrence": [
+        [
+          93.55,
+          "Når patienten får det bedre, er årsagen ikke nødvendigvis væk."
+        ],
+        [
+          102.41,
+          "Glukosen kan derfor falde igen."
+        ],
+        [
+          104.71,
+          "Spørg til præparat og tidspunkt, mad, aktivitet, alkohol og sygdom."
+        ],
+        [
+          115.81,
+          "En enkelt normal værdi afgør ikke alene den videre plan."
+        ]
+      ]
+    }
+  },
+  "endo-thyroid-adrenal": {
+    "sha256": "7df3f4778f66dcc1fce74f4b9c88886f6281e006a646e2cd5b5c2daec2684314",
+    "steps": {
+      "endo-adrenal-cortex": [
+        [
+          71.09,
+          "Barken danner også aldosteron."
+        ],
+        [
+          81.35,
+          "Kortisol og aldosteron har forskellige opgaver."
+        ]
+      ]
+    }
+  },
+  "endo-thyroid-emergencies": {
+    "sha256": "41159aa327d2493cf05e3f0892d1e231f806af8477ae1d8ac517d75937c6e717",
+    "steps": {
+      "endo-thyroid-decompensate": [
+        [
+          16.23,
+          "En patient har længe haft hjertebanken og svært ved at tåle varme."
+        ],
+        [
+          28.79,
+          "Ved en stofskiftekrise bliver flere organer påvirket."
+        ]
+      ]
+    }
+  },
+  "environment-burns": {
+    "sha256": "199a14fecbd127458492e650e75c00114c77fff9b8340e961eac7c89daf95b04",
+    "steps": {
+      "environment-burn-smoke": [
+        [
+          70.36,
+          "Varme og røg kan skade de øvre luftveje."
+        ],
+        [
+          84.96,
+          "Fortæl, om eksponeringen skete i et lukket rum."
+        ]
+      ]
+    }
+  },
+  "environment-crush": {
+    "sha256": "af4dab64b4f63ab6efc2ede1352f12ea37da686b3853b557648a5c2c2c846983",
+    "steps": {
+      "environment-crush-release-plan": [
+        [
+          83.01,
+          "Følg ABC, rytme og klinisk udvikling."
+        ],
+        [
+          89.33,
+          "Konkrete behandlinger og tempo aftales efter situationen og gældende instruks."
+        ]
+      ]
+    }
+  },
+  "environment-hyperthermia": {
+    "sha256": "c6761c9253043ced408fb9c97d370436f85042fc68ddc141c2cf2a5f8269c1db",
+    "steps": {
+      "environment-hot-fluid": [
+        [
+          41.26,
+          "Høj luftfugtighed kan gøre fordampningen mindre effektiv."
+        ],
+        [
+          44.9,
+          "Tørst, svaghed, svimmelhed og hurtig puls kan ledsage varmebelastning."
+        ]
+      ]
+    }
+  },
+  "environment-hypothermia": {
+    "sha256": "c8d11d3b90978296b2f73caba6f01b85580f946726873c6cce1615cbd95d4cf2",
+    "steps": {
+      "environment-cold-balance": [
+        [
+          13.58,
+          "Kroppen producerer varme og afgiver varme til omgivelserne."
+        ],
+        [
+          28.5,
+          "Nedkøling kan også forekomme indendørs hos en syg eller immobil patient."
+        ]
+      ]
+    }
+  },
+  "ger-delirium": {
+    "sha256": "34a5e3c093d26d05771999a043efc42b9dcdc596994c92f80c6b881285211dd2",
+    "steps": {
+      "ger-delirium-attention": [
+        [
+          13.1,
+          "Opmærksomhed gør det muligt at følge en samtale og fastholde en opgave."
+        ],
+        [
+          23.9,
+          "Tilstanden udvikles typisk over timer til dage og kan svinge."
+        ]
+      ]
+    }
+  },
+  "ger-palliation": {
+    "sha256": "764989ec3936567c93a481bba9df47812b7bc94356414b5e2518068dfa38c92d",
+    "steps": {
+      "ger-palliation-assess": [
+        [
+          33.37,
+          "En palliativ patient kan få akut sygdom, som kræver vurdering."
+        ],
+        [
+          37.55,
+          "Spørg både til forløbet og til, hvordan symptomet påvirker personen."
+        ]
+      ],
+      "ger-palliation-needs": [
+        [
+          25.24,
+          "Behovene kan være fysiske, psykiske, sociale og eksistentielle."
+        ],
+        [
+          29.92,
+          "Spørg, hvad der belaster patienten mest lige nu."
+        ]
+      ]
+    }
+  },
+  "ger-rituals": {
+    "sha256": "199a6dc40232f7b6aaa5216e037ea02aa8cdac8d173135f5cc46bb5b3a7bed2e",
+    "steps": {
+      "rituals-ask": [
+        [
+          32.55,
+          "Når situationen tillader det, så tal direkte til patienten."
+        ],
+        [
+          36.75,
+          "Giv tid til svaret."
+        ]
+      ]
+    }
+  },
+  "infection-control": {
+    "sha256": "0369d0b97ae07f9f8187a0debb4fccf1dea64a0bb93d6b34d80270cbd0af44db",
+    "steps": {
+      "infection-control-transfer": [
+        [
+          13.76,
+          "En brugt handske kan flytte mikroorganismer fra patienten til en skærm og derfra til rent udstyr."
+        ],
+        [
+          20.08,
+          "Indirekte kontaktsmitte bruger netop et mellemled."
+        ],
+        [
+          23.42,
+          "Planlæg, hvor rent og brugt materiale lægges."
+        ],
+        [
+          26.72,
+          "Hud og slimhinder er relevante kontaktflader."
+        ]
+      ]
+    }
+  },
+  "infection-microbes": {
+    "sha256": "a4db0ce80ec2dfc7ab6b24b23d2043ed54308bf4026fdbdfea1ac8ac930a28c3",
+    "steps": {
+      "infection-microbes-virus": [
+        [
+          45.16,
+          "Virus har ikke eget proteinsynteseapparat."
+        ],
+        [
+          48.44,
+          "Når virus kommer ind i en modtagelig celle, kan cellens processer bruges til at danne nye viruspartikler."
+        ],
+        [
+          54.64,
+          "Influenza er et eksempel på en virusinfektion i luftvejene."
+        ],
+        [
+          62.7,
+          "Feber eller hoste afslører ikke alene årsagen."
+        ]
+      ]
+    }
+  },
+  "infection-sepsis": {
+    "sha256": "c6710af53572996e3cece26bcace7da75ae1623410e77c0eb2640f375621de1c",
+    "steps": {
+      "infection-sepsis-urine": [
+        [
+          62.48,
+          "Markant mindre urin end vanligt kan være endnu et tegn på organpåvirkning."
+        ],
+        [
+          73.42,
+          "Nedsat vandladning kan have flere årsager."
+        ]
+      ]
+    }
+  },
+  "law-delegation": {
+    "sha256": "e1e1fcf2dfbbe1b69eccef923d77a190a241c8c4d881ed679267e63e265077f8",
+    "steps": {
+      "law-delegation-types": [
+        [
+          35.43,
+          "Konkret delegation vedrører en bestemt opgave hos en bestemt patient."
+        ],
+        [
+          45.07,
+          "Rammen skal kunne genkendes i den aktuelle situation."
+        ]
+      ]
+    }
+  },
+  "law-emergency-force": {
+    "sha256": "3cd982a1e541670d64e17a6f8c6250c2d52548538302600b0f6ca1c3885e2e02",
+    "steps": {
+      "law-force-boundary": [
+        [
+          54.34,
+          "Nødret må ikke blive en standardforklaring på transport eller behandling mod et habilt afslag."
+        ],
+        [
+          64.87,
+          "Tilkald nødvendig faglig og myndighedsmæssig hjælp."
+        ]
+      ]
+    }
+  },
+  "move-muscle-force": {
+    "sha256": "3e74096d7792a4e720d97a106d93c27d5531815edb2a395213ae140720275edf",
+    "steps": {
+      "move-muscle-fiber": [
+        [
+          48.41,
+          "Ved en kontraktion glider filamenterne forbi hinanden."
+        ],
+        [
+          53.51,
+          "Filamenterne bliver ikke selv kortere."
+        ]
+      ]
+    }
+  },
+  "neuro-autonomic-control": {
+    "sha256": "f980454e340593ddf6530ffe9f375b85fbeb895b2346bca20a3e1a052ab2ef0e",
+    "steps": {
+      "neuro-sympathetic": [
+        [
+          44.73,
+          "Virkningen afhænger af målorgan og receptor."
+        ],
+        [
+          47.71,
+          "Sympatikus betyder derfor ikke, at alle organer blot bliver ‘hurtigere’."
+        ],
+        [
+          52.87,
+          "Fordøjelsesaktivitet og kar kan reagere anderledes end hjertet."
+        ]
+      ]
+    }
+  },
+  "neuro-consciousness": {
+    "sha256": "01c9bed2f78b92bc6e335a94eee1a58023d37da3b44b69deb8a7260c8631c9d5",
+    "steps": {
+      "neuro-awake-aware": [
+        [
+          14.07,
+          "Bevidsthed omfatter både vågenhed og evnen til at forstå og reagere på omgivelserne."
+        ],
+        [
+          23.65,
+          "Spørg, hvordan patienten normalt fungerer."
+        ]
+      ],
+      "neuro-global-causes": [
+        [
+          90.77,
+          "Forgiftning, infektion og sygdom eller skade i CNS er andre mulige forklaringer."
+        ],
+        [
+          102.19,
+          "Alkoholduft eller en kendt neurologisk diagnose må ikke erstatte vurderingen af den aktuelle situation."
+        ]
+      ]
+    }
+  },
+  "neuro-nerve-signals": {
+    "sha256": "375d25f5c5ce5123dbc2d4361328ca16882c213063299aae408b763943b28fb3",
+    "steps": {
+      "neuro-synapse": [
+        [
+          84.08,
+          "Stoffet binder til receptorer på den næste celle og ændrer dens aktivitet."
+        ],
+        [
+          92.54,
+          "Et neuron modtager mange påvirkninger."
+        ],
+        [
+          95.02,
+          "En enkelt synapse udløser derfor ikke nødvendigvis et nyt signal."
+        ]
+      ]
+    }
+  },
+  "neuro-stroke-networks": {
+    "sha256": "64c4f7f6ffd69c019addb8c9a740a33fe7285a944ea42780cdc25ac849f812d7",
+    "steps": {
+      "neuro-stroke-posterior": [
+        [
+          99.93,
+          "Svimmelhed alene har mange årsager."
+        ],
+        [
+          105.83,
+          "En kort screening er ikke en udelukkelsestest."
+        ]
+      ]
+    }
+  },
+  "neuro-structure": {
+    "sha256": "094729dddfd6d1594c9f170e149674cff4847c8d1048d3398f83642a4f009593",
+    "steps": {
+      "neuro-lobes": [
+        [
+          63.25,
+          "Frontallappen fortil bidrager til planlægning og bevægelse."
+        ],
+        [
+          73.35,
+          "Temporallappen ved siden har roller i hørelse og hukommelse."
+        ]
+      ]
+    }
+  },
+  "neuro-transient-consciousness": {
+    "sha256": "30c47dec37c1990fbf20b7209689e11224b52384dc11d95c42c0288566a64790",
+    "steps": {
+      "neuro-syncope-standing": [
+        [
+          67.25,
+          "I stående stilling samles mere blod neden for hjertet."
+        ],
+        [
+          88.87,
+          "En svækket patient skal ikke rejses op for at fremprovokere et kollaps."
+        ]
+      ]
+    }
+  },
+  "obs-labour": {
+    "sha256": "dfbe2813a0c65108bea7e2b824e9a994331650aa4de8e363c1ed0c21d2e975da",
+    "steps": {
+      "obs-labour-team": [
+        [
+          69.84,
+          "Aftal, hvem der følger moderen, og hvem der vurderer barnet."
+        ],
+        [
+          80.36,
+          "Fortæl den fødende og ledsageren, hvad der sker."
+        ]
+      ]
+    }
+  },
+  "obs-venous-thrombosis": {
+    "sha256": "58b42b8d6184fbb061971ea60b7b2437a6950dc7bf74be8677e7b8804c43c80e",
+    "steps": {
+      "obs-vte-assessment": [
+        [
+          104.12,
+          "Oplys også nylig operation eller blødning."
+        ],
+        [
+          112.78,
+          "En risikofaktor stiller ikke diagnosen."
+        ]
+      ],
+      "obs-vte-leg": [
+        [
+          52.2,
+          "Let hævelse af begge ben er almindelig i graviditeten."
+        ],
+        [
+          69.68,
+          "Diagnosen kræver målrettet udredning."
+        ]
+      ]
+    }
+  },
+  "operations-cooperation": {
+    "sha256": "72e5d65294de2acf95f47624f683338f3af0c19725dec06f2dc7119c9a2d2d21",
+    "steps": {
+      "operations-cooperation-capacity": [
+        [
+          75.21,
+          "Synliggør den konkrete flaskehals gennem den aftalte meldingsvej."
+        ],
+        [
+          83.59,
+          "Følg fortsat patienten, mens planen tilpasses."
+        ]
+      ],
+      "operations-cooperation-goal": [
+        [
+          13.15,
+          "En redningsplan skal passe til både patientens behov og de tekniske muligheder."
+        ],
+        [
+          17.97,
+          "Del relevante fund, og spørg, hvilke begrænsninger andre ser."
+        ],
+        [
+          26.45,
+          "Et fælles mål betyder ikke, at alle udfører samme opgave."
+        ]
+      ]
+    }
+  },
+  "operations-radio": {
+    "sha256": "88a2aeee67fa7214e43c8f57ec66f41cd5c34ca54a03e0ebf4b25ac4e64013c7",
+    "steps": {
+      "operations-radio-report": [
+        [
+          38.57,
+          "Fremhæv det, der ændrer næste beslutning."
+        ],
+        [
+          41.27,
+          "Du behøver ikke vente på alle detaljer."
+        ]
+      ]
+    }
+  },
+  "operations-triage": {
+    "sha256": "b7d1ec2fb71b133666ea06657ac95129784fc8a93934b7db29748e8ee16ed10b",
+    "steps": {
+      "operations-triage-capacity": [
+        [
+          71.62,
+          "Patientantal alene beskriver ikke belastningen."
+        ],
+        [
+          75.14,
+          "Sværhedsgrad, adgang, personale, udstyr og modtagekapacitet afgør, hvad indsatsen kan løse."
+        ],
+        [
+          82.16,
+          "Meld både behov og begrænsninger tidligt."
+        ],
+        [
+          84.94,
+          "Hvis flere patienter opdages eller hjælp bliver forsinket, kan den samlede prioritering kræve justering."
+        ]
+      ],
+      "operations-triage-purpose": [
+        [
+          13.83,
+          "Triage fordeler opmærksomhed, behandling eller transport efter hastegrad og de ressourcer, der er til rådighed."
+        ],
+        [
+          23.71,
+          "En kategori fortæller ikke hele diagnosen."
+        ]
+      ],
+      "operations-triage-repeat": [
+        [
+          64.14,
+          "Gør ændringen synlig i både melding og dokumentation."
+        ],
+        [
+          67.74,
+          "Et gammelt mærke må ikke skjule et nyt behandlingsbehov."
+        ]
+      ]
+    }
+  },
+  "pharm-airway-inflammation": {
+    "sha256": "4b11ecf2c5124f3da24a7db43e30f682d28e4d30d7440ddccbb93606b31149c1",
+    "steps": {
+      "pharm-airway-response": [
+        [
+          91.87,
+          "Tale, luftpassage, respirationsarbejde og kontakt viser noget om patientens respons."
+        ],
+        [
+          99.29,
+          "Puls alene kan ikke afgøre, om luftvejen er blevet bedre."
+        ]
+      ]
+    }
+  },
+  "pharm-fibrin-balance": {
+    "sha256": "b2f6cb7cc7547860b2ab9b52aca8e223c7bfdfdab4a892790bbaf8b9e21a3aaa",
+    "steps": {
+      "pharm-fibrin-breakdown": [
+        [
+          33.45,
+          "Kroppen regulerer nedbrydningen af fibrin."
+        ],
+        [
+          36.37,
+          "Plasminogen kan aktiveres til plasmin, som spalter fibrin."
+        ]
+      ]
+    }
+  },
+  "pharm-half-life": {
+    "sha256": "fc07d6e82128c39ed3b74b05b0779cce93c3e483c50532d09e96c5cc81f5e40b",
+    "steps": {
+      "pharm-half-accumulation": [
+        [
+          41.52,
+          "Koncentrationen kan stige over de første doser."
+        ],
+        [
+          51.08,
+          "Koncentrationen kan stadig svinge mellem doserne."
+        ]
+      ]
+    }
+  },
+  "pharm-pain-sedation": {
+    "sha256": "3bea0cbc45726f60e7cbdf303728aad4c525c09521f2074928fcce61a8fe6e89",
+    "steps": {
+      "pharm-pain-different-goals": [
+        [
+          43.76,
+          "Spørg til smerte, når patienten kan svare, og vurder kontakt og respiration særskilt."
+        ],
+        [
+          49.44,
+          "En stille patient kan have behov for yderligere vurdering af både smerte og vitale funktioner."
+        ]
+      ],
+      "pharm-pain-signals": [
+        [
+          22.17,
+          "Smerte er patientens oplevelse og påvirkes også af blandt andet erfaring og situation."
+        ],
+        [
+          27.87,
+          "Manglende tale eller bevægelse beviser derfor ikke, at patienten er smertefri."
+        ]
+      ]
+    }
+  },
+  "pharm-psychotropics": {
+    "sha256": "f3f92797b784f17149c40a9645f15ccf3f405c36008828d8a48c4c302a5e5dc9",
+    "steps": {
+      "pharm-psych-serotonin": [
+        [
+          55.52,
+          "En patient i behandling med sertralin har fået tramadol mod smerter."
+        ],
+        [
+          70.12,
+          "Fortæl, hvornår medicinen blev ændret, og hvornår symptomerne begyndte."
+        ]
+      ],
+      "pharm-psych-ssri": [
+        [
+          27.45,
+          "Sertralin hæmmer denne genoptagelse."
+        ],
+        [
+          30.23,
+          "Kvalme er en hyppig bivirkning."
+        ]
+      ]
+    }
+  },
+  "pharm-safe-administration": {
+    "sha256": "bd8ed27f45c6091f07712f4b0b4fc1931230ee60a9ba4993283483193ccdaf70",
+    "steps": {
+      "pharm-safety-follow-up": [
+        [
+          102.16,
+          "Overlever respons og afvigelser, ikke kun at medicinen er givet."
+        ],
+        [
+          111.8,
+          "En ekstra dosis er ikke automatisk den rigtige løsning."
+        ]
+      ],
+      "pharm-safety-order": [
+        [
+          22.79,
+          "Allergier og relevante patientforhold er en del af vurderingen."
+        ],
+        [
+          30.93,
+          "En matematisk korrekt beregning gør ikke en uklar ordination sikker."
+        ]
+      ]
+    }
+  },
+  "psy-contact": {
+    "sha256": "9066e7ed35f4368e210cc63fd7c9beabc8fd6b8793cce4970c3f635b04b0b5db",
+    "steps": {
+      "psy-contact-next": [
+        [
+          76.08,
+          "Undgå trusler, diskussion om hvem der har ret og løfter, du ikke kan holde."
+        ],
+        [
+          80.82,
+          "Hvis kontakten ikke er tilstrækkelig, søges relevant faglig hjælp."
+        ]
+      ]
+    }
+  },
+  "psy-suicide": {
+    "sha256": "69e773ab958ef8e08979986b24a7421996d6902372311ba5f5fb9be12c8722ca",
+    "steps": {
+      "psy-suicide-support": [
+        [
+          82.21,
+          "Spørg til personer, strategier og en eventuel kriseplan, som faktisk kan hjælpe nu."
+        ],
+        [
+          88.05,
+          "Inddrag relevant støtte i samarbejde med patienten og inden for gældende rammer."
+        ]
+      ]
+    }
+  },
+  "psy-symptoms": {
+    "sha256": "774ef8826f8d839b20be5fa45b403655e64a350d622e9b7cb61aa680abcc432f",
+    "steps": {
+      "psy-symptoms-perception": [
+        [
+          22.93,
+          "Oplevelsen kan føles virkelig for personen."
+        ],
+        [
+          30.73,
+          "Selve oplevelsen fastlægger derfor ikke en bestemt diagnose."
+        ]
+      ]
+    }
+  },
+  "renal-hormonal-control": {
+    "sha256": "39127b1086713d840def04387b9138364e139f6957c91fb1ad005a352914e699",
+    "steps": {
+      "renal-hormones-illness": [
+        [
+          92.96,
+          "Et hormonelt svar kan begrænse yderligere tab, men kan ikke erstatte mistet væske eller fjerne en afløbshindring."
+        ],
+        [
+          99.96,
+          "Fortsat belastning kan derfor overstige kompensationen."
+        ]
+      ]
+    }
+  },
+  "renal-urology": {
+    "sha256": "308a6b079dab9efb1cb7b9205bffc8596aed16c26935034a9ef798bd8061df07",
+    "steps": {
+      "renal-uro-prostate": [
+        [
+          30.96,
+          "En godartet forstørrelse af prostata kan klemme urinrøret sammen."
+        ],
+        [
+          44.06,
+          "Også svag sammentrækning af blæren kan give retention."
+        ]
+      ]
+    }
+  },
+  "research-descriptive-spread": {
+    "sha256": "ab320acb14ef45ea5224cbccb134053170e5b6e3585e66dcb46fed90238ab282",
+    "steps": {
+      "research-spread-iqr": [
+        [
+          42.11,
+          "Nedre kvartil Q1 og øvre kvartil Q3 afgrænser den midterste halvdel."
+        ],
+        [
+          57.65,
+          "Andre beregningsmetoder kan give lidt andre kvartiler."
+        ]
+      ],
+      "research-spread-sd": [
+        [
+          74.31,
+          "SD har samme enhed som målingerne."
+        ],
+        [
+          77.03,
+          "SD på 0 betyder ens værdier."
+        ]
+      ]
+    }
+  },
+  "research-improvement": {
+    "sha256": "81e9b2141b1ea059ca5f63f92cfc03c8050b71dfc3df357ba59710249704680b",
+    "steps": {
+      "research-improvement-aim": [
+        [
+          13.95,
+          "Et forbedringsmål beskriver, hvad der skal ændres, for hvem og hvornår. 'Bedre overlevering' er svært at måle."
+        ],
+        [
+          21.25,
+          "Et simulationsteam kan eksempelvis undersøge, om flere overleveringer får en tydelig plan for næste handling."
+        ]
+      ],
+      "research-improvement-variation": [
+        [
+          47.23,
+          "Sammenlign flere målinger over tid med samme definition."
+        ],
+        [
+          58.47,
+          "Hvis næste handling bliver tydeligere, men kritiske oplysninger forsvinder, skal løsningen justeres."
+        ]
+      ]
+    }
+  },
+  "research-numbers": {
+    "sha256": "9b8474ad7cc687896d432cee86bd86e32c756b996fe7e29fb4a32f4b3e83cb12",
+    "steps": {
+      "research-numbers-nnt": [
+        [
+          76.0,
+          "NNT fortæller ikke, hvem der får gavn, og beskriver ikke skadevirkninger."
+        ],
+        [
+          80.76,
+          "En ændret patientgruppe eller opfølgningstid kan ændre tallet."
+        ]
+      ]
+    }
+  },
+  "research-question": {
+    "sha256": "ecd38cf4937929777a2661b614d93073d314a25543e00323dc2f248b630db3fe",
+    "steps": {
+      "research-question-source": [
+        [
+          55.62,
+          "En lærebog kan forklare fysiologi."
+        ],
+        [
+          62.44,
+          "Et flot diagram eller mange referencer gør ikke automatisk en påstand korrekt."
+        ]
+      ]
+    }
+  },
+  "research-safety": {
+    "sha256": "e080dae03c07226a12fb42426164c382cd2a1676cb662d004f04be85194e06db",
+    "steps": {
+      "research-safety-nearmiss": [
+        [
+          33.07,
+          "En forveksling, der opdages før administration, kan vise en sårbar arbejdsgang."
+        ],
+        [
+          38.15,
+          "Fravær af skade betyder ikke, at der ikke er noget at lære."
+        ]
+      ],
+      "research-safety-patient": [
+        [
+          20.89,
+          "En rapport til læring kan aldrig stå i stedet for det."
+        ],
+        [
+          24.19,
+          "Journal, overlevering og UTH-rapport har forskellige formål."
+        ]
+      ]
+    }
+  },
+  "research-sampling-uncertainty": {
+    "sha256": "13e16613b0aadc3bfc2a786f89f125466ef27d70b13cbc9727b89debe389e619",
+    "steps": {
+      "research-sampling-effect": [
+        [
+          94.27,
+          "Intervallet rummer både længere tid, ingen forskel og kortere tid."
+        ],
+        [
+          102.09,
+          "Betydningen afhænger også af kvaliteten af den udførte opgave."
+        ]
+      ]
+    }
+  },
+  "resp-airway-structure": {
+    "sha256": "7dfab6c7f62817a462758a08bb154c623bc17c7f9c9d97b1321b637e12e5ebab",
+    "steps": {
+      "resp-airway-branches": [
+        [
+          31.95,
+          "Luftrøret deler sig i to hovedbronkier."
+        ],
+        [
+          35.19,
+          "Grenene bliver til mindre bronkier og bronkioler."
+        ],
+        [
+          39.17,
+          "De ledende luftveje varmer, fugter og renser luften."
+        ],
+        [
+          44.15,
+          "Brusk støtter luftrøret og bronkierne."
+        ],
+        [
+          46.89,
+          "Bronkiolerne har ikke brusk."
+        ]
+      ],
+      "resp-airway-observation": [
+        [
+          100.46,
+          "Tale viser, at luft passerer stemmebåndene lige nu."
+        ],
+        [
+          107.0,
+          "Tale siger ikke i sig selv noget om gasudvekslingen."
+        ],
+        [
+          116.04,
+          "Læg mærke til korte sætninger, øget arbejde og ændringer undervejs."
+        ]
+      ],
+      "resp-airway-route": [
+        [
+          11.29,
+          "Næse eller mund → svælg."
+        ],
+        [
+          15.51,
+          "Luften passerer strubehovedet og fortsætter ned i luftrøret."
+        ],
+        [
+          20.81,
+          "Stemmebåndene sidder i strubehovedet."
+        ],
+        [
+          27.13,
+          "Synkning beskytter indgangen til de nedre luftveje."
+        ]
+      ],
+      "resp-alveolar-surface": [
+        [
+          56.21,
+          "Alveoler er små luftfyldte rum omgivet af kapillærer."
+        ],
+        [
+          60.17,
+          "En tynd væg giver gasserne kort vej mellem luft og blod."
+        ],
+        [
+          66.37,
+          "Ilt går fra alveolen til blodet."
+        ],
+        [
+          69.77,
+          "CO₂ går fra blodet til alveolen og ud ved udånding."
+        ]
+      ],
+      "resp-pleura-layers": [
+        [
+          79.23,
+          "Lungehinden har to blade."
+        ],
+        [
+          81.33,
+          "Ét blad på lungen og ét langs brystvæggens inderside."
+        ],
+        [
+          84.75,
+          "En tynd væskefilm mindsker friktionen."
+        ],
+        [
+          88.9,
+          "Bladene hjælper lungen med at følge brystkassen."
+        ]
+      ]
+    }
+  },
+  "resp-effective-ventilation": {
+    "sha256": "52b71dac69a165702fb3fded3f3f2b1571e4d154f6f8be4116b852488313e519",
+    "steps": {
+      "resp-ventilation-observation": [
+        [
+          102.99,
+          "Beskriv frekvens, dybde og mønster hver for sig."
+        ],
+        [
+          106.81,
+          "Regnestykket hjælper os med at forstå mekanismen."
+        ]
+      ]
+    }
+  },
+  "resp-gas-exchange": {
+    "sha256": "b9b8d1c97570c4ead2a8015892dd944edf48bf281935df37ebd7214771e2cd73",
+    "steps": {
+      "resp-diffusion-gradient": [
+        [
+          20.19,
+          "Hver gas i en blanding bidrager med en del af det samlede tryk."
+        ],
+        [
+          29.71,
+          "Kuldioxid følger sin egen trykforskel."
+        ]
+      ]
+    }
+  },
+  "resuscitation-cpr-quality": {
+    "sha256": "c703c0a0f4128337299a5d16686f98237af4f0e12d63280e12199f99eb65cf96",
+    "steps": {
+      "resuscitation-quality-compression": [
+        [
+          45.68,
+          "For højt tempo kan gøre det svært at holde god dybde og slip."
+        ],
+        [
+          49.4,
+          "Øv kombinationen med praktisk feedback."
+        ],
+        [
+          52.22,
+          "Et korrekt frekvenstal dokumenterer ikke alene god HLR."
+        ]
+      ],
+      "resuscitation-quality-purpose": [
+        [
+          16.41,
+          "Ventilation tilfører luft til gasudvekslingen."
+        ],
+        [
+          29.21,
+          "En tilsluttet monitor kan ikke erstatte denne indsats."
+        ]
+      ],
+      "resuscitation-quality-recoil": [
+        [
+          62.25,
+          "Bevar kontakten med hænderne."
+        ],
+        [
+          64.49,
+          "Planlæg opgaver og skift, så kompressionerne afbrydes mindst muligt."
+        ]
+      ]
+    }
+  },
+  "resuscitation-recognition": {
+    "sha256": "dd1479333eb15b2e1a662cc900d2a33186b67c2cb8c054f407422a26a446c3e1",
+    "steps": {
+      "resuscitation-recognition-response": [
+        [
+          14.41,
+          "Sørg for sikker adgang, og undersøg respons."
+        ],
+        [
+          17.67,
+          "En voksen, der ikke reagerer, kræver straks hjælp."
+        ],
+        [
+          24.61,
+          "I et professionelt team aktiveres den relevante hjælp."
+        ]
+      ]
+    }
+  },
+  "skin-burns": {
+    "sha256": "278306b9b559860c86606a5174588b19b5f25e66c3506117a5bf57e05049adbc",
+    "steps": {
+      "skin-burns-circumferential": [
+        [
+          116.3,
+          "En dyb forbrænding går hele vejen rundt om håndleddet."
+        ],
+        [
+          119.57,
+          "Hånden hæver, og fingrene bliver køligere med nedsat følesans."
+        ]
+      ],
+      "skin-burns-depth": [
+        [
+          16.15,
+          "En overfladisk skade er begrænset til epidermis."
+        ],
+        [
+          19.77,
+          "Ved en dermal skade er også en del af dermis ramt."
+        ],
+        [
+          23.61,
+          "Ved fuldhudsskade er hele dermis ødelagt."
+        ],
+        [
+          27.27,
+          "Skaden kan nå ned i underhuden eller dybere."
+        ],
+        [
+          35.37,
+          "Det samme sår kan rumme flere dybder."
+        ]
+      ],
+      "skin-burns-extent": [
+        [
+          90.0,
+          "Dermale og dybere skader tæller med i forbrændt kropsareal."
+        ],
+        [
+          95.6,
+          "Ren epidermal rødme tæller ikke med."
+        ],
+        [
+          99.2,
+          "Børn og voksne har forskellige kropsproportioner."
+        ],
+        [
+          105.84,
+          "Selv en lille skade på en hånd eller et led kan true funktionen."
+        ]
+      ],
+      "skin-burns-fluid": [
+        [
+          67.57,
+          "Inflammation kan gøre små kar mere gennemtrængelige."
+        ],
+        [
+          73.03,
+          "Væske i vævet kan give hævelse og mindske cirkulerende volumen."
+        ],
+        [
+          80.59,
+          "En ødelagt hudbarriere øger tabet af vand og varme."
+        ]
+      ],
+      "skin-burns-sensation": [
+        [
+          41.31,
+          "En overfladisk dermal skade kan give blærer og stærke smerter."
+        ],
+        [
+          49.93,
+          "En dyb skade kan være tør med nedsat følesans."
+        ],
+        [
+          57.03,
+          "Smerte alene fortæller ikke, hvor dyb skaden er."
+        ]
+      ]
+    }
+  },
+  "skin-injury": {
+    "sha256": "8f925925a094e8c5f8eb0ae7eed2bf6ecf875ecb6acdeb857bb119464e1541c6",
+    "steps": {
+      "skin-injury-course": [
+        [
+          93.52,
+          "Den friske hudafskrabning er rød og øm ved kanten."
+        ],
+        [
+          97.68,
+          "Skaden er kun få minutter gammel."
+        ]
+      ],
+      "skin-injury-inflammation": [
+        [
+          39.99,
+          "Beskadigede celler og immunceller frigiver signalstoffer."
+        ],
+        [
+          43.71,
+          "Øget blodtilførsel kan give rødme og varme."
+        ],
+        [
+          48.65,
+          "Mere gennemtrængelige kar kan give hævelse."
+        ],
+        [
+          56.93,
+          "Inflammation kan opstå uden infektion."
+        ]
+      ],
+      "skin-injury-repair": [
+        [
+          67.28,
+          "Blodplader og fibrin begrænser blødningen."
+        ],
+        [
+          70.76,
+          "Immunceller rydder op, mens nye celler dækker såret."
+        ],
+        [
+          76.18,
+          "Helingens faser overlapper."
+        ],
+        [
+          82.18,
+          "Reparation kræver ilt, næring og levende celler."
+        ],
+        [
+          86.2,
+          "Dårlig blodforsyning, tryk og infektion kan hæmme helingen."
+        ]
+      ],
+      "skin-injury-structures": [
+        [
+          14.43,
+          "En åbning i huden svækker barrieren."
+        ],
+        [
+          17.33,
+          "Skadede kar kan give blødning."
+        ],
+        [
+          21.49,
+          "Skadede nervefibre kan ændre følesansen."
+        ],
+        [
+          25.13,
+          "Sårets størrelse afslører ikke, hvad der er ramt."
+        ],
+        [
+          36.07,
+          "Spørg til funktion, ikke kun til smerte."
+        ]
+      ]
+    }
+  },
+  "skin-layers": {
+    "sha256": "5e54bf3637c5c1dd71141a5b16bb07aeab0b85dba0b282bed7ec09a700833bdd",
+    "steps": {
+      "skin-layers-dermis": [
+        [
+          60.3,
+          "Læderhuden ligger under overhuden."
+        ],
+        [
+          63.99,
+          "Kollagen giver styrke, og elastiske fibre giver efter."
+        ],
+        [
+          70.83,
+          "Her findes kar, nerver, kirtler og hårsække."
+        ],
+        [
+          76.13,
+          "Den øverste del danner små fremspring mod overhuden."
+        ],
+        [
+          80.73,
+          "Det dybere lag har tættere bindevæv."
+        ]
+      ],
+      "skin-layers-epidermis": [
+        [
+          36.25,
+          "Overhuden består af flerlaget epitel."
+        ],
+        [
+          40.09,
+          "Nye celler dannes dybt og bevæger sig mod overfladen."
+        ],
+        [
+          43.93,
+          "Keratinrige celler og fedtstoffer danner en barriere."
+        ],
+        [
+          51.21,
+          "Overhuden har ingen egne blodkar."
+        ],
+        [
+          53.83,
+          "Ilt og næring diffunderer op fra dermis."
+        ]
+      ],
+      "skin-layers-locate": [
+        [
+          113.66,
+          "Brug strukturernes placering til at genkende laget."
+        ],
+        [
+          116.72,
+          "Farverne i illustrationen er kun en hjælp."
+        ]
+      ],
+      "skin-layers-subcutis": [
+        [
+          91.64,
+          "Underhuden forbinder huden med dybere væv."
+        ],
+        [
+          96.44,
+          "Fedt isolerer, dæmper tryk og lagrer energi."
+        ],
+        [
+          100.9,
+          "Kar og nerver passerer gennem området."
+        ],
+        [
+          103.74,
+          "Selve huden består af epidermis og dermis."
+        ]
+      ],
+      "skin-layers-tissues": [
+        [
+          16.87,
+          "Epitel danner overfladen."
+        ],
+        [
+          18.99,
+          "Bindevæv giver støtte og styrke."
+        ],
+        [
+          21.27,
+          "Nervevæv formidler sanseindtryk."
+        ],
+        [
+          23.61,
+          "Glatte muskler rejser hår og ændrer blodkarrenes diameter."
+        ],
+        [
+          28.07,
+          "En skade kan ramme flere funktioner på én gang."
+        ]
+      ]
+    }
+  },
+  "skin-sensation": {
+    "sha256": "abff8783e023857c3530400133836001716ff33e0fe6979d366b67177216163f",
+    "steps": {
+      "skin-sensation-blood-flow": [
+        [
+          43.18,
+          "Blodet bringer varme fra kroppens indre til huden."
+        ],
+        [
+          49.14,
+          "Udvidede kar kan øge varmeafgivelsen."
+        ],
+        [
+          56.18,
+          "I kulde kan karrene trække sig sammen og begrænse varmetabet."
+        ],
+        [
+          63.51,
+          "Hudtemperatur og kernetemperatur er ikke det samme."
+        ]
+      ],
+      "skin-sensation-interpret": [
+        [
+          87.58,
+          "Knyt hudfundet til en mulig mekanisme."
+        ],
+        [
+          90.84,
+          "Det samme fund kan have flere forklaringer."
+        ]
+      ],
+      "skin-sensation-nerves": [
+        [
+          15.37,
+          "Huden registrerer bl.a. berøring, tryk, temperatur og vævsskade."
+        ],
+        [
+          24.59,
+          "Frie nerveender ligger tæt ved overfladen."
+        ],
+        [
+          27.65,
+          "Andre receptorer ligger dybere i huden."
+        ],
+        [
+          31.4,
+          "Påvirkning kan sende nerveimpulser mod centralnervesystemet."
+        ],
+        [
+          36.06,
+          "Nedsat følesans viser ikke alene, hvor skaden sidder."
+        ]
+      ],
+      "skin-sensation-sweat": [
+        [
+          68.72,
+          "Sved føres gennem en udførselsgang til overfladen."
+        ],
+        [
+          73.7,
+          "Fordampning optager varme fra huden."
+        ],
+        [
+          79.76,
+          "Høj luftfugtighed kan begrænse fordampningen."
+        ],
+        [
+          82.5,
+          "Våd hud er ikke nødvendigvis tegn på effektiv afkøling."
+        ]
+      ]
+    }
+  },
+  "tox-systematic-assessment": {
+    "sha256": "a332226199d536b524c31d5282676c034f756c87991fb40347173d780d93ac88",
+    "steps": {
+      "tox-assessment-exposure": [
+        [
+          13.77,
+          "Stoffer kan optages gennem tarm, luftveje, hud eller injektion."
+        ],
+        [
+          30.35,
+          "Et lille synligt fund fortæller ikke nødvendigvis hele historien."
+        ]
+      ]
+    }
+  },
+  "tox-toxidromes": {
+    "sha256": "408a06b00ee9fc4d728426ac1784d73fd9addd87f683090061fcfe52e30a71af",
+    "steps": {
+      "tox-pattern-definition": [
+        [
+          16.93,
+          "Kontakt, pupiller, hud, temperatur og vitale funktioner ses sammen."
+        ],
+        [
+          24.99,
+          "Flere stoffer, tidspunktet og patientens sygdomme kan ændre eller sløre det."
+        ]
+      ]
+    }
+  },
+  "transport-bariatric": {
+    "sha256": "15d9c3e1ff264eb7f2d66e984dcf245aea738b268d8b92dc8f4100a0de162317",
+    "steps": {
+      "transport-bariatric-person": [
+        [
+          15.67,
+          "Svær overvægt beskriver ikke i sig selv patientens mobilitet eller behov for hjælp."
+        ],
+        [
+          31.13,
+          "Patientens egne erfaringer er en del af planlægningen."
+        ]
+      ],
+      "transport-bariatric-pressure": [
+        [
+          86.15,
+          "En angivet kapacitet siger ikke, at formen passer til patienten."
+        ],
+        [
+          96.57,
+          "Tilpas planen, hvis patienten ikke tåler stillingen eller fastgørelsen."
+        ]
+      ]
+    }
+  },
+  "transport-ergonomics": {
+    "sha256": "6079c77be68398987d31d26b62e1f0728198eb55bc3a08dffdb64771f07bbff2",
+    "steps": {
+      "transport-ergo-distance": [
+        [
+          19.53,
+          "Foroverbøjning eller vrid kan gøre opgaven mere belastende."
+        ],
+        [
+          23.05,
+          "Skab plads og tilpas arbejdshøjden, når det er muligt."
+        ]
+      ],
+      "transport-ergo-friction": [
+        [
+          45.32,
+          "Metode og udstyr skal passe til patient og omgivelser."
+        ],
+        [
+          48.94,
+          "Oplæring og samarbejde er stadig nødvendige."
+        ]
+      ]
+    }
+  },
+  "transport-safe-movement": {
+    "sha256": "f5caa52ee881f5f925d3f8011331e14300760c50a274a085fa792297d7e72852",
+    "steps": {
+      "transport-move-patient": [
+        [
+          20.69,
+          "Smerte, svimmelhed, sygdom og medicin kan ændre balance og evnen til at samarbejde."
+        ],
+        [
+          30.47,
+          "At patienten gik ind tidligere, beviser ikke, at samme metode er sikker nu."
+        ]
+      ]
+    }
+  },
+  "trauma-head": {
+    "sha256": "210f00e8749da51aae1673c4acab5bd171557120ab3c7fabcf858089930c84f8",
+    "steps": {
+      "trauma-head-history": [
+        [
+          72.07,
+          "Spørg til antikoagulation og tidligere sygdom."
+        ],
+        [
+          75.25,
+          "Overlever den første vurdering og ændringerne siden."
+        ]
+      ]
+    }
+  },
+  "trauma-mechanisms": {
+    "sha256": "81be0512901c5df6ab4960ff69c49eb37486b75eaadeef6f98c6d552f22fb07c",
+    "steps": {
+      "trauma-mechanism-blast": [
+        [
+          53.79,
+          "Trykbølgen kan skade luftfyldte organer."
+        ],
+        [
+          61.16,
+          "Varme og røg kan optræde samtidig."
+        ],
+        [
+          63.82,
+          "Beskriv den konkrete eksponering."
+        ]
+      ]
+    }
+  },
+  "trauma-thorax": {
+    "sha256": "6553904e95984658dd6ae9d7082c9d3185d2d0ff57d8e45282ff433d2d4e855c",
+    "steps": {
+      "trauma-thorax-normal": [
+        [
+          19.31,
+          "Mellem bladene findes normalt et meget tyndt væskelag."
+        ],
+        [
+          23.15,
+          "Trykforholdene hjælper lungen med at følge brystkassens udvidelse."
+        ]
+      ]
+    }
+  }
+}

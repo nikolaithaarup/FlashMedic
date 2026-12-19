@@ -42,13 +42,13 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
   steps: StepRegionMap;
   timeline: LessonTimeline;
   introduction: string;
-  renderStep: (id: string, regions: readonly string[] | undefined, mode: LessonTextMode, point: string) => ReactNode;
+  renderStep: (id: string, regions: readonly string[] | undefined, mode: LessonTextMode, points: readonly string[]) => ReactNode;
   onClose: () => void;
 }) {
   const controls = useRef<LessonAudioControls>(null);
   const [cue, setCue] = useState<LessonHighlight | null>(null);
   const [textMode, setTextMode] = useLessonTextMode();
-  const [point, setPoint] = useState("");
+  const [points, setPoints] = useState<readonly string[]>([]);
   const [caption, setCaption] = useState("");
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
@@ -76,7 +76,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
     footer={<LessonAudio controls={controls} topicId={id} playbackUrl={mediaBase + "/" + id + ".mp3"}
       reviewedTimeline={timeline} steps={steps} currentStepId={step} onHighlight={setCue} onCaption={setCaption} onRead={close}
       onEnded={() => { setEnded(true); setOpening(false); }} onError={value => { setError(value); if (value) setOpening(false); }}
-      textMode={textMode} onTextMode={setTextMode} onPoint={setPoint} visible={started && !ended && !opening}
+      textMode={textMode} onTextMode={setTextMode} onPoints={setPoints} visible={started && !ended && !opening}
       renderFooter={(buttons, seekPanel) => <View style={s.footer}>
         {seekPanel}
         <View style={s.row}>
@@ -97,7 +97,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
       {error ? <Text style={s.text} accessibilityLiveRegion="polite">{error}</Text> : null}
       {!started || !cue && !ended
         ? <Text style={s.text}>{introduction}</Text>
-        : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions, ended ? "full" : textMode, point)}</View>}
+        : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions, ended ? "full" : textMode, points)}</View>}
       {caption ? <Text style={s.caption}>{caption}</Text> : null}
     </View> : null}
     {opening && <LessonOpening readClock={() => controls.current?.clock() ?? 0}

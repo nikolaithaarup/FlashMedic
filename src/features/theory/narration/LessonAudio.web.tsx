@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
 import { guidedHeartId, lessonPlaybackUrl, mediaBase } from "./batchPreview";
 import { captionAt, highlightAt, parseLessonTimeline, type LessonCue, type LessonTimeline } from "./batchTimeline";
-import { diagramAt, heartPointAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
+import { diagramAt, heartPointsAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
 import { lessonTextLabels, nextLessonTextMode } from "./presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
-import { reviewedPointAt } from "./reviewedPoints";
+import { reviewedPointsAt } from "./reviewedPoints";
 import type { LessonAudioProps } from "./LessonAudio";
 
 // Only this guided route uses the padded copy. The standalone heart pilot
@@ -39,7 +39,7 @@ export function LessonAudio(props: LessonAudioProps) {
   return url ? <AudioControls {...props} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
-function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoint, renderFooter }: LessonAudioProps & { url: string }) {
+function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);
   const [requested, setRequested] = useState(false);
@@ -50,6 +50,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
   const [rateIndex, setRateIndex] = useState(1);
   const rate = playbackRates[rateIndex];
   const audio = useRef<HTMLAudioElement>(null);
+  const lastPoints = useRef<readonly string[]>([]);
   const lastCue = useRef<LessonCue | null>(null);
   const lastDiagram = useRef<ReturnType<typeof diagramAt> | undefined>(undefined);
   const active = useRef(false);
@@ -125,7 +126,13 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
       onHighlight(cue && diagram ? { ...cue, heartDiagram: diagram } : cue);
     }
     onCaption(valid && captions ? captionAt(timeline, time) : "");
-    onPoint?.(valid && cue ? heart ? heartPointAt(time - heartOpeningLead, cue.heartStage) : reviewedPointAt(topicId, timeline, cue, time) : "");
+    const points = valid && cue
+      ? heart ? heartPointsAt(time - heartOpeningLead, cue.heartStage) : reviewedPointsAt(topicId, timeline, cue, time)
+      : [];
+    if (points.length !== lastPoints.current.length || points.some((point, index) => point !== lastPoints.current[index])) {
+      lastPoints.current = points;
+      onPoints?.(points);
+    }
   }
   useEffect(() => { sync(); }, [timeline, captions]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -138,7 +145,9 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     lastDiagram.current = undefined;
     onHighlight(null);
     onCaption("");
-    onPoint?.("");
+    lastPoints.current = [];
+    onPoints?.(lastPoints.current);
+    onPlaybackActive?.(false);
     setPanel(null);
   }
 
@@ -149,6 +158,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     const attempt = ++playAttempt.current;
     finish.current = false;
     active.current = true;
+    onPlaybackActive?.(true);
     setRequested(true);
     onError("");
     if (element.getAttribute("src") !== url) element.src = url;
@@ -177,12 +187,14 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
 
   function skip(direction: 1 | -1) {
     const element = audio.current;
-    if (!element || !timeline || !active.current || !lastCue.current) return false;
+    if (!element || !timeline || !active.current) return false;
     const same = (cue: LessonCue, other: LessonCue) => heart ? cue.heartStage === other.heartStage : cue.stepId === other.stepId;
-    const index = timeline.cues.indexOf(lastCue.current);
+    pendingStep.current = undefined;
+    const current = lastCue.current ?? timeline.cues.find(cue => cue.stepId === currentStepId) ?? timeline.cues[0];
+    const index = timeline.cues.indexOf(current);
     const target = direction > 0
-      ? timeline.cues.slice(index + 1).find(cue => !same(cue, lastCue.current!))
-      : timeline.cues.slice(0, index).reverse().find(cue => !same(cue, lastCue.current!));
+      ? timeline.cues.slice(index + 1).find(cue => !same(cue, current))
+      : timeline.cues.slice(0, index).reverse().find(cue => !same(cue, current));
     if (target) {
       element.currentTime = timeline.cues.find(cue => same(cue, target))!.start;
       sync();

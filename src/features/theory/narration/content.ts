@@ -96,16 +96,9 @@ const heartPoints: Partial<Record<HeartStageId, readonly (readonly [number, stri
   purkinje: [[59.37, "Purkinjefibrene fordeler impulsen."], [65.19, "Kamrenes elektriske aktivering er hurtig og koordineret."]],
   contraction: [[73.41, "Først: elektrisk aktivering."], [77.6, "Derefter: sammentrækning."], [79.36, "Den elektriske impuls er signalet."], [82.56, "Sammentrækningen er det mekaniske arbejde."]],
 };
-export function heartPointAt(time: number, stage?: HeartStageId) {
-  if (!stage) return "";
-  let point = "";
-  for (const [start, text] of heartPoints[stage] ?? []) {
-    if (time < start) break;
-    point = text;
-  }
-  return point;
+export function heartPointsAt(time: number, stage?: HeartStageId) {
+  return (stage ? heartPoints[stage] ?? [] : []).filter(([start]) => time >= start).map(([, text]) => text);
 }
-
 export const previewMode = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true"
   ? process.env.EXPO_PUBLIC_NARRATION_MODE : undefined;
 export const heartNarrationSource: NarrationSourceResolver | undefined =
