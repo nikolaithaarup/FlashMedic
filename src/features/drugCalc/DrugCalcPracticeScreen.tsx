@@ -4,10 +4,10 @@ import {shortTopicNames} from "./drugCalcMenu";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import CaseScale from '../patientCases/CaseScale';
 import SyringeExercise from './SyringeExercise';
+import { practiceErrorHint } from "./drugCheckModel";
 import {evaluateDrugResponse,readDrugResponse,parseDrugNumber} from './drugCalcVariants';
 
 import {
-  Borders,
   ColorTokens,
   Radii,
   Spacing,
@@ -46,6 +46,7 @@ type Props = {
   onCheckAnswer: () => void;
   onNextQuestion: () => void;
   onBack: () => void;
+  backLabel?: string;
   availableTopics: TopicMeta[];
   selectedTopics: DrugCalcTopic[];
   setSelectedTopics: React.Dispatch<React.SetStateAction<DrugCalcTopic[]>>;
@@ -70,6 +71,7 @@ export function DrugCalcPracticeScreen({
   onCheckAnswer,
   onNextQuestion,
   onBack,
+  backLabel = "Tilbage til træning",
   availableTopics,
   selectedTopics,
   setSelectedTopics,
@@ -110,11 +112,12 @@ export function DrugCalcPracticeScreen({
       contentContainerStyle={styles.content}
       keyboardAware
       scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}
+      scrollToTopKey={currentDrugQuestion?.id}
       testID="drug-calc-practice-screen"
     >
       <StatusBar style="light" />
       <ToolPageHeader compact
-        backLabel="Tilbage til Lægemiddelregning"
+        backLabel={backLabel}
         onBack={onBack}
           title="Træn beregninger"
       />
@@ -148,7 +151,7 @@ export function DrugCalcPracticeScreen({
           </>
       </Accordion>
 
-      {hasStarted ? <Text testID="drug-question-number" style={styles.changeHint}>Opgave {questionNumber} · Træn så længe du vil</Text> : null}
+      {hasStarted ? <Text testID="drug-question-number" style={styles.changeHint}>Opgave {questionNumber} · Fiktivt eksempel. Følg lokale instrukser i praksis.</Text> : null}
       {currentDrugQuestion ? (
         <>
           <Surface presentation="flat" style={styles.section}>
@@ -177,6 +180,7 @@ export function DrugCalcPracticeScreen({
                   : "Gennemgå beregningen"
               }
               tone={drugAnswerStatus === "correct" ? "success" : "danger"}
+              message={drugAnswerStatus === "incorrect" ? practiceErrorHint(currentDrugQuestion, drugAnswer) : undefined}
               value={`${formatDrugAnswer(currentDrugQuestion)} ${currentDrugQuestion.unit}`}
             >
               {fields?.map((f,i)=><ResultRow key={i} label={f.label} value={f.answer.toLocaleString('da-DK',{maximumFractionDigits:f.decimals})+' '+f.unit}/>)}
@@ -213,7 +217,7 @@ export function DrugCalcPracticeScreen({
                   onNextQuestion();
                 }}
               />
-              <SecondaryButton label="Tilbage til Lægemiddelregning" onPress={onBack} />
+              <SecondaryButton label={backLabel} onPress={onBack} />
             </View>
           ) : null}
         </>

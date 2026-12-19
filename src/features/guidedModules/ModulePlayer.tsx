@@ -1,0 +1,229 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Feather } from "@expo/vector-icons";
+import { Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ColorTokens as C } from "../../../constants/theme";
+import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../ui/primitives";
+import { SlidePanel } from "../../ui/SlidePanel";
+import { GasPrintout } from "../bloodGasTraining/GasPrintout";
+import { DrugCheck } from "../drugCalc/DrugCheck";
+import { DrugVisual } from "../drugCalc/DrugVisual";
+import type { Answer } from "../patientCases/caseEngine";
+import { LearningQuestionView } from "../theory/learning/Question";
+import { ProgressCircle } from "../theory/learning/ProgressCircle";
+import type { useProgressRecord } from "../theory/learning/useLearningProgress";
+import { checkResult, resumeIndex } from "./course";
+import type { GuidedLesson, GuidedStep } from "./types";
+
+type Props = {
+  moduleTitle: string;
+  lesson: GuidedLesson;
+  nextLesson?: GuidedLesson;
+  learning: ReturnType<typeof useProgressRecord>;
+  onBack: () => void;
+  onLearn: (lesson: GuidedLesson) => void;
+  onPractice: () => void;
+  notice?: React.ReactNode;
+};
+
+function LessonStep({ lesson, step, wide, answer, submitted, onChange }: {
+  lesson: GuidedLesson; step: GuidedStep; wide: boolean; answer: Answer;
+  submitted: boolean; onChange: (answer: Answer) => void;
+}) {
+  const q = step.check;
+  const printout = q?.kind === "printout" ? q : undefined;
+  const correct = q && submitted ? checkResult(q, answer) === true : undefined;
+  const heading = useRef<Text>(null);
+  useEffect(() => {
+    if (Platform.OS === "web") (heading.current as unknown as HTMLElement | null)?.focus({ preventScroll: true });
+  }, [step.id]);
+  const visual = step.gas ? <GasPrintout chart={step.gas} selected={typeof answer === "string" && printout ? answer : undefined}
+    onSelect={printout && !submitted ? onChange : undefined} correct={submitted ? printout?.correct : undefined} />
+    : step.drug ? <DrugVisual graphic={step.drug} /> : null;
+  const split = wide && !!visual;
+  const question = !q ? null : q.kind === "printout" ? <>
+    <Text style={s.prompt}>{q.prompt}</Text>
+    {submitted && <View accessibilityLiveRegion="polite" testID="learning-feedback" style={s.feedback}>
+      <Text style={[s.verdict, !correct && s.retry]}>{correct ? "Korrekt" : "Find " + step.gas?.rows.find(row => row.id === q.correct)?.label + " på udskriften"}</Text>
+      <Text style={s.body}>{q.explanation}</Text>
+    </View>}
+  </> : q.kind === "numeric" || q.kind === "syringe" ?
+    <DrugCheck task={q} answer={answer} submitted={submitted} onChange={onChange} /> :
+    <LearningQuestionView question={{ ...q, concept: step.title, revisitStepId: step.id, sourceIds: lesson.sources.map(source => source.url) }}
+      answer={answer} submitted={submitted} correct={correct} compact={!wide || split} onChange={onChange} />;
+
+  return <View testID={"module-step-" + step.id} style={[s.step, split && s.split]}>
+    <View style={[s.copy, split && s.column]}>
+      {step.example && <Text style={s.eyebrow}>EKSEMPEL</Text>}
+      <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header"
+        style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
+      {step.body.map((paragraph, i) => <Text style={s.body} key={i}>{paragraph}</Text>)}
+      {!wide && visual && !printout && visual}
+      {question}
+    </View>
+    {visual && (wide || printout) && <View style={split && s.column}>{visual}</View>}
+  </View>;
+}
+
+export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack, onLearn, onPractice, notice }: Props) {
+  const { progress, status, save } = learning;
+  const { width } = useWindowDimensions();
+  const [availableWidth, setAvailableWidth] = useState(width - 32);
+  const [sources, setSources] = useState(false);
+  const [index, setIndex] = useState(() => resumeIndex(lesson, progress.topics[lesson.id]));
+  const [answer, setAnswer] = useState<Answer>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const locked = useRef(false);
+  const scroller = useRef<ScrollView>(null);
+  const step = lesson.steps[index];
+  const check = step?.check;
+  const total = lesson.steps.length;
+  const wide = availableWidth >= 850;
+  const count = Math.min(index + 1, total);
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ y: 0, animated: false });
+    if (step && status === "ready") {
+      void save({ kind: "view", topicId: lesson.id, stepId: step.id, now: new Date().toISOString() });
+    }
+  }, [lesson.id, step, save, status]);
+
+  useEffect(() => {
+    if (!submitted || check?.kind === "printout") return;
+    const frame = requestAnimationFrame(() => scroller.current?.scrollToEnd({ animated: false }));
+    return () => cancelAnimationFrame(frame);
+  }, [submitted, check]);
+
+  function move(to: number) {
+    setAnswer(null);
+    setSubmitted(false);
+    setIndex(to);
+  }
+  async function advance() {
+    if (!step || locked.current) return;
+    if (check && !submitted) {
+      if (checkResult(check, answer) === null) return;
+      Keyboard.dismiss();
+      setSubmitted(true);
+      return;
+    }
+    locked.current = true;
+    setBusy(true);
+    try {
+      if (status === "ready") {
+        const saved = await save({ kind: "complete-step", topicId: lesson.id, stepId: step.id, now: new Date().toISOString() });
+        if (!saved) return;
+      }
+      move(index + 1);
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  const footer = <View style={s.footer}>
+    {step ? <>
+      <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin" testID="module-previous"
+        disabled={index === 0 || busy} style={[s.icon, (index === 0 || busy) && s.disabled]} onPress={() => move(index - 1)}>
+        <Feather name="arrow-left" size={21} color={C.text.primary} />
+      </Pressable>
+      {check && !submitted
+        ? <PrimaryButton testID="module-submit" label="Tjek svar" disabled={checkResult(check, answer) === null}
+            onPress={advance} style={s.action} />
+        : <PrimaryButton testID="module-next" label="Næste trin" onPress={advance} loading={busy} style={s.action} />}
+    </> : <SecondaryButton label="Tilbage til oversigten" onPress={onBack} style={s.action} />}
+  </View>;
+
+  return <Screen testID="module-player" width="wide" backgroundVariant="quiet" scroll={false}
+    contentContainerStyle={s.screen} footerPlacement="bottom" footer={footer}>
+    <View style={s.bar}>
+      <Pressable accessibilityRole="button" accessibilityLabel={"Tilbage til " + moduleTitle} testID="module-exit" style={s.back} onPress={onBack}>
+        <Feather name="chevron-left" size={22} color={C.accent.focus} />
+        <Text style={s.link}>{moduleTitle}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Lektionens mål og kilder" style={s.icon} onPress={() => setSources(true)}>
+        <Feather name="info" size={20} color={C.accent.focus} />
+      </Pressable>
+    </View>
+    <View style={s.progressInfo}>
+      <Text style={s.topic}>{lesson.title}</Text>
+      <Text style={s.counter}>{step ? "Trin " + count + "/" + total : "Gennemført"}</Text>
+    </View>
+    <View accessibilityRole="progressbar" accessibilityLabel="Trin i lektionen" accessibilityValue={{ min: 0, now: count, max: total }}
+      aria-valuemin={0} aria-valuemax={total} aria-valuenow={count} style={s.segments}>
+      {lesson.steps.map((item, i) => <View key={item.id} style={[s.segment, i < index && s.done, i === index && s.current]} />)}
+    </View>
+    <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+      onLayout={event => setAvailableWidth(event.nativeEvent.layout.width)}
+      contentContainerStyle={[s.stage, wide && s.desktop]}>
+      {notice}
+      {step ? <SlidePanel identity={step.id} order={index} scope={lesson.id} testID="module-slide">
+        <LessonStep key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
+      </SlidePanel> : <View style={s.result} testID="module-finish" accessibilityLiveRegion="polite">
+        <View style={s.finished}>
+          <ProgressCircle state="complete" fraction={1} label="Lektion" size={54} />
+          <View style={s.column}>
+            <Text style={s.eyebrow}>LEKTION GENNEMFØRT</Text>
+            <Text accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{lesson.title}</Text>
+          </View>
+        </View>
+        <PrimaryButton testID="module-practice" label={lesson.practice.label} onPress={onPractice} />
+        {nextLesson && <View style={s.onward}>
+          <Text style={s.eyebrow}>NÆSTE LEKTION</Text>
+          <Text style={s.prompt}>{nextLesson.title}</Text>
+          <SecondaryButton label="Fortsæt til næste lektion" testID="module-next-lesson" onPress={() => onLearn(nextLesson)} />
+        </View>}
+        <Pressable accessibilityRole="button" testID="module-replay" style={s.back} onPress={() => move(0)}>
+          <Feather name="rotate-ccw" size={17} color={C.accent.focus} />
+          <Text style={s.link}>Gentag lektionen</Text>
+        </Pressable>
+      </View>}
+    </ScrollView>
+    <SetupDialog visible={sources} title="Mål og kilder" testID="module-sources" onClose={() => setSources(false)}>
+      <Text style={s.body}>{lesson.objective}</Text>
+      <Text style={s.note}>Fiktive øvelser til undervisning. Følg lokale instrukser i praksis.</Text>
+      {lesson.sources.map(source => <Pressable accessibilityRole="link" key={source.url} style={s.source}
+        onPress={() => void Linking.openURL(source.url).catch(() => undefined)}>
+        <Text style={s.link}>{source.title} ↗</Text>
+      </Pressable>)}
+    </SetupDialog>
+  </Screen>;
+}
+
+const s = StyleSheet.create({
+  screen: { paddingVertical: 0 },
+  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 50 },
+  back: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, flexShrink: 1 },
+  icon: { width: 46, height: 46, alignItems: "center", justifyContent: "center" },
+  disabled: { opacity: 0.35 },
+  link: { fontSize: 15, lineHeight: 21, color: C.accent.focus, flexShrink: 1 },
+  progressInfo: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 4 },
+  topic: { fontSize: 13, lineHeight: 18, color: C.accent.focus, flexShrink: 1 },
+  counter: { fontSize: 12, lineHeight: 18, fontVariant: ["tabular-nums"], color: "#ACC1CC" },
+  segments: { flexDirection: "row", gap: 4, paddingBottom: 8, paddingTop: 2 },
+  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: "#304650" },
+  done: { backgroundColor: "#56BCA9" }, current: { backgroundColor: "#97E6D8" },
+  scroller: { flex: 1, minHeight: 0 },
+  stage: { flexGrow: 1, paddingTop: 10, paddingBottom: 18, gap: 14 },
+  desktop: { justifyContent: "center", paddingVertical: 22 },
+  step: { gap: 12, width: "100%", maxWidth: 720, alignSelf: "center" },
+  split: { flexDirection: "row", alignItems: "center", gap: 40, maxWidth: 1100 },
+  column: { flex: 1, minWidth: 0 },
+  copy: { gap: 11 },
+  title: { fontSize: 30, lineHeight: 37, fontWeight: "600", color: "#EEF4F5", letterSpacing: -0.6 },
+  phoneTitle: { fontSize: 23, lineHeight: 29, letterSpacing: -0.3 },
+  prompt: { fontSize: 18, lineHeight: 25, fontWeight: "600", color: "#EEF4F5" },
+  body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 },
+  eyebrow: { color: C.accent.focus, fontSize: 11, lineHeight: 17, fontWeight: "600", letterSpacing: 0.7 },
+  note: { color: "#A4BBC8", fontSize: 13, lineHeight: 19 },
+  feedback: { borderTopWidth: 1, borderColor: C.border.divider, paddingTop: 10, gap: 6 },
+  verdict: { fontSize: 16, fontWeight: "600", color: "#66D6A3" },
+  retry: { color: "#E7B567" },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10, borderTopWidth: 1,
+    borderColor: C.border.divider, paddingVertical: 10 },
+  action: { flex: 1, maxWidth: 520 },
+  result: { width: "100%", maxWidth: 580, alignSelf: "center", gap: 18 },
+  finished: { flexDirection: "row", gap: 15, alignItems: "center" },
+  onward: { borderTopWidth: 1, borderColor: C.border.divider, gap: 10, paddingTop: 15 },
+  source: { minHeight: 46, justifyContent: "center" },
+});

@@ -1,3 +1,4 @@
+import { practiceOrder } from "./practiceOrder";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -26,7 +27,7 @@ import {
   type BloodGasValueDirection,
 } from "./bloodGasTrainingCases";
 
-type Props = { onBack: () => void; onResult?: (correct: number, total: number) => void };
+type Props = { related?: string[]; backLabel?: string; onBack: () => void; onResult?: (correct: number, total: number) => void };
 type FeedbackSection = "learning" | "pitfall" | "ambulance" | "limitation";
 const choices = valueDirectionOptions.filter(
   (option) => option.id !== "not-assessed",
@@ -56,6 +57,7 @@ function Detail({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
+        aria-expanded={expanded}
         onPress={onPress}
         style={({ pressed }) => [
           styles.detailHeader,
@@ -74,8 +76,8 @@ function Detail({
   );
 }
 
-export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
-  const [deck, setDeck] = useState(() => buildBloodGasPatternTrainingDeck());
+export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onResult }: Props) {
+  const [deck, setDeck] = useState(() => practiceOrder(buildBloodGasPatternTrainingDeck(), related));
   const [caseIndex, setCaseIndex] = useState(0);
   const [answers, setAnswers] = useState<
     Record<string, BloodGasValueDirection>
@@ -113,6 +115,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
     recorded.current = true;
     onResult?.(currentCase.valuesToPredict.filter(item => isCorrect(item.analyteId, item.expectedDirection)).length, currentCase.valuesToPredict.length);
     setPrompt(null);
+    setExpanded("learning");
     setChecked(true);
   };
   const isCorrect = (analyteId: string, expected: BloodGasValueDirection) =>
@@ -128,7 +131,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
         testID="blood-gas-pattern-trainer-empty"
       >
         <StatusBar style="light" />
-        <ToolPageHeader compact
+        <ToolPageHeader compact backLabel={backLabel}
           title="Forudsig værdier"
           subtitle="VGAS & CRP"
           onBack={onBack}
@@ -148,7 +151,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
             testID="restart-blood-gas-pattern-trainer"
           />
         ) : null}
-        <SecondaryButton label="Tilbage til VGAS & CRP" onPress={onBack} />
+        <SecondaryButton label={backLabel ?? "Tilbage til VGAS & CRP"} onPress={onBack} />
       </Screen>
     );
 
@@ -158,10 +161,11 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
   return (
     <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
+      scrollToTopKey={currentCase.id}
       testID="blood-gas-pattern-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader compact
+      <ToolPageHeader compact backLabel={backLabel}
         title="Forudsig værdier"
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
@@ -199,6 +203,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
                   <Pressable
                     key={option.id}
                     accessibilityRole="radio"
+                    aria-checked={selected === option.id}
                     accessibilityLabel={`${item.label}: ${option.label}`}
                     accessibilityState={{
                       checked: selected === option.id,
@@ -276,7 +281,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
           <NoticeCard
             title="Kort feedback"
             tone="info"
-          >{`Du vurderede ${correctCount} af ${currentCase.valuesToPredict.length} værdier korrekt. Resultatet gemmes ikke.`}</NoticeCard>
+          >{`Du vurderede ${correctCount} af ${currentCase.valuesToPredict.length} værdier korrekt.`}</NoticeCard>
           <Detail
             title="Forklaring"
             expanded={expanded === "learning"}
@@ -325,7 +330,7 @@ export function BloodGasPatternTrainerScreen({ onBack, onResult }: Props) {
           />
         </View>
       )}
-      <SecondaryButton label="Tilbage til VGAS & CRP" onPress={onBack} />
+      <SecondaryButton label={backLabel ?? "Tilbage til VGAS & CRP"} onPress={onBack} />
     </Screen>
   );
 }

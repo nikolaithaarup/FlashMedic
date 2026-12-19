@@ -94,8 +94,8 @@ export function DrugCalcTheoryScreen({ onBack }: Props) {
       <ToolPageHeader compact
         backLabel="Tilbage til Lægemiddelregning"
         onBack={onBack}
-        subtitle="Formler, enhedskontrol og gennemregnede eksempler."
-        title="Lær metoden"
+        subtitle="Vælg et emne, og tjek enhederne i beregningen."
+        title="Formler og eksempler"
       />
 
       <Accordion

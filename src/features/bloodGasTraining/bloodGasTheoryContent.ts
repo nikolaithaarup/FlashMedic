@@ -116,7 +116,7 @@ export const bloodGasAnalytes: BloodGasAnalyte[] = [
   },
   {
     id: "lactate",
-    name: "Lactate",
+    name: "Laktat",
     unit: "mmol/L",
     reflects: "Balancen mellem laktatproduktion og kroppens omsætning eller elimination.",
     prehospitalRelevance: "En forhøjelse kan støtte mistanke om fysiologisk belastning eller hypoperfusion og kan være nyttig som trend.",
@@ -125,7 +125,7 @@ export const bloodGasAnalytes: BloodGasAnalyte[] = [
   },
   {
     id: "glucose",
-    name: "Glucose",
+    name: "Glukose",
     unit: "mmol/L",
     reflects: "Aktuelt blodsukkerniveau i prøven.",
     prehospitalRelevance: "Er relevant ved blandt andet ændret bevidsthed og kan støtte et metabolisk mønster.",
@@ -161,7 +161,7 @@ export const bloodGasAnalytes: BloodGasAnalyte[] = [
   },
   {
     id: "urea",
-    name: "Urea",
+    name: "Karbamid",
     unit: "mmol/L",
     reflects: "Et affaldsstof påvirket af blandt andet nyrefunktion, væskestatus og proteinomsætning.",
     prehospitalRelevance: "Kan sammen med kreatinin, elektrolytter og klinik støtte mistanke om renal eller væskemæssig påvirkning.",
@@ -170,7 +170,7 @@ export const bloodGasAnalytes: BloodGasAnalyte[] = [
   },
   {
     id: "creatinine",
-    name: "Creatinine",
+    name: "Kreatinin",
     unit: "µmol/L",
     reflects: "En markør der bruges som støtte ved vurdering af nyrefunktion.",
     prehospitalRelevance: "Kan være relevant sammen med elektrolytter, væskestatus, medicin og kendt nyresygdom.",
@@ -264,7 +264,7 @@ export const bloodGasPatterns: BloodGasPattern[] = [
     id: "renal-electrolyte",
     title: "Renal påvirkning / elektrolyt-mønster",
     summary: "Et mønster med nyretal og elektrolytter som kan støtte mistanke om nyre- eller væskerelateret påvirkning.",
-    directions: ["Creatinine/urea: kan være høje", "K⁺/Na⁺/Cl⁻: kan være afvigende", "HCO₃⁻/BE: kan vise metabolisk bidrag"],
+    directions: ["Kreatinin/karbamid: kan være høje", "K⁺/Na⁺/Cl⁻: kan være afvigende", "HCO₃⁻/BE: kan vise metabolisk bidrag"],
     supportingValues: "Baseline, diurese, væskestatus, medicin, EKG og sygdomsforløb er vigtige.",
     prehospitalRelevance: "Beskriv de konkrete afvigelser og klinikken; prøven afgør ikke om påvirkningen er akut eller kronisk.",
     commonPitfall: "At kalde en ukendt kreatininværdi akut eller forklare alle elektrolytafvigelser med nyresvigt.",
@@ -282,7 +282,7 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
       { analyteId: "pco2", label: "pCO₂", value: "5,8", unit: "kPa", direction: "reference" },
       { analyteId: "hco3", label: "HCO₃⁻", value: "25", unit: "mmol/L", direction: "reference" },
       { analyteId: "be", label: "BE", value: "0", unit: "mmol/L", direction: "reference" },
-      { analyteId: "lactate", label: "Lactate", value: "1,3", unit: "mmol/L", direction: "reference" },
+      { analyteId: "lactate", label: "Laktat", value: "1,3", unit: "mmol/L", direction: "reference" },
     ],
     interpretation: "De viste værdier har ingen tydelig syre-base-hovedafvigelse.",
     reasoning: [
@@ -304,7 +304,7 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
       { analyteId: "pco2", label: "pCO₂", value: "4,0", unit: "kPa", direction: "low", note: "Kan passe med respiratorisk kompensation." },
       { analyteId: "hco3", label: "HCO₃⁻", value: "13", unit: "mmol/L", direction: "low" },
       { analyteId: "be", label: "BE", value: "-13", unit: "mmol/L", direction: "low", note: "Negativ base excess støtter metabolisk bidrag." },
-      { analyteId: "lactate", label: "Lactate", value: "2,1", unit: "mmol/L", direction: "uncertain" },
+      { analyteId: "lactate", label: "Laktat", value: "2,1", unit: "mmol/L", direction: "uncertain" },
     ],
     interpretation: "Værdierne er forenelige med overvejende metabolisk acidose.",
     reasoning: [
@@ -364,7 +364,7 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
     oneLineSummary: "Høj glukose sammen med lav pH, lav HCO₃⁻ og negativ BE.",
     clinicalContext: "Venøs prøve med svær hyperglykæmi og samtidig metabolisk syrepåvirkning.",
     values: [
-      { analyteId: "glucose", label: "Glucose", value: "28", unit: "mmol/L", direction: "high" },
+      { analyteId: "glucose", label: "Glukose", value: "28", unit: "mmol/L", direction: "high" },
       { analyteId: "ph", label: "pH", value: "7,18", unit: "uden enhed", direction: "low" },
       { analyteId: "hco3", label: "HCO₃⁻", value: "11", unit: "mmol/L", direction: "low" },
       { analyteId: "be", label: "BE", value: "-15", unit: "mmol/L", direction: "low" },
@@ -387,7 +387,7 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
     oneLineSummary: "Højt laktat med mulig acidæmi og negativ BE; vitalparametre er afgørende.",
     clinicalContext: "Venøs prøve med forhøjet laktat og tegn på metabolisk syrepåvirkning.",
     values: [
-      { analyteId: "lactate", label: "Lactate", value: "5,8", unit: "mmol/L", direction: "high" },
+      { analyteId: "lactate", label: "Laktat", value: "5,8", unit: "mmol/L", direction: "high" },
       { analyteId: "ph", label: "pH", value: "7,28", unit: "uden enhed", direction: "low" },
       { analyteId: "be", label: "BE", value: "-8", unit: "mmol/L", direction: "low" },
       { analyteId: "hco3", label: "HCO₃⁻", value: "18", unit: "mmol/L", direction: "low" },
@@ -411,8 +411,8 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
     values: [
       { analyteId: "crp", label: "CRP", value: "180", unit: "mg/L", direction: "high" },
       { analyteId: "ph", label: "pH", value: "7,38", unit: "uden enhed", direction: "reference" },
-      { analyteId: "lactate", label: "Lactate", value: "1,8", unit: "mmol/L", direction: "uncertain" },
-      { analyteId: "glucose", label: "Glucose", value: "7,5", unit: "mmol/L", direction: "uncertain" },
+      { analyteId: "lactate", label: "Laktat", value: "1,8", unit: "mmol/L", direction: "uncertain" },
+      { analyteId: "glucose", label: "Glukose", value: "7,5", unit: "mmol/L", direction: "uncertain" },
     ],
     interpretation: "Forhøjet CRP kan passe med inflammation, men fundet er uspecifikt.",
     reasoning: [
@@ -427,11 +427,11 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
   {
     id: "renal-electrolyte",
     title: "Renal påvirkning / elektrolyt-mønster",
-    oneLineSummary: "Høj creatinine og urea, afvigende K⁺ og muligt metabolisk acidosebidrag.",
+    oneLineSummary: "Forhøjet kreatinin og karbamid, afvigende K⁺ og muligt metabolisk acidosebidrag.",
     clinicalContext: "Venøs prøve med påvirkede nyretal, forhøjet kalium og ukendt udgangspunkt.",
     values: [
-      { analyteId: "creatinine", label: "Creatinine", value: "320", unit: "µmol/L", direction: "high" },
-      { analyteId: "urea", label: "Urea", value: "22", unit: "mmol/L", direction: "high" },
+      { analyteId: "creatinine", label: "Kreatinin", value: "320", unit: "µmol/L", direction: "high" },
+      { analyteId: "urea", label: "Karbamid", value: "22", unit: "mmol/L", direction: "high" },
       { analyteId: "potassium", label: "K⁺", value: "6,1", unit: "mmol/L", direction: "high", note: "Prøvekvalitet og EKG-kontekst er vigtige." },
       { analyteId: "ph", label: "pH", value: "7,25", unit: "uden enhed", direction: "low" },
       { analyteId: "hco3", label: "HCO₃⁻", value: "15", unit: "mmol/L", direction: "low" },
@@ -439,7 +439,7 @@ export const bloodGasPatternExamples: BloodGasPatternExample[] = [
     ],
     interpretation: "Mønstret passer med nyrepåvirkning, elektrolytforstyrrelse og metabolisk syrepåvirkning.",
     reasoning: [
-      "Creatinine og urea er forhøjede i eksemplet.",
+      "Kreatinin og karbamid er forhøjede i eksemplet.",
       "Kalium er forhøjet og skal vurderes sammen med prøvekvalitet og EKG.",
       "Lav pH, lav HCO₃⁻ og negativ BE viser et metabolisk acidosebidrag.",
     ],

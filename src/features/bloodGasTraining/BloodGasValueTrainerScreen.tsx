@@ -1,3 +1,4 @@
+import { practiceOrder } from "./practiceOrder";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -31,7 +32,7 @@ import {
   type BloodGasValueDirection,
 } from "./bloodGasTrainingCases";
 
-type Props = { onBack: () => void; onResult?: (correct: number, total: number) => void };
+type Props = { related?: string[]; backLabel?: string; onBack: () => void; onResult?: (correct: number, total: number) => void };
 type DirectionAnswers = Record<string, BloodGasValueDirection>;
 type FeedbackSection =
   | "reasoning"
@@ -72,6 +73,7 @@ function ChoiceGroup<T extends string>({
         {options.map((option) => (
           <Pressable
             accessibilityRole="radio"
+            aria-checked={selected === option.id}
             accessibilityState={{
               checked: selected === option.id,
               disabled: checked,
@@ -130,6 +132,7 @@ function FeedbackAccordion({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
+        aria-expanded={expanded}
         onPress={() => onToggle(id)}
         style={({ pressed }) => [
           styles.detailHeader,
@@ -144,8 +147,8 @@ function FeedbackAccordion({
   );
 }
 
-export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
-  const [deck, setDeck] = useState(() => buildBloodGasTrainingDeck());
+export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResult }: Props) {
+  const [deck, setDeck] = useState(() => practiceOrder(buildBloodGasTrainingDeck(), related));
   const [caseIndex, setCaseIndex] = useState(0);
   const [directions, setDirections] = useState<DirectionAnswers>({});
   const [phStatus, setPhStatus] = useState<BloodGasPhStatus | null>(null);
@@ -189,6 +192,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
     const correctInterpretation = Number([currentCase.expected.phStatus, ...(currentCase.acceptedAlternatives?.phStatus ?? [])].includes(phStatus)) + Number([currentCase.expected.primaryProcess, ...(currentCase.acceptedAlternatives?.primaryProcess ?? [])].includes(primaryProcess)) + Number([currentCase.expected.patternId, ...(currentCase.acceptedAlternatives?.patternId ?? [])].includes(patternId));
     onResult?.(correctDirections + correctInterpretation, currentCase.values.length + 3);
     setPrompt(null);
+    setExpandedFeedback("reasoning");
     setChecked(true);
   };
 
@@ -210,7 +214,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
         testID="blood-gas-value-trainer-empty"
       >
         <StatusBar style="light" />
-        <ToolPageHeader compact
+        <ToolPageHeader compact backLabel={backLabel}
           title="Tolk en blodgas"
           subtitle="VGAS & CRP"
           onBack={onBack}
@@ -226,7 +230,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
         {deck.length ? (
           <PrimaryButton label="Start forfra" onPress={restart} />
         ) : null}
-        <SecondaryButton label="Tilbage til VGAS & CRP" onPress={onBack} />
+        <SecondaryButton label={backLabel ?? "Tilbage til VGAS & CRP"} onPress={onBack} />
       </Screen>
     );
   }
@@ -234,17 +238,18 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
   return (
     <Screen backgroundVariant="quiet"
       contentContainerStyle={styles.content}
+      scrollToTopKey={currentCase.id}
       testID="blood-gas-value-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader compact
+      <ToolPageHeader compact backLabel={backLabel}
         title="Tolk en blodgas"
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
       />
 
       <NoticeCard title="Til faglig træning" tone="info">
-        Brug resultatet som træning og ikke som grundlag for patientbehandling.
+        Fiktive cases. Intervallerne kan afvige fra teoriens udskrift. Brug aldrig opgaverne til patientbehandling.
       </NoticeCard>
 
       <Card variant="flat" style={styles.caseCard}>
@@ -256,6 +261,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: contextExpanded }}
+          aria-expanded={contextExpanded}
           onPress={() => setContextExpanded((value) => !value)}
           style={({ pressed }) => [
             styles.contextToggle,
@@ -292,6 +298,8 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
                 {valueDirectionOptions.map((option) => (
                   <Pressable
                     accessibilityRole="radio"
+                    accessibilityLabel={`${value.label}: ${option.label}`}
+                    aria-checked={selected === option.id}
                     accessibilityState={{
                       checked: selected === option.id,
                       disabled: checked,
@@ -455,7 +463,7 @@ export function BloodGasValueTrainerScreen({ onBack, onResult }: Props) {
         </View>
       ) : null}
 
-      <SecondaryButton label="Tilbage til VGAS & CRP" onPress={onBack} />
+      <SecondaryButton label={backLabel ?? "Tilbage til VGAS & CRP"} onPress={onBack} />
     </Screen>
   );
 }

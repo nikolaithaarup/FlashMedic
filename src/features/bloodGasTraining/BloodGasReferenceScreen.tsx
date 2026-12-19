@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import React, { type ReactNode, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   Borders,
@@ -12,16 +12,10 @@ import {
 } from "../../../constants/theme";
 import {
   Card,
-  MenuGroup,
-  SectionHeader,
-  PrimaryButton,
-  ProgressHeader,
   Screen,
-  SecondaryButton,
   ToolPageHeader,
 } from "../../ui/primitives";
 import {
-  acidBaseMethodSteps,
   ambulanceFocusPoints,
   bloodGasAnalytes,
   type BloodGasExampleValue,
@@ -32,8 +26,6 @@ import {
 
 type Props = {
   onBack: () => void;
-  onStartValueTrainer: () => void;
-  onStartPatternTrainer: () => void;
 };
 
 type SectionId = "analytes" | "venous" | "patterns" | "ambulance";
@@ -123,6 +115,7 @@ function SectionAccordion({
         accessibilityLabel={`${title}. ${expanded ? "Skjul" : "Vis"}`}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
+        aria-expanded={expanded}
         onPress={() => onToggle(id)}
         style={({ pressed }) => [
           styles.sectionHeader,
@@ -143,17 +136,7 @@ function SectionAccordion({
   );
 }
 
-export function BloodGasTrainingHomeScreen({
-  onBack,
-  onStartValueTrainer,
-  onStartPatternTrainer,
-}: Props) {
-  const { width } = useWindowDimensions();
-  const desktop = Platform.OS === "web" && width >= 1100;
-  const [view, setView] = useState<"landing" | "method" | "reference">(
-    "landing",
-  );
-  const [methodStep, setMethodStep] = useState(0);
+export function BloodGasReferenceScreen({ onBack }: Props) {
   const [expandedSection, setExpandedSection] = useState<SectionId | null>(
     null,
   );
@@ -167,98 +150,11 @@ export function BloodGasTrainingHomeScreen({
   const toggleSection = (sectionId: SectionId) => {
     setExpandedSection((current) => (current === sectionId ? null : sectionId));
   };
-  const activeMethodStep = acidBaseMethodSteps[methodStep];
-  const handleBack = () => {
-    if (view !== "landing") {
-      setView("landing");
-      return;
-    }
-    onBack();
-  };
-
   return (
-    <Screen backgroundVariant="quiet" width={desktop && view === "landing" ? "wide" : "reading"}
-      contentContainerStyle={styles.content}
-      testID="blood-gas-training-screen"
-    >
+    <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="blood-gas-reference-screen">
       <StatusBar style="light" />
-      <ToolPageHeader compact
-        backLabel={
-          view === "landing"
-            ? "Tilbage til forsiden"
-            : "Tilbage til VGAS & CRP"
-        }
-        onBack={handleBack}
-        title="VGAS & CRP"
-      />
-
-      {view === "landing" ? (
-        <>
-          <View style={[styles.secondaryList, desktop && styles.landingColumns]}>
-            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
-              <SectionHeader compact label="TRÆNING"/>
-              <MenuGroup testID="vgas-training-menu" items={[
-                {id:"value",title:"Tolk en blodgas",description:"Værdier og kliniske fund",testID:"start-blood-gas-value-trainer",onPress:onStartValueTrainer},
-                {id:"pattern",title:"Forudsig værdier",description:"Syre-base-forstyrrelser",testID:"start-blood-gas-pattern-trainer",onPress:onStartPatternTrainer},
-              ]}/>
-            </View>
-            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
-              <SectionHeader compact label="TEORI"/>
-              <MenuGroup testID="vgas-theory-menu" items={[
-                {id:"method",title:"Syre-base-metoden",onPress:()=>{setMethodStep(0);setView("method");}},
-                {id:"reference",title:"Opslagsværk",onPress:()=>setView("reference")},
-              ]}/>
-            </View>
-          </View>
-        </>
-      ) : null}
-
-      {view === "method" && activeMethodStep ? (
-        <>
-          <ProgressHeader
-            current={methodStep + 1}
-            label="SYRE-BASE-METODE"
-            total={acidBaseMethodSteps.length}
-          />
-          <Card variant="subtle" style={styles.methodCard}>
-            <Text style={styles.eyebrow}>
-              TRIN {methodStep + 1} AF {acidBaseMethodSteps.length}
-            </Text>
-            <Text style={styles.sectionTitle}>{activeMethodStep.label}</Text>
-            <Text style={styles.bodyText}>{activeMethodStep.text}</Text>
-          </Card>
-          <View style={styles.stepActions}>
-            <SecondaryButton
-              disabled={methodStep === 0}
-              label="Forrige"
-              onPress={() =>
-                setMethodStep((current) => Math.max(0, current - 1))
-              }
-              style={styles.stepAction}
-            />
-            {methodStep < acidBaseMethodSteps.length - 1 ? (
-              <PrimaryButton
-                label="Næste trin"
-                onPress={() =>
-                  setMethodStep((current) =>
-                    Math.min(acidBaseMethodSteps.length - 1, current + 1),
-                  )
-                }
-                style={styles.stepAction}
-              />
-            ) : (
-              <PrimaryButton
-                label="Se opslagsværk"
-                onPress={() => setView("reference")}
-                style={styles.stepAction}
-              />
-            )}
-          </View>
-        </>
-      ) : null}
-
-      {view === "reference" ? (
-        <View style={styles.sectionList}>
+      <ToolPageHeader compact backLabel="Tilbage til VGAS & CRP" onBack={onBack} title="Opslagsværk" />
+      <View style={styles.sectionList}>
         <SectionAccordion
           eyebrow="ANALYTTER"
           expanded={expandedSection === "analytes"}
@@ -279,6 +175,7 @@ export function BloodGasTrainingHomeScreen({
                     accessibilityLabel={`${analyte.name}. ${analyte.unit}`}
                     accessibilityRole="button"
                     accessibilityState={{ expanded }}
+                    aria-expanded={expanded}
                     onPress={() =>
                       setExpandedAnalyteId(expanded ? null : analyte.id)
                     }
@@ -356,6 +253,7 @@ export function BloodGasTrainingHomeScreen({
                     accessibilityLabel={pattern.title}
                     accessibilityRole="button"
                     accessibilityState={{ expanded }}
+                    aria-expanded={expanded}
                     onPress={() =>
                       setExpandedPatternId(expanded ? null : pattern.id)
                     }
@@ -440,21 +338,14 @@ export function BloodGasTrainingHomeScreen({
             ))}
           </View>
         </SectionAccordion>
-        </View>
-      ) : null}
+      </View>
     </Screen>
   );
 }
 
-export default BloodGasTrainingHomeScreen;
 
 const styles = StyleSheet.create({
   content: { paddingBottom: Spacing.xl },
-  trainerCard: { gap: Spacing.md, marginBottom: Spacing.md },
-  secondaryList: { width: "100%", gap: Spacing.sm },
-  landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
-  landingGroup: { minWidth: 0, gap: Spacing.sm },
-  landingColumn: { flex: 1 },
   eyebrow: {
     color: ColorTokens.accent.muted,
     fontFamily: Typography.families.sans,
@@ -489,9 +380,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.label,
     lineHeight: Typography.lineHeights.label,
   },
-  methodCard: { gap: Spacing.sm, marginTop: Spacing.md, marginBottom: Spacing.md },
-  stepActions: { flexDirection: "row", gap: Spacing.sm },
-  stepAction: { flex: 1 },
   methodList: { gap: Spacing.xs },
   methodRow: {
     flexDirection: "row",

@@ -26,6 +26,7 @@ import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBro
 
 import { assertEkgIntroBrowser } from "./testEkgIntroBrowser.mjs";
 import { assertEkgGuidedBrowser } from "./testEkgGuidedBrowser.mjs";
+import { assertGuidedModulesBrowser } from "./testGuidedModulesBrowser.mjs";
 import { assertSupportBrowser } from "./testSupportBrowser.mjs";
 
 const narrationPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
@@ -53,8 +54,10 @@ async function assertVisibleInViewport(locator, viewport) {
 }
 async function run() {
   await new Promise((ok, reject) => { server.once("error", reject); server.listen(port, "127.0.0.1", ok); });
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
+    await assertGuidedModulesBrowser(browser, origin, theoryEnabled);
+    if (process.argv.includes("--guided-modules")) return;
     for (const viewport of [{ width: 320, height: 640 }, { width: 430, height: 780 }, { width: 1280, height: 800 }]) {
       const context = await browser.newContext({ viewport, serviceWorkers: "block" });
       // Exercise genuine offline guest mode; never touch production Firebase or Portal.
@@ -177,9 +180,9 @@ async function run() {
         await page.getByRole("button",{name:"Tilbage til forsiden",exact:true}).click();
         await page.getByRole("button",{name:"VGAS & CRP",exact:true}).click();
         await assertVisibleInViewport(page.getByTestId("vgas-training-menu"),viewport);
-        await page.getByTestId("vgas-theory-menu").getByRole("button",{name:"Syre-base-metoden",exact:true}).click();
-        await page.getByRole("button",{name:"Næste trin",exact:true}).waitFor({state:"visible"});
-        await page.getByRole("button",{name:"Tilbage til VGAS & CRP",exact:true}).click();
+        await page.getByTestId("module-start").click();
+        await assertVisibleInViewport(page.getByTestId("module-next"),viewport);
+        await page.getByTestId("module-exit").click();
         await page.getByRole("button",{name:"Tilbage til forsiden",exact:true}).click();
         await page.getByRole("button", { name: "Spørgsmålsbank", exact: true }).click();
         await page.getByRole("button",{name:"Tilpas træning",exact:true}).click();
@@ -235,6 +238,7 @@ async function run() {
       }
       if (viewport.width === 320) {
         await page.getByRole("button",{name:/Lægemiddelregning/}).click();
+        await page.getByTestId("drug-open-training").click();
         await page.getByRole("button",{name:"Vælg selv emner",exact:true}).click();
         await assertVisibleInViewport(page.getByTestId("drug-setup-dialog"),viewport);
         await page.getByText("Enheder",{exact:true}).click();
@@ -335,6 +339,7 @@ async function run() {
     if (theoryEnabled) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
         await assertEkgIntroBrowser(safariEngine, origin, "webkit");
         await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
         await assertTheoryMotionBrowser(safariEngine, origin, "webkit");

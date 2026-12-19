@@ -1,4 +1,5 @@
 import React,{useRef} from 'react';
+import { syringeReadingLabel } from './SyringeExerciseLabels';
 import {syringeGeometry,syringeTicks,snapVolume,type SyringeSpec} from './syringeGeometry';
 type Props={spec:SyringeSpec;value:number;onChange?:(v:number)=>void;disabled?:boolean;readOnly?:boolean};
 export default function SyringeExercise({spec,value,onChange,disabled=false,readOnly=false}:Props){
@@ -6,8 +7,18 @@ export default function SyringeExercise({spec,value,onChange,disabled=false,read
  const g=syringeGeometry(spec,value),fmt=(n:number)=>n.toLocaleString('da-DK',{maximumFractionDigits:2});
  const xAt=(clientX:number)=>{const r=svg.current?.getBoundingClientRect();return r&&r.width>0?(clientX-r.left)*320/r.width:0;};
  const active=!disabled&&!readOnly&&!!onChange;
+ const nudge = (direction: 1 | -1) => {
+   const atLimit = direction < 0 ? g.volume === 0 : g.volume === spec.capacity;
+   return <button type="button" disabled={atLimit}
+     aria-label={(direction < 0 ? 'Sænk' : 'Øg') + ' volumen med ' + fmt(spec.increment) + ' mL'}
+     onClick={() => onChange?.(snapVolume(spec, g.volume + direction * spec.increment))}
+     style={{borderRadius:10, minWidth:44, minHeight:44, fontSize:22, color:'inherit',
+       border:'1px solid #7996a0', background:'transparent', opacity:atLimit ? .45 : 1}}>
+     {direction < 0 ? '−' : '+'}
+   </button>;
+ };
  return <div style={{width:'100%',maxWidth:550,alignSelf:'center',color:'#e5e7eb'}}>
- <svg ref={svg} viewBox="0 0 320 90" width="100%" role={readOnly?'img':undefined} aria-label={readOnly?'Gradueret sprøjte. Aflæs stempelfronten.':'Sprøjte med spids til venstre og stempel til højre'} style={{display:'block',userSelect:'none'}}>
+ <svg ref={svg} viewBox="0 0 320 90" width="100%" role={readOnly?'img':undefined} aria-label={readOnly?syringeReadingLabel(spec,g.volume):'Sprøjte med spids til venstre og stempel til højre'} style={{display:'block',userSelect:'none'}}>
  <rect x="3" y="52" width="10" height="6" rx="2" fill="#a7b5be"/><path d="M13 49 H24 L32 39 V71 L24 61 H13 Z" fill="#8598a5" stroke="#c6d4da"/>
  <rect x="32" y="35" width="136" height="40" rx="3" fill="#142d37" stroke="#9bb5c2" strokeWidth="1.2"/>
  <rect x={g.x0} y="37" width={g.fill} height="36" fill="#28b8ac" opacity=".58"/>
@@ -16,6 +27,13 @@ export default function SyringeExercise({spec,value,onChange,disabled=false,read
  <text x="176" y="28" fontSize="10" fill="#a7b5be">mL</text><line x1={g.piston} x2={g.piston} y1="46" y2="75" stroke="#ecfeff" strokeWidth="1.4"/>
  {active&&<rect x={g.rodEnd-18} y="31" width="34" height="48" fill="transparent" role="slider" tabIndex={0} aria-label="Sprøjtestempel" aria-valuemin={0} aria-valuemax={spec.capacity} aria-valuenow={g.volume} aria-valuetext={fmt(g.volume)+' mL'} onKeyDown={e=>{if(['ArrowRight','ArrowUp','ArrowLeft','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();onChange?.(snapVolume(spec,e.key==='Home'?0:e.key==='End'?spec.capacity:g.volume+(['ArrowRight','ArrowUp'].includes(e.key)?spec.increment:-spec.increment)));}}} style={{cursor:'ew-resize',touchAction:'none'}} onPointerDown={e=>{start.current={x:xAt(e.clientX),volume:value};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(start.current)onChange?.(snapVolume(spec,start.current.volume+(xAt(e.clientX)-start.current.x)*spec.capacity/g.barrel));}} onPointerUp={()=>{start.current=null;}} onPointerCancel={()=>{start.current=null;}} onLostPointerCapture={()=>{start.current=null;}}/>}
  </svg>
- {!readOnly&&<><div style={{textAlign:'center',fontSize:22,fontWeight:700,color:'#5eead4'}}>{fmt(g.volume)} mL</div><div style={{textAlign:'center',fontSize:12,color:'#a7b5be'}}>Træk i stemplet.</div></>}
+ {!readOnly && <div style={{display:'flex', alignItems:'center', justifyContent:'center', gap:16}}>
+   {active && nudge(-1)}
+   <div style={{textAlign:'center'}}>
+     <div aria-live="polite" style={{fontSize:22,fontWeight:700,color:'#5eead4'}}>{fmt(g.volume)} mL</div>
+     {active && <div style={{fontSize:13,color:'#b9c9d2'}}>Træk i stemplet eller brug − og +.</div>}
+   </div>
+   {active && nudge(1)}
+ </div>}
  </div>;
 }

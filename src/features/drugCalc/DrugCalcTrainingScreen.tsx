@@ -6,9 +6,9 @@ import { Chip, MenuGroup, PrimaryButton, Screen, SectionHeader, SetupDialog, Too
 import { drugTopicGroups, shortTopicNames } from "./drugCalcMenu";
 import type { DrugCalcTopic } from "./drugCalcContent";
 
-type Props = { headingFont: number; subtitleFont: number; buttonFont: number; onBackHome: () => void; onStartPractice: (topicIds: string[]) => void; onOpenTheory?: () => void };
+type Props = { onBack: () => void; onStartPractice: (topicIds: DrugCalcTopic[]) => void };
 
-export default function DrugCalcHomeScreen({ onBackHome, onStartPractice, onOpenTheory }: Props) {
+export function DrugCalcTrainingScreen({ onBack, onStartPractice }: Props) {
   const { width } = useWindowDimensions();
   const desktop = Platform.OS === "web" && width >= 1100;
   const [expanded, setExpanded] = useState(false);
@@ -17,20 +17,14 @@ export default function DrugCalcHomeScreen({ onBackHome, onStartPractice, onOpen
   const mixedTraining = <PrimaryButton label="Start blandet træning" onPress={() => onStartPractice([])} />;
   const topics = <MenuGroup items={drugTopicGroups.map(group => ({ id: group.id, title: group.title, description: group.description, onPress: () => onStartPractice(group.topics), testID: "drug-topic-" + group.id }))} />;
   const customTraining = <MenuGroup items={[{ id: "custom", title: "Vælg selv emner", onPress: () => setExpanded(true) }]} />;
-  const theory = onOpenTheory ? <>
-    <SectionHeader compact label="TEORI" />
-    <MenuGroup items={[{ id: "theory", title: "Formler og eksempler", onPress: onOpenTheory }]} />
-  </> : null;
-
-  return <Screen backgroundVariant="quiet" width={desktop ? "wide" : "reading"} contentContainerStyle={styles.content} testID="drug-calc-home-screen">
+  return <Screen backgroundVariant="quiet" width={desktop ? "wide" : "reading"} contentContainerStyle={styles.content} testID="drug-calc-training-screen">
     <StatusBar style="light" />
-    <ToolPageHeader compact backLabel="Tilbage til forsiden" onBack={onBackHome} title="Lægemiddelregning" />
+    <ToolPageHeader compact backLabel="Tilbage til Lægemiddelregning" onBack={onBack} title="Træn lægemiddelregning" />
     {desktop ? <View style={styles.landingColumns}>
       <View style={styles.landingColumn}>
         <SectionHeader compact label="START TRÆNING" />
         {mixedTraining}
         {customTraining}
-        {theory}
       </View>
       <View style={styles.landingColumn}>
         <SectionHeader compact label="TRÆN EFTER EMNE" />
@@ -48,7 +42,6 @@ export default function DrugCalcHomeScreen({ onBackHome, onStartPractice, onOpen
         <View style={styles.chips}>{group.topics.map(topic => <Chip key={topic} label={shortTopicNames[topic]} selected={selected.includes(topic)} onPress={() => toggle(topic)} />)}</View>
       </View>)}</View>
     </SetupDialog>
-    {!desktop && theory}
   </Screen>;
 }
 

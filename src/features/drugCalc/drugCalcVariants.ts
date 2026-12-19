@@ -153,7 +153,7 @@ export function generateDrugVariant(topic:DrugCalcTopic,id:number):DrugCalcQuest
   const weight=pick([60,70,80,90]),tbsa=pick([20,25,30,35]);
   const total=3*weight*tbsa,first=total/2,given=pick([250,500,750]);
   const intro='Patienten vejer '+weight+' kg og har forbrændinger på '+tbsa+' % af kropsoverfladen.';
-  const rule='Brug modificeret Parkland: 3 mL × kg × forbrændt procent på 24 timer. Halvdelen gives de første 8 timer efter skaden.';
+  const rule='I denne øvelse bruges modificeret Parkland med 3 mL × kg × forbrændt procent på 24 timer. Halvdelen regnes til de første 8 timer efter skaden. Lokale instrukser kan afvige.';
   const firstStep='3 × '+weight+' × '+tbsa+' = '+total+' mL på 24 timer';
   const check='Formlen giver et estimat. Væskebehandlingen tilpasses patienten.';
   if(form===0)return s({text:intro+' '+rule+' Hvor mange mL Ringer-laktat er det beregnede behov det første døgn?',fields:[field('Væskebehov','mL',total,0)],formula:'24-timers volumen = 3 × kg × procent',steps:[firstStep],pitfall:'Brug procenttallet, fx 25 og ikke 0,25.',check});
@@ -208,16 +208,16 @@ export function readDrugResponse(raw:string,count:number):DrugResponse{
  try{const r=JSON.parse(raw);if(!r||!Array.isArray(r.values)||r.values.length!==count||r.values.some((v:unknown)=>typeof v!=='string'))return empty;
  return {values:r.values,choice:Number.isInteger(r.choice)?r.choice:null};}catch{return empty;}
 }
-const close=(a:number,b:number,t:number)=>Math.abs(a-b)<=t+Number.EPSILON*Math.max(1,a,b)*4;
+export const withinDrugTolerance=(a:number,b:number,t:number)=>Math.abs(a-b)<=t+Number.EPSILON*Math.max(1,a,b)*4;
 export function evaluateDrugResponse(q:DrugCalcQuestion,raw:string):boolean|null{
  const ex=q.exercise;
  if(ex?.kind==='audit'){const r=readDrugResponse(raw,0);return r.choice===null||r.choice<0||r.choice>=ex.options.length?null:r.choice===ex.correctIndex;}
  if(ex?.kind==='fields'){
   const r=readDrugResponse(raw,ex.fields.length);const nums=r.values.map(parseDrugNumber);
   if(nums.some(n=>n===null))return null;
-  return ex.fields.every((f,i)=>close(nums[i]!,f.answer,f.tolerance));
+  return ex.fields.every((f,i)=>withinDrugTolerance(nums[i]!,f.answer,f.tolerance));
  }
  const n=parseDrugNumber(raw);if(n===null)return null;
  if(ex?.kind==='dial'&&(n<ex.min||n>ex.max||Math.abs((n-ex.min)/ex.increment-Math.round((n-ex.min)/ex.increment))>1e-8))return null;
- return close(n,q.correctAnswer,q.tolerance);
+ return withinDrugTolerance(n,q.correctAnswer,q.tolerance);
 }

@@ -51,7 +51,10 @@ import { WeeklyMatchScreen } from "../src/features/weekly/WeeklyMatchScreen";
 import { WeeklyMcqScreen } from "../src/features/weekly/WeeklyMcqScreen";
 import { WeeklyWordScreen } from "../src/features/weekly/WeeklyWordScreen";
 
-import DrugCalcHomeScreen from "../src/features/drugCalc/DrugCalcHomeScreen";
+import { DrugCalcTrainingScreen } from "../src/features/drugCalc/DrugCalcTrainingScreen";
+import { GuidedModule } from "../src/features/guidedModules/GuidedModule";
+import { lessonQuery, moduleLessonFromHash, routeLesson } from "../src/features/guidedModules/navigation";
+import type { GuidedLesson } from "../src/features/guidedModules/types";
 import { DrugCalcPracticeScreen } from "../src/features/drugCalc/DrugCalcPracticeScreen";
 import { DrugCalcTheoryScreen } from "../src/features/drugCalc/DrugCalcTheoryScreen";
 import { EkgImageDrillScreen } from "../src/features/ekgTraining/EkgImageDrillScreen";
@@ -59,7 +62,7 @@ import { EkgIntroScreen } from "../src/features/ekgTraining/EkgIntroScreen";
 import { EkgTrainingHomeScreen } from "../src/features/ekgTraining/EkgTrainingHomeScreen";
 import { EkgRhythmTrainerScreen } from "../src/features/ekgTraining/EkgRhythmTrainerScreen";
 import { buildEkgInteractiveImageDrillPool } from "../src/features/ekgTraining/ekgImageDrills";
-import { BloodGasTrainingHomeScreen } from "../src/features/bloodGasTraining/BloodGasTrainingHomeScreen";
+import { BloodGasReferenceScreen } from "../src/features/bloodGasTraining/BloodGasReferenceScreen";
 import { BloodGasValueTrainerScreen } from "../src/features/bloodGasTraining/BloodGasValueTrainerScreen";
 import { BloodGasPatternTrainerScreen } from "../src/features/bloodGasTraining/BloodGasPatternTrainerScreen";
 
@@ -121,9 +124,13 @@ type Screen =
   | "ekgRhythmTrainer"
   | "ekgImageDrill"
   | "bloodGasTrainingHome"
+  | "bloodGasLearn"
+  | "bloodGasReference"
   | "bloodGasValueTrainer"
   | "bloodGasPatternTrainer"
   | "drugCalcHome"
+  | "drugCalcLearn"
+  | "drugCalcTraining"
   | "drugCalcPractice"
   | "drugCalcTheory"
   | "questionBank"
@@ -149,9 +156,13 @@ const SCREEN_PATHS: Record<Screen, string> = {
   ekgRhythmTrainer: "/#/ekg/rhythm",
   ekgImageDrill: "/#/ekg/images",
   bloodGasTrainingHome: "/#/vgas",
+  bloodGasLearn: "/#/vgas/learn",
+  bloodGasReference: "/#/vgas/reference",
   bloodGasValueTrainer: "/#/vgas/values",
   bloodGasPatternTrainer: "/#/vgas/patterns",
   drugCalcHome: "/#/drug-calculation",
+  drugCalcLearn: "/#/drug-calculation/learn",
+  drugCalcTraining: "/#/drug-calculation/train",
   drugCalcPractice: "/#/drug-calculation/practice",
   drugCalcTheory: "/#/drug-calculation/theory",
   patientCases: "/#/patient-cases",
@@ -172,11 +183,17 @@ function desktopDestination(screen: Screen): DesktopDestination {
   if (screen.startsWith("weekly")) return "challenges";
   return ({ theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
 }
-const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
+const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcLearn", "bloodGasLearn", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
 const PATH_SCREENS = new Map(
   Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen as Screen]),
 );
+
+function validLessonScreen(screen: Screen, hash: string): Screen {
+  if (screen === "drugCalcLearn" && !moduleLessonFromHash(screen, hash)) return "drugCalcHome";
+  if (screen === "bloodGasLearn" && !moduleLessonFromHash(screen, hash)) return "bloodGasTrainingHome";
+  return screen;
+}
 
 function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
@@ -318,11 +335,13 @@ export default function Index() {
   useEffect(() => {
     if (Platform.OS !== "web") return;
     const restoreHistory = preserveHashHistoryMetadata();
-    const initialScreen = screenForBrowserLocation();
+    const initialScreen = validLessonScreen(screenForBrowserLocation(), window.location.hash);
+    const initialLesson = moduleLessonFromHash(initialScreen, window.location.hash);
     window.history.replaceState(
       { flashMedic: true, screen: initialScreen, depth: 0 },
       "",
-      initialScreen === "theory" || initialScreen === "questionBank" ? window.location.pathname + publicLearningHash(window.location.hash) : SCREEN_PATHS[initialScreen],
+      initialScreen === "theory" || initialScreen === "questionBank" ? window.location.pathname + publicLearningHash(window.location.hash)
+        : SCREEN_PATHS[initialScreen] + (initialLesson ? lessonQuery(initialLesson) : ""),
     );
     historyReadyRef.current = true;
     if (initialScreen !== "home") {
@@ -336,7 +355,8 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const nextScreen = ownedState && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
+      const requestedScreen = ownedState && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
+      const nextScreen = validLessonScreen(requestedScreen, window.location.hash);
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
@@ -344,7 +364,7 @@ export default function Index() {
         event.stopImmediatePropagation();
         // A pasted/in-page hash link has no app history marker. Adopt that
         // known route without pretending it has an app-owned Back destination.
-        const safeHash = publicLearningHash(window.location.hash);
+        const safeHash = requestedScreen === nextScreen ? publicLearningHash(window.location.hash) : SCREEN_PATHS[nextScreen].slice(1);
         if (safeHash !== window.location.hash) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: state?.depth ?? 0 }, "", window.location.pathname + safeHash);
         else if (!ownedState) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: 0 }, "", window.location.href);
       }
@@ -419,6 +439,36 @@ export default function Index() {
     setScreen(target);
   };
   const theoryBrowserHash = Platform.OS === "web" && typeof window !== "undefined" ? window.location.hash : "";
+  const [nativeLessonId, setNativeLessonId] = useState<string | null>(null);
+  const moduleLesson = Platform.OS === "web" ? moduleLessonFromHash(screen, theoryBrowserHash) : routeLesson(screen, nativeLessonId);
+  // One history entry per course visit. Advancing lessons replaces the current
+  // entry, so Back from practice reaches the originating lesson in one tap.
+  const openModuleRoute = (target: Screen, lesson?: GuidedLesson, replace = false) => {
+    if (Platform.OS === "web") {
+      const depth = (window.history.state?.depth ?? historyDepthRef.current) + (replace ? 0 : 1);
+      historyDepthRef.current = depth;
+      const path = SCREEN_PATHS[target] + (lesson ? lessonQuery(lesson) : "");
+      const state = { flashMedic: true, screen: target, depth };
+      if (replace) window.history.replaceState(state, "", path);
+      else window.history.pushState(state, "", path);
+      refreshBrowserRoute(value => value + 1);
+    } else setNativeLessonId(lesson?.id ?? null);
+    setScreen(target);
+  };
+  // A reloaded or pasted link has no app-owned parent. Replacing it keeps
+  // Back on the parent from reopening the screen the learner just exited.
+  const leaveModule = (fallback: Screen) => {
+    if (Platform.OS === "web" && (window.history.state?.depth ?? historyDepthRef.current) === 0) {
+      return openModuleRoute(fallback, undefined, true);
+    }
+    navigateBack(fallback);
+  };
+  const leaveModulePractice = (fallback: Screen) => {
+    if (!moduleLesson) return leaveModule(fallback);
+    const target = moduleLesson.practice.mode === "drug" ? "drugCalcLearn" : "bloodGasLearn";
+    if (Platform.OS === "web" && window.history.state?.depth > 0) return navigateBack(target);
+    openModuleRoute(target, moduleLesson, true);
+  };
   const explicitBankRoute = screen === "questionBank" && theoryBrowserHash.split("?")[0] === "#/question-bank";
   const activeTheoryLesson = THEORY_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(theoryBrowserHash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
   const activePracticeReturn = useMemo(() => {
@@ -496,6 +546,7 @@ export default function Index() {
   const [currentDrugQuestion, setCurrentDrugQuestion] =
     useState<DrugCalcQuestionV2 | null>(null);
   const drugRecordedRef = useRef(false);
+  const exerciseContext = useRef<string | null>(null);
   const drugGeneratorRef = useRef(createDrugPracticeGenerator());
   const [drugQuestionNumber, setDrugQuestionNumber] = useState(1);
   const [drugAnswer, setDrugAnswer] = useState("");
@@ -540,6 +591,10 @@ export default function Index() {
             returnFromQuestionBank();
             return true;
           case "drugCalcPractice":
+            setScreen(moduleLesson ? "drugCalcLearn" : "drugCalcTraining");
+            return true;
+          case "drugCalcTraining":
+          case "drugCalcLearn":
           case "drugCalcTheory":
             setScreen("drugCalcHome");
             return true;
@@ -549,6 +604,10 @@ export default function Index() {
             return true;
           case "bloodGasValueTrainer":
           case "bloodGasPatternTrainer":
+            setScreen(moduleLesson ? "bloodGasLearn" : "bloodGasTrainingHome");
+            return true;
+          case "bloodGasLearn":
+          case "bloodGasReference":
             setScreen("bloodGasTrainingHome");
             return true;
           case "examSummary":
@@ -576,7 +635,7 @@ export default function Index() {
     );
 
     return () => subscription.remove();
-  }, [screen,returnFromQuestionBank]);
+  }, [screen,returnFromQuestionBank,moduleLesson]);
 
   // -------- Responsive typography --------
   const { width: screenWidth } = useWindowDimensions();
@@ -1154,31 +1213,40 @@ export default function Index() {
   };
 
   // ---------- Drug calc helpers ----------
-  function normalizeTopicIds(input: any[]): string[] {
-    return (input ?? [])
-      .map((t) => {
-        if (typeof t === "string") return t;
-        if (t && typeof t === "object") {
-          if (typeof (t as any).id === "string") return (t as any).id;
-          if (typeof (t as any).key === "string") return (t as any).key;
-          if (typeof (t as any).topicId === "string") return (t as any).topicId;
-        }
-        return null;
-      })
-      .filter(Boolean) as string[];
-  }
-
-  const startDrugCalcPractice = (topics: any[]) => {
+  const prepareDrugPractice = useCallback((topics: DrugCalcTopic[]) => {
     drugRecordedRef.current = false;
-    const topicIds = normalizeTopicIds(topics);
-    setSelectedDrugTopics(topicIds as unknown as DrugCalcTopic[]);
+    setSelectedDrugTopics(topics);
     drugGeneratorRef.current = createDrugPracticeGenerator();
     setDrugQuestionNumber(1);
-    setCurrentDrugQuestion(drugGeneratorRef.current(topicIds as DrugCalcTopic[]));
+    setCurrentDrugQuestion(drugGeneratorRef.current(topics));
     setDrugAnswer("");
     setDrugAnswerStatus("neutral");
+  }, []);
+
+  const startDrugCalcPractice = (topics: DrugCalcTopic[]) => {
+    exerciseContext.current = JSON.stringify([trainingOwner, null]);
+    prepareDrugPractice(topics);
+    setNativeLessonId(null);
     setScreen("drugCalcPractice");
   };
+
+  // A reloaded lesson link starts a fresh filtered exercise. A plain legacy
+  // practice link keeps the existing topic chooser.
+  useLayoutEffect(() => {
+    if (screen !== "drugCalcPractice" || !trainingOwner) return;
+    const context = JSON.stringify([trainingOwner, moduleLesson?.id]);
+    if (exerciseContext.current === context) return;
+    exerciseContext.current = context;
+    if (moduleLesson?.practice.mode === "drug") {
+      prepareDrugPractice(moduleLesson.practice.topics);
+    } else {
+      // A different owner or an unfiltered link must not inherit the previous answer.
+      setCurrentDrugQuestion(null);
+      setSelectedDrugTopics([]);
+      setDrugAnswer("");
+      setDrugAnswerStatus("neutral");
+    }
+  }, [screen, trainingOwner, moduleLesson, prepareDrugPractice]);
 
   const checkDrugAnswer = () => {
     if (drugRecordedRef.current || drugAnswerStatus !== "neutral") return;
@@ -1497,17 +1565,30 @@ export default function Index() {
     return <PatientCasesScreen key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
   }
 
-  if (screen === "drugCalcHome") {
-    return (
-      <DrugCalcHomeScreen
-        headingFont={headingFont}
-        subtitleFont={subtitleFont}
-        buttonFont={buttonFont}
-        onBackHome={() => navigateBack("home")}
-        onStartPractice={startDrugCalcPractice}
-        onOpenTheory={() => setScreen("drugCalcTheory")}
-      />
-    );
+  if (trainingOwner && (screen === "drugCalcHome" || screen === "drugCalcLearn" ||
+      screen === "bloodGasTrainingHome" || screen === "bloodGasLearn")) {
+    const drug = screen === "drugCalcHome" || screen === "drugCalcLearn";
+    const playing = screen === "drugCalcLearn" || screen === "bloodGasLearn";
+    const openGasTrainer = (target: "bloodGasValueTrainer" | "bloodGasPatternTrainer") => {
+      setNativeLessonId(null);
+      setScreen(target);
+    };
+    return <GuidedModule key={trainingOwner + (drug ? ":drug" : ":vgas")} owner={trainingOwner} lesson={moduleLesson}
+      onBack={() => leaveModule(playing ? drug ? "drugCalcHome" : "bloodGasTrainingHome" : "home")}
+      onLearn={lesson => openModuleRoute(drug ? "drugCalcLearn" : "bloodGasLearn", lesson, playing)}
+      onReference={() => setScreen(drug ? "drugCalcTheory" : "bloodGasReference")}
+      onPractice={lesson => {
+        exerciseContext.current = null;
+        openModuleRoute(lesson.practice.mode === "drug" ? "drugCalcPractice"
+          : lesson.practice.mode === "patterns" ? "bloodGasPatternTrainer" : "bloodGasValueTrainer", lesson);
+      }}
+      {...(drug ? { moduleId: "drug" as const, onTrain: () => setScreen("drugCalcTraining") }
+        : { moduleId: "vgas" as const, onValues: () => openGasTrainer("bloodGasValueTrainer"),
+          onPatterns: () => openGasTrainer("bloodGasPatternTrainer") })} />;
+  }
+
+  if (screen === "drugCalcTraining") {
+    return <DrugCalcTrainingScreen onBack={() => leaveModule("drugCalcHome")} onStartPractice={startDrugCalcPractice} />;
   }
 
   if (screen === "drugCalcPractice") {
@@ -1523,7 +1604,8 @@ export default function Index() {
         drugAnswerStatus={drugAnswerStatus}
         onCheckAnswer={checkDrugAnswer}
         onNextQuestion={nextDrugQuestion}
-        onBack={() => navigateBack("drugCalcHome")}
+        backLabel={moduleLesson ? "Tilbage til teorien" : undefined}
+        onBack={() => leaveModulePractice("drugCalcTraining")}
         availableTopics={DRUG_TOPICS}
         selectedTopics={selectedDrugTopics}
         setSelectedTopics={setSelectedDrugTopics}
@@ -1538,7 +1620,7 @@ export default function Index() {
         headingFont={headingFont}
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
-        onBack={() => navigateBack("drugCalcHome")}
+        onBack={() => leaveModule("drugCalcHome")}
       />
     );
   }
@@ -1556,27 +1638,16 @@ export default function Index() {
     );
   }
 
-  if (screen === "bloodGasTrainingHome") {
-    return (
-      <BloodGasTrainingHomeScreen
-        onBack={() => navigateBack("home")}
-        onStartValueTrainer={() => setScreen("bloodGasValueTrainer")}
-        onStartPatternTrainer={() => setScreen("bloodGasPatternTrainer")}
-      />
-    );
+  if (screen === "bloodGasReference") {
+    return <BloodGasReferenceScreen onBack={() => leaveModule("bloodGasTrainingHome")} />;
   }
-
-  if (screen === "bloodGasValueTrainer") {
-    return (
-      <BloodGasValueTrainerScreen
-        onResult={(correct, total) => recordModule("vgas", correct, total)}
-        onBack={() => navigateBack("bloodGasTrainingHome")}
-      />
-    );
-  }
-
-  if (screen === "bloodGasPatternTrainer") {
-    return <BloodGasPatternTrainerScreen onResult={(correct, total) => recordModule("vgas", correct, total)} onBack={() => navigateBack("bloodGasTrainingHome")} />;
+  if (screen === "bloodGasValueTrainer" || screen === "bloodGasPatternTrainer") {
+    const Trainer = screen === "bloodGasValueTrainer" ? BloodGasValueTrainerScreen : BloodGasPatternTrainerScreen;
+    return <Trainer key={moduleLesson?.id ?? "direct"}
+      related={moduleLesson?.practice.mode !== "drug" ? moduleLesson?.practice.related : undefined}
+      backLabel={moduleLesson ? "Tilbage til teorien" : undefined}
+      onResult={(correct, total) => recordModule("vgas", correct, total)}
+      onBack={() => leaveModulePractice("bloodGasTrainingHome")} />;
   }
 
   if (screen === "ekgIntro" && THEORY_ENABLED) {
