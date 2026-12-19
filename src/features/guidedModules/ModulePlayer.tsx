@@ -4,6 +4,8 @@ import { Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, V
 import { ColorTokens as C } from "../../../constants/theme";
 import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../ui/primitives";
 import { SlidePanel } from "../../ui/SlidePanel";
+import { SceneFigure } from "../theory/learning/visuals/SceneFigure";
+import { moduleScenes } from "./moduleScenes";
 import { GasPrintout } from "../bloodGasTraining/GasPrintout";
 import { DrugCheck } from "../drugCalc/DrugCheck";
 import { DrugVisual } from "../drugCalc/DrugVisual";
@@ -43,9 +45,13 @@ function LessonStep({ lesson, step, wide, answer, submitted, onChange }: {
   useEffect(() => {
     if (Platform.OS === "web") (heading.current as unknown as HTMLElement | null)?.focus({ preventScroll: true });
   }, [step.id]);
+  // Fixed examples belong only to the authored lesson. A practice round
+  // can change the numbers even if the topic and task type stay the same.
+  const scene = lesson.steps.includes(step) ? moduleScenes[step.id] : undefined;
   const visual = step.gas ? <GasPrintout chart={step.gas} selected={typeof answer === "string" && printout ? answer : undefined}
     onSelect={printout && !submitted ? onChange : undefined} correct={submitted ? printout?.correct : undefined} />
-    : step.drug ? <DrugVisual graphic={step.drug} /> : null;
+    : step.drug ? <DrugVisual graphic={step.drug} />
+    : scene ? <SceneFigure scene={scene} maxHeight={wide ? 215 : 108} question revealed={submitted} /> : null;
   const split = wide && !!visual;
   const question = !q ? null : q.kind === "printout" ? <>
     <Text style={s.prompt}>{q.prompt}</Text>

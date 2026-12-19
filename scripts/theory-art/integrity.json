@@ -1,0 +1,651 @@
+{
+  "assets/images/theory-scenes/body-0.png": {
+    "sha256": "19fd7c9f2a29dfeab648c0b18490a202101e5e45b04eb314cebbed23762e8b51",
+    "tiles": {
+      "body-abdomen": "a5d4a24c03a0ede99a0b97899717b71b0b6c9de45a71cec8cfff390fd9666820",
+      "body-adrenal": "a8995efa890398cf13b16f9d32a391dfc4d99f573a0d64793ff0ecbe1eef2e92",
+      "body-airway": "ab3d91ea0adada444e190eb2e780b0139a8c1895f73299d359c688acfb69df0c",
+      "body-arm": "a8eb203243e6e0cc6fc358f1c3c2790e07ad33f64bf08b978f61055523899df9",
+      "body-axon": "96f31ee40bc738272ca05dcc9e03449d278c1eeae2162ae9d511eb53eda916f5",
+      "body-balance": "0bacdced8d8b3d76a2342f8152e085d02ddd29a8490b0040a3dd5c73f1846579"
+    }
+  },
+  "assets/images/theory-scenes/body-1.png": {
+    "sha256": "d83f3f64aa522d6286d5cf608fa591b90cd1ab4b55059650a1d9a8c10dabfc6c",
+    "tiles": {
+      "body-bile": "2946f3ed2cf23743e93f6e670a8606a70758c732c0c9d90d0b72d8724c8e7432",
+      "body-blocked": "e97b7c4a775cc582266390b64f344fe39dda489a7dc77d9448001b242cb2dd3f",
+      "body-breaths": "f02249bc9739231b23403c1851514ad2b1165499e870983dbf73468fed56782b",
+      "body-burn": "a2f3834274f754852bb1fc0414c5ecfbca24e8c7a1b4691dcbda3dc5f6416d8a",
+      "body-cells": "04ce176deb71bc04b8125fe18f622e4bfdcf5cbc796e19f6fa4c9c291b0eea6c",
+      "body-chest": "73787977d5a8f655ae8acfa9adbfc8a67294c126acc2e4cd6ac7df9e25a7b384"
+    }
+  },
+  "assets/images/theory-scenes/body-2.png": {
+    "sha256": "18f14e8db6dcc37ede403669459c9f2ca05d89085d3f7bac01bb3f441da8d304",
+    "tiles": {
+      "body-circulation": "b3fa20197ee9e4c0ce3bbf55bdc9b6361432063b12ecdbabc053e7d1b58658e4",
+      "body-clot": "e1982f1c37cd0e4f7d65407e2037c5e5dc940c10fa409220d647d5d802e1531a",
+      "body-compartments": "c7213b3da4f1c95816be96276d426a0b6c1c4c304877fdf47636b02441168401",
+      "body-contact": "1df0a32577409ff17d0cb45f39aacea510d9f32465feb7c1211b0ebf3e94c3f0",
+      "body-coronary": "275fc0a741fef5209c7b1e40255341df43903fc960ba6edfa22e121356986066",
+      "body-course": "185a9a93f517141194e2cb949d65f5646736b300f1699287c33d08d1acd56701"
+    }
+  },
+  "assets/images/theory-scenes/body-3.png": {
+    "sha256": "cc7c4814c948912059c09f71b7ff1b7062f714f1e6df2ebee5831ba02fb5ee9a",
+    "tiles": {
+      "body-cycles": "17a6074c4189dd616205a712f8150e96716c3e1289393e39cca8a0f15ce73f7c",
+      "body-diffusion": "9bb1a8248145995bc21ead088a0f9dfa53448b00954ca8d8b646a9071eabd151",
+      "body-double": "9af1a4cfb1d37e0746131f12f38005e16e3d22c5fc07260461da2b91fb308f6f",
+      "body-event": "8a27bf8832258b3fcba40187213eabfe9d0f6b6d1055cab90804827db1b5da0b",
+      "body-fat": "67beaaf6bc0c2d7637adf74d6d63203e1899b58b84b1e6234eb0e13583d7bcab",
+      "body-flow": "676b5a6eeb70dad2020c340ebca8978b2f5d221c68c4e9a471c1d98bc1682666"
+    }
+  },
+  "assets/images/theory-scenes/body-4.png": {
+    "sha256": "d6412735d3e81d98e2d3ba393181822e0abae489dc4e25d2db2e41766250c59f",
+    "tiles": {
+      "body-fracture": "90700e996cc83d1d6fc261492433555019a5bcffabe39afb357b38990acdc3e2",
+      "body-glucose": "7acb70f87a7ef1dfddf2cff32b712ef936c6a8d876da14dc1f31bcd1b8b675e9",
+      "body-gut": "477c2186c68c9e50ec8cf1846d18a3c78b4f0d67e684303961cab5d854fa779f",
+      "body-handover": "01b69a699ad3e02af08704ce6278a90b6520505a8cf97052c3b0d8ee37985bda",
+      "body-hands": "cb823121f2ae503444ea17355781a36afec23d9647e9be8d3feaec84972dc7be",
+      "body-history": "839bea8f312a6d7899bf2d64a8b5571ef24c9c7e6778c870ef279003defd8a86"
+    }
+  },
+  "assets/images/theory-scenes/body-5.png": {
+    "sha256": "996a168737fad3fac48e1ac4d1e25e4dbf8a434023328959a5acb5ae8e0e03a4",
+    "tiles": {
+      "body-hormone": "424d6af3a4599a21bf291cfaec0c9692e5c63a13f7252ca1ed9d1cdd0854f1a3",
+      "body-interview": "4015bcb8eb5c4622e62ff19685592d6c759feaba2d9db5279ec40ca8d4c6cf84",
+      "body-jerks": "bded434e2e0001ec41f101c72a9db77d54f44d300b6be11b0bbe3007c33f198f",
+      "body-leakage": "e46207caaa92ec09d8d32eab496ffeddda6a4041759ff14548abdebcf0d71646",
+      "body-leg": "a45e5a7ffabd5cc1025e9d40ae078a12813a75724be0c5c019f226a5edf08536",
+      "body-loop": "5d370b5aaf060862582e979299397a1de775578d0f4e9e3250b626f8381775e4"
+    }
+  },
+  "assets/images/theory-scenes/body-6.png": {
+    "sha256": "38a5ec7c1b0f9d88f9dbc5d1c20feb04c862fd50d923c7bab39facf704ab2ef1",
+    "tiles": {
+      "body-loss": "9b2782b8cae4c828000c8359d83689b33c5adc2704d0b3b12337f1a3580c2bca",
+      "body-marrow": "035c2dce559636d7e1dd4e7d73c310785d774fa0da5f40f2916923f19288e033",
+      "body-mechanisms": "e66cf027f7c1e459ea759d1c63c315797116f7203e52f375cc3d8970e19a979d",
+      "body-medication": "5625f01377f13445c67fec5e383ff2f5673cc5ec531a866a57ef381c50abdbf8",
+      "body-meter": "29980362fbb4b48dea4dc1fc5df04bfe66d991d1e716f51a35c74928c16b8a1a",
+      "body-mitochondrion": "7253c64fbd10a8c00e58d0cf5973c15e78a409a321df7610aa67826fcf4a787e"
+    }
+  },
+  "assets/images/theory-scenes/body-7.png": {
+    "sha256": "28c35f29ed779c95e9a275177db7d78deca90308a86a4aef4f1f7ed6124a9509",
+    "tiles": {
+      "body-nephron": "cb65195262b2ed3625ee49d03395f75e255ccd9c240e907414c8e2a0a825ef22",
+      "body-nerve": "7e4d36a5bdac19c6a934c0ea526de464721c510108eb5cc5359595bc0d10f5dd",
+      "body-observations": "057b137e0b1f63f57b60c66298d64cbb4ba358977d501b5028f69ca40dbf2b31",
+      "body-osmosis": "47ea9ce428844e8acb9862d90f489431f3b156b78434ecd633ab0a6257511b3e",
+      "body-potential": "7770111ba8dc0e2691dce4ab4af69ae9d0779fa189a0dffdb500ff1baed6d94e",
+      "body-pressure": "a4985f54124371687094fcb292c6774f58adf93621ae3af1d4548ce1e5e02d32"
+    }
+  },
+  "assets/images/theory-scenes/body-8.png": {
+    "sha256": "6b1925d4fe18bb92ba4fad6e9f232b7db4981767e05b15fed6e62eb852aeec13",
+    "tiles": {
+      "body-proteins": "cfd7372f358313c42a336faee59c141365fa60dc5b3487e324a801efc12b66bf",
+      "body-pump": "a6433699c6cead3a63468bb1b56cdea1f2f6cba5211536d74b5c81326969154f",
+      "body-recovery": "fea786de75c5dc8796aac1242fec4c404727454ad12820da0d387eee79e00169",
+      "body-recurrence": "a2ddd0121ede12469c3730fef34c89e9de60ff82c903604e3dd56dd288e1c260",
+      "body-reflex": "0accd1c71d5a8e327169ae32bbe48d29503d831374fb2573682a02e1aaced4c5",
+      "body-regional": "54ae108b8be70a9bc7e14c43ae8660d47c352db51828234fd6ef60ec622cff7a"
+    }
+  },
+  "assets/images/theory-scenes/body-9.png": {
+    "sha256": "3d7444b4766e56a783ce476acede6cd07d754528375b6ef1cecba7b3ae467293",
+    "tiles": {
+      "body-respiratory": "448c720168c54e1abefa173f8b9bf735f93c29d3b6ffbc5443f480a239f74e8e",
+      "body-responses": "694a001a20d9ad8d5badc15a5b0fed58168dde95d21e88346209e398c45b74fd",
+      "body-rhythm": "e1c194346dc67bfdea8036fdf844853fc87480e5a618b1957bbf45cfb0fcede5",
+      "body-sample": "bcfbf7cff512f4e867defe08765dc3bd6d4043f1d7096adb9f63ab4764b6d9be",
+      "body-saturation": "2fde10bb2fc953eadf2a14fd4b634cc65156e3d7bb9f55a315b913e7264e70bf",
+      "body-scrape": "c35b8a63253026cc383809a1dfaad6cf4c573868971de8e943141b1cb42b8e6d"
+    }
+  },
+  "assets/images/theory-scenes/body-10.png": {
+    "sha256": "f8144d0afe73758c9b0627a079a47c2fc859380ab47bb270035eb229874a6f0c",
+    "tiles": {
+      "body-signs": "cc2a582611b187559e439ad22da942f2be397ddc763d4b25d01bf90858aa650e",
+      "body-stomach": "1a117a2678afc703c9e512c9be243e4705fa0918d7d107aecf3904bd4d23362d",
+      "body-storage": "a5a7521fb341ab483ce906bef64297c45958780c0732ba8fe6bc4cf97fafc021",
+      "body-stroke": "4ecefc12761b615b680ec35ed692072f558abcd1a1b0d019381cbace6006974d",
+      "body-supply": "36ac971a35a2880fd4f800a7e40a9bdd304f36b7616b053963e84fc62c5db8ea",
+      "body-synapse": "7b2147b7551c8ce3761942899433055e909426d91e78f16732ba9915ab8c2574"
+    }
+  },
+  "assets/images/theory-scenes/body-11.png": {
+    "sha256": "60f9679c6917f6363c76144088650d12be36f5831ea10dc8c021551dd3ed3cbf",
+    "tiles": {
+      "body-temperature": "e06b0a56c66ee8bbdb8b8546c3a73e5de500c27b9ddc6a53350a4baae6f84271",
+      "body-tests": "aded12767993285a573880a4cece74d60db198e76b7f6e2b6b57ac19a1e166f3",
+      "body-trend": "4d0d8af7e79df867f325d9dd17310c61b1c25fbb9f21bbc965c81a4aa69209be",
+      "body-urinary": "0b68faee83e526e4b63b8ee4ca03754e970ecf61163049dccd0923cdad504f76",
+      "body-valves": "e879fcb53e9ab928b4884716ecaa9d2717c57622c94adbce23d49c727dfbd016",
+      "body-wrist": "05c82ab41766a939e1b4bf9bd978414e42dccbac369a790efb6c1ae691db4443"
+    }
+  },
+  "assets/images/theory-scenes/body-12.png": {
+    "sha256": "5b5af0e6504c5e35da138e8e0cf6429793f1864ea94eff655a48f29e73cfe939",
+    "tiles": {
+      "body-zzz-acinus": "08e8bcd38e31fc7c76026a0b7cdd2f6e206823421971038cad669984d4a56dc1",
+      "body-zzz-appendix": "db919bac6503a1811669515adddc950d879791aa2f38b24f0a5d112ca2494d31",
+      "body-zzz-back-pain": "47ef54b51e004227f91d853921bf6c09eab8504f0428d1a98af03e652d65a646",
+      "body-zzz-cholangitis": "c0ef02dc5f4882b8f09150a22e4adbe65de0cb7fd8387f8e2bffb0f6863911f3",
+      "body-zzz-colic": "a2d4adf57307895ddc8b6204832348f029e5261677642da16acdbc5b84c280a9",
+      "body-zzz-epididymis": "d3df1dd5edaf1018b6514aa94b1f013619b620746b5eeeca7dd70b8d13e7f742"
+    }
+  },
+  "assets/images/theory-scenes/body-13.png": {
+    "sha256": "c790d98cf80f8b5f8efb577383d8ba2080abeb08cb932197ba1f773b1e4048c1",
+    "tiles": {
+      "body-zzz-faint": "52f870cfe179410deb3ae414e154710ac4aa1062cb145e7b89cec7e11c061c65",
+      "body-zzz-ileus": "154b41a16f598019e88a3ec82409dc84dae74628510f84a4e51131d3e77c3fa4",
+      "body-zzz-jaundice": "732db91e5271cb175c112ca76f5a745d32e97b4134be1ec13d46748030387e1a",
+      "body-zzz-lumen-fluid": "7dc190790e9b9dc9c4dccadeffe319c4f418af21ae85b17bfab079c3075a2e54",
+      "body-zzz-migration": "3d972f5827fbd5d10760e88cb568d4cfa430c736c60b2a79f5f8497867bac088",
+      "body-zzz-neuron-energy": "1304c3e9af985008b91841f5f4b0eb15515ca667d53bb9d0afe61f6c0fa2b078"
+    }
+  },
+  "assets/images/theory-scenes/body-14.png": {
+    "sha256": "129fe416f66ab0fe2c3ef8f674b50741ea779ddacfffb463f6ff3f94e862cdc8",
+    "tiles": {
+      "body-zzz-orthostasis": "c7af8d61862721b41e2d3bb095d82e2fe54e081a9090d402d74b09c0527ef070",
+      "body-zzz-penumbra": "4a6d958d5cb6a725dda0785926abf51390ba83e59e74aa3f899d0deee314c514",
+      "body-zzz-retention": "c16830c3bebfdb938bdd2331a6b62f48b91945944f9d33ce1ba28b8ff97f33c6",
+      "body-zzz-seizure-clock": "ca8ebcca1bc2c9436b7f2b1eb77ab709c7f94858ab36bea723678ebf8d38cc4c",
+      "body-zzz-spread": "203f6907e5c8b263da08b306309506ef2eb5f52c92086036b0bd43f1845fbb02",
+      "body-zzz-systemic": "f9c0a43e5f736470c7050f2ccc65f666a6f066829cb990e1f0c6e25593bd70f3"
+    }
+  },
+  "assets/images/theory-scenes/body-15.png": {
+    "sha256": "673eab44f98e95b4b14bc125f97a54a473521d0fdb18daa0d804c93917ec1be2",
+    "tiles": {
+      "body-zzz-torsion": "074445328e572f591658ee1ecdf33c2f5098fef8db2bffd57e2bff31ba62a5ce",
+      "body-zzz-trapped-loop": "95ded094cc0abf8d5665246e94da6fbbd252fd240d67c5e91a3723a0da975102"
+    }
+  },
+  "assets/images/theory-scenes/clinical-0.png": {
+    "sha256": "82a1b8dadd8f706eacecf9c45e1f7d180cd9bdb57b6aed2e8706b92d2a0dadde",
+    "tiles": {
+      "clinical-adaptive": "552583ac4b0497752c19efbd28c8a67dc51846ea86e218da4b23734fff410665",
+      "clinical-age": "f01cbf433d450e38ca303096516f36fc5e7990b84ef4919cf0981c6d1daa5114",
+      "clinical-aorta": "5bcc3a10d7682eb6917f2b71496861f320e46eb743f5a74b018bc73df598293e",
+      "clinical-auscultation": "acb157a2ec76ed9adc868c106ec56ec224abb9c224f6cd595bbc144fe43c4e66",
+      "clinical-baby": "6bb38620f817b1f845778f3523009e32fe6f2f3da3b58e8b43f082ea509f6aeb",
+      "clinical-breathless": "36ecc05996ee50965ac96e3a9a02d8b69d3a43e32d34ea713863661a9238d771"
+    }
+  },
+  "assets/images/theory-scenes/clinical-1.png": {
+    "sha256": "08b1e4685c68e514b9bde68c504246fd81152713685ab6529da6235154d1194a",
+    "tiles": {
+      "clinical-bruise": "7452228ebf404021061eed5625749d4da91a1a7cf3354632281615d2bd779b32",
+      "clinical-capnography": "6a560418e35d9ae78d43f6ef24550c8351e6080bf13a2977c348a8e5dbf0aad1",
+      "clinical-care": "fa379647ab5fdc0a41f48d5408a4d5b2a81a1ba15dd54b62730340df2df541eb",
+      "clinical-causes": "67b302ef642c548e5d7ac988a48297a7d9a0818df161ce3e1ed177209e6fe13b",
+      "clinical-circulation": "a253427f80a909316ceba94abf44628caf4eea63400c8f0747d12a17ff0268a7",
+      "clinical-clean": "2b9dcbe639ebf7acfa56b3f3e9c8a2a02416baf8187fffa3a81c79238749d54d"
+    }
+  },
+  "assets/images/theory-scenes/clinical-2.png": {
+    "sha256": "80186b978f747c81583b28269566924ba320523dcbbc87f1fd6c4f6d24385dca",
+    "tiles": {
+      "clinical-clearance": "9f1fe482cad1ccf7b990ea82b13ea9348412a939a0a22f5d1273bd32c911bcfa",
+      "clinical-clinician": "6fc820c18e272d9c7780b7947b8ead0ac91d4654f66333532975cf7b6088e1ab",
+      "clinical-clues": "d6d7defc6622e1964ce000460dd38ecd37f056bcfe614f9a3b59d4458031a1cd",
+      "clinical-cold": "727cde73ba88b7beddde73db9d4a542e68eb23b102d4e57857fbfe24d1454c80",
+      "clinical-collision": "e682f135a4f801d32dc07693ab53bbcbcf4c973077e1ed1d6226e554eb45aa1f",
+      "clinical-colonisation": "1a161ad50466713fee150871e1e4a6da75bfda89e3bd587e94feae81e847a2b8"
+    }
+  },
+  "assets/images/theory-scenes/clinical-3.png": {
+    "sha256": "dc6d73773d25bf336afa44954d8ae6673b3ebc8cf8e87593ac55931853eba356",
+    "tiles": {
+      "clinical-compare": "6d766bd1568524a75cef375db89054f65db46acf15af36ade94249aeeb359aa1",
+      "clinical-crush": "e467fb9db1051d1990ab9981eb54e12c165b10a3260a92a7a50ed525e4ab144e",
+      "clinical-delivery": "643548a18d7754ad340c1b6b74fcf112d48dbb7e7a5ab4be73a17e5068a93ea9",
+      "clinical-depth": "e26895bf0183c87a7f8963e82daf8aa243b8b1afc5a9dcf4422f67e07d68fdd6",
+      "clinical-doses": "029bbe53f3025a7fdd477e23ec21edc48b7cc0fe6e39607098679ab321b76ca9",
+      "clinical-effort": "a2fd5696055a463520685eb4d07dc5fb87d31885492fbc9fd0ef76d11ed4bcc0"
+    }
+  },
+  "assets/images/theory-scenes/clinical-4.png": {
+    "sha256": "61ee60adad9d05cb57d67b8989b19ce70f2d814d95cbe2878ebdc476f78b6be1",
+    "tiles": {
+      "clinical-electric": "cbbdff3275dc82ba95cd9a138f5ecb9fc2e5fd725e8c696ed90b820d7216e647",
+      "clinical-exchange": "ff3846b04d49c4f94abe521d7d0053ee5e5336ab5881ceee577a54d8d3dedfd6",
+      "clinical-expect": "e70efea11284c384cf4b91b27bd11d9050222e57c1d9fa8db12596e7118daef9",
+      "clinical-fever": "1f94a913f617006569851d4eeee132dcd620b61c0bb1037e3fa418c2fa08474a",
+      "clinical-fibrin": "5d98df38f049c88fcd954d0724ceec5981175a9406e413b1add2c5cdb8f04d92",
+      "clinical-focus": "954afbe58e518ce1246f45fdc0d1bc14c1b2b0bc3c38a03ad4445ca92535401e"
+    }
+  },
+  "assets/images/theory-scenes/clinical-5.png": {
+    "sha256": "57b8dc6d9bbbe0c6ae935ef32ce461754342832c571d07841a212e8e91c95c13",
+    "tiles": {
+      "clinical-follow": "06bdffdcd830c5dfea2ba3431816cf5aea11c0d6755524aa8c44e687b6078843",
+      "clinical-gas": "6a34e682fdbd3006f6bb4b49d6e7c43ab1ece4ac0360699bcb7ee1125c949d1f",
+      "clinical-germs": "117a815ad837a65647f8cf46b6ae7b214ccab4c3d83fc55c617e1590582ab575",
+      "clinical-haemoglobin": "7351d9da6878865dec325bef4f36fdef0f28f330bc664f2a387f2a4ef4d277b5",
+      "clinical-hand": "2e244bea0739eb7298057de050e01d802ad233f3f446edbf19744feff807adec",
+      "clinical-history": "9c77a9e0c34c89aabebcf1cfdc533b4ac665b4016c718df66ed98b10ffd2a1c4"
+    }
+  },
+  "assets/images/theory-scenes/clinical-6.png": {
+    "sha256": "b2946361353e7618b5968fc30b11cfd78c69e458acfcaf6a9b44aadcca75c61c",
+    "tiles": {
+      "clinical-hot": "48869e0701d8c83662e23371d570e008667d8dee49fc6281d3bfbb9837967b91",
+      "clinical-household": "5b9f01c541ec7f54416783984392eb9daa4c78411cbfff84d86bb04d13451577",
+      "clinical-inspect": "aad86945a45f08b2aea1395be2596de84b3a68f1d1a0c1651177f845b259e79b",
+      "clinical-interval": "bcdf95a2da23b77b85f620a93d9b5190b78308dc45d223d36a86c36aa65b45cc",
+      "clinical-labels": "ea806b42c7be7860119d97494b0db9e23f71985768b47465d7e5c6a82e6bdfd1",
+      "clinical-leaning": "d5e7499c4caa17fe8dad107cc201988e0aa58d6a07f2e496ef863a203dd80a49"
+    }
+  },
+  "assets/images/theory-scenes/clinical-7.png": {
+    "sha256": "eebb84fa179c13f57db01235368a05c1da12430e9f23cff0b2abd9352cb32891",
+    "tiles": {
+      "clinical-leg": "da33c813ce54cb29a1cbdf921215fd10eff14b28c0d9e1f4fb74200ca359d1cd",
+      "clinical-loss": "43d29a62ea4b14e444bd3d217ede37e87e354b2608303128109dd863e2bd9454",
+      "clinical-medicine": "cfe617d381ae750779308a3292d9ae82aa54f700d096480fe043c7ddb13c2601",
+      "clinical-obstruction": "d4c24e8515d1c80455aed99e369c7c954bc304968290c6335b135dcca51821b7",
+      "clinical-onset": "26c45c0f89647c1d9741481269066788265bce81293fa6e8f0db80a39274fa8a",
+      "clinical-packet": "a85d145e72af07199bffab93d0ee70fbd32ed70b176ae618c0fa0e4db8055c7a"
+    }
+  },
+  "assets/images/theory-scenes/clinical-8.png": {
+    "sha256": "189348cb18ed7aa139034de8b213dfbef24f7580cdddf382f25619d17411d027",
+    "tiles": {
+      "clinical-perspiration": "a53797eb65c4a613deced97065c16bf93c3fcb5f2b97b1ea43141248257c52b9",
+      "clinical-pump": "a4fe00c5617f1b2834f32b8b4c440a52ab44e32f65776bbf4c8da92db2c043d4",
+      "clinical-pupils": "ab6f0cf3d667447f8ee3e165e4799169053164de59f55d9ea8cdfadf04f61a41",
+      "clinical-quiet": "386f474d0b1bb4b79092da97a0d7034d1023c7aadaf2e08d2cd4992f9db529c9",
+      "clinical-rash": "9afbce901ea7215aa9d8673c2c0feb65c860bc9d56944037f8d6b3fc52b807e8",
+      "clinical-reassess": "400194c42666675295084ae85d91931049017e95fa063db54bb1f9f920f355a0"
+    }
+  },
+  "assets/images/theory-scenes/clinical-9.png": {
+    "sha256": "b67ded677d6cbf20cf56c2dd5bd1f211e02e07f9180c4ed9f93553e1bbc5ba5c",
+    "tiles": {
+      "clinical-recognition": "f1c98db44716922bff6d0035fbe792c8a6df7fa13e51a3c8f5c2740c97edec46",
+      "clinical-recoil": "7da601aeddd1818963fa3b072e2120d006c4dab91a0d4ef09d68e1385ed35974",
+      "clinical-report": "c594d74b208ed39b222da78bf0f92cb46c9b0a3120234ccd5eae821040a57d2f",
+      "clinical-rhythms": "f923f9e9ca8fe89ff167087955fe08011f86d9ab0ce4073b6881f292e417ba3e",
+      "clinical-roles": "1b9a842cd899e5e80f92b10343cdcf81d3d70cc221959368aabdb2fd1423f170",
+      "clinical-rupture": "98d3118f1fac5de8b6fca4415313e20cb680ff52d8fbc6cec0eb29ce35d22c89"
+    }
+  },
+  "assets/images/theory-scenes/clinical-10.png": {
+    "sha256": "92fb0013f3170e48080e31b786ee337fad934995de3be400f779a44d7e37295e",
+    "tiles": {
+      "clinical-signal": "331b37b7ed8210d83c838e8e7316c1c71c768ae68327128a80d24fcbd192db01",
+      "clinical-skin": "59d53086ebc410dc1d5d20304ea76c0d43d928eb1e24bf2b08a546aad2f1c886",
+      "clinical-sleep": "73587cf26b772df69ce776405ce88cae8b282e0698d99c30bc271f46c2c3d9d2",
+      "clinical-snapshot": "5703bb33575b2eba463ff65cd4e8f1306b7dd92de44aea3f88dd85513ba06181",
+      "clinical-support": "6b008daa05909be9ff9d2184bc81af62bf6226849766adbe29e7ae425ef349e7",
+      "clinical-swelling": "46297e6046c8796afee281f5c63322891bc6266496c602362e068bf11adda698"
+    }
+  },
+  "assets/images/theory-scenes/clinical-11.png": {
+    "sha256": "20ab833faaf1f44736c6d435a7f0491894a9c8d9aa0e4de31315974877667245",
+    "tiles": {
+      "clinical-systole": "442e3a1d0bd43c5b4e91ba08c3b4d99dea7c65eb5e8187c5dea67e03481c4f47",
+      "clinical-target": "b5a0f10135ee09ce7b97c93e334df4f63ce57f8b5734bacac89ba48ba7dd27b2",
+      "clinical-timing": "6a715a8923ffa0dc8527d60764f83fa7bd359900b1ff5c273fb340497f46c9a7",
+      "clinical-trend": "f7ee71708d8cddfa2cdddc0745ad6997d4419ffad41cb155d4b76528f8b2d0c3",
+      "clinical-uncertain": "e8f397426a8561a9fcbb43407b9b481a46a6000c5e059d4982aa31e98e27df6d",
+      "clinical-ventilate": "19666d040a0452a7c85853dbbe711698f82c6f2a070118fb5fb178d194920d30"
+    }
+  },
+  "assets/images/theory-scenes/clinical-12.png": {
+    "sha256": "6df63d2569af363caef87ded2fb944ea4b33b157b908888cdff8e7267080cf34",
+    "tiles": {
+      "clinical-vessel": "d60b85e92d5fac28740e92665925955633a6b3e685e9b72f9ac8569fb12961bc",
+      "clinical-view": "f7108f7dcaa17f4cebdbfff7fb43274bc54a2e3a3c98cecf00d6eac61461c03b",
+      "clinical-warmth": "17661f515311af7c4bd0179dd8c62e42f218716d2a7d8a293fb4cc8ff0e497e7",
+      "clinical-watch": "7baff5f10f6a9bd10effb19a0bba8b2470328964eb9bdf29d66e9dee2b2d2211",
+      "clinical-water": "e4e248a6f65361b9328045220a22fe4c971b25b22c67afb1a27bca03becc7d5c",
+      "clinical-weak": "83005d7b9e8f2eca382f21bb11fbe2074f4a4f6bf5e347bf9e2ad25006465233"
+    }
+  },
+  "assets/images/theory-scenes/clinical-13.png": {
+    "sha256": "8e755a8861b891827d7469b09d4060d72b965b8f46c8d74bc592f4dd6eaf598c",
+    "tiles": {
+      "clinical-weight": "2dedb9219ef20d958799762df072dc67e5aef4883aa28b11dea08f0375cd5b47",
+      "clinical-zzz-aorta": "ce8c0a43e4ede4fd93e47c3360df6c53e3a347a7efbdc7165192233f774e8d10",
+      "clinical-zzz-bronchus": "8303a8e620b02bc61b0cdd52b07a4fca78b326177ca3a2180fb22baba257b20b",
+      "clinical-zzz-calf": "a5b098d7cb0678787d89d7cab60ddb95156d23a773a57a329d8bcd9466a899b6",
+      "clinical-zzz-cuff": "1c157d5a32b600e0a25523f8ca01e4ddea4c50c06bdb938d38b68a4d2071bf0c",
+      "clinical-zzz-depot": "03f511e338d2c5064ad07b181edd02733f28040165f939212a917bfd9955e09e"
+    }
+  },
+  "assets/images/theory-scenes/clinical-14.png": {
+    "sha256": "67b556c5567d681bdc024cd84ba1d64d25648c407dee011fb4096bd902af6cbd",
+    "tiles": {
+      "clinical-zzz-electricity": "9a5aa16db90cc62e14d0a3275972df985cb2da50f2a6c3603884454d379ed293",
+      "clinical-zzz-embolus": "ba8b222bdec7305bed7860f4806042f64d829e6aa85d1cd9de8dc21e38817c8a",
+      "clinical-zzz-glucose": "2342e005ae440cdaf42b36be50c0c1131f77590e354dbfe0684202293c379fea",
+      "clinical-zzz-goals": "4a9e7d195cfa1561afe3d39f468bf66035e1d23c12cbf4361be88e5c6ed5bbf2",
+      "clinical-zzz-layers": "24a092a2adc822e470e15fa4d83151760cd7be0359ae311c4f1e594997734e04",
+      "clinical-zzz-load": "4ee7da8eea7207032237b8f9f433712b30a66960830acdbafd7a732cc34ad856"
+    }
+  },
+  "assets/images/theory-scenes/clinical-15.png": {
+    "sha256": "f1ad13fef0af0880ee13f99ae12dbe7382bd8f494167316b9ab8a874b1ad6765",
+    "tiles": {
+      "clinical-zzz-meal": "d71858e34476ea0f70a4bef0e19713e01559d48d763d9a3e6e1757291cdac873",
+      "clinical-zzz-membranes": "47db6fb7b3a52e381581655a55f45eb8e195c812b40d0ddbe1484c7fa909ed73",
+      "clinical-zzz-mouth": "0c7a59439945708b947d41eb94b21e232ece681cea334ccf0dbc499055f3944f",
+      "clinical-zzz-net": "df124348eeebf987175aa35c838f7d335ec62fcede6a9d0ba0e28b09517b37ac",
+      "clinical-zzz-node": "e42e083f570f3d960c4b396ce585193c987e7fec3cac2c462d50faf1ce566f1e",
+      "clinical-zzz-perfusion": "958ff443e720c6b22be6beaf185649e2fe42bbb44e04a4d53500465af370fbcd"
+    }
+  },
+  "assets/images/theory-scenes/clinical-16.png": {
+    "sha256": "b176da28bae4ca56f817e84af2036aadfce9b7d8689addf79a0d22a4cd7ddd54",
+    "tiles": {
+      "clinical-zzz-raas": "92de6523b11805cd67f40f17595875c73f1c304d3cd7b758056e91a4bf12c9b3",
+      "clinical-zzz-symptoms": "56cacb2dd6ded77738666009d65c2de049cd02f89b7e92b80575a8eb64754435",
+      "clinical-zzz-tremor": "e4c601dc4dc2f3de2a359f4618b0352c7962f02040a2480b645fdef3293adafe"
+    }
+  },
+  "assets/images/theory-scenes/context-0.png": {
+    "sha256": "54e7c24334a21fabe657f20c5e00a8ca72ad2a6b5c94b23e4ed8b3ea8208ae15",
+    "tiles": {
+      "context-aim": "2737ebb463ad0def5b4305b50910fa17994b6ddca00fbbde0ee4aff3301155a6",
+      "context-article": "597c0fc1e5d52267a1f046e03ab3295cb392f7b3ac82efe1f59dba49c974cdb5",
+      "context-attention": "3e957a067873831e363184f3d3f2a3bcd8cd3359e6ff41f07190926762caaaf2",
+      "context-balance": "8b823425e90e976c088783a7bd1fdd5bda735498aba96c1b211e4f0539a4c5ca",
+      "context-battery": "03c0935a2e1ff2f5af3e3bad390079463039c6d09121d1ccfbf238798447f0a5",
+      "context-breath": "d4c260979d9e8aa93843b4d8217fc1ce37768dbccf00145e9e6ce24b96ab671c"
+    }
+  },
+  "assets/images/theory-scenes/context-1.png": {
+    "sha256": "84549e9f347aa4227abbb153626f612f820319016f94ec919187bf7aca4a8f68",
+    "tiles": {
+      "context-cable": "1bf5193ca547f978078d3d0b4cfc1ed9b42886fb4212c4ad4214c1b06f7f85d7",
+      "context-capacity": "8464f195541606c4eb4f68a4718af996b544d66866c1ef52a4d80bcdd6778fea",
+      "context-care": "10ef7da0f8f19c0b273b2625be396e3e3d4fe09d244cac0ae67fbeb08c251e6e",
+      "context-changes": "335806dcece4a6e3678917359a7108c141424f64567e7f83efbcdf231ae37d17",
+      "context-command": "aab73916e401005d3da5c5e52e28134479b441f80b646a757af91a3146d6e0fc",
+      "context-concern": "bb8c5b9006c79e0865f9062c8924c550e04f39e5cbd5d4976d755b1f2b663256"
+    }
+  },
+  "assets/images/theory-scenes/context-2.png": {
+    "sha256": "6a3b33f8342caac22b73e393752a98b507e052baf16f6b7a79fa5440903d1193",
+    "tiles": {
+      "context-control": "2be239142994bcf853666f64cbab9a61153fd424f9240f5f19560f31ef916ec1",
+      "context-decision": "dc0295eb1b6e4d57466e4b644dde4d7c7fda0ae004aa468d5df064e4f1f871f8",
+      "context-dialogue": "cd0f267aaaba95a94fc7fde2b888f904fdc6e913b8c972490765776615007688",
+      "context-distance": "7b8355a0b98c9a4587c542ca93af0ebe119f027e420ee6431e20496ca9d66a32",
+      "context-dose": "eb5e30a74f68beaa0a93e856d366b03aa2c1c98a75663d89a3f1ed285cb4811c",
+      "context-experience": "f04d5f1473e82168acc44dbb6367000e9c1106f2e1bcfbaa7c623d8c29ac1e2a"
+    }
+  },
+  "assets/images/theory-scenes/context-3.png": {
+    "sha256": "30bb7589863151237f70bc1779ad86b4ee3d190ed8f1c0d60614498b537afc1a",
+    "tiles": {
+      "context-family": "7d6d12f032f9da29b9ceb70f8e04c8d741cd92a4d294e2d5950b2745c154fe26",
+      "context-first-words": "ae0b9de08f2ea717113bd0bc150b473fa63425fcbdf6dda2898dae9ce87e49cc",
+      "context-incidence": "6a9c1caf2e0b03970dc581f05c332941333f8995edac4574bc2a3f7e21e19c83",
+      "context-incident": "199cde756b0b5ff80011cfd42c32a3c5dc55439a0bf48554f4ce5dc5c68b8491",
+      "context-interval": "075307a3a772aa7ebf2a402405165ce2bf5a86ea789143694e2b6f1b981194ee",
+      "context-isbar": "7e2ed9b7fe04d6e7b083271e7a24a42fce4b1b7473b1f5c76d080275e28e3e2f"
+    }
+  },
+  "assets/images/theory-scenes/context-4.png": {
+    "sha256": "cb3806c794aca866e9106eb10ef1f5214fb25abb81814f592ba37232f74ecfab",
+    "tiles": {
+      "context-journey": "39403019f236b8bd410d8b40b5e8b7522e209f7f0481578fbb88b9d50aa70e2d",
+      "context-language": "0c5ce04b338ef2d27152f5edc64d8108af14e19ddb555c0effb2d49cc443b110",
+      "context-loop": "39db99bd7e29f26232395928e1080104b46702c7dbe1ee3ced0cf9fa4898ae72",
+      "context-median": "35e6fd8651dc0a66b3c8be24e9abab75fc4c97854ac948e566cbc3ba471baab2",
+      "context-move": "997f4b7d612ac525dd63be93434eeb7b4c17ec21f7395c15c6f13d4120bb122b",
+      "context-music": "dda9258183d5bc42e50576fde008d34780230d252a36ecc32ac83845e606ca00"
+    }
+  },
+  "assets/images/theory-scenes/context-5.png": {
+    "sha256": "d1c455df46d63c7b553d5a16757b1fb4eb58d5a54f13c86ef313c9271c084ee6",
+    "tiles": {
+      "context-nnt": "2820f04f92caa781637fc3489591ad7a743b344865783d0547bb95e169677a1c",
+      "context-note": "4a1b5709c329da4c8b67f974495c9033ce2a617e53a9bdd79e0add97eb415028",
+      "context-order": "2c40de736f338cf307e4b54c3f697cacd50000bfaedc1fe5ac16ad287602312c",
+      "context-outlier": "be361588d8f7baa9908328617a82c579d11a2138c2b9fd31b0d1d2b0beae596c",
+      "context-parent": "83f384f81f557b4446b5b7eb8bd134a336166fde776d9646c67ee9ec05e6c41f",
+      "context-positive": "bb485cca8662be9b91975a61ee4db5d94fee9a1e9b990edca581858ae5af2325"
+    }
+  },
+  "assets/images/theory-scenes/context-6.png": {
+    "sha256": "b5dbad65f448e0b41996df9d839a33034a43a28cbc0ee8085c8890cccf3e6b04",
+    "tiles": {
+      "context-pressure": "9f6d1e02970856dbe542ab1962fa965e489b8d0cb7cb06204dd1ad06dd672edb",
+      "context-priority": "16c373ca89b667edf412a3e31a95fb05dd68fb5d055e4cbfd9628d278f40b63d",
+      "context-private": "9b851c68056744660de31be87460f4f14e522b34ecf5d6bea60a6675dea6f56b",
+      "context-proposal": "f6f5a2e8edf692e3c907f5cbf89197a1d2facb461cda80f704e9624509a5529c",
+      "context-queue": "6ec6c85ed9101a12b40e7c494db6dfcbc2adcaaba1e53754ef056efee7199517",
+      "context-radio-pair": "a21d90134234491b6ce8de926e8b45e99bcc6906945ed08b5760e79bcd17a74e"
+    }
+  },
+  "assets/images/theory-scenes/context-7.png": {
+    "sha256": "ff9a7a677a7330c3ad5133374979ec62a728510da91f66ab7a7641ed8ef55a4a",
+    "tiles": {
+      "context-random": "df9c4201dd446191835e318b579ee1015db236d723d64b0564d31ca8410e592e",
+      "context-reach": "0b1396522564e80ccba4fbbe69f967eae4e012c6ebe02458bbadacbbf7d94509",
+      "context-report": "c60b0ffbf49e5237c928dc8285d81bcb73a02e5cd0fb307d0eadf059875ad023",
+      "context-report-form": "139a4da1d1e5cb2d305baec5a922b77cc9727bfd9648f8c19a1855741c6cab4f",
+      "context-rituals": "28489967f46aa6e4edecf3e68628c5b07c1d3d4b3e0ad38179c2e85c99f51427",
+      "context-roles": "6e1fe4ef60c2eb7d11943f90fc7451e0dfefd1edd4d407fbbf4f3add7b2a15e2"
+    }
+  },
+  "assets/images/theory-scenes/context-8.png": {
+    "sha256": "deda2da2e5cfd3e6346979fe22809a140cacf30e98ac1e7ebf1487b2e83a5635",
+    "tiles": {
+      "context-routine": "ade1b08d5bd2bd55d63ea5b606fcdc32b0df6057a4facccef2612d7ba4da3a47",
+      "context-sampling": "84aa9ce22d51b93d64d972778f6d3babbecfd67ab50a3dbbb4b010daa2fb5325",
+      "context-similar": "99a5e3c9c8dada73c653582279e565a380122a10527143cfdac58c5413c0a710",
+      "context-simulation": "a181b228cdad0cf9611bd53ae05243ee4d57303cdf4effd5a5cf58ae378829eb",
+      "context-site": "4bd487af92466d25f49a4bbcdaf0228a972b3ce28c5cd0ed2372f84936e5f403",
+      "context-smoke": "e75563f80028b135851937b4aa754f81fbce8d89d8c5adbb15595951ef11a801"
+    }
+  },
+  "assets/images/theory-scenes/context-9.png": {
+    "sha256": "4baafa888ef128ffde4c945af0d067d6769f57644ef5834fea107a37e95d0c3c",
+    "tiles": {
+      "context-sources": "4ccbdc7aa56e5b86260d17f28a27484a840c92a0323af1e08783bbc96a71ce33",
+      "context-spread": "ad954872bc1b58e13081028a3f8bf9d9527ecf4f956e1e5df878250ee46ce5e5",
+      "context-stand": "e39f297fde1331983224d5a12843ba7139f04d213659bf8ed469d2dc95530b54",
+      "context-stethoscope": "baf559be4f607ed4ede2a767b0f1ad219aa03bdca8390135af174710a0ae4cb7",
+      "context-still": "a6d62b03dec9d13e5337f4894d569cad718b01fa30fdf5653ea936d654607eed",
+      "context-study": "2551d20bebce07d86ab0112126ca563c8aecc8d79ba0dd3c14b577b3175a42a7"
+    }
+  },
+  "assets/images/theory-scenes/context-10.png": {
+    "sha256": "2916fef1aae15a338e0e39acbb675c1410feee1a2144bd9655b3696aa4bafe22",
+    "tiles": {
+      "context-support": "dbd463e5a7fdd4c265552a0cfea16950c9b8410ee824169db1c7b5832a1a3304",
+      "context-talk": "74abe47c54099c579c2400e5716b65b159e0f874a0cf2f0cf2552a9097332926",
+      "context-test": "5db0c21b7a3dd957e0aabfc50b42d66d39eebc88bb0a8b3ef3d50ddbbb3a7ed9",
+      "context-transfer": "8e0ad3bc0f2e6b053b9cdb30b26797f91ec647d6fa946a89497221d1976092b1",
+      "context-transferability": "19dc056681c519e424790cbaa10944f48d21b5d03e40d59b94eb70a43083755e",
+      "context-turn": "4bd196faf9b5d0740952c542b3b82988880afcbdf67a83c879349fd9c85c01f6"
+    }
+  },
+  "assets/images/theory-scenes/context-11.png": {
+    "sha256": "a767b858aeef2fde0d314bb88aadac0dd0747182089daa1d0f63cdf37d15ddbd",
+    "tiles": {
+      "context-young": "6c5febdb16c24914b5a1c3d9dbf6668d0aa4c8ca4191b88a1168e90f132b6eb8",
+      "context-zzz-admission": "558664600cbaa5ce24d51011a515c90e33c0d7adc77806ffc74f49065fc4a501",
+      "context-zzz-alert": "713c2ae25b1689eedb9397ac1daa54429c1890c88892810f6f1d83085aec4e6c",
+      "context-zzz-attend": "b5db3a3c78efd6ed870979a4442a7d726b6e701e000384b948cd09dcea6fe5a2",
+      "context-zzz-change": "7c3105a2d8de677829f21e4760e92382bd49b32aa85a5fc914aac6eb4fca04d6",
+      "context-zzz-choir": "c53c90a82bd7993c4b245a79004e9f68feb0edea2352bbd2f191c830999b45c3"
+    }
+  },
+  "assets/images/theory-scenes/context-12.png": {
+    "sha256": "600fcc33557b17f35fc37638d85021c54094481dd9de5147d8a3285c9c3c9e12",
+    "tiles": {
+      "context-zzz-clarify": "29908e71dcbab2bb5e483c93136eb7d1edd9a1454f015eac1c62cecf6f4fd39d",
+      "context-zzz-curtain": "11d8109de8ef82576b2663477c0680ec69f4c92ecb12b7bd663b80647e285d41",
+      "context-zzz-demand": "88e5bb16cc56d9dbdfbd257c09b82677142c699180dc973581071367da947b35",
+      "context-zzz-dinner": "e72c110c6df90153101952af29966a3ef9b3371451649c526ecb8bceac85f970",
+      "context-zzz-effect": "e36c8dced8af2d1cf8b57873d4eda62d0448918a3eab0545a61d9d7b029a4d03",
+      "context-zzz-fall": "ae303f45427bf22ca8d85dd1b62306aec21c429810cc8678be311b87d3263782"
+    }
+  },
+  "assets/images/theory-scenes/context-13.png": {
+    "sha256": "c4c2ff305a5e9d85e1b580390794ffe2a84e1aaeaf361c77b414fa004c211d16",
+    "tiles": {
+      "context-zzz-fault": "e67d2ffb324724f5a7a68a7bb6a463d35cfb8f8f5dd97f1eb64926615c8f4c4b",
+      "context-zzz-grief": "b57926ce4209f0efb5bf3d9ce2e3cbc2a86aba932fb3847e7676518240c64378",
+      "context-zzz-help": "c8d3f77c40dc93b7ba648ef07984b44a93600eb167908322e64a7533fca9b5d7",
+      "context-zzz-intake": "e606551b5f908005e32fc62f88b72e43010a01110d504c89310cdae293372972",
+      "context-zzz-interpret": "af7aaebc86f2cb621d6fd59d5a1cb826e21edfe555f23af83f99a03f6e161c06",
+      "context-zzz-intro": "f95267425df88a027106daef687a08bf102de9c67bf770b2202f34e9eb04728b"
+    }
+  },
+  "assets/images/theory-scenes/context-14.png": {
+    "sha256": "d10842b6a4223aad916c2f27959518e88ed7c5511077e0e76588bd7561d95673",
+    "tiles": {
+      "context-zzz-iqr": "e5c563bda06f0843a1dba5e18616870c4828aad38e5b8efe21d3b3337190ec86",
+      "context-zzz-leads": "f1f721b5b4822ba1c45feb6748475630b635b70a0bbf86701e8e0aa2f5912205",
+      "context-zzz-location": "e07e73bdcf65db95b8d62f995423b6b650bebca0c502354d6c47b16ea623ffb5",
+      "context-zzz-login": "113ed3cd9c0536bdd06eb45e2c064a2beea48a5463e8ca36ef6ae1b5236d6bc1",
+      "context-zzz-mean": "8ede7e68119f959bd9355d710e83e180f29493bff44839475121d42faeba7595",
+      "context-zzz-median": "6d0878b0acae569915c3dc601691000f85e37ab9518bda12c42b60028aef4161"
+    }
+  },
+  "assets/images/theory-scenes/context-15.png": {
+    "sha256": "3315a372e6fc031c773dfd3366b9ee5ce96c88e51dcf7f31b5a6ea35086da1ec",
+    "tiles": {
+      "context-zzz-needs": "a60b3dbe5b3ac07d8f3948a387235915f7cdf0c67464bb5dc6adc68174bf8648",
+      "context-zzz-noise": "80289de3ab17c3a0282dd0de40ba7f2e6ce9b07c21c853bd542be7941cff9cc9",
+      "context-zzz-pace": "319a7ebe554f5fd1525518b9f18b1b3cf479bcc7016e260201d482973a523736",
+      "context-zzz-parenthood": "e8eace5cc78b22878f12324922b87edb26fd358c6eb0bc6737f1747411943dfd",
+      "context-zzz-pfa": "8224731defd1b251734ae8f5c55d6e62966cedce68f302e10ebff86c02665da4",
+      "context-zzz-privacy": "a94a644e740c5ca47f524ccdbd6f7c34e6d6fde893c7a09ac00656b210312999"
+    }
+  },
+  "assets/images/theory-scenes/context-16.png": {
+    "sha256": "0eee511fd6b4608be18ec999d1725aa71db2204d8c20fe9251aa105fecb61be0",
+    "tiles": {
+      "context-zzz-protect": "cf098289808d82e42e16ddb22643d7bdf48d0682cac5cd714a44ceb14e142f45",
+      "context-zzz-readback": "8ed38780d43bb1a38bbf29a5abcccba6d34c571b85acf83376bae96031faeb63",
+      "context-zzz-reassess": "e1a4437f559c1b63c7c035d575c1566b0a096f064c41fa15470e4695e4fb2a5d",
+      "context-zzz-recall": "5b567303b9268d8bbd9efb2f69c5d639e63337d929d9a00a3470a601f1ce2364",
+      "context-zzz-record": "2280dc6741a2ff9c370225f572420d6de008d086eaab2d98cbed34537f416b43",
+      "context-zzz-reserves": "a59a0c9238a55188cf1b6fbb2034eeda848aeff09ab8f6cba5e7adc86d5a77ab"
+    }
+  },
+  "assets/images/theory-scenes/context-17.png": {
+    "sha256": "577faac9bd26b14fcf2c801f8be7e425826a6a3af8de622d7eda8cb64ed49da2",
+    "tiles": {
+      "context-zzz-score": "065df0cb29fa9371b4e84c3901ee3f62f4c9b0332ccbda0306e329963d8cc94b",
+      "context-zzz-sd": "642f286182a4a4fbd0ebca9c4024d56d257ac3d3412c659503a6a583d3d39e7b",
+      "context-zzz-senses": "bea9a1543f18747d79766b20bdde94b7a5fce274858b59db98c2a0b30f20eb5e",
+      "context-zzz-sleep": "01800d7a710935ffd11a44166a490d077ec977596653a97821483f5541a5c355",
+      "context-zzz-space": "5f957a0363f995c82e6cf690a59d16e8b46cd18cb9834f794c717a3ad7c45eea",
+      "context-zzz-split-room": "623cdfc8b04f4de20923727d503574e3e1b9ffcab209fddbcef690d545fd16b2"
+    }
+  },
+  "assets/images/theory-scenes/context-18.png": {
+    "sha256": "a5efc91725b7d64fa6da0975706b6e648ff805982f083bda1b9de99bf6e0ea1f",
+    "tiles": {
+      "context-zzz-support": "4d145442cc637f4ad33ee376ff9eeb7697c03515f365fc85473fd2ce4f691834",
+      "context-zzz-trace": "51735feb64924afc7e733806aad7518e7bb699ce38a671da2adf17e9b3720762",
+      "context-zzz-width": "09a71838d62847e75a89233fd389a4048c504d1d1de61fcf5ae113b610721627",
+      "context-zzz-wind": "6735795020915279166735949d6fe35980d06ad4c598dc637cc4ef8f274c6ec4",
+      "context-zzz-withdraw": "8d87d883c18f0676a9aafb4802d4b9d3222ce001c00cf02b3c221a4eabdcfc8f",
+      "context-zzz-wording": "8bb61424cdea2d00f2972fb5b3f03946db25da4d01b1205b9b8f90b60f2d848f"
+    }
+  },
+  "assets/images/theory-scenes/context-19.png": {
+    "sha256": "0e1b407f0958d83bf5a72d7d6021bd89afc143e4319a28acb470762328de30b6",
+    "tiles": {
+      "context-zzz-zones": "cfb19acc4a7d02b7c5665b002e325ed13ecce36f0bfdad4de051997a239a667b"
+    }
+  },
+  "assets/images/theory-scenes/assessment-0.png": {
+    "sha256": "bc156c0c6108e5faaafeac62de5ae79f9dbca50e01811986e22a492a7c1d2e59",
+    "tiles": {
+      "assessment-anaemia": "1b155c47ced07415a2208457e7d2901f5231ac99c2a15e6bc16af1d3c8a351bd",
+      "assessment-breath": "e3a11b38c96b5cd8e032ebad709843eeedcf2147efc19931a0c61d6cacc905a9",
+      "assessment-breath-even": "213e9dd5b5258e0bbec9ad07daa37885c1324fa8354026c6e99947fecb1e56a5",
+      "assessment-breath-low": "4f2c0198d0276a019a7fa0a269be68fff09c0f46efdb52c8f29d9cc0d74c9675",
+      "assessment-confidence": "f02541ddab477d4329922385e7cc7891c1962c5b86fe4245ce72d26f9ea75868",
+      "assessment-cuff": "8af16facdb88751a30e9cadbe23d180d4ee1f876fa222ea9cf541cf7abd2fdc3"
+    }
+  },
+  "assets/images/theory-scenes/assessment-1.png": {
+    "sha256": "714e6ecf4239247ddcd77930611bdba9a787f2c743dc253cced6b841202318e5",
+    "tiles": {
+      "assessment-distribution": "1912156bed20fe55497addb72423b62a29e3890f0763ff91f393e33911a9b43f",
+      "assessment-dose": "4f00c36ac6de47b0a0e35b23fc7dccdfc963bfab7dbf83d11d0fc39731ca8c7d",
+      "assessment-flow": "15407d51c98b5c71885a88c10081d7108210bf6869f4dddd7624caa7a4359f2d",
+      "assessment-life": "406c976f0fbee9f1e9e7ecea3b8c8d68769bfdf5f9a47da101f108a03a415144",
+      "assessment-mean": "ca1f1cb954a3dbbde978e6807784e3d8512f3033888f0d83f0e128059561c6fe",
+      "assessment-outlier": "f6a27001a64626fae2c8bb8f69eb10ac78a0bfa6a13a2767bdd5adb1856370ac"
+    }
+  },
+  "assets/images/theory-scenes/assessment-2.png": {
+    "sha256": "7259965a53c15ac5d4d7fb03b6212597d9ad5edb21d2522b4277f1f4f851d5df",
+    "tiles": {
+      "assessment-oxygen": "8eba21a2b4e221b9f1f20f8386319088951c983c2422b4ffba5a842a7a15980f",
+      "assessment-positive": "77b88c5f884a5ff36164402e39334e1f904104502fd1c90539acbc6cda109cdc",
+      "assessment-presentation": "fa3eb72b1d1354baba94c5268456460ede33c0fece9813b246598076663930fc",
+      "assessment-pump": "eedb2b4af83943d6cb57dd4be1805fb0a666e0e6da458b508f5166d7550b40d0",
+      "assessment-quartiles": "f1698a440e653d0c35f306f25b314cfdbaa3fe8c6e3108de209fd01e60a07567",
+      "assessment-range": "22595a72e15fc82512b109321b3aa1bcc8abbe7bd14ef5c49defced63e0a841e"
+    }
+  },
+  "assets/images/theory-scenes/assessment-3.png": {
+    "sha256": "1aed60a7e302145f7e57d8d3a9ca58ef19cffe499d77cd9fa3bde59c3f605e0d",
+    "tiles": {
+      "assessment-relative": "2fe3398ee87bba4ee2b2502855b77823e7e0bd7791bdf2afa7a9c1d902b3889a",
+      "assessment-risk": "c49adb96392acb99caa207533d4be3e16d03d34ca93337261c155b06aa5fcbda",
+      "assessment-seatbelt": "5690f7fdd1bab5a2cc4b8da72ae72037825749a93ae12b3e13e98f2adfc9c99b",
+      "assessment-speed": "d2d99c342e1b68d02a16477ac9796a7385aeeb241d32f060f1896528254f170e",
+      "assessment-transport": "e1cdf503189d7d4a208b8d81c64c027c635b0fb98cdba912b2fe0f1156b9686d",
+      "assessment-travel": "a871c62f36c2e05689e558ecab76d848c63967e329a20a7d8e4b8c94ff47d1e3"
+    }
+  },
+  "assets/images/theory-scenes/assessment-4.png": {
+    "sha256": "ca9456a27c7918b2eaa031a3bbeb0c8cdc68e89c53e081901ea60e9125a31c62",
+    "tiles": {
+      "assessment-water": "58925b929a0f73f368cd946f2c544cc93b64b4e600da218dbef8d22750246ebd"
+    }
+  },
+  "assets/images/theory-scenes/module-0.png": {
+    "sha256": "70f92c50707a5a7ce6d67ef5683979a8bdb6ee94c49136412876af51b41b6ccf",
+    "tiles": {
+      "module-audit": "154ca9bb8f8ce0972e37caf01e129c2dc8cf623d8213921a116cd6983ef03ce5",
+      "module-dilution": "f82886a84bf3acd4297438dca4ebddffc20b6aa3f26142b5772cf3cc5c54229e",
+      "module-dose": "8076f9a1e4568090134b000a01d0a287957ba2b44f930313cd587f699a001c12",
+      "module-haemolysis": "75362fe7aa91452a207839b7b26ea3644818abd24a5484f2ed53f306a5d43e24",
+      "module-infusion": "be2ad8fc107b39f673a4ea41a5018c11c581ec1f97df07bb889ce9139ece6d45",
+      "module-label": "c56d59fc1e1984840c04688c37ec6f9301f8bef949d867c76d892eb8f70fb286"
+    }
+  },
+  "assets/images/theory-scenes/module-1.png": {
+    "sha256": "e04276103211407451fd25c4688b3109210d278ca2492a2bc2d43f98274988bb",
+    "tiles": {
+      "module-oxygen": "6aa402ccc1f20ee3ad13dc89c40ffda0896d763a57c191149a4820aa90723b22",
+      "module-prediction": "e8df3e62d5239ea9cbb1d6f43cc714c22b13b991e82f9eb99e0341b829c38cee",
+      "module-remaining": "491503239b0eceae60bb11b5dea70e9767f1e82a226781eb7b7416e3c5d228cc",
+      "module-sample": "f48ab47add3ec26b83e722d17e1cccee7d601dee8a5e008c9a20ba6f059d6192",
+      "module-sequence": "19aa2b4b69cb33a76969a44c888e74b502c9251b5ee5208c2efb48368fdc0b0b",
+      "module-setup": "0e92fe768c80a2286fc5d094cc95c898eef3273658a9899e5e7d2d8a1f6284bc"
+    }
+  },
+  "assets/images/theory-scenes/module-2.png": {
+    "sha256": "abbf51e078e58badf1563e8466b5a769544c139f8767b9199657048104bacd88",
+    "tiles": {
+      "module-verify": "e7d831ba9b6411bb255d64b496d9c382020a9f33dd00bd882a4f14d935a8bc90"
+    }
+  }
+}

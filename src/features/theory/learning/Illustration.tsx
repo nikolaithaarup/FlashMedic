@@ -1,97 +1,272 @@
-import React, { useLayoutEffect, useState } from "react";
-import { Image, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useLayoutEffect, useMemo, useState } from "react";
+import { Image, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
 import { SetupDialog } from "../../../ui/primitives";
 import { illustrations } from "./illustrations";
 import { DanishImageTerms, danishImageTerms } from "./DanishImageTerms";
+import { focusImage, imageBox, imageFrame, markerSize, maxZoom, panImage, placePins, wholeImage, type ImageView } from "./imageViewport";
 import type { IllustrationId } from "./types";
 
-type Props = { id: IllustrationId; focus?: readonly string[]; maxHeight?: number; assessment?: boolean;
-  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void; caption?: string; teachingStepId?: string; narrationFocus?: readonly string[] };
-const canvasPadding = 8;
+type Props = {
+  id: IllustrationId; focus?: readonly string[]; maxHeight?: number; assessment?: boolean;
+  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void;
+  caption?: string; teachingStepId?: string; narrationFocus?: readonly string[];
+  /** A preferred teaching magnification. We keep all indicated points in view. */
+  initialZoom?: number; extraTool?: React.ReactNode;
+};
 
-/** Uses the original licensed image. Markers are a reversible UI overlay, never painted into its anatomy. */
-export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct, onSelect, onClear, caption, teachingStepId, narrationFocus }: Props) {
+const canvasPadding = 6;
+const letter = (index: number) => String.fromCharCode(65 + index);
+const pressedState = (chosen: boolean) => Platform.OS === "web" ? { "aria-pressed": chosen } : {};
+
+function Tool({ icon, label, onPress, disabled, testID }: {
+  icon: keyof typeof Feather.glyphMap; label: string; onPress: () => void; disabled?: boolean; testID?: string;
+}) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} disabled={disabled}
+    accessibilityState={{ disabled }} onPress={onPress} style={[s.icon, disabled && s.disabled]}>
+    <Feather name={icon} size={19} color={C.accent.focus} />
+  </Pressable>;
+}
+
+type LayerProps = {
+  box: ReturnType<typeof imageBox>; frame: ReturnType<typeof imageFrame>;
+  regions: readonly { id: string; x: number; y: number; description: string; label?: string; number?: string }[];
+  selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void;
+  spokenRegions?: readonly string[]; showNames?: boolean; testIDPrefix?: string; tipPrefix?: string;
+};
+
+/** Leave the detail itself clear. The outline grows outwards so the ring
+ * still has a useful opening on a small phone. */
+export function FocusRing({ left, top, width, testID, innerID }: {
+  left: DimensionValue; top: DimensionValue; width: DimensionValue; testID: string; innerID?: string;
+}) {
+  return <View pointerEvents="none" accessible={false} testID={testID}
+    style={[s.focus, { left, top, width }]}>
+    <View style={s.focusOuter}><View testID={innerID} style={s.focusGold} /></View>
+  </View>;
+}
+
+/** A read-only layer lets a pin-placement exercise receive touches through it. */
+export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed, correct, spokenRegions,
+  showNames = false, testIDPrefix = "anatomy-marker-", tipPrefix = "art-tip-" }: LayerProps) {
+  const canAnswer = !revealed && !!onSelect;
+  const { width, height, imageWidth } = box;
+  const { left, top, width: w, height: h } = frame;
+  const pins = useMemo(() => placePins({ width, height, imageWidth }, { left, top, width: w, height: h }, regions),
+    [width, height, imageWidth, left, top, w, h, regions]);
+  return <View style={StyleSheet.absoluteFill} pointerEvents={canAnswer ? "box-none" : "none"}>
+    {pins.map(({ index, anchor, button, diameter }) => {
+      const key = regions[index].id;
+      const dx = button.x - anchor.x, dy = button.y - anchor.y;
+      const width = Math.hypot(dx, dy);
+      const accent = spokenRegions?.includes(key) || selected === key;
+      // The centre of the pin tip, not the letter badge, marks the source coordinate.
+      return <View pointerEvents="none" style={StyleSheet.absoluteFill} key={key}>
+        <View style={[s.line, { width, top: (anchor.y + button.y) / 2 - 2, left: (anchor.x + button.x - width) / 2,
+          transform: [{ rotate: Math.atan2(dy, dx) + "rad" }] }, accent && s.lit]} />
+        <View testID={tipPrefix + key}
+          style={[s.tip, { width: diameter, height: diameter, left: anchor.x - diameter / 2, top: anchor.y - diameter / 2 },
+            accent && s.lit]} />
+      </View>;
+    })}
+    {pins.map(({ index, button }) => {
+      const region = regions[index];
+      const chosen = selected === region.id;
+      const talking = spokenRegions?.includes(region.id);
+      const right = revealed && correct === region.id;
+      const wrong = revealed && chosen && !right;
+      return <Pressable key={region.id} accessibilityRole="button" disabled={!canAnswer}
+        accessibilityLabel={showNames && region.label ? region.label : "Område " + letter(index) + ": " + region.description}
+        accessibilityState={{ selected: chosen, disabled: !canAnswer }} {...pressedState(chosen)}
+        testID={testIDPrefix + region.id}
+        onPress={() => onSelect?.(region.id)}
+        style={[s.markerTouch, { left: button.x - markerSize / 2, top: button.y - markerSize / 2 }]}>
+        <View pointerEvents="none" testID={talking ? "anatomy-spoken-marker" : undefined}
+          style={[s.keyline, (talking || chosen || right) && s.emphasis]}>
+          <View style={[s.marker, chosen && s.chosen, talking && s.spoken, wrong && s.incorrect, right && s.correct]}>
+            <Text maxFontSizeMultiplier={1.2} style={[s.markerText, talking && s.dark]}>{region.number ?? letter(index)}</Text>
+          </View>
+          {(wrong || right || chosen || talking) && <View style={s.indicator}>
+            <Feather name={wrong ? "x" : right ? "check" : talking ? "volume-2" : "crosshair"} size={12} color="#FFFFFF" />
+          </View>}
+        </View>
+      </Pressable>;
+    })}
+  </View>;
+}
+
+/** All crops and markers are reversible overlays on the original licensed image. */
+export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct,
+  onSelect, onClear, caption, teachingStepId, narrationFocus, initialZoom, extraTool }: Props) {
   const asset = illustrations[id];
   const { height: viewportHeight } = useWindowDimensions();
   const [dialog, setDialog] = useState<"image" | "credit" | null>(null);
-  const [active, setActive] = useState<string | undefined>();
+  const [active, setActive] = useState<string>();
+  const [overview, setOverview] = useState(false);
+  const [manualView, setInspect] = useState<ImageView>();
+  const [hidePins, setHidePins] = useState(false);
   const [failed, setFailed] = useState(false);
   const [linkError, setLinkError] = useState(false);
   const [availableWidth, setAvailableWidth] = useState(0);
   const [dialogWidth, setDialogWidth] = useState(0);
-  // Keep the loaded image node while moving between teaching steps, but close
-  // any explanation/enlargement that belonged to the previous step.
-  useLayoutEffect(() => { setActive(undefined); setDialog(null); setLinkError(false); }, [teachingStepId]);
-  const regions = focus?.length ? focus.map(key => asset.regions.find(region => region.id === key)).filter(region => !!region) : asset.regions;
+  // Preserve the decoded image when two consecutive steps use the same source.
+  useLayoutEffect(() => {
+    setActive(undefined); setOverview(false); setDialog(null); setLinkError(false);
+  }, [teachingStepId, id]);
+  useLayoutEffect(() => { setFailed(false); }, [id]);
+  const regions = useMemo(() => focus?.length
+    ? focus.map(key => asset.regions.find(region => region.id === key)).filter(region => !!region)
+    : asset.regions, [focus, asset]);
   const detail = regions.find(region => region.id === active);
   const selectedIndex = regions.findIndex(region => region.id === selected);
-  const selectedLetter = selectedIndex >= 0 ? String.fromCharCode(65 + selectedIndex) : undefined;
-  const selectedRegion = selectedIndex >= 0 ? regions[selectedIndex] : undefined;
-  // Teaching descriptions may name structures and locate the answer. During a
-  // question, the letter buttons supply the neutral spatial alternatives.
-  const hasTerms = !!danishImageTerms[id] && (!assessment || revealed);
-  const imageDescription = assessment && !revealed
+  const selectedRegion = regions[selectedIndex];
+  const testing = assessment && !revealed;
+  const hasTerms = !!danishImageTerms[id] && !testing;
+  const imageDescription = testing
     ? "Anatomisk illustration med bogstavmarkeringer. Vælg det område, spørgsmålet beskriver. Områdernes navne vises efter dit svar."
     : asset.alt;
+  const canAnswer = !assessment || !revealed;
+  const isSelected = (key: string) => key === (assessment ? selected : active);
+  const isSpoken = (key: string) => !assessment && !!narrationFocus?.includes(key);
+
+  // Reserve the extra caption line used by the alternate-view control on phones.
+  const compactTools = !!extraTool && availableWidth < 430 && (caption ?? asset.title).length > 55;
+  const box = imageBox(asset, (availableWidth || 320) - 2 * canvasPadding,
+    compactTools ? Math.max(110, maxHeight - 17) : maxHeight);
+  const largeBox = imageBox(asset, (dialogWidth || availableWidth || 320) - 2 * canvasPadding,
+    Math.min(540, Math.max(200, viewportHeight - 240)));
+  const spoken = regions.filter(region => isSpoken(region.id));
+  // Keep the narrated point in frame while the learner inspects a second one.
+  const group = detail ? [detail, ...spoken.filter(point => point !== detail)] : spoken.length ? spoken : regions;
+  const teachingView = assessment || (!teachingStepId && !initialZoom) ? wholeImage
+    : focusImage(box, group, detail ? undefined : initialZoom ?? (focus?.length || spoken.length ? undefined : 1));
+  const view = overview ? wholeImage : teachingView;
+  // Open with as much context as possible without shrinking a detail that
+  // was already magnified inline. Recalculate when the dialog is measured.
+  const inspect = manualView ?? (assessment ? wholeImage : {
+    center: view.center, zoom: Math.min(maxZoom, Math.max(1, box.imageWidth * view.zoom / largeBox.imageWidth)),
+  });
+  const openImage = () => {
+    setHidePins(false);
+    setInspect(undefined);
+    setDialog("image");
+  };
+  function choose(key: string, large: boolean) {
+    if (assessment) {
+      onSelect?.(key);
+      if (large) setDialog(null);
+    } else {
+      setActive(active === key ? undefined : key);
+      setOverview(false);
+      if (large) {
+        const point = regions.find(r => r.id === key);
+        if (point) setInspect({ zoom: Math.max(inspect.zoom, 1.8), center: point });
+      }
+    }
+  }
+
   function picture(large = false) {
-    // Measure the padded canvas, not the surrounding column. A contain image
-    // inside a differently shaped frame would move the overlay off its anatomy.
-    const available = Math.max(0, ((large ? dialogWidth : availableWidth) || 320) - canvasPadding * 2);
-    const limit = large ? Math.min(540, Math.max(220, viewportHeight - 240)) : maxHeight;
-    const width = Math.min(available, limit * asset.width / asset.height);
-    const height = width * asset.height / asset.width;
-    return <View testID={large ? "theory-art-frame-enlarged" : "theory-art-frame"} style={[s.picture, { width, height }]}>
-      <Image source={asset.image} accessibilityLabel={imageDescription} resizeMode="contain" onError={() => setFailed(true)}
-        style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} testID={"theory-art-" + id} />
-      {regions.map((region, index) => {
-        const chosen = assessment ? selected === region.id : active === region.id;
-        const spoken = !assessment && narrationFocus?.includes(region.id);
-        const isCorrect = revealed && correct === region.id;
-        const isIncorrect = assessment && revealed && chosen && !isCorrect;
-        return <Pressable key={region.id} accessibilityRole="button" disabled={assessment && revealed}
-          accessibilityLabel={assessment ? "Område " + String.fromCharCode(65 + index) + ": " + region.description : region.label}
-          accessibilityState={{ selected: chosen, disabled: assessment && revealed }}
-          {...(Platform.OS === "web" ? { "aria-pressed": chosen } : {})}
-          testID={(large ? "anatomy-enlarged-marker-" : "anatomy-marker-") + region.id}
-          onPress={() => { if (assessment) { onSelect?.(region.id); if (large) setDialog(null); } else setActive(region.id); }}
-          style={[s.markerTouch, { left: `${region.x}%`, top: `${region.y}%` }, spoken && { zIndex: 1 }, chosen && { zIndex: 2 }]}>
-          <View pointerEvents="none" testID={spoken ? "anatomy-spoken-marker" : undefined} style={[s.keyline, spoken && s.spokenKeyline]}>
-            <View style={[s.marker, chosen && s.chosen, spoken && s.spoken, isIncorrect && s.incorrect, isCorrect && s.correct]}>
-              <Text style={s.markerText}>{String.fromCharCode(65 + index)}</Text>
-            </View>
-          </View>
-        </Pressable>;
-      })}
+    const bounds = large ? largeBox : box;
+    const frame = imageFrame(bounds, large ? inspect : view);
+    return <View style={[s.canvas, asset.canvasColor ? { backgroundColor: asset.canvasColor } : undefined]}
+      onLayout={large ? event => setDialogWidth(event.nativeEvent.layout.width) : undefined}>
+      <View testID={large ? "art-viewport-enlarged" : "art-viewport"} style={[s.viewport, { height: bounds.height }]}>
+        <View testID={large ? "theory-art-frame-enlarged" : "theory-art-frame"} style={[s.absolute, frame]}>
+          <Image source={asset.image} accessibilityLabel={imageDescription} resizeMode="contain" onError={() => setFailed(true)}
+            style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]} testID={"theory-art-" + id} />
+        </View>
+        {!(large && hidePins) && <MarkerLayer box={bounds} frame={frame} regions={regions}
+          selected={assessment ? selected : active} correct={correct} revealed={assessment && revealed}
+          spokenRegions={assessment ? undefined : narrationFocus} showNames={!testing}
+          testIDPrefix={large ? "anatomy-enlarged-marker-" : "anatomy-marker-"}
+          tipPrefix={large ? "art-tip-large-" : "art-tip-"} onSelect={key => choose(key, large)} />}
+      </View>
+      {failed && <Text accessibilityLiveRegion="polite" style={s.error}>Illustrationen kunne ikke indlæses. Åbn emnet online én gang for at hente den.</Text>}
     </View>;
   }
+
+  function labels(large = false) {
+    if (!regions.length) return null;
+    return <View style={s.labels}>{regions.map((region, index) => {
+      const chosen = isSelected(region.id);
+      const talking = isSpoken(region.id);
+      const focusLabel = talking || chosen || (assessment && revealed && region.id === correct);
+      return <Pressable key={region.id} accessibilityRole="button"
+        testID={(large ? "anatomy-large-label-" : "anatomy-label-") + region.id}
+        accessibilityLabel={testing ? "Vælg område " + letter(index) + ": " + region.description : region.label}
+        accessibilityState={{ selected: chosen, disabled: !canAnswer }} {...pressedState(chosen)}
+        disabled={!canAnswer} onPress={() => choose(region.id, large)}
+        style={[s.label, focusLabel && s.activeLabel, talking && s.spokenLabel]}>
+        <Text style={[s.labelText, focusLabel && s.bold, talking && s.dark]}>
+          {letter(index)}{!testing ? " · " + region.label : ""}
+        </Text>
+      </Pressable>;
+    })}</View>;
+  }
+
+  function inspectionControls() {
+    const zoomTo = (zoom: number) => setInspect(zoom <= 1 ? wholeImage : { ...inspect, zoom: Math.min(maxZoom, zoom) });
+    const frame = imageFrame(largeBox, inspect);
+    const moves = [
+      ["arrow-left", "Flyt udsnittet til venstre", -.3, 0, frame.left >= 0],
+      ["arrow-up", "Flyt udsnittet op", 0, -.3, frame.top >= 0],
+      ["arrow-down", "Flyt udsnittet ned", 0, .3, frame.top + frame.height <= largeBox.height],
+      ["arrow-right", "Flyt udsnittet til højre", .3, 0, frame.left + frame.width <= largeBox.width],
+    ] as const;
+    return <View>
+      <View style={s.centered}>
+        <Tool icon="zoom-out" label="Zoom ud" disabled={inspect.zoom <= 1} onPress={() => zoomTo(inspect.zoom / 1.5)} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Nulstil zoom og placering" style={s.reset}
+          testID="art-zoom-reset" onPress={() => setInspect(wholeImage)}>
+          <Text style={s.labelText} accessibilityLiveRegion="polite">{Math.round(inspect.zoom * 100)} %</Text>
+          <Feather name="rotate-ccw" size={15} color={C.accent.focus} />
+        </Pressable>
+        <Tool icon="zoom-in" label="Zoom ind" disabled={inspect.zoom >= maxZoom} onPress={() => zoomTo(inspect.zoom * 1.5)} />
+        {regions.length > 0 && <Tool icon={hidePins ? "eye" : "eye-off"} label={hidePins ? "Vis markeringer" : "Skjul markeringer"}
+          onPress={() => setHidePins(!hidePins)} />}
+      </View>
+      {inspect.zoom > 1 && <View style={s.centered}>{moves.map(([icon, label, x, y, disabled]) =>
+        <Tool key={icon} icon={icon} label={label} disabled={disabled}
+          onPress={() => setInspect(panImage(largeBox, inspect, x, y))} />)}</View>}
+    </View>;
+  }
+
   return <View style={s.wrap} onLayout={event => setAvailableWidth(event.nativeEvent.layout.width)}>
-    {assessment && !revealed && <Text style={s.instruction}>Tryk på et bogstav i figuren eller nedenunder. Du kan ændre dit valg, før du tjekker svaret.</Text>}
-    <View style={[s.canvas, asset.canvasColor ? { backgroundColor: asset.canvasColor } : undefined]}>{picture()}{failed && <Text accessibilityLiveRegion="polite" style={s.error}>Illustrationen kunne ikke indlæses. Åbn emnet online én gang for at hente den.</Text>}</View>
+    {testing && <Text style={s.instruction}>Vælg et bogstav i figuren eller nedenunder. Du kan ændre dit valg, før du tjekker svaret.</Text>}
+    {picture()}
     <View style={s.tools}>
-      <Text style={s.caption}>{caption ?? asset.title}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={hasTerms ? "Danske betegnelser" : "Forstør illustration"} accessibilityHint={hasTerms ? "Forstørrer illustrationen og viser oversættelser" : undefined} onPress={() => setDialog("image")} style={hasTerms ? s.termsLink : s.icon}>{hasTerms ? <Text style={s.termsText}>Danske betegnelser</Text> : <Feather name="maximize-2" size={17} color={C.accent.focus} />}</Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Illustrationens kilde og licens" onPress={() => setDialog("credit")} style={s.icon}><Feather name="info" size={17} color={C.text.secondary} /></Pressable>
+      <Text style={s.caption}>{testing ? "Vælg et område" : caption ?? asset.title}</Text>
+      {extraTool}
+      {teachingView.zoom > 1 && <Pressable testID="art-toggle-overview" accessibilityRole="button"
+        accessibilityLabel={overview ? "Vis udsnit" : "Vis hele illustrationen"} onPress={() => setOverview(!overview)} style={s.icon}>
+        <Text style={s.scale}>{overview ? "1×" : view.zoom.toFixed(1).replace(".", ",") + "×"}</Text>
+      </Pressable>}
+      <Pressable accessibilityRole="button" accessibilityLabel={hasTerms ? "Danske betegnelser" : "Forstør illustration"}
+        accessibilityHint={hasTerms ? "Forstørrer illustrationen og viser oversættelser" : undefined}
+        onPress={openImage} style={s.icon}>
+        <Feather name="maximize-2" size={17} color={C.accent.focus} />
+        {hasTerms && <Text style={s.termsText}>Dansk</Text>}
+      </Pressable>
+      {!testing && <Tool icon="info" label="Illustrationens kilde og licens" onPress={() => setDialog("credit")} />}
     </View>
-    {regions.length > 0 && <View style={s.labels}>{regions.map((region, index) => <Pressable key={region.id} accessibilityRole="button"
-      testID={"anatomy-label-" + region.id}
-      accessibilityLabel={assessment && !revealed ? "Vælg område " + String.fromCharCode(65 + index) + ": " + region.description : region.label}
-      accessibilityState={{ selected: assessment ? selected === region.id : active === region.id, disabled: assessment && revealed }}
-      {...(Platform.OS === "web" ? { "aria-pressed": assessment ? selected === region.id : active === region.id } : {})}
-      disabled={assessment && revealed} onPress={() => assessment ? onSelect?.(region.id) : setActive(region.id)}
-      style={[s.label, (assessment ? selected === region.id : active === region.id) && s.activeLabel, !assessment && narrationFocus?.includes(region.id) && s.activeLabel]}>
-      <Text style={s.labelText}>{String.fromCharCode(65 + index)}{!assessment || revealed ? " · " + region.label : ""}</Text>
-    </Pressable>)}</View>}
-    {assessment && !revealed && <View style={s.selectionRow}>
-      <Text testID="anatomy-selection" accessibilityLiveRegion="polite" style={s.selectionText}>{selectedLetter ? "Dit valg: område " + selectedLetter : "Intet område valgt"}</Text>
-      {selectedLetter && onClear && <Pressable accessibilityRole="button" accessibilityLabel="Fjern valgt område" testID="anatomy-clear" onPress={onClear} style={s.clear}><Feather name="x" size={15} color={C.accent.focus} /><Text style={s.clearText}>Fjern valg</Text></Pressable>}
+    {labels()}
+    {testing && <View style={s.selectionRow}>
+      <Text testID="anatomy-selection" accessibilityLiveRegion="polite" style={s.selectionText}>{selectedRegion ? "Dit valg: område " + letter(selectedIndex) : "Intet område valgt"}</Text>
+      {selectedRegion && onClear && <Pressable accessibilityRole="button" accessibilityLabel="Fjern valgt område" testID="anatomy-clear" onPress={onClear} style={s.clear}><Feather name="x" size={15} color={C.accent.focus} /><Text style={s.clearText}>Fjern valg</Text></Pressable>}
     </View>}
     {!assessment && detail && <Text style={s.detail} testID="illustration-detail">{detail.detail}</Text>}
-    {assessment && revealed && correct && <Text style={s.detail}>{selectedRegion && selected !== correct ? "Du valgte " + selectedLetter + " · " + selectedRegion.label + ". " : ""}Korrekt: {asset.regions.find(region => region.id === correct)?.label}.</Text>}
+    {assessment && revealed && correct && <Text style={s.detail}>{selectedRegion && selected !== correct ? "Du valgte " + letter(selectedIndex) + " · " + selectedRegion.label + ". " : ""}Korrekt: {asset.regions.find(region => region.id === correct)?.label}.</Text>}
     <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>
-    <SetupDialog visible={dialog !== null} title={dialog === "image" ? asset.title : "Illustration og licens"} onClose={() => setDialog(null)} testID="theory-art-dialog" maxWidth={dialog === "image" ? 960 : 520}>
-      {dialog === "image" ? <>{assessment && !revealed && <Text style={s.instruction}>Tryk på et bogstav for at vælge området og vende tilbage til spørgsmålet.</Text>}<View onLayout={event => setDialogWidth(event.nativeEvent.layout.width)} style={[s.canvas, asset.canvasColor ? { backgroundColor: asset.canvasColor } : undefined]}>{picture(true)}</View><Text style={s.detail}>{imageDescription}</Text>{(!assessment || revealed) && <><DanishImageTerms id={id} />{regions.map(region => <Text key={region.id} style={s.detail}>{region.label}: {region.detail}</Text>)}</>}</> : <>
+    <SetupDialog visible={dialog !== null} title={dialog === "image" ? testing ? "Vælg et område" : asset.title : "Illustration og licens"} onClose={() => setDialog(null)} testID="theory-art-dialog" maxWidth={dialog === "image" ? 960 : 520}>
+      {dialog === "image" ? <>
+        {testing && <Text style={s.instruction}>Vælg et bogstav for at vende tilbage til spørgsmålet.</Text>}
+        {picture(true)}
+        {inspectionControls()}
+        {labels(true)}
+        <Text style={s.detail}>{imageDescription}</Text>
+        {!testing && <><DanishImageTerms id={id} />{regions.map(region => <Text key={region.id} style={s.detail}>{region.label}: {region.detail}</Text>)}</>}
+      </> : <>
         <Text style={s.detail}>{asset.attribution.title} · {asset.attribution.creator}</Text>
         <Text style={s.detail}>{asset.attribution.license}</Text><Text style={s.detail}>{asset.attribution.changes}</Text>
         <Pressable accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(asset.attribution.sourceUrl).catch(() => setLinkError(true)); }} style={s.link}><Text style={s.linkText}>Original illustration ↗</Text></Pressable>
@@ -102,21 +277,47 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
   </View>;
 }
 const s = StyleSheet.create({
-  wrap: { gap: 3, minWidth: 0 }, canvas: { alignItems: "center", backgroundColor: "#E4E9E7", borderRadius: Radii.md, padding: canvasPadding },
-  picture: { alignSelf: "center", position: "relative", maxWidth: "100%" },
-  markerTouch: { position: "absolute", width: 44, height: 44, marginLeft: -22, marginTop: -22, alignItems: "center", justifyContent: "center" },
-  marker: { width: 23, height: 23, borderRadius: 12, backgroundColor: "#102F38", borderWidth: 1.5, borderColor: "#F8F9FA", alignItems: "center", justifyContent: "center" },
-  keyline: { backgroundColor: "#102631", borderRadius: 999, padding: 1 },
-  spokenKeyline: { padding: 2 },
-  spoken: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#102631", borderColor: "#FFFFFF", borderWidth: 2 },
-  chosen: { backgroundColor: "#075F66", borderColor: C.accent.focus, borderWidth: 2 }, correct: { backgroundColor: "#18694A", borderColor: "#A1F0C9" },
+  wrap: { gap: 3, minWidth: 0 },
+  canvas: { backgroundColor: "#E4E9E7", borderRadius: Radii.md, padding: canvasPadding },
+  viewport: { position: "relative", overflow: "hidden", width: "100%" },
+  absolute: { position: "absolute" },
+  focus: { position: "absolute", aspectRatio: 1, borderWidth: 2, borderRadius: 999, borderColor: "#102631" },
+  focusOuter: { position: "absolute", top: -7, bottom: -7, left: -7, right: -7, borderWidth: 2, borderRadius: 999, borderColor: "#102631" },
+  focusGold: { ...StyleSheet.absoluteFillObject, borderWidth: 3, borderRadius: 999, borderColor: "#FFD260" },
+  line: { position: "absolute", height: 4, backgroundColor: "#FFFFFF", borderColor: "#0D2532", borderWidth: 1.25 },
+  tip: { position: "absolute", borderWidth: 2, borderRadius: 8, backgroundColor: "#FFFFFF", borderColor: "#0D2532" },
+  lit: { backgroundColor: "#FFD260" },
+  markerTouch: { position: "absolute", width: markerSize, height: markerSize, alignItems: "center", justifyContent: "center" },
+  marker: { width: 29, height: 29, borderRadius: 16, backgroundColor: "#102F38", borderWidth: 2, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  keyline: { backgroundColor: "#102631", borderRadius: 999, padding: 1.5 },
+  emphasis: { padding: 3 },
+  indicator: { position: "absolute", top: -3, right: -3, width: 17, height: 17, borderRadius: 9, backgroundColor: "#102631", alignItems: "center", justifyContent: "center" },
+  spoken: { backgroundColor: "#FFD260" },
+  chosen: { backgroundColor: "#00524F", borderColor: "#56FFF0" },
+  correct: { backgroundColor: "#18694A", borderColor: "#A1F0C9" },
   incorrect: { backgroundColor: "#714E1E", borderColor: "#F8D398" },
-  markerText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" }, tools: { flexDirection: "row", alignItems: "center", gap: 2 },
-  caption: { flex: 1, minWidth: 0, color: "#ACBDC8", fontSize: 12, lineHeight: 17 }, icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  labels: { flexDirection: "row", flexWrap: "wrap", gap: 4 }, label: { paddingHorizontal: 9, minWidth: 44, minHeight: 44, justifyContent: "center", alignItems: "center", borderRadius: 7 },
-  activeLabel: { backgroundColor: C.accent.selected }, labelText: { color: C.accent.focus, fontSize: 13, lineHeight: 18 },
-  instruction: { color: "#A7BBC8", fontSize: 12, lineHeight: 18, marginBottom: 5 }, selectionRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 }, selectionText: { flex: 1, color: "#C6D9E1", fontSize: 13, lineHeight: 19 }, clear: { minHeight: 44, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 4 }, clearText: { color: C.accent.focus, fontSize: 13, lineHeight: 19 },
-  detail: { color: "#BDCBD3", fontSize: 14, lineHeight: 21 }, credit: { color: "#A7B7C2", fontSize: 10, lineHeight: 14 },
-  termsLink: { minHeight: 44, width: 82, justifyContent: "center", alignItems: "center", paddingHorizontal: 3 }, termsText: { color: C.accent.focus, fontSize: 12, textAlign: "center", lineHeight: 16 },
-  error: { fontSize: 14, color: "#633E08", lineHeight: 20 }, link: { minHeight: 44, justifyContent: "center" }, linkText: { color: C.accent.focus, fontSize: 14 },
+  markerText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  dark: { color: "#102631" }, bold: { color: "#FFFFFF", fontWeight: "600" },
+  tools: { flexDirection: "row", alignItems: "center" },
+  centered: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap" },
+  caption: { flex: 1, minWidth: 0, color: "#ACBDC8", fontSize: 12, lineHeight: 17 },
+  icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  disabled: { opacity: .35 },
+  reset: { minHeight: 44, minWidth: 82, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5 },
+  scale: { fontSize: 13, fontWeight: "600", color: C.accent.focus },
+  labels: { flexDirection: "row", flexWrap: "wrap", gap: 4 },
+  label: { paddingHorizontal: 6, minWidth: 44, minHeight: 44, maxWidth: "100%", justifyContent: "center", alignItems: "center", borderRadius: 7, borderWidth: 1.5, borderColor: "transparent" },
+  activeLabel: { backgroundColor: C.accent.selected, borderColor: C.accent.focus },
+  spokenLabel: { backgroundColor: "#FFD260", borderColor: "#FFFFFF" },
+  labelText: { color: C.accent.focus, fontSize: 13, lineHeight: 18 },
+  instruction: { color: "#A7BBC8", fontSize: 12, lineHeight: 18, marginBottom: 5 },
+  selectionRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
+  selectionText: { flex: 1, color: "#C6D9E1", fontSize: 13, lineHeight: 19 },
+  clear: { minHeight: 44, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 4 },
+  clearText: { color: C.accent.focus, fontSize: 13, lineHeight: 19 },
+  detail: { color: "#BDCBD3", fontSize: 14, lineHeight: 21 },
+  credit: { color: "#A7B7C2", fontSize: 10, lineHeight: 14 },
+  termsText: { color: C.accent.focus, fontSize: 11 },
+  error: { fontSize: 14, color: "#633E08", lineHeight: 20 },
+  link: { minHeight: 44, justifyContent: "center" }, linkText: { color: C.accent.focus, fontSize: 14 },
 });

@@ -118,7 +118,7 @@ export async function assertNarrationBrowser(browser, origin, engine = "chromium
       await activate(page.getByTestId("narration-transcript-toggle"));
       const transcript = page.getByTestId("narration-transcript");
       await transcript.waitFor({ state: "visible" });
-      assert.match(await transcript.innerText(), /Læg mærke til forskellen: Først aktiveres muskelcellerne elektrisk\./);
+      assert.match(await transcript.innerText(), /Læg mærke til forskellen\. Først aktiveres muskelcellerne elektrisk\./);
       await page.keyboard.press("Escape");
       await transcript.waitFor({ state: "hidden" });
       await activate(page.getByTestId("narration-step-menu"));

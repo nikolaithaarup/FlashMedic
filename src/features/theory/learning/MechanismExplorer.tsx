@@ -5,6 +5,7 @@ import { accumulation, mechanismCanvas, mechanisms, palette, type FrameVisual, t
 
 import { Feather } from "@expo/vector-icons";
 import { SetupDialog } from "../../../ui/primitives";
+import { FocusRing } from "./Illustration";
 import { illustrations } from "./illustrations";
 import { DanishImageTerms, danishImageTerms } from "./DanishImageTerms";
 
@@ -13,8 +14,16 @@ const duration = 440;
 type Art = Extract<FrameVisual, { kind: "art" }>;
 function SourcePicture({ visual, width, maxHeight, reduced, large = false }: { visual: Art; width: number; maxHeight: number; reduced: boolean; large?: boolean }) {
   const asset = illustrations[visual.id];
-  const w = Math.min(width, maxHeight * asset.width / asset.height);
-  const h = w * asset.height / asset.width;
+  const focus = visual.focus;
+  // Fit the ring as well as the image. Some marks are only 5% from the
+  // edge, so clipping to the source cuts the outline in half on a phone.
+  const radius = focus ? Math.min(asset.width, asset.height) * focus.radius / 100 : 0;
+  const fit = (space: number, length: number, position = 50) => {
+    const distance = Math.min(position, 100 - position) / 100 * length;
+    return focus ? Math.min(space / length, Math.max(0, space - 12) / (length + 2 * (radius - distance))) : space / length;
+  };
+  const scale = Math.min(fit(width, asset.width, focus?.x), fit(maxHeight, asset.height, focus?.y));
+  const w = asset.width * scale, h = asset.height * scale;
   const opacity = useRef(new Animated.Value(1)).current;
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -25,14 +34,12 @@ function SourcePicture({ visual, width, maxHeight, reduced, large = false }: { v
     animation.start();
     return () => animation.stop();
   }, [visual.id, opacity, reduced, large]);
-  const focus = visual.focus;
-  const diameter = focus ? Math.min(w, h) * focus.radius / 50 : 0;
-  return <Animated.View style={{ width: w, height: h, opacity, backgroundColor: asset.canvasColor ?? "#FFFFFF", borderRadius: 8, overflow: "hidden" }}>
+  const diameter = 2 * radius * scale;
+  return <Animated.View style={{ width: w, height: h, opacity, backgroundColor: asset.canvasColor ?? "#FFFFFF", borderRadius: 8 }}>
     <Image source={asset.image} resizeMode="contain" accessibilityLabel={asset.alt}
-      testID={`mechanism-art-${visual.id}`} onError={() => setFailed(true)} style={{ width: w, height: h }} />
-    {focus && <View pointerEvents="none" accessible={false} testID="mechanism-focus"
-      style={{ position: "absolute", left: focus.x / 100 * w - diameter / 2, top: focus.y / 100 * h - diameter / 2,
-        width: diameter, height: diameter, borderWidth: 3, borderColor: "#008579", borderRadius: diameter / 2, backgroundColor: "#16C9A523" }} />}
+      testID={`mechanism-art-${visual.id}`} onError={() => setFailed(true)} style={{ width: w, height: h, borderRadius: 8 }} />
+    {focus && <FocusRing testID="mechanism-focus" width={diameter}
+      left={focus.x / 100 * w - diameter / 2} top={focus.y / 100 * h - diameter / 2} />}
     {failed && <View style={[StyleSheet.absoluteFill, { backgroundColor: "#102C35", justifyContent: "center", padding: 8 }]}>
       <Text style={{ color: "#FFFFFF" }}>Billedet kunne ikke indlæses. Forklaringen kan stadig læses.</Text></View>}
   </Animated.View>;
@@ -151,10 +158,10 @@ const s = StyleSheet.create({
   figureText: { alignItems: "center", justifyContent: "center" },
   controls: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   control: { flexGrow: 1, flexBasis: 0, minWidth: 78, minHeight: 44, paddingHorizontal: 7, paddingVertical: 8, borderRadius: 9, borderWidth: 1, borderColor: "#577682", alignItems: "center", justifyContent: "center" },
-  selected: { backgroundColor: "#21616B", borderColor: "#B7F9E8" },
+  selected: { backgroundColor: "#233D46", borderColor: "#FFD260" },
   pressed: { opacity: 0.78 },
   controlText: { color: "#D6E8EE", fontSize: 13, lineHeight: 18, fontWeight: "600", textAlign: "center" },
-  selectedText: { color: "#FFFFFF" },
+  selectedText: { color: "#FFD260", textDecorationLine: "underline" },
   takeaway: { borderLeftWidth: 2, borderLeftColor: palette.signal, paddingLeft: 9, fontSize: 15, lineHeight: 21, color: "#E5F6F1", fontWeight: "600" },
   sourceButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   credit: { flex: 1, minWidth: 60, color: "#A9BCC4", fontSize: 10, lineHeight: 14 },

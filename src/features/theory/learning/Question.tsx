@@ -1,16 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, findNodeHandle, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
 import { assignPair, parseNumber, type Answer } from "../../patientCases/caseEngine";
 import CaseScale from "../../patientCases/CaseScale";
 import { SecondaryButton } from "../../../ui/primitives";
 import { Illustration } from "./Illustration";
+import { SceneFigure } from "./visuals/SceneFigure";
+import type { Scene } from "./visuals/types";
 import type { LearningQuestion } from "./types";
 import { expectedAnswer } from "./assessment";
 
-type Props = { question: LearningQuestion; answer: Answer; submitted: boolean; correct?: boolean; onChange: (answer: Answer) => void; compact?: boolean; promptAudio?: React.ReactNode };
-export function LearningQuestionView({ question: q, answer, submitted, correct, onChange, compact = false, promptAudio }: Props) {
+type Props = { question: LearningQuestion; answer: Answer; submitted: boolean; correct?: boolean; onChange: (answer: Answer) => void; compact?: boolean; promptAudio?: React.ReactNode; scene?: Scene; inline?: boolean; smallFigure?: boolean };
+export function LearningQuestionView({ question: q, answer, submitted, correct, onChange, compact = false, promptAudio, scene, inline, smallFigure }: Props) {
+  const { height, width } = useWindowDimensions();
   const promptRef = useRef<Text>(null);
   const numberRef = useRef<TextInput>(null);
   useEffect(() => {
@@ -161,18 +164,39 @@ export function LearningQuestionView({ question: q, answer, submitted, correct, 
       </>;
       break;
   }
-  return <View style={s.wrap} testID={"learning-question-" + q.kind}>
-    <Text ref={promptRef} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" testID="learning-question-prompt" style={[s.prompt, compact && { fontSize: 18, lineHeight: 25 }]}>{q.prompt}</Text>
-    {promptAudio}
+  // Keep the board and its answer controls together. On short screens or in
+  // a matching exercise, a thumbnail beside the prompt opens the same detail.
+  const dense = q.kind === "match" || q.kind === "classify" || q.kind === "order" || q.kind === "multi";
+  const columns = !!scene && !compact && !inline && !dense;
+  const thumbnail = !!scene && !scene.readings && !columns && (height < 780 || width < 370 || dense ||
+    smallFigure || (!inline && q.prompt.length > 95) || submitted);
+  const picture = scene && <SceneFigure key={q.id} scene={scene} maxHeight={columns ? 225 : thumbnail ? 52 : inline ? 155 : 146}
+    question revealed={submitted} preview={thumbnail} />;
+  return <View style={[s.wrap, columns && s.questionColumns]} testID={"learning-question-" + q.kind}>
+    {columns && <View style={s.questionSide}>{picture}</View>}
+    <View style={[s.questionBody, columns && s.questionSide]}>
+    <View style={[s.promptRow, thumbnail && s.promptWithArt]}>
+      <View style={s.promptCopy}><Text ref={promptRef} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" testID="learning-question-prompt" style={[s.prompt, compact && { fontSize: 18, lineHeight: 25 }]}>{q.prompt}</Text></View>
+      {thumbnail && picture}
+      {promptAudio}
+    </View>
+    {!thumbnail && !columns && picture}
     {exercise}
     {submitted && <View testID="learning-feedback" accessibilityLiveRegion="polite" style={s.feedback}>
       <View style={s.feedbackTitle}><Feather name={correct ? "check-circle" : "rotate-ccw"} size={19} color={correct ? "#66D6A3" : "#E7B567"} /><Text style={[s.verdict, { color: correct ? "#66D6A3" : "#E7B567" }]}>{q.kind === "oral" ? correct ? "Din vurdering: punkterne er dækket" : "Din vurdering: øv forklaringen igen" : correct ? "Korrekt" : "Se sammenhængen igen"}</Text></View>
       {!correct && q.kind !== "oral" && q.kind !== "anatomy" && q.kind !== "match" && q.kind !== "classify" && <Text style={s.body}>{expectedAnswer(q)}</Text>}
       <Text style={s.body}>{q.explanation}</Text>
     </View>}
+    </View>
   </View>;
 }
 const s = StyleSheet.create({
+  promptRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  promptCopy: { flex: 1, minWidth: 0 },
+  promptWithArt: { minHeight: 46 },
+  questionBody: { width: "100%", gap: 10, minWidth: 0 },
+  questionSide: { flex: 1, minWidth: 0 },
+  questionColumns: { maxWidth: 1100, flexDirection: "row", alignItems: "center", gap: 36 },
   wrap: { gap: 12, width: "100%", maxWidth: 720, alignSelf: "center" }, prompt: { fontSize: 23, lineHeight: 31, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.3 },
   body: { color: "#BFCDD5", fontSize: 16, lineHeight: 23 }, hint: { color: "#A7BBC8", fontSize: 12, lineHeight: 18 },
   options: { gap: 3 }, option: { minHeight: 48, paddingVertical: 9, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: Radii.sm, borderWidth: 1, borderColor: "transparent", backgroundColor: "rgba(255,255,255,.025)" },

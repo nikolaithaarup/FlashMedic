@@ -24,9 +24,19 @@ export async function assertTheoryDanishVisualsBrowser(browser, origin, engine =
         const id = step.illustration.id;
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
         const art = page.getByTestId("theory-art-"+id);
+        await page.getByTestId("learning-step").getByRole("heading", { name: step.title, exact: true }).waitFor();
+        const original = page.getByRole("button", { name: "Vis original illustration", exact: true });
+        if (await original.isVisible()) await original.click();
         await art.waitFor();
-        await art.evaluate(el => (el.tagName==="IMG"?el:el.querySelector("img")).decode());
+        // The retained plate is resized twice when opening it from a sketch.
+        // Chromium can cancel a pending decode during that change of frame.
         const m = await settledMetrics(page);
+        await page.waitForFunction(async id => {
+          const image = document.querySelector('[data-testid="theory-art-' + id + '"] img');
+          if (!image?.complete || !image.naturalWidth) return false;
+          try { await image.decode(); return image.isConnected; }
+          catch { return false; }
+        }, id, { timeout: 5000 });
         assert.ok(m.horizontal<=1 && m.actionTop>=0 && m.actionBottom<=viewport.height+1, JSON.stringify({id,viewport,m}));
         if (standard) assert.ok(m.content<=m.client+2, JSON.stringify({id,viewport,m}));
         if (id==="renal-bladder" || id==="body-cell") {
