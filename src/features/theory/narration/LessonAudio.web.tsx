@@ -10,6 +10,7 @@ import type { LessonAudioProps } from "./LessonAudio";
 // still plays its original MP3 against its original map.
 const heartOpeningLead = 4.41;
 const endOfJingle = 4.0;
+const playbackRates = [0.5, 1, 1.5, 2] as const;
 const heartTimeline: LessonTimeline = {
   sha256: RECORDING_SHA256,
   duration: ownerMap.duration + heartOpeningLead,
@@ -42,6 +43,8 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
   const [playing, setPlaying] = useState(false);
   const [clock, setClock] = useState({ time: 0, duration: 0 });
   const [captions, setCaptions] = useState(false);
+  const [rateIndex, setRateIndex] = useState(1);
+  const rate = playbackRates[rateIndex];
   const audio = useRef<HTMLAudioElement>(null);
   const lastCue = useRef<LessonCue | null>(null);
   const lastDiagram = useRef<ReturnType<typeof diagramAt> | undefined>(undefined);
@@ -111,6 +114,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     setRequested(true);
     onError("");
     if (element.getAttribute("src") !== url) element.src = url;
+    element.playbackRate = rate;
     if (!wasActive) {
       pendingStep.current = stepId;
       // Before metadata this sets the default playback position. Reduced
@@ -173,6 +177,20 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
             if (!audio.current || !active.current) return;
             audio.current.currentTime = Number(event.currentTarget.value); sync();
           }} />
+        <Pressable testID="lesson-speed" accessibilityRole="button"
+          accessibilityLabel={`Afspilningshastighed: ${String(rate).replace(".", ",")} gange`}
+          accessibilityHint="Skift mellem fire afspilningshastigheder"
+          style={[styles.stripButton, rate !== 1 && styles.stripButtonActive]}
+          onPress={() => {
+            const element = audio.current;
+            if (!element) return;
+            const next = (rateIndex + 1) % playbackRates.length;
+            element.playbackRate = playbackRates[next];
+            setRateIndex(next);
+            sync();
+          }}>
+          <Text style={styles.speedLabel}>{rate}x</Text>
+        </Pressable>
         {Boolean(timeline?.captions?.length) && <Pressable accessibilityRole="button"
           accessibilityLabel={captions ? "Skjul undertekster" : "Vis undertekster"} accessibilityState={{ selected: captions }}
           onPress={() => setCaptions(value => !value)} style={[styles.stripButton, captions && styles.stripButtonActive]}>
@@ -191,5 +209,6 @@ const styles = StyleSheet.create({
   seekPanel: { alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 2, paddingHorizontal: 10, marginBottom: 8, borderWidth: 1, borderColor: "#31545C", borderRadius: 13, backgroundColor: "#14262E" },
   timestamp: { color: "#D2E7E9", fontSize: 13, lineHeight: 18, fontVariant: ["tabular-nums"] },
   stripButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 9 },
+  speedLabel: { color: "#9CE8DC", fontSize: 13, lineHeight: 18, fontWeight: "700", fontVariant: ["tabular-nums"] },
   stripButtonActive: { backgroundColor: "#28424D" },
 });
