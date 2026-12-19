@@ -11,6 +11,7 @@ import type { Lesson } from "../types";
 import { answerReady, assessAnswer } from "./assessment";
 import type { LessonHighlight } from "../narration/batchTimeline";
 import { LessonAudio, type LessonAudioControls } from "../narration/LessonAudio";
+import { useLessonTextMode } from "../narration/useLessonTextMode";
 import { LessonOpening } from "../narration/LessonOpening";
 import { lessonPlaybackUrl } from "../narration/batchPreview";
 import { heartNarrationStages } from "../narration/content";
@@ -52,7 +53,8 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const narrated = Platform.OS === "web" && Boolean(lessonPlaybackUrl(topic.id));
   const [showStart, setShowStart] = useState(narrated && !route.step && !assessmentMode);
   const [audioFinished, setAudioFinished] = useState(false);
-  const [showSeek, setShowSeek] = useState(false);
+  const [textMode, setTextMode] = useLessonTextMode();
+  const [audioPoint, setAudioPoint] = useState("");
   const [audioCaption, setAudioCaption] = useState("");
   const [audioError, setAudioError] = useState("");
   const audioControls = useRef<LessonAudioControls>(null);
@@ -88,6 +90,9 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const guideSteps = useMemo(() => Object.fromEntries(topic.steps.map(step => [step.id, step.illustration?.focus ?? []])), [topic]);
   const guidedStep = highlight ? topic.steps.find(item => item.id === highlight.stepId) : undefined;
   const heartStage = heartNarrationStages.find(stage => stage.id === highlight?.heartStage);
+  const hasGuidedVisual = Boolean(highlight?.heartDiagram || guidedStep?.illustration || guidedStep?.diagram || guidedStep?.model || guidedStep?.trace);
+  const expandedVisual = textMode === "visual" && hasGuidedVisual;
+  const guidedTitle = heartStage?.title ?? guidedStep?.title;
   const guidedIndex = guidedStep ? topic.steps.indexOf(guidedStep) : -1;
   const nextTopic = subject.topics[subject.topics.findIndex(item => item.id === topic.id) + 1];
   const openNext = () => {
@@ -156,6 +161,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   }, [step.id, currentQuestion?.id, showingResult, assessmentMode, assessmentAttemptId]);
   async function startAssessment() {
     if (locked.current || status !== "ready") return;
+    audioControls.current?.stop();
     locked.current = true; setBusy(true);
     const now = new Date().toISOString();
     const id = topic.id + ":" + now + ":" + Math.random().toString(36).slice(2, 9);
@@ -231,9 +237,9 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   </View>;
   const audioVisible = narrated && !showMenu && !assessmentMode && !showAudioFinish;
   const mediaOnly = showMenu || showAudioFinish;
-  const renderFooter = (audioButtons?: React.ReactNode, audioSeekPanel?: React.ReactNode) => <>
-    {audioSeekPanel}
-    <View testID="lesson-footer-actions" style={mediaOnly ? s.hiddenFooter : s.footer}>
+  const renderFooter = (audioButtons?: React.ReactNode, audioPanel?: React.ReactNode) => <>
+    {audioPanel}
+    <View testID="lesson-footer-actions" style={mediaOnly ? s.hiddenFooter : [s.footer, audioVisible && s.guidedFooter]}>
       {!mediaOnly && !assessmentMode && <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin"
         disabled={!guidedStep && (stepIndex === 0 || busy)}
         onPress={() => { if (!guidedStep || !audioControls.current?.skip(-1)) previous(); }}
@@ -242,7 +248,11 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       </Pressable>}
       {audioButtons}
       {mediaOnly ? null : guidedStep && !assessmentMode ?
-        <PrimaryButton testID="guided-audio-next" label="Næste trin" onPress={() => { if (!audioControls.current?.skip(1)) audioControls.current?.stop(); }} style={s.primary} /> : showingResult ? <PrimaryButton label="Til emnerne" onPress={onBack} style={s.primary} /> : assessmentMode && (!attempt || cursor === null) ?
+        <Pressable testID="guided-audio-next" accessibilityRole="button" accessibilityLabel="Næste trin"
+          style={({ pressed }) => [s.nextIcon, pressed && s.nextIconPressed]}
+          onPress={() => { if (!audioControls.current?.skip(1)) audioControls.current?.stop(); }}>
+          <Feather name="fast-forward" size={21} color={C.text.onAccent} />
+        </Pressable> : showingResult ? <PrimaryButton label="Til emnerne" onPress={onBack} style={s.primary} /> : assessmentMode && (!attempt || cursor === null) ?
         <PrimaryButton label={unfinishedAttempt(saved) ? "Fortsæt emnetest" : "Start emnetest"} onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} style={s.primary} /> : <>
         {question && !result ? <PrimaryButton testID="learning-submit" label={question.kind === "oral" ? "Gem egen vurdering" : "Tjek svar"} disabled={!answerReady(question, answer) || (assessmentMode && status !== "ready")} loading={busy} onPress={() => void submitAnswer()} style={s.primary} />
           : <PrimaryButton testID="learning-next" label={assessmentMode ? cursor === topic.assessment.length - 1 ? "Se resultat" : "Næste spørgsmål" : stepIndex === topic.steps.length - 1 ? "Har du forstået emnet?" : "Næste trin"} disabled={actionDisabled || (!assessmentMode && stepIndex === topic.steps.length - 1 && status !== "ready")} loading={busy} onPress={() => void next()} style={s.primary} />}
@@ -250,9 +260,9 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     </View>
   </>;
   const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps}
-    currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
+    currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoint={setAudioPoint} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
     onEnded={() => { setAudioFinished(true); scroller.current?.scrollTo({ y: 0, animated: false }); }}
-    showSeek={showSeek} setShowSeek={setShowSeek} renderFooter={renderFooter} /> : renderFooter();
+    textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : renderFooter();
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
     <View style={s.top}>
       <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" accessibilityHint={subject.title} onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text numberOfLines={1} style={s.backText}>{subject.title}</Text></Pressable>
@@ -292,27 +302,31 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
           onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
         {onward}
         <SecondaryButton label="Til emnerne" onPress={onBack} />
-      </View> : guidedStep && !assessmentMode ? <View testID="audio-guided-step"
-        style={[s.lesson, !wide && s.phoneLesson, wide && (guidedStep.illustration || guidedStep.diagram || guidedStep.model || guidedStep.trace) && s.lessonColumns]}>
-        <SlidePanel testID="audio-guide-copy" identity={guidedStep.id} order={topic.steps.indexOf(guidedStep)} scope={topic.id + ":audio"} style={[s.copy, wide && s.copyColumn]}>
-          <Text accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{heartStage?.title ?? guidedStep.title}</Text>
-          {(heartStage?.takeaway ?? guidedStep.body[0]) && <Text style={s.body}>{heartStage?.takeaway ?? guidedStep.body[0]}</Text>}
-          {guidedStep.id === "cardiac-output-units" && guidedStep.body[1] ? (
-            <Text testID="cardiac-output-worked-example" style={s.body}>{guidedStep.body[1]}</Text>
-          ) : null}
-        </SlidePanel>
-        {highlight?.heartDiagram ? <View style={[s.visual, wide && s.visualColumn]}>
-          <ConductionDiagram stage={highlight.heartDiagram} ventricularActivation={heartStage?.id === "contraction" && highlight.heartDiagram === "purkinje"} compact={!wide} reducedMotion={reduce} />
-        </View> : guidedStep.illustration && <SlidePanel testID="audio-guide-visual" identity={guidedStep.illustration.id} order={topic.steps.indexOf(guidedStep)} scope={topic.id + ":audio"}
-          style={[s.visual, wide && s.visualColumn]}>
-          <Illustration key={guidedStep.illustration.id} teachingStepId={guidedStep.id} id={guidedStep.illustration.id}
-            focus={guidedStep.illustration.focus} narrationFocus={highlight?.regions ?? guidedStep.illustration.focus}
-            caption={guidedStep.illustration.caption} maxHeight={wide ? 300 : compactIllustration ? 155 : 200} />
-        </SlidePanel>}
-        {guidedStep.diagram && <TeachingDiagram diagram={guidedStep.diagram} />}
-        {guidedStep.model && <PhysiologyModel kind={guidedStep.model.kind} task={guidedStep.model.task} />}
-        {guidedStep.trace && <EcgTeachingTrace />}
-        {audioCaption ? <Text testID="timed-lesson-caption" style={s.note}>{audioCaption}</Text> : null}
+      </View> : guidedStep && !assessmentMode ? <View testID="audio-guided-step" style={[s.lesson, !wide && s.phoneLesson]}>
+        <View style={[s.guidedContent, wide && hasGuidedVisual && !expandedVisual && s.lessonColumns]}>
+          {textMode === "full" ? <SlidePanel testID="audio-guide-copy" identity={guidedStep.id} order={guidedIndex} scope={topic.id + ":audio"} style={[s.copy, wide && hasGuidedVisual && s.copyColumn]}>
+            <Text accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{guidedTitle}</Text>
+            {heartStage ? <Text style={s.body}>{heartStage.transcript}</Text> : guidedStep.body.map((paragraph, index) =>
+              <Text key={index} testID={guidedStep.id === "cardiac-output-units" && index === 1 ? "cardiac-output-worked-example" : undefined} style={s.body}>{paragraph}</Text>)}
+            {!heartStage && guidedStep.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{guidedStep.clinical}</Text></View>}
+          </SlidePanel> : textMode === "points" ? <View testID="audio-guide-points" style={[s.pointArea, wide && hasGuidedVisual && s.copyColumn]}>
+            {(heartStage ? audioPoint : audioPoint || guidedTitle) ? <Text style={s.point}>•  {heartStage ? audioPoint : audioPoint || guidedTitle}</Text> : null}
+          </View> : !hasGuidedVisual ? <Text testID="audio-guide-no-visual" style={s.eyebrow}>Ingen illustration på dette trin</Text> : null}
+          {hasGuidedVisual && <View testID={expandedVisual ? "audio-guide-expanded-visual" : undefined} style={[s.visual, wide && !expandedVisual && s.visualColumn, expandedVisual && s.expandedVisual]}>
+            {highlight?.heartDiagram ? <ConductionDiagram stage={highlight.heartDiagram} ventricularActivation={heartStage?.id === "contraction" && highlight.heartDiagram === "purkinje"}
+              compact={!wide && !expandedVisual} expanded={expandedVisual} maxWidth={expandedVisual ? Math.max(130, Math.min(375, ((stageSize?.height ?? height - 220) - 74) * 383 / 460)) : undefined} reducedMotion={reduce} />
+              : guidedStep.illustration && <SlidePanel testID="audio-guide-visual" identity={guidedStep.illustration.id} order={guidedIndex} scope={topic.id + ":audio"}>
+                <Illustration key={guidedStep.illustration.id} teachingStepId={guidedStep.id} id={guidedStep.illustration.id}
+                  focus={guidedStep.illustration.focus} narrationFocus={highlight?.regions ?? guidedStep.illustration.focus}
+                  caption={expandedVisual ? undefined : guidedStep.illustration.caption}
+                  maxHeight={expandedVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 78)) : wide ? 300 : compactIllustration ? 155 : 200} />
+              </SlidePanel>}
+            {guidedStep.diagram && <TeachingDiagram diagram={guidedStep.diagram} />}
+            {guidedStep.model && <PhysiologyModel kind={guidedStep.model.kind} task={guidedStep.model.task} />}
+            {guidedStep.trace && <EcgTeachingTrace />}
+          </View>}
+        </View>
+        {audioCaption ? <Text testID="timed-lesson-caption" style={s.audioCaption}>{audioCaption}</Text> : null}
       </View> : assessmentMode ? <SlidePanel testID="learning-assessment-motion" identity={showingResult ? "result" : currentQuestion?.id ?? "intro"} order={cursor ?? -1} scope={topic.id + ":" + (assessmentAttemptId ?? "intro")}>
         {showingResult ? <View style={s.result} testID="learning-result">
         <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
@@ -390,6 +404,14 @@ const s = StyleSheet.create({
   title: { fontSize: 30, lineHeight: 37, fontWeight: "600", color: "#EEF4F5", letterSpacing: -.6 },
   phoneTitle: { fontSize: 23, lineHeight: 29, letterSpacing: -.3 }, body: { color: "#BCCCD5", fontSize: 16, lineHeight: 24 }, note: { color: "#A4BBC8", fontSize: 12, lineHeight: 19 }, eyebrow: { color: C.accent.focus, fontSize: 11, lineHeight: 17, fontWeight: "600", letterSpacing: .7 },
   clinical: { gap: 5, borderLeftWidth: 2, borderColor: C.accent.focus, paddingLeft: 12 }, termLink: { flexDirection: "row", gap: 8, alignItems: "center", minHeight: 40, alignSelf: "flex-start" }, linkText: { color: C.accent.focus, fontSize: 14, lineHeight: 21, flexShrink: 1 },
+  guidedContent: { width: "100%", gap: 12 },
+  pointArea: { minHeight: 52, justifyContent: "center" },
+  point: { color: C.text.primary, fontSize: 17, lineHeight: 24, fontWeight: "600" },
+  expandedVisual: { alignSelf: "center", maxWidth: 850 },
+  audioCaption: { alignSelf: "center", maxWidth: 680, color: C.text.primary, backgroundColor: "#14262E", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 9, fontSize: 15, lineHeight: 21, textAlign: "center" },
+  guidedFooter: { gap: 5, flexWrap: "wrap" },
+  nextIcon: { minWidth: 44, height: 46, flexGrow: 1, maxWidth: 140, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: C.accent.focus },
+  nextIconPressed: { opacity: 0.75 },
   visual: { minWidth: 0, width: "100%" }, visualColumn: { flex: 1, maxWidth: 520 }, inlineCheck: { paddingTop: 0, width: "100%" },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10, paddingVertical: 10, borderTopWidth: 1, borderColor: C.border.divider }, primary: { flex: 1, maxWidth: 520 }, previous: { width: 50, height: 48, alignItems: "center", justifyContent: "center" },
   saveNotice: { gap: 8 }, result: { width: "100%", maxWidth: 700, alignSelf: "center", gap: 16 }, resultHeading: { flexDirection: "row", alignItems: "center", gap: 16 }, flex: { flex: 1, minWidth: 0 },

@@ -2,6 +2,8 @@ import type { HeartStageId } from "./types";
 
 export type ConductionTarget = "sinus" | "av" | "purkinje";
 export type ConductionDiagramProps = {
+  expanded?: boolean;
+  maxWidth?: number;
   stage: HeartStageId;
   ventricularActivation?: boolean;
   reducedMotion?: boolean;

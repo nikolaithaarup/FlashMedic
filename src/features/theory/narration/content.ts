@@ -1,3 +1,4 @@
+import { batchPreviewEnabled, guidedHeartId, lessonPlaybackUrl } from "./batchPreview";
 import type { AlignedNarrationCueMap, HeartStageId, NarrationSourceResolver, NarrationStage } from "./types";
 
 export const NARRATION_SCRIPT_VERSION = "heart-impulse-da-owner-v1";
@@ -73,18 +74,40 @@ const highlights: readonly [number, HeartStageId][] = [
   [48.73, "his"], [53.29, "branches"], [59.37, "purkinje"],
   [77.6, "contraction"], [79.36, "purkinje"], [82.56, "contraction"],
 ];
-export function diagramAt(time: number) {
+export function diagramAt(time: number, guided = false) {
   let focus: HeartStageId = "overview";
   for (const [start, stage] of highlights) {
-    if (time < start) break;
+    if (time < (guided && stage === "atria" ? 22.13 : start)) break;
     focus = stage;
   }
   return focus;
 }
 
+
+// Short takeaways for the owner-recorded guided lesson. Only advance once the
+// idea is introduced in the recording; each new stage clears the prior bullet.
+const heartPoints: Partial<Record<HeartStageId, readonly (readonly [number, string])[]>> = {
+  overview: [[4.62, "Et hjerteslag begynder med elektrisk aktivitet."], [10.69, "Følg impulsen gennem ledningssystemet."]],
+  sinus: [[18.02, "Sinusknuden ligger øverst i højre forkammer."], [19.83, "Her starter impulsen normalt."]],
+  atria: [[22.13, "Impulsen breder sig gennem begge forkamre."], [26.69, "Forkamrene trækker sig sammen."]],
+  av: [[32.62, "AV-knuden forsinker impulsen kort."], [36.03, "Forkamrene trækker sig færdige, før kamrene aktiveres."], [41.54, "Forsinkelsen er ikke vist i virkelig tid."]],
+  his: [[48.73, "His’ bundt fører impulsen ned i skillevæggen."]],
+  branches: [[53.29, "Én ledningsgren mod hvert hjertekammer."]],
+  purkinje: [[59.37, "Purkinjefibrene fordeler impulsen."], [65.19, "Kamrenes elektriske aktivering er hurtig og koordineret."]],
+  contraction: [[73.41, "Først: elektrisk aktivering."], [77.6, "Derefter: sammentrækning."], [79.36, "Den elektriske impuls er signalet."], [82.56, "Sammentrækningen er det mekaniske arbejde."]],
+};
+export function heartPointAt(time: number, stage?: HeartStageId) {
+  if (!stage) return "";
+  let point = "";
+  for (const [start, text] of heartPoints[stage] ?? []) {
+    if (time < start) break;
+    point = text;
+  }
+  return point;
+}
+
 export const previewMode = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true"
   ? process.env.EXPO_PUBLIC_NARRATION_MODE : undefined;
-import { batchPreviewEnabled, guidedHeartId, lessonPlaybackUrl } from "./batchPreview";
 export const heartNarrationSource: NarrationSourceResolver | undefined =
   batchPreviewEnabled ? async () => ({ url: lessonPlaybackUrl(guidedHeartId)!, cueMap: ownerMap })
   : previewMode === "loopback" && typeof location !== "undefined" && location.hostname === "127.0.0.1"

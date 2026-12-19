@@ -87,12 +87,15 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
   if (narrating && timeline) return <EkgNarration id="ekg-grundlaeggende" title="Grundlæggende EKG"
     steps={introNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
     introduction="Lyt til gennemgangen. Du kan tage spørgsmålene bagefter."
-    renderStep={(id, regions) => {
+    renderStep={(id, regions, mode, point) => {
       const current = ekgIntroSteps.find(item => item.id === id);
-      if (!current) return <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>;
-      return <View style={[s.lesson, wide && s.wideLesson]}>
-        <View style={[s.copy, wide && s.column]}><Text accessibilityRole="header" style={s.title}>{current.title}</Text><Text style={s.body}>{current.body}</Text></View>
-        <View style={[s.picture, wide && s.column]}>
+      if (!current) return mode === "visual" ? <Text style={s.caption}>Ingen illustration på dette trin</Text> : <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>;
+      return <View style={[s.lesson, wide && mode !== "visual" && s.wideLesson]}>
+        {mode !== "visual" && <View style={[s.copy, wide && s.column]}>
+          {mode === "full" ? <><Text accessibilityRole="header" style={s.title}>{current.title}</Text><Text style={s.body}>{current.body}</Text></>
+            : <Text testID="ekg-audio-points" style={s.body}>•  {point || current.title}</Text>}
+        </View>}
+        <View style={[s.picture, wide && mode !== "visual" && s.column]}>
           {current.visual === "conduction" ? <ConductionWalkthrough compact={compact} narratedStage={regions?.[0] === "sinus" ? "sinus" : regions?.[0] === "contraction" ? "contraction" : "overview"} /> : current.visual === "waves" ? <EcgTeachingTrace narrationRegion={regions?.[0] === "qrs" ? "qrs" : null} /> : <PublishedVisual key={id} kind={current.visual} compact={compact} stepId={id} narrated />}
         </View>
       </View>;

@@ -113,14 +113,16 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   if (narrating && timeline) return <EkgNarration id={"ekg-" + example.id} title="Guidet rytmeanalyse"
     steps={rhythmNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
     introduction="Gennemgangen afslører svarene. Vil du prøve selv først, kan du gå tilbage."
-    renderStep={id => {
+    renderStep={(id, _regions, mode, point) => {
       const current = ekgRhythmSteps.find(item => item.key === id);
-      return <View style={[s.lesson, wide && s.wide]}>
-        <View style={wide ? s.visualColumn : undefined}><RhythmPicture key={id} example={example} step={current?.key ?? "summary"} compact={!wide} short={height < 700} narrated /></View>
-        <View style={[s.copy, wide && s.copyColumn]}>
-          <Text accessibilityRole="header" style={s.heading}>{current?.title ?? (id === "outro" ? example.title : "Se på strimlen")}</Text>
-          <Text style={s.body}>{current ? example.checks[current.key].explanation : id === "outro" ? example.commonPitfall : "Følg hvordan frekvens, regelmæssighed og kurvens form bruges i gennemgangen."}</Text>
-        </View>
+      const heading = current?.title ?? (id === "outro" ? example.title : "Se på strimlen");
+      return <View style={[s.lesson, wide && mode !== "visual" && s.wide]}>
+        <View style={wide && mode !== "visual" ? s.visualColumn : undefined}><RhythmPicture key={id} example={example} step={current?.key ?? "summary"} compact={!wide && mode !== "visual"} short={height < 700} narrated /></View>
+        {mode !== "visual" && <View style={[s.copy, wide && s.copyColumn]}>
+          {mode === "full" ? <><Text accessibilityRole="header" style={s.heading}>{heading}</Text>
+            <Text style={s.body}>{current ? example.checks[current.key].explanation : id === "outro" ? example.commonPitfall : "Følg hvordan frekvens, regelmæssighed og kurvens form bruges i gennemgangen."}</Text></>
+            : <Text testID="ekg-audio-points" style={s.body}>•  {point || heading}</Text>}
+        </View>}
       </View>;
     }} />;
   return <Screen width="wide" backgroundVariant="quiet" testID="ekg-rhythm-trainer-screen" contentContainerStyle={s.content} scrollToTopKey={example.id+"-"+stepIndex}

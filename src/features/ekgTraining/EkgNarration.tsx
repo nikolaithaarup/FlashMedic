@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../constants/theme";
-import { PrimaryButton, Screen, SecondaryButton, ToolPageHeader } from "../../ui/primitives";
+import { PrimaryButton, Screen, ToolPageHeader } from "../../ui/primitives";
 import { LessonAudio, type LessonAudioControls } from "../theory/narration/LessonAudio";
+import { useLessonTextMode } from "../theory/narration/useLessonTextMode";
+import type { LessonTextMode } from "../theory/narration/presentation";
 import { LessonOpening } from "../theory/narration/LessonOpening";
 import { mediaBase } from "../theory/narration/batchPreview";
 import { parseLessonTimeline, type LessonHighlight, type LessonTimeline, type StepRegionMap } from "../theory/narration/batchTimeline";
@@ -39,12 +42,13 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
   steps: StepRegionMap;
   timeline: LessonTimeline;
   introduction: string;
-  renderStep: (id: string, regions?: readonly string[]) => ReactNode;
+  renderStep: (id: string, regions: readonly string[] | undefined, mode: LessonTextMode, point: string) => ReactNode;
   onClose: () => void;
 }) {
   const controls = useRef<LessonAudioControls>(null);
   const [cue, setCue] = useState<LessonHighlight | null>(null);
-  const [showSeek, setShowSeek] = useState(false);
+  const [textMode, setTextMode] = useLessonTextMode();
+  const [point, setPoint] = useState("");
   const [caption, setCaption] = useState("");
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
@@ -72,14 +76,20 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
     footer={<LessonAudio controls={controls} topicId={id} playbackUrl={mediaBase + "/" + id + ".mp3"}
       reviewedTimeline={timeline} steps={steps} currentStepId={step} onHighlight={setCue} onCaption={setCaption} onRead={close}
       onEnded={() => { setEnded(true); setOpening(false); }} onError={value => { setError(value); if (value) setOpening(false); }}
-      showSeek={showSeek} setShowSeek={setShowSeek} visible={started && !ended && !opening}
+      textMode={textMode} onTextMode={setTextMode} onPoint={setPoint} visible={started && !ended && !opening}
       renderFooter={(buttons, seekPanel) => <View style={s.footer}>
         {seekPanel}
         <View style={s.row}>
-          {buttons}
-          {started && !ended && <SecondaryButton label="Forrige" onPress={() => controls.current?.skip(-1)} disabled={position < 1} />}
-          <PrimaryButton label={ended ? "Tilbage til øvelsen" : !started ? "Afspil med lyd" : "Næste del"}
-            onPress={ended ? close : !started ? play : () => controls.current?.skip(1)} disabled={opening || (started && !ended && !cue)} style={s.flex} />
+          {started && !ended ? <>
+            <Pressable accessibilityRole="button" accessibilityLabel="Forrige del" disabled={position < 1} style={[s.iconButton, position < 1 && s.disabled]} onPress={() => controls.current?.skip(-1)}>
+              <Feather name="arrow-left" size={20} color={C.text.primary} />
+            </Pressable>
+            {buttons}
+            <Pressable testID="ekg-audio-next" accessibilityRole="button" accessibilityLabel="Næste del" disabled={opening || !cue} style={[s.iconButton, s.nextIcon, (opening || !cue) && s.disabled]} onPress={() => controls.current?.skip(1)}>
+              <Feather name="fast-forward" size={21} color={C.text.onAccent} />
+            </Pressable>
+          </> : <PrimaryButton label={ended ? "Tilbage til øvelsen" : "Afspil med lyd"}
+            onPress={ended ? close : play} style={s.flex} />}
         </View>
       </View>} />}>
     <ToolPageHeader compact title={title} backLabel="Tilbage til øvelsen" onBack={close} />
@@ -87,7 +97,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
       {error ? <Text style={s.text} accessibilityLiveRegion="polite">{error}</Text> : null}
       {!started || !cue && !ended
         ? <Text style={s.text}>{introduction}</Text>
-        : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions)}</View>}
+        : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions, ended ? "full" : textMode, point)}</View>}
       {caption ? <Text style={s.caption}>{caption}</Text> : null}
     </View> : null}
     {opening && <LessonOpening readClock={() => controls.current?.clock() ?? 0}
@@ -100,6 +110,9 @@ const s = StyleSheet.create({
   text: { color: C.text.primary, fontSize: 16, lineHeight: 24 },
   caption: { color: C.text.primary, fontSize: 15, paddingVertical: 12 },
   footer: { width: "100%", gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 5 },
+  iconButton: { width: 44, height: 46, justifyContent: "center", alignItems: "center", borderRadius: 13 },
+  nextIcon: { flexGrow: 1, maxWidth: 140, backgroundColor: C.accent.focus },
+  disabled: { opacity: 0.45 },
   flex: { flex: 1 },
 });

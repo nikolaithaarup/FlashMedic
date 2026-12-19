@@ -6,12 +6,12 @@ import { CONDUCTION_STAGE_LABELS, CONDUCTION_TARGETS, STAGE_FOCUS, conductionDes
 export type { ConductionDiagramProps, ConductionTarget } from "./conductionDiagramModel";
 
 /** Published anatomy with independent, cue-driven highlight overlays. */
-export function ConductionDiagram({ stage, ventricularActivation = false, reducedMotion = false, interactive = false, selected, onSelect, compact = false }: ConductionDiagramProps) {
+export function ConductionDiagram({ stage, ventricularActivation = false, reducedMotion = false, interactive = false, selected, onSelect, compact = false, expanded = false, maxWidth }: ConductionDiagramProps) {
   const electrical = interactive || !ventricularActivation && !["overview", "atria", "contraction"].includes(stage);
   const asset = illustrations[electrical ? "heart-conduction" : "heart-internal"];
   const description = ventricularActivation ? "Elektrisk aktivering af begge hjertekamres muskelceller." : conductionDescription(stage, interactive, selected);
   const attributes = Platform.OS === "web" ? { dataSet: { stage, interactive, motion: "static", reducedMotion } } : {};
-  return <View style={[s.wrap, compact && s.compact]}>
+  return <View style={[s.wrap, compact && s.compact, expanded && s.expanded, maxWidth !== undefined && { maxWidth }]}>
     <View style={s.orientation} accessible={false}><Text style={s.orientationText}>Patientens højre</Text><Text style={s.orientationText}>Patientens venstre</Text></View>
     <View {...attributes} testID="narration-conduction-diagram" accessibilityLabel={description}
       style={s.figure}>
@@ -39,6 +39,7 @@ export function ConductionDiagram({ stage, ventricularActivation = false, reduce
 const s = StyleSheet.create({
   wrap: { width: "100%", maxWidth: 250, minWidth: 0, alignSelf: "center", gap: 2 },
   compact: { maxWidth: 195 },
+  expanded: { maxWidth: 375 },
   orientation: { flexDirection: "row", justifyContent: "space-between", gap: 4 },
   orientationText: { color: "#ACC5CF", fontSize: 11, lineHeight: 15, flexShrink: 1 },
   figure: { width: "100%", aspectRatio: 383 / 460, position: "relative", backgroundColor: "#FFFFFF", borderRadius: 10 },

@@ -3,7 +3,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
 import { guidedHeartId, lessonPlaybackUrl, mediaBase } from "./batchPreview";
 import { captionAt, highlightAt, parseLessonTimeline, type LessonCue, type LessonTimeline } from "./batchTimeline";
-import { diagramAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
+import { diagramAt, heartPointAt, heartNarrationStages, ownerMap, RECORDING_SHA256 } from "./content";
+import { lessonTextLabels, nextLessonTextMode } from "./presentation";
+import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
+import { reviewedPointAt } from "./reviewedPoints";
 import type { LessonAudioProps } from "./LessonAudio";
 
 // Only this guided route uses the padded copy. The standalone heart pilot
@@ -36,13 +39,14 @@ export function LessonAudio(props: LessonAudioProps) {
   return url ? <AudioControls {...props} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
-function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, showSeek, setShowSeek, renderFooter }: LessonAudioProps & { url: string }) {
+function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoint, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);
   const [requested, setRequested] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [clock, setClock] = useState({ time: 0, duration: 0 });
   const [captions, setCaptions] = useState(false);
+  const [panel, setPanel] = useState<"seek" | "settings" | null>(null);
   const [rateIndex, setRateIndex] = useState(1);
   const rate = playbackRates[rateIndex];
   const audio = useRef<HTMLAudioElement>(null);
@@ -51,10 +55,19 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
   const active = useRef(false);
   const pendingStep = useRef<string | undefined>(undefined);
   const finish = useRef(false);
+  const playAttempt = useRef(0);
+  const endTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endFrame = useRef<number | null>(null);
+  const clearEndTimer = () => {
+    if (endTimer.current !== null) clearTimeout(endTimer.current);
+    endTimer.current = null;
+    if (endFrame.current !== null) cancelAnimationFrame(endFrame.current);
+    endFrame.current = null;
+  };
 
   useEffect(() => {
     const element = audio.current;
-    return () => { element?.pause(); };
+    return () => { active.current = false; clearEndTimer(); element?.pause(); };
   }, []);
   useEffect(() => {
     if (!requested || heart || reviewedTimeline) return;
@@ -67,17 +80,37 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     return () => abort.abort();
   }, [heart, requested, topicId, reviewedTimeline, steps]);
 
+  function editFor(duration: number) {
+    return timeline && Math.abs(duration - timeline.duration) <= .20
+      ? reviewedNarrationEdit(topicId, timeline.sha256, duration) : undefined;
+  }
+
   function sync() {
     const element = audio.current;
     if (!element || !active.current) return;
     const time = element.currentTime;
     const duration = Number.isFinite(element.duration) ? element.duration : 0;
-    setClock({ time, duration });
+    clearEndTimer();
     const valid = timeline && duration > 0 && Math.abs(duration - timeline.duration) <= 0.20;
     if (reviewedTimeline && duration > 0 && !valid) {
       stop();
       onError("Lydfil og tidskoder passer ikke sammen. Du kan fortsætte uden lyd.");
       return;
+    }
+    const edit = valid ? editFor(duration) : undefined;
+    const end = edit?.end ?? duration;
+    setClock({ time: presentedTime(Math.min(time, end), edit), duration: presentedTime(end, edit) });
+    if (edit) {
+      if (time >= end - .02) { ended(); return; }
+      const skip = edit.skips.find(([, to]) => time < to);
+      if (skip && time >= skip[0] - .02) { element.currentTime = skip[1]; return; }
+      // timeupdate intervals vary. Check the actual clock at the quiet boundary,
+      // including when the listener is at 2× or has just scrubbed.
+      if (!element.paused && !element.seeking) {
+        const milliseconds = ((skip?.[0] ?? end) - time) * 1000 / element.playbackRate;
+        if (milliseconds > 175) endTimer.current = setTimeout(sync, milliseconds - 140);
+        else endFrame.current = requestAnimationFrame(sync);
+      }
     }
     if (valid && pendingStep.current) {
       const start = timeline.cues.find(cue => cue.stepId === pendingStep.current)?.start;
@@ -85,30 +118,35 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
       if (start !== undefined && start !== time) { element.currentTime = start; return; }
     }
     const cue = valid ? highlightAt(timeline, time) ?? (timeline.waitForFirstCue ? null : timeline.cues[0]) : null;
-    const diagram = heart && valid ? diagramAt(Math.max(0, time - heartOpeningLead)) : undefined;
+    const diagram = heart && valid ? diagramAt(Math.max(0, time - heartOpeningLead), true) : undefined;
     if (cue !== lastCue.current || diagram !== lastDiagram.current) {
       lastCue.current = cue;
       lastDiagram.current = diagram;
       onHighlight(cue && diagram ? { ...cue, heartDiagram: diagram } : cue);
     }
     onCaption(valid && captions ? captionAt(timeline, time) : "");
+    onPoint?.(valid && cue ? heart ? heartPointAt(time - heartOpeningLead, cue.heartStage) : reviewedPointAt(topicId, timeline, cue, time) : "");
   }
   useEffect(() => { sync(); }, [timeline, captions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function stop() {
+    clearEndTimer();
+    playAttempt.current++;
     active.current = false;
     audio.current?.pause();
     lastCue.current = null;
     lastDiagram.current = undefined;
     onHighlight(null);
     onCaption("");
-    setShowSeek(false);
+    onPoint?.("");
+    setPanel(null);
   }
 
   function play(stepId?: string, withOpening = false) {
     const element = audio.current;
     if (!element) return;
     const wasActive = active.current;
+    const attempt = ++playAttempt.current;
     finish.current = false;
     active.current = true;
     setRequested(true);
@@ -123,7 +161,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     }
     // Call directly from the tap, before any animation or network await, for Safari.
     void element.play().catch(error => {
-      if (active.current && error?.name !== "AbortError") {
+      if (attempt === playAttempt.current && active.current && error?.name !== "AbortError") {
         stop();
         onError("Lyden kunne ikke startes. Brug afspilningsknappen for at prøve igen.");
       }
@@ -157,7 +195,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
   return <>
     <audio ref={audio} data-testid="lesson-audio" preload="none" hidden
       onTimeUpdate={sync} onSeeking={sync} onSeeked={sync} onLoadedMetadata={sync} onDurationChange={sync} onEnded={ended}
-      onPlay={() => { setPlaying(true); sync(); }} onPause={() => setPlaying(false)}
+      onPlay={() => { setPlaying(true); sync(); }} onPause={event => { if (event.currentTarget.paused) { clearEndTimer(); setPlaying(false); } }}
       onError={() => { if (active.current) { stop(); onError("Lyden kunne ikke indlæses. Du kan fortsætte uden lyd."); } }} />
     {renderFooter(visible && <View style={styles.buttons}>
       <Pressable testID="lesson-play-pause" accessibilityRole="button"
@@ -165,18 +203,31 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
         onPress={() => playing ? audio.current?.pause() : play(currentStepId)}>
         <Feather name={playing ? "pause" : "play"} color="#9CE8DC" size={20} />
       </Pressable>
-      {requested && clock.duration > 0 && <Pressable testID="lesson-seek-toggle" accessibilityRole="button" accessibilityLabel="Vis eller skjul lydposition"
-        accessibilityState={{ expanded: showSeek }} style={styles.button} onPress={() => setShowSeek(!showSeek)}>
+      <Pressable testID="lesson-seek-toggle" accessibilityRole="button" accessibilityLabel="Lydposition"
+        accessibilityState={{ expanded: panel === "seek", disabled: !clock.duration }} disabled={!clock.duration}
+        style={[styles.button, panel === "seek" && styles.stripButtonActive, !clock.duration && styles.unavailable]}
+        onPress={() => setPanel(panel === "seek" ? null : "seek")}>
+        <MaterialIcons name="linear-scale" color="#9CE8DC" size={22} />
+      </Pressable>
+      <Pressable testID="lesson-settings-toggle" accessibilityRole="button" accessibilityLabel="Hastighed og undertekster"
+        accessibilityState={{ expanded: panel === "settings" }} style={[styles.button, panel === "settings" && styles.stripButtonActive]}
+        onPress={() => setPanel(panel === "settings" ? null : "settings")}>
         <Feather name="sliders" color="#9CE8DC" size={18} />
-      </Pressable>}
-    </View>, visible && showSeek && clock.duration > 0 && <View style={styles.seekPanel} testID="lesson-seek-panel">
+      </Pressable>
+      <Pressable testID="lesson-text-mode" accessibilityRole="button" accessibilityLabel={`Tekstvisning: ${lessonTextLabels[textMode]}`}
+        accessibilityHint={`Skift til ${lessonTextLabels[nextLessonTextMode(textMode)]}`} style={styles.button}
+        onPress={() => onTextMode(nextLessonTextMode(textMode))}>
+        <Feather name={textMode === "full" ? "file-text" : textMode === "points" ? "list" : "image"} color="#9CE8DC" size={19} />
+      </Pressable>
+    </View>, visible && (panel === "seek" && clock.duration > 0 ? <View style={styles.seekPanel} testID="lesson-seek-panel">
         <Text style={styles.timestamp}>{stamp(clock.time)} / {stamp(clock.duration)}</Text>
         <input aria-label="Lydposition" type="range" min={0} max={clock.duration} step={0.05} value={clock.time}
           style={{ flex: "1 1 0%", minWidth: 0, margin: 0, height: 36, accentColor: "#73dccb" }}
           onChange={event => {
             if (!audio.current || !active.current) return;
-            audio.current.currentTime = Number(event.currentTarget.value); sync();
+            audio.current.currentTime = sourceTime(Number(event.currentTarget.value), editFor(audio.current.duration)); sync();
           }} />
+      </View> : panel === "settings" ? <View style={[styles.seekPanel, styles.settingsPanel]} testID="lesson-settings-panel">
         <Pressable testID="lesson-speed" accessibilityRole="button"
           accessibilityLabel={`Afspilningshastighed: ${String(rate).replace(".", ",")} gange`}
           accessibilityHint="Skift mellem fire afspilningshastigheder"
@@ -191,22 +242,26 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
           }}>
           <Text style={styles.speedLabel}>{rate}x</Text>
         </Pressable>
-        {Boolean(timeline?.captions?.length) && <Pressable accessibilityRole="button"
-          accessibilityLabel={captions ? "Skjul undertekster" : "Vis undertekster"} accessibilityState={{ selected: captions }}
-          onPress={() => setCaptions(value => !value)} style={[styles.stripButton, captions && styles.stripButtonActive]}>
+        <Pressable testID="lesson-cc" accessibilityRole="button" disabled={!timeline?.captions?.length}
+          accessibilityLabel={captions ? "Skjul undertekster" : "Vis undertekster"} accessibilityState={{ selected: captions, disabled: !timeline?.captions?.length }}
+          onPress={() => setCaptions(value => !value)} style={[styles.stripButton, captions && styles.stripButtonActive, !timeline?.captions?.length && styles.unavailable]}>
           <MaterialIcons name="closed-caption" color={captions ? "#9CE8DC" : "#D2E7E9"} size={21} />
-        </Pressable>}
+        </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Fortsæt uden lyd" onPress={onRead} style={styles.stripButton}>
           <Feather name="volume-x" color="#9CE8DC" size={20} />
         </Pressable>
-      </View>)}
+        {!timeline?.captions?.length && <Text style={styles.captionUnavailable}>Ingen undertekster til denne lyd</Text>}
+      </View> : null))}
   </>;
 }
 
 const styles = StyleSheet.create({
-  buttons: { flexDirection: "row", alignItems: "center", gap: 2 },
+  buttons: { flexDirection: "row", alignItems: "center", gap: 3 },
   button: { alignItems: "center", justifyContent: "center", height: 46, width: 44, borderWidth: 1, borderColor: "#31545C", borderRadius: 13, backgroundColor: "#14262E" },
   seekPanel: { alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 2, paddingHorizontal: 10, marginBottom: 8, borderWidth: 1, borderColor: "#31545C", borderRadius: 13, backgroundColor: "#14262E" },
+  settingsPanel: { flexWrap: "wrap" },
+  captionUnavailable: { color: "#B7CDD3", fontSize: 13, flexShrink: 1 },
+  unavailable: { opacity: 0.45 },
   timestamp: { color: "#D2E7E9", fontSize: 13, lineHeight: 18, fontVariant: ["tabular-nums"] },
   stripButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 9 },
   speedLabel: { color: "#9CE8DC", fontSize: 13, lineHeight: 18, fontWeight: "700", fontVariant: ["tabular-nums"] },

@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import type { LessonHighlight, LessonTimeline, StepRegionMap } from "./batchTimeline";
+import type { LessonTextMode } from "./presentation";
 export type LessonAudioControls = {
   play: (stepId?: string, withOpening?: boolean) => void;
   clock: () => number;
@@ -19,8 +20,9 @@ export type LessonAudioProps = {
   onCaption: (value: string) => void;
   onError: (value: string) => void;
   visible: boolean;
-  showSeek: boolean;
-  setShowSeek: (value: boolean) => void;
+  textMode: LessonTextMode;
+  onTextMode: (value: LessonTextMode) => void;
+  onPoint?: (value: string) => void;
   renderFooter: (buttons?: ReactNode, seekPanel?: ReactNode) => ReactNode;
 };
 export function LessonAudio(_props: LessonAudioProps) {
