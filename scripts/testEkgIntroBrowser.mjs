@@ -28,9 +28,15 @@ export async function assertEkgIntroBrowser(browser, origin, engine = "chromium"
       await page.getByTestId("ekg-intro-screen").waitFor();
       assert.equal(new URL(page.url()).hash,"#/ekg/intro");
       const next = page.getByTestId("ekg-intro-next");
+      const progress = page.getByRole("progressbar", { name: "Trin i Grundlæggende EKG" });
+      const stage = page.getByTestId("ekg-intro-reading-stage");
+      await progress.waitFor();
+      await stage.waitFor();
       for (const id of steps) {
         const step = page.getByTestId("ekg-intro-step-"+id);
         await step.waitFor();
+        assert.equal(await progress.getAttribute("aria-valuenow"), String(steps.indexOf(id) + 1));
+        assert.ok(await stage.evaluate(el => el.scrollTop <= 1), id + " starts at the top");
         if (id === "conduction") {
           for (let i=0;i<7;i++) await page.getByTestId("ekg-conduction-next").click();
           await step.getByText("Elektrisk aktivering kommer før sammentrækningen.",{exact:true}).waitFor();
@@ -84,6 +90,8 @@ export async function assertEkgIntroBrowser(browser, origin, engine = "chromium"
           assert.match(await page.getByTestId("ekg-intro-feedback").innerText(),/Korrekt/);
           assert.notEqual(await next.getAttribute("aria-disabled"),"true");
         }
+        const pinnedHeader = await progress.boundingBox();
+        assert.ok(pinnedHeader && pinnedHeader.y >= 0, "progress stays visible while reading");
         const bounds=await next.boundingBox();
         assert.ok(bounds && bounds.x>=-1 && bounds.y>=-1 && bounds.x+bounds.width<=viewport.width+1 && bounds.y+bounds.height<=viewport.height+1,JSON.stringify({id,viewport,bounds}));
         const horizontal=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
