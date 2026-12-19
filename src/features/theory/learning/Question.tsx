@@ -9,8 +9,8 @@ import { Illustration } from "./Illustration";
 import type { LearningQuestion } from "./types";
 import { expectedAnswer } from "./assessment";
 
-type Props = { question: LearningQuestion; answer: Answer; submitted: boolean; correct?: boolean; onChange: (answer: Answer) => void; compact?: boolean };
-export function LearningQuestionView({ question: q, answer, submitted, correct, onChange, compact = false }: Props) {
+type Props = { question: LearningQuestion; answer: Answer; submitted: boolean; correct?: boolean; onChange: (answer: Answer) => void; compact?: boolean; promptAudio?: React.ReactNode };
+export function LearningQuestionView({ question: q, answer, submitted, correct, onChange, compact = false, promptAudio }: Props) {
   const promptRef = useRef<Text>(null);
   const numberRef = useRef<TextInput>(null);
   useEffect(() => {
@@ -163,6 +163,7 @@ export function LearningQuestionView({ question: q, answer, submitted, correct, 
   }
   return <View style={s.wrap} testID={"learning-question-" + q.kind}>
     <Text ref={promptRef} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" testID="learning-question-prompt" style={[s.prompt, compact && { fontSize: 18, lineHeight: 25 }]}>{q.prompt}</Text>
+    {promptAudio}
     {exercise}
     {submitted && <View testID="learning-feedback" accessibilityLiveRegion="polite" style={s.feedback}>
       <View style={s.feedbackTitle}><Feather name={correct ? "check-circle" : "rotate-ccw"} size={19} color={correct ? "#66D6A3" : "#E7B567"} /><Text style={[s.verdict, { color: correct ? "#66D6A3" : "#E7B567" }]}>{q.kind === "oral" ? correct ? "Din vurdering: punkterne er dækket" : "Din vurdering: øv forklaringen igen" : correct ? "Korrekt" : "Se sammenhængen igen"}</Text></View>

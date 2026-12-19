@@ -15,6 +15,7 @@ import { TeachingPointList } from "../narration/TeachingPointList";
 import { untimedPointsFor } from "../narration/reviewedPoints";
 import { useLessonTextMode } from "../narration/useLessonTextMode";
 import { LessonOpening } from "../narration/LessonOpening";
+import { reviewedQuestionPrompt } from "../narration/reviewedQuestionPrompts";
 import { lessonPlaybackUrl } from "../narration/batchPreview";
 import { heartNarrationStages } from "../narration/content";
 import { ConductionDiagram } from "../narration/ConductionDiagram";
@@ -55,6 +56,10 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   const narrated = Platform.OS === "web" && Boolean(lessonPlaybackUrl(topic.id));
   const [showStart, setShowStart] = useState(narrated && !route.step && !assessmentMode);
   const [audioFinished, setAudioFinished] = useState(false);
+  const [handoffFailed, setHandoffFailed] = useState(false);
+  const handoffAttempted = useRef(false);
+  const [narrateQuestions, setNarrateQuestions] = useState(false);
+  const [promptPlaying, setPromptPlaying] = useState(false);
   const [textMode, setTextMode] = useLessonTextMode();
   const [audioPoints, setAudioPoints] = useState<readonly string[]>([]);
   const [pointsAvailable, setPointsAvailable] = useState<boolean | null>(null);
@@ -110,6 +115,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     if (assessmentMode) {
       audioControls.current?.stop();
       setAudioFinished(false);
+      handoffAttempted.current = false;
     }
   }, [assessmentMode]);
   useEffect(() => {
@@ -142,6 +148,8 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     audioControls.current?.stop();
     setShowStart(false);
     setAudioFinished(false);
+    handoffAttempted.current = false;
+    setNarrateQuestions(false);
     navigate({ view: "topic", subject: subject.id, topic: topic.id, step: topic.steps[index].id }, true);
   }, [navigate, subject.id, topic]);
   const scenarioCompleted = useCallback((complete: boolean) => setCompletedScenarioStep(complete ? step.id : null), [step.id]);
@@ -165,7 +173,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
       element?.focus?.({ preventScroll: true });
     }
   }, [step.id, currentQuestion?.id, showingResult, assessmentMode, assessmentAttemptId]);
-  async function startAssessment() {
+  const startAssessment = useCallback(async () => {
     if (locked.current || status !== "ready") return;
     audioControls.current?.stop();
     locked.current = true; setBusy(true);
@@ -174,19 +182,39 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     try {
       const active = unfinishedAttempt(saved);
       if (active) {
-        initializedAttempt.current = null;
+        const pending = topic.assessment.findIndex(item => !active.results.some(result => result.questionId === item.id));
+        initializedAttempt.current = active.id;
+        setCursor(pending < 0 ? topic.assessment.length : pending);
+        setAnswer(null);
         navigate({ view: "topic", subject: subject.id, topic: topic.id, assessment: true }, true);
       } else if (await save({ kind: "start-assessment", topicId: topic.id, attemptId: id, now })) {
         initializedAttempt.current = id; setCursor(0); setAnswer(null);
         navigate({ view: "topic", subject: subject.id, topic: topic.id, assessment: true }, true);
-      }
+      } else setHandoffFailed(true);
     } finally { locked.current = false; setBusy(false); }
-  }
+  }, [status, saved, topic.id, topic.assessment, subject.id, navigate, save]);
+  useEffect(() => {
+    if (!showAudioFinish || status !== "ready" || handoffAttempted.current) return;
+    handoffAttempted.current = true;
+    void startAssessment();
+  }, [showAudioFinish, status, startAssessment]);
+  const questionClip = narrateQuestions && currentQuestion && !storedResult
+    ? reviewedQuestionPrompt(topic.id, currentQuestion.id, currentQuestion.prompt) : undefined;
+  useEffect(() => {
+    if (!questionClip) return;
+    // Wait until the question has been painted before letting its audio start.
+    const controls = audioControls.current;
+    let second: number | undefined;
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => controls?.playPrompt(questionClip)); });
+    return () => { cancelAnimationFrame(first); if (second !== undefined) cancelAnimationFrame(second); controls?.stop(); };
+  }, [questionClip, assessmentAttemptId]);
+
   async function submitAnswer() {
     if (!question || !answerReady(question, answer) || locked.current) return;
     const evaluated = assessAnswer(question, answer);
     if (!assessmentMode) { setCheckResult(evaluated); return; }
     if (!attempt || status !== "ready") return;
+    audioControls.current?.stop();
     locked.current = true; setBusy(true);
     try {
       setSubmittedHere({ attemptId: attempt.id, questionId: question.id, correct: evaluated.correct });
@@ -272,7 +300,13 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   </>;
   const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps}
     currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
-    onEnded={() => { setAudioFinished(true); scroller.current?.scrollTo({ y: 0, animated: false }); }}
+    onPromptPlaying={setPromptPlaying}
+    onEnded={() => {
+      setOpening(false); transitioning.current = false; setShowStart(false);
+      handoffAttempted.current = false; setHandoffFailed(false);
+      setNarrateQuestions(true); setAudioFinished(true);
+      scroller.current?.scrollTo({ y: 0, animated: false });
+    }}
     textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : renderFooter();
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
     <View style={s.top}>
@@ -305,14 +339,11 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
             containerStyle={s.startSilent} pressedStyle={s.startSilentPressed} indicatorColor={C.accent.focus}
             labelStyle={s.startSilentLabel} />
         </View>
-      </View> : showAudioFinish ? <View style={s.startCard} testID="lesson-audio-finish">
-        {logo}
-        <Text accessibilityRole="header" style={s.startTitle}>Oplæsningen er slut</Text>
-        <Text style={s.startSubtitle}>{topic.title}</Text>
-        <PrimaryButton testID="lesson-audio-start-assessment" label={unfinishedAttempt(saved) ? "Fortsæt emnetest" : "Gå til opgaverne"}
-          onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
-        {onward}
-        <SecondaryButton label="Til emnerne" onPress={onBack} />
+      </View> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
+        {handoffFailed || status === "error" ? <>
+          <Text style={s.note}>Opgaverne kunne ikke åbnes.</Text>
+          <SecondaryButton label="Gå til opgaverne" onPress={() => void startAssessment()} disabled={status !== "ready" || busy} />
+        </> : <Text style={s.note}>Åbner opgaverne…</Text>}
       </View> : guidedStep && !assessmentMode ? <View testID="audio-guided-step" style={[s.lesson, !wide && s.phoneLesson]}>
         <View style={[s.guidedContent, wide && hasGuidedVisual && !expandedVisual && s.lessonColumns]}>
           {textMode === "full" ? <SlidePanel testID="audio-guide-copy" identity={guidedStep.id} order={guidedIndex} scope={topic.id + ":audio"} style={[s.copy, wide && hasGuidedVisual && s.copyColumn]}>
@@ -357,7 +388,13 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
         {legacy && <SecondaryButton label="Træn emnet i Spørgsmålsbanken" onPress={() => onPractice(legacy, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
         {saved?.attempts.some(item => item.id.startsWith("fork-")) && <Text style={s.note}>Du har svaret forskelligt på samme test på to enheder. Begge besvarelser er gemt som separate forsøg.</Text>}
         <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
-      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide} /> : <View style={s.result}>
+      </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide}
+        promptAudio={questionClip && <Pressable testID="question-prompt-audio-control" accessibilityRole="button"
+          accessibilityLabel={promptPlaying ? "Stop oplæsning af spørgsmålet" : "Afspil spørgsmålet"}
+          style={s.promptAudio}
+          onPress={() => promptPlaying ? audioControls.current?.stop() : audioControls.current?.playPrompt(questionClip)}>
+          <Feather name={promptPlaying ? "square" : "volume-2"} size={19} color={C.accent.focus} />
+        </Pressable>} /> : <View style={s.result}>
         <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>Har du forstået emnet?</Text><Text style={s.body}>{topic.objective}</Text>
         <Text style={s.body}>Afprøv din viden med {topic.assessment.length} forskellige opgaver. Bagefter kan du gå direkte tilbage til de trin, der kræver mere øvelse.</Text>
       </View>}</SlidePanel> : <View style={[s.lesson, !wide && s.phoneLesson, !wide && (step.check || step.scenario || shortStage) && s.checkLesson, wide && !silentVisual && (step.illustration || step.model || step.trace || step.diagram || step.scenario) && s.lessonColumns]} testID="learning-step">
@@ -399,6 +436,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
   </Screen>;
 }
 const s = StyleSheet.create({
+  promptAudio: { alignSelf: "flex-start", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   stageFrame: { flex: 1, minHeight: 0 },
   centerStage: { justifyContent: "center", paddingVertical: 20 },
   startCard: { alignSelf: "center", width: "100%", maxWidth: 520, gap: 14, padding: 22, borderRadius: 22, backgroundColor: "#14262E", borderWidth: 1, borderColor: "#28424D" },

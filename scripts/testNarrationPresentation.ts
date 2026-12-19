@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { diagramAt, heartPointsAt } from "../src/features/theory/narration/content";
 import { nextLessonTextMode } from "../src/features/theory/narration/presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "../src/features/theory/narration/reviewedPlayback";
+import { renalFirstQuestion, reviewedQuestionPrompt, validQuestionPrompt } from "../src/features/theory/narration/reviewedQuestionPrompts";
+import extraQuestionClips from "../src/features/theory/narration/reviewedQuestionExtraClips.json";
 
 import pointData from "../src/features/theory/narration/teachingPoints.json";
 import { hasReviewedPoints, reviewedPointsAt } from "../src/features/theory/narration/reviewedPoints";
@@ -53,5 +55,23 @@ for (const track of Object.values(pointData)) {
     assert.equal(new Set(rows.map(([,text]) => text)).size, rows.length);
     assert(rows.every(([start, text], i) => typeof start === "number" && start >= 0
       && typeof text === "string" && text.trim() && (i === 0 || start >= (rows[i - 1][0] as number))));
+  }
+}
+
+
+const questionClip = reviewedQuestionPrompt("renal-urine-formation", "theory-renal-glomerulus-location", renalFirstQuestion)!;
+assert.equal(reviewedNarrationEdit("renal-urine-formation", questionClip.sha256, 120.03)?.end, questionClip.from);
+assert.equal(questionClip.to, 113.60, "Do not play into the next utterance, which names the answer.");
+assert.equal(reviewedQuestionPrompt("renal-urine-formation", "theory-renal-tubule-order", renalFirstQuestion), undefined);
+assert.equal(reviewedQuestionPrompt("renal-urine-formation", "theory-renal-glomerulus-location", "Changed text"), undefined);
+assert.equal(validQuestionPrompt(questionClip, questionClip.sha256, 120.03, 120.03), true);
+assert.equal(validQuestionPrompt(questionClip, "f".repeat(64), 120.03, 120.03), false);
+assert.equal(validQuestionPrompt(questionClip, questionClip.sha256, 117, 120.03), false);
+assert.equal(validQuestionPrompt({ ...questionClip, to: 200 }, questionClip.sha256, 120.03, 120.03), false);
+for (const [topicId, questions] of Object.entries(extraQuestionClips)) {
+  for (const [questionId, candidate] of Object.entries(questions)) {
+    assert.equal(reviewedQuestionPrompt(topicId, questionId, candidate.text), candidate);
+    const lessonCut = reviewedNarrationEdit(topicId, candidate.sha256, candidate.to + 1);
+    assert.ok(lessonCut && lessonCut.end <= candidate.from, "Question audio must not play over teaching.");
   }
 }

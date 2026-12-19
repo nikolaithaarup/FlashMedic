@@ -1,0 +1,250 @@
+{
+  "body-homeostasis": {
+    "body-final-feedback-order": {
+      "from": 86.02,
+      "sha256": "813830c17cc6514d17d163154a07160aa31dd4008cd5de2ce494b857cf254de6",
+      "text": "Sæt den forenklede reguleringssløjfe i rækkefølge efter en temperaturstigning.",
+      "to": 90.45
+    }
+  },
+  "cardiology-acs": {
+    "theory-cardiology-acs-terms": {
+      "from": 128.91,
+      "sha256": "df2c13c174537e875d1c040cd4d6646f216a6d0d136239d5e781714780f9c1b7",
+      "text": "Forbind hvert begreb med dets betydning.",
+      "to": 131.3
+    }
+  },
+  "com-child-regulation": {
+    "theory-dev-regulation-match": {
+      "from": 117.4,
+      "sha256": "92e4d346f0c4ab71aabe9f99ee1702b8c3b1a4311b0bf296f698b3128dde3a78",
+      "text": "Par behovet med den tilpasning, der mest direkte hjælper.",
+      "to": 120.87
+    }
+  },
+  "com-crisis": {
+    "theory-com-crisis-match": {
+      "from": 131.68,
+      "sha256": "6989324616a0e6ffba5e7b9ba843d5902a2faead65a889b6e2dec2525bc7db96",
+      "text": "Par behovet med en relevant handling.",
+      "to": 133.85
+    }
+  },
+  "com-handover": {
+    "theory-com-isbar-match": {
+      "from": 98.98,
+      "sha256": "f9e988c6bcfc91843ec86c0b5c3f48890ad47de79a501c9b19cfa72540cfe165",
+      "text": "Par oplysningen med den mest passende del af ISBAR.",
+      "to": 102.28
+    }
+  },
+  "com-health-illness": {
+    "theory-health-sort": {
+      "from": 59.42,
+      "sha256": "80c25ea477c66fb06d6105e8835e784fd2af0ddd1d148f564a4b1cca7315e7a2",
+      "text": "Par hver oplysning med det, den beskriver mest direkte.",
+      "to": 62.85
+    }
+  },
+  "com-individual-communication": {
+    "theory-dev-individual-match": {
+      "from": 129.1,
+      "sha256": "60bace1c37cfd6dc512d9d0155f4c44469cf58a4f02775d3ea93876a929dda87",
+      "text": "Par den manglende oplysning med et målrettet spørgsmål.",
+      "to": 132.37
+    }
+  },
+  "com-understanding-participation": {
+    "theory-dev-participation-match": {
+      "from": 107.87,
+      "sha256": "9cff4272380784a5e47b2fea1ab6483487571f4c8ea2cd114f04091247bc5fc7",
+      "text": "Par udsagnet med det forhold, du især skal afklare.",
+      "to": 110.93
+    }
+  },
+  "digest-acute-pancreatitis": {
+    "theory-digest-pancreas-trypsin-order": {
+      "from": 122.28,
+      "sha256": "0239050b606c40289ab47679f3de4aef7798c7908d18e4925c03ffccbdc16f96",
+      "text": "Sæt den normale vej til aktivt trypsin i rækkefølge.",
+      "to": 126.04
+    }
+  },
+  "digest-appendicitis-peritoneum": {
+    "theory-digest-appendix-order": {
+      "from": 120.59,
+      "sha256": "da7582488b9cf137e6351bfae9f1de8b8fbfc31b7fbdfa11d0e64485b43a6df6",
+      "text": "Sæt den mulige følge af en aflukket appendix i rækkefølge.",
+      "to": 124.45
+    }
+  },
+  "endo-thyroid-emergencies": {
+    "theory-endo-thyroid-pattern": {
+      "from": 76.38,
+      "sha256": "41159aa327d2493cf05e3f0892d1e231f806af8477ae1d8ac517d75937c6e717",
+      "text": "Kobl de typiske kombinationer til den krise, de bedst passer med.",
+      "to": 80.39
+    }
+  },
+  "environment-crush": {
+    "theory-environment-crush-match": {
+      "from": 100.75,
+      "sha256": "af4dab64b4f63ab6efc2ede1352f12ea37da686b3853b557648a5c2c2c846983",
+      "text": "Par forandringen med dens mulige konsekvens.",
+      "to": 103.49
+    }
+  },
+  "environment-drowning": {
+    "theory-environment-drown-order": {
+      "from": 96.15,
+      "sha256": "1be9bab8bfdd1b04f34828db4e0426d3f5afca0b41ce877339b579586f6a192f",
+      "text": "Sæt mekanismerne i en mulig rækkefølge ved drukning. Forløbet er ikke uundgåeligt.",
+      "to": 101.52
+    }
+  },
+  "environment-hypothermia": {
+    "theory-environment-cold-match": {
+      "from": 92.7,
+      "sha256": "c8d11d3b90978296b2f73caba6f01b85580f946726873c6cce1615cbd95d4cf2",
+      "text": "Par indsatsen med den vej for varmetab, den især begrænser.",
+      "to": 96.6
+    }
+  },
+  "ger-atypical": {
+    "theory-ger-fall-classify": {
+      "from": 101.79,
+      "sha256": "11b0098025ba842bb56b73e815ed9b15e0bcdf8fd14fb3bb0ceefbcc75d14642",
+      "text": "Placér observationerne i det spor, de primært belyser.",
+      "to": 105.23
+    }
+  },
+  "ger-medication": {
+    "theory-ger-med-match": {
+      "from": 103.65,
+      "sha256": "bd7db5c131bc163635ab0a171501d87d5776972f4fe2d792184a8f5e22c7cbcc",
+      "text": "Par oplysningen med det spørgsmål, den hjælper med at besvare.",
+      "to": 106.94
+    }
+  },
+  "neuro-autonomic-control": {
+    "theory-neuro-targets-classify": {
+      "from": 130.69,
+      "sha256": "f980454e340593ddf6530ffe9f375b85fbeb895b2346bca20a3e1a052ab2ef0e",
+      "text": "Placér funktionen ved det motoriske system, der direkte påvirker vævet.",
+      "to": 135.1
+    }
+  },
+  "neuro-consciousness": {
+    "theory-neuro-gcs-match": {
+      "from": 137.49,
+      "sha256": "01c9bed2f78b92bc6e335a94eee1a58023d37da3b44b69deb8a7260c8631c9d5",
+      "text": "Forbind observationen med den del af GCS, den beskriver. Du skal ikke beregne en totalscore.",
+      "to": 143.53
+    }
+  },
+  "neuro-transient-consciousness": {
+    "theory-neuro-syncope-mechanism": {
+      "from": 150.16,
+      "sha256": "30c47dec37c1990fbf20b7209689e11224b52384dc11d95c42c0288566a64790",
+      "text": "Forbind den beskrevne mekanisme med typen af synkope. Det er mekanismer, ikke sikre diagnoser fra ét symptom.",
+      "to": 157.68
+    }
+  },
+  "obs-complications": {
+    "theory-obs-comp-mechanism": {
+      "from": 131.7,
+      "sha256": "8bbfaf1e6fd73bdeef7a06bd17ec3432e465c887fa13e37053fdf1d198acc3a0",
+      "text": "Par tilstanden med dens centrale mekanisme.",
+      "to": 134.23
+    }
+  },
+  "obs-preterm-membranes": {
+    "theory-obs-preterm-function-match": {
+      "from": 118.21,
+      "sha256": "89797e1690f26caba033762efb34bfc33d0357cd2f458cb487fe6aa6e168f6e9",
+      "text": "Par struktur eller egenskab med dens funktion eller konsekvens.",
+      "to": 122.51
+    }
+  },
+  "operations-scene-safety": {
+    "theory-ops-safety-classify": {
+      "from": 96.07,
+      "sha256": "abbe4c7180d13db1697be80ecb654afcc11c3c34d5222d93f5e9473a5583aa51",
+      "text": "Sortér meldingerne som konkret observation eller en antagelse, der kræver afklaring.",
+      "to": 100.81
+    }
+  },
+  "pharm-antithrombotics": {
+    "theory-pharm-clot-order": {
+      "from": 111.43,
+      "sha256": "55c4887a6291051d675855557767d4ca93b81fcebe75bf3caf491bf949ef85d7",
+      "text": "Sæt virkningerne i rækkefølge fra apixabans direkte mål.",
+      "to": 115.69
+    }
+  },
+  "pharm-fibrin-balance": {
+    "theory-pharm-fibrinolysis-order": {
+      "from": 122.55,
+      "sha256": "b2f6cb7cc7547860b2ab9b52aca8e223c7bfdfdab4a892790bbaf8b9e21a3aaa",
+      "text": "Sæt de viste led i fibrinolysen i rækkefølge.",
+      "to": 126.01
+    }
+  },
+  "psy-fear-methods": {
+    "theory-psy-fear-theory": {
+      "from": 74.38,
+      "sha256": "112c94400488e8f520548ebc909b7866e01624f5ac9de7c2c933d90f91ef2187",
+      "text": "Kobl hver forklaring til den teori, den især bygger på.",
+      "to": 77.99
+    }
+  },
+  "psy-somatic": {
+    "theory-psy-somatic-match": {
+      "from": 100.62,
+      "sha256": "d2f9e2646e01b42e6968f83a8f77b282d6006e64caa3f1985db41024c09334d7",
+      "text": "Par observationen med det spor, den særligt gør relevant.",
+      "to": 104.08
+    }
+  },
+  "renal-urology": {
+    "theory-renal-uro-pair": {
+      "from": 76.2,
+      "sha256": "308a6b079dab9efb1cb7b9205bffc8596aed16c26935034a9ef798bd8061df07",
+      "text": "Kobl tilstanden til den berørte struktur.",
+      "to": 78.76
+    }
+  },
+  "trauma-abdomen-pelvis": {
+    "theory-trauma-abdomen-match": {
+      "from": 91.2,
+      "sha256": "eeec3c8fc8a8275aea72b6ddfdec3a58c32d244b4fd6341a7090a50b6dd3a313",
+      "text": "Par skaden med en væsentlig mulig følge. Flere følger kan forekomme samtidig.",
+      "to": 96.19
+    }
+  },
+  "trauma-extremities": {
+    "theory-trauma-limb-classify": {
+      "from": 102.03,
+      "sha256": "99077c7771fdbb4f0bd0591b3058f9f28526b0afcf9fdb854b12e05bdd30e07d",
+      "text": "Sortér observationerne efter den funktion, de især undersøger.",
+      "to": 105.93
+    }
+  },
+  "trauma-haemorrhage": {
+    "theory-trauma-bleed-order": {
+      "from": 95.41,
+      "sha256": "0c51caaa5fdd5401e9e730e5bb119c351af02734e63bab40c0bff234f30f1552",
+      "text": "Placér den direkte kredsløbsmekanisme ved et større blodtab i rækkefølge. Kompensation er udeladt her.",
+      "to": 102.3
+    }
+  },
+  "trauma-spine": {
+    "theory-trauma-spine-classify": {
+      "from": 95.99,
+      "sha256": "1c25aa06781e765b08c092214396aadd6111df712be296b96a6032f90a890253",
+      "text": "Sortér beskrivelserne efter det forhold, de især handler om.",
+      "to": 99.59
+    }
+  }
+}

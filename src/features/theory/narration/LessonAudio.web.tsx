@@ -7,6 +7,7 @@ import { diagramAt, heartPointsAt, heartNarrationStages, ownerMap, RECORDING_SHA
 import { lessonTextLabels, nextLessonTextMode } from "./presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
 import { hasReviewedPoints, reviewedPointsAt } from "./reviewedPoints";
+import { validQuestionPrompt, type QuestionPromptClip } from "./reviewedQuestionPrompts";
 import type { LessonAudioProps } from "./LessonAudio";
 
 // Only this guided route uses the padded copy. The standalone heart pilot
@@ -39,7 +40,7 @@ export function LessonAudio(props: LessonAudioProps) {
   return url ? <AudioControls {...props} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
-function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
+function AudioControls({ controls, topicId, url, reviewedTimeline, steps, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);
   const [requested, setRequested] = useState(false);
@@ -54,6 +55,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
   const lastCue = useRef<LessonCue | null>(null);
   const lastDiagram = useRef<ReturnType<typeof diagramAt> | undefined>(undefined);
   const active = useRef(false);
+  const prompt = useRef<QuestionPromptClip | null>(null);
   const pendingStep = useRef<string | undefined>(undefined);
   const finish = useRef(false);
   const playAttempt = useRef(0);
@@ -90,6 +92,17 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     const element = audio.current;
     if (!element || !active.current) return;
     const time = element.currentTime;
+    const clip = prompt.current;
+    if (clip) {
+      clearEndTimer();
+      if (time >= clip.to - .025 || (!element.seeking && time < clip.from - .08)) { stop(); return; }
+      if (!element.paused && !element.seeking) {
+        element.muted = false;
+        onPromptPlaying?.(true);
+        endFrame.current = requestAnimationFrame(sync);
+      }
+      return;
+    }
     const duration = Number.isFinite(element.duration) ? element.duration : 0;
     clearEndTimer();
     const valid = timeline && duration > 0 && Math.abs(duration - timeline.duration) <= 0.20;
@@ -141,7 +154,10 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     clearEndTimer();
     playAttempt.current++;
     active.current = false;
-    audio.current?.pause();
+    prompt.current = null;
+    const element = audio.current;
+    if (element) { element.pause(); element.muted = false; }
+    onPromptPlaying?.(false);
     lastCue.current = null;
     lastDiagram.current = undefined;
     onHighlight(null);
@@ -180,7 +196,28 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     });
   }
 
+  function playPrompt(clip: QuestionPromptClip) {
+    const element = audio.current;
+    if (!element || !timeline || element.getAttribute("src") !== url ||
+      !validQuestionPrompt(clip, timeline.sha256, element.duration, timeline.duration)) return;
+    stop();
+    const attempt = ++playAttempt.current;
+    active.current = true;
+    prompt.current = clip;
+    element.muted = true;
+    element.currentTime = clip.from;
+    onPromptPlaying?.(true);
+    void element.play().catch(() => { if (attempt === playAttempt.current && prompt.current) stop(); });
+  }
+
+  useEffect(() => {
+    const hide = () => { if (document.hidden && prompt.current) stop(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  });
+
   function ended() {
+    if (prompt.current) { stop(); return; }
     if (!active.current || finish.current) return;
     finish.current = true;
     stop();
@@ -204,7 +241,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, curren
     else { element.currentTime = endOfJingle; sync(); }
     return true;
   }
-  useImperativeHandle(controls, () => ({ play, stop, skip, clock: () => audio.current?.currentTime ?? 0 }));
+  useImperativeHandle(controls, () => ({ play, playPrompt, stop, skip, clock: () => audio.current?.currentTime ?? 0 }));
 
   return <>
     <audio ref={audio} data-testid="lesson-audio" preload="none" hidden

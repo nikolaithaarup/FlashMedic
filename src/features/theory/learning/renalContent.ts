@@ -1,3 +1,4 @@
+import { renalFirstQuestion } from "../narration/reviewedQuestionPrompts";
 import { renalDiseaseTopics } from "./renalDiseaseContent";
 import type { LearningSubject, Source } from "./types";
 
@@ -84,7 +85,7 @@ export const renalSubject: LearningSubject = {
       ],
       assessment: [
         {
-          id: "theory-renal-glomerulus-location", kind: "anatomy", prompt: "Find glomerulus: kapillærnettet, hvor den første filtration sker.",
+          id: "theory-renal-glomerulus-location", kind: "anatomy", prompt: renalFirstQuestion,
           illustration: "renal-nephron", regions: ["glomerulus", "loop", "collecting-duct"], correct: "glomerulus",
           explanation: "Glomerulus er den røde karnøgle i nyrelegemet. Henles slynge og samlerøret modtager væske senere i forløbet.",
           concept: "Filtrationens placering", revisitStepId: "renal-formation-filter", sourceIds: [S.nephron.id],

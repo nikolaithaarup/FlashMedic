@@ -1,3 +1,4 @@
+import { foodRouteFirstQuestion } from "../narration/reviewedQuestionPrompts";
 import type { LearningSubject, Source } from "./types";
 import { abdominalDepthTopics } from "./abdominalDepthContent";
 
@@ -69,7 +70,7 @@ export const digestionSubject: LearningSubject = {
       ],
       assessment: [
         {
-          id: "theory-digest-small-intestine-location", kind: "anatomy", prompt: "Find tyndtarmen, hvor hovedparten af næringsoptagelsen foregår.",
+          id: "theory-digest-small-intestine-location", kind: "anatomy", prompt: foodRouteFirstQuestion,
           illustration: "gi-digestive", regions: ["stomach", "small-intestine", "colon"], correct: "small-intestine",
           explanation: "De centrale, snoede tarmslynger er tyndtarmen. Tyktarmen danner det bredere forløb omkring dem.",
           concept: "Stedet for næringsoptagelse", revisitStepId: "digest-route-absorption", sourceIds: [S.intestine.id],

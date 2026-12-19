@@ -1,0 +1,562 @@
+{
+  "acute-resp-airway": {
+    "end": 114.11,
+    "sha256": "cf80ca849f298574af661e328e42743d4a6b7267b8ad75aee24fe4a88600c6f9",
+    "skips": []
+  },
+  "acute-resp-anaphylaxis": {
+    "end": 110.97,
+    "sha256": "b655e92085e173628ad815685a8654c09eb7d07888fda5f9f9464bb9396b8c66",
+    "skips": []
+  },
+  "acute-resp-asthma-copd": {
+    "end": 116.66,
+    "sha256": "da3b25c24a1ea172bed3f37146849b80cd6d47e5f5a7be440e73a19a76c2c484",
+    "skips": []
+  },
+  "assessment-history": {
+    "end": 111.35,
+    "sha256": "89389e7c3561b7278a91deab6576701afb21776a181a3d7f515678e1f7faeb5f",
+    "skips": []
+  },
+  "body-cells": {
+    "end": 103.15,
+    "sha256": "b03dcf1f99abce816c43d000e9d32f8ec9b3e05c5321b015bd4e83a99d9197fe",
+    "skips": []
+  },
+  "body-homeostasis": {
+    "end": 85.99,
+    "sha256": "813830c17cc6514d17d163154a07160aa31dd4008cd5de2ce494b857cf254de6",
+    "skips": []
+  },
+  "cardiology-acs": {
+    "end": 128.89,
+    "sha256": "df2c13c174537e875d1c040cd4d6646f216a6d0d136239d5e781714780f9c1b7",
+    "skips": []
+  },
+  "cardiology-heart-failure": {
+    "end": 117.48,
+    "sha256": "fa0d66aec16336a0bcc63d4c8de4873c18caa18d55f9ef72fba2fc2bed94714a",
+    "skips": []
+  },
+  "cardiology-rhythm": {
+    "end": 87.86,
+    "sha256": "c3eaaed68f199d0593f0ba1428cc083a138a1cc444cee5b71779335d11f2504f",
+    "skips": []
+  },
+  "cardiology-shock": {
+    "end": 105.94,
+    "sha256": "6a320939b54649d22bcc0fdfe1cd51edcd5c92f3243182bd049f3860e8b5ccf0",
+    "skips": []
+  },
+  "child-arrest-physiology": {
+    "end": 121.65,
+    "sha256": "c152c278bea06f1c1d5c5c4e3b1dbef864b81b5f265d7e8f8287542a08a35eb5",
+    "skips": []
+  },
+  "child-dehydration": {
+    "end": 100.17,
+    "sha256": "e8d466b81700ac77de40469b7eadb3383bff87a5a73bdd01d0db75bbffef4c2d",
+    "skips": []
+  },
+  "child-fever": {
+    "end": 94.64,
+    "sha256": "1c535f6423b23b42ba8c3540f9a111513b8d473135ba5f01b7f530a1f6f72eab",
+    "skips": []
+  },
+  "child-perfusion-shock": {
+    "end": 115.42,
+    "sha256": "45986fdde4ea9dbb00b959f1d8336f8ca1a33e772789022e17efef0e04d2ed48",
+    "skips": []
+  },
+  "child-physiology": {
+    "end": 94.58,
+    "sha256": "9a97c48051a8cb2adc020575b7a4363d3489b13140f07e8f4a81ad248740a00e",
+    "skips": []
+  },
+  "child-respiratory": {
+    "end": 97.75,
+    "sha256": "e858b40d22b032e8cbd7ceb154601323a0f91c0f2765563eb9d3ce341d9e7e58",
+    "skips": []
+  },
+  "child-seizures": {
+    "end": 101.73,
+    "sha256": "82016d0b9cf997ce550e577272060e913469925fd57687c50f53e295a3b36737",
+    "skips": []
+  },
+  "com-access-culture": {
+    "end": 103.87,
+    "sha256": "804a224ac2e7789423c874ad8683812a1e4e1aa7dff79078c8dbcc7af4a22948",
+    "skips": []
+  },
+  "com-child-regulation": {
+    "end": 117.37,
+    "sha256": "92e4d346f0c4ab71aabe9f99ee1702b8c3b1a4311b0bf296f698b3128dde3a78",
+    "skips": []
+  },
+  "com-crisis": {
+    "end": 131.66,
+    "sha256": "6989324616a0e6ffba5e7b9ba843d5902a2faead65a889b6e2dec2525bc7db96",
+    "skips": []
+  },
+  "com-handover": {
+    "end": 98.95,
+    "sha256": "f9e988c6bcfc91843ec86c0b5c3f48890ad47de79a501c9b19cfa72540cfe165",
+    "skips": []
+  },
+  "com-health-illness": {
+    "end": 59.39,
+    "sha256": "80c25ea477c66fb06d6105e8835e784fd2af0ddd1d148f564a4b1cca7315e7a2",
+    "skips": []
+  },
+  "com-individual-communication": {
+    "end": 124.31,
+    "sha256": "60bace1c37cfd6dc512d9d0155f4c44469cf58a4f02775d3ea93876a929dda87",
+    "skips": []
+  },
+  "com-understanding-participation": {
+    "end": 107.84,
+    "sha256": "9cff4272380784a5e47b2fea1ab6483487571f4c8ea2cd114f04091247bc5fc7",
+    "skips": []
+  },
+  "digest-acute-pancreatitis": {
+    "end": 122.25,
+    "sha256": "0239050b606c40289ab47679f3de4aef7798c7908d18e4925c03ffccbdc16f96",
+    "skips": []
+  },
+  "digest-appendicitis-peritoneum": {
+    "end": 115.26,
+    "sha256": "da7582488b9cf137e6351bfae9f1de8b8fbfc31b7fbdfa11d0e64485b43a6df6",
+    "skips": []
+  },
+  "digest-biliary-obstruction": {
+    "end": 115.37,
+    "sha256": "b68fb808e77e01072950a1085c200e1bfb1a94f73c18db4a6213fe947a047c31",
+    "skips": []
+  },
+  "digest-bleeding-signs": {
+    "end": 123.12,
+    "sha256": "723ec8482780af19129e033730a8dbf6e1baf4421abb666d3525f7ac9ec9ca2b",
+    "skips": []
+  },
+  "endo-adrenal-crisis": {
+    "end": 95.38,
+    "sha256": "fe86ef40c17751f9f7d16537f691ff42876e5b38b9f3d1cdc1f4674a598671db",
+    "skips": []
+  },
+  "endo-hormones": {
+    "end": 104.79,
+    "sha256": "d8f993328063d27056f797db08f8a5242f2eec1900b692e7f69fce132fed3d9d",
+    "skips": []
+  },
+  "endo-hyperosmolar": {
+    "end": 68.93,
+    "sha256": "8afdb9a6888105645d2c352ee6444755dc4f9c6b31047c317599e552811d7fe4",
+    "skips": []
+  },
+  "endo-hypoglycaemia": {
+    "end": 124.71,
+    "sha256": "b99ea3382d2d7a0ecb294be9ee429cab1f61b83e35ee3a14de0ee0e80fce8ba3",
+    "skips": []
+  },
+  "endo-ketoacidosis": {
+    "end": 174.31,
+    "sha256": "dd326c8ff66b19280f5b44280e319e2755feb98fb6afb274c3e29dca88cd3a13",
+    "skips": []
+  },
+  "endo-thyroid-emergencies": {
+    "end": 71.01,
+    "sha256": "41159aa327d2493cf05e3f0892d1e231f806af8477ae1d8ac517d75937c6e717",
+    "skips": []
+  },
+  "environment-burns": {
+    "end": 112.26,
+    "sha256": "199a14fecbd127458492e650e75c00114c77fff9b8340e961eac7c89daf95b04",
+    "skips": []
+  },
+  "environment-crush": {
+    "end": 100.72,
+    "sha256": "af4dab64b4f63ab6efc2ede1352f12ea37da686b3853b557648a5c2c2c846983",
+    "skips": []
+  },
+  "environment-drowning": {
+    "end": 96.12,
+    "sha256": "1be9bab8bfdd1b04f34828db4e0426d3f5afca0b41ce877339b579586f6a192f",
+    "skips": []
+  },
+  "environment-electrical": {
+    "end": 99.0,
+    "sha256": "c767e3da2c1515dc4841b87eb84fc1444a1048e03005e9e5ff4a710b91ef032a",
+    "skips": []
+  },
+  "environment-hypothermia": {
+    "end": 92.67,
+    "sha256": "c8d11d3b90978296b2f73caba6f01b85580f946726873c6cce1615cbd95d4cf2",
+    "skips": []
+  },
+  "ger-atypical": {
+    "end": 101.76,
+    "sha256": "11b0098025ba842bb56b73e815ed9b15e0bcdf8fd14fb3bb0ceefbcc75d14642",
+    "skips": []
+  },
+  "ger-medication": {
+    "end": 103.65,
+    "sha256": "bd7db5c131bc163635ab0a171501d87d5776972f4fe2d792184a8f5e22c7cbcc",
+    "skips": []
+  },
+  "infection-control": {
+    "end": 98.23,
+    "sha256": "0369d0b97ae07f9f8187a0debb4fccf1dea64a0bb93d6b34d80270cbd0af44db",
+    "skips": []
+  },
+  "infection-microbes": {
+    "end": 212.1,
+    "sha256": "a4db0ce80ec2dfc7ab6b24b23d2043ed54308bf4026fdbdfea1ac8ac930a28c3",
+    "skips": []
+  },
+  "law-children": {
+    "end": 103.98,
+    "sha256": "0e650f54f87210c5b75da20e47832d7e1a357f493caa7126586d6241cf26e3d3",
+    "skips": []
+  },
+  "law-delegation": {
+    "end": 105.75,
+    "sha256": "e1e1fcf2dfbbe1b69eccef923d77a190a241c8c4d881ed679267e63e265077f8",
+    "skips": []
+  },
+  "law-emergency-force": {
+    "end": 93.87,
+    "sha256": "3cd982a1e541670d64e17a6f8c6250c2d52548538302600b0f6ca1c3885e2e02",
+    "skips": []
+  },
+  "law-psychiatric-coercion": {
+    "end": 104.97,
+    "sha256": "f922293d5a61cf846d150ae062883eaeb163b18d08096ddbb4b6dba2dcd16da8",
+    "skips": []
+  },
+  "law-safeguarding": {
+    "end": 92.3,
+    "sha256": "fd61540c7ae787f6e84c8348a33e39a306032f91b44a055a050f8dafd1f49b83",
+    "skips": []
+  },
+  "law-urgent-care": {
+    "end": 101.38,
+    "sha256": "5ac05b5030ebb0cff9f8f3a0d930c39cdcded245bbeb39b1a788720ea1a7b38e",
+    "skips": []
+  },
+  "neuro-autonomic-control": {
+    "end": 130.67,
+    "sha256": "f980454e340593ddf6530ffe9f375b85fbeb895b2346bca20a3e1a052ab2ef0e",
+    "skips": []
+  },
+  "neuro-consciousness": {
+    "end": 137.47,
+    "sha256": "01c9bed2f78b92bc6e335a94eee1a58023d37da3b44b69deb8a7260c8631c9d5",
+    "skips": []
+  },
+  "neuro-focal-deficits": {
+    "end": 156.47,
+    "sha256": "e6966b283bc49e94e1acf6846656f3b4af1d6e930e38544457f23d3f23a1700d",
+    "skips": []
+  },
+  "neuro-nerve-signals": {
+    "end": 146.71,
+    "sha256": "375d25f5c5ce5123dbc2d4361328ca16882c213063299aae408b763943b28fb3",
+    "skips": []
+  },
+  "neuro-seizures": {
+    "end": 148.2,
+    "sha256": "1453a657d877ed7d52a95fa419f63afef4e019ead916277417552a878305c738",
+    "skips": []
+  },
+  "neuro-stroke-networks": {
+    "end": 119.64,
+    "sha256": "64c4f7f6ffd69c019addb8c9a740a33fe7285a944ea42780cdc25ac849f812d7",
+    "skips": []
+  },
+  "neuro-transient-consciousness": {
+    "end": 150.14,
+    "sha256": "30c47dec37c1990fbf20b7209689e11224b52384dc11d95c42c0288566a64790",
+    "skips": []
+  },
+  "obs-complications": {
+    "end": 131.68,
+    "sha256": "8bbfaf1e6fd73bdeef7a06bd17ec3432e465c887fa13e37053fdf1d198acc3a0",
+    "skips": []
+  },
+  "obs-labour": {
+    "end": 89.04,
+    "sha256": "dfbe2813a0c65108bea7e2b824e9a994331650aa4de8e363c1ed0c21d2e975da",
+    "skips": []
+  },
+  "obs-maternal": {
+    "end": 100.6,
+    "sha256": "890af377a19783facee124eed4eaaaa3066adf06af1796eff4c13d6b5e4a8865",
+    "skips": []
+  },
+  "obs-newborn": {
+    "end": 113.9,
+    "sha256": "90b8b338b1474ff2ee7ec8b0164bf2f68fe5262693cdc6a8963407591930e826",
+    "skips": []
+  },
+  "obs-postpartum": {
+    "end": 89.18,
+    "sha256": "2086a5695264e5d74e91c228ac2f3238db089d25af831ec49a6fe739ba080e89",
+    "skips": []
+  },
+  "obs-preterm-membranes": {
+    "end": 118.18,
+    "sha256": "89797e1690f26caba033762efb34bfc33d0357cd2f458cb487fe6aa6e168f6e9",
+    "skips": []
+  },
+  "obs-venous-thrombosis": {
+    "end": 118.64,
+    "sha256": "58b42b8d6184fbb061971ea60b7b2437a6950dc7bf74be8677e7b8804c43c80e",
+    "skips": []
+  },
+  "operations-cooperation": {
+    "end": 86.65,
+    "sha256": "72e5d65294de2acf95f47624f683338f3af0c19725dec06f2dc7119c9a2d2d21",
+    "skips": []
+  },
+  "operations-scene-safety": {
+    "end": 96.04,
+    "sha256": "abbe4c7180d13db1697be80ecb654afcc11c3c34d5222d93f5e9473a5583aa51",
+    "skips": []
+  },
+  "operations-triage": {
+    "end": 97.81,
+    "sha256": "b7d1ec2fb71b133666ea06657ac95129784fc8a93934b7db29748e8ee16ed10b",
+    "skips": []
+  },
+  "pharm-airway-inflammation": {
+    "end": 139.27,
+    "sha256": "4b11ecf2c5124f3da24a7db43e30f682d28e4d30d7440ddccbb93606b31149c1",
+    "skips": []
+  },
+  "pharm-antithrombotics": {
+    "end": 111.4,
+    "sha256": "55c4887a6291051d675855557767d4ca93b81fcebe75bf3caf491bf949ef85d7",
+    "skips": []
+  },
+  "pharm-fibrin-balance": {
+    "end": 122.52,
+    "sha256": "b2f6cb7cc7547860b2ab9b52aca8e223c7bfdfdab4a892790bbaf8b9e21a3aaa",
+    "skips": []
+  },
+  "pharm-half-life": {
+    "end": 97.58,
+    "sha256": "fc07d6e82128c39ed3b74b05b0779cce93c3e483c50532d09e96c5cc81f5e40b",
+    "skips": []
+  },
+  "pharm-kidney-perfusion": {
+    "end": 130.31,
+    "sha256": "5aa0cb7485197f12783721747586faa07dc2853c84e0f0fc0154f04b4fa23c4b",
+    "skips": []
+  },
+  "pharm-pain-sedation": {
+    "end": 136.47,
+    "sha256": "3bea0cbc45726f60e7cbdf303728aad4c525c09521f2074928fcce61a8fe6e89",
+    "skips": []
+  },
+  "pharm-psychotropics": {
+    "end": 122.29,
+    "sha256": "f3f92797b784f17149c40a9645f15ccf3f405c36008828d8a48c4c302a5e5dc9",
+    "skips": []
+  },
+  "pharm-receptors": {
+    "end": 121.61,
+    "sha256": "ae284dc1e0e3f61a1d0f8f09672e9695d7025b73ab8187408a8addac9c2bf6bd",
+    "skips": []
+  },
+  "pharm-safe-administration": {
+    "end": 119.65,
+    "sha256": "bd8ed27f45c6091f07712f4b0b4fc1931230ee60a9ba4993283483193ccdaf70",
+    "skips": []
+  },
+  "preparedness-triage-practice": {
+    "end": 46.09,
+    "sha256": "e38154ab8636aa2fe999c03ce94fd00986782cdc2f72becd8ec3d803ecf1bef3",
+    "skips": []
+  },
+  "psy-fear-methods": {
+    "end": 74.35,
+    "sha256": "112c94400488e8f520548ebc909b7866e01624f5ac9de7c2c933d90f91ef2187",
+    "skips": []
+  },
+  "psy-somatic": {
+    "end": 100.59,
+    "sha256": "d2f9e2646e01b42e6968f83a8f77b282d6006e64caa3f1985db41024c09334d7",
+    "skips": []
+  },
+  "psy-suicide": {
+    "end": 132.19,
+    "sha256": "69e773ab958ef8e08979986b24a7421996d6902372311ba5f5fb9be12c8722ca",
+    "skips": []
+  },
+  "psy-symptoms": {
+    "end": 126.12,
+    "sha256": "774ef8826f8d839b20be5fa45b403655e64a350d622e9b7cb61aa680abcc432f",
+    "skips": []
+  },
+  "renal-chronic-dialysis": {
+    "end": 90.89,
+    "sha256": "95657f257a3a98146a5e58007e6961cdc136daea10e09f3c0fe463ceb8642cc7",
+    "skips": []
+  },
+  "renal-flank-pain": {
+    "end": 71.8,
+    "sha256": "af5c618118f9287cad7ca05d8a2877fa393758e87af9fd5f4b74db4242627588",
+    "skips": []
+  },
+  "renal-hormonal-control": {
+    "end": 122.52,
+    "sha256": "39127b1086713d840def04387b9138364e139f6957c91fb1ad005a352914e699",
+    "skips": []
+  },
+  "renal-injury": {
+    "end": 136.1,
+    "sha256": "65b0b4d1a3a03f079093a62e4e5d990fc4aa21caefd5215e88c9dcab65fe360d",
+    "skips": []
+  },
+  "renal-urology": {
+    "end": 76.17,
+    "sha256": "308a6b079dab9efb1cb7b9205bffc8596aed16c26935034a9ef798bd8061df07",
+    "skips": []
+  },
+  "renal-water-balance": {
+    "end": 108.49,
+    "sha256": "82c113943ac558bfe57913c7532571583fc8e4e550d1484476f131d6a2cbdd2c",
+    "skips": []
+  },
+  "research-appraisal": {
+    "end": 94.87,
+    "sha256": "b8035b64bee5645df66b889d6072ace14de5923d8d34ae9f064a894fce1f3ce9",
+    "skips": []
+  },
+  "research-descriptive-centre": {
+    "end": 110.54,
+    "sha256": "b97f0cef9a20aecd91617b243aa010d59b22a63249afb054eca55a20588bd398",
+    "skips": []
+  },
+  "research-descriptive-spread": {
+    "end": 113.98,
+    "sha256": "ab320acb14ef45ea5224cbccb134053170e5b6e3585e66dcb46fed90238ab282",
+    "skips": []
+  },
+  "research-numbers": {
+    "end": 85.03,
+    "sha256": "9b8474ad7cc687896d432cee86bd86e32c756b996fe7e29fb4a32f4b3e83cb12",
+    "skips": []
+  },
+  "research-presentation": {
+    "end": 58.19,
+    "sha256": "5af3da27ff076e086e4853a7d58d34738599e81b3ee76e7a2cad30792d3e0962",
+    "skips": []
+  },
+  "research-question": {
+    "end": 72.24,
+    "sha256": "ecd38cf4937929777a2661b614d93073d314a25543e00323dc2f248b630db3fe",
+    "skips": []
+  },
+  "research-tests": {
+    "end": 81.45,
+    "sha256": "aa86d3a52c8461e4ac59f9892ea6fc501c5d0a7919f6d3411aaa0ebc6d7825ae",
+    "skips": []
+  },
+  "resp-breathing-mechanics": {
+    "end": 128.64,
+    "sha256": "21f2e9598c9cea3b53df64cbe33895276710f9ed60c1081d08975c8ad89d9800",
+    "skips": []
+  },
+  "resp-gas-exchange": {
+    "end": 118.17,
+    "sha256": "b9b8d1c97570c4ead2a8015892dd944edf48bf281935df37ebd7214771e2cd73",
+    "skips": []
+  },
+  "resuscitation-cpr-quality": {
+    "end": 112.66,
+    "sha256": "c703c0a0f4128337299a5d16686f98237af4f0e12d63280e12199f99eb65cf96",
+    "skips": []
+  },
+  "resuscitation-rosc": {
+    "end": 144.55,
+    "sha256": "c53e50b788165b005cfc35ce182310af1644ab281e2a33806c574b6385154524",
+    "skips": []
+  },
+  "tox-alcohol-withdrawal": {
+    "end": 134.26,
+    "sha256": "6d9450bee37851b13df94d56b26fa6e4f06693655f507c58455a8a8226293356",
+    "skips": []
+  },
+  "tox-antidotes-delayed": {
+    "end": 111.43,
+    "sha256": "abb3739d74cd4e8678ab40e22a6b70da1af01e643e4b9bd9ce3001a978bf20e7",
+    "skips": []
+  },
+  "tox-carbon-monoxide": {
+    "end": 123.47,
+    "sha256": "bc00be85b1310c67c09c93258ee661c528df22d2fea72d55aa82f7bfaaceca73",
+    "skips": []
+  },
+  "tox-corrosive-aspiration": {
+    "end": 132.32,
+    "sha256": "4b11eadc79245d102178d07927ebe2fdbc90f93ea0e38394c8be10e0eb903da0",
+    "skips": []
+  },
+  "tox-opioid-breathing": {
+    "end": 106.72,
+    "sha256": "72b3df0727189379186309d43461c796b8e14a09fb1a46f5a51863f90362626f",
+    "skips": []
+  },
+  "tox-systematic-assessment": {
+    "end": 121.72,
+    "sha256": "a332226199d536b524c31d5282676c034f756c87991fb40347173d780d93ac88",
+    "skips": []
+  },
+  "tox-toxidromes": {
+    "end": 139.34,
+    "sha256": "408a06b00ee9fc4d728426ac1784d73fd9addd87f683090061fcfe52e30a71af",
+    "skips": []
+  },
+  "transport-bariatric": {
+    "end": 106.62,
+    "sha256": "15d9c3e1ff264eb7f2d66e984dcf245aea738b268d8b92dc8f4100a0de162317",
+    "skips": []
+  },
+  "trauma-abdomen-pelvis": {
+    "end": 91.17,
+    "sha256": "eeec3c8fc8a8275aea72b6ddfdec3a58c32d244b4fd6341a7090a50b6dd3a313",
+    "skips": []
+  },
+  "trauma-extremities": {
+    "end": 102.0,
+    "sha256": "99077c7771fdbb4f0bd0591b3058f9f28526b0afcf9fdb854b12e05bdd30e07d",
+    "skips": []
+  },
+  "trauma-haemorrhage": {
+    "end": 95.38,
+    "sha256": "0c51caaa5fdd5401e9e730e5bb119c351af02734e63bab40c0bff234f30f1552",
+    "skips": []
+  },
+  "trauma-head": {
+    "end": 91.87,
+    "sha256": "210f00e8749da51aae1673c4acab5bd171557120ab3c7fabcf858089930c84f8",
+    "skips": []
+  },
+  "trauma-mechanisms": {
+    "end": 93.92,
+    "sha256": "81be0512901c5df6ab4960ff69c49eb37486b75eaadeef6f98c6d552f22fb07c",
+    "skips": []
+  },
+  "trauma-spine": {
+    "end": 95.96,
+    "sha256": "1c25aa06781e765b08c092214396aadd6111df712be296b96a6032f90a890253",
+    "skips": []
+  },
+  "trauma-thorax": {
+    "end": 108.18,
+    "sha256": "6553904e95984658dd6ae9d7082c9d3185d2d0ff57d8e45282ff433d2d4e855c",
+    "skips": []
+  }
+}

@@ -1,8 +1,10 @@
 import type { ReactNode, Ref } from "react";
 import type { LessonHighlight, LessonTimeline, StepRegionMap } from "./batchTimeline";
+import type { QuestionPromptClip } from "./reviewedQuestionPrompts";
 import type { LessonTextMode } from "./presentation";
 export type LessonAudioControls = {
   play: (stepId?: string, withOpening?: boolean) => void;
+  playPrompt: (clip: QuestionPromptClip) => void;
   clock: () => number;
   stop: () => void;
   skip: (direction: 1 | -1) => boolean;
@@ -24,6 +26,7 @@ export type LessonAudioProps = {
   onTextMode: (value: LessonTextMode) => void;
   onPointsAvailable?: (value: boolean | null) => void;
   onPoints?: (value: readonly string[]) => void;
+  onPromptPlaying?: (value: boolean) => void;
   onPlaybackActive?: (value: boolean) => void;
   renderFooter: (buttons?: ReactNode, seekPanel?: ReactNode) => ReactNode;
 };
