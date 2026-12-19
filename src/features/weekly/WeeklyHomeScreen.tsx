@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AppState, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import {
   Borders,
@@ -21,6 +21,7 @@ import {
   Screen,
   ToolPageHeader,
 } from "../../ui/primitives";
+import { getCurrentIsoWeekInfo } from "../../utils/week";
 import { useStats } from "../stats/StatsContext";
 import {
   useWeeklyLeaderboard,
@@ -80,10 +81,24 @@ export function WeeklyHomeScreen({
     refreshWeeklyGlobal,
   } = useStats();
 
+  const { width } = useWindowDimensions();
+  const wide = width >= 1100;
+  const [calendar, setCalendar] = useState(() => getCurrentIsoWeekInfo());
   useEffect(() => {
-    if (!weeklyGlobal) refreshWeeklyGlobal();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const checkDate = () => {
+      const current = getCurrentIsoWeekInfo();
+      if (current.weekKey !== calendar.weekKey) setCalendar(current);
+    };
+    // Use the contest's Danish week even when a device travels across time zones.
+    const timer = setInterval(checkDate, 30_000);
+    const subscription = AppState.addEventListener("change", state => { if (state === "active") checkDate(); });
+    return () => { clearInterval(timer); subscription.remove(); };
+  }, [calendar.weekKey]);
+
+  const week = weeklyGlobal?.week?.weekId === calendar.weekKey ? weeklyGlobal.week : null;
+  useEffect(() => {
+    if (!week) void refreshWeeklyGlobal();
+  }, [calendar.weekKey, week, refreshWeeklyGlobal]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -92,18 +107,8 @@ export function WeeklyHomeScreen({
     return () => window.removeEventListener("online", handleOnline);
   }, [refreshWeeklyGlobal]);
 
-  useEffect(() => {
-    const now = new Date();
-    const isoDay = now.getDay() || 7;
-    const nextWeek = new Date(now);
-    nextWeek.setDate(now.getDate() + (8 - isoDay));
-    nextWeek.setHours(0, 0, 1, 0);
-    const timer = setTimeout(() => void refreshWeeklyGlobal(), nextWeek.getTime() - now.getTime());
-    return () => clearTimeout(timer);
-  }, [refreshWeeklyGlobal]);
-
-  const weekId = weeklyGlobal?.week?.weekId ?? null;
-  const lockWeekKey = weekId ?? "unknown";
+  const weekId = week?.weekId ?? null;
+  const lockWeekKey = calendar.weekKey;
   const mcqLock = useWeeklyLock(getWeeklyLockKey("mcq", lockWeekKey), {
     refreshToken: lockRefreshToken,
   });
@@ -113,7 +118,15 @@ export function WeeklyHomeScreen({
   const wordLock = useWeeklyLock(getWeeklyLockKey("word", lockWeekKey), {
     refreshToken: lockRefreshToken,
   });
-  const topics = weeklyGlobal?.week?.topics ?? null;
+  const topics = week ? [...new Set(Object.values(week.topics).filter(Boolean))] : [];
+  const commonTopic = topics.length === 1 ? topics[0] : null;
+  const games = [
+    { id: "mcq" as const, title: "Ugens quiz", lock: mcqLock, onPress: onOpenMcq },
+    { id: "match" as const, title: "Match parrene", lock: matchLock, onPress: onOpenMatch },
+    { id: "word" as const, title: "Ugens ord", lock: wordLock, onPress: onOpenWord },
+  ];
+  const available = games.filter(g => !!week?.counts[g.id]);
+  const played = available.filter(g => g.lock.locked).length;
   const leaderboard = useWeeklyLeaderboard(scope, weekId);
   const currentUid = leaderboard.current?.uid ?? null;
   const currentInTop = currentUid
@@ -121,7 +134,7 @@ export function WeeklyHomeScreen({
     : false;
 
   return (
-    <Screen backgroundVariant="quiet">
+    <Screen backgroundVariant="quiet" testID="weekly-home" width={wide ? "wide" : "reading"}>
       <StatusBar style="light" />
       <ToolPageHeader compact
         backLabel="Tilbage til forsiden"
@@ -129,87 +142,96 @@ export function WeeklyHomeScreen({
         title="Ugens udfordringer"
       />
 
-      {pendingWeeklyUploads > 0 ? (
-        <NoticeCard title="Resultat afventer" tone="warning">
-          Gemmes på enheden.
-        </NoticeCard>
-      ) : null}
-      <MenuGroup items={[
-        {id:"quiz",title:"Ugens quiz",disabled:mcqLock.locked,description:mcqLock.locked?"Gennemført":undefined,trailing:mcqLock.locked?"✓":"›",onPress:onOpenMcq},
-        {id:"match",title:"Match parrene",disabled:matchLock.locked,description:matchLock.locked?"Gennemført":undefined,trailing:matchLock.locked?"✓":"›",onPress:onOpenMatch},
-        {id:"word",title:"Ugens ord",disabled:wordLock.locked,description:wordLock.locked?"Gennemført":undefined,trailing:wordLock.locked?"✓":"›",onPress:onOpenWord},
-      ]}/>
+      <View style={[styles.groups, wide && styles.wide]}>
+        <View style={[styles.games, wide && styles.column]}>
+          <View style={styles.caption}>
+            <Text style={styles.sectionLabel} testID="weekly-date">UGE {calendar.isoWeek} · {calendar.isoYear}</Text>
+            {available.length > 0 && <Text style={styles.played}>{played} af {available.length} forsøg brugt</Text>}
+          </View>
+          {!!commonTopic && <Text accessibilityRole="header" style={styles.topic}>{commonTopic}</Text>}
+          {week && <MenuGroup testID="weekly-games" items={games.map(({id, title, onPress, lock}) => {
+            const count = week.counts[id];
+            const length = id === "mcq" ? count + " spørgsmål" : count + (count === 1 ? " runde" : " runder");
+            return {
+              id, title, testID: "weekly-open-" + id, onPress, disabled: !lock.loaded || lock.locked || !count,
+              description: !count ? "Ikke tilgængelig" : lock.locked ? "Forsøg brugt" :
+                commonTopic || !week.topics[id] ? length : week.topics[id] + " · " + length,
+              trailing: !count ? "–" : lock.locked ? "✓" : "›",
+              accentLine: lock.locked ? ColorTokens.semantic.success : ColorTokens.accent.focus,
+            };
+          })} />}
+          {pendingWeeklyUploads > 0 && <NoticeCard title="Resultat afventer" tone="warning">
+            Resultatet er gemt på denne enhed.
+          </NoticeCard>}
+          {weeklyError ? (
+            <Card variant="subtle" style={styles.statusCard}>
+              <ErrorState
+                action={
+                  <PrimaryButton
+                    label="Prøv igen"
+                    onPress={refreshWeeklyGlobal}
+                  />
+                }
+                message={weeklyError}
+                title="Kunne ikke hente ugens indhold"
+              />
+            </Card>
+          ) : loadingWeekly && !week ? (
+            <LoadingState title="Henter ugens indhold" />
+          ) : !week || !available.length ? (
+            <Card variant="subtle" style={styles.statusCard}>
+              <EmptyState
+                message="Kom tilbage senere."
+                title="Intet indhold denne uge"
+              />
+            </Card>
+          ) : null}
 
-      <View style={styles.leaderboardHeader}>
-        <Text style={styles.sectionTitle}>Rangliste</Text>
-        <View accessibilityRole="tablist" style={styles.tabs}>
-          {(["week", "all-time"] as const).map((value) => (
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: scope === value }}
-              key={value}
-              onPress={() => setScope(value)}
-              style={[styles.tab, scope === value && styles.tabActive]}
-            >
-              <Text style={[styles.tabText, scope === value && styles.tabTextActive]}>
-                {value === "week" ? "Denne uge" : "Alle tider"}
-              </Text>
-            </Pressable>
-          ))}
+        </View>
+        <View style={wide && styles.column}>
+          <View style={styles.leaderboardHeader}>
+            <Text style={styles.sectionTitle}>Rangliste</Text>
+            <View accessibilityRole="tablist" style={styles.tabs}>
+              {(["week", "all-time"] as const).map((value) => (
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: scope === value }}
+                  aria-selected={scope === value}
+                  key={value}
+                  onPress={() => setScope(value)}
+                  style={[styles.tab, scope === value && styles.tabActive]}
+                >
+                  <Text style={[styles.tabText, scope === value && styles.tabTextActive]}>
+                    {value === "week" ? "Denne uge" : "Alle tider"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
+          {leaderboard.offline ? (
+            <Text style={styles.leaderboardState}>Ranglisten vises, når du er online igen.</Text>
+          ) : leaderboard.loading && leaderboard.top.length === 0 ? (
+            <Text style={styles.leaderboardState}>Henter rangliste…</Text>
+          ) : leaderboard.error && leaderboard.top.length === 0 ? (
+            <Text style={styles.leaderboardState}>Ranglisten er ikke tilgængelig.</Text>
+          ) : leaderboard.top.length === 0 ? (
+            <Text style={styles.leaderboardState}>Ingen resultater endnu.</Text>
+          ) : (
+            <View>
+              {leaderboard.top.map((row) => (
+                <RankRow current={row.uid === currentUid} item={row} key={row.uid} />
+              ))}
+              {leaderboard.current && !currentInTop && leaderboard.current.rank > 0 ? (
+                <View style={styles.personalRank}>
+                  <RankRow current item={leaderboard.current} />
+                </View>
+              ) : null}
+            </View>
+          )}
+
         </View>
       </View>
-
-      {leaderboard.loading && leaderboard.top.length === 0 ? (
-        <Text style={styles.leaderboardState}>Henter rangliste…</Text>
-      ) : leaderboard.error && leaderboard.top.length === 0 ? (
-        <Text style={styles.leaderboardState}>Ranglisten er ikke tilgængelig.</Text>
-      ) : leaderboard.top.length === 0 ? (
-        <Text style={styles.leaderboardState}>Ingen resultater endnu.</Text>
-      ) : (
-        <View>
-          {leaderboard.top.map((row) => (
-            <RankRow current={row.uid === currentUid} item={row} key={row.uid} />
-          ))}
-          {leaderboard.current && !currentInTop && leaderboard.current.rank > 0 ? (
-            <View style={styles.personalRank}>
-              <RankRow current item={leaderboard.current} />
-            </View>
-          ) : null}
-        </View>
-      )}
-
-      {weeklyError ? (
-        <Card variant="subtle" style={styles.statusCard}>
-          <ErrorState
-            action={
-              <PrimaryButton
-                label="Prøv igen"
-                onPress={refreshWeeklyGlobal}
-              />
-            }
-            message={weeklyError}
-            title="Kunne ikke hente ugens indhold"
-          />
-        </Card>
-      ) : loadingWeekly && !weeklyGlobal ? (
-        <LoadingState title="Henter ugens indhold" />
-      ) : !weeklyGlobal?.week ? (
-        <Card variant="subtle" style={styles.statusCard}>
-          <EmptyState
-            message="Kom tilbage senere."
-            title="Intet indhold denne uge"
-          />
-        </Card>
-      ) : null}
-
-      {topics ? (
-        <Card variant="subtle" style={styles.topicSummary}>
-          <Text style={styles.topicSummaryTitle}>Ugens emner</Text>
-          <Text style={styles.topicSummaryText}>Quiz · {topics.mcq ?? "—"}</Text>
-          <Text style={styles.topicSummaryText}>Match · {topics.match ?? "—"}</Text>
-          <Text style={styles.topicSummaryText}>Ord · {topics.word ?? "—"}</Text>
-        </Card>
-      ) : null}
     </Screen>
   );
 }
@@ -229,8 +251,13 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     marginTop: 2,
   },
-  gameList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
-  gameCard: { flexGrow: 1, flexBasis: 240, minWidth: 0 },
+  groups: { gap: Spacing.lg, marginTop: 6 },
+  wide: { flexDirection: "row", gap: 42, alignItems: "flex-start" },
+  column: { flex: 1, minWidth: 0 },
+  games: { gap: 10 },
+  caption: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 4 },
+  played: { color: ColorTokens.text.secondary, fontSize: 13, lineHeight: 18 },
+  topic: { fontSize: 23, lineHeight: 28, color: ColorTokens.text.primary, fontWeight: "600", marginBottom: 5 },
   statusCard: { marginTop: Spacing.md },
   leaderboardHeader: {
     flexDirection: "row",
@@ -238,7 +265,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     flexWrap: "wrap",
     gap: Spacing.sm,
-    marginTop: Spacing.xl,
+    marginTop: 0,
     marginBottom: Spacing.sm,
   },
   tabs: { flexDirection: "row", gap: Spacing.xs },
@@ -274,12 +301,6 @@ const styles = StyleSheet.create({
     borderTopColor: ColorTokens.border.divider,
   },
   leaderboardState: { color: ColorTokens.text.secondary, paddingVertical: Spacing.md },
-  topicSummary: {
-    marginTop: Spacing.md,
-    gap: Spacing.xs,
-  },
-  topicSummaryTitle: { color: ColorTokens.text.primary, fontWeight: Typography.weights.bold },
-  topicSummaryText: { color: ColorTokens.text.secondary },
 });
 
 export default WeeklyHomeScreen;

@@ -9,13 +9,8 @@ import {
   recordWeeklyScore,
 } from "../src/server/weeklyScoreStore";
 import type { WeeklyGameKind } from "../src/services/weeklyKeyResolution";
-import { getCurrentIsoWeekInfo } from "../src/utils/week";
-
-const PACK_COLLECTION: Record<WeeklyGameKind, string> = {
-  mcq: "weekly_mcq_packs",
-  match: "weekly_match_packs",
-  word: "weekly_word_packs",
-};
+import { recentWeekKeys } from "../src/utils/week";
+import { publishedOrScheduled } from "../src/services/weeklySeason";
 
 function response(body: unknown, status = 200): Response {
   return Response.json(body, {
@@ -42,15 +37,19 @@ async function loadPack(
   const index = await db.doc("weekly_index/current").get();
   const pointer = index.data() ?? {};
   const candidates = [
+    ...(weekKey === currentWeekKey ? [pointer.overrideWeekKey] : []),
     weekKey,
     ...(weekKey === currentWeekKey
-      ? [pointer.overrideWeekKey, pointer.weekKey, pointer.weekId]
+      ? [pointer.weekKey, pointer.weekId]
       : []),
   ].filter((value): value is string => typeof value === "string" && value.trim().length > 0);
 
   for (const key of [...new Set(candidates)]) {
-    const snapshot = await db.doc(`${PACK_COLLECTION[game]}/${key}`).get();
-    if (snapshot.exists) return snapshot.data() as Record<string, unknown>;
+    const pack = await publishedOrScheduled(key, game, async path => {
+      const snapshot = await db.doc(path).get();
+      return snapshot.data() ?? null;
+    });
+    if (pack) return pack;
   }
   throw new Error("weekly_content_missing");
 }
@@ -97,12 +96,9 @@ export async function POST(request: Request): Promise<Response> {
     const game = parseGame(body.game);
     const rawScore = body.score;
     const submissionId = typeof body.submissionId === "string" ? body.submissionId.trim() : "";
-    const currentWeekKey = getCurrentIsoWeekInfo().weekKey;
-    const acceptedWeekKeys = new Set(
-      Array.from({ length: 4 }, (_, offset) =>
-        getCurrentIsoWeekInfo(new Date(Date.now() - offset * 7 * 86_400_000)).weekKey,
-      ),
-    );
+    const recent = recentWeekKeys(4);
+    const currentWeekKey = recent[0];
+    const acceptedWeekKeys = new Set(recent);
     const canonicalWeekKey = typeof body.weekKey === "string" ? body.weekKey : "";
     if (!game || !acceptedWeekKeys.has(canonicalWeekKey) || !Number.isSafeInteger(rawScore)) {
       return response({ error: "invalid_submission" }, 400);

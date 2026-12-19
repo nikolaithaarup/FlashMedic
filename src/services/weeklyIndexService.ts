@@ -1,4 +1,4 @@
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, getDocFromCache } from "firebase/firestore";
 
 import { db } from "../firebase/firebase";
 import { getCurrentIsoWeekInfo } from "../utils/week";
@@ -10,6 +10,7 @@ import {
   type WeeklyIndexCurrent,
 } from "./weeklyKeyResolution";
 
+import { hasScheduledWeek, packCollection, publishedOrScheduled } from "./weeklySeason";
 export * from "./weeklyKeyResolution";
 
 export class WeeklyResolutionError extends Error {
@@ -21,9 +22,17 @@ export class WeeklyResolutionError extends Error {
   }
 }
 
+// Firestore's default read may wait for a connection before serving cache.
+function readDocument(path: string) {
+  const ref = doc(db, path);
+  return typeof navigator !== "undefined" && navigator.onLine === false
+    ? getDocFromCache(ref)
+    : getDoc(ref);
+}
+
 async function loadWeeklyIndex(): Promise<WeeklyIndexCurrent | null> {
   try {
-    const snap = await getDoc(doc(db, "weekly_index", "current"));
+    const snap = await readDocument("weekly_index/current");
     return snap.exists() ? (snap.data() as WeeklyIndexCurrent) : null;
   } catch (error) {
     console.warn(
@@ -34,11 +43,12 @@ async function loadWeeklyIndex(): Promise<WeeklyIndexCurrent | null> {
   }
 }
 
-const collectionByGame: Record<WeeklyGameKind, string> = {
-  mcq: "weekly_mcq_packs",
-  match: "weekly_match_packs",
-  word: "weekly_word_packs",
-};
+export function loadWeeklyDocument(key: string, game: WeeklyGameKind) {
+  return publishedOrScheduled(key, game, async path => {
+    const snap = await readDocument(path);
+    return snap.exists() ? snap.data() : null;
+  }, true);
+}
 
 export async function resolveWeeklyBundle(
   date = new Date(),
@@ -49,10 +59,15 @@ export async function resolveWeeklyBundle(
   let hadReadFailure = false;
 
   for (const candidate of candidates) {
-    const games = Object.keys(collectionByGame) as WeeklyGameKind[];
+    const games = Object.keys(packCollection) as WeeklyGameKind[];
+    // A scheduled date covers all three games. Their individual loaders still
+    // prefer the exact Firestore document and validate it before starting.
+    if (hasScheduledWeek(candidate.key)) {
+      return createResolvedWeeklyBundle(canonicalWeekKey, candidate, games);
+    }
     const reads = await Promise.allSettled(
       games.map((game) =>
-        getDoc(doc(db, collectionByGame[game], candidate.key)),
+        readDocument(packCollection[game] + "/" + candidate.key),
       ),
     );
     const availableGames = games.filter(

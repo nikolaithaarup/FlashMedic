@@ -6,7 +6,7 @@ import { checkResult } from "../src/features/guidedModules/course";
 
 const expectedTopics = [
   "conversion", "strength", "percentage", "dose", "volume", "dilution",
-  "infusion", "time", "drops", "oxygen", "multiStep", "errorCheck",
+  "infusion", "time", "drops", "oxygen", "multiStep", "errorCheck", "infusion",
 ];
 const generate = createDrugPracticeGenerator();
 assert.equal(drugLessons.length, expectedTopics.length);
@@ -26,6 +26,7 @@ const cases: Record<string, NumericCase> = {
   "drops-check": ["dr/min", 0, ([dropsPerMl, ml, minutes]) => dropsPerMl * ml / minutes],
   "oxygen-check": ["min", 0, ([litres, bar, reserve, flow]) => litres * (bar - reserve) / flow],
   "mixed-check": ["mL/time", 0, ([microgramsPerKg, kg, strength, minutes]) => microgramsPerKg * kg * 60 / (1000 * strength * minutes)],
+  "parkland-check": ["mL/time", 0, ([kg, pct, elapsed, given, hours]) => (3 * kg * pct / 2 - given) / (hours - elapsed)],
   "errors-verify": ["mL", 0, ([, mg, strength]) => mg / strength],
 };
 const ids = new Set<string>();
@@ -82,5 +83,5 @@ for (const [index, lesson] of drugLessons.entries()) {
     } else assert.fail("Unverified drug task " + id);
   }
 }
-assert.equal(checks, 15);
+assert.equal(checks, 16);
 console.log("Guided medication calculations passed for", drugLessons.length, "lessons,", ids.size, "steps and", checks, "checks.");

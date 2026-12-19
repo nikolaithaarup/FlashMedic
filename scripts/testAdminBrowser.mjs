@@ -1,0 +1,281 @@
+import assert from "node:assert/strict";
+import { readFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { build } from "esbuild";
+
+// Use the real RN Web screen, API client, navigation frame and auth hooks.
+// Substitute Firebase and the HTTP endpoint only inside this isolated fixture.
+async function bundle() {
+  const fonts = "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/";
+  const glyphs = await readFile(fonts + "glyphmaps/Feather.json", "utf8");
+  const ttf = (await readFile(fonts + "Fonts/Feather.ttf")).toString("base64");
+  const mock = {
+    "expo-status-bar": "export const StatusBar = () => null;",
+    "@expo/vector-icons": `
+      const icons = ${glyphs};
+      const sheet = document.createElement('style');
+      sheet.textContent = '@font-face{font-family:Feather;src:url(data:font/ttf;base64,${ttf})}';
+      document.head.append(sheet);
+      export function Feather({ name, color, size }) {
+        return <span aria-hidden style={{fontFamily:"Feather", color, fontSize:size}}>{String.fromCodePoint(icons[name])}</span>;
+      }
+    `,
+    "firebase": `
+      const listeners = new Set();
+      const listen = callback => {
+        listeners.add(callback);
+        queueMicrotask(() => { if (listeners.has(callback)) callback(auth.currentUser); });
+        return () => listeners.delete(callback);
+      };
+      export const auth = { currentUser: null, onAuthStateChanged: listen, onIdTokenChanged: listen };
+      window.signIn = (uid, guest = false) => {
+        auth.currentUser = uid ? { uid, isAnonymous:guest, getIdToken: async () => 'synthetic-' + uid } : null;
+        for (const listener of listeners) listener(auth.currentUser);
+      };
+    `,
+  };
+  const fixture = await build({
+    stdin: {
+      resolveDir: resolve("."), loader: "tsx", contents: `
+        import {createRoot} from "react-dom/client";
+        import {flushSync} from "react-dom";
+        import {AdminScreen} from "./src/features/admin/AdminScreen";
+        import {useAdminAccess} from "./src/features/admin/useAdminAccess";
+        import {DesktopShell} from "./src/ui/DesktopShell";
+        const root = createRoot(document.getElementById("root"));
+        function Harness({ owner }) {
+          const access = useAdminAccess(owner);
+          return <>
+            <span data-testid="access" hidden>{access}</span>
+            <DesktopShell enabled active="settings" onNavigate={() => {}}>
+              {access === "allowed" && <AdminScreen owner={owner} onBack={() => {}} />}
+            </DesktopShell>
+          </>;
+        }
+        window.show = (owner) => flushSync(() => root.render(<Harness owner={owner} />));
+        window.show(null);
+      `,
+    },
+    bundle: true, write: false, format: "iife", platform: "browser", jsx: "automatic",
+    resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".json"],
+    loader: { ".js": "jsx", ".png": "dataurl" },
+    define: { "process.env": JSON.stringify({ NODE_ENV: "production" }), __DEV__: "false" },
+    alias: { "react-native": "react-native-web" },
+    plugins: [{
+      name: "no-network-admin",
+      setup(builder) {
+        builder.onResolve({ filter: /firebase\/firebase$/ }, () => ({ path: "firebase", namespace: "mock" }));
+        builder.onResolve({ filter: /^(@expo\/vector-icons|expo-status-bar)$/ }, ({path}) => ({ path, namespace: "mock" }));
+        builder.onLoad({ filter: /.*/, namespace: "mock" }, ({path}) => ({ contents: mock[path], loader: "jsx", resolveDir: resolve(".") }));
+      },
+    }],
+  });
+  return fixture.outputFiles[0].text;
+}
+
+const generatedAt = "2026-12-19T13:15:00Z";
+const accounts = Array.from({ length: 10 }, (_, index) => ({
+  name: index === 1 ? null : "Testperson " + (index + 1),
+  email: index === 2 ? "ekstra-lang-epost-adresse.til-test-af-layout-og-ombrydning@example.invalid" : "test" + (index + 1) + "@example.invalid",
+  createdAt: generatedAt, lastSignInAt: index === 2 ? null : generatedAt, disabled: index === 4,
+}));
+const info = {
+  generatedAt, accounts: { registered: 10, likelyAnonymous: 901, unknown: 2, disabled: 1, newRegistered30d: 3, signedInRegistered30d: 8, partial: false },
+  activity: { drug: 320, ekg: 200, vgas: 120, flashcards: 28110, cases: null },
+  weeks: [51, 50, 49, 48].map((n, i) => ({ weekKey: "2026-W" + n, participants: 15 + i, submissions: 23 + i })),
+  supportNew: 0,
+};
+const history = [
+  { title: "Luftveje", participants: 1, submissions: 2, legacy: 1, state: "recorded" },
+  { title: "ABCDE", participants: 0, submissions: 0, legacy: 0, state: "none" },
+  { title: "Kredsløb", participants: null, submissions: null, legacy: 3, state: "legacy" },
+  { title: null, participants: null, submissions: null, legacy: null, state: "missing" },
+  { title: "Observationer", participants: null, submissions: null, legacy: null, state: "unavailable" },
+  { title: "Fra observation til vurdering af den tilskadekomne patient", participants: 15, submissions: 17, legacy: 0, state: "recorded" },
+  { title: "Transport", participants: 4, submissions: 5, legacy: 0, state: "recorded" },
+].map((row, i) => ({ ...row, weekKey: "2026-W" + (50 - i) }));
+
+export async function assertAdminBrowser(browser) {
+  const script = await bundle();
+  const url = "https://admin-fixture.invalid/";
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    const context = await browser.newContext({ viewport, hasTouch: viewport.width < 700, serviceWorkers: "block" });
+    const page = await context.newPage();
+    page.setDefaultTimeout(7500);
+    const errors = [], events = [];
+    let mode = "normal";
+    let release, markStarted;
+    const pending = new Promise(resolve => { release = resolve; });
+    const started = new Promise(resolve => { markStarted = resolve; });
+    page.on("pageerror", error => errors.push(error.message));
+    await context.route("**/*", async route => {
+      const request = route.request();
+      if (request.url() === url) return route.fulfill({ contentType: "text/html",
+        body: '<!doctype html><html lang="da"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}#root{display:flex;flex-direction:column;height:100dvh}</style></head><body><div id="root"></div></body></html>' });
+      if (request.url() !== url + "api/admin" || request.method() !== "POST") {
+        errors.push(request.url());
+        return route.abort();
+      }
+      const body = request.postDataJSON();
+      const token = request.headers().authorization;
+      events.push({ body, token });
+      const reply = (json, status = 200) => route.fulfill({ json, status });
+      if (token !== "Bearer synthetic-owner" || mode === "revoked") return reply({ error: "forbidden" }, 403);
+      if (body.operation === "capability") return reply({ allowed: true });
+      if (mode === "error") return reply({ error: "unavailable" }, 503);
+      if (mode === "delayed") { markStarted(); await pending; }
+      if (body.operation === "overview") return reply(mode === "partial" ? { ...info, accounts: { ...info.accounts, partial: true } } : info);
+      if (body.operation === "history") {
+        assert.deepEqual(Object.keys(body).sort(), ["operation", "page"]);
+        const from = (body.page - 1) * 6;
+        const weeks = mode === "empty" ? [] : history.slice(from, from + 6);
+        if (mode === "refreshed") weeks[0] = { ...weeks[0], title: "Transport og overlevering" };
+        if (mode === "invalid") weeks[0] = { ...weeks[0], state: "unavailable", participants: 0, submissions: 0 };
+        return reply({ generatedAt, page: body.page, pageSize: 6, total: mode === "empty" ? 0 : history.length, weeks });
+      }
+      assert.equal(body.operation, "users");
+      const list = accounts.filter(user => user.email.includes(body.query) || user.name?.includes(body.query));
+      const from = (body.page - 1) * 6;
+      return reply({ generatedAt, page: body.page, pageSize: 6, total: list.length, partial: false, users: list.slice(from, from + 6) });
+    });
+    try {
+      await page.goto(url);
+      await page.addScriptTag({ content: script });
+      const access = expected => page.waitForFunction(value =>
+        document.querySelector('[data-testid="access"]')?.textContent === value, expected);
+      const button = name => page.getByRole("button", { name, exact: true });
+      const screenshot = async area => {
+        await page.evaluate(() => document.fonts.ready);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+        const layout = await page.getByTestId("admin-screen").boundingBox();
+        assert.ok(layout.x >= 0 && layout.x + layout.width <= viewport.width + 1);
+        for (const name of ["Overblik", "Brugere", "Aktivitet", "Historik"]) {
+          const tab = page.getByRole("button", { name: new RegExp("^" + name) });
+          assert.ok(await tab.evaluate(node => node.scrollWidth <= node.clientWidth + 1), name + " tab overflow");
+        }
+        await mkdir("artifacts", { recursive: true });
+        await page.screenshot({ path: "artifacts/admin-" + viewport.width + "-" + area + ".png" });
+      };
+      await access("denied");
+      await page.evaluate(() => { window.signIn("guest", true); window.show("guest"); });
+      await access("denied");
+      assert.deepEqual(events, []);
+      await page.evaluate(() => { window.signIn("learner"); window.show("learner"); });
+      await access("denied");
+      assert.ok(events.every(e => e.body.operation === "capability"));
+      await page.evaluate(() => { window.signIn("owner"); window.show("owner"); });
+      await access("allowed");
+      await page.getByText("901", { exact: true }).waitFor();
+      await screenshot("overview");
+      await button("Aktivitet").focus();
+      await page.keyboard.press("Enter");
+      await page.getByText("51 / 2026", { exact: true }).waitFor();
+      await page.getByText(/Enkelte tal kunne/).waitFor();
+      await screenshot("activity");
+      assert.ok(!events.some(e => e.body.operation === "history"));
+      await button("Historik").click();
+      const archive = n => page.getByTestId("admin-week-2026-W" + n);
+      await archive(50).waitFor();
+      await page.getByText("1–6 af 7", { exact: true }).waitFor();
+      assert.ok(await button("Forrige side").isDisabled());
+      await screenshot("history");
+      if (viewport.width >= 740) {
+        assert.deepEqual(await archive(50).locator(":scope > div").allTextContents(), ["Uge 50 · Luftveje", "1", "2", "1"]);
+        assert.equal(await archive(49).getByText("0", { exact: true }).count(), 3);
+        assert.equal(await archive(48).getByText("–", { exact: true }).count(), 2);
+        await archive(48).getByText("Kun ældre resultater", { exact: true }).waitFor();
+      } else {
+        await archive(50).getByText("1 deltager · 2 indsendelser").waitFor();
+        await archive(49).getByText("0 deltagere · 0 indsendelser").waitFor();
+        await archive(48).getByText("Kun ældre resultater · 3").waitFor();
+      }
+      await archive(47).getByText("Mangler i arkivet").waitFor();
+      await archive(46).getByText("Tal kan ikke bekræftes").waitFor();
+      for (const week of [48, 47, 46]) assert.doesNotMatch(await archive(week).innerText(), /\b0\b/);
+      await button("Næste side").click();
+      await archive(44).waitFor();
+      assert.ok(await button("Næste side").isDisabled());
+      assert.deepEqual(events.at(-1).body, { operation: "history", page: 2 });
+      mode = "refreshed";
+      await button("Opdater oplysninger").click();
+      await archive(44).getByText(/Transport og overlevering/).waitFor();
+      assert.deepEqual(events.at(-1).body, { operation: "history", page: 2 });
+      mode = "normal";
+      await button("Forrige side").click();
+      await archive(50).waitFor();
+      mode = "invalid";
+      await button("Opdater oplysninger").click();
+      await button("Prøv igen").waitFor();
+      assert.equal(await archive(50).count(), 0);
+      mode = "empty";
+      await button("Prøv igen").click();
+      await page.getByText("Ingen afsluttede uger").waitFor();
+      assert.ok(await button("Næste side").isDisabled());
+      mode = "normal";
+      await button("Brugere").click();
+      await button("Vis konto for Testperson 3").waitFor();
+      await screenshot("users");
+      await button("Vis konto for Testperson 3").click();
+      const dialog = page.getByTestId("admin-account-detail");
+      await dialog.getByText(accounts[2].email, { exact: true }).waitFor();
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await button("Næste side").click();
+      await button("Vis konto for Testperson 7").waitFor();
+      const search = page.getByTestId("admin-search");
+      await search.fill("test4@");
+      await search.press("Enter");
+      await button("Vis konto for Testperson 4").waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Vis konto for/ }).count(), 1);
+      await button("Historik").click();
+      await archive(50).waitFor();
+      assert.deepEqual(events.at(-1).body, { operation: "history", page: 1 });
+      await button("Brugere").click();
+      await button("Vis konto for Testperson 4").waitFor();
+      assert.equal(await search.inputValue(), "test4@");
+      await button("Ryd søgning").click();
+      await button("Vis konto for Testperson 1").waitFor();
+      mode = "error";
+      await button("Opdater oplysninger").click();
+      await button("Prøv igen").waitFor();
+      assert.ok(!(await page.locator("body").textContent()).includes("test1@example.invalid"));
+      mode = "normal";
+      await button("Prøv igen").click();
+      await button("Vis konto for Testperson 1").waitFor();
+      mode = "partial";
+      await button("Overblik").click();
+      await page.getByText(/Ufuldstændig optælling/).waitFor();
+      mode = "delayed";
+      await button("Brugere").click();
+      await started;
+      await page.evaluate(() => { window.signIn("learner"); window.show("learner"); });
+      mode = "normal";
+      release();
+      await access("denied");
+      assert.equal(await page.getByTestId("admin-screen").count(), 0);
+      assert.ok(events.filter(e => e.token !== "Bearer synthetic-owner").every(e => e.body.operation === "capability"));
+      await page.evaluate(() => { window.signIn("owner"); window.show("owner"); });
+      await page.getByText("901", { exact: true }).waitFor();
+      await button("Historik").click();
+      await archive(50).waitFor();
+      mode = "revoked";
+      await button("Opdater oplysninger").click();
+      await access("denied");
+      assert.equal(await page.getByTestId("admin-screen").count(), 0);
+      assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+      assert.deepEqual(errors, []);
+      console.log("Admin browser passed", browser.browserType().name(), viewport.width,
+        "synthetic access, account switching, revocation, metrics, history, refresh, search, pagination and recovery");
+    } catch (error) {
+      console.error(errors, (await page.locator("body").innerText()).slice(0, 1000));
+      throw error;
+    } finally { release(); await context.close(); }
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+  try { await assertAdminBrowser(browser); } finally { await browser.close(); }
+}

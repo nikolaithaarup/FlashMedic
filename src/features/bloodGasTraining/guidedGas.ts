@@ -1,5 +1,7 @@
+import { crp, row, venous, type GasChart } from "./gasReferences";
 import type { GuidedLesson } from "../guidedModules/types";
 import { acidBaseMethodSteps, venousLimitations } from "./bloodGasTheoryContent";
+export type { GasChart } from "./gasReferences";
 
 // The original method is now the backbone of the lessons. Keep its order in
 // one place, without showing the numbering twice in the player.
@@ -34,37 +36,6 @@ const sources = {
 };
 const basics = [sources.ranges, sources.sample, sources.status, sources.patterns];
 
-const measurements = {
-  ph: ["pH", "", "7,30–7,43"],
-  pco2: ["pCO₂", "kPa", "5,1–7,7"],
-  hco3: ["HCO₃⁻", "mmol/L", "22–30"],
-  be: ["BE", "mmol/L", "−2 til +4,5"],
-  lactate: ["Laktat", "mmol/L", "0,4–2,0"],
-  sodium: ["Na⁺", "mmol/L", "137–145"],
-  potassium: ["K⁺", "mmol/L", "3,5–4,4"],
-  glucose: ["Glukose", "mmol/L", "3,0–7,8"],
-  crp: ["CRP", "mg/L", "< 5"],
-} as const;
-type Analyte = keyof typeof measurements;
-function row(id: Analyte, value: string) {
-  const [label, unit, range] = measurements[id];
-  return { id, label, value, unit, range };
-}
-
-export type GasChart = {
-  sample: string;
-  rows: ReturnType<typeof row>[];
-  focus?: Analyte[];
-  /** A partially read slip shows the labels but withholds later results. */
-  reveal?: number;
-};
-
-function venous(code: string, ph: string, co2: string, bicarbonate: string, be: string): GasChart {
-  return {
-    sample: code + " · Perifert veneblod",
-    rows: [row("ph", ph), row("pco2", co2), row("hco3", bicarbonate), row("be", be)],
-  };
-}
 const caseA = venous("A", "7,22", "4,0", "12", "−16");
 const caseB = venous("B", "7,24", "8,2", "26", "−1");
 const diabetes: GasChart = { sample: "A · Venøst plasma, ikke fastende", rows: [row("glucose", "24")] };
@@ -72,10 +43,6 @@ const electrolytes: GasChart = {
   sample: "G · Venøst plasma, ikke fastende",
   rows: [row("sodium", "130"), row("potassium", "5,9"), row("glucose", "5,0")],
 };
-function crp(code: string, value: string): GasChart {
-  return { sample: code + " · Venøst plasma · Separat CRP", rows: [row("crp", value)] };
-}
-
 export const gasLessons: GuidedLesson[] = [
   {
     id: "gas-sample", title: "Hvilken prøve ser du på?",
@@ -212,7 +179,7 @@ export const gasLessons: GuidedLesson[] = [
         check: {
           id: "gas-directions", kind: "classify", prompt: "Hvor forventer du, at værdierne ligger i dette enkle eksempel?",
           items: [{ id: "ph", text: "pH" }, { id: "pco2", text: "pCO₂" }, { id: "be", text: "BE" }],
-          categories: [{ id: "low", text: "Lav" }, { id: "reference", text: "I normalområdet" }, { id: "high", text: "Høj" }],
+          categories: [{ id: "low", text: "Lav" }, { id: "reference", text: "I intervallet" }, { id: "high", text: "Høj" }],
           correct: { ph: "low", pco2: "high", be: "reference" },
           explanation: "Ved ophobning af CO₂ stiger pCO₂, og pH falder. I dette eksempel er BE stadig i referenceintervallet. Varighed og andre processer kan ændre billedet.",
         },

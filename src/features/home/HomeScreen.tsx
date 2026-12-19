@@ -47,6 +47,7 @@ type HomeScreenProps = {
   classLabel: string;
   appLogo: any;
   onOpenProfile: () => void;
+  onOpenAdmin?: () => void;
   onOpenWeeklyHome: () => void;
   onOpenWeeklyDev?: () => void;
   onOpenTheory?: () => void;
@@ -74,6 +75,7 @@ export default function HomeScreen({
   profileNickname,
   profileIsAnonymous,
   onOpenProfile,
+  onOpenAdmin,
   onOpenWeeklyHome,
   onOpenWeeklyDev,
   onOpenTheory,
@@ -172,6 +174,12 @@ export default function HomeScreen({
           showsVerticalScrollIndicator={false}
         >
           <View style={[styles.hero, desktop && styles.desktopHero]}>
+            {onOpenAdmin && <Pressable testID="flash-home-admin" accessibilityRole="button"
+              accessibilityLabel="Åbn administration" onPress={onOpenAdmin} hitSlop={Spacing.sm}
+              style={({ pressed }) => [styles.profileButton, styles.adminButton, pressed && styles.profilePressed]}>
+              <Feather name="shield" size={20} color={ColorTokens.accent.focus} />
+              {desktop && <Text style={styles.adminText}>Admin</Text>}
+            </Pressable>}
             <Pressable
               accessibilityLabel={`Åbn profil for ${profileNickname ?? "Profil"}`}
               accessibilityRole="button"
@@ -330,6 +338,8 @@ const styles = StyleSheet.create({
     borderColor: ColorTokens.border.default,
     backgroundColor: ColorTokens.surface.inverse,
   },
+  adminButton: { left: 0, right: undefined, width: "auto", minWidth: 44, minHeight: 44, flexDirection: "row", gap: 7, paddingHorizontal: 10 },
+  adminText: { color: ColorTokens.text.primary, fontSize: 15, fontWeight: "600" },
   profilePressed: {
     opacity: Interaction.pressedOpacity,
     transform: [{ scale: Interaction.controlPressedScale }],

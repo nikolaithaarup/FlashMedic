@@ -1,8 +1,7 @@
 // src/services/weeklyMatchService.ts
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase/firebase";
 import {
   createDirectWeeklyBundle,
+  loadWeeklyDocument,
   resolveWeeklyBundle,
   type ResolvedWeeklyBundle,
 } from "./weeklyIndexService";
@@ -53,11 +52,9 @@ export async function loadMatchPackByWeekKey(
   pack: WeeklyMatchPack;
   resolution: ResolvedWeeklyBundle;
 } | null> {
-  const ref = doc(db, "weekly_match_packs", weekKey);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return null;
+  const data = await loadWeeklyDocument(weekKey, "match");
+  if (!data) return null;
 
-  const data = snap.data() as any;
 
   const rawRounds = Array.isArray(data?.rounds) ? data.rounds : [];
   const rounds = rawRounds.map((r: any, idx: number) =>

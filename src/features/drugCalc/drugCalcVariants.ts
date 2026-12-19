@@ -1,3 +1,4 @@
+import { modifiedParklandRule, parklandExample } from "./modifiedParkland";
 import type { DrugCalcQuestion, DrugCalcTopic } from './drugCalcContent';
 import {syringeSpec,snapVolume,type SyringeSpec} from './syringeGeometry';
 export type DrugField={label:string;unit:string;answer:number;decimals:number;tolerance:number};
@@ -151,9 +152,9 @@ export function generateDrugVariant(topic:DrugCalcTopic,id:number):DrugCalcQuest
  const form=family;
  if(form<5){
   const weight=pick([60,70,80,90]),tbsa=pick([20,25,30,35]);
-  const total=3*weight*tbsa,first=total/2,given=pick([250,500,750]);
+  const {total,first}=parklandExample(weight,tbsa),given=pick([250,500,750]);
   const intro='Patienten vejer '+weight+' kg og har forbrændinger på '+tbsa+' % af kropsoverfladen.';
-  const rule='I denne øvelse bruges modificeret Parkland med 3 mL × kg × forbrændt procent på 24 timer. Halvdelen regnes til de første 8 timer efter skaden. Lokale instrukser kan afvige.';
+  const rule=modifiedParklandRule;
   const firstStep='3 × '+weight+' × '+tbsa+' = '+total+' mL på 24 timer';
   const check='Formlen giver et estimat. Væskebehandlingen tilpasses patienten.';
   if(form===0)return s({text:intro+' '+rule+' Hvor mange mL Ringer-laktat er det beregnede behov det første døgn?',fields:[field('Væskebehov','mL',total,0)],formula:'24-timers volumen = 3 × kg × procent',steps:[firstStep],pitfall:'Brug procenttallet, fx 25 og ikke 0,25.',check});

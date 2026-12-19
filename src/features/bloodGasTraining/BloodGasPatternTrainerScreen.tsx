@@ -1,3 +1,4 @@
+import { gasReference } from "./gasReferences";
 import { practiceOrder } from "./practiceOrder";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
@@ -29,9 +30,6 @@ import {
 
 type Props = { related?: string[]; backLabel?: string; onBack: () => void; onResult?: (correct: number, total: number) => void };
 type FeedbackSection = "learning" | "pitfall" | "ambulance" | "limitation";
-const choices = valueDirectionOptions.filter(
-  (option) => option.id !== "not-assessed",
-);
 const labels = Object.fromEntries(
   valueDirectionOptions.map((option) => [option.id, option.label]),
 ) as Record<BloodGasValueDirection, string>;
@@ -171,7 +169,7 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
         onBack={onBack}
       />
       <NoticeCard title="Til faglig træning" tone="info">
-        Brug resultatet som træning og ikke som grundlag for patientbehandling.
+        Forudsig, hvor værdien ligger i forhold til intervallet. Vælg »Usikker«, hvis oplysningerne ikke peger i én retning. Alle cases er fiktive.
       </NoticeCard>
       <Card variant="flat" style={styles.caseCard}>
         <View style={styles.badges}>
@@ -196,10 +194,10 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
             >
               <View style={styles.valueHeader}>
                 <Text style={styles.valueLabel}>{item.label}</Text>
-                <Text style={styles.unit}>{item.unit}</Text>
               </View>
+              <Text style={styles.unit}>{gasReference(item.analyteId)}</Text>
               <View style={styles.options}>
-                {choices.map((option) => (
+                {valueDirectionOptions.map((option) => (
                   <Pressable
                     key={option.id}
                     accessibilityRole="radio"
@@ -243,19 +241,16 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
                       correct ? styles.correct : styles.incorrect,
                     ]}
                   >
-                    {correct
+                    {selected === item.expectedDirection
                       ? "Korrekt"
-                      : `Ikke helt · forventet: ${labels[item.expectedDirection]}`}
+                      : `${correct ? "Også et muligt svar" : "Ikke helt"} · Bedste bud er »${labels[item.expectedDirection]}«`}
                   </Text>
                   {currentCase.acceptedAlternatives?.[item.analyteId]
                     ?.length ? (
                     <Text style={styles.alternatives}>
                       {currentCase.acceptedAlternatives[item.analyteId]
-                        .map(
-                          (direction) =>
-                            `${labels[direction]} kan også være rimeligt i denne case.`,
-                        )
-                        .join(" ")}
+                        .map((direction) => `»${labels[direction]}«`)
+                        .join(" og ")} tæller også som rigtigt.
                     </Text>
                   ) : null}
                   <Text style={styles.body}>{item.explanation}</Text>

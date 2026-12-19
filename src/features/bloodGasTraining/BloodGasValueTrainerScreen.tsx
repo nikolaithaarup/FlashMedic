@@ -1,3 +1,4 @@
+import { gasReference } from "./gasReferences";
 import { practiceOrder } from "./practiceOrder";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
@@ -24,7 +25,7 @@ import {
   patternOptions,
   phStatusOptions,
   primaryProcessOptions,
-  valueDirectionOptions,
+  measuredDirectionOptions,
   type BloodGasPatternId,
   type BloodGasPhStatus,
   type BloodGasPrimaryProcess,
@@ -107,7 +108,7 @@ function ChoiceGroup<T extends string>({
         >
           {correct
             ? "Det passer"
-            : `Se især: ${options.find((item) => item.id === expected)?.label}`}
+            : `Bedste svar · ${options.find((item) => item.id === expected)?.label}`}
         </Text>
       ) : null}
     </Card>
@@ -249,12 +250,12 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
       />
 
       <NoticeCard title="Til faglig træning" tone="info">
-        Fiktive cases. Intervallerne kan afvige fra teoriens udskrift. Brug aldrig opgaverne til patientbehandling.
+        Sammenlign hvert tal med intervallet under det. Tallene er fiktive. Brug lokale grænser i praksis.
       </NoticeCard>
 
       <Card variant="flat" style={styles.caseCard}>
         <View style={styles.badgeRow}>
-          <Text style={styles.badge}>Venøs prøve</Text>
+          <Text style={styles.badge}>Veneblod · voksen</Text>
           <Text style={styles.badge}>{levelLabels[currentCase.level]}</Text>
         </View>
         <Text style={styles.caseTitle}>{`VGAS-case ${caseIndex + 1}`}</Text>
@@ -294,8 +295,9 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
                   {value.value} {value.unit}
                 </Text>
               </View>
+              <Text style={styles.reference}>{gasReference(value.analyteId)}</Text>
               <View style={styles.compactOptions}>
-                {valueDirectionOptions.map((option) => (
+                {measuredDirectionOptions.map((option) => (
                   <Pressable
                     accessibilityRole="radio"
                     accessibilityLabel={`${value.label}: ${option.label}`}
@@ -324,7 +326,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
                         selected === option.id && styles.optionTextSelected,
                       ]}
                     >
-                      {option.label}
+                      {selected === option.id ? `✓ ${option.label}` : option.label}
                     </Text>
                   </Pressable>
                 ))}
@@ -338,7 +340,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
                 >
                   {correct
                     ? "Korrekt retning"
-                    : `Forventet: ${valueDirectionOptions.find((item) => item.id === currentCase.expected.valueDirections[value.analyteId])?.label}`}
+                    : `Korrekt svar · ${measuredDirectionOptions.find((item) => item.id === currentCase.expected.valueDirections[value.analyteId])?.label}`}
                   {value.note ? ` · ${value.note}` : ""}
                 </Text>
               ) : null}
@@ -357,7 +359,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
         onSelect={setPhStatus}
       />
       <ChoiceGroup
-        label="3. Overvejende påvirkning"
+        label="3. Hvad påvirker syre-base-balancen?"
         options={primaryProcessOptions}
         selected={primaryProcess}
         expected={currentCase.expected.primaryProcess}
@@ -366,7 +368,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
         onSelect={setPrimaryProcess}
       />
       <ChoiceGroup
-        label="4. Mønsteret der passer bedst"
+        label="4. Hvilket samlet mønster passer bedst?"
         options={patternOptions}
         selected={patternId}
         expected={currentCase.expected.patternId}
@@ -392,7 +394,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
       {checked ? (
         <View style={styles.feedbackSection} testID="blood-gas-feedback">
           <NoticeCard title="Samlet vurdering" tone="info">
-            {`Mønsteret der passer bedst: ${patternOptions.find((option) => option.id === currentCase.expected.patternId)?.label}. ${currentCase.keyAbnormalities.join(" · ")}. ${currentCase.limitation}`}
+            {`${patternOptions.find((option) => option.id === currentCase.expected.patternId)?.label}. ${currentCase.keyAbnormalities.join(" · ")}. ${currentCase.limitation}`}
           </NoticeCard>
           <FeedbackAccordion
             id="reasoning"
@@ -506,6 +508,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
   },
   valueCard: { gap: Spacing.sm, paddingVertical: Spacing.sm },
+  reference: { color: ColorTokens.text.secondary, fontSize: 13, lineHeight: 18 },
   valueHeader: {
     flexDirection: "row",
     alignItems: "baseline",
@@ -554,6 +557,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   compactOptionText: {
+    textAlign: "center",
     color: ColorTokens.text.secondary,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,

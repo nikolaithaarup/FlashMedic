@@ -1,8 +1,7 @@
 // src/services/weeklyWordService.ts
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase/firebase";
 import {
   createDirectWeeklyBundle,
+  loadWeeklyDocument,
   resolveWeeklyBundle,
   type ResolvedWeeklyBundle,
 } from "./weeklyIndexService";
@@ -127,11 +126,9 @@ export async function loadWordPackByWeekKey(
   pack: WeeklyWordPack;
   resolution: ResolvedWeeklyBundle;
 } | null> {
-  const ref = doc(db, "weekly_word_packs", weekKey);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return null;
+  const data = await loadWeeklyDocument(weekKey, "word");
+  if (!data) return null;
 
-  const data = snap.data() as any;
   const pack = extractWordPack(data, weekKey);
   const issues = validateWeeklyWordPack(pack);
   if (issues.length) throw new WeeklyPackValidationError("Word", issues);

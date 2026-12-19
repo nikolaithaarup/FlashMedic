@@ -52,6 +52,8 @@ import { WeeklyMcqScreen } from "../src/features/weekly/WeeklyMcqScreen";
 import { WeeklyWordScreen } from "../src/features/weekly/WeeklyWordScreen";
 
 import { DrugCalcTrainingScreen } from "../src/features/drugCalc/DrugCalcTrainingScreen";
+import { AdminScreen } from "../src/features/admin/AdminScreen";
+import { useAdminAccess } from "../src/features/admin/useAdminAccess";
 import { GuidedModule } from "../src/features/guidedModules/GuidedModule";
 import { lessonQuery, moduleLessonFromHash, routeLesson } from "../src/features/guidedModules/navigation";
 import type { GuidedLesson } from "../src/features/guidedModules/types";
@@ -113,6 +115,7 @@ type Screen =
   | "examSummary"
   | "stats"
   | "profile"
+  | "admin"
   | "weeklyDev"
   | "weeklyHome"
   | "weeklyMcq"
@@ -125,11 +128,15 @@ type Screen =
   | "ekgImageDrill"
   | "bloodGasTrainingHome"
   | "bloodGasLearn"
+  | "bloodGasRound"
+  | "bloodGasFinal"
   | "bloodGasReference"
   | "bloodGasValueTrainer"
   | "bloodGasPatternTrainer"
   | "drugCalcHome"
   | "drugCalcLearn"
+  | "drugCalcRound"
+  | "drugCalcFinal"
   | "drugCalcTraining"
   | "drugCalcPractice"
   | "drugCalcTheory"
@@ -145,6 +152,7 @@ const SCREEN_PATHS: Record<Screen, string> = {
   examSummary: "/#/flashcards/results",
   stats: "/#/stats",
   profile: "/#/profile",
+  admin: "/#/admin",
   weeklyDev: "/#/weekly/dev",
   weeklyHome: "/#/weekly",
   weeklyMcq: "/#/weekly/mcq",
@@ -157,11 +165,15 @@ const SCREEN_PATHS: Record<Screen, string> = {
   ekgImageDrill: "/#/ekg/images",
   bloodGasTrainingHome: "/#/vgas",
   bloodGasLearn: "/#/vgas/learn",
+  bloodGasRound: "/#/vgas/round",
+  bloodGasFinal: "/#/vgas/simulation",
   bloodGasReference: "/#/vgas/reference",
   bloodGasValueTrainer: "/#/vgas/values",
   bloodGasPatternTrainer: "/#/vgas/patterns",
   drugCalcHome: "/#/drug-calculation",
   drugCalcLearn: "/#/drug-calculation/learn",
+  drugCalcRound: "/#/drug-calculation/round",
+  drugCalcFinal: "/#/drug-calculation/simulation",
   drugCalcTraining: "/#/drug-calculation/train",
   drugCalcPractice: "/#/drug-calculation/practice",
   drugCalcTheory: "/#/drug-calculation/theory",
@@ -181,17 +193,17 @@ function desktopDestination(screen: Screen): DesktopDestination {
   if (screen.startsWith("bloodGas")) return "vgas";
   if (screen.startsWith("drugCalc")) return "drug";
   if (screen.startsWith("weekly")) return "challenges";
-  return ({ theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
+  return ({ admin: "settings", theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
 }
-const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["quiz", "examSummary", "drugCalcLearn", "bloodGasLearn", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
+const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["drugCalcRound", "drugCalcFinal", "bloodGasRound", "bloodGasFinal", "quiz", "examSummary", "drugCalcLearn", "bloodGasLearn", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
 const PATH_SCREENS = new Map(
   Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen as Screen]),
 );
 
 function validLessonScreen(screen: Screen, hash: string): Screen {
-  if (screen === "drugCalcLearn" && !moduleLessonFromHash(screen, hash)) return "drugCalcHome";
-  if (screen === "bloodGasLearn" && !moduleLessonFromHash(screen, hash)) return "bloodGasTrainingHome";
+  if ((screen === "drugCalcLearn" || screen === "drugCalcRound") && !moduleLessonFromHash(screen, hash)) return "drugCalcHome";
+  if ((screen === "bloodGasLearn" || screen === "bloodGasRound") && !moduleLessonFromHash(screen, hash)) return "bloodGasTrainingHome";
   return screen;
 }
 
@@ -418,6 +430,16 @@ export default function Index() {
   const [trainingMode, setTrainingMode] = useState<FlashcardTrainingMode>("normal");
   const quizOwner = useRef<string | null>(null);
   const trainingOwner = profile ? (profile.userId ?? "local-guest") : null;
+  const signedInOwner = profile?.isAnonymous === false ? profile.userId : null;
+  const adminAccess = useAdminAccess(signedInOwner);
+  useEffect(() => {
+    if (screen !== "admin" || !profileBootstrapReady || !profile || adminAccess !== "denied") return;
+    if (Platform.OS === "web" && historyReadyRef.current) {
+      window.history.replaceState({ flashMedic: true, screen: "home", depth: historyDepthRef.current }, "", SCREEN_PATHS.home);
+    }
+    setScreen("home");
+  }, [screen, profileBootstrapReady, profile, adminAccess]);
+  const openAdmin = adminAccess === "allowed" && signedInOwner ? () => setScreen("admin") : undefined;
   // Keep local guided progress per owner. The unapproved cloud rule rollout
   // remains separate; only the protected preview may attach its listener.
   const syncLearning = useMemo(() => learningConnector(auth, db), []);
@@ -575,6 +597,7 @@ export default function Index() {
         switch (screen) {
           case "flashcardsHome":
           case "stats":
+          case "admin":
           case "profile":
           case "contact":
           case "weeklyHome":
@@ -593,6 +616,10 @@ export default function Index() {
           case "drugCalcPractice":
             setScreen(moduleLesson ? "drugCalcLearn" : "drugCalcTraining");
             return true;
+          case "drugCalcRound":
+            setScreen("drugCalcLearn");
+            return true;
+          case "drugCalcFinal":
           case "drugCalcTraining":
           case "drugCalcLearn":
           case "drugCalcTheory":
@@ -606,6 +633,10 @@ export default function Index() {
           case "bloodGasPatternTrainer":
             setScreen(moduleLesson ? "bloodGasLearn" : "bloodGasTrainingHome");
             return true;
+          case "bloodGasRound":
+            setScreen("bloodGasLearn");
+            return true;
+          case "bloodGasFinal":
           case "bloodGasLearn":
           case "bloodGasReference":
             setScreen("bloodGasTrainingHome");
@@ -1539,9 +1570,14 @@ export default function Index() {
     );
   }
 
+  if (screen === "admin" && adminAccess === "checking") return <StartupSplash />;
+  if (screen === "admin" && signedInOwner && adminAccess === "allowed") {
+    return <AdminScreen key={signedInOwner} owner={signedInOwner} onBack={() => leaveModule("home")} />;
+  }
   if (screen === "profile") {
     return (
       <ProfileScreen
+        onOpenAdmin={openAdmin}
         footer={<HomeBottomBar active="profile" onSelect={setScreen}/>}
         headingFont={headingFont}
         subtitleFont={subtitleFont}
@@ -1565,19 +1601,28 @@ export default function Index() {
     return <PatientCasesScreen key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
   }
 
-  if (trainingOwner && (screen === "drugCalcHome" || screen === "drugCalcLearn" ||
-      screen === "bloodGasTrainingHome" || screen === "bloodGasLearn")) {
-    const drug = screen === "drugCalcHome" || screen === "drugCalcLearn";
-    const playing = screen === "drugCalcLearn" || screen === "bloodGasLearn";
+  if (trainingOwner && (screen === "drugCalcHome" || screen === "drugCalcLearn" || screen === "drugCalcRound" ||
+      screen === "drugCalcFinal" || screen === "bloodGasTrainingHome" || screen === "bloodGasLearn" ||
+      screen === "bloodGasRound" || screen === "bloodGasFinal")) {
+    const drug = screen.startsWith("drugCalc");
+    const mode = screen.endsWith("Round") ? "round" : screen.endsWith("Final") ? "final" : "learn";
+    const landing = screen === "drugCalcHome" || screen === "bloodGasTrainingHome";
+    const home = drug ? "drugCalcHome" : "bloodGasTrainingHome";
+    const learn = drug ? "drugCalcLearn" : "bloodGasLearn";
     const openGasTrainer = (target: "bloodGasValueTrainer" | "bloodGasPatternTrainer") => {
       setNativeLessonId(null);
       setScreen(target);
     };
-    return <GuidedModule key={trainingOwner + (drug ? ":drug" : ":vgas")} owner={trainingOwner} lesson={moduleLesson}
-      onBack={() => leaveModule(playing ? drug ? "drugCalcHome" : "bloodGasTrainingHome" : "home")}
-      onLearn={lesson => openModuleRoute(drug ? "drugCalcLearn" : "bloodGasLearn", lesson, playing)}
+    return <GuidedModule key={trainingOwner + (drug ? ":drug" : ":vgas")} owner={trainingOwner}
+      signedIn={!!signedInOwner} mode={mode} lesson={moduleLesson}
+      onBack={() => mode === "round" && moduleLesson ? openModuleRoute(learn, moduleLesson, true) : leaveModule(landing ? "home" : home)}
+      onLearn={lesson => openModuleRoute(learn, lesson, !landing)}
+      onRound={lesson => openModuleRoute(drug ? "drugCalcRound" : "bloodGasRound", lesson, !landing)}
+      onSimulation={() => openModuleRoute(drug ? "drugCalcFinal" : "bloodGasFinal", undefined, !landing)}
+      onResult={correct => recordModule(drug ? "drug" : "vgas", correct ? 1 : 0, 1)}
       onReference={() => setScreen(drug ? "drugCalcTheory" : "bloodGasReference")}
       onPractice={lesson => {
+        if (mode === "round") openModuleRoute(learn, lesson, true);
         exerciseContext.current = null;
         openModuleRoute(lesson.practice.mode === "drug" ? "drugCalcPractice"
           : lesson.practice.mode === "patterns" ? "bloodGasPatternTrainer" : "bloodGasValueTrainer", lesson);
@@ -1692,6 +1737,7 @@ export default function Index() {
       classLabel={classLabel}
       appLogo={APP_LOGO}
       onOpenProfile={() => setScreen("profile")}
+      onOpenAdmin={openAdmin}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
       onOpenTheory={THEORY_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}

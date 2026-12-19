@@ -20,37 +20,29 @@ export async function loadPendingWeeklyResults(): Promise<PendingWeeklyResult[]>
   }
 }
 
-async function saveAll(results: PendingWeeklyResult[]): Promise<void> {
-  await appStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+// A background retry, a new game and a nickname change can finish together.
+// Mutate only the affected rows in one device-local transaction.
+async function updatePending(change: (rows: PendingWeeklyResult[]) => PendingWeeklyResult[]) {
+  await appStorage.updateItem(STORAGE_KEY, raw => {
+    const data: unknown = raw === null ? [] : JSON.parse(raw);
+    const rows = parsePendingWeeklyResults(data);
+    if (!Array.isArray(data) || rows.length !== data.length) throw new Error("Unrecognized weekly queue");
+    return JSON.stringify(change(rows));
+  });
 }
 
-export async function upsertPendingWeeklyResult(
-  result: PendingWeeklyResult,
-): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  const next = current.filter((item) => item.id !== result.id);
-  next.push(result);
-  await saveAll(next);
+export function upsertPendingWeeklyResult(result: PendingWeeklyResult) {
+  return updatePending(rows => [...rows.filter(row => row.id !== result.id), result]);
 }
 
-export async function removePendingWeeklyResult(id: string): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  await saveAll(current.filter((item) => item.id !== id));
+export function removePendingWeeklyResult(id: string) {
+  return updatePending(rows => rows.filter(row => row.id !== id));
 }
 
-export async function markPendingWeeklyResultFailed(id: string): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  await saveAll(
-    current.map((item) =>
-      item.id === id ? { ...item, status: "failed" } : item,
-    ),
-  );
+export function markPendingWeeklyResultFailed(id: string) {
+  return updatePending(rows => rows.map(row => row.id === id ? { ...row, status: "failed" } : row));
 }
 
-export async function updatePendingWeeklyNickname(
-  uid: string,
-  nickname: string,
-): Promise<void> {
-  const current = await loadPendingWeeklyResults();
-  await saveAll(replacePendingWeeklyNickname(current, uid, nickname));
+export function updatePendingWeeklyNickname(uid: string, nickname: string) {
+  return updatePending(rows => replacePendingWeeklyNickname(rows, uid, nickname));
 }

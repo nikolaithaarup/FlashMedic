@@ -18,12 +18,21 @@ export function retryableLearningError(error: unknown) {
     "cancelled", "unknown", "auth/network-request-failed"].includes(code);
 }
 
-type Session = {
+export type LearningSession = {
   readonly currentUser: Identity | null;
   onIdTokenChanged(next: (user: Identity | null) => void): () => void;
 };
 
-export function learningConnector(auth: Session, db: Firestore) {
+// A specialist course has its own local record and private cloud collection.
+// The main theory catalogue keeps its original location and behaviour.
+type LearningScope = {
+  records: (db: Firestore, owner: string) => ReturnType<typeof collection>;
+  storageKey: (owner: string) => string;
+  accepts: (topicId: string) => boolean;
+  forkPrefix?: (id: string) => string;
+};
+
+export function learningConnector(auth: LearningSession, db: Firestore, scope?: LearningScope) {
   return (owner: string, storage: Storage, onProgress: (raw: string) => void, report: (state: SyncStatus) => void) => {
     let epoch = 0;
     let disposed = false;
@@ -69,8 +78,8 @@ export function learningConnector(auth: Session, db: Firestore) {
           report("local");
           return;
         }
-        const records = collection(db, "flashmedic_users", owner, "guidedLearning");
-        const storageKey = learningProgressKey(owner);
+        const records = scope ? scope.records(db, owner) : collection(db, "flashmedic_users", owner, "guidedLearning");
+        const storageKey = scope ? scope.storageKey(owner) : learningProgressKey(owner);
         let remote: ReturnType<typeof readLearningSnapshot> | undefined;
         let running = false;
         let dirty = false;
@@ -89,11 +98,14 @@ export function learningConnector(auth: Session, db: Firestore) {
               const raw = await storage.updateItem(storageKey, current => {
                 check();
                 previous = current;
-                const next = reconcileLearningProgress(current, baseline.documents);
+                const next = reconcileLearningProgress(current, baseline.documents, scope?.forkPrefix);
                 changed = next.changed;
                 for (const key of baseline.blocked) changed.delete(key);
                 for (const [key, data] of changed) {
-                  if (baseline.blocked.has("t-" + data.topicId)) changed.delete(key);
+                  if (baseline.blocked.has("t-" + data.topicId) || (scope && !scope.accepts(data.topicId))) {
+                    changed.delete(key);
+                    baseline.blocked.add(key);
+                  }
                 }
                 return next.raw;
               });
@@ -148,6 +160,12 @@ export function learningConnector(auth: Session, db: Firestore) {
           }
           try {
             remote = readLearningSnapshot(snapshot.docs.map(item => [item.id, item.data()] as const));
+            if (scope) for (const [key, data] of remote.documents) {
+              if (!scope.accepts(data.topicId)) {
+                remote.documents.delete(key);
+                remote.blocked.add(key);
+              }
+            }
             flush();
           } catch (error) { failed(error); }
         }, failed);

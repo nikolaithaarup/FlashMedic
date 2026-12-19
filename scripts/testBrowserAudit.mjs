@@ -26,6 +26,8 @@ import { assertClinicalPharmacologyBrowser } from "./testClinicalPharmacologyBro
 
 import { assertEkgIntroBrowser } from "./testEkgIntroBrowser.mjs";
 import { assertEkgGuidedBrowser } from "./testEkgGuidedBrowser.mjs";
+import { assertAdminBrowser } from "./testAdminBrowser.mjs";
+import { assertWeeklySeasonBrowser } from "./testWeeklySeasonBrowser.mjs";
 import { assertGuidedModulesBrowser } from "./testGuidedModulesBrowser.mjs";
 import { assertSupportBrowser } from "./testSupportBrowser.mjs";
 
@@ -56,8 +58,15 @@ async function run() {
   await new Promise((ok, reject) => { server.once("error", reject); server.listen(port, "127.0.0.1", ok); });
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
+    if (process.argv.includes("--admin-weekly")) {
+      await assertAdminBrowser(browser);
+      await assertWeeklySeasonBrowser(browser, origin);
+      return;
+    }
     await assertGuidedModulesBrowser(browser, origin, theoryEnabled);
     if (process.argv.includes("--guided-modules")) return;
+    await assertAdminBrowser(browser);
+    await assertWeeklySeasonBrowser(browser, origin);
     for (const viewport of [{ width: 320, height: 640 }, { width: 430, height: 780 }, { width: 1280, height: 800 }]) {
       const context = await browser.newContext({ viewport, serviceWorkers: "block" });
       // Exercise genuine offline guest mode; never touch production Firebase or Portal.
@@ -340,6 +349,8 @@ async function run() {
       const safariEngine = await webkit.launch({ headless: true });
       try {
         await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
+        await assertAdminBrowser(safariEngine);
+        await assertWeeklySeasonBrowser(safariEngine, origin);
         await assertEkgIntroBrowser(safariEngine, origin, "webkit");
         await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
         await assertTheoryMotionBrowser(safariEngine, origin, "webkit");

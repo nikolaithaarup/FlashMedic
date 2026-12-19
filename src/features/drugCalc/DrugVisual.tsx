@@ -17,6 +17,16 @@ export function DrugVisual({ graphic }: { graphic: DrugGraphic }) {
           { label: "Giver svaret mening?", detail: graphic.check },
         ],
       }} />;
+    case "tray":
+      return <View style={[s.label, s.tray]} testID="drug-label-tray">
+        <Text style={s.stamp}>ØVELSESETIKETTER · FIKTIVE</Text>
+        {graphic.labels.map(item => <View key={item.code} style={s.vial} accessible
+          accessibilityLabel={["Etiket " + item.code, item.name, item.strength].join(". ")}>
+          <Text style={s.code}>{item.code}</Text>
+          <Text style={s.vialName}>{item.name}</Text>
+          <Text style={s.vialStrength}>{item.strength}</Text>
+        </View>)}
+      </View>;
     case "label":
       return <View style={s.label} testID="drug-mock-label">
         <Text style={s.stamp}>ØVELSESETIKET · FIKTIV</Text>
@@ -66,6 +76,12 @@ const s = StyleSheet.create({
     width: "100%", maxWidth: 370, alignSelf: "center", backgroundColor: "#E8F4F4",
     borderRadius: Radii.sm, padding: Spacing.md, gap: 3,
   },
+  tray: { padding: Spacing.sm, gap: Spacing.xs },
+  vial: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: Spacing.xs, paddingVertical: 2 },
+  code: { color: "#FFFFFF", backgroundColor: "#00585B", fontSize: 15, fontWeight: "700",
+    textAlign: "center", minWidth: 26, lineHeight: 26, borderRadius: 4 },
+  vialName: { flexGrow: 1, color: "#163D48", fontSize: 16 },
+  vialStrength: { color: "#092E39", fontWeight: "700", fontSize: 16, fontVariant: ["tabular-nums"] },
   stamp: {
     fontSize: 12, lineHeight: 17, fontWeight: "800", letterSpacing: 1, color: "#125364",
     borderBottomWidth: 1, borderColor: "#83AEB5", paddingBottom: Spacing.xs, marginBottom: 3,

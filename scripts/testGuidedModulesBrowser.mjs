@@ -5,6 +5,8 @@ import { require as load } from "tsx/cjs/api";
 // Run after the web export with node scripts/testBrowserAudit.mjs --guided-modules.
 // The fixtures drive real UI controls. Independent numerical checks live in the
 // calculation tests, separate from this navigation and rendering regression.
+const { gasRound, gasSimulation } = load("../src/features/bloodGasTraining/gasRounds.ts", import.meta.url);
+const { drugRound, drugSimulation } = load("../src/features/drugCalc/drugRounds.ts", import.meta.url);
 const { gasLessons } = load("../src/features/bloodGasTraining/guidedGas.ts", import.meta.url);
 const { bloodGasTrainingCases } = load("../src/features/bloodGasTraining/bloodGasTrainingCases.ts", import.meta.url);
 const { bloodGasPatternTrainingCases } = load("../src/features/bloodGasTraining/bloodGasPatternTrainingCases.ts", import.meta.url);
@@ -74,6 +76,28 @@ async function answerStep(page, step) {
   assert.match(await feedback.innerText(), /Korrekt/);
   assert.ok((await feedback.textContent()).includes(q.explanation), step.id + " must keep the explanation visible");
   await stepView(page, step).waitFor();
+}
+
+async function completeRound(page, steps, { wrong = false, reload = false } = {}) {
+  for (const [i, step] of steps.entries()) {
+    await stepView(page, step).waitFor();
+    if (i === 1 && reload) {
+      await page.reload();
+      await stepView(page, step).waitFor();
+    }
+    if (!i && wrong) {
+      assert.equal(step.check.kind, "numeric");
+      await page.getByTestId("drug-check-numeric").getByRole("textbox").fill("4500");
+      await button(page.getByTestId("drug-check-numeric"), step.check.unit).click();
+      await page.getByTestId("module-submit").click();
+      await page.getByTestId("learning-feedback").getByText(/Tjek kommaet/).waitFor();
+    } else await answerStep(page, step);
+    await visibleAction(page, page.getByTestId("module-next"));
+    await page.getByTestId("module-next").click();
+  }
+  const score = page.getByTestId("round-summary");
+  await score.waitFor();
+  assert.ok((await score.innerText()).includes((steps.length - Number(wrong)) + " af " + steps.length + " rigtige"));
 }
 
 async function exerciseGas(page, mode, sample) {
@@ -163,9 +187,20 @@ async function completeCourse(page, lessons) {
     }
     const finish = page.getByTestId("module-finish");
     await finish.waitFor();
-    const practice = page.getByTestId("module-practice");
+    const practice = page.getByTestId("module-round");
     assert.ok((await practice.innerText()).includes(lesson.practice.label));
     await practice.click();
+    const round = lessons === drugLessons ? drugRound : gasRound;
+    const wrong = lesson.id === "drug-units";
+    await completeRound(page, round(lesson.id, 0), { wrong, reload: lesson.id === "gas-sample" });
+    if (wrong) {
+      await page.getByTestId("round-retry-missed").click();
+      await completeRound(page, round(lesson.id, 1).slice(0, 1));
+      await page.getByTestId("round-retry").click();
+      await completeRound(page, round(lesson.id, 2));
+    }
+    await page.getByTestId("round-summary").getByText(/^Mestret/).waitFor();
+    await page.getByTestId("round-free").click();
     const { mode } = lesson.practice;
     if (mode === "drug") {
       if (lesson.id === "drug-dilution") {
@@ -199,6 +234,12 @@ async function completeCourse(page, lessons) {
   }
   await page.getByTestId("module-exit").click();
   await page.getByTestId("module-progress").getByText("Alle lektioner gennemført").waitFor();
+  await page.getByTestId("module-simulation").click();
+  const simulate = lessons === drugLessons ? drugSimulation : gasSimulation;
+  await completeRound(page, simulate(0), { reload: lessons === drugLessons });
+  await page.getByTestId("round-retry").click();
+  await stepView(page, simulate(1)[0]).waitFor();
+  await page.getByTestId("module-exit").click();
   await page.getByTestId("module-outline").click();
   await page.getByTestId("module-lesson-" + lessons[0].id).click();
   await page.getByTestId("module-replay").click();
@@ -331,6 +372,13 @@ export async function assertGuidedModulesBrowser(browser, origin, theoryEnabled)
     try {
       await page.goto(origin);
       await button(page, "Fortsæt som gæst").click();
+      await page.getByTestId("flash-home-menu").waitFor();
+      assert.equal(await page.getByTestId("flash-home-admin").count(), 0);
+      await page.goto(origin + "/#/admin");
+      await page.waitForURL(origin + "/");
+      await page.getByTestId("flash-home-menu").waitFor();
+      assert.equal(await page.getByTestId("flash-home-admin").count(), 0);
+      await page.goto(origin + "/");
       await directGas(page);
       await completeCourse(page, gasLessons);
       await directDrug(page);

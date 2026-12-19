@@ -1,5 +1,4 @@
 // src/features/weekly/WeeklyMcqScreen.tsx
-// ✅ ONLY CHANGE: replace the plain instruction block with the same boxed help card styling.
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -10,16 +9,12 @@ import {
   View,
 } from "react-native";
 
-import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
-
-import { auth } from "../../firebase/firebase";
 import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
-  createDirectWeeklyBundle,
   type ResolvedWeeklyBundle,
 } from "../../services/weeklyIndexService";
 import { WeeklyPackValidationError } from "../../services/weeklyPackValidation";
-import { submitWeeklyResultReliably } from "../../services/weeklyPendingUploadService";
+import { useWeeklySubmission } from "./useWeeklySubmission";
 import {
   EmptyState,
   ErrorState,
@@ -63,22 +58,6 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-async function ensureAuthUid(): Promise<string> {
-  const existing = auth.currentUser?.uid;
-  if (existing) return existing;
-
-  const hydrated = await new Promise<string | null>((resolve) => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      unsub();
-      resolve(u?.uid ?? null);
-    });
-  });
-  if (hydrated) return hydrated;
-
-  const cred = await signInAnonymously(auth);
-  return cred.user.uid;
-}
-
 type WeeklyMcqScreenProps = {
   headingFont: number;
   buttonFont: number;
@@ -108,7 +87,7 @@ export function WeeklyMcqScreen({
   const [loadVersion, setLoadVersion] = useState(0);
   const [resolution, setResolution] =
     useState<ResolvedWeeklyBundle | null>(null);
-  const [uploadPending, setUploadPending] = useState(false);
+  const submission = useWeeklySubmission("mcq", profileNickname);
   const [weekKey, setWeekKey] = useState<string | null>(null);
   const [topicTitle, setTopicTitle] = useState<string>("Ugens emne");
   const [timeLimit, setTimeLimit] = useState<number>(30);
@@ -412,23 +391,7 @@ export function WeeklyMcqScreen({
       }
     }
 
-    try {
-      const uid = await ensureAuthUid();
-      const activeResolution =
-        resolution ??
-        createDirectWeeklyBundle(effectiveWeekKey ?? "unknown", "mcq");
-      const upload = await submitWeeklyResultReliably({
-        uid,
-        nickname: profileNickname ?? "Ukendt",
-        resolution: activeResolution,
-        game: "mcq",
-        score: finalScore,
-      });
-      setUploadPending(upload.status === "pending");
-    } catch (err) {
-      console.error("Failed to save MCQ weekly result", err);
-      setUploadPending(true);
-    }
+    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks);
   };
 
   const handleNext = async () => {
@@ -479,13 +442,6 @@ export function WeeklyMcqScreen({
             spille og gemme dit resultat.
           </NoticeCard>
         ) : null}
-        {uploadPending ? (
-          <NoticeCard title="Resultat gemt på enheden" tone="warning">
-            Resultatet kunne ikke sendes nu. Det forsøges sendt igen
-            fra Ugens udfordringer.
-          </NoticeCard>
-        ) : null}
-
         {loadStatus === "loading" ? (
           <LoadingState title="Henter spørgsmål" />
         ) : null}
@@ -583,9 +539,9 @@ export function WeeklyMcqScreen({
                 <View style={styles.feedback}>
                   <ResultSummary
                     message={
-                      lastPoints > 0
-                        ? `Du fik ${lastPoints} point.`
-                        : "Forkert eller for langsom – 0 point for dette spørgsmål."
+                      [`${lastPoints} point.`, currentQuestion.explanation]
+                        .filter(Boolean)
+                        .join(" ")
                     }
                     title={lastPoints > 0 ? "Korrekt svar" : "Ikke korrekt"}
                     tone={lastPoints > 0 ? "success" : "danger"}
@@ -606,7 +562,7 @@ export function WeeklyMcqScreen({
 
         <WeeklyResultModal
           closeLabel="Luk"
-          message="Ugens quiz er afsluttet."
+          message={submission.message || "Ugens quiz er afsluttet."}
           onRequestClose={handleCloseResults}
           rows={[
             {

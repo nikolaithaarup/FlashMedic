@@ -22,6 +22,8 @@ export type LeaderboardRow = {
   rank: number;
 };
 
+const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+
 type LeaderboardState = {
   top: LeaderboardRow[];
   current: LeaderboardRow | null;
@@ -46,7 +48,18 @@ function toRow(
 export function useWeeklyLeaderboard(
   scope: LeaderboardScope,
   weekKey: string | null,
-): LeaderboardState {
+): LeaderboardState & { offline: boolean } {
+  const [offline, setOffline] = useState(isOffline);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.addEventListener) return;
+    const update = () => setOffline(isOffline());
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   const [uid, setUid] = useState<string | null>(() => {
     const user = auth.currentUser;
     return user && !user.isAnonymous ? user.uid : null;
@@ -63,7 +76,9 @@ export function useWeeklyLeaderboard(
   }), []);
 
   useEffect(() => {
-    if (scope === "week" && !weekKey) return;
+    // Clear the previous week, scope and account before reading a new board.
+    setState({ top: [], current: null, loading: !offline, error: false });
+    if (offline || (scope === "week" && !weekKey)) return;
     const users = scope === "week"
       ? collection(db, "weekly_leaderboards", weekKey!, "users")
       : collection(db, "weekly_all_time");
@@ -88,7 +103,6 @@ export function useWeeklyLeaderboard(
       }
     };
 
-    setState((previous) => ({ ...previous, loading: true, error: false }));
     const unsubscribeTop = onSnapshot(
       query(users, orderBy("rankKey"), limit(10)),
       (snapshot) => setState((previous) => ({
@@ -118,7 +132,7 @@ export function useWeeklyLeaderboard(
       unsubscribeCurrent();
       unsubscribeMeta();
     };
-  }, [scope, uid, weekKey]);
+  }, [scope, uid, weekKey, offline]);
 
-  return state;
+  return { ...state, offline };
 }

@@ -98,6 +98,7 @@ type Props = {
   profile: UserProfile | null;
   setProfile: Dispatch<SetStateAction<UserProfile | null>>;
   onBack: () => void;
+  onOpenAdmin?: () => void;
   footer?: React.ReactNode;
 };
 
@@ -106,6 +107,7 @@ export default function ProfileScreen({
   profile,
   setProfile,
   onBack,
+  onOpenAdmin,
   footer,
 }: Props) {
   const [nickname, setNickname] = useState(profile?.nickname ?? "");
@@ -308,6 +310,7 @@ export default function ProfileScreen({
           <View style={styles.section} testID="flash-settings-account">
             <Text style={styles.sectionLabel}>KONTO</Text>
             <View style={styles.sectionBody}>
+              {onOpenAdmin && <SecondaryButton label="Administration" testID="flash-settings-admin" onPress={onOpenAdmin} />}
               {signedInEmail ? (
                 <View style={styles.accountRow}>
                   <Text selectable style={styles.accountEmail}>{signedInEmail}</Text>

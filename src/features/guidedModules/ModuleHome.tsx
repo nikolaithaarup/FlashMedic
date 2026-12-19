@@ -7,6 +7,8 @@ import { MenuGroup, PrimaryButton, Screen, SectionHeader, SetupDialog, ToolPageH
 import { ProgressCircle } from "../theory/learning/ProgressCircle";
 import type { LearningProgress } from "../theory/learning/types";
 import { completedCount, courseSummary, resumeIndex } from "./course";
+import { pendingRound, progressLabel, simulationTitle } from "./rounds";
+import type { SyncStatus } from "../theory/learning/learningSync";
 import type { GuidedLesson } from "./types";
 
 type Props = {
@@ -15,6 +17,9 @@ type Props = {
   onBack: () => void;
   onLearn: (lesson: GuidedLesson) => void;
   onReference: () => void;
+  onRound: (lesson: GuidedLesson) => void;
+  onSimulation: () => void;
+  syncStatus: SyncStatus;
   pending: boolean;
   notice?: React.ReactNode;
 } & (
@@ -40,9 +45,28 @@ export function ModuleHome(props: Props) {
       {!complete && <Text style={s.detail}>{stepIndex > 0 ? "Fortsæt fra trin " + (stepIndex + 1) + " af " + next.steps.length : next.objective}</Text>}
     </View>
   </View>;
+  const practice = lessons.find(l => pendingRound(progress.topics[l.id]));
+  const review = lessons.filter(l => progressLabel(l, progress.topics[l.id]) === "Skal øves");
+  const mastered = lessons.filter(l => progressLabel(l, progress.topics[l.id]) === "Mestret").length;
+  const finalSaved = progress.topics[props.moduleId + "-final"];
+  const latest = finalSaved?.attempts.filter(a => a.completedAt).at(-1);
+  const syncCopy = {
+    local: "Gemt på denne enhed", synced: "Synkroniseret", pending: "Afventer synkronisering",
+    partial: "Delvist synkroniseret", unavailable: "Synkronisering er midlertidigt utilgængelig",
+  }[props.syncStatus];
+  const simulation = <MenuGroup items={[{
+    id: "final", title: simulationTitle(props.moduleId), testID: "module-simulation", onPress: props.onSimulation,
+    description: pendingRound(finalSaved) ? "Fortsæt simulationen" : latest
+      ? "Ny simulation · Sidst " + latest.results.filter(r => r.correct).length + " af " + latest.results.length + " rigtige"
+      : "Selvstændig simulation med en fiktiv case",
+  }]} />;
   const allLessons = <MenuGroup items={[{
     id: "outline", title: "Alle lektioner", testID: "module-outline", onPress: () => setOutline(true),
-  }]} />;
+  }, ...(practice ? [{
+    id: "continue", title: "Fortsæt øvelser", description: practice.title, testID: "module-continue-round", onPress: () => props.onRound(practice),
+  }] : review.length ? [{
+    id: "review", title: "Øv igen", description: review[0].title, testID: "module-review", onPress: () => props.onRound(review[0]),
+  }] : [])]} />;
   const reference = <>
     <SectionHeader compact label="SLÅ OP" />
     <MenuGroup testID={drug ? "drug-reference-menu" : "vgas-theory-menu"} items={[{
@@ -68,6 +92,7 @@ export function ModuleHome(props: Props) {
         {!drug && <PrimaryButton testID="module-start" disabled={pending} onPress={start}
           label={complete ? "Gentag teori" : started ? "Fortsæt teori" : "Start teori"} />}
         {allLessons}
+        {!!count && <Text style={s.detail}>{mastered} mestret · {review.length} skal øves · {syncCopy}</Text>}
       </View>
       <View style={[s.group, desktop && s.flex]}>
         {!drug && <>
@@ -78,24 +103,28 @@ export function ModuleHome(props: Props) {
           ]} />
         </>}
         {reference}
+        <SectionHeader compact label="PRØV SELV" />
+        {simulation}
       </View>
     </View>
     <SetupDialog visible={outline} title="Alle lektioner" testID="module-outline-dialog" onClose={() => setOutline(false)}
       subtitle={drug ? "Lægemiddelregning" : "VGAS & CRP · Syre-base-metoden"}>
+      <Text style={s.detail}>Gennemgået betyder, at du har set alle trin. Mestret kræver tre rigtige i én træningsrunde. {syncCopy}.</Text>
       {lessons.map((lesson, i) => {
         const saved = progress.topics[lesson.id];
         const done = completedCount(lesson, saved);
         const finished = done === lesson.steps.length;
+        const state = finished ? progressLabel(lesson, saved) : done + " af " + lesson.steps.length + " trin";
         return <Pressable key={lesson.id} accessibilityRole="button" disabled={pending}
           testID={"module-lesson-" + lesson.id} onPress={() => { setOutline(false); onLearn(lesson); }}
-          accessibilityLabel={lesson.title + ". " + (finished ? "Gennemført" : done + " af " + lesson.steps.length + " trin")}
+          accessibilityLabel={lesson.title + ". " + state}
           style={({ pressed }) => [s.row, pressed && { backgroundColor: C.interaction.pressed }]}>
           <Text style={s.index}>{i + 1}</Text>
           <View style={s.flex}>
             <Text style={s.lesson}>{lesson.title}</Text>
-            <Text style={s.detail}>{finished ? "Gennemført" : done + " af " + lesson.steps.length + " trin"}</Text>
+            <Text style={s.detail}>{state}</Text>
           </View>
-          <Feather name={finished ? "check-circle" : "chevron-right"} size={19} color={C.accent.focus} />
+          <Feather name={state === "Mestret" ? "award" : state === "Skal øves" ? "rotate-ccw" : finished ? "check-circle" : "chevron-right"} size={19} color={C.accent.focus} />
         </Pressable>;
       })}
     </SetupDialog>

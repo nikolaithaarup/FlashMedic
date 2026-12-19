@@ -71,7 +71,9 @@ export async function flushPendingWeeklyResults(): Promise<{
   uploaded: number;
   remaining: PendingWeeklyResult[];
 }> {
-  const pending = await loadPendingWeeklyResults();
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous) return { uploaded: 0, remaining: [] };
+  const pending = (await loadPendingWeeklyResults()).filter(result => result.uid === user.uid);
   let uploaded = 0;
   for (const result of pending) {
     try {
@@ -83,5 +85,6 @@ export async function flushPendingWeeklyResults(): Promise<{
       await markPendingWeeklyResultFailed(result.id);
     }
   }
-  return { uploaded, remaining: await loadPendingWeeklyResults() };
+  const remaining = (await loadPendingWeeklyResults()).filter(result => result.uid === user.uid);
+  return { uploaded, remaining: auth.currentUser?.uid === user.uid ? remaining : [] };
 }

@@ -30,10 +30,11 @@ export function decodeLearningProgress(raw: string | null): LearningProgress {
 }
 export const blankTopic = (now: string): TopicProgress => ({ viewedStepIds: [], completedStepIds: [], updatedAt: now, bookmark: false, attempts: [] });
 export type ProgressAction =
-  | { kind: "view" | "complete-step"; topicId: string; stepId: string; now: string }
+  | { kind: "view"; topicId: string; stepId: string; now: string }
+  | { kind: "complete-step"; topicId: string; stepId: string; now: string; check?: { id: string; result: QuestionResult } }
   | { kind: "bookmark"; topicId: string; value: boolean; now: string }
   | { kind: "start-assessment"; topicId: string; attemptId: string; now: string }
-  | { kind: "answer"; topicId: string; attemptId: string; result: QuestionResult; questionIds: readonly string[]; now: string };
+  | { kind: "answer"; topicId: string; attemptId: string; result: QuestionResult; questionIds: readonly string[]; priorAnswers?: readonly QuestionResult[]; now: string };
 
 /** Runs inside appStorage.updateItem: each mutation reads the current durable value atomically. */
 export function applyProgressAction(raw: string | null, action: ProgressAction): string {
@@ -51,6 +52,12 @@ export function applyProgressAction(raw: string | null, action: ProgressAction):
     case "complete-step":
       next = { ...next, lastStepId: action.stepId, lastStepAt: time, viewedStepIds: [...new Set([...topic.viewedStepIds, action.stepId])],
         completedStepIds: action.kind === "complete-step" ? [...new Set([...topic.completedStepIds, action.stepId])] : topic.completedStepIds };
+      // A formative check and the associated step must survive or fail together.
+      if (action.kind === "complete-step" && action.check && !topic.attempts.some(a => a.id === action.check?.id)) {
+        const { id, result } = action.check;
+        if (result.questionId !== action.stepId) throw new Error("Unrelated step result");
+        next.attempts = [...topic.attempts, { id, startedAt: action.now, completedAt: action.now, results: [result] }];
+      }
       break;
     case "bookmark": next.bookmark = action.value; next.bookmarkAt = time; break;
     case "start-assessment":
@@ -60,6 +67,11 @@ export function applyProgressAction(raw: string | null, action: ProgressAction):
       if (!action.questionIds.includes(action.result.questionId)) throw new Error("Unknown assessment question");
       const current = topic.attempts.find(attempt => attempt.id === action.attemptId);
       if (!current) throw new Error("Assessment must be started before an answer is saved");
+      // A focused round stays pinned while open. Reject a stale tab before
+      // showing a summary or recording points for another tab’s answer.
+      if (action.priorAnswers && (current.results.length !== action.priorAnswers.length ||
+        action.priorAnswers.some((prior, index) => prior.questionId !== current.results[index].questionId ||
+          prior.correct !== current.results[index].correct))) throw new Error("Round has changed");
       // Repeated clicks/reconnect cannot duplicate an answer or rewrite a submitted result.
       if (current.results.some(result => result.questionId === action.result.questionId)) break;
       if (current.completedAt) throw new Error("Completed assessment is immutable");

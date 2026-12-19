@@ -1,3 +1,4 @@
+import { gasReference } from "./gasReferences";
 import { StatusBar } from "expo-status-bar";
 import React, { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -60,7 +61,7 @@ function InfoBlock({ label, text }: { label: string; text: string }) {
 
 const directionLabels: Record<BloodGasValueDirection, string> = {
   low: "Lav",
-  reference: "Reference",
+  reference: "I intervallet",
   high: "Høj",
   uncertain: "Usikker / kontekstafhængig",
 };
@@ -95,6 +96,7 @@ function ValueTile({ value }: { value: BloodGasExampleValue }) {
           {directionLabels[value.direction]}
         </Text>
       </View>
+      <Text style={styles.valueNote}>{gasReference(value.analyteId)}</Text>
       {value.note ? <Text style={styles.valueNote}>{value.note}</Text> : null}
     </View>
   );
@@ -164,11 +166,12 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
           title="Lær værdierne"
         >
           <Text style={styles.sectionHint}>
-            Enheder og referenceområder afhænger af apparat og lokale forhold.
+            Intervallerne gælder øvelserne for voksne. Lokale grænser kan variere med prøvetype og apparat.
           </Text>
           <View style={styles.nestedList}>
             {bloodGasAnalytes.map((analyte) => {
               const expanded = expandedAnalyteId === analyte.id;
+              const reference = gasReference(analyte.id);
               return (
                 <View key={analyte.id} style={styles.nestedItem}>
                   <Pressable
@@ -201,6 +204,7 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
 
                   {expanded ? (
                     <View style={styles.nestedContent}>
+                      {reference && <InfoBlock label="Reference i øvelserne" text={reference} />}
                       <InfoBlock
                         label="Præhospital relevans"
                         text={analyte.prehospitalRelevance}

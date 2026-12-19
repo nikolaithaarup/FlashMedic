@@ -1,4 +1,5 @@
 // src/features/drugCalc/drugCalcContent.ts
+import { modifiedParklandRule } from "./modifiedParkland";
 import { generateDrugVariant, type DrugExercise } from './drugCalcVariants';
 import type {SyringeSpec} from './syringeGeometry';
 
@@ -295,10 +296,10 @@ const THEORY_BASE: TheorySectionBase[] = [
     topic: "infusion",
     title: "Infusion: hastighed og blandinger",
     bullets: [
-      "Infusionshastighed kan være mL/time, mg/time eller ug/min.",
+      "Volumen i mL divideret med tid i timer giver hastigheden i mL/time.",
       "Hvis du kender koncentrationen i posen (mg/mL), kan du konvertere mellem mL/time og mg/time.",
-      "GTN bruges ofte i ug/min → kræver koncentration i mg/mL og enhedskonvertering.",
-      "Husk: 1 mg = 1000 ug.",
+      "Ved omregning fra µg/min skal du også tage højde for styrken og tiden. 1 mg er 1000 µg.",
+      modifiedParklandRule,
     ],
     workedExamples: [
       {

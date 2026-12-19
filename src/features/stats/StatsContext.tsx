@@ -61,6 +61,7 @@ type WeeklyGlobalState = {
   week: {
     weekId: string;
     topics: WeeklyTopics;
+    counts: Record<keyof WeeklyTopics, number>;
     resolution: ResolvedWeeklyBundle;
   } | null;
   leaderboard: { userId: string; nickname: string; points: number }[];
@@ -279,8 +280,9 @@ export function StatsProvider({ children }: PropsWithChildren) {
     setWeeklyError(null);
 
     try {
-      const uploadResult = await flushPendingWeeklyResults();
-      setPendingWeeklyUploads(uploadResult.remaining.length);
+      // Score retries must not hold up the games, especially on a poor connection.
+      void flushPendingWeeklyResults().then(result => setPendingWeeklyUploads(result.remaining.length))
+        .catch(() => setPendingWeeklyUploads(0));
       const resolution = await resolveWeeklyBundle();
 
       if (!resolution) {
@@ -288,8 +290,7 @@ export function StatsProvider({ children }: PropsWithChildren) {
         return;
       }
 
-      // Topics from packs (best-effort). Competitive ranking is intentionally
-      // disabled until scores can be verified server-side.
+      // Derive the displayed lengths from the same validated packs as the games.
       const [mcqRes, matchRes, wordRes] = await Promise.allSettled([
         loadMcqPackByWeekKey(resolution.contentKey),
         loadMatchPackByWeekKey(resolution.contentKey),
@@ -327,8 +328,13 @@ export function StatsProvider({ children }: PropsWithChildren) {
         word: wordTopic,
       };
 
+      const counts = {
+        mcq: mcqRes.status === "fulfilled" ? mcqRes.value?.pack.questions.length ?? 0 : 0,
+        match: matchRes.status === "fulfilled" ? matchRes.value?.pack.rounds.length ?? 0 : 0,
+        word: wordRes.status === "fulfilled" ? wordRes.value?.pack.rounds.length ?? 0 : 0,
+      };
       setWeeklyGlobal({
-        week: { weekId: resolution.canonicalWeekKey, topics, resolution },
+        week: { weekId: resolution.canonicalWeekKey, topics, counts, resolution },
         leaderboard: [],
       });
     } catch (e) {

@@ -6,9 +6,9 @@ Begge forløb åbnes fra forsiden eller sidemenuen. Du kan træne og slå op med
 
 | Område | Bevaret | Flyttet | Erstattet |
 | --- | --- | --- | --- |
-| [VGAS & CRP](../src/features/bloodGasTraining/guidedGas.ts) | De syv led i Syre-base-metoden, opslag, 18 tolkningscases og 16 mønstercases med de oprindelige facitter | Opslagsværk har sin egen side. Begge trænere er tilgængelige under Træn og efter en relevant lektion. | De syv læsekort indgår nu i ét forløb med gradvis visning af prøvesvar, eksempler og spørgsmål. |
+| [VGAS & CRP](../src/features/bloodGasTraining/guidedGas.ts) | De syv led i Syre-base-metoden, opslag, 18 tolkningscases og 16 mønstercases med [reviderede facitter](vgas-practice-audit.md) | Opslagsværk har sin egen side. Begge trænere er tilgængelige under Træn og efter en relevant lektion. | De syv læsekort indgår nu i ét forløb med gradvis visning af prøvesvar, eksempler og spørgsmål. |
 | [Lægemiddelregning](../src/features/drugCalc/guidedDrug.ts) | De 13 træningsemner, variantsystemet, sprøjten, tolerancerne og Formler og eksempler | Træn åbner blandet træning, emnegrupper eller selvvalgte emner. Formler og eksempler ligger under Slå op. | Den tidligere startmenu har fået to lige store indgange, Træn og Lær teorien. |
-| [Afspiller](../src/features/guidedModules/ModulePlayer.tsx) | Visning og bedømmelse af fælles opgavetyper, trinanimation, fremgangscirkel og lokal lagring fra Faglig teori | Forløbene har egne indgange og egen fremgang. | De nye opgavetyper til udskrifter, enheder og sprøjter supplerer de fælles spørgsmål. EKG har stadig sin egen læsevisning. |
+| [Afspiller](../src/features/guidedModules/ModulePlayer.tsx) | Visning og bedømmelse af fælles opgavetyper, trinanimation, fremgangscirkel og lokal lagring fra Faglig teori | Forløbene har egne indgange og egen fremgang. | De nye opgavetyper til udskrifter, enheder og sprøjter supplerer de fælles spørgsmål. EKG følger visningen fra hovedgrenen og er ikke ændret her. |
 
 ## Forløb og træning
 
@@ -42,8 +42,21 @@ Ved start fra en lektion kommer de relevante cases først i den blandede rækkef
 | 10. Iltflaskens varighed | `oxygen` |
 | 11. Fra vægt til pumpe | `multiStep` |
 | 12. Find regnefejlen | `errorCheck` |
+| 13. Modificeret Parkland | `infusion` i den frie opgavebank. Den målrettede runde bruger kun modificeret Parkland. |
 
 Tabletter kan vælges særskilt i træning og opslag. **Træn fortynding** starter eksempelvis første fortyndingsopgave uden en ekstra menu. **Tilbage til teorien** vender tilbage til den afsluttede lektion.
+
+## Fra støtte til selvstændig træning
+
+Efter en lektion åbner den første knap tre opgaver om det valgte emne. Støtten bliver mindre undervejs. Efter svaret bliver facit og forklaring stående, til eleven går videre. Efter en fejl kan eleven prøve de samme færdigheder med nye tal eller cases. **Fri træning** åbner direkte i den oprindelige træner. På forsiden kan eleven stadig vælge en træner uden at have set en lektion.
+
+| Markering | Betydning |
+| --- | --- |
+| Gennemgået | Alle trin i lektionen er afsluttet. En vellykket gentagelse af kun de missede opgaver giver også denne markering. |
+| Skal øves | Der var fejl i den seneste runde eller i et senere tjek i lektionen. |
+| Mestret | Alle tre svar i den seneste fulde runde var korrekte, og der er ingen senere urettede fejl. Markeringen beskriver kun denne øvelse. |
+
+Begge fag har en frit tilgængelig simulation med fem trin og seks fiktive cases på skift. **Fra blodgas til overlevering** går fra aflæsning til tolkning og overlevering med forbehold. **Gør medicinen klar** kombinerer etiketter, beregning, valg af sprøjte, optræk og kontrol. Se [Lægemiddelregning og modificeret Parkland](drug-rounds.md) og [ændringer i VGAS](vgas-practice-audit.md).
 
 ## Fremgang og links
 
@@ -51,7 +64,8 @@ Tabletter kan vælges særskilt i træning og opslag. **Træn fortynding** start
 - `#/vgas/learn?lesson=gas-method` og `#/drug-calculation/learn?lesson=drug-dilution` er eksempler på direkte links. Kun kendte lektions-id'er kan styre træningsvalget. Trinnets id kan bruges til senere indtaling. Der er ingen nye lydfiler.
 - **Tjek svar** fastholder svaret og forklaringen. **Næste trin** gemmer trinnet og går videre. En gennemført lektion viser, at eleven har arbejdet sig gennem alle trin. Træningsresultater tælles fortsat særskilt.
 - Fortsæt åbner det første uafsluttede trin i den senest besøgte uafsluttede lektion eller den første resterende lektion. En afsluttet lektion åbner på afslutningssiden med mulighed for at gentage den.
-- Der gemmes lokalt under `flashmedic:guided-module:v1:<modul>:<bruger>`. Gæst, brugerprofiler og Faglig teori har hver deres nøgler. Der er ingen ny synkronisering eller ændring af Firestore-regler.
+- Der gemmes lokalt under `flashmedic:guided-module:v1:<modul>:<bruger>`. Gæst, brugerprofiler og Faglig teori har hver deres nøgler. [Synkronisering mellem enheder](guided-module-sync.md) har egne regler og er slået fra som standard.
+- En afbrudt træningsrunde kan fortsættes fra oversigten. Varianten og opgavevalget følger forsøget, så en ny indlæsning ikke skifter case. Eksempelvis åbner `#/drug-calculation/round?lesson=drug-dilution` en fortyndingsrunde. Simulationerne findes på `#/vgas/simulation` og `#/drug-calculation/simulation`.
 
 ## Gentag kontrollen
 

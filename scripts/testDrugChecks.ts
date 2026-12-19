@@ -140,11 +140,11 @@ const equations: Record<Exclude<DrugCalcTopic, "errorCheck">, Equation[]> = {
     ([rate, drops]) => drops * 60 / rate,
   ],
   infusion: [
-    ([kg, pct, factor]) => kg * pct * factor,
-    ([kg, pct, factor]) => kg * pct * factor / 2,
-    ([kg, pct, factor, , , given, bag]) => Math.ceil((kg * pct * factor / 2 - given) / bag),
-    ([kg, pct, elapsed, given, factor, , hours]) => Math.round((kg * pct * factor / 2 - given) / (hours - elapsed)),
-    ([kg, pct, factor, total, first]) => kg * pct * factor / (2 * (total - first)),
+    ([kg, pct]) => kg * pct * 3,
+    ([kg, pct]) => kg * pct * 1.5,
+    ([kg, pct, , , , given, bag]) => Math.ceil((kg * pct * 1.5 - given) / bag),
+    ([kg, pct, elapsed, given]) => Math.round((kg * pct * 1.5 - given) / (8 - elapsed)),
+    ([kg, pct]) => kg * pct * 1.5 / 16,
     ([total, given, bag]) => Math.ceil((total - given) / bag),
     ([ml, min]) => ml * 60 / min,
     ([c, rate, min]) => rate * min * c / 60,
@@ -193,7 +193,12 @@ function verifyVariant(q: DrugCalcQuestion) {
     return;
   }
   const visible = [q.text, q.labelData?.strength, q.labelData?.detail].join(" ");
-  const given = (visible.match(/\d+(?:,\d+)?/g) ?? []).map(v => Number(v.replace(",", ".")));
+  // Ordinal burn depths describe which area counts, not calculation inputs.
+  if (q.topic === "infusion" && family < 5) {
+    assert.match(visible, /modificeret Parkland med 3 mL/);
+    assert.match(visible, /24 timer.*2\. og 3\. grad.*første 8 timer/);
+  }
+  const given = (visible.replace(/2\. og 3\. grad/g, "").match(/\d+(?:,\d+)?/g) ?? []).map(v => Number(v.replace(",", ".")));
   if (q.syringe) given.push(q.syringe.volume);
   const result = equations[q.topic][family](given);
   const values = Array.isArray(result) ? result : [result];

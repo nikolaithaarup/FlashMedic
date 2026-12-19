@@ -193,6 +193,22 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Isolate both specialist courses from each other and the theory catalogue.
+    // The feature flag controls client rollout only. All access requires the
+    // matching verified account regardless of how the client was built.
+    match /flashmedic_users/{uid}/guidedModules/{module}/evidence/{key} {
+      function validModuleEvidence(data) {
+        return validGuided(key, data)
+          && ((module == 'drug' && data.topicId.matches('^drug-.+$'))
+            || (module == 'vgas' && (data.topicId == 'vgas-final' || data.topicId.matches('^gas-.+$'))));
+      }
+      allow read: if guidedOwner(uid) && module in ['vgas', 'drug'];
+      allow create: if guidedOwner(uid) && validModuleEvidence(request.resource.data);
+      allow update: if guidedOwner(uid) && validModuleEvidence(request.resource.data)
+        && guidedUpdate(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+
     match /weekly_index/{docId} {
       allow read: if true;
       allow write: if false;

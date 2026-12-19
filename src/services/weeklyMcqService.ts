@@ -1,8 +1,7 @@
 // src/services/weeklyMcqService.ts
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase/firebase";
 import {
   createDirectWeeklyBundle,
+  loadWeeklyDocument,
   resolveWeeklyBundle,
   type ResolvedWeeklyBundle,
 } from "./weeklyIndexService";
@@ -18,6 +17,7 @@ export type WeeklyMcqQuestion = {
   category?: string;
   text: string;
   explanation?: string;
+  reference?: string;
   options: WeeklyMcqOption[];
 };
 
@@ -62,6 +62,7 @@ function safeQuestions(v: unknown): WeeklyMcqQuestion[] {
       category: q?.category != null ? asString(q.category) : undefined,
       text: asString(q?.text),
       explanation: q?.explanation != null ? asString(q.explanation) : undefined,
+      reference: typeof q?.reference === "string" ? q.reference : undefined,
       options: safeOptions(q?.options),
     }))
     .filter((q) => q.id && q.text && q.options.length > 0);
@@ -129,11 +130,9 @@ export async function loadMcqPackByWeekKey(
   pack: WeeklyMcqPack;
   resolution: ResolvedWeeklyBundle;
 } | null> {
-  const ref = doc(db, "weekly_mcq_packs", weekKey);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return null;
+  const data = await loadWeeklyDocument(weekKey, "mcq");
+  if (!data) return null;
 
-  const data = snap.data() as any;
   const pack = normalizeMcqPack(data, weekKey);
   const issues = validateWeeklyMcqPack(pack);
   if (issues.length) throw new WeeklyPackValidationError("MCQ", issues);

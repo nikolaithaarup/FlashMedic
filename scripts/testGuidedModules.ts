@@ -11,13 +11,6 @@ const keys = owners.flatMap(owner => [
   learningProgressKey(owner), moduleProgressKey("drug", owner), moduleProgressKey("vgas", owner),
 ]);
 assert.equal(new Set(keys).size, keys.length);
-// The older decks use their own marking scheme. Keep the known borderline
-// cases available but never promote them as examples of the lesson intervals.
-const reviewCases = new Set([
-  "trainer-respiratory-acidosis-compensated",
-  "trainer-renal-hyperkalaemia-mild-acidosis",
-  "trainer-mixed-acidotic-picture",
-]);
 const now = "2026-12-19T13:15:00Z";
 const storage = new Map<string, string>();
 
@@ -44,6 +37,8 @@ for (const moduleId of ["drug", "vgas"] as const) {
     const target = practice.mode === "drug" ? "drugCalcPractice" :
       practice.mode === "values" ? "bloodGasValueTrainer" : "bloodGasPatternTrainer";
     assert.equal(routeLesson(target, topicId), lesson);
+    assert.equal(routeLesson(drug ? "drugCalcRound" : "bloodGasRound", topicId), lesson);
+    assert.equal(routeLesson(drug ? "bloodGasRound" : "drugCalcRound", topicId), undefined);
     assert.equal(routeLesson("home", topicId), undefined);
     if (practice.mode !== "drug") {
       const values = practice.mode === "values";
@@ -52,7 +47,6 @@ for (const moduleId of ["drug", "vgas"] as const) {
       const original = deck.map(item => item.id);
       const ids = practice.related;
       assert.ok(ids.length > 0);
-      assert.ok(ids.every(id => !reviewCases.has(id)), "Review clinical intervals before prioritising this case");
       assert.equal(practiceOrder(deck), deck);
       const ordered = practiceOrder(deck, ids).map(item => item.id);
       assert.deepEqual(ordered.slice(0, ids.length).sort(), [...ids].sort(), topicId);

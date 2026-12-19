@@ -4,6 +4,7 @@ import { syringeSpec, type SyringeSpec } from "./syringeGeometry";
 
 // Original, fictional labels and equipment. All values are fixed teaching examples.
 export type DrugGraphic =
+  | { kind: "tray"; labels: { code: string; name: string; strength: string }[] }
   | { kind: "label"; name: string; strength: string; detail: string }
   | { kind: "readings"; title: string; rows: [string, string][] }
   | { kind: "syringe"; spec: SyringeSpec; volume: number }
@@ -416,6 +417,54 @@ export const drugLessons: GuidedLesson[] = [
           kind: "numeric", prompt: "En kollega foreslår 8 mL til 8 mg af et øvelsesstof med styrken 2 mg/mL. Hvor mange mL svarer faktisk til 8 mg?",
           answer: 4, unit: "mL", units: ["mL", "mg/mL", "mg"], decimals: 0,
           explanation: "8 mg ÷ (2 mg/mL) giver 4 mL. Gang tilbage. 4 mL indeholder 8 mg, mens kollegaens 8 mL ville indeholde 16 mg.",
+        },
+      },
+    ],
+  },
+  {
+    id: "drug-parkland", title: "Modificeret Parkland",
+    objective: "Beregn et væskeestimat for en voksen i øvelsen, og tag højde for tiden siden skaden og den væske, der allerede er givet.",
+    practice: train("infusion", "Træn modificeret Parkland"),
+    sources: [
+      { title: "Rigshospitalet · ITA 4131 om faktoren 3, s. 5", url: "https://vip.regionh.dk/VIP/Redaktoer/1301X6.nsf/vLookupUpload/ATTACH-RHAP-CX6CD9/%24FILE/Brands%C3%A5rsvip%20sygeplejeinstruks%20161023.pdf#page=5" },
+      { title: "Rigshospitalet · Brandsår og areal, s. 2", url: "https://vip.regionh.dk/VIP/Redaktoer/RH.nsf/vLookupUpload/ATTACH-RHAP-D52ECV/%24FILE/Bilag%207%20Brands%C3%A5r.pdf#page=2" },
+      { title: "NSW Agency for Clinical Innovation · Modified Parkland Formula", url: "https://aci.health.nsw.gov.au/__data/assets/pdf_file/0004/162634/ACI-Transfer-and-retrieval-of-burn-patients.pdf#page=15" },
+    ],
+    steps: [
+      {
+        id: "parkland-model", title: "Brug procenttallet direkte",
+        body: [
+          "I den modificerede Parkland-formel her ganger du 3 mL med vægten i kg og den forbrændte andel af kropsoverfladen i procent. Ved 25 % bruger du 25. Arealet er oplyst og omfatter kun 2. og 3. grad.",
+          "Det giver et skøn for det første døgn. Vi bruger det til regnetræning med fiktive voksne. Følg lokale instrukser i praksis.",
+        ],
+        drug: { kind: "readings", title: "Øvelsescase", rows: [
+          ["Vægt", "80 kg"], ["Forbrændt areal", "25 %"], ["Første døgn", "3 × 80 × 25 = 6000 mL"],
+        ] },
+      },
+      {
+        id: "parkland-clock", title: "Uret starter ved skaden",
+        body: [
+          "I modellen fordeles halvdelen over de første 8 timer efter skaden og resten over de næste 16 timer.",
+          "Skaden skete kl. 10. Klokken er nu 12. Der er derfor 6 timer tilbage af den første periode.",
+        ],
+        drug: { kind: "readings", title: "6000 mL det første døgn", rows: [
+          ["Kl. 10–18", "3000 mL"], ["Kl. 18–10 næste dag", "3000 mL"],
+        ] },
+      },
+      example("parkland-example", "Hvad mangler der?", "I de første to timer er der allerede givet 600 mL af de 3000 mL.",
+        "Find gennemsnittet i mL/time for resten af den første periode.",
+        "3000 − 600 = 2400 mL. Der er 8 − 2 = 6 timer tilbage.",
+        "2400 mL ÷ 6 timer = 400 mL/time",
+        "600 mL + 6 × 400 mL giver 3000 mL. Det er halvdelen af døgnets 6000 mL."),
+      {
+        id: "parkland-check", title: "En ny øvelsescase", body: [],
+        drug: { kind: "readings", title: "Fiktiv voksen", rows: [
+          ["Vægt", "60 kg"], ["Forbrændt areal", "30 %"], ["Tid siden skaden", "3 timer"], ["Allerede givet", "500 mL"],
+        ] },
+        check: {
+          kind: "numeric", prompt: "Hvad bliver den gennemsnitlige hastighed i mL/time frem til 8 timer efter skaden?",
+          answer: 440, unit: "mL/time", units: ["mL", "mL/time", "mL/min"], decimals: 0,
+          explanation: "3 × 60 × 30 giver 5400 mL. Af de første 2700 mL mangler 2200 mL. Der er 5 timer tilbage, så gennemsnittet bliver 2200 ÷ 5 = 440 mL/time.",
         },
       },
     ],

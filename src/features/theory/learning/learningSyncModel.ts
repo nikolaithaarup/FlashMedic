@@ -101,7 +101,7 @@ function mergeActivity(topic: TopicProgress, remote: Activity): TopicProgress {
     bookmark: bookmark.bookmark, bookmarkAt: bookmark.bookmarkAt };
 }
 
-function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt) {
+function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt, forkPrefix?: (id: string) => string) {
   const incoming: AssessmentAttempt = { id: doc.attemptId, startedAt: iso(doc.startedAt), results: doc.results,
     ...(doc.completedAt !== null ? { completedAt: iso(doc.completedAt) } : {}) };
   const existing = attempts.get(doc.attemptId);
@@ -121,14 +121,15 @@ function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt) {
   // Two devices independently answered a resumed test differently. Preserve
   // both histories. Never synthesize a score by picking the "better" answers.
   // The fork is durable under the owner's storage lock before any upload.
-  const branch = "fork-" + (globalThis.crypto?.randomUUID?.() ?? Date.now() + "-" + Math.random().toString(36).slice(2));
+  const branch = (forkPrefix?.(doc.attemptId) ?? "") + "fork-" +
+    (globalThis.crypto?.randomUUID?.() ?? Date.now() + "-" + Math.random().toString(36).slice(2));
   requireValid(!attempts.has(branch));
   attempts.set(branch, { ...existing, id: branch });
   attempts.set(doc.attemptId, incoming);
 }
 
 /** Run under appStorage.updateItem so simultaneous tabs cannot erase a local answer. */
-export function reconcileLearningProgress(raw: string | null, remote: LearningDocuments) {
+export function reconcileLearningProgress(raw: string | null, remote: LearningDocuments, forkPrefix?: (id: string) => string) {
   const progress: LearningProgress = decodeLearningProgress(raw);
   const attempts = new Map<string, Map<string, AssessmentAttempt>>();
   for (const doc of remote.values()) {
@@ -141,7 +142,7 @@ export function reconcileLearningProgress(raw: string | null, remote: LearningDo
     requireValid(remote.has("t-" + doc.topicId));
     const topic = progress.topics[doc.topicId];
     const byId = attempts.get(doc.topicId) ?? new Map(topic.attempts.map(item => [item.id, item]));
-    mergeAttempt(byId, doc);
+    mergeAttempt(byId, doc, forkPrefix);
     attempts.set(doc.topicId, byId);
   }
   const changed: LearningDocuments = new Map();

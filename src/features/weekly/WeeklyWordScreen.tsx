@@ -10,8 +10,6 @@ import {
   View,
 } from "react-native";
 
-import { onAuthStateChanged, signInAnonymously } from "firebase/auth";
-
 import {
   EmptyState,
   ErrorState,
@@ -31,14 +29,12 @@ import {
   weeklyGameStyles as styles,
 } from "./WeeklyGameUI";
 
-import { auth } from "../../firebase/firebase";
 import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
-  createDirectWeeklyBundle,
   type ResolvedWeeklyBundle,
 } from "../../services/weeklyIndexService";
 import { WeeklyPackValidationError } from "../../services/weeklyPackValidation";
-import { submitWeeklyResultReliably } from "../../services/weeklyPendingUploadService";
+import { useWeeklySubmission } from "./useWeeklySubmission";
 import { getWeeklyLockKey, useWeeklyLock } from "./useWeeklyLock";
 import { remainingRoundSeconds, wordAnswerPoints } from "./weeklyRoundLogic";
 
@@ -58,22 +54,6 @@ function formatSeconds(totalSeconds: number): string {
   const mm = minutes.toString().padStart(2, "0");
   const ss = seconds.toString().padStart(2, "0");
   return `${mm}:${ss}`;
-}
-
-async function ensureAuthUid(): Promise<string> {
-  const existing = auth.currentUser?.uid;
-  if (existing) return existing;
-
-  const hydrated = await new Promise<string | null>((resolve) => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      unsub();
-      resolve(u?.uid ?? null);
-    });
-  });
-  if (hydrated) return hydrated;
-
-  const cred = await signInAnonymously(auth);
-  return cred.user.uid;
 }
 
 type WeeklyWordScreenProps = {
@@ -105,7 +85,7 @@ export function WeeklyWordScreen({
   const [loadVersion, setLoadVersion] = useState(0);
   const [resolution, setResolution] =
     useState<ResolvedWeeklyBundle | null>(null);
-  const [uploadPending, setUploadPending] = useState(false);
+  const submission = useWeeklySubmission("word", profileNickname);
   const [weekKey, setWeekKey] = useState<string | null>(null);
   const [topicTitle, setTopicTitle] = useState<string>("Ugens emne");
   const [rounds, setRounds] = useState<WeeklyWordRound[]>([]);
@@ -412,23 +392,7 @@ export function WeeklyWordScreen({
       }
     }
 
-    try {
-      const uid = await ensureAuthUid();
-      const activeResolution =
-        resolution ??
-        createDirectWeeklyBundle(effectiveWeekKey ?? "unknown", "word");
-      const upload = await submitWeeklyResultReliably({
-        uid,
-        nickname: profileNickname ?? "Ukendt",
-        resolution: activeResolution,
-        game: "word",
-        score: finalScore,
-      });
-      setUploadPending(upload.status === "pending");
-    } catch (err) {
-      console.error("Failed to save Word weekly result", err);
-      setUploadPending(true);
-    }
+    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks);
   };
 
   const finishRound=(points:number,correct:boolean)=>{
@@ -488,13 +452,6 @@ export function WeeklyWordScreen({
             spille og gemme dit resultat.
           </NoticeCard>
         ) : null}
-        {uploadPending ? (
-          <NoticeCard title="Resultat gemt på enheden" tone="warning">
-            Resultatet kunne ikke sendes nu. Det forsøges sendt igen
-            fra Ugens udfordringer.
-          </NoticeCard>
-        ) : null}
-
         {loadStatus === "loading" ? (
           <LoadingState title="Henter ugens ord" />
         ) : null}
@@ -624,7 +581,7 @@ export function WeeklyWordScreen({
 
         <WeeklyResultModal
           closeLabel={round >= maxRounds ? "Afslut ugens spil" : "Tilbage"}
-          message={`Runde ${round} af ${maxRounds}`}
+          message={submission.message || `Runde ${round} af ${maxRounds}`}
           onPrimary={round < maxRounds ? handleNextRound : undefined}
           onRequestClose={handleCloseResults}
           primaryLabel={

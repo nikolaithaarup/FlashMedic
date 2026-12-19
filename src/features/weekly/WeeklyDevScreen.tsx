@@ -12,8 +12,10 @@ import {
   View,
 } from "react-native";
 
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../firebase/firebase";
+import { loadMcqPackByWeekKey } from "../../services/weeklyMcqService";
+import { loadMatchPackByWeekKey } from "../../services/weeklyMatchService";
+import { loadWordPackByWeekKey } from "../../services/weeklyWordService";
+import { getCurrentIsoWeekInfo } from "../../utils/week";
 
 import { styles } from "../../ui/flashmedicStyles";
 import { Background } from "../../ui/primitives";
@@ -65,12 +67,13 @@ export default function WeeklyDevScreen({
   onClearDevOverride: () => void;
 }) {
   // Numeric “committed” values (used by logic)
-  const [devYear, setDevYear] = useState(2026);
-  const [devWeek, setDevWeek] = useState(6);
+  const [today] = useState(() => getCurrentIsoWeekInfo());
+  const [devYear, setDevYear] = useState(today.isoYear);
+  const [devWeek, setDevWeek] = useState(today.isoWeek);
 
   // Text being edited (prevents snapping while deleting/typing)
-  const [devYearText, setDevYearText] = useState(String(2026));
-  const [devWeekText, setDevWeekText] = useState(String(6));
+  const [devYearText, setDevYearText] = useState(String(today.isoYear));
+  const [devWeekText, setDevWeekText] = useState(String(today.isoWeek));
 
   const [devKind, setDevKind] = useState<WeeklyKind>("mcq");
   const [devSlot, setDevSlot] = useState(1);
@@ -141,13 +144,11 @@ export default function WeeklyDevScreen({
       const weekKey = wk;
 
       if (devKind === "mcq") {
-        const ref = doc(db, "weekly_mcq_packs", weekKey);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
+        const pack = (await loadMcqPackByWeekKey(weekKey))?.pack;
+        if (!pack) {
           setDevErr("Ingen MCQ pack fundet for denne uge.");
           return;
         }
-        const pack = snap.data() as any;
         const maybeErr = validate("mcq", pack);
         if (maybeErr) setDevErr(maybeErr);
 
@@ -162,13 +163,11 @@ export default function WeeklyDevScreen({
       }
 
       if (devKind === "match") {
-        const ref = doc(db, "weekly_match_packs", weekKey);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
+        const pack = (await loadMatchPackByWeekKey(weekKey))?.pack;
+        if (!pack) {
           setDevErr("Ingen Match pack fundet for denne uge.");
           return;
         }
-        const pack = snap.data() as any;
         const rd = (pack.rounds ?? [])[devSlot - 1];
         if (!rd) {
           setDevErr(`Ingen runde ${devSlot} i denne Match pack.`);
@@ -190,13 +189,11 @@ export default function WeeklyDevScreen({
       }
 
       // word
-      const ref = doc(db, "weekly_word_packs", weekKey);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) {
+      const pack = (await loadWordPackByWeekKey(weekKey))?.pack;
+      if (!pack) {
         setDevErr("Ingen Word pack fundet for denne uge.");
         return;
       }
-      const pack = snap.data() as any;
       const rd = (pack.rounds ?? [])[devSlot - 1];
       if (!rd) {
         setDevErr(`Ingen runde ${devSlot} i denne Word pack.`);
