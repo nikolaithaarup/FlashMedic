@@ -1738,7 +1738,6 @@ export default function Index() {
           void signInAnonymously(auth).catch(() => setAuthError("Forbindelsen kunne ikke oprettes. Du kan stadig træne offline."));
         }
       }}
-      profileNickname={profile?.nickname ?? null}
       profileIsAnonymous={auth.currentUser?.isAnonymous ?? !!profile?.isAnonymous}
       classLabel={classLabel}
       appLogo={APP_LOGO}
