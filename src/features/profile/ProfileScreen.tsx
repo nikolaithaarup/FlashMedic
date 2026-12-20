@@ -1,4 +1,5 @@
 import { StatusBar } from "expo-status-bar";
+import { Feather } from "@expo/vector-icons";
 import React, {
   type Dispatch,
   type SetStateAction,
@@ -310,7 +311,6 @@ export default function ProfileScreen({
           <View style={styles.section} testID="flash-settings-account">
             <Text style={styles.sectionLabel}>KONTO</Text>
             <View style={styles.sectionBody}>
-              {onOpenAdmin && <SecondaryButton label="Administration" testID="flash-settings-admin" onPress={onOpenAdmin} />}
               {signedInEmail ? (
                 <View style={styles.accountRow}>
                   <Text selectable style={styles.accountEmail}>{signedInEmail}</Text>
@@ -352,6 +352,15 @@ export default function ProfileScreen({
                   ) : null}
                 </View>
               ) : null}
+              {onOpenAdmin && (
+                <SecondaryButton
+                  label="Administration"
+                  testID="flash-settings-admin"
+                  onPress={onOpenAdmin}
+                  icon={<Feather name="shield" size={18} color={ColorTokens.accent.focus} />}
+                  style={styles.compactButton}
+                />
+              )}
             </View>
           </View>
 
