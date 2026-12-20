@@ -29,7 +29,9 @@ function getAdminApp(): App {
     subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
     token_url: "https://sts.googleapis.com/v1/token",
     service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${serviceAccount}:generateAccessToken`,
-    subject_token_supplier: { getSubjectToken: getVercelOidcToken },
+    // Google passes its STS audience to the supplier as an argument. Do not
+    // forward that context to Vercel: this provider trusts Vercel's default audience.
+    subject_token_supplier: { getSubjectToken: () => getVercelOidcToken() },
   } as never);
   if (!client) throw new Error("workload_identity_initialization_failed");
 
