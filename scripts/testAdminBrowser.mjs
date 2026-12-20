@@ -99,7 +99,7 @@ const history = [
 export async function assertAdminBrowser(browser) {
   const script = await bundle();
   const url = "https://admin-fixture.invalid/";
-  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 850 }, { width: 1280, height: 800 }]) {
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 700, serviceWorkers: "block" });
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
@@ -125,7 +125,15 @@ export async function assertAdminBrowser(browser) {
       if (body.operation === "capability") return reply({ allowed: true });
       if (mode === "error") return reply({ error: "unavailable" }, 503);
       if (mode === "delayed") { markStarted(); await pending; }
-      if (body.operation === "overview") return reply(mode === "partial" ? { ...info, accounts: { ...info.accounts, partial: true } } : info);
+      if (body.operation === "overview") {
+        if (mode === "partial") return reply({ ...info, accounts: { ...info.accounts, partial: true } });
+        if (mode === "sparse") return reply({
+          ...info, accounts: null, supportNew: null,
+          weeks: info.weeks.map((row, i) => i === 0 ? { ...row, participants: null, submissions: null } :
+            i === 1 ? { ...row, participants: 0, submissions: 0 } : row),
+        });
+        return reply(info);
+      }
       if (body.operation === "history") {
         assert.deepEqual(Object.keys(body).sort(), ["operation", "page"]);
         const from = (body.page - 1) * 6;
@@ -150,10 +158,18 @@ export async function assertAdminBrowser(browser) {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
         const layout = await page.getByTestId("admin-screen").boundingBox();
         assert.ok(layout.x >= 0 && layout.x + layout.width <= viewport.width + 1);
+        const tabBounds = [];
         for (const name of ["Overblik", "Brugere", "Aktivitet", "Historik"]) {
-          const tab = page.getByRole("button", { name: new RegExp("^" + name) });
-          assert.ok(await tab.evaluate(node => node.scrollWidth <= node.clientWidth + 1), name + " tab overflow");
+          const tab = page.getByTestId("admin-tab-" + name);
+          assert.ok(await tab.evaluate(node => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1), name + " tab overflow");
+          const bounds = await tab.boundingBox();
+          assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44);
+          tabBounds.push(bounds);
         }
+        assert.ok(tabBounds.every(bounds => Math.abs(bounds.y - tabBounds[0].y) <= 1), "All four tabs must fit on one row");
+        assert.ok(tabBounds.every((bounds, index) => !index || bounds.x >= tabBounds[index - 1].x + tabBounds[index - 1].width - 1));
+        assert.equal(await page.locator('[data-testid^="admin-tab-"][aria-label$=". Valgt"]').count(), 1);
+
         await mkdir("artifacts", { recursive: true });
         await page.screenshot({ path: "artifacts/admin-" + viewport.width + "-" + area + ".png" });
       };
@@ -168,6 +184,26 @@ export async function assertAdminBrowser(browser) {
       await access("allowed");
       await page.getByText("901", { exact: true }).waitFor();
       await screenshot("overview");
+      const bar = key => page.getByTestId("admin-week-bar-" + key);
+      const olderBar = await bar("2026-W48").boundingBox();
+      const currentBar = await bar("2026-W51").boundingBox();
+      assert.ok(olderBar && currentBar && olderBar.width > 8 && currentBar.width > 8, "Trend markers must be visibly sized at phone widths");
+      assert.ok(olderBar.height > currentBar.height && currentBar.height > 8, "Trend reflects reported participation");
+      mode = "sparse";
+      await button("Opdater oplysninger").click();
+      await page.getByTestId("admin-overview-accounts").getByText("–", { exact: true }).first().waitFor();
+      assert.equal(await bar("2026-W51").count(), 0, "Missing counts do not draw a zero bar");
+      assert.ok((await bar("2026-W50").boundingBox()).height <= 2.5, "A reported zero remains distinct from missing data");
+      mode = "normal";
+      await button("Opdater oplysninger").click();
+      await page.getByText("901", { exact: true }).waitFor();
+      await button("Se al aktivitet").click();
+      await page.getByText("51 / 2026", { exact: true }).waitFor();
+      await button("Overblik").click();
+      await button("Se tilmeldte brugere").click();
+      await button("Vis konto for Testperson 1").waitFor();
+      await button("Overblik").click();
+      await page.getByText("901", { exact: true }).waitFor();
       await button("Aktivitet").focus();
       await page.keyboard.press("Enter");
       await page.getByText("51 / 2026", { exact: true }).waitFor();
@@ -180,7 +216,7 @@ export async function assertAdminBrowser(browser) {
       await page.getByText("1–6 af 7", { exact: true }).waitFor();
       assert.ok(await button("Forrige side").isDisabled());
       await screenshot("history");
-      if (viewport.width >= 740) {
+      if (await page.getByText("Uge og udfordring", { exact: true }).count()) {
         assert.deepEqual(await archive(50).locator(":scope > div").allTextContents(), ["Uge 50 · Luftveje", "1", "2", "1"]);
         assert.equal(await archive(49).getByText("0", { exact: true }).count(), 3);
         assert.equal(await archive(48).getByText("–", { exact: true }).count(), 2);
