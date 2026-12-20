@@ -30,6 +30,7 @@ import {
   MenuGroup,
   NavigationCard,
   SectionHeader,
+  SecondaryButton,
 } from "../../ui/primitives";
 
 type HomeScreenProps = {
@@ -42,7 +43,6 @@ type HomeScreenProps = {
   loadingCards: boolean;
   loadError: string | null;
   onRetryContent?: () => void;
-  profileNickname: string | null;
   profileIsAnonymous: boolean;
   classLabel: string;
   appLogo: any;
@@ -72,7 +72,6 @@ export default function HomeScreen({
   loadingCards,
   loadError,
   onRetryContent,
-  profileNickname,
   profileIsAnonymous,
   onOpenProfile,
   onOpenAdmin,
@@ -173,25 +172,16 @@ export default function HomeScreen({
           contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding, paddingTop: isPhone ? 8 : 12 }, desktop && styles.desktopContent]}
           showsVerticalScrollIndicator={false}
         >
+          {onOpenAdmin && !profileIsAnonymous && (
+            <SecondaryButton
+              testID="flash-home-admin"
+              label="Administration"
+              onPress={onOpenAdmin}
+              icon={<Feather name="shield" size={18} color={ColorTokens.accent.focus} />}
+              style={styles.adminShortcut}
+            />
+          )}
           <View style={[styles.hero, desktop && styles.desktopHero]}>
-            {onOpenAdmin && <Pressable testID="flash-home-admin" accessibilityRole="button"
-              accessibilityLabel="Åbn administration" onPress={onOpenAdmin} hitSlop={Spacing.sm}
-              style={({ pressed }) => [styles.profileButton, styles.adminButton, pressed && styles.profilePressed]}>
-              <Feather name="shield" size={20} color={ColorTokens.accent.focus} />
-              {desktop && <Text style={styles.adminText}>Admin</Text>}
-            </Pressable>}
-            <Pressable
-              accessibilityLabel={`Åbn profil for ${profileNickname ?? "Profil"}`}
-              accessibilityRole="button"
-              hitSlop={Spacing.sm}
-              onPress={onOpenProfile}
-              style={({ pressed }) => [
-                styles.profileButton,
-                pressed && styles.profilePressed,
-              ]}
-            >
-              <Feather name="user" size={19} color={ColorTokens.text.primary} />
-            </Pressable>
             {desktop ? <View accessible accessibilityLabel="FlashMedic" testID="desktop-home-brand" style={styles.desktopBrand}>
               <Image testID="home-brand-icon" accessibilityElementsHidden resizeMode="cover" source={require("../../../assets/synapse-icon.png")} style={styles.desktopMark} />
               <Image accessibilityElementsHidden resizeMode="contain" source={require("../../../public/icons/flashmedic-wordmark-trim.png")} style={styles.desktopWordmark} />
@@ -210,7 +200,7 @@ export default function HomeScreen({
               style={({ pressed }) => [
                 styles.guestLoginAction,
                 desktop && styles.desktopNotice,
-                pressed && styles.profilePressed,
+                pressed && styles.actionPressed,
               ]}
             >
               <Feather name="cloud" size={20} color={ColorTokens.accent.focus} />
@@ -324,23 +314,13 @@ const styles = StyleSheet.create({
   desktopAttribution: { flexDirection: "row", justifyContent: "center", gap: Spacing.sm, marginTop: Spacing.lg },
   desktopStudioLink: { minWidth: 120 },
   desktopStudioLogo: { width: 120, height: 32 },
-  profileButton: {
-    position: "absolute",
-    right: 0,
-    top: 0,
-    zIndex: 2,
-    width: 42,
-    height: 42,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: Radii.control,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.inverse,
+  adminShortcut: {
+    alignSelf: "flex-end",
+    maxWidth: "100%",
+    paddingHorizontal: Spacing.md,
+    marginBottom: Spacing.xs,
   },
-  adminButton: { left: 0, right: undefined, width: "auto", minWidth: 44, minHeight: 44, flexDirection: "row", gap: 7, paddingHorizontal: 10 },
-  adminText: { color: ColorTokens.text.primary, fontSize: 15, fontWeight: "600" },
-  profilePressed: {
+  actionPressed: {
     opacity: Interaction.pressedOpacity,
     transform: [{ scale: Interaction.controlPressedScale }],
   },
