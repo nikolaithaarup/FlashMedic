@@ -58,6 +58,20 @@ function exactEmail(value: unknown): string | null {
   return /^[^\s@,]+@[^\s@,]+$/.test(normalized) ? normalized : null;
 }
 
+// Only fixed reason categories leave the server. Never print raw provider
+// errors, tokens, UIDs, emails, search terms or account records.
+function reportAuthFailure(error: unknown): boolean {
+  const err = error as { code?: unknown; message?: unknown } | null;
+  const code = typeof err?.code === "string" ? err.code : "";
+  const message = typeof err?.message === "string" ? err.message : "";
+  const permission = code === "auth/insufficient-permission" ||
+    /PERMISSION_DENIED|insufficient.permission|permission.{0,30}denied/i.test(message);
+  const dependency = permission || ["app/invalid-credential", "auth/invalid-credential",
+    "auth/internal-error", "auth/network-request-failed", "auth/project-not-found"].includes(code);
+  if (dependency) console.warn(permission ? "admin_auth_permission_denied" : "admin_auth_dependency_unavailable");
+  return dependency;
+}
+
 export function createAdminHandler(getServices: () => Services, getConfig: () => AdminConfig) {
   return async (request: Request): Promise<Response> => {
     if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
@@ -84,13 +98,17 @@ export function createAdminHandler(getServices: () => Services, getConfig: () =>
 
     let services: Services;
     try { services = getServices(); }
-    catch { return reply({ error: "unavailable" }, 503); }
+    catch { console.warn("admin_service_unavailable"); return reply({ error: "unavailable" }, 503); }
 
     let identity;
     try { identity = await services.auth.verifyIdToken(token, true); }
-    catch { return reply({ error: "unauthenticated" }, 401); }
+    catch (error) {
+      return reportAuthFailure(error) ? reply({ error: "unavailable" }, 503) : reply({ error: "unauthenticated" }, 401);
+    }
+    const selectedOwner = adminUid ? identity.uid === adminUid : !!adminEmail && exactEmail(identity.email) === adminEmail;
     if (!identity.uid || identity.uid === "local-guest" || identity.firebase?.sign_in_provider !== "custom" ||
         identity.synapse_email_verified !== true || identity.synapse_portal_user_id !== identity.uid) {
+      if (selectedOwner) console.warn("admin_owner_portal_claims_rejected");
       return reply({ error: "forbidden" }, 403);
     }
     // A configured UID always wins. The email fallback requires both a verified
@@ -99,13 +117,21 @@ export function createAdminHandler(getServices: () => Services, getConfig: () =>
       if (identity.uid !== adminUid) return reply({ error: "forbidden" }, 403);
     } else {
       if (!adminEmail || identity.email_verified !== true || exactEmail(identity.email) !== adminEmail) {
+        if (selectedOwner) console.warn("admin_owner_email_not_verified");
         return reply({ error: "forbidden" }, 403);
       }
       try {
         const current = await services.auth.getUser(identity.uid);
         if (current.uid !== identity.uid || current.disabled || !current.emailVerified ||
-            exactEmail(current.email) !== adminEmail) return reply({ error: "forbidden" }, 403);
-      } catch { return reply({ error: "forbidden" }, 403); }
+            exactEmail(current.email) !== adminEmail) {
+          console.warn("admin_owner_record_rejected");
+          return reply({ error: "forbidden" }, 403);
+        }
+      } catch (error) {
+        if (reportAuthFailure(error)) return reply({ error: "unavailable" }, 503);
+        console.warn("admin_owner_record_unavailable");
+        return reply({ error: "forbidden" }, 403);
+      }
     }
     if (operation.operation === "capability") return reply({ allowed: true });
     try {
@@ -114,7 +140,10 @@ export function createAdminHandler(getServices: () => Services, getConfig: () =>
       return reply(operation.operation === "users"
         ? await readAdminUsers(auth, operation.page, operation.query)
         : await readAdminOverview(auth, db));
-    } catch { return reply({ error: "unavailable" }, 503); }
+    } catch (error) {
+      if (!reportAuthFailure(error)) console.warn("admin_read_unavailable");
+      return reply({ error: "unavailable" }, 503);
+    }
   };
 }
 

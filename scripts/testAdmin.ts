@@ -45,6 +45,7 @@ async function main() {
   let token: Record<string, unknown> = base;
   let current = registered;
   let revoked = false;
+  let authProblem: Error | undefined;
   let disabledDirectory = false;
   let calls = 0;
   let checks = 0;
@@ -55,6 +56,7 @@ async function main() {
       assert.equal(value, "mock");
       assert.equal(checkRevoked, true);
       if (revoked) throw new Error("SECRET_AUTH_FAILURE");
+      if (authProblem) throw authProblem;
       return token as DecodedIdToken;
     },
     async getUser(id) {
@@ -126,6 +128,10 @@ async function main() {
   revoked = true;
   await run(req(users), 401);
   revoked = false;
+  authProblem = Object.assign(new Error("SECRET_PROVIDER_FAILURE"), { code: "auth/insufficient-permission" });
+  await run(req(capability), 503);
+  assert.equal(calls, 0);
+  authProblem = undefined;
   config = { uid: "different", email }; // UID always wins, even with a matching email.
   await run(req(users), 403);
   config = { email: "  OWNER@example.invalid  " };
