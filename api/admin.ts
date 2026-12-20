@@ -24,10 +24,11 @@ function parseOperation(input: unknown): AdminRequest | null {
   const keys = Object.keys(input);
   if (operation === "overview" || operation === "capability") return keys.length === 1 ? { operation } : null;
   if (page !== undefined && (typeof page !== "number" || !Number.isSafeInteger(page) || page < 1 || page > 10_000)) return null;
-  if (operation === "history") return keys.every(k => k === "operation" || k === "page") ? { operation, page } : null;
+  const validPage = typeof page === "number" ? page : undefined;
+  if (operation === "history") return keys.every(k => k === "operation" || k === "page") ? { operation, page: validPage } : null;
   if (operation !== "users" || keys.some(k => !["operation", "query", "page"].includes(k))) return null;
   if (query !== undefined && (typeof query !== "string" || query.length > 254)) return null;
-  return { operation, query, page };
+  return { operation, query: typeof query === "string" ? query : undefined, page: validPage };
 }
 
 async function readOperation(request: Request) {
@@ -65,10 +66,21 @@ function reportAuthFailure(error: unknown): boolean {
   const code = typeof err?.code === "string" ? err.code : "";
   const message = typeof err?.message === "string" ? err.message : "";
   const permission = code === "auth/insufficient-permission" ||
-    /PERMISSION_DENIED|insufficient.permission|permission.{0,30}denied/i.test(message);
-  const dependency = permission || ["app/invalid-credential", "auth/invalid-credential",
-    "auth/internal-error", "auth/network-request-failed", "auth/project-not-found"].includes(code);
-  if (dependency) console.warn(permission ? "admin_auth_permission_denied" : "admin_auth_dependency_unavailable");
+    /PERMISSION_DENIED|insufficient.permission|permission.{0,30}denied|does not have permission|firebaseauth\.users\.get/i.test(message);
+  const scope = /insufficient authentication scopes|ACCESS_TOKEN_SCOPE_INSUFFICIENT|insufficient_scope/i.test(message);
+  const credential = code === "app/invalid-credential" || code === "auth/invalid-credential";
+  const oidc = /invalid_grant|invalid_target|invalid_subject_token|oidc token|workload.identity|sts\.googleapis\.com|iamcredentials\.googleapis\.com|iam\.serviceAccounts\.getAccessToken/i.test(message);
+  const authApi = /identitytoolkit\.googleapis\.com|Identity Toolkit API|firebaseauth\.users\.get/i.test(message);
+  const reason = oidc && credential ? "workload_identity_unavailable"
+    : permission && authApi ? "firebase_directory_permission_denied"
+    : permission ? "permission_denied"
+    : scope ? "scope_insufficient"
+    : credential ? "credential_unavailable"
+    : code === "auth/internal-error" ? "provider_internal"
+    : code === "auth/network-request-failed" ? "network_unavailable"
+    : code === "auth/project-not-found" ? "project_unavailable" : null;
+  const dependency = reason !== null;
+  if (reason) console.warn("admin_auth_" + reason);
   return dependency;
 }
 
