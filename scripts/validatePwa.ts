@@ -101,9 +101,13 @@ const reboundPending = JSON.parse(
     .values.flashmedic_weekly_pending_results_v1,
 ) as { uid: string; id: string }[];
 assert(
-  reboundPending[0]?.uid === "web-user" &&
-    reboundPending[0]?.id === "2026-W45:web-user:mcq",
-  "Imported pending results must be rebound to the current browser user.",
+  reboundPending.length === 0,
+  "Pending results from another account must never be reassigned.",
+);
+assert(
+  JSON.parse(rebindProgressBackupUser(pendingBackup, "native-user")
+    .values.flashmedic_weekly_pending_results_v1)[0]?.attemptId === "2026-W45:native-user:mcq",
+  "Same-owner backup import must preserve the original attempt ID.",
 );
 
 let rejectedCorruptBackup = false;

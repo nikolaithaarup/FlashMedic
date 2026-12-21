@@ -26,10 +26,25 @@ Udvalget bygger på faglig sammenhæng og variation. Der er ingen verificerede d
 
 ## Sådan vælger appen indhold
 
-- Et udtrykkeligt `overrideWeekKey` i `weekly_index/current` går forud for kalenderen. Kontrollér en eventuel gammel overstyring ved årsskiftet.
-- Et udgivet dokument for den præcise ugenøgle går forud for det tilsvarende indbyggede spil. Det gælder separat for `weekly_mcq_packs`, `weekly_match_packs` og `weekly_word_packs`. De øvrige spil kan fortsat bruge kalenderen. En gammel almindelig ugepeger vinder ikke over den aktuelle kalenderuge.
-- Kalenderen følger appen og scorekontrollen i API'et. Den skriver ingen pakker til Firestore. Brug samme version på klient og server, og undgå at skifte indhold eller pointloft midt i en konkurrenceuge. Ved manglende forbindelse kan klienten spille den indbyggede pakke, mens serveren kan have en særudgave.
-- Kontrollér ændringer med `npx tsx scripts/testWeekly2027.ts`. Testen gennemgår datoer, spilformater, bogstaver, gentagelser, synlige svar, regnepar, pointlofter og prioriteringen af særudgaver med simulerede læsninger.
+Appen og API'et vælger indhold for hvert spil for sig i `weekly_mcq_packs`, `weekly_match_packs` og `weekly_word_packs`.
+
+1. Et gyldigt `overrideWeekKey` i `weekly_index/current` har førsteprioritet. Mellemrum i starten og slutningen fjernes. Hvis eksempelvis kun quizzen findes under denne nøgle, fortsætter de to andre spil til den aktuelle ISO-uge.
+2. En udgivet pakke for ISO-ugen går forud for det indbyggede spil. Ugyldige dokumenter og dokumenter med `isActive: false` springes over. De oprindelige pakker til `2026-W01` til `2026-W52` kan stadig bruges i deres egen uge, fordi det gamle importscript satte dem inaktive som standard.
+3. En indbygget kalenderpakke kan også vælges direkte med en ISO-nøgle i `overrideWeekKey`. Almindelige pegere som `weekKey` og `weekId` samt ældre nøgleformater bruges først, hvis den aktuelle uge mangler indhold. En gammel almindelig peger kan derfor blive stående ved årsskiftet.
+
+## Point og synkronisering
+
+Forsøg og point følger altid den aktuelle ISO-uge ved indlæsning af spillet. Den samme særudgave kan bruges i flere uger uden at blande resultaterne. En spiller kan få op til 1.000 ranglistepoint pr. spil. En quiz med tre spørgsmål giver eksempelvis 1.000 ranglistepoint for 3.000 af 3.000 mulige spilpoint.
+
+Når en spiller med konto åbner en særudgave, bekræfter API'et pakken før start og gemmer én fælles kopi pr. uge, spil og version i `weekly_score_packs`. Kopien indeholder ingen spillerdata. Hvis bekræftelsen fejler, kan spilleren prøve igen uden at bruge sit forsøg. Offline bruger appen den indbyggede udgave, når den findes. API'et kan dermed kontrollere både den indbyggede udgave og en tidligere bekræftet særudgave efter et ugeskift. Undgå at ændre selve den indbyggede kalender under en igangværende konkurrence.
+
+Fra `2026-W53` kræver ranglisten en opdateret app. API'et genberegner point ud fra pakkeversion, svarindeks og tidsforbrug. Enheden oplyser tiderne og valget af ord fra ældre ordlister. Fritekst fra ordspillet sendes ikke. Serveren gemmer hverken svarene eller tidsforbruget med resultatet. Upload er mulig i spilleugen og de tre følgende ISO-uger. Ældre ventende resultater fra før sæsonen kan fortsat sendes uden svar inden for denne frist. En sikkerhedskopi kan kun gendanne ventende resultater for samme konto.
+
+## Kontrol ved årsskiftet
+
+- Kontrollér `overrideWeekKey` samt eventuelle dokumenter med nøglerne `2026-W53` og `2027-W01` i de tre samlinger. Kalenderen kræver ingen import, nulstilling af point eller ændring af ugepegeren.
+- Brug samme version på klient og server. Genåbn den opdaterede webapp før første forsøg. Installerede native apps kræver en separat opdatering for at sende de nye resultater.
+- Kør `npm run validate:weekly-safety` for kalender, valg af udgaver, point, gæster og lokale køer. Kør `npm run test:weekly-server` med Firebase CLI og Firestore-emulatoren for bl.a. udskiftning af særudgaver, forsinket upload og dubletter.
 
 ## Faglige stikprøver den 19. december 2026
 

@@ -10,36 +10,24 @@ import {
   type ReliableWeeklySubmission,
 } from "../storage/weeklyPendingModel";
 import { auth } from "../firebase/firebase";
-import { Platform } from "react-native";
+import { postWeeklyScore } from "./weeklyScoreRequest";
 
 export { createPendingWeeklyResult } from "../storage/weeklyPendingModel";
 
-const WEEKLY_SCORE_URL = Platform.OS === "web"
-  ? "/api/weekly-score"
-  : "https://flashmedic.synapsestudio.dk/api/weekly-score";
-
 async function uploadPendingResult(result: PendingWeeklyResult): Promise<boolean> {
-  const user = auth.currentUser;
-  if (!user || user.isAnonymous || user.uid !== result.uid) return false;
-
-  const send = async (forceRefresh: boolean) => fetch(WEEKLY_SCORE_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${await user.getIdToken(forceRefresh)}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      submissionId: result.attemptId,
-      weekKey: result.canonicalWeekKey,
-      game: result.game,
-      score: result.score,
-      nickname: result.nickname,
-    }),
+  const response = await postWeeklyScore(result.uid, {
+    submissionId: result.attemptId,
+    weekKey: result.canonicalWeekKey,
+    game: result.game,
+    score: result.score,
+    nickname: result.nickname,
+    packVersion: result.packVersion,
+    evidence: result.evidence,
   });
-
-  let response = await send(false);
-  if (response.status === 401) response = await send(true);
-  if (response.ok || response.status === 409) return true;
+  if (!response) return false;
+  const reply = await response.json().catch(() => null);
+  if (response.ok && reply?.status === "accepted") return true;
+  if (response.status === 409 && reply?.error === "already_submitted") return true;
   throw new Error(`weekly_score_${response.status}`);
 }
 

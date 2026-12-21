@@ -34,6 +34,7 @@ import {
   type ResolvedWeeklyBundle,
 } from "../../services/weeklyIndexService";
 import { WeeklyPackValidationError } from "../../services/weeklyPackValidation";
+import { WEEKLY_WORD_SECONDS, wordAnswer, type WordAnswer } from "../../services/weeklyEvidence";
 import { useWeeklySubmission } from "./useWeeklySubmission";
 import { getWeeklyLockKey, useWeeklyLock } from "./useWeeklyLock";
 import { remainingRoundSeconds, wordAnswerPoints } from "./weeklyRoundLogic";
@@ -44,8 +45,6 @@ import {
   pickWordFromRound,
   type WeeklyWordRound,
 } from "../../services/weeklyWordService";
-
-const WEEKLY_WORD_TIME_LIMIT_DEFAULT = 30;
 
 // ---------- Helpers ----------
 function formatSeconds(totalSeconds: number): string {
@@ -85,6 +84,7 @@ export function WeeklyWordScreen({
   const [loadVersion, setLoadVersion] = useState(0);
   const [resolution, setResolution] =
     useState<ResolvedWeeklyBundle | null>(null);
+  const answers = useRef<WordAnswer[]>([]);
   const submission = useWeeklySubmission("word", profileNickname);
   const [weekKey, setWeekKey] = useState<string | null>(null);
   const [topicTitle, setTopicTitle] = useState<string>("Ugens emne");
@@ -109,7 +109,7 @@ export function WeeklyWordScreen({
 
   const [round, setRound] = useState(1);
   const [secondsLeft, setSecondsLeft] = useState<number>(
-    WEEKLY_WORD_TIME_LIMIT_DEFAULT,
+    WEEKLY_WORD_SECONDS,
   );
 
   const [wordOriginal, setWordOriginal] = useState("");
@@ -200,7 +200,7 @@ export function WeeklyWordScreen({
     if (!started) return;
     const tick=()=>{
       if(submittedRef.current)return;
-      const remaining=remainingRoundSeconds(startedAt.current,WEEKLY_WORD_TIME_LIMIT_DEFAULT,Date.now());
+      const remaining=remainingRoundSeconds(startedAt.current,WEEKLY_WORD_SECONDS,Date.now());
       setSecondsLeft(remaining);
       if(!remaining) finishRound(0,false);
     };
@@ -215,7 +215,7 @@ export function WeeklyWordScreen({
     setShowResults(false);
 
     setRound(1);
-    setSecondsLeft(WEEKLY_WORD_TIME_LIMIT_DEFAULT);
+    setSecondsLeft(WEEKLY_WORD_SECONDS);
 
     setWordOriginal("");
     setWordScrambled("");
@@ -299,7 +299,10 @@ export function WeeklyWordScreen({
       return;
     }
 
-    if (resetSession) setTotalScore(0);
+    if (resetSession) {
+      answers.current = [];
+      setTotalScore(0);
+    }
 
     submittedRef.current = false;
     startedAt.current=Date.now();
@@ -311,7 +314,7 @@ export function WeeklyWordScreen({
     setGuess("");
     setResult("idle");
 
-    setSecondsLeft(WEEKLY_WORD_TIME_LIMIT_DEFAULT);
+    setSecondsLeft(WEEKLY_WORD_SECONDS);
     setRoundScore(0);
 
     setStarted(true);
@@ -371,14 +374,14 @@ export function WeeklyWordScreen({
 
   const handleGuess = (value = guess) => {
     if (!started || submittedRef.current) return;
-    const remaining=remainingRoundSeconds(startedAt.current,WEEKLY_WORD_TIME_LIMIT_DEFAULT,Date.now());
+    const remaining=remainingRoundSeconds(startedAt.current,WEEKLY_WORD_SECONDS,Date.now());
     if(!remaining){setSecondsLeft(0);finishRound(0,false);return;}
     const trimmed = normalizeWeeklyGuess(value);
     if (!trimmed) { setGuessError(true); return; }
     setGuess(value);
     setSecondsLeft(remaining);
     const correct=trimmed===normalizeWeeklyGuess(wordOriginal);
-    finishRound(wordAnswerPoints(correct,remaining,WEEKLY_WORD_TIME_LIMIT_DEFAULT),correct);
+    finishRound(wordAnswerPoints(correct,remaining,WEEKLY_WORD_SECONDS), correct, trimmed, remaining);
   };
 
   const finishRun = async (finalScore: number) => {
@@ -392,13 +395,16 @@ export function WeeklyWordScreen({
       }
     }
 
-    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks);
+    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks, {
+      game: "word", rounds: answers.current,
+    });
   };
 
-  const finishRound=(points:number,correct:boolean)=>{
+  const finishRound = (points: number, correct: boolean, answer: string | null = null, remaining = 0) => {
     if(submittedRef.current)return;
     submittedRef.current=true;
     advancedRef.current=false;
+    answers.current.push(wordAnswer(currentRoundData.words, wordOriginal, answer, remaining));
     Keyboard.dismiss();
     setResult(correct?"correct":"wrong");
     setRoundScore(points);

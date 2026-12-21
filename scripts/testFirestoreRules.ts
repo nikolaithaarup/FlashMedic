@@ -198,6 +198,9 @@ try {
     score: 999999,
   }));
   await assertSucceeds(getDoc(doc(guest, "weekly_index/current")));
+  await assertFails(getDoc(doc(guest, "weekly_score_packs/fixture")));
+  await assertFails(getDoc(doc(alice, "weekly_score_packs/fixture")));
+  await assertFails(setDoc(doc(alice, "weekly_score_packs/fixture"), { pack: "fake" }));
   await assertSucceeds(getDoc(doc(anonymousUser, "subjects/ekg/cards/card-1")));
   await assertSucceeds(getDoc(doc(anonymousUser, "cards/card-1")));
   const cardQuery = await getDocs(collectionGroup(anonymousUser, "cards"));

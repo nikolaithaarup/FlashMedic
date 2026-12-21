@@ -14,6 +14,7 @@ import {
   type ResolvedWeeklyBundle,
 } from "../../services/weeklyIndexService";
 import { WeeklyPackValidationError } from "../../services/weeklyPackValidation";
+import { type QuizAnswer } from "../../services/weeklyEvidence";
 import { useWeeklySubmission } from "./useWeeklySubmission";
 import {
   EmptyState,
@@ -87,6 +88,7 @@ export function WeeklyMcqScreen({
   const [loadVersion, setLoadVersion] = useState(0);
   const [resolution, setResolution] =
     useState<ResolvedWeeklyBundle | null>(null);
+  const answers = useRef<QuizAnswer[]>([]);
   const submission = useWeeklySubmission("mcq", profileNickname);
   const [weekKey, setWeekKey] = useState<string | null>(null);
   const [topicTitle, setTopicTitle] = useState<string>("Ugens emne");
@@ -200,6 +202,7 @@ export function WeeklyMcqScreen({
     if(answeredRef.current) return;
     answeredRef.current=true;
     advanceRef.current=false;
+    answers.current.push({ elapsed: timeLimit, choice: null });
     setSecondsLeft(0);
     setSelectedId(null);
     setTimerRunning(false);
@@ -338,6 +341,7 @@ export function WeeklyMcqScreen({
 
     if (exitingRef.current) { startingRef.current = false; return; }
     startingRef.current=false;
+    answers.current = [];
     answeredRef.current=false;
     advanceRef.current=false;
     startedAt.current=Date.now();
@@ -368,6 +372,10 @@ export function WeeklyMcqScreen({
     advanceRef.current=false;
     setSecondsLeft(remaining);
     setSelectedId(optionId);
+    answers.current.push({
+      elapsed: timeLimit - remaining,
+      choice: currentQuestion.options.indexOf(selectedOption),
+    });
     const isCorrect=!!selectedOption.isCorrect;
     const points=quizAnswerPoints(isCorrect,remaining,timeLimit);
 
@@ -391,7 +399,9 @@ export function WeeklyMcqScreen({
       }
     }
 
-    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks);
+    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks, {
+      game: "mcq", rounds: answers.current,
+    });
   };
 
   const handleNext = async () => {

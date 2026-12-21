@@ -10,14 +10,7 @@ import React, {
   useState,
 } from "react";
 
-import {
-  resolveWeeklyBundle,
-  type ResolvedWeeklyBundle,
-} from "../../services/weeklyIndexService";
-
-import { loadMatchPackByWeekKey } from "../../services/weeklyMatchService";
-import { loadMcqPackByWeekKey } from "../../services/weeklyMcqService";
-import { loadWordPackByWeekKey } from "../../services/weeklyWordService";
+import { loadWeeklyOverview } from "../../services/weeklyIndexService";
 import { flushPendingWeeklyResults } from "../../services/weeklyPendingUploadService";
 import {
   loadPersonalStats,
@@ -62,7 +55,6 @@ type WeeklyGlobalState = {
     weekId: string;
     topics: WeeklyTopics;
     counts: Record<keyof WeeklyTopics, number>;
-    resolution: ResolvedWeeklyBundle;
   } | null;
   leaderboard: { userId: string; nickname: string; points: number }[];
 };
@@ -283,58 +275,26 @@ export function StatsProvider({ children }: PropsWithChildren) {
       // Score retries must not hold up the games, especially on a poor connection.
       void flushPendingWeeklyResults().then(result => setPendingWeeklyUploads(result.remaining.length))
         .catch(() => setPendingWeeklyUploads(0));
-      const resolution = await resolveWeeklyBundle();
-
-      if (!resolution) {
+      const overview = await loadWeeklyOverview();
+      if (!overview) {
         setWeeklyGlobal({ week: null, leaderboard: [] });
         return;
       }
 
-      // Derive the displayed lengths from the same validated packs as the games.
-      const [mcqRes, matchRes, wordRes] = await Promise.allSettled([
-        loadMcqPackByWeekKey(resolution.contentKey),
-        loadMatchPackByWeekKey(resolution.contentKey),
-        loadWordPackByWeekKey(resolution.contentKey),
-      ]);
-
-      const mcqTopic =
-        mcqRes.status === "fulfilled"
-          ? (safeText(mcqRes.value?.pack?.topicTitle) ??
-            (mcqRes.value ? "Ugens emne" : null))
-          : null;
-
-      const matchTopic =
-        matchRes.status === "fulfilled"
-          ? (safeText(matchRes.value?.pack?.topicTitle) ??
-            (matchRes.value?.pack?.rounds?.length
-              ? matchRes.value.pack.rounds
-                  .slice()
-                  .sort((a: any, b: any) => (a.round ?? 0) - (b.round ?? 0))
-                  .map((r: any) => r?.topic)
-                  .filter((t: any) => typeof t === "string" && t.trim().length)
-                  .join(" · ") || null
-              : null))
-          : null;
-
-      const wordTopic =
-        wordRes.status === "fulfilled"
-          ? (safeText(wordRes.value?.pack?.topicTitle) ??
-            (wordRes.value ? "Ugens emne" : null))
-          : null;
-
+      const { mcq, match, word } = overview.games;
       const topics: WeeklyTopics = {
-        mcq: mcqTopic,
-        match: matchTopic,
-        word: wordTopic,
+        mcq: mcq ? safeText(mcq.pack.topicTitle) ?? "Ugens emne" : null,
+        match: match ? safeText(match.pack.topicTitle) ??
+          (match.pack.rounds.map(r => r.topic).filter(Boolean).join(" · ") || null) : null,
+        word: word ? safeText(word.pack.topicTitle) ?? "Ugens emne" : null,
       };
-
       const counts = {
-        mcq: mcqRes.status === "fulfilled" ? mcqRes.value?.pack.questions.length ?? 0 : 0,
-        match: matchRes.status === "fulfilled" ? matchRes.value?.pack.rounds.length ?? 0 : 0,
-        word: wordRes.status === "fulfilled" ? wordRes.value?.pack.rounds.length ?? 0 : 0,
+        mcq: mcq?.pack.questions.length ?? 0,
+        match: match?.pack.rounds.length ?? 0,
+        word: word?.pack.rounds.length ?? 0,
       };
       setWeeklyGlobal({
-        week: { weekId: resolution.canonicalWeekKey, topics, counts, resolution },
+        week: { weekId: overview.canonical, topics, counts },
         leaderboard: [],
       });
     } catch (e) {

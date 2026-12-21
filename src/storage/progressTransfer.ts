@@ -1,4 +1,5 @@
 import { appStorage } from "./appStorage";
+import { parsePendingWeeklyResults } from "./weeklyPendingModel";
 
 const BACKUP_SCHEMA_VERSION = 1;
 const ALLOWED_EXACT_KEYS = new Set([
@@ -101,17 +102,7 @@ function isValidMistakes(value: unknown) {
 }
 
 function isValidPendingResults(value: unknown) {
-  if (!Array.isArray(value)) return false;
-  return value.every((item) =>
-    isRecord(item) &&
-    ["id", "attemptId", "uid", "nickname", "canonicalWeekKey", "resultKey", "completedAt"]
-      .every((key) => typeof item[key] === "string") &&
-    ["mcq", "match", "word"].includes(String(item.game)) &&
-    typeof item.score === "number" &&
-    Number.isFinite(item.score) &&
-    item.score >= 0 &&
-    ["pending", "failed"].includes(String(item.status)),
-  );
+  return Array.isArray(value) && parsePendingWeeklyResults(value).length === value.length;
 }
 
 function isValidStoredValue(key: string, rawValue: string) {
@@ -185,18 +176,25 @@ export function rebindProgressBackupUser(
 
   const rawPending = values.flashmedic_weekly_pending_results_v1;
   if (rawPending) {
-    const pending = JSON.parse(rawPending) as Record<string, unknown>[];
-    values.flashmedic_weekly_pending_results_v1 = JSON.stringify(
-      pending.map((item) => {
-        const id = `${String(item.resultKey)}:${userId}:${String(item.game)}`;
-        return { ...item, id, attemptId: id, uid: userId };
-      }),
-    );
+    // A profile may move between devices. Competition attempts cannot
+    // be reassigned to the account that happens to import a backup.
+    const own = parsePendingWeeklyResults(JSON.parse(rawPending)).filter(row => row.uid === userId);
+    values.flashmedic_weekly_pending_results_v1 = JSON.stringify(own);
   }
-
   return { ...backup, values };
 }
 
 export async function restoreProgressBackup(backup: ProgressBackup) {
-  await appStorage.setItems(Object.entries(backup.values));
+  const { flashmedic_weekly_pending_results_v1: rawPending, ...values } = backup.values;
+  await appStorage.setItems(Object.entries(values));
+  if (rawPending) {
+    await appStorage.updateItem("flashmedic_weekly_pending_results_v1", current => {
+      const existing = JSON.parse(current ?? "[]") as unknown;
+      if (!isValidPendingResults(existing)) throw new Error("Unrecognized weekly queue");
+      const rows = parsePendingWeeklyResults(existing);
+      const ids = new Set(rows.map(row => row.id));
+      const imported = parsePendingWeeklyResults(JSON.parse(rawPending)).filter(row => !ids.has(row.id));
+      return JSON.stringify([...rows, ...imported]);
+    });
+  }
 }

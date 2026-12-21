@@ -139,8 +139,8 @@ async function checkFallback() {
     assert.deepEqual(await publishedOrScheduled(key, game, missing), content);
     assert.deepEqual(await publishedOrScheduled(key, game, unavailable, true), content);
     await assert.rejects(publishedOrScheduled(key, game, unavailable), /offline/);
-    const published = { topicTitle: "Særudgave" };
-    assert.equal(await publishedOrScheduled(key, game, async path => {
+    const published = { ...content, topicTitle: "Særudgave" };
+    assert.deepEqual(await publishedOrScheduled(key, game, async path => {
       assert.equal(path, "weekly_" + game + "_packs/" + key);
       return published;
     }), published);

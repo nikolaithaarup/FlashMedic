@@ -2,48 +2,12 @@
 import {
   createDirectWeeklyBundle,
   loadWeeklyDocument,
-  resolveWeeklyBundle,
+  loadCurrentWeeklyGame,
   type ResolvedWeeklyBundle,
 } from "./weeklyIndexService";
-import {
-  validateWeeklyMatchPack,
-  WeeklyPackValidationError,
-} from "./weeklyPackValidation";
+import type { WeeklyMatchPack } from "./weeklyPackParsing";
 
-export type WeeklyMatchPair = {
-  id: string; // IMPORTANT: must be stable + unique within round
-  left: string;
-  right: string;
-};
-
-export type WeeklyMatchRound = {
-  round: number;
-  topic: string;
-  pairs: WeeklyMatchPair[];
-};
-
-export type WeeklyMatchPack = {
-  weekKey: string;
-  topicTitle?: string;
-  rounds: WeeklyMatchRound[];
-};
-
-function normalizeRound(r: any, fallbackRound: number): WeeklyMatchRound {
-  const pairs: WeeklyMatchPair[] = Array.isArray(r?.pairs)
-    ? r.pairs.map((p: any, i: number) => ({
-        // If you didn’t seed ids, generate deterministic ids per pair index
-        id: typeof p?.id === "string" ? p.id : `pair_${fallbackRound}_${i}`,
-        left: String(p?.left ?? ""),
-        right: String(p?.right ?? ""),
-      }))
-    : [];
-
-  return {
-    round: typeof r?.round === "number" ? r.round : fallbackRound,
-    topic: String(r?.topic ?? "Ugens emne"),
-    pairs,
-  };
-}
+export type { WeeklyMatchPack, WeeklyMatchPair, WeeklyMatchRound } from "./weeklyPackParsing";
 
 export async function loadMatchPackByWeekKey(
   weekKey: string,
@@ -52,22 +16,8 @@ export async function loadMatchPackByWeekKey(
   pack: WeeklyMatchPack;
   resolution: ResolvedWeeklyBundle;
 } | null> {
-  const data = await loadWeeklyDocument(weekKey, "match");
-  if (!data) return null;
-
-
-  const rawRounds = Array.isArray(data?.rounds) ? data.rounds : [];
-  const rounds = rawRounds.map((r: any, idx: number) =>
-    normalizeRound(r, idx + 1),
-  );
-
-  const pack: WeeklyMatchPack = {
-    weekKey: String(data?.weekKey ?? weekKey),
-    topicTitle: typeof data?.topicTitle === "string" ? data.topicTitle : "",
-    rounds,
-  };
-  const issues = validateWeeklyMatchPack(pack);
-  if (issues.length) throw new WeeklyPackValidationError("Match", issues);
+  const pack = await loadWeeklyDocument(weekKey, "match");
+  if (!pack) return null;
 
   return {
     weekKey,
@@ -81,8 +31,5 @@ export async function loadThisWeeksMatchPack(): Promise<{
   pack: WeeklyMatchPack;
   resolution: ResolvedWeeklyBundle;
 } | null> {
-  const resolution = await resolveWeeklyBundle();
-  if (!resolution) return null;
-  const result = await loadMatchPackByWeekKey(resolution.contentKey);
-  return result ? { ...result, weekKey: resolution.contentKey, resolution } : null;
+  return loadCurrentWeeklyGame("match");
 }

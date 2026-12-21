@@ -14,6 +14,7 @@ import {
   type ResolvedWeeklyBundle,
 } from "../../services/weeklyIndexService";
 import { WeeklyPackValidationError } from "../../services/weeklyPackValidation";
+import { type MatchAnswer } from "../../services/weeklyEvidence";
 import { useWeeklySubmission } from "./useWeeklySubmission";
 import {
   EmptyState,
@@ -88,6 +89,7 @@ export function WeeklyMatchScreen({
   const [loadVersion, setLoadVersion] = useState(0);
   const [resolution, setResolution] =
     useState<ResolvedWeeklyBundle | null>(null);
+  const answers = useRef<MatchAnswer[]>([]);
   const submission = useWeeklySubmission("match", profileNickname);
   const [weekKey, setWeekKey] = useState<string | null>(null);
   const [topicTitle, setTopicTitle] = useState<string>("Ugens emne");
@@ -303,7 +305,10 @@ export function WeeklyMatchScreen({
       return;
     }
 
-    if (resetSession) setTotalScore(0);
+    if (resetSession) {
+      answers.current = [];
+      setTotalScore(0);
+    }
 
     setRound(roundNumber);
 
@@ -393,7 +398,9 @@ export function WeeklyMatchScreen({
       }
     }
 
-    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks);
+    await submission.submit(finalScore, resolution, !!devWeekKey || lock.ignoreLocks, {
+      game: "match", rounds: answers.current,
+    });
   };
 
   const handleSubmit = async () => {
@@ -405,6 +412,11 @@ export function WeeklyMatchScreen({
     advancedRef.current=false;
     const elapsed=elapsedRoundSeconds(startedAt.current,Date.now());
     setTimerSeconds(elapsed);
+    const rightIndices = new Map(pairs.map((pair, index) => [pair.id, index]));
+    answers.current.push({
+      elapsed,
+      choices: pairs.map(pair => rightIndices.get(matches[pair.id]) ?? null),
+    });
 
     let correct = 0;
     pairs.forEach((pair) => {

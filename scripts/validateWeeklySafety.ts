@@ -89,10 +89,10 @@ const resolution = createResolvedWeeklyBundle(
 );
 if (
   resolution.contentKey !== "week_27" ||
-  resolution.resultKey !== "week_27" ||
+  resolution.resultKey !== "2026-W27" ||
   !resolution.isFallback
 ) {
-  throw new Error("Fallback content and result keys are not aligned.");
+  throw new Error("Fallback content must retain the canonical competition week.");
 }
 
 const firstMerge = mergeWeeklyResult(

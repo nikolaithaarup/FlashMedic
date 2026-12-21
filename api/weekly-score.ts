@@ -10,7 +10,8 @@ import {
 } from "../src/server/weeklyScoreStore";
 import type { WeeklyGameKind } from "../src/services/weeklyKeyResolution";
 import { recentWeekKeys } from "../src/utils/week";
-import { publishedOrScheduled } from "../src/services/weeklySeason";
+import { loadScorePack, prepareWeeklyPack } from "../src/server/weeklyScorePacks";
+import { recomputeWeeklyScore } from "../src/services/weeklyEvidence";
 
 function response(body: unknown, status = 200): Response {
   return Response.json(body, {
@@ -26,32 +27,6 @@ function isSameOrigin(request: Request): boolean {
 
 function parseGame(value: unknown): WeeklyGameKind | null {
   return value === "mcq" || value === "match" || value === "word" ? value : null;
-}
-
-async function loadPack(
-  game: WeeklyGameKind,
-  weekKey: string,
-  currentWeekKey: string,
-) {
-  const { db } = getAdminServices();
-  const index = await db.doc("weekly_index/current").get();
-  const pointer = index.data() ?? {};
-  const candidates = [
-    ...(weekKey === currentWeekKey ? [pointer.overrideWeekKey] : []),
-    weekKey,
-    ...(weekKey === currentWeekKey
-      ? [pointer.weekKey, pointer.weekId]
-      : []),
-  ].filter((value): value is string => typeof value === "string" && value.trim().length > 0);
-
-  for (const key of [...new Set(candidates)]) {
-    const pack = await publishedOrScheduled(key, game, async path => {
-      const snapshot = await db.doc(path).get();
-      return snapshot.data() ?? null;
-    });
-    if (pack) return pack;
-  }
-  throw new Error("weekly_content_missing");
 }
 
 export async function OPTIONS(request: Request): Promise<Response> {
@@ -92,7 +67,8 @@ export async function POST(request: Request): Promise<Response> {
       return response({ error: "trusted_portal_account_required" }, 403);
     }
 
-    const body = await request.json() as Record<string, unknown>;
+    const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+    if (!body || typeof body !== "object") return response({ error: "invalid_submission" }, 400);
     const game = parseGame(body.game);
     const rawScore = body.score;
     const submissionId = typeof body.submissionId === "string" ? body.submissionId.trim() : "";
@@ -100,7 +76,16 @@ export async function POST(request: Request): Promise<Response> {
     const currentWeekKey = recent[0];
     const acceptedWeekKeys = new Set(recent);
     const canonicalWeekKey = typeof body.weekKey === "string" ? body.weekKey : "";
-    if (!game || !acceptedWeekKeys.has(canonicalWeekKey) || !Number.isSafeInteger(rawScore)) {
+    if (!game || !acceptedWeekKeys.has(canonicalWeekKey)) {
+      return response({ error: "invalid_submission" }, 400);
+    }
+    const packVersion = typeof body.packVersion === "string" ? body.packVersion : undefined;
+    if (body.action === "prepare") {
+      if (!packVersion) return response({ error: "invalid_pack_version" }, 400);
+      await prepareWeeklyPack(db, { weekKey: canonicalWeekKey, game, packVersion }, currentWeekKey);
+      return response({ status: "prepared" });
+    }
+    if (typeof rawScore !== "number" || !Number.isSafeInteger(rawScore)) {
       return response({ error: "invalid_submission" }, 400);
     }
     if (!submissionId || submissionId.length > 200) {
@@ -112,13 +97,26 @@ export async function POST(request: Request): Promise<Response> {
       weekKey: canonicalWeekKey,
       game,
       submissionId,
-      rawScore: rawScore as number,
+      rawScore,
     });
     if (existing) return response({ status: "accepted", casualScore: true, ...existing });
 
-    const pack = await loadPack(game, canonicalWeekKey, currentWeekKey);
+    // Older queued scores have no answers. Bound this compatibility path to
+    // games played before the season (the four-week retry window still applies).
+    const legacy = canonicalWeekKey < "2026-W53" && body.packVersion === undefined && body.evidence === undefined;
+    const suffix = `:${identity.uid}:${game}`;
+    if (!submissionId.endsWith(suffix) || (!legacy && submissionId !== canonicalWeekKey + suffix)) {
+      return response({ error: "invalid_submission_id" }, 400);
+    }
+    if (!legacy && !packVersion) return response({ error: "update_required" }, 422);
+    const pack = await loadScorePack(db, {
+      weekKey: canonicalWeekKey, game, packVersion,
+      legacyContentKey: legacy ? submissionId.slice(0, -suffix.length) : undefined,
+    }, currentWeekKey);
+    const verifiedScore = legacy ? rawScore : recomputeWeeklyScore(game, pack, body.evidence);
+    if (verifiedScore !== rawScore) return response({ error: "score_mismatch" }, 422);
     const rawLimit = getRawScoreLimit(game, pack);
-    const points = normalizeWeeklyScore(rawScore as number, rawLimit);
+    const points = normalizeWeeklyScore(verifiedScore, rawLimit);
     const nickname = sanitizeLeaderboardName(body.nickname, identity.uid);
 
     const result = await recordWeeklyScore(db, {
@@ -127,8 +125,9 @@ export async function POST(request: Request): Promise<Response> {
       weekKey: canonicalWeekKey,
       game,
       submissionId,
-      rawScore: rawScore as number,
+      rawScore,
       rawLimit,
+      packVersion,
       points,
     });
 
@@ -140,6 +139,9 @@ export async function POST(request: Request): Promise<Response> {
     }
     if (code === "invalid_score" || code === "score_out_of_range") {
       return response({ error: code }, 400);
+    }
+    if (code === "invalid_pack_version" || code === "invalid_evidence" || code === "weekly_pack_changed") {
+      return response({ error: code }, 422);
     }
     if (code === "weekly_content_missing") return response({ error: code }, 404);
     console.error("Weekly score submission failed", { code });

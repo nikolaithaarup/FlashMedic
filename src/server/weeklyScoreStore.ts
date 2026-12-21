@@ -16,6 +16,7 @@ export type WeeklyScoreRecord = {
   submissionId: string;
   rawScore: number;
   rawLimit: number;
+  packVersion?: string;
   points: number;
 };
 
@@ -79,6 +80,7 @@ export async function recordWeeklyScore(
       submissionId: input.submissionId,
       rawScore: input.rawScore,
       rawLimit: input.rawLimit,
+      ...(input.packVersion ? { packVersion: input.packVersion } : {}),
       points: input.points,
       createdAt: FieldValue.serverTimestamp(),
     });

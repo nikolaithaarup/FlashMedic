@@ -2,9 +2,8 @@ import { calendar2027 } from "../features/weekly/calendar2027";
 import { questions, type Question } from "../features/questionBank/questions";
 import { parklandExample } from "../features/drugCalc/modifiedParkland";
 import type { WeeklyGameKind } from "./weeklyKeyResolution";
-import type { WeeklyMcqPack } from "./weeklyMcqService";
-import type { WeeklyMatchPack } from "./weeklyMatchService";
-import type { WeeklyWordPack } from "./weeklyWordService";
+import { parseWeeklyPack, type WeeklyPacks } from "./weeklyPackParsing";
+import { WeeklyPackValidationError } from "./weeklyPackValidation";
 
 const parkland: Question = {
   id: "modified-parkland", category: "Traumatologi", level: "Behandler",
@@ -21,10 +20,8 @@ export function hasScheduledWeek(key: string) {
   return Object.prototype.hasOwnProperty.call(calendar2027, key);
 }
 
-type Packs = { mcq: WeeklyMcqPack; match: WeeklyMatchPack; word: WeeklyWordPack };
-
 /** Shared by the native/web app, score-limit lookup and optional Firestore export. */
-export function scheduledPacks(weekKey: string): Packs | null {
+export function scheduledPacks(weekKey: string): WeeklyPacks | null {
   if (!hasScheduledWeek(weekKey)) return null;
   const [topicTitle, ids, first, second, words] = calendar2027[weekKey];
   const quiz = ids.map(id => {
@@ -64,21 +61,34 @@ export const packCollection: Record<WeeklyGameKind, string> = {
   word: "weekly_word_packs",
 };
 
-/**
- * A published pack wins. Fill only missing scheduled games, before legacy
- * pointers, which can still refer to the last week of a previous season.
- * Server read failures propagate. The client can play offline and queue a score.
- */
-export async function publishedOrScheduled(
-  key: string, game: WeeklyGameKind,
-  read: (path: string) => Promise<Record<string, unknown> | null>,
-  allowOffline = false,
-): Promise<Record<string, unknown> | null> {
+export type WeeklyDocumentReader = (path: string) => Promise<Record<string, unknown> | null>;
+
+function enabled(data: Record<string, unknown>, key: string, canonicalWeekKey: string) {
+  // The old seeder marked all ordinary 2026 weeks inactive. Do not lose
+  // their own games, or change the packs used by outstanding 2026 scores.
+  if (key === canonicalWeekKey && /^2026-W(0[1-9]|[1-4]\d|5[0-2])$/.test(key)) return true;
+  const nested = data.pack as Record<string, unknown> | undefined;
+  return data.isActive !== false && nested?.isActive !== false;
+}
+
+/** Missing, disabled or malformed documents must not displace a playable game. */
+export async function publishedOrScheduled<K extends WeeklyGameKind>(
+  key: string, game: K, read: WeeklyDocumentReader,
+  allowOffline = false, canonicalWeekKey = key,
+): Promise<WeeklyPacks[K] | null> {
+  let published;
   try {
-    const published = await read(packCollection[game] + "/" + key);
-    if (published) return published;
+    published = await read(packCollection[game] + "/" + key);
   } catch (error) {
     if (!allowOffline || !hasScheduledWeek(key)) throw error;
   }
-  return scheduledPacks(key)?.[game] ?? null;
+  if (published && enabled(published, key, canonicalWeekKey)) {
+    try {
+      return parseWeeklyPack(game, published, key);
+    } catch (error) {
+      if (!(error instanceof WeeklyPackValidationError)) throw error;
+    }
+  }
+  const scheduled = scheduledPacks(key)?.[game];
+  return scheduled ? parseWeeklyPack(game, scheduled, key) : null;
 }
