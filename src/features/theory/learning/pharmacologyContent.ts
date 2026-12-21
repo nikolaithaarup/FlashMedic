@@ -1,3 +1,4 @@
+import { cardiovascularPharmacologyTopics } from "./cardiovascularPharmacology";
 import type { LearningSubject, Source } from "./types";
 import { clinicalPharmacologyTopics } from "./pharmacologyClinicalContent";
 import { pharmacologyBreadthTopics } from "./pharmacologyBreadthContent";
@@ -205,6 +206,7 @@ export const pharmacologySubject: LearningSubject = {
       sources: sources("kinetics", "receptors", "dynamics", "autonomic", "opioid", "beta2", "administration"),
       review: { status: "independent-review-required", notes: ["Kontrollér receptoreksempler, partiel agonisme og skellet mellem potens, effekt og sikkerhed. Ingen administrationsret eller doser udledes af receptorviden."] },
     },
+    ...cardiovascularPharmacologyTopics,
     {
       id: "pharm-half-life", title: "Halveringstid og gentagne doser",
       objective: "Læs en faldende koncentrationskurve og forklar, hvorfor halveringstid ikke er det samme som sikker observationstid.",

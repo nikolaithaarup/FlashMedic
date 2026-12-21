@@ -18,7 +18,7 @@ Denne oversigt dokumenterer tematisk indhold i appen. Den er ikke en godkendelse
 
 ## Guidede forløb under udvikling
 
-27 fag, 185 emner og 1005 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
+27 fag, 190 emner og 1035 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
 
 Se [gennemgangen af de enkelte U/NORD-mål](LUP_OBJECTIVES.md) for hovedforløb, GF2, merit og de opgaver, der fortsat kræver undervisning eller praktisk træning.
 

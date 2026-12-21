@@ -156,9 +156,9 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
-| F2.1 | 33 | Kende grundlæggende farmakologi | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-half-life` | Sammenhold koncentration, receptor og effekt over tid. |
+| F2.1 | 33 | Kende grundlæggende farmakologi | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-adrenergic`, `pharm-cardiac-effects`, `pharm-half-life` | Sammenhold koncentration, receptor og effekt over tid. |
 | F2.2 | 33 | Anvende beregninger sikkert og selvstændigt | Delvist | `pharm-safe-administration` | Supplér i Lægemiddelregning. Bedøm også enhedstjek og fejl i inddata. |
-| F2.3 | 33 | Forklare farmakokinetik og dynamik ud fra kroppen | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-kidney-perfusion`, `pharm-clearance` PM | Følg stoffet fra indgift til mål og udskillelse. Clearance giver fordybelse. |
+| F2.3 | 33 | Forklare farmakokinetik og dynamik ud fra kroppen | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-ace-arb`, `pharm-kidney-perfusion`, `pharm-clearance` PM | Følg stoffet fra indgift til mål og udskillelse. Clearance giver fordybelse. |
 
 #### Kommunikation · 17789
 
@@ -296,7 +296,7 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
 | F4.1 | 40 | Begrunde valg ud fra symptomer | Delvist | `pharm-drug-groups`, `pharm-cardiac-targets`, `pharm-pain-sedation`, `pharm-airway-inflammation`, `pharm-diabetes-medicines` | Afprøv flere rimelige muligheder, fravalg og kompetencegrænser mod lokal instruks. |
-| F4.2 | 40 | Sammenholde effekt, bivirkning, interaktion, formulering og kontraindikation | Delvist | `pharm-safe-administration`, `pharm-psychotropics`, `pharm-antithrombotics`, `pharm-diabetes-medicines` | Psykofarmaka er med. Kontrollér bredde mod gældende sortiment og øv ny kombination uden svarmuligheder. |
+| F4.2 | 40 | Sammenholde effekt, bivirkning, interaktion, formulering og kontraindikation | Delvist | `pharm-safe-administration`, `pharm-psychotropics`, `pharm-antithrombotics`, `pharm-diabetes-medicines`, `pharm-beta-blockers`, `pharm-calcium-blockers` | Vurdér langsom puls ved kombinationen metoprolol og verapamil. Kontrollér bredde mod gældende sortiment og øv ny kombination uden svarmuligheder. |
 | F4.3 | 41 | Bestå skriftlig klinisk opgave | Eksternt | `pharm-safe-administration` | Skolens prøve med hjælpemidler. |
 
 #### Præhospitalt virke 4 · 17293

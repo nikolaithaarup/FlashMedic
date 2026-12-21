@@ -6,7 +6,9 @@ import { settledMetrics } from "./testTheoryCurriculumBrowser.mjs";
 export async function assertTheoryMechanismsBrowser(browser, origin, engine = "chromium") {
   const subject = (await loadSubjects()).find(subject => subject.id === "pharmacology");
   const entries = subject.topics.flatMap(topic => topic.steps.filter(step => step.diagram?.mechanism).map(step => ({topic,step})));
-  assert.equal(entries.length, 18);
+  assert.equal(entries.length, 23);
+  // The new lessons revisit β₁ blockade and RAAS in different clinical contexts.
+  assert.equal(new Set(entries.map(({step}) => step.diagram.mechanism)).size, 21);
   const sizes = [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:430,height:932},{width:768,height:1024},{width:1280,height:800},{width:1440,height:900},{width:1280,height:540}];
   const errors = [];
   for (const viewport of sizes) {
@@ -21,10 +23,11 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
       await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).click({timeout:30000});
       await page.getByTestId("flash-home-menu").waitFor();
       const testEntries = viewport.width===390 || viewport.width===1280 && viewport.height===800 ? entries :
-        entries.filter(({step}) => ["agonism","airway","raas","glp1"].includes(step.diagram.mechanism));
+        entries.filter(({step}) => ["agonism","airway","raas","glp1","adrenergic-sites","cardiac-sites","calcium-sites"].includes(step.diagram.mechanism));
       for (const {topic,step} of testEntries) {
         const name = step.diagram.mechanism;
         await page.goto(`${origin}/#/theory?subject=pharmacology&topic=${topic.id}&step=${step.id}`);
+        await page.getByTestId("learning-step").getByRole("heading", { name: step.title, exact: true }).waitFor();
         const model = page.getByTestId("learning-mechanism");
         await model.waitFor({state:"visible"});
         const controls = model.locator('[data-testid^="mechanism-control-"]');

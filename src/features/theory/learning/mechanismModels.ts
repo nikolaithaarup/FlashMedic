@@ -91,6 +91,67 @@ export function mechanismView(
 }
 
 export const mechanisms = {
+  "adrenergic-sites": {
+    title: "Beta i tre organer",
+    task: "Vælg et organ og følg signalet.",
+    note: "Markeringerne viser vævet, hvor signalet virker. Selve receptorerne er mikroskopiske.",
+    frames: [
+      {
+        label: "Hjerte", takeaway: "β₁ kan få sinusknuden til at danne impulser oftere.",
+        description: "Sinusknuden i højre atrium.",
+        visual: { kind: "art", id: "heart-conduction", caption: "Sinusknuden sætter normalt tempoet.", focus: { x: 19, y: 46, radius: 6 } },
+      },
+      {
+        label: "Nyre", takeaway: "β₁ kan øge frigivelsen af renin fra celler ved glomerulus.",
+        description: "Nefron med markering omkring glomerulus.",
+        visual: { kind: "art", id: "renal-nephron", caption: "Renin frigives fra celler i væggen af det tilførende kar.", focus: { x: 26, y: 17, radius: 15 } },
+      },
+      {
+        label: "Bronkier", takeaway: "β₂ kan få musklerne i luftvejens væg til at slappe af.",
+        description: "En bronkiole før forgreningen ud til alveolerne.",
+        visual: { kind: "art", id: "resp-alveoli", caption: "Luftvejen udvider sig, så luften lettere passerer.", focus: { x: 22, y: 31, radius: 10 } },
+      },
+    ],
+  },
+  "cardiac-sites": {
+    title: "Fra sinusknude til AV-knude",
+    task: "Skift mellem de to knuder.",
+    note: "Figuren viser, hvor impulsen dannes og ledes. Hastigheden kan ikke aflæses på tegningen.",
+    frames: [
+      {
+        label: "Sinusknude", takeaway: "Kronotropi handler om frekvens. Adrenalin kan øge den via β₁.",
+        description: "Sinusknuden øverst i højre atrium.",
+        visual: { kind: "art", id: "heart-conduction", caption: "Her starter en normal sinusimpuls.", focus: { x: 19, y: 46, radius: 6 } },
+      },
+      {
+        label: "AV-knude", takeaway: "Dromotropi handler om ledning. Adenosin kan bremse den her.",
+        description: "AV-knuden ved overgangen fra atrier til ventrikler.",
+        visual: { kind: "art", id: "heart-conduction", caption: "Her forsinkes impulsen normalt på vej mod ventriklerne.", focus: { x: 32, y: 56, radius: 5 } },
+      },
+    ],
+  },
+  "calcium-sites": {
+    title: "Calciumkanaler i hjertet",
+    task: "Vælg, hvor blokaden virker.",
+    note: "De tre steder viser mulige hjertevirkninger af verapamil og diltiazem ved sædvanlige doser.",
+    frames: [
+      {
+        label: "Frekvens", takeaway: "Sinusknuden kan danne færre impulser pr. minut.",
+        description: "Sinusknuden i højre atrium.",
+        visual: { kind: "art", id: "heart-conduction", caption: "Negativ kronotropi", focus: { x: 19, y: 46, radius: 6 } },
+      },
+      {
+        label: "Ledning", takeaway: "I AV-knuden kan en impuls blive forsinket eller blokeret.",
+        description: "AV-knuden i hjertets ledningssystem.",
+        visual: { kind: "art", id: "heart-conduction", caption: "Negativ dromotropi", focus: { x: 32, y: 56, radius: 5 } },
+      },
+      {
+        label: "Kraft", takeaway: "Ventriklernes muskulatur kan trække sig mindre kraftigt sammen.",
+        description: "Hjertet i snit med de to ventrikler nederst.",
+        visual: { kind: "art", id: "heart-internal", caption: "Negativ inotropi, især ved verapamil" },
+      },
+    ],
+  },
   "first-pass": {
     "title": "Følg lægemidlet",
     "task": "Følg lægemidlets vej efter optagelse fra tarmen.",

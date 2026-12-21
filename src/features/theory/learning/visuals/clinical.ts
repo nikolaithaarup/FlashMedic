@@ -150,6 +150,10 @@ export const clinicalScenes: Record<string, Scene> = {
 
   // Farmakologi
   "pharm-journey-check": plate("equipment-perfusion-overview", "Udstyr til infusion"),
+  "pharm-adr-check": plate("neuro-neuron", "En nervecelle og dens udløbere"),
+  "pharm-bb-check": plate("resp-lungs", "Luftvejene fra luftrør til bronkier"),
+  "pharm-raas-check": plate(2661, "En receptor i cellemembranen"),
+  "pharm-ccb-check": plate("heart-conduction", "Hjertets ledningssystem"),
   "pharm-receptor-check": plate(2661, "En receptor i cellemembranen"),
   "pharm-half-effect": detail(1565, "Koncentration over tid. Kurven viser ikke virkningen.",
     ["Højere koncentration", 22, 41], ["Lavere koncentration", 154, 150]),

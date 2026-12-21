@@ -11,7 +11,10 @@ const expectedTopics = {
   digestion: ["digest-appendicitis-peritoneum", "digest-ileus", "digest-biliary-obstruction", "digest-acute-pancreatitis"],
   communication: ["com-child-regulation", "com-understanding-participation", "com-individual-communication", "com-health-illness", "com-access-culture"],
   research: ["research-descriptive-centre", "research-descriptive-spread", "research-sampling-uncertainty", "research-presentation"],
-  pharmacology: ["pharm-airway-inflammation", "pharm-kidney-perfusion", "pharm-antithrombotics", "pharm-diabetes-medicines", "pharm-psychotropics"],
+  pharmacology: [
+    "pharm-adrenergic", "pharm-cardiac-effects", "pharm-beta-blockers", "pharm-ace-arb", "pharm-calcium-blockers",
+    "pharm-airway-inflammation", "pharm-kidney-perfusion", "pharm-antithrombotics", "pharm-diabetes-medicines", "pharm-psychotropics",
+  ],
   geriatrics: ["ger-rituals"],
   trauma: ["trauma-bariatric"],
   psychiatry: ["psy-fear-methods"],
@@ -151,7 +154,8 @@ export async function assertTheoryDepthBrowser(browser, origin, engine = "chromi
     });
     return { subject, topics };
   });
-  assert.equal(batches.flatMap(batch => batch.topics).length, 33);
+  const topicCount = new Set(batches.flatMap(batch => batch.topics.map(topic => topic.id))).size;
+  assert.equal(topicCount, 38);
   const allSteps = batches.flatMap(({ subject, topics }) => topics.flatMap(topic => topic.steps.map(step => ({ subject, topic, step }))));
   const distribution = allSteps.find(entry => entry.step.id === "research-centre-model");
   const peritoneum = allSteps.find(entry => entry.step.id === "digest-appendix-peritoneum");
@@ -260,7 +264,7 @@ export async function assertTheoryDepthBrowser(browser, origin, engine = "chromi
     }
     assert.deepEqual(errors, [], "No new-depth runtime errors in " + engine);
     assert.deepEqual(failures, [], "New-depth layout failures: " + JSON.stringify(failures));
-    console.log(`Theory depth ${engine}: ${mediaOnly ? "focused media rerun" : "all 33 depth topics with all formative/assessment answers"}, ${metrics.length} rendered states, fixed-scale model geometry, keyboard/touch/reset, illustration enlargement and 200% text passed.`);
+    console.log(`Theory depth ${engine}: ${mediaOnly ? "focused media rerun" : `all ${topicCount} depth topics with all formative/assessment answers`}, ${metrics.length} rendered states, fixed-scale model geometry, keyboard/touch/reset, illustration enlargement and 200% text passed.`);
   } finally {
     await writeFile(`artifacts/theory-depth-${engine}${mediaOnly ? "-media" : ""}.json`, JSON.stringify({ scope: mediaOnly ? "media-only" : "all-depth", expectedTopics, metrics, failures, errors }, null, 2));
     await context?.close();

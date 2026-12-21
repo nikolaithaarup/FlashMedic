@@ -1,6 +1,8 @@
 # Farmakologi: interaktive kildebilleder
 
-De 18 explorere i de 14 farmakologiemner bruger nu publicerede anatomiske, kliniske og eksperimentelle molekylære originalbilleder. Det tidligere hjemmelavede geometriske receptor-, transport- og organdiagram er fjernet. Den ene akkumulationskurve er fortsat et beregnet, dimensionsløst undervisningseksempel. Vælg et trin for at sammenligne kilder, fremhæve en struktur eller se en ny forklaring; det er ikke dynamisk molekylær simulering.
+De 19 emner i Farmakologi har 23 interaktive trin med 21 forskellige modeller. Eleven kan skifte mellem publicerede anatomiske, kliniske og molekylære billeder og undersøge en markeret struktur. Akkumulationskurven er et beregnet, dimensionsløst undervisningseksempel.
+
+I forløbet om kredsløbsmedicin kan eleven sammenligne β₁ og β₂ i hjerte, nyre og bronkier, skelne mellem sinusknuden og AV-knuden og se, hvor calciumkanalblokkere påvirker hjertet. Markeringerne viser anatomiske områder. De to øvrige trin genbruger billederne af β₁-blokade og RAAS.
 
 De lokale filer, ophav, individuelle licenser og begrænsninger er dokumenteret i [eksterne illustrationer](THEORY_EXTERNAL_ILLUSTRATIONS.md) og de øvrige anatomiregistre. Kilde, licens og forstørrelse er tilgængelige direkte fra hvert billede. Filintegritet valideres med SHA-256. Billeder er ikke facit til billeddiagnostik eller behandlingsvejledning.
 

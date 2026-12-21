@@ -16,11 +16,11 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Implemented guided material
 
-27 subjects, 185 topics (158 Elev, 24 Behandler, 3 Paramediciner), 1005 learning steps, 896 distinct questions, 500 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 190 topics (163 Elev, 24 Behandler, 3 Paramediciner), 1035 learning steps, 921 distinct questions, 523 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-276 accessible mechanism/comparison diagrams and 12 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+290 accessible mechanism/comparison diagrams and 13 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-18 source-backed interactive mechanism explorers (including one calculated graph); 185/185 topics contain licensed imagery and 185/185 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+23 source-backed interactive mechanism explorers (including one calculated graph); 190/190 topics contain licensed imagery and 190/190 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -122,6 +122,11 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Miljøskader / Crush-skade og rabdomyolyse | 5 | 4 | choice, match, multi, oral | locomotor-fibers, renal-kidney, body-orientation | Independent review required |
 | Farmakologi / Lægemidlets vej gennem kroppen | 6 | 4 | choice, match, multi, oral, order | gi-digestive, body-membrane, renal-nephron, resp-lungs, interactive: first-pass, pharm-portal, heart-internal, 1 diagrams | Independent review required |
 | Farmakologi / Receptorer, virkning og bivirkning | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, heart-conduction, resp-alveoli, interactive: agonism, pdb-beta1-agonist, pdb-beta1-antagonist, 2 diagrams | Independent review required |
+| Farmakologi / Alfa- og betareceptorer | 7 | 4 | anatomy, choice, match, oral, order | endocrine-adrenal, neuro-neuron, resp-alveoli, renal-bladder, interactive: adrenergic-sites, heart-conduction, renal-nephron, 2 diagrams | Independent review required |
+| Farmakologi / Fem virkninger på hjertet | 6 | 4 | anatomy, choice, match, multi, oral | heart-internal, heart-conduction, interactive: cardiac-sites, 4 diagrams | Independent review required |
+| Farmakologi / Betablokkere i hjerte og luftveje | 5 | 4 | choice, match, multi, oral | resp-lungs, interactive: metoprolol, pdb-beta1-agonist, pdb-beta1-antagonist, 3 diagrams | Independent review required |
+| Farmakologi / ACE-hæmmere og angiotensin II-receptorblokkere | 6 | 4 | choice, classify, oral, order | endocrine-adrenal, renal-nephron, interactive: raas, pharm-raas, pdb-ace, pdb-angiotensin, 3 diagrams | Independent review required |
+| Farmakologi / Calciumkanalblokkere i kar og hjerte | 6 | 4 | choice, classify, multi, oral, order | communication-blood-pressure, heart-conduction, interactive: calcium-sites, heart-internal, 2 diagrams, 1 branching cases / observation panels | Independent review required |
 | Farmakologi / Halveringstid og gentagne doser | 6 | 4 | choice, multi, number, oral, scale | renal-kidney, model: halfLife, gi-liver, interactive: accumulation, 1 diagrams | Independent review required |
 | Farmakologi / Administration, interaktioner og opfølgning | 6 | 4 | choice, classify, multi, number, oral | resp-airways, neuro-brain-sagittal, interactive: concentration, pharm-concentration, 1 diagrams | Independent review required |
 | Farmakologi / Lægemiddelgrupper: mål og observation | 8 | 4 | choice, classify, match, multi, oral | neuro-brain, resp-alveoli, heart-internal, neuro-neuron, gi-liver, interactive: clotting, pharm-platelet, pharm-platelet-aggregation, pdb-fibrin, 1 diagrams | Independent review required |
