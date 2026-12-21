@@ -6,7 +6,8 @@ import { courses } from "../src/features/guidedModules/navigation";
 import { moduleScenes } from "../src/features/guidedModules/moduleScenes";
 import { learningSubjects, learningTopics } from "../src/features/theory/learning/catalogue";
 import { imageBox, imageFrame, placePins, markerSize, wholeImage } from "../src/features/theory/learning/imageViewport";
-import { hasVisualPractice } from "../src/features/theory/learning/visualPractice";
+import { mechanisms } from "../src/features/theory/learning/mechanismModels";
+import { hasVisualPractice, visualTasks } from "../src/features/theory/learning/visualPractice";
 import { bodyScenes } from "../src/features/theory/learning/visuals/body";
 import { clinicalScenes } from "../src/features/theory/learning/visuals/clinical";
 import { contextScenes } from "../src/features/theory/learning/visuals/context";
@@ -127,3 +128,47 @@ const reportFile = "docs/theory-visual-audit.md";
 if (process.argv.includes("--write")) writeFileSync(reportFile, report);
 else assert.ok(readFileSync(reportFile, "utf8") === report, "Update the theory visual audit with --write");
 console.log(row("Theory", learningTopics), files.size, "licensed supplementary files verified.");
+
+// Keep a single list for the pharmacology reviewer. Include optional anatomy
+// practice and each frame separately because a lesson can reuse several atlases.
+const { illustrations } = load("./src/features/theory/learning/illustrations.ts") as typeof import("../src/features/theory/learning/illustrations");
+const art = new Map<string, Set<string>>();
+const pharmacology = learningSubjects.find(s => s.id === "pharmacology")!;
+for (const topic of pharmacology.topics) {
+  function record(id?: string) {
+    if (!id) return;
+    if (!art.has(id)) art.set(id, new Set());
+    art.get(id)!.add(topic.title);
+  }
+  function includeScene(scene?: Scene) {
+    if (scene?.art.startsWith("@")) record(scene.art.slice(1));
+  }
+  for (const step of topic.steps) {
+    record(step.illustration?.id);
+    includeScene(scenes[step.id]);
+    if (step.check?.kind === "anatomy") record(step.check.illustration);
+    if (step.diagram?.mechanism) for (const frame of mechanisms[step.diagram.mechanism].frames)
+      if (frame.visual.kind === "art") record(frame.visual.id);
+  }
+  for (const q of topic.assessment) {
+    if (q.kind === "anatomy") record(q.illustration);
+    else includeScene(assessmentScene(q.id));
+  }
+  for (const task of visualTasks(topic.id, illustrations, () => .5)) record(task.image.id);
+}
+const catalogue = [
+  "# Billedkilder til farmakologi", "",
+  art.size + " billedposter i undervisning, prøver og frivillige billedøvelser. Kildens titel, ophav og vilkår følger hvert billede. Markørerne ligger i afspilleren. EKG-signalet og de beregnede kurver er udeladt.", "",
+  "| Id | Kilde og ophav | Licens | Emner |", "| --- | --- | --- | --- |",
+  ...[...art].sort(([a],[b]) => a.localeCompare(b, "en")).map(([id, topics]) => {
+    const source = plates[id]?.attribution;
+    assert.ok(source?.title && source.creator && source.sourceUrl && source.licenseUrl, id);
+    assert.match(source.license, /^(CC BY(-SA)? [34]\.0|Public domain|CC0( 1\.0)?)$/, id);
+    const title = source.title.replace(/\|/g, "·");
+    return "| " + id + " | [" + title + "](<" + source.sourceUrl + ">) · " + source.creator.replace(/\|/g, "·") +
+      " | [" + source.license + "](<" + source.licenseUrl + ">) | " + [...topics].join(", ").replace(/\|/g, "·") + " |";
+  }), "",
+].join("\n");
+const cataloguePath = "docs/THEORY_PHARMACOLOGY_ART.md";
+if (process.argv.includes("--write")) writeFileSync(cataloguePath, catalogue);
+else assert.equal(readFileSync(cataloguePath, "utf8"), catalogue, "Refresh pharmacology source credits with --write");

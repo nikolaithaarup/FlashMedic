@@ -6,9 +6,9 @@ import { settledMetrics } from "./testTheoryCurriculumBrowser.mjs";
 export async function assertTheoryMechanismsBrowser(browser, origin, engine = "chromium") {
   const subject = (await loadSubjects()).find(subject => subject.id === "pharmacology");
   const entries = subject.topics.flatMap(topic => topic.steps.filter(step => step.diagram?.mechanism).map(step => ({topic,step})));
-  assert.equal(entries.length, 23);
+  assert.equal(entries.length, 34);
   // The new lessons revisit β₁ blockade and RAAS in different clinical contexts.
-  assert.equal(new Set(entries.map(({step}) => step.diagram.mechanism)).size, 21);
+  assert.equal(new Set(entries.map(({step}) => step.diagram.mechanism)).size, 32);
   const sizes = [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:430,height:932},{width:768,height:1024},{width:1280,height:800},{width:1440,height:900},{width:1280,height:540}];
   const errors = [];
   for (const viewport of sizes) {
@@ -23,7 +23,9 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
       await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).click({timeout:30000});
       await page.getByTestId("flash-home-menu").waitFor();
       const testEntries = viewport.width===390 || viewport.width===1280 && viewport.height===800 ? entries :
-        entries.filter(({step}) => ["agonism","airway","raas","glp1","adrenergic-sites","cardiac-sites","calcium-sites"].includes(step.diagram.mechanism));
+        entries.filter(({step}) => ["agonism","airway","raas","glp1","adrenergic-sites","cardiac-sites","calcium-sites",
+          "adrenaline-abc","inhaled-combination","steroid-cell","nitrate-preload","platelet-fibrin",
+          "opioid-ventilation","nsaid-sites","benzodiazepine-response","ondansetron-sites","glucose-rescue","thiamin-energy"].includes(step.diagram.mechanism));
       for (const {topic,step} of testEntries) {
         const name = step.diagram.mechanism;
         await page.goto(`${origin}/#/theory?subject=pharmacology&topic=${topic.id}&step=${step.id}`);
@@ -43,7 +45,18 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
             return img && img.complete && img.naturalWidth > 0;
           });
         };
+        const checkMarker = async () => {
+          if (name === "accumulation") return;
+          const ring = model.getByTestId("mechanism-focus");
+          await ring.waitFor({ state: "visible" });
+          const [mark, frame] = await Promise.all([ring.boundingBox(), canvas.boundingBox()]);
+          assert.ok(mark && frame && mark.width > 0 && mark.height > 0, name);
+          assert.ok(mark.x >= frame.x - 1 && mark.y >= frame.y - 1
+            && mark.x + mark.width <= frame.x + frame.width + 1
+            && mark.y + mark.height <= frame.y + frame.height + 1, name + " clipped marker");
+        };
         await loadedArt();
+        await checkMarker();
         let last = initial;
         for (let i=1;i<await controls.count();i++) {
           const control = controls.nth(i);
@@ -53,6 +66,7 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
           last = await takeaway.innerText();
           assert.notEqual(last, initial, name);
           await loadedArt();
+          await checkMarker();
           assert.ok(await canvas.getAttribute("aria-label"));
         }
         await controls.first().click();

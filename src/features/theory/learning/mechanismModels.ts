@@ -1,3 +1,8 @@
+import { painModels } from "./painMedicines";
+import { neuroModels } from "./neuroMedicines";
+import { airwayModels } from "./airwayMedicines";
+import { vascularModels } from "./vascularMedicines";
+import { metabolicModels } from "./metabolicMedicines";
 import type { IllustrationId } from "./types";
 
 /** Externally published source images with independent focus overlays; no generated medical artwork.
@@ -90,7 +95,16 @@ export function mechanismView(
   };
 }
 
+// Coordinates use the uncropped source file. On PDB ribbon diagrams the ring
+// identifies a visible region of the target protein, never a guessed drug
+// binding site. PDB-101 explicitly colours lisinopril yellow in its ACE plate.
 export const mechanisms = {
+  ...painModels,
+  ...neuroModels,
+  ...airwayModels,
+  ...vascularModels,
+  ...metabolicModels,
+
   "adrenergic-sites": {
     title: "Beta i tre organer",
     task: "Vælg et organ og følg signalet.",
@@ -99,17 +113,17 @@ export const mechanisms = {
       {
         label: "Hjerte", takeaway: "β₁ kan få sinusknuden til at danne impulser oftere.",
         description: "Sinusknuden i højre atrium.",
-        visual: { kind: "art", id: "heart-conduction", caption: "Sinusknuden sætter normalt tempoet.", focus: { x: 19, y: 46, radius: 6 } },
+        visual: { kind: "art", id: "heart-conduction", caption: "Sinusknuden sætter normalt tempoet.", focus: { x: 19, y: 46, radius: 6, label: "Sinusknuden" } },
       },
       {
         label: "Nyre", takeaway: "β₁ kan øge frigivelsen af renin fra celler ved glomerulus.",
         description: "Nefron med markering omkring glomerulus.",
-        visual: { kind: "art", id: "renal-nephron", caption: "Renin frigives fra celler i væggen af det tilførende kar.", focus: { x: 26, y: 17, radius: 15 } },
+        visual: { kind: "art", id: "renal-nephron", caption: "Renin frigives fra celler i væggen af det tilførende kar.", focus: { x: 26, y: 18, radius: 15, label: "Området ved glomerulus" } },
       },
       {
         label: "Bronkier", takeaway: "β₂ kan få musklerne i luftvejens væg til at slappe af.",
         description: "En bronkiole før forgreningen ud til alveolerne.",
-        visual: { kind: "art", id: "resp-alveoli", caption: "Luftvejen udvider sig, så luften lettere passerer.", focus: { x: 22, y: 31, radius: 10 } },
+        visual: { kind: "art", id: "resp-alveoli", caption: "Luftvejen udvider sig, så luften lettere passerer.", focus: { x: 22, y: 31, radius: 10, label: "Bronkiole" } },
       },
     ],
   },
@@ -121,12 +135,12 @@ export const mechanisms = {
       {
         label: "Sinusknude", takeaway: "Kronotropi handler om frekvens. Adrenalin kan øge den via β₁.",
         description: "Sinusknuden øverst i højre atrium.",
-        visual: { kind: "art", id: "heart-conduction", caption: "Her starter en normal sinusimpuls.", focus: { x: 19, y: 46, radius: 6 } },
+        visual: { kind: "art", id: "heart-conduction", caption: "Her starter en normal sinusimpuls.", focus: { x: 19, y: 46, radius: 6, label: "Sinusknuden" } },
       },
       {
         label: "AV-knude", takeaway: "Dromotropi handler om ledning. Adenosin kan bremse den her.",
         description: "AV-knuden ved overgangen fra atrier til ventrikler.",
-        visual: { kind: "art", id: "heart-conduction", caption: "Her forsinkes impulsen normalt på vej mod ventriklerne.", focus: { x: 32, y: 56, radius: 5 } },
+        visual: { kind: "art", id: "heart-conduction", caption: "Her forsinkes impulsen normalt på vej mod ventriklerne.", focus: { x: 32, y: 56, radius: 5, label: "AV-knuden" } },
       },
     ],
   },
@@ -138,17 +152,17 @@ export const mechanisms = {
       {
         label: "Frekvens", takeaway: "Sinusknuden kan danne færre impulser pr. minut.",
         description: "Sinusknuden i højre atrium.",
-        visual: { kind: "art", id: "heart-conduction", caption: "Negativ kronotropi", focus: { x: 19, y: 46, radius: 6 } },
+        visual: { kind: "art", id: "heart-conduction", caption: "Negativ kronotropi", focus: { x: 19, y: 46, radius: 6, label: "Sinusknuden" } },
       },
       {
         label: "Ledning", takeaway: "I AV-knuden kan en impuls blive forsinket eller blokeret.",
         description: "AV-knuden i hjertets ledningssystem.",
-        visual: { kind: "art", id: "heart-conduction", caption: "Negativ dromotropi", focus: { x: 32, y: 56, radius: 5 } },
+        visual: { kind: "art", id: "heart-conduction", caption: "Negativ dromotropi", focus: { x: 32, y: 56, radius: 5, label: "AV-knuden" } },
       },
       {
         label: "Kraft", takeaway: "Ventriklernes muskulatur kan trække sig mindre kraftigt sammen.",
         description: "Hjertet i snit med de to ventrikler nederst.",
-        visual: { kind: "art", id: "heart-internal", caption: "Negativ inotropi, især ved verapamil" },
+        visual: { kind: "art", id: "heart-internal", caption: "Negativ inotropi, især ved verapamil", focus: { x: 84, y: 92, radius: 6, label: "Venstre ventrikels muskelvæg" } },
       },
     ],
   },
@@ -164,12 +178,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-portal",
-          "caption": "Blod fra tarmen samles i portåren.",
-          "focus": {
-            "x": 42,
-            "y": 59,
-            "radius": 12
-          }
+          "focus": { "x": 44, "y": 62, "radius": 10, "label": "Vene fra tarmen" },
+          "caption": "Blod fra tarmen samles i portåren."
         }
       },
       {
@@ -179,12 +189,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-portal",
-          "caption": "Portåren leder blodet til leveren.",
-          "focus": {
-            "x": 40,
-            "y": 18,
-            "radius": 11
-          }
+          "focus": { "x": 42, "y": 18, "radius": 10, "label": "Portåren" },
+          "caption": "Portåren leder blodet til leveren."
         }
       },
       {
@@ -194,6 +200,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "heart-internal",
+          "focus": { "x": 20, "y": 54, "radius": 10, "label": "Højre atrium" },
           "caption": "Efter leveren løber blodet via levervener og nedre hulvene til hjertet."
         }
       }
@@ -211,6 +218,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-agonist",
+          "focus": { "x": 52, "y": 51, "radius": 19, "label": "β₁-receptorens spiraler" },
           "caption": "Hjertets beta-1-receptor med det aktiverende signalstof noradrenalin.",
           "sourceNote": "PDB 7BU6: β₁ med noradrenalin og stabiliserende nanobody."
         }
@@ -222,6 +230,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-antagonist",
+          "focus": { "x": 52, "y": 35, "radius": 22, "label": "β₁-receptorens spiraler" },
           "caption": "Hjertets beta-1-receptor med et blokerende stof. Et andet forsøg end aktiveringen.",
           "sourceNote": "PDB 7BVQ: β₁ med carazolol, en antagonist; ikke samme forsøg."
         }
@@ -274,12 +283,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-concentration",
-          "caption": "Den lysere opløsning: lavere koncentration. Kemisk forsøg, ikke medicin.",
-          "focus": {
-            "x": 75,
-            "y": 73,
-            "radius": 18
-          }
+          "focus": { "x": 75, "y": 73, "radius": 18, "label": "Lys opløsning" },
+          "caption": "Den lysere opløsning: lavere koncentration. Kemisk forsøg, ikke medicin."
         }
       },
       {
@@ -289,12 +294,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-concentration",
-          "caption": "Den mørkere opløsning: højere koncentration ved samme volumen.",
-          "focus": {
-            "x": 24,
-            "y": 73,
-            "radius": 18
-          }
+          "focus": { "x": 24, "y": 73, "radius": 18, "label": "Mørk opløsning" },
+          "caption": "Den mørkere opløsning: højere koncentration ved samme volumen."
         }
       }
     ]
@@ -311,6 +312,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-platelet",
+          "focus": { "x": 86, "y": 62, "radius": 12, "label": "Blodpladens udløber" },
           "caption": "En enkelt blodplade; ikke en dannet prop."
         }
       },
@@ -321,6 +323,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-platelet-aggregation",
+          "focus": { "x": 64, "y": 40, "radius": 12, "label": "Fibrintråde" },
           "caption": "Blodplader forbundet af fibrintråde."
         }
       },
@@ -331,6 +334,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-fibrin",
+          "focus": { "x": 50, "y": 50, "radius": 17, "label": "Forbindelse mellem molekyler" },
           "caption": "Molekylær illustration af fibrinfibre, som plasmin kan nedbryde."
         }
       }
@@ -348,6 +352,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-portal",
+          "focus": { "x": 39, "y": 49, "radius": 10, "label": "Vene fra tarmen" },
           "caption": "Vaskulær anatomi: plasma fordeler stof gennem blodet."
         }
       },
@@ -358,12 +363,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "renal-nephron",
-          "caption": "Nefronet er et af kroppens eliminationssteder.",
-          "focus": {
-            "x": 26,
-            "y": 17,
-            "radius": 9
-          }
+          "focus": { "x": 26, "y": 18, "radius": 9, "label": "Glomerulus" },
+          "caption": "Nefronet er et af kroppens eliminationssteder."
         }
       },
       {
@@ -373,6 +374,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "body-membrane",
+          "focus": { "x": 50, "y": 60, "radius": 38, "label": "Dobbeltlag" },
           "caption": "En cellemembran adskiller celle og omgivelser; fordeling afhænger af stoffets egenskaber."
         }
       }
@@ -390,12 +392,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "heart-conduction",
-          "caption": "Sinusknuden og AV-knuden påvirkes af vagus via især M₂.",
-          "focus": {
-            "x": 25,
-            "y": 49,
-            "radius": 12
-          }
+          "focus": { "x": 25.5, "y": 50.5, "radius": 14, "label": "Sinus- og AV-knuden" },
+          "caption": "Sinusknuden og AV-knuden påvirkes af vagus via især M₂."
         }
       },
       {
@@ -405,6 +403,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-atropine",
+          "focus": { "x": 47, "y": 33, "radius": 22, "label": "M₁-receptorens spiraler" },
           "caption": "Atropin bundet til en muskarinreceptor (M₁). Hjertets vagale bremse virker især via M₂.",
           "sourceNote": "PDB 9JEA: atropin bundet til M₁. Hjertets vagale bremse virker især via den beslægtede M₂."
         }
@@ -423,6 +422,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-agonist",
+          "focus": { "x": 52, "y": 51, "radius": 19, "label": "β₁-receptorens spiraler" },
           "caption": "Hjertets beta-1-receptor med noradrenalin.",
           "sourceNote": "PDB 7BU6: β₁-receptor med noradrenalin; omfatter stabiliserende nanobody."
         }
@@ -434,6 +434,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-beta1-antagonist",
+          "focus": { "x": 52, "y": 35, "radius": 22, "label": "β₁-receptorens spiraler" },
           "caption": "Beta-1-receptor med en anden betablokker, ikke metoprolol.",
           "sourceNote": "PDB 7BVQ: β₁ med carazolol, ikke metoprolol. Samme receptortype, andet stof."
         }
@@ -452,6 +453,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-fibrin",
+          "focus": { "x": 50, "y": 50, "radius": 17, "label": "Forbindelse mellem molekyler" },
           "caption": "Fibrinfibre: det materiale plasmin nedbryder."
         }
       },
@@ -462,7 +464,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-clot-sem",
-          "focus": { "x": 51, "y": 64, "radius": 8 },
+          "focus": { "x": 51, "y": 64, "radius": 8, "label": "Fibrintråde" },
           "caption": "Elektronmikroskopi af røde blodlegemer i fibrinnet på et kateter; ikke efter tranexamsyre.",
           "sourceNote": "SEM af erytrocytter i fibrinnet på et kateter; ikke efter tranexamsyre."
         }
@@ -481,6 +483,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-fentanyl",
+          "focus": { "x": 51, "y": 30, "radius": 22, "label": "Receptordelen" },
           "caption": "Opioidreceptor med fentanyl og det tilknyttede signalprotein.",
           "sourceNote": "PDB 8EF5: μ-opioidreceptor med fentanyl og Gi-protein."
         }
@@ -492,6 +495,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-gaba",
+          "focus": { "x": 46, "y": 72, "radius": 19, "label": "Kanalens spiraler" },
           "caption": "GABA-A-receptoren med diazepam (ikke midazolam).",
           "sourceNote": "PDB 6HUP: GABA-A med GABA og diazepam (ikke midazolam) samt stabiliserende megabody."
         }
@@ -510,12 +514,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-asthma",
-          "caption": "Astma: indsnævret åbning og fortykket slimhinde.",
-          "focus": {
-            "x": 89,
-            "y": 80,
-            "radius": 11
-          }
+          "focus": { "x": 89.3, "y": 78, "radius": 7, "label": "Snæver åbning" },
+          "caption": "Astma: indsnævret åbning og fortykket slimhinde."
         }
       },
       {
@@ -525,12 +525,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-asthma",
-          "caption": "Normal luftvej til sammenligning: salbutamol virker på glat muskulatur.",
-          "focus": {
-            "x": 60,
-            "y": 77,
-            "radius": 12
-          }
+          "focus": { "x": 62.5, "y": 30, "radius": 7, "label": "Glat muskulatur" },
+          "caption": "Normal luftvej til sammenligning: salbutamol virker på glat muskulatur."
         }
       },
       {
@@ -540,12 +536,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-asthma",
-          "caption": "Ved astma bidrager også slimhindehævelse; den dæmpes ikke straks af β₂-stimulation.",
-          "focus": {
-            "x": 84,
-            "y": 42,
-            "radius": 12
-          }
+          "focus": { "x": 84, "y": 40, "radius": 7, "label": "Hævet slimhinde" },
+          "caption": "Ved astma bidrager også slimhindehævelse; den dæmpes ikke straks af β₂-stimulation."
         }
       }
     ]
@@ -601,6 +593,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-raas",
+          "focus": { "x": 24, "y": 43.5, "radius": 11, "label": "ACE omdanner angiotensin I" },
           "caption": "Renin, angiotensin I, ACE, angiotensin II og aldosteron."
         }
       },
@@ -611,6 +604,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-ace",
+          "focus": { "x": 53, "y": 47, "radius": 15, "label": "Lisinopril i gult" },
           "caption": "ACE med lisinopril, et eksempel på en ACE-hæmmer."
         }
       },
@@ -621,12 +615,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-angiotensin",
-          "caption": "Angiotensin II og receptoren nederst; ikke et kompleks med candesartan.",
-          "focus": {
-            "x": 64,
-            "y": 78,
-            "radius": 15
-          }
+          "focus": { "x": 63, "y": 73, "radius": 18, "label": "AT₁-receptoren" },
+          "caption": "Angiotensin II og receptoren nederst; ikke et kompleks med candesartan."
         }
       }
     ]
@@ -643,7 +633,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-clot-sem",
-          "focus": { "x": 51, "y": 64, "radius": 8 },
+          "focus": { "x": 51, "y": 64, "radius": 8, "label": "Fibrintråde" },
           "caption": "Fibrinnet i en elektronmikroskopisk optagelse af et kateter."
         }
       },
@@ -654,6 +644,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-apixaban",
+          "focus": { "x": 51, "y": 40, "radius": 29, "label": "Faktor Xa, tung kæde" },
           "caption": "Et mål for blodfortyndende medicin: koagulationsfaktor Xa med apixaban.",
           "sourceNote": "PDB 2P16: faktor Xa i kompleks med apixaban."
         }
@@ -672,12 +663,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "renal-nephron",
-          "caption": "SGLT2 findes i den proksimale tubulus.",
-          "focus": {
-            "x": 35,
-            "y": 3.8,
-            "radius": 9
-          }
+          "focus": { "x": 35, "y": 3.8, "radius": 9, "label": "Proksimal tubulus" },
+          "caption": "SGLT2 findes i den proksimale tubulus."
         }
       },
       {
@@ -687,6 +674,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-sglt2",
+          "focus": { "x": 44, "y": 49, "radius": 22, "label": "Transportørens spiraler" },
           "caption": "Nyrens glukosetransportør SGLT2 med en SGLT2-hæmmer.",
           "sourceNote": "PDB 7VSI: human SGLT2–MAP17 med empagliflozin."
         }
@@ -705,6 +693,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "gi-liver",
+          "focus": { "x": 31, "y": 27, "radius": 17, "label": "Levervæv" },
           "caption": "Leveren har blodforsyning og stofskiftefunktioner."
         }
       },
@@ -715,12 +704,8 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-portal",
-          "caption": "Leveren frigiver mindre glukose under metformins virkning; billedet viser kun blodkarrene.",
-          "focus": {
-            "x": 40,
-            "y": 18,
-            "radius": 12
-          }
+          "focus": { "x": 42, "y": 18, "radius": 10, "label": "Portåren ved leveren" },
+          "caption": "Leveren frigiver mindre glukose under metformins virkning; billedet viser kun blodkarrene."
         }
       }
     ]
@@ -737,6 +722,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-semaglutide",
+          "focus": { "x": 52, "y": 56, "radius": 17, "label": "GLP-1-receptorens spiraler" },
           "caption": "Tarmhormonets receptor (GLP-1) med semaglutid og et signalprotein.",
           "sourceNote": "PDB 7KI0: semaglutid, GLP-1-receptor og Gs-protein."
         }
@@ -748,6 +734,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "endocrine-islet",
+          "focus": { "x": 48, "y": 52, "radius": 24, "label": "Langerhansk ø" },
           "caption": "Langerhansk ø: insulinsekretion afhænger af glukose; receptorens struktur er ikke vist her."
         }
       }
@@ -765,6 +752,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pharm-synapse",
+          "focus": { "x": 40, "y": 71, "radius": 10, "label": "Signalstoffer i spalten" },
           "caption": "Kemisk synapse: signalstoffer frigives til synapsespalten; SERT er ikke tegnet specifikt."
         }
       },
@@ -775,6 +763,7 @@ export const mechanisms = {
         "visual": {
           "kind": "art",
           "id": "pdb-sertraline",
+          "focus": { "x": 53, "y": 28, "radius": 22, "label": "Serotonintransportør" },
           "caption": "Serotonintransportøren med det antidepressive lægemiddel sertralin.",
           "sourceNote": "PDB 6AWO: serotonintransportør med sertralin i bindingsstedet."
         }

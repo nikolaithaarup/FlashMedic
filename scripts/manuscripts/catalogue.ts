@@ -1,0 +1,144 @@
+import { learningSubjects } from "../../src/features/theory/learning/catalogue";
+import { batchLessonIds, guidedHeartId } from "../../src/features/theory/narration/batchPreview";
+import { mechanisms } from "../../src/features/theory/learning/mechanismModels";
+import { scenes } from "../../src/features/theory/learning/visuals/catalogue";
+import type { LearningStep } from "../../src/features/theory/learning/types";
+import { gasLessons } from "../../src/features/bloodGasTraining/guidedGas";
+import { drugLessons } from "../../src/features/drugCalc/guidedDrug";
+import { ekgIntroSteps } from "../../src/features/ekgTraining/ekgIntroContent";
+import { ekgRhythmExamples, ekgRhythmSteps } from "../../src/features/ekgTraining/ekgRhythmExamples";
+import { speak } from "./pronunciation";
+import { frameSpeech, spokenSteps } from "./spoken";
+
+export const registered = new Set<string>(batchLessonIds.map(id => id === "fra-impuls-til-hjerteslag" ? guidedHeartId : id));
+type Part = { text: string; regions: string[] };
+export type Cue = {
+  stepId: string; title: string; parts: Part[]; visual?: string;
+  // Manual work never shares audio with the following step or feedback.
+  stop?: "question" | "scenario"; questionId?: string;
+};
+export type Manuscript = { id: string; title: string; category: string; steps: Cue[]; assessment: Cue[] };
+const line = (text: string, ...regions: string[]): Part => ({ text: speak(text), regions });
+const named = (stepId: string, title: string, body: string, ...regions: string[]): Cue =>
+  ({ stepId, title, parts: [line(body, ...regions)] });
+
+// Group changes by the words used in the script. Numeric IDs belong to
+// SceneFigure, landmark names to Illustration and item:N to TeachingDiagram.
+const markerGroups: Record<string, string[][]> = {
+  "pharm-adr-alpha": [["item:0", "0"], ["item:1", "0"], ["item:2", "1"]],
+  "pharm-tropic-excitability": [["0"], ["item:0"], ["item:1"]],
+  "pharm-tropic-relax": [["0"], ["item:0", "item:1", "0"]],
+  "pharm-tropic-digoxin": [["item:0"], ["item:1", "0"], ["1"]],
+  "pharm-bb-selectivity": [["item:0", "0"], ["item:1"], ["item:2"]],
+  "pharm-bb-glucose": [["item:0"], ["item:1", "0"]],
+  "pharm-raas-chain": [["item:0", "0"], ["item:1"], ["item:2", "1"]],
+  "pharm-raas-salt": [["glomerulosa"]],
+  "pharm-raas-effects": [[], ["distal", "collecting-duct"]],
+  "pharm-raas-airway": [["item:0"], ["item:1", "0", "1"]],
+  "pharm-ccb-channel": [["item:0", "0"], ["item:1"]],
+  "pharm-ccb-interaction": [["sa", "av"], []],
+  "pharm-platelet-signals": [["item:0", "0"], ["item:1", "0"]],
+  "pharm-nitrate-signal": [["item:0", "0"], ["item:1", "1"]],
+  "pharm-nitrate-safety": [[], ["rv", "aortic"]],
+  "pharm-inhaler-response": [["pulse"], ["saturation"]],
+  "pharm-steroid-time": [[], ["item:0", "0"], ["item:1", "1"]],
+  "pharm-fentanyl-saturation": [["saturation"], []],
+  "pharm-bzd-route": [["mouth"], ["rectum"], []],
+  "pharm-epi-review": [["electrodes"], ["cuff", "electrodes"]],
+};
+const splitPoints: Record<string, RegExp> = {
+  "pharm-bzd-route": /(?=En anden patient)/,
+  "pharm-bb-selectivity": /(?=Carvedilol)/,
+  "pharm-tropic-excitability": /(?=Lidocain)/,
+  "pharm-tropic-digoxin": /(?=Samtidig kan det via|Ved atrieflimren)/,
+  "pharm-raas-chain": /(?=Enzymet A C E|Angiotensin to får)/,
+  "pharm-adr-alpha": /(?=Så frigives|Musklerne trækker)/,
+  "pharm-steroid-time": /(?=Steroidets kliniske)/,
+};
+function theoryCue(step: LearningStep): Cue {
+  const { id, title, illustration, check, scenario, diagram } = step;
+  const scene = scenes[id];
+  const model = diagram?.mechanism;
+  const cue: Cue = { stepId: id, title, parts: [line(check ? spokenSteps[id] ?? title : title)] };
+  if (check) {
+    cue.stop = "question";
+    cue.questionId = check.id;
+  }
+  if (scenario) cue.stop = "scenario";
+  if (model) {
+    cue.visual = model;
+    const copy = frameSpeech[model];
+    if (!copy || copy.length !== mechanisms[model].frames.length) throw Error("Missing frame narration for " + model);
+    cue.parts.push(...copy.map((text, index) => line(text, "frame:" + index)));
+  } else {
+    cue.visual = illustration?.id ?? scene?.art ?? step.trace ?? scenario?.id ?? diagram?.kind;
+    const markers = illustration?.focus ?? (scene?.pins ?? scene?.focus ?? []).map((_, i) => String(i));
+    const text = !check && spokenSteps[id] ? [spokenSteps[id]] : step.body;
+    const groups = markerGroups[id];
+    const split = splitPoints[id];
+    const paragraphs = split ? text.flatMap(p => p.split(split)) : text;
+    if (groups && groups.length !== paragraphs.length) throw Error("Review spoken cues for " + id);
+    cue.parts.push(...paragraphs.map((p, index) => line(p, ...(check ? [] : groups?.[index] ?? markers))));
+  }
+  if (check && title !== check.prompt) cue.parts.push(line(check.prompt));
+  return cue;
+}
+
+export const pendingTheory: Manuscript[] = learningSubjects.flatMap(subject => subject.topics
+  .filter(topic => !registered.has(topic.id))
+  .map(topic => ({
+    id: topic.id, title: topic.title, category: subject.id, steps: topic.steps.map(theoryCue),
+    assessment: topic.assessment.map(q => ({
+      ...named(q.id, "Opgave", q.prompt), stop: "question" as const, questionId: q.id,
+    })),
+  })));
+
+export const modules: Manuscript[] = [...gasLessons, ...drugLessons].map(lesson => ({
+  id: lesson.id, title: lesson.title, category: lesson.id.startsWith("gas-") ? "vgas" : "regning",
+  steps: lesson.steps.map(step => {
+    const { id, title, check } = step;
+    const body = spokenSteps[id] ? [spokenSteps[id]] : step.body;
+    const parts = [line(title), ...body.map(p => line(p))];
+    if (check && check.prompt !== title) parts.push(line(check.prompt));
+    return {
+      stepId: id, title, parts, visual: step.gas?.sample ?? step.drug?.kind,
+      ...(check ? { stop: "question" as const, questionId: id } : {}),
+    };
+  }), assessment: [],
+}));
+
+// EKG has its own remote manifest. These scripts are for the ungraded narrated
+// walkthrough only, never for the separate interactive quiz.
+export const ekg: Manuscript[] = [
+  {
+    id: "ekg-grundlaeggende", category: "ekg", title: "Grundlæggende EKG",
+    steps: [
+      named("intro", "Introduktion", "Vi følger en impuls gennem hjertet og ser bagefter, hvordan du kan genkende en sinusrytme på et EKG."),
+      ...ekgIntroSteps.map(s => {
+        const step = named(s.id, s.title, spokenSteps["ekg-grundlaeggende/" + s.id] ?? s.body);
+        if (s.id === "conduction") step.parts = [
+          line("Find sinusknuden i højre forkammer. Her begynder en normal sinusimpuls.", "sinus"),
+          line("Følg impulsen ned til hjertekamrenes muskelceller. Den elektriske aktivering kommer før musklen trækker sig sammen.", "contraction"),
+        ];
+        if (s.id === "waves") step.parts[0].regions = ["qrs"];
+        step.parts.unshift(line(s.title));
+        return step;
+      }),
+      named("outro", "Afrunding", "Prøv nu selv på en ny strimmel. Begynd med signalet og hastigheden. Slut med at vurdere patienten."),
+    ], assessment: [],
+  },
+  ...ekgRhythmExamples.map(example => ({
+    id: "ekg-" + example.id, title: example.title, category: "ekg",
+    steps: [
+      named("intro", "Se på strimlen", "Her gennemgår vi svarene sammen. " + example.context),
+      ...ekgRhythmSteps.map(({ key, title }) => {
+        const step = named(key, title, example.checks[key].explanation);
+        step.parts.unshift(line(title));
+        return step;
+      }),
+      named("outro", "Husk", example.commonPitfall),
+    ], assessment: [],
+  })),
+];
+
+export const manuscripts = [...pendingTheory, ...modules, ...ekg];

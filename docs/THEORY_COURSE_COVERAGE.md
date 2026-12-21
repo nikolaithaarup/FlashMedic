@@ -16,11 +16,11 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Implemented guided material
 
-27 subjects, 190 topics (163 Elev, 24 Behandler, 3 Paramediciner), 1035 learning steps, 921 distinct questions, 523 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 201 topics (174 Elev, 24 Behandler, 3 Paramediciner), 1099 learning steps, 976 distinct questions, 588 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-290 accessible mechanism/comparison diagrams and 13 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+304 accessible mechanism/comparison diagrams and 13 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-23 source-backed interactive mechanism explorers (including one calculated graph); 190/190 topics contain licensed imagery and 190/190 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+34 source-backed interactive mechanism explorers (including one calculated graph); 201/201 topics contain licensed imagery and 201/201 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -134,10 +134,21 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Farmakologi / Hjertemedicin: bremsen, knuden og kanalerne | 7 | 4 | anatomy, choice, match, multi, oral | heart-conduction, heart-internal, interactive: atropine, pdb-atropine, interactive: metoprolol, pdb-beta1-agonist, pdb-beta1-antagonist, 4 diagrams | Independent review required |
 | Farmakologi / Fibrin: dannelse, nedbrydning og tranexamsyre | 6 | 4 | choice, match, multi, oral, order | pharm-clot-sem, renal-nephron, interactive: tranexamic, pdb-fibrin, 3 diagrams | Independent review required |
 | Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, interactive: cns-targets, pdb-fentanyl, pdb-gaba, 3 diagrams | Independent review required |
+| Farmakologi / Fentanyl og naloxon | 6 | 4 | anatomy, choice, oral, order | locomotor-bone, clinical-pulseox, resp-airways, resp-lungs, neuro-brain, interactive: opioid-ventilation, neuro-brain-sagittal, resp-alveoli, 1 diagrams | Independent review required |
+| Farmakologi / Ketorolac, andre NSAID og paracetamol | 6 | 4 | anatomy, choice, classify, multi, oral | locomotor-joint, gi-digestive, gi-liver, interactive: nsaid-sites, pharm-platelet-aggregation, renal-nephron, 1 diagrams | Independent review required |
+| Farmakologi / Midazolam og diazepam ved kramper | 5 | 4 | anatomy, choice, match, multi, oral | resp-airways, gi-digestive, clinical-pulseox, neuro-brain, interactive: benzodiazepine-response, pharm-synapse, 1 diagrams | Independent review required |
+| Farmakologi / Ondansetron mod kvalme | 6 | 4 | choice, match, multi, oral | trace: sinus-components, transport-monitor, interactive: ondansetron-sites, gi-digestive, neuro-brain-sagittal, 1 diagrams | Independent review required |
 | Farmakologi / Luftvejsmedicin: muskel, inflammation og allergi | 7 | 4 | choice, match, multi, oral | resp-lungs, resp-alveoli, interactive: airway, pharm-asthma, 4 diagrams | Independent review required |
+| Farmakologi / Adrenalin ved anafylaksi og hjertestop | 6 | 4 | anatomy, choice, match, multi, oral | resp-airways, transport-monitor, interactive: adrenaline-abc, resp-alveoli, heart-conduction, 1 diagrams | Independent review required |
+| Farmakologi / SABA, LABA og ipratropium | 6 | 4 | choice, classify, match, multi, oral | resp-alveoli, clinical-pulseox, interactive: inhaled-combination, pharm-asthma, 1 diagrams | Independent review required |
+| Farmakologi / Solu-Medrol (methylprednisolon) | 6 | 4 | choice, multi, oral, order | gi-liver, interactive: steroid-cell, body-cell, 2 diagrams | Independent review required |
 | Farmakologi / Diuretika, RAS-blokade og akut sygdom | 7 | 4 | choice, match, multi, oral | renal-nephron, interactive: loop, interactive: raas, pharm-raas, pdb-ace, pdb-angiotensin, 4 diagrams, 1 branching cases / observation panels | Independent review required |
 | Farmakologi / Blodfortyndende medicin og hovedtraume | 7 | 4 | choice, match, multi, oral, order | neuro-brain-sagittal, renal-kidney, interactive: factor-xa, pharm-clot-sem, pdb-apixaban, 3 diagrams, 1 branching cases / observation panels | Independent review required |
+| Farmakologi / Trombocythæmmere, DOAK og blødning | 6 | 4 | choice, classify, match, multi, oral | gi-digestive, interactive: platelet-fibrin, pharm-platelet-aggregation, pharm-clot-sem, 2 diagrams | Independent review required |
+| Farmakologi / Nitrater ved brystsmerter | 6 | 4 | choice, multi, oral, order | heart-internal, transport-monitor, interactive: nitrate-preload, 2 diagrams | Independent review required |
 | Farmakologi / Diabetesmedicin og akutte faresignaler | 9 | 4 | anatomy, choice, match, multi, oral | endocrine-islet, renal-nephron, interactive: sglt2, pdb-sglt2, interactive: metformin, gi-liver, pharm-portal, interactive: glp1, pdb-semaglutide, 6 diagrams | Independent review required |
+| Farmakologi / Glukose og glukagon i ambulancen | 5 | 4 | anatomy, choice, multi, oral | resp-airways, gi-digestive, interactive: glucose-rescue, gi-liver, 1 diagrams | Independent review required |
+| Farmakologi / Thiamin og Wernickes encefalopati | 6 | 4 | choice, match, multi, oral | gi-digestive, neuro-brain, interactive: thiamin-energy, neuro-neuron, neuro-brain-sagittal, 1 diagrams | Independent review required |
 | Farmakologi / Psykofarmaka og akut ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, interactive: sert, pharm-synapse, pdb-sertraline, 4 diagrams | Independent review required |
 | Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
 | Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |

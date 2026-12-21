@@ -20,7 +20,7 @@ De oprindelige illustrationer vises også ved gentagelser. Eleven kan se et udsn
 | Infektion og hygiejne | 4 | 27 | 11 | 11 | 1 | 6 / 16 | 1 |
 | Traumatologi | 8 | 42 | 31 | 7 | 2 | 14 / 32 | 6 |
 | Miljøskader | 6 | 31 | 23 | 6 | 0 | 10 / 24 | 3 |
-| Farmakologi | 19 | 123 | 44 | 26 | 4 | 30 / 76 | 6 |
+| Farmakologi | 30 | 187 | 66 | 77 | 4 | 120 / 120 | 24 |
 | Forgiftninger | 7 | 43 | 20 | 13 | 2 | 11 / 29 | 1 |
 | Det syge barn | 8 | 42 | 17 | 16 | 4 | 12 / 32 | 0 |
 | Graviditet og fødsel | 8 | 44 | 20 | 11 | 0 | 12 / 32 | 7 |
@@ -31,7 +31,7 @@ De oprindelige illustrationer vises også ved gentagelser. Eleven kan se et udsn
 | Beredskab og skadested | 7 | 34 | 10 | 11 | 2 | 7 / 28 | 0 |
 | Udstyr og patienttransport | 5 | 25 | 5 | 10 | 0 | 6 / 20 | 0 |
 | Læring, evidens og kvalitet | 10 | 54 | 10 | 12 | 13 | 19 / 40 | 0 |
-| **I alt** | 190 | 1035 | 439 | 335 | 30 | 314 / 748 | 89 |
+| **I alt** | 201 | 1099 | 461 | 386 | 30 | 404 / 792 | 107 |
 
 Optællingen viser trin i Faglig teori. Et billede kan indgå i flere trin. Opgaver med egne målinger, kurver og beregninger bruger også visninger af de konkrete tal. Derudover har VGAS og lægemiddelregning 13 supplerende opgavevisninger.
 

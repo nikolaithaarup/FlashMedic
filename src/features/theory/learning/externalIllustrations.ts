@@ -96,7 +96,11 @@ export const externalIllustrations = {
     id: "pharm-clot-sem", title: "Erytrocytter i fibrinnet (SEM)",
     image: require("../../../../assets/theory/pharm-clot-sem.jpg"), width: 700, height: 475, assessmentUse: "exploration-only",
     alt: "Elektronmikroskopi af erytrocytter og fibrinnet på et indlagt kateter. Ikke en in vivo-måling eller en behandlingssammenligning.",
-    attribution: { creator: "CDC", title: "Erytrocytter i fibrinnet (SEM)", sourceUrl: "https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." }, regions: [],
+    attribution: { creator: "CDC", title: "Erytrocytter i fibrinnet (SEM)", sourceUrl: "https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/", changes: "Originalfil uændret; eventuelle danske markeringer er separate brugerfladelag." },
+    regions: [
+      { id: "red-cell", label: "Erytrocyt", x: 48, y: 18, description: "Den lyse, afrundede skive lidt til venstre for midten øverst i billedet.", detail: "De røde blodlegemer ligger fanget i et net. Billedet viser et koagel på et kateter." },
+      { id: "fibrin", label: "Fibrinnet", x: 51, y: 64, description: "Det fine net mellem de større strukturer i den nederste halvdel.", detail: "De tynde fibrintråde er en del af det net, som stabiliserer blodproppen." },
+    ],
   },
   "pharm-concentration": {
     id: "pharm-concentration", title: "To koncentrationer i samme volumen",
@@ -262,7 +266,10 @@ export const externalIllustrations = {
   "communication-blood-pressure": {
     id: "communication-blood-pressure", title: "Blodtryksmåling i samtalen", image: require("../../../../assets/theory/communication-blood-pressure.jpg"), width: 960, height: 1440, assessmentUse: "exploration-only",
     alt: "Sundhedsperson måler blodtryk med manchet og stetoskop under kontakt med en patient.",
-    attribution: {"creator": "Bill Branson · National Cancer Institute", "title": "Blodtryksmåling i samtalen", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nurse_takes_a_patient%27s_blood_pressure.jpg", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."}, regions: [],
+    attribution: {"creator": "Bill Branson · National Cancer Institute", "title": "Blodtryksmåling i samtalen", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nurse_takes_a_patient%27s_blood_pressure.jpg", "license": "Public domain", "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/", "changes": "960 px variant fra Wikimedia Commons; ingen yderligere pixelændringer. Dansk forklaring og eventuelle markeringer i brugerfladen."},
+    regions: [
+      { id: "stethoscope", label: "Stetoskop", x: 56, y: 79, description: "Den sølvfarvede skive på armen nederst i billedet.", detail: "Ved manuel blodtryksmåling lytter man over pulsåren i albuebøjningen. Selve blodtrykket kan ikke aflæses på fotoet." },
+    ],
   },
   "communication-hearing-aid": {
     id: "communication-hearing-aid", title: "Høreapparat bag øret", image: require("../../../../assets/theory/communication-hearing-aid.jpg"), width: 960, height: 640, assessmentUse: "exploration-only",

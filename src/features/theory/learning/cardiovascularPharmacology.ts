@@ -466,7 +466,7 @@ const calciumBlockers: LearningTopic = {
       id: "pharm-ccb-vascular", title: "Amlodipin virker især på karrene",
       body: ["Amlodipin og nifedipin er dihydropyridiner. I sædvanlige doser virker de især i de små arterier. Når karrene udvider sig, falder den perifere modstand, og blodtrykket kan falde.",
         "Ankelødemer er en kendt bivirkning ved amlodipin. Udtalt hæmning af AV-overledningen er derimod atypisk ved almindelig brug."],
-      illustration: { id: "communication-blood-pressure", caption: "Sammenhold blodtrykket med patientens symptomer. En lav måling har flere mulige forklaringer." },
+      illustration: { id: "communication-blood-pressure", focus: ["stethoscope"], caption: "Sammenhold blodtrykket med patientens symptomer. En lav måling har flere mulige forklaringer." },
       terms: [
         { term: "Dihydropyridiner", definition: "Amlodipin og nifedipin virker især på karrene ved sædvanlige doser." },
       ],

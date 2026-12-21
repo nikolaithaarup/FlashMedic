@@ -14,9 +14,9 @@ Eleven trykker selv på **Tjek svar**, derefter **Næste** eller **Tilbage til t
 
 ## Omfang og genbrug
 
-Kør `npx tsx scripts/testVisualPractice.ts` fra projektets rod. Ved gennemgangen omfattede øvelserne 89 emner med 267 opgaveplaceringer. Der var 125 forskellige kombinationer af opgavetype, figur, mål, distraktorer og navne eller funktioner. Beslægtede emner genbruger opgaver. 87 af 89 sæt anvender mindst to forskellige figurer. Hjerteanatomi og appendicitis bruger hver én gennemgående figur med skiftende fokus.
+Kør `npx tsx scripts/testVisualPractice.ts` fra projektets rod. Ved gennemgangen omfattede øvelserne 107 emner med 321 opgaveplaceringer. Der var 131 forskellige kombinationer af opgavetype, figur, mål, distraktorer og navne eller funktioner. Beslægtede emner genbruger opgaver. 104 af 107 sæt anvender mindst to forskellige figurer.
 
-53 opgaver tilbyder fri placering på 17 mål. I 28 af de afsluttende opgaver skal eleven forbinde strukturer med deres funktion. Øvelserne er valgt til emner, hvor genkendelse af en struktur eller dens funktion er fagligt relevant. Samtaleteknik og jura har eksempelvis ingen anatomiske opgaver.
+59 opgaver tilbyder fri placering på 17 mål. I 46 af de afsluttende opgaver skal eleven forbinde strukturer med deres funktion. Øvelserne er valgt til emner, hvor genkendelse af en struktur eller dens funktion er fagligt relevant. Samtaleteknik og jura har eksempelvis ingen anatomiske opgaver.
 
 ### Kilder
 
