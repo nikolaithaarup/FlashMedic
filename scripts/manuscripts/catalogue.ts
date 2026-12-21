@@ -8,6 +8,8 @@ import { drugLessons } from "../../src/features/drugCalc/guidedDrug";
 import { ekgIntroSteps } from "../../src/features/ekgTraining/ekgIntroContent";
 import { ekgRhythmExamples, ekgRhythmSteps } from "../../src/features/ekgTraining/ekgRhythmExamples";
 import { speak } from "./pronunciation";
+import { moduleReview } from "./moduleReview";
+import { ekgReview } from "./ekgReview";
 import { frameSpeech, spokenSteps } from "./spoken";
 
 export const registered = new Set<string>(batchLessonIds.map(id => id === "fra-impuls-til-hjerteslag" ? guidedHeartId : id));
@@ -25,9 +27,12 @@ const named = (stepId: string, title: string, body: string, ...regions: string[]
 // Group changes by the words used in the script. Numeric IDs belong to
 // SceneFigure, landmark names to Illustration and item:N to TeachingDiagram.
 const markerGroups: Record<string, string[][]> = {
+  "pharm-adr-signal": [["medulla"], ["sympathetic-fibres"], []],
+  "pharm-adr-feedback": [["terminals"], []],
+  "pharm-adr-bladder": [["detrusor"], []],
   "pharm-adr-alpha": [["item:0", "0"], ["item:1", "0"], ["item:2", "1"]],
   "pharm-tropic-excitability": [["0"], ["item:0"], ["item:1"]],
-  "pharm-tropic-relax": [["0"], ["item:0", "item:1", "0"]],
+  "pharm-tropic-relax": [["0"], ["item:0", "0"], ["item:1", "0"]],
   "pharm-tropic-digoxin": [["item:0"], ["item:1", "0"], ["1"]],
   "pharm-bb-selectivity": [["item:0", "0"], ["item:1"], ["item:2"]],
   "pharm-bb-glucose": [["item:0"], ["item:1", "0"]],
@@ -38,15 +43,23 @@ const markerGroups: Record<string, string[][]> = {
   "pharm-ccb-channel": [["item:0", "0"], ["item:1"]],
   "pharm-ccb-interaction": [["sa", "av"], []],
   "pharm-platelet-signals": [["item:0", "0"], ["item:1", "0"]],
-  "pharm-nitrate-signal": [["item:0", "0"], ["item:1", "1"]],
+  "pharm-nitrate-signal": [["item:0", "0", "1"], ["item:1", "0"]],
   "pharm-nitrate-safety": [[], ["rv", "aortic"]],
   "pharm-inhaler-response": [["pulse"], ["saturation"]],
   "pharm-steroid-time": [[], ["item:0", "0"], ["item:1", "1"]],
+  "pharm-fentanyl-pain": [["periosteum"], []],
+  "pharm-fentanyl-antidote": [["nasal-cavity"], ["pharynx"]],
+  "pharm-bzd-time": [[], ["tongue", "pharynx"]],
+  "pharm-ccb-vascular": [["stethoscope"], []],
+  "pharm-epi-route": [["0"], []],
   "pharm-fentanyl-saturation": [["saturation"], []],
   "pharm-bzd-route": [["mouth"], ["rectum"], []],
   "pharm-epi-review": [["electrodes"], ["cuff", "electrodes"]],
 };
 const splitPoints: Record<string, RegExp> = {
+  "pharm-adr-signal": /(?=Mange sympatiske|Begge stoffer)/,
+  "pharm-adr-feedback": /(?=Der findes også)/,
+  "pharm-tropic-relax": /(?=Bagefter pumpes)/,
   "pharm-bzd-route": /(?=En anden patient)/,
   "pharm-bb-selectivity": /(?=Carvedilol)/,
   "pharm-tropic-excitability": /(?=Lidocain)/,
@@ -97,7 +110,8 @@ export const modules: Manuscript[] = [...gasLessons, ...drugLessons].map(lesson 
   id: lesson.id, title: lesson.title, category: lesson.id.startsWith("gas-") ? "vgas" : "regning",
   steps: lesson.steps.map(step => {
     const { id, title, check } = step;
-    const body = spokenSteps[id] ? [spokenSteps[id]] : step.body;
+    const copy = moduleReview[id] ?? spokenSteps[id];
+    const body = copy ? [copy] : step.body;
     const parts = [line(title), ...body.map(p => line(p))];
     if (check && check.prompt !== title) parts.push(line(check.prompt));
     return {
@@ -113,30 +127,34 @@ export const ekg: Manuscript[] = [
   {
     id: "ekg-grundlaeggende", category: "ekg", title: "Grundlæggende EKG",
     steps: [
-      named("intro", "Introduktion", "Vi følger en impuls gennem hjertet og ser bagefter, hvordan du kan genkende en sinusrytme på et EKG."),
+      named("intro", "Introduktion", ekgReview["ekg-grundlaeggende/intro"] ?? "Vi følger en impuls gennem hjertet og ser bagefter, hvordan du kan genkende en sinusrytme på et EKG."),
       ...ekgIntroSteps.map(s => {
-        const step = named(s.id, s.title, spokenSteps["ekg-grundlaeggende/" + s.id] ?? s.body);
+        const id = "ekg-grundlaeggende/" + s.id;
+        const step = named(s.id, s.title, ekgReview[id] ?? spokenSteps[id] ?? s.body);
         if (s.id === "conduction") step.parts = [
           line("Find sinusknuden i højre forkammer. Her begynder en normal sinusimpuls.", "sinus"),
           line("Følg impulsen ned til hjertekamrenes muskelceller. Den elektriske aktivering kommer før musklen trækker sig sammen.", "contraction"),
         ];
-        if (s.id === "waves") step.parts[0].regions = ["qrs"];
-        step.parts.unshift(line(s.title));
+        if (s.id === "waves") {
+          const [p, qrs, t] = step.parts[0].text.split(/(?=Se på det markerede|T-takken viser)/);
+          step.parts = [line(p), line(qrs, "qrs"), line(t)];
+        }
+        step.parts.unshift(line(s.title.replace(/^\d+\. /, "")));
         return step;
       }),
-      named("outro", "Afrunding", "Prøv nu selv på en ny strimmel. Begynd med signalet og hastigheden. Slut med at vurdere patienten."),
+      named("outro", "Afrunding", ekgReview["ekg-grundlaeggende/outro"] ?? "Prøv nu selv på en ny strimmel. Begynd med signalet og hastigheden. Slut med at vurdere patienten."),
     ], assessment: [],
   },
   ...ekgRhythmExamples.map(example => ({
     id: "ekg-" + example.id, title: example.title, category: "ekg",
     steps: [
-      named("intro", "Se på strimlen", "Her gennemgår vi svarene sammen. " + example.context),
+      named("intro", "Se på strimlen", ekgReview["ekg-" + example.id + "/intro"] ?? "Her gennemgår vi svarene sammen. " + example.context),
       ...ekgRhythmSteps.map(({ key, title }) => {
-        const step = named(key, title, example.checks[key].explanation);
+        const step = named(key, title, ekgReview["ekg-" + example.id + "/" + key] ?? example.checks[key].explanation);
         step.parts.unshift(line(title));
         return step;
       }),
-      named("outro", "Husk", example.commonPitfall),
+      named("outro", "Husk", ekgReview["ekg-" + example.id + "/outro"] ?? example.commonPitfall),
     ], assessment: [],
   })),
 ];

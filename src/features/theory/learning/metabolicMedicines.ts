@@ -8,6 +8,7 @@ function source(key: string, title: string, url: string, scope: Source["scope"] 
 
 const S = {
   acute: source("acute", "Lægehåndbogen · Hypoglykæmi, akut behandling", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/"),
+  gliclazide: source("gliclazide", "DLI Medicin · Gliclazid og risiko for hypoglykæmi", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6078"),
   abcde: source("abcde", "Resuscitation Council UK · ABCDE og revurdering", "https://www.resus.org.uk/library/abcde-approach"),
   swallow: source("swallow", "Resuscitation Council UK · Sikker synkning og ny måling ved hypoglykæmi", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"),
   gut: source("gut", "NCBI Bookshelf · Optagelse af glukose i tyndtarmen", "https://www.ncbi.nlm.nih.gov/books/NBK532263/", "physiology"),
@@ -28,7 +29,7 @@ export const metabolicModels = {
     note: "Markeringerne viser organer. Størrelsen af leverens lager kan ikke ses på tegningen.",
     frames: [
       {
-        label: "Druesukker", takeaway: "Glukose kan optages fra tarmen, når patienten kan synke sikkert.",
+        label: "Druesukker", takeaway: "Druesukker gennem munden kræver, at patienten er vågen og kan synke sikkert.",
         description: "De centrale tyndtarmsslynger i fordøjelseskanalen.",
         visual: { kind: "art", id: "gi-digestive", caption: "Glukose optages gennem tarmvæggen.", focus: { x: 48, y: 80, radius: 16, label: "Tyndtarm" } },
       },
@@ -65,8 +66,8 @@ const glucose: LearningTopic = {
   steps: [
     {
       id: "pharm-glucose-swallow", title: "Kan patienten synke sikkert?",
-      body: ["En patient med diabetes er svær at vække. Blodsukkeret er lavt. En pårørende står klar med et glas juice.",
-        "Vurdér og behandl efter ABCDE. Druesukker gennem munden kræver, at patienten er vågen og kan synke sikkert. Ved usikker synkning kan væske eller tabletter ende i luftvejene. Giv da intet gennem munden."],
+      body: ["En patient med diabetes er svær at vække. Blodsukkeret er lavt. En pårørende står klar med et glas juice. Giv intet gennem munden, før patienten er vågen og kan synke sikkert. Juicen kan ende i luftvejene.",
+        "Vurdér og behandl efter ABCDE. Svær hypoglykæmi kræver straks behandling efter lokal instruks. Mulighederne omfatter glukose i en vene eller glukagon i en muskel."],
       illustration: { id: "resp-airways", focus: ["pharynx", "larynx"], caption: "Find svælget og strubehovedet. Indgangen til luftvejen skal beskyttes under synkning." },
       terms: [{ term: "Aspiration", definition: "Når fx væske, mad eller opkast trænger ned i luftvejene." }],
       sourceIds: [S.acute.id, S.abcde.id, S.swallow.id],
@@ -87,7 +88,7 @@ const glucose: LearningTopic = {
       check: {
         id: "theory-pharm-glucose-fast", kind: "choice", prompt: "Blodsukkeret er stadig lavt efter glukagon. Hvad kan svække virkningen?",
         options: [{ id: "gut", text: "Patienten har nedsat synkeevne" }, { id: "fast", text: "Patienten har fastet i flere døgn" }, { id: "sleep", text: "Patienten sov ved indgiften" }],
-        correct: "fast", explanation: "Efter lang faste kan leveren mangle glykogen. Vedvarende lavt blodsukker kræver akut handling efter instruks.",
+        correct: "fast", explanation: "Efter lang faste kan leveren mangle glykogen. Vedvarende hypoglykæmi kræver straks behandling efter instruks. Glukose i en vene virker uafhængigt af lageret.",
         concept: "Glukagon og faste", revisitStepId: "pharm-glucose-stores", sourceIds: [S.rescue.id, S.acute.id],
       },
     },
@@ -100,9 +101,10 @@ const glucose: LearningTopic = {
     },
     {
       id: "pharm-glucose-response", title: "Blodsukkeret stiger. Vågner patienten?",
-      body: ["Mål blodsukkeret igen og sammenlign kontakten med før behandlingen. Glukagon kan give kvalme og opkast. Hold især øje med luftvejen, hvis patienten stadig er sløv.",
-        "Er blodsukkeret nu normalt, men patienten fortsat svær at vække? Gentag ABCDE, søg andre årsager og sørg for akut vurdering på sygehus."],
-      sourceIds: [S.abcde.id, S.acute.id, S.swallow.id, S.rescue.id],
+      body: ["Glukagon kan give kvalme og opkast. Beskyt luftvejen. Mål blodsukkeret igen og revurdér bevidstheden. Er patienten fortsat svær at vække trods normalt blodsukker? Gentag ABCDE, søg andre årsager og sørg for akut vurdering på sygehus.",
+        "Blodsukkeret kan falde igen. Når patienten er vågen og kan synke sikkert, kan kulhydrater efter glukagon hjælpe med at genopbygge leverens lager. Spørg til diabetesmedicinen. Hypoglykæmi på grund af et sulfonylurinstof som gliclazid kan vare længe og kræver indlæggelse, selv ved kortvarig bedring."],
+      terms: [{ term: "Sulfonylurinstoffer", definition: "Diabetestabletter, der får bugspytkirtlen til at frigive mere insulin. Gliclazid er et eksempel." }],
+      sourceIds: [S.abcde.id, S.acute.id, S.gliclazide.id, S.swallow.id, S.rescue.id],
     },
   ],
   assessment: [
@@ -131,7 +133,7 @@ const glucose: LearningTopic = {
       concept: "Manglende klinisk bedring", revisitStepId: "pharm-glucose-response", sourceIds: [S.abcde.id, S.acute.id],
     },
   ],
-  sources: [S.acute, S.abcde, S.swallow, S.gut, S.rescue, S.tissue],
+  sources: [S.acute, S.gliclazide, S.abcde, S.swallow, S.gut, S.rescue, S.tissue],
   review: { status: "independent-review-required", notes: ["Kontrollér sikker synkning, leverens glykogen, komplikationer og revurdering. Valg af indgiftsvej og lokal kompetence følger den aktuelle instruks."] },
 };
 
@@ -178,15 +180,15 @@ const thiamin: LearningTopic = {
     },
     {
       id: "pharm-thiamin-injection", title: "Hvorfor gives thiamin som injektion?",
-      body: ["Ved mistanke om Wernickes encefalopati haster det med at erstatte det manglende vitamin. Optagelsen fra tarmen kan være nedsat. Derfor indledes behandlingen med thiamin som injektion.",
-        "Meld mistanken tidligt. Efter indgift skal du være opmærksom på ny åndenød eller blodtryksfald. Det kan være tegn på en alvorlig overfølsomhedsreaktion."],
+      body: ["Meld straks mistanke om Wernickes encefalopati. Det haster med at erstatte det manglende vitamin. Optagelsen fra tarmen kan være nedsat. Derfor indledes behandlingen med thiamin som injektion.",
+        "Ny åndenød eller blodtryksfald under eller efter indgift kan være tegn på en alvorlig overfølsomhedsreaktion. Tilkald hjælp og reagér straks efter lokal instruks."],
       sourceIds: [S.wernicke.id, S.injection.id, S.abcde.id],
     },
     {
       id: "pharm-thiamin-urgent", title: "Hvad hvis blodsukkeret også er lavt?",
-      body: ["Svær hypoglykæmi kræver akut behandling. Vent ikke på en fuld ernæringshistorie. Thiamin kan ikke i sig selv rette det lave blodsukker.",
-        "Meld samtidig mistanken om thiaminmangel, så den kan behandles hurtigt. Følg lokal instruks for begge tilstande og søg straks lægelig støtte ved tvivl om rækkefølgen."],
-      sourceIds: [S.acute.id, S.wernicke.id, S.urgency.id, S.energy.id],
+      body: ["Ved svær hypoglykæmi må ventetid på thiamin ikke forsinke akut behandling af det lave blodsukker. Thiamin kan ikke i sig selv rette hypoglykæmien.",
+        "Meld samtidig mistanken om Wernickes encefalopati. Der er også brug for hurtig thiaminbehandling. Følg lokal instruks for rækkefølgen og søg straks lægelig støtte ved tvivl. Revurdér ABCDE og mål blodsukkeret igen."],
+      sourceIds: [S.acute.id, S.wernicke.id, S.urgency.id, S.energy.id, S.abcde.id],
     },
   ],
   assessment: [
@@ -212,7 +214,7 @@ const thiamin: LearningTopic = {
     {
       id: "theory-pharm-thiamin-oral", kind: "oral", prompt: "Efter flere ugers opkast er en patient konfus og går usikkert. Blodsukkeret er meget lavt. Hvad melder du til lægen?",
       points: ["Det meget lave blodsukker kræver akut behandling efter instruks.", "Langvarig opkast, konfusion og usikker gang giver også mistanke om Wernickes encefalopati.", "Der er behov for hurtig thiaminbehandling og akut indlæggelse. Revurdér ABCDE og blodsukker."],
-      explanation: "Begge tilstande kan være til stede. Glukose erstatter ikke det manglende vitamin, og thiamin erstatter ikke glukose.",
+      explanation: "Begge tilstande kan være til stede og kræver hurtig behandling. Glukose erstatter ikke det manglende vitamin, og thiamin erstatter ikke glukose. Følg lokal instruks for rækkefølgen.",
       concept: "To samtidige akutte problemer", revisitStepId: "pharm-thiamin-urgent", sourceIds: [S.acute.id, S.abcde.id, S.wernicke.id, S.urgency.id],
     },
   ],

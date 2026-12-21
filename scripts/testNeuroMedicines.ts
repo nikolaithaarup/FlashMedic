@@ -9,6 +9,10 @@ for (const topic of neuroTopics) {
   assert.equal(topic.review.status, "independent-review-required");
   assert.equal(topic.steps.filter(s => s.check).length, 1);
   assert.equal(topic.assessment.length, 4);
+  const sourceIds = new Set(topic.sources.map(source => source.id));
+  for (const item of [...topic.steps, ...topic.steps.flatMap(step => step.check ?? []), ...topic.assessment]) {
+    assert.ok(item.sourceIds.length && item.sourceIds.every(id => sourceIds.has(id)), item.id);
+  }
   for (const step of topic.steps) {
     if (step.illustration) assert.ok(step.illustration.focus?.length, step.id);
     else if (!step.trace && !step.diagram && !step.check) assert.ok(neuroClinical[step.id]?.pins?.length, step.id);

@@ -1,5 +1,7 @@
 # Farmakologi: interaktive kildebilleder
 
+Se [den kliniske kildegennemgang af 21. december 2026](THEORY_CLINICAL_REVIEW_2026-12-21.md) for rettelser, kilder og uafklarede lokale forhold.
+
 Farmakologi har 30 emner og 187 trin. I 34 af trinene kan eleven skifte mellem billeder i en af de 32 interaktive modeller. De 73 forskellige billedvisninger har hver en navngivet markering. Akkumulationskurven er en beregnet, dimensionsløs model.
 
 ## Fra virkningssted til patient

@@ -2,8 +2,8 @@ import type { Mechanism } from "./mechanismModels";
 import type { LearningTopic, Source } from "./types";
 import type { Scene } from "./visuals/types";
 
-function source(key: string, title: string, url: string): Source {
-  return { id: "pharm-resp-" + key, title, url, scope: "clinical", checked: "2026-12-21" };
+function source(key: string, title: string, url: string, scope: Source["scope"] = "clinical"): Source {
+  return { id: "pharm-resp-" + key, title, url, scope, checked: "2026-12-21" };
 }
 
 const S = {
@@ -11,6 +11,7 @@ const S = {
   anaphylaxis: source("anaphylaxis", "Resuscitation Council UK · Anafylaksi, afsnit 3–6", "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf"),
   voice: source("voice", "NIDCD · Stemmelæber og hæshed", "https://www.nidcd.nih.gov/health/hoarseness"),
   effects: source("effects", "Ring m.fl. · Adrenalin ved anafylaksi, tabel 2", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6131363/"),
+  heart: source("heart", "OpenStax · Hjertefrekvens og kontraktionskraft, 19.4", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology", "physiology"),
   cpr: source("cpr", "Resuscitation Council UK · Adrenalin ved hjertestop og anafylaksi", "https://www.resus.org.uk/professional-library/faqs/faqs-anaphylaxis"),
   als: source("als", "Resuscitation Council UK · Avanceret genoplivning af voksne, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines"),
   drg: source("drg", "Dansk Råd for Genoplivning · Avanceret genoplivning af voksne, 2025", "https://genoplivning.dk/wp-content/uploads/2025/10/2-ALS-Algorithm_A_DA_V1.0-1.pdf"),
@@ -49,7 +50,7 @@ export const airwayModels = {
         visual: { kind: "art", id: "resp-alveoli", caption: "Luften får mere plads.", focus: { x: 22, y: 31, radius: 9, label: "Bronkiole" } },
       },
       {
-        label: "Hjerte", takeaway: "Via β₁ kan hjertet slå hurtigere og kraftigere.",
+        label: "Hjerte", takeaway: "Via β₁ kan adrenalin få sinusknuden til at danne impulser oftere og hjertemusklen til at trække sig kraftigere sammen.",
         description: "Sinusknuden i højre forkammer.",
         visual: { kind: "art", id: "heart-conduction", caption: "Her reguleres hjertefrekvensen.", focus: { x: 19, y: 46, radius: 6, label: "Sinusknude" } },
       },
@@ -104,7 +105,7 @@ const adrenaline: LearningTopic = {
     {
       id: "pharm-epi-sting", title: "Hæs efter et hvepsestik",
       body: ["En voksen bliver hæs og svimmel få minutter efter et hvepsestik. Blodtrykket falder, men du ser intet udslæt.",
-        "Mistænk anafylaksi. Hudforandringer kan mangle. Tilkald hjælp, vurder luftvej, vejrtrækning og kredsløb, og følg straks den lokale instruks for anafylaksi."],
+        "Mistænk anafylaksi, selv uden hudforandringer. Tilkald hjælp og vurdér luftvej, vejrtrækning og kredsløb. Patienten skal straks have adrenalin i en muskel efter lokal instruks."],
       illustration: { id: "resp-airways", focus: ["larynx"], caption: "Når vævet omkring strubehovedet hæver, kan stemmen ændre sig." },
       sourceIds: [S.allergy.id, S.anaphylaxis.id],
     },
@@ -116,11 +117,11 @@ const adrenaline: LearningTopic = {
         { label: "β₂", detail: "Bronkierne udvider sig" },
         { label: "β₁", detail: "Hjertets frekvens og kraft kan stige" },
       ] },
-      sourceIds: [S.anaphylaxis.id, S.effects.id],
+      sourceIds: [S.anaphylaxis.id, S.effects.id, S.heart.id],
     },
     {
       id: "pharm-epi-route", title: "Når patienten har kredsløb",
-      body: ["Ved anafylaksi med bevaret kredsløb er førstevalget straks at give adrenalin i musklen på lårets forreste yderside. Vent ikke på en veneadgang.",
+      body: ["Ved anafylaksi med bevaret kredsløb er førstevalget adrenalin i musklen midt på lårets forreste yderside. Vent ikke på en veneadgang. Adrenalin direkte i en vene kan her give farlige rytmeforstyrrelser og kræver specialistbehandling.",
         "Salbutamol kan supplere ved fortsat bronkospasme. Det behandler hverken blodtryksfaldet eller hævelsen i den øvre luftvej."],
       terms: [
         { term: "Intramuskulært", definition: "Lægemidlet gives i en muskel og optages derfra i blodbanen." },
@@ -131,14 +132,14 @@ const adrenaline: LearningTopic = {
     {
       id: "pharm-epi-review", title: "Pulsen stiger. Hvad med stemmen?",
       body: ["Efter adrenalin stiger pulsen. Det kan skyldes både medicinen og den fortsatte reaktion.",
-        "Lyt til stemmen og vejrtrækningen igen. Sammenlign blodtryk, puls, iltmætning og bevidsthed med de første fund. Vedvarende problemer kræver akut handling efter instruksen."],
+        "Lyt til stemmen og vejrtrækningen igen. Følg blodtryk, puls, iltmætning og bevidsthed. Ved fortsat truet luftvej, vejrtrækning eller kredsløb kan det være nødvendigt at gentage adrenalin i musklen efter lokal instruks. Selv ved bedring skal patienten på sygehus."],
       illustration: { id: "transport-monitor", focus: ["cuff", "electrodes"], caption: "Følg blodtryk og hjerterytme sammen med de kliniske fund. Skærmen viser demotal." },
-      sourceIds: [S.anaphylaxis.id, S.effects.id],
+      sourceIds: [S.anaphylaxis.id, S.allergy.id, S.effects.id],
     },
     {
       id: "pharm-epi-arrest", title: "Hvis patienten får hjertestop",
-      body: ["Start straks hjerte-lunge-redning og følg hjertestopalgoritmen. Optagelsen fra en muskel er nu upålidelig.",
-        "Ved avanceret genoplivning af voksne gives adrenalin i en vene. Hvis det ikke hurtigt lykkes at få adgang, kan man bruge en intraossøs adgang. Adrenalin kan øge trykket, der driver blod gennem kranspulsårerne under kompressionerne."],
+      body: ["Start straks hjerte-lunge-redning. Medicin må ikke forsinke kompressioner eller defibrillering. Følg hjertestopalgoritmen. Tidspunktet for adrenalin afhænger af hjerterytmen.",
+        "Optagelse fra en muskel er nu upålidelig. Ved avanceret genoplivning af voksne forsøger man først at få en veneadgang. Lykkes det ikke hurtigt, kan man bruge en intraossøs adgang. Adrenalin kan øge det tryk, der driver blod gennem kranspulsårerne under kompressionerne."],
       terms: [
         { term: "Intravenøst", definition: "Lægemidlet gives direkte i en vene." },
         { term: "Intraossøst", definition: "Lægemidlet gives via en adgang til knoglemarvens kar." },
@@ -178,12 +179,12 @@ const adrenaline: LearningTopic = {
     },
     {
       id: "theory-pharm-epi-oral", kind: "oral", prompt: "En voksen med anafylaksi får hjertestop. Forklar din makker, hvad der skifter, og hvorfor.",
-      points: ["Start straks genoplivning efter hjertestopalgoritmen.", "Optagelse af adrenalin fra en muskel er nu upålidelig.", "Ved avanceret genoplivning bruges veneadgang eller eventuelt intraossøs adgang."],
-      explanation: "Adrenalin under genoplivning kan øge perfusionstrykket i kranspulsårerne. Medicin må ikke forsinke kompressionerne.",
+      points: ["Start straks genoplivning efter hjertestopalgoritmen.", "Optagelse af adrenalin fra en muskel er nu upålidelig.", "Ved avanceret genoplivning forsøges først veneadgang. Hvis det ikke lykkes hurtigt, kan intraossøs adgang bruges."],
+      explanation: "Tidspunktet for adrenalin afhænger af rytmen. Adrenalin kan øge perfusionstrykket i kranspulsårerne. Medicin må ikke forsinke kompressioner eller defibrillering.",
       concept: "Skift ved hjertestop", revisitStepId: "pharm-epi-arrest", sourceIds: [S.cpr.id, S.als.id, S.drg.id, S.anaphylaxis.id],
     },
   ],
-  sources: [S.allergy, S.anaphylaxis, S.voice, S.effects, S.cpr, S.als, S.drg],
+  sources: [S.allergy, S.anaphylaxis, S.voice, S.effects, S.heart, S.cpr, S.als, S.drg],
   review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem anafylaksi med bevaret kredsløb og hjertestop hos voksne. Ingen doser eller lokal delegation."] },
 };
 
@@ -194,7 +195,7 @@ const inhalers: LearningTopic = {
   steps: [
     {
       id: "pharm-inhaler-duration", title: "Hvad har patienten taget?",
-      body: ["En patient med astma har taget flere pust inden ankomsten. Spørg, hvilken inhalator patienten brugte, hvornår og med hvilken effekt.",
+      body: ["En patient med astma har taget flere pust inden ankomsten. Spørg, hvilken inhalator patienten brugte, hvor mange pust, hvornår og med hvilken effekt.",
         "Salbutamol er en korttidsvirkende beta-2-agonist, også kaldet SABA. Formoterol og salmeterol er langtidsvirkende beta-2-agonister, forkortet LABA. Kort og lang beskriver, hvor længe virkningen holder."],
       terms: [
         { term: "SABA", definition: "Korttidsvirkende beta-2-agonist, for eksempel salbutamol." },
@@ -205,7 +206,7 @@ const inhalers: LearningTopic = {
     {
       id: "pharm-inhaler-onset", title: "Lang virkning kan starte hurtigt",
       body: ["Både salbutamol og formoterol kan hurtigt afslappe musklerne i bronkierne. Formoterol virker i længere tid. Salmeterol bruges til vedligeholdelse og egner sig ikke til at lindre et akut anfald.",
-        "Ved astma skal LABA altid kombineres med inhalationssteroid. Derfor er det vigtigt at kende begge stoffer i en kombinationsinhalator."],
+        "Ved astma skal LABA altid kombineres med inhalationssteroid. Unge og voksne, der kun bruger SABA mod deres astma, har øget risiko for nye anfald. Spørg også til den forebyggende behandling."],
       illustration: { id: "resp-alveoli", focus: ["bronchiole"], caption: "Find den lille luftvej, hvor musklerne i væggen kan slappe af." },
       sourceIds: [S.maintenance.id, S.formoterol.id, S.salmeterol.id, S.salbutamol.id, S.relief.id, S.signs.id],
     },
@@ -216,7 +217,7 @@ const inhalers: LearningTopic = {
         { label: "Formoterol", detail: "En LABA, der virker hurtigt på den glatte muskulatur" },
         { label: "Budesonid", detail: "Et inhalationssteroid, der dæmper inflammation" },
       ] },
-      terms: [{ term: "ICS", definition: "Inhalationssteroid. Et glukokortikoid, som patienten inhalerer for at dæmpe inflammation i luftvejene." }],
+      terms: [{ term: "ICS", definition: "Inhalationssteroid. Et glukokortikoid, der aktiverer glukokortikoidreceptorer og dæmper inflammation i luftvejene." }],
       sourceIds: [S.maintenance.id, S.formoterol.id, S.inhaled.id],
     },
     {
@@ -255,7 +256,7 @@ const inhalers: LearningTopic = {
     {
       id: "theory-pharm-inhaler-pair", kind: "match", prompt: "Par stoffet med virkningen.",
       left: [{ id: "bude", text: "Budesonid" }, { id: "sal", text: "Salbutamol" }, { id: "ipra", text: "Ipratropium" }],
-      right: [{ id: "mus", text: "Blokerer muskarinreceptorer" }, { id: "infl", text: "Aktiverer steroidreceptorer" }, { id: "beta", text: "Aktiverer β₂" }],
+      right: [{ id: "mus", text: "Blokerer muskarinreceptorer" }, { id: "infl", text: "Aktiverer glukokortikoidreceptorer" }, { id: "beta", text: "Aktiverer β₂" }],
       correct: { bude: "infl", sal: "beta", ipra: "mus" }, explanation: "Salbutamol og ipratropium kan begge få musklerne i bronkierne til at slappe af. Budesonid dæmper inflammation.",
       concept: "Mål for inhaleret medicin", revisitStepId: "pharm-inhaler-ipratropium", sourceIds: [S.ipratropium.id, S.salbutamol.id, S.formoterol.id, S.inhaled.id],
     },
@@ -300,12 +301,12 @@ const steroid: LearningTopic = {
         { label: "Cellekerne", detail: "Stof og receptor påvirker aflæsningen af gener" },
       ] },
       terms: [{ term: "Receptorkompleks", definition: "Her er det receptoren og det stof, der har bundet sig til den." }],
-      sourceIds: [S.action.id],
+      sourceIds: [S.action.id, S.glucose.id],
     },
     {
       id: "pharm-steroid-time", title: "Hvorfor starte tidligt?",
-      body: ["En patient har fået både inhaleret salbutamol og methylprednisolon i en vene. Efter få minutter kan patienten igen tale i sætninger.",
-        "Den hurtige bedring passer bedst med salbutamol. Steroidets kliniske effekt ved astma udvikler sig typisk over timer, selv når medicinen gives direkte i blodet."],
+      body: ["En patient har inhaleret salbutamol og fået methylprednisolon i en vene. Efter få minutter kan patienten igen tale i sætninger.",
+        "Den hurtige bedring passer bedst med salbutamol. Steroidets kliniske effekt ved astma udvikler sig typisk over timer, selv når medicinen gives direkte i blodet. Derfor starter man steroidbehandlingen tidligt uden at forsinke den bronkieudvidende behandling."],
       diagram: { kind: "comparison", title: "To forskellige tidsforløb", items: [
         { label: "Salbutamol", detail: "Afslapper musklerne i bronkierne på få minutter" },
         { label: "Methylprednisolon", detail: "Dæmper inflammationen over længere tid" },
@@ -323,7 +324,7 @@ const steroid: LearningTopic = {
       id: "pharm-steroid-glucose", title: "Husk blodsukkeret ved overlevering",
       body: ["Spørg, om patienten allerede er i behandling med binyrebarkhormon, for eksempel prednisolontabletter. Systemiske glukokortikoider kan øge leverens dannelse af glukose og gøre vævene mindre følsomme for insulin.",
         "Blodsukkeret kan derfor stige. Fortæl ved overleveringen, hvad patienten har fået, hvornår, og hvilke blodsukkerværdier I eventuelt har målt."],
-      illustration: { id: "gi-liver", focus: ["liver"], caption: "Leveren kan danne glukose og frigive det til blodet." },
+      illustration: { id: "gi-liver", focus: ["liver"], caption: "Leveren kan danne glukose og frigive glukosen til blodet." },
       sourceIds: [S.action.id, S.glucose.id, S.attack.id],
     },
     {

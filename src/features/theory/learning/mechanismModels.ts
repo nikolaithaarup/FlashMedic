@@ -117,11 +117,11 @@ export const mechanisms = {
       },
       {
         label: "Nyre", takeaway: "β₁ kan øge frigivelsen af renin fra celler ved glomerulus.",
-        description: "Nefron med markering omkring glomerulus.",
-        visual: { kind: "art", id: "renal-nephron", caption: "Renin frigives fra celler i væggen af det tilførende kar.", focus: { x: 26, y: 18, radius: 15, label: "Området ved glomerulus" } },
+        description: "Det røde kar, der fører blod ind i glomerulus.",
+        visual: { kind: "art", id: "renal-nephron", caption: "Renin frigives fra celler i væggen af det tilførende kar.", focus: { x: 25, y: 23, radius: 7, label: "Tilførende kar ved glomerulus" } },
       },
       {
-        label: "Bronkier", takeaway: "β₂ kan få musklerne i luftvejens væg til at slappe af.",
+        label: "Bronkiole", takeaway: "β₂ kan få musklerne i luftvejens væg til at slappe af.",
         description: "En bronkiole før forgreningen ud til alveolerne.",
         visual: { kind: "art", id: "resp-alveoli", caption: "Luftvejen udvider sig, så luften lettere passerer.", focus: { x: 22, y: 31, radius: 10, label: "Bronkiole" } },
       },

@@ -16,9 +16,11 @@ const S = {
   heart: source("heart", "CV Physiology · Adrenerge og kolinerge receptorer i hjertet", "https://cvphysiology.com/blood-pressure/bp010", "physiology"),
   five: source("five", "F. Schneider · Inotropes, s. 1–5", "https://anaesthetics.ukzn.ac.za/wp-content/uploads/2024/09/Inotropes-Ref-2018-1.pdf", "physiology"),
   relax: source("relax", "CV Physiology · Ventriklernes afslapning og calcium", "https://cvphysiology.com/heart-disease/hd002e", "physiology"),
+  coupling: source("coupling", "CV Physiology · Calcium ved kontraktion og afslapning", "https://cvphysiology.com/cardiac-function/cf022", "physiology"),
   beta: source("beta", "Schümann · Betareceptorer og hjertets excitabilitet", "https://pubmed.ncbi.nlm.nih.gov/6301837/", "physiology"),
-  ehra: source("ehra", "EHRA · Antiarytmika, især afsnit 3.6.3, 3.6.12 og 3.6.14", "https://academic.oup.com/europace/article/27/8/euaf076/8100306"),
+  ehra: source("ehra", "EHRA · Antiarytmika, især afsnit 3.6.3 og 3.6.12–3.6.14", "https://academic.oup.com/europace/article/27/8/euaf076/8100306"),
   bp: source("bp", "NCBI Bookshelf · Blodtrykssænkende lægemidler", "https://www.ncbi.nlm.nih.gov/sites/books/NBK554579/"),
+  selectivity: source("selectivity", "bpacnz · Betablokkernes selektivitet, tabel 1", "https://bpac.org.nz/2024/beta-blockers.aspx"),
   met: source("met", "DLI Medicin · Metoprolol", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6309"),
   pro: source("pro", "DLI Medicin · Propranolol", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6172"),
   gluc: source("gluc", "Lægehåndbogen · Hypoglykæmi, akut behandling", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/"),
@@ -26,8 +28,10 @@ const S = {
   enal: source("enal", "DLI Medicin · Enalapril", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5286"),
   cand: source("cand", "DLI Medicin · Candesartan", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5766"),
   safe: source("safe", "Medsafe · Angioødem ved behandling med ACE-hæmmere", "https://www.medsafe.govt.nz/profs/PUArticles/June2023/Reminder-ACE-inhibitor-induced-angioedema-can-be-fatal.html"),
+  airway: source("airway", "AAEM · Luftvejsvurdering ved muligt ACE-udløst angioødem", "https://apps.aaem.org/UserFiles/file/111920FAngiofrPost.pdf"),
   amlo: source("amlo", "DLI Medicin · Amlodipin", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5084"),
   ver: source("ver", "DLI Medicin · Verapamil", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6305"),
+  dil: source("dil", "DLI Medicin · Diltiazem", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6335"),
   svt: source("svt", "Lægehåndbogen · Supraventrikulær takykardi og AV-blok", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/supraventrikulaer-takykardi/"),
   abc: source("abc", "Resuscitation Council UK · ABCDE og revurdering", "https://www.resus.org.uk/library/abcde-approach"),
   brady: source("brady", "Resuscitation Council UK · Bradyarytmi hos voksne, 2025", "https://www.resus.org.uk/sites/default/files/2025-10/Adult%20bradyarrhythmia%202025.pdf"),
@@ -157,7 +161,7 @@ const cardiacEffects: LearningTopic = {
     {
       id: "pharm-tropic-nodes", title: "Frekvens eller ledning?",
       body: ["Kronotropi beskriver hjertets frekvens. Når sinusknuden danner flere impulser pr. minut, er virkningen positivt kronotrop.",
-        "Dromotropi beskriver ledningshastigheden. Hvis en impuls tager længere tid gennem AV-knuden, er virkningen negativt dromotrop. β₁-stimulation kan omvendt øge ledningshastigheden."],
+        "Dromotropi beskriver ledningshastigheden. Adenosin kan kortvarigt bremse overledningen i AV-knuden. Det er negativ dromotropi. β₁-stimulation kan omvendt øge ledningshastigheden."],
       diagram: { mechanism: "cardiac-sites", kind: "comparison", title: "To forskellige elektriske funktioner", items: [
         { label: "Kronotropi", detail: "Hvor ofte starter en ny impuls i sinusknuden?" },
         { label: "Dromotropi", detail: "Hvor hurtigt ledes impulsen videre?" },
@@ -171,7 +175,7 @@ const cardiacEffects: LearningTopic = {
     {
       id: "pharm-tropic-check", title: "Følg impulsen", body: [], sourceIds: [S.five.id, S.ehra.id],
       check: {
-        id: "theory-pharm-tropic-av", kind: "anatomy", prompt: "Hvor bremser adenosin impulsen på vej til ventriklerne?",
+        id: "theory-pharm-tropic-av", kind: "anatomy", prompt: "Hvor kan adenosin kortvarigt blokere overledningen?",
         illustration: "heart-conduction", regions: ["sa", "av", "purkinje"], correct: "av",
         explanation: "Adenosin kan bremse AV-overledningen kortvarigt. Det er negativ dromotropi.",
         concept: "Overledning gennem AV-knuden", revisitStepId: "pharm-tropic-nodes", sourceIds: [S.five.id, S.ehra.id],
@@ -179,8 +183,8 @@ const cardiacEffects: LearningTopic = {
     },
     {
       id: "pharm-tropic-excitability", title: "Batmotropi er elektrisk følsomhed",
-      body: ["Hvor kraftig en påvirkning skal der til, før en hjertemuskelcelle danner et aktionspotentiale? Batmotropi beskriver ændringer i denne følsomhed, også kaldet excitabilitet.",
-        "Ved positiv batmotropi kan en svagere påvirkning være nok, fx ved betastimulation. Lidocain blokerer natriumkanaler og kan gøre især iskæmisk ventrikelvæv mindre let at aktivere."],
+      body: ["Hvor kraftig en påvirkning skal der til, før en hjertemuskelcelle danner et aktionspotentiale? Batmotropi beskriver ændringer i denne følsomhed, også kaldet excitabilitet. Automati er cellens evne til selv at danne impulser.",
+        "Ved positiv batmotropi kan en svagere påvirkning være nok, fx ved betastimulation. Lidocain blokerer natriumkanaler og kan sænke excitabiliteten, især i iskæmisk ventrikelvæv. Det er negativ batmotropi."],
       diagram: { kind: "comparison", title: "Samme celle under forskellige forhold", items: [
         { label: "Positiv batmotropi", detail: "Lettere at udløse et elektrisk svar" },
         { label: "Negativ batmotropi", detail: "Sværere at udløse et elektrisk svar" },
@@ -202,8 +206,8 @@ const cardiacEffects: LearningTopic = {
     },
     {
       id: "pharm-tropic-relax", title: "Lusitropi er afslapningshastighed",
-      body: ["Efter sammentrækningen pumpes calcium tilbage i cellens lagre. Når mængden af frit calcium falder, kan musklen slappe af.",
-        "β₁-stimulation kan både øge kraften og få musklen til at slappe hurtigere af. Det sidste er positiv lusitropi. Hvor lang tid der er til næste slag, er et andet spørgsmål."],
+      body: ["Efter sammentrækningen pumpes noget af det frie calcium tilbage i hjertemuskelcellens lagre. Når mængden af frit calcium falder, kan musklen slappe af.",
+        "Ved β₁-stimulation bliver mere calcium tilgængeligt under sammentrækningen. Det øger kraften. Bagefter pumpes calcium hurtigere tilbage i lagrene, så musklen slapper hurtigere af. Det er positiv lusitropi. Det fortæller ikke, hvor længe diastolen varer."],
       diagram: { kind: "comparison", title: "To dele af samme hjerteslag", items: [
         { label: "Positiv inotropi", detail: "Kraftigere sammentrækning" },
         { label: "Positiv lusitropi", detail: "Hurtigere afslapning" },
@@ -211,7 +215,7 @@ const cardiacEffects: LearningTopic = {
       terms: [
         { term: "Lusitropi", definition: "Hastigheden af musklens afslapning. Positiv betyder hurtigere afslapning, negativ betyder langsommere." },
       ],
-      sourceIds: [S.relax.id, S.heart.id, S.five.id],
+      sourceIds: [S.relax.id, S.heart.id, S.coupling.id, S.five.id],
     },
     {
       id: "pharm-tropic-digoxin", title: "Kan hjertet slå kraftigere og langsommere?",
@@ -221,7 +225,7 @@ const cardiacEffects: LearningTopic = {
         { label: "Hjertemuskel", detail: "Mere kraft ved samme belastning. Positiv inotropi." },
         { label: "AV-knude", detail: "Langsommere overledning. Negativ dromotropi." },
       ], caption: "Positiv og negativ angiver retningen af en ændring. Om ændringen gavner patienten, afhænger af situationen." },
-      sourceIds: [S.ehra.id, S.five.id],
+      sourceIds: [S.ehra.id, S.five.id, S.force.id],
     },
   ],
   assessment: [
@@ -243,16 +247,16 @@ const cardiacEffects: LearningTopic = {
       id: "theory-pharm-tropic-pair", kind: "multi", prompt: "Hvilke to virkninger kan digoxin have samtidig?",
       options: [{ id: "force", text: "Positiv inotropi" }, { id: "fast", text: "Positiv dromotropi" }, { id: "slow", text: "Negativ dromotropi" }, { id: "weak", text: "Negativ inotropi" }],
       correct: ["force", "slow"], explanation: "Kraften kan stige, samtidig med at AV-knuden leder impulser langsommere.",
-      concept: "Digoxin i muskel og AV-knude", revisitStepId: "pharm-tropic-digoxin", sourceIds: [S.ehra.id, S.five.id],
+      concept: "Digoxin i muskel og AV-knude", revisitStepId: "pharm-tropic-digoxin", sourceIds: [S.ehra.id, S.force.id],
     },
     {
       id: "theory-pharm-tropic-oral", kind: "oral", prompt: "Forklar, hvordan β₁-stimulation kan give et kraftigere slag og en hurtigere afslapning. Brug begge fagudtryk.",
-      points: ["Kraftigere kontraktion ved samme belastning er positiv inotropi.", "Hurtigere afslapning er positiv lusitropi.", "Calcium fjernes hurtigere fra den del af cellen, hvor det udløser kontraktionen."],
+      points: ["Mere tilgængeligt calcium giver en kraftigere kontraktion ved samme belastning. Det er positiv inotropi.", "Calcium pumpes hurtigere tilbage i cellens lagre.", "Hurtigere afslapning er positiv lusitropi."],
       explanation: "De to virkninger gælder hver sin del af slaget. Hurtigere afslapning betyder ikke nødvendigvis længere diastole.",
-      concept: "Inotropi og lusitropi", revisitStepId: "pharm-tropic-relax", sourceIds: [S.heart.id, S.relax.id],
+      concept: "Inotropi og lusitropi", revisitStepId: "pharm-tropic-relax", sourceIds: [S.heart.id, S.relax.id, S.coupling.id],
     },
   ],
-  sources: [S.five, S.force, S.heart, S.beta, S.ehra, S.met, S.relax],
+  sources: [S.five, S.force, S.heart, S.beta, S.ehra, S.met, S.relax, S.coupling],
   review: { status: "independent-review-required", notes: ["Kontrollér batmotropi over for automati, lusitropi over for fyldningstid og de blandede effekter af digoxin."] },
 };
 
@@ -285,12 +289,12 @@ const betaBlockers: LearningTopic = {
         { term: "Kardioselektiv", definition: "Blokerer især β₁. Ved højere doser kan virkningen på β₂ tiltage." },
         { term: "Nonselektiv betablokker", definition: "Blokerer både β₁ og β₂. Propranolol er et eksempel." },
       ],
-      sourceIds: [S.bp.id, S.met.id, S.pro.id, S.raas.id],
+      sourceIds: [S.bp.id, S.met.id, S.pro.id, S.raas.id, S.selectivity.id],
     },
     {
       id: "pharm-bb-bronchi", title: "To stoffer ved samme receptor",
-      body: ["En patient med astma har propranolol på medicinlisten. Propranolol kan blokere de β₂-receptorer, som salbutamol skal aktivere for at udvide bronkierne.",
-        "Det kan øge risikoen for bronkospasme og svække effekten af salbutamol. Følg luftpassagen, talefunktionen og arbejdet med at trække vejret."],
+      body: ["En patient med astma har propranolol på medicinlisten. Astma er en kontraindikation for propranolol, fordi stoffet også blokerer de β₂-receptorer, som salbutamol aktiverer for at udvide bronkierne.",
+        "Det øger risikoen for bronkospasme og kan svække effekten af salbutamol. Følg luftpassagen, talefunktionen og arbejdet med at trække vejret. Afklar, om patienten har taget propranolol, og giv oplysningen videre."],
       illustration: { id: "resp-lungs", focus: ["main-bronchi"], caption: "I bronkierne kan β₂-blokade modvirke den ønskede afslapning af muskulaturen." },
       sourceIds: [S.pro.id, S.met.id, S.salb.id, S.abc.id],
     },
@@ -305,12 +309,12 @@ const betaBlockers: LearningTopic = {
       sourceIds: [S.met.id, S.gluc.id, S.abc.id],
     },
     {
-      id: "pharm-bb-check", title: "Hvad betyder selektiv?", body: [], sourceIds: [S.bp.id, S.met.id],
+      id: "pharm-bb-check", title: "Hvad betyder selektiv?", body: [], sourceIds: [S.selectivity.id, S.met.id],
       check: {
         id: "theory-pharm-bb-dose", kind: "choice", prompt: "En patient med astma får metoprolol. Hvad betyder det, at stoffet er β₁-selektivt?",
         options: [{ id: "only", text: "Det virker udelukkende i hjertet" }, { id: "prefer", text: "Det blokerer især β₁, men kan også påvirke β₂" }, { id: "opens", text: "Det blokerer β₁ og stimulerer β₂" }],
         correct: "prefer", explanation: "Selektiviteten er relativ og aftager ved højere doser. β₁ findes desuden flere steder end i hjertet.",
-        concept: "Relativ selektivitet", revisitStepId: "pharm-bb-selectivity", sourceIds: [S.met.id, S.bp.id],
+        concept: "Relativ selektivitet", revisitStepId: "pharm-bb-selectivity", sourceIds: [S.met.id, S.selectivity.id],
       },
     },
   ],
@@ -321,7 +325,7 @@ const betaBlockers: LearningTopic = {
       right: [{ id: "one", text: "Især β₁" }, { id: "both", text: "β₁ og β₂" }, { id: "alpha", text: "β₁, β₂ og α₁" }],
       correct: { car: "alpha", bis: "one", pro: "both" },
       explanation: "Bisoprolol er relativt β₁-selektivt. Propranolol og carvedilol er nonselektive. Carvedilol blokerer også α₁.",
-      concept: "Betablokkernes forskellige mål", revisitStepId: "pharm-bb-selectivity", sourceIds: [S.bp.id, S.pro.id],
+      concept: "Betablokkernes forskellige mål", revisitStepId: "pharm-bb-selectivity", sourceIds: [S.selectivity.id, S.pro.id],
     },
     {
       id: "theory-pharm-bb-glucose", kind: "choice", prompt: "En patient på insulin og metoprolol bliver konfus. A, B og C er vurderet. Pulsen er 78. Hvad gør du nu under D?",
@@ -338,11 +342,11 @@ const betaBlockers: LearningTopic = {
     {
       id: "theory-pharm-bb-oral", kind: "oral", prompt: "En patient med astma oplever mindre effekt af salbutamol end vanligt. Hvorfor er det relevant at spørge til propranolol?",
       points: ["Salbutamol aktiverer β₂ i bronkierne.", "Propranolol kan blokere β₂ og svække bronkodilatationen.", "Vurdér fortsat luftpassage og respirationsarbejde uanset årsagen."],
-      explanation: "Præparaterne kan modvirke hinanden. Medicinlisten alene afgør hverken årsag eller sværhedsgrad.",
+      explanation: "Astma er en kontraindikation for propranolol. Afklar det faktiske indtag. Medicinlisten alene afgør hverken årsag eller sværhedsgrad.",
       concept: "Modsat virkning på β₂", revisitStepId: "pharm-bb-bronchi", sourceIds: [S.pro.id, S.salb.id, S.met.id, S.abc.id],
     },
   ],
-  sources: [S.bp, S.met, S.pro, S.raas, S.salb, S.ehra, S.heart, S.gluc, S.abc],
+  sources: [S.bp, S.met, S.pro, S.selectivity, S.raas, S.salb, S.ehra, S.heart, S.gluc, S.abc],
   review: { status: "independent-review-required", notes: ["Kontrollér dosisafhængig selektivitet, bronkospasme og dæmpede tegn på hypoglykæmi."] },
 };
 
@@ -395,12 +399,12 @@ const aceArb: LearningTopic = {
     {
       id: "pharm-raas-airway", title: "Tør hoste eller hævet tunge?",
       body: ["ACE nedbryder også bradykinin. Når ACE hæmmes, kan bradykinin ophobes og bidrage til tør hoste. Hoste er mindre almindelig ved ARB.",
-        "En sjælden, alvorlig bivirkning ved ACE-hæmmere er angioødem. Tungen kan hæve, selv uden nældefeber og efter flere års behandling. Hævelse og ændret stemme kræver straks vurdering af luftvejen og akut hjælp."],
+        "ACE-hæmmere kan i sjældne tilfælde give angioødem, selv efter flere års behandling og uden nældefeber. Ved mistanke om angioødem kan hævet tunge eller ændret stemme være tegn på en truet luftvej. Vurdér straks luftvejen, og tilkald akut hjælp."],
       diagram: { kind: "comparison", title: "Hvad fortæller patienten?", items: [
         { label: "“Jeg hoster tørt”", detail: "Spørg til præparat og forløb. Overvej også andre årsager." },
         { label: "“Min tunge hæver”", detail: "Prioritér A. Hævelsen kan true luftvejen." },
       ] },
-      sourceIds: [S.bp.id, S.safe.id, S.abc.id, S.enal.id],
+      sourceIds: [S.raas.id, S.safe.id, S.airway.id, S.abc.id, S.enal.id],
     },
     {
       id: "pharm-raas-check", title: "Hvad betyder II og 1?", body: [], sourceIds: [S.bp.id, S.cand.id],
@@ -420,7 +424,7 @@ const aceArb: LearningTopic = {
       concept: "Rækkefølgen i RAAS", revisitStepId: "pharm-raas-chain", sourceIds: [S.raas.id],
     },
     {
-      id: "theory-pharm-raas-class", kind: "classify", prompt: "Sortér præparaterne efter deres direkte mål.",
+      id: "theory-pharm-raas-class", kind: "classify", prompt: "Sortér præparaterne efter, hvad de hæmmer eller blokerer i kroppen.",
       items: [{ id: "los", text: "Losartan" }, { id: "ram", text: "Ramipril" }, { id: "ena", text: "Enalapril" }, { id: "can", text: "Candesartan" }],
       categories: [{ id: "ace", text: "ACE" }, { id: "at1", text: "AT₁" }],
       correct: { los: "at1", ram: "ace", ena: "ace", can: "at1" },
@@ -430,8 +434,8 @@ const aceArb: LearningTopic = {
     {
       id: "theory-pharm-raas-urgent", kind: "choice", prompt: "En patient har taget enalapril i fire år. Tungen hæver nu, og stemmen ændrer sig. Der er intet udslæt. Hvad prioriterer du?",
       options: [{ id: "airway", text: "Vurdér luftvejen straks og tilkald akut hjælp" }, { id: "history", text: "Afklar først tidspunktet for sidste tablet" }, { id: "rash", text: "Afvent nældefeber før akut vurdering" }],
-      correct: "airway", explanation: "Angioødem kan opstå sent og uden udslæt. Luftvejen kan være truet, uanset hvad hævelsen skyldes.",
-      concept: "Angioødem og truet luftvej", revisitStepId: "pharm-raas-airway", sourceIds: [S.safe.id, S.abc.id, S.enal.id],
+      correct: "airway", explanation: "Angioødem kan opstå sent og uden udslæt. En hævet tunge kan i sig selv true luftvejen. Enalapril er en mulig årsag. Overvej også anafylaksi.",
+      concept: "Angioødem og truet luftvej", revisitStepId: "pharm-raas-airway", sourceIds: [S.safe.id, S.airway.id, S.abc.id, S.enal.id],
     },
     {
       id: "theory-pharm-raas-oral", kind: "oral", prompt: "Hvorfor kan kalium i blodet stige ved både enalapril og candesartan?",
@@ -440,7 +444,7 @@ const aceArb: LearningTopic = {
       concept: "Aldosteron og kalium", revisitStepId: "pharm-raas-effects", sourceIds: [S.raas.id, S.bp.id, S.enal.id, S.cand.id],
     },
   ],
-  sources: [S.raas, S.cat, S.bp, S.enal, S.cand, S.safe, S.abc],
+  sources: [S.raas, S.cat, S.bp, S.enal, S.cand, S.safe, S.airway, S.abc],
   review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem angiotensin II og AT₁, kaliumforklaringen og prioriteringen ved mulig luftvejstruende hævelse."] },
 };
 
@@ -452,10 +456,10 @@ const calciumBlockers: LearningTopic = {
     {
       id: "pharm-ccb-channel", title: "Hvad gør en calciumkanal?",
       body: ["Når spændingen over cellemembranen ændres, kan calciumkanaler af L-typen åbne. Calcium strømmer ind i cellen. I glatte muskelceller i karvæggen fremmer det sammentrækning.",
-        "Calciumkanalblokkere kaldes også calciumantagonister. De begrænser strømmen gennem kanalen. I AV-knuden kan det bremse den elektriske overledning."],
+        "Calciumkanalblokkere kaldes også calciumantagonister. De begrænser strømmen gennem kanalen. I AV-knuden kan især verapamil og diltiazem bremse den elektriske overledning."],
       diagram: { kind: "comparison", title: "Mindre calcium strømmer ind", items: [
         { label: "I karvæggen", detail: "Musklen slapper af, og karret udvider sig." },
-        { label: "I AV-knuden", detail: "Den elektriske impuls ledes langsommere." },
+        { label: "I AV-knuden", detail: "Verapamil og diltiazem kan bremse overledningen." },
       ] },
       terms: [
         { term: "Calciumantagonist", definition: "Et andet ord for en calciumkanalblokker. Præparaterne her hæmmer calciumstrømmen gennem L-type-kanaler." },
@@ -483,7 +487,7 @@ const calciumBlockers: LearningTopic = {
       terms: [
         { term: "Non-dihydropyridiner", definition: "Verapamil og diltiazem påvirker også sinusknuden, AV-knuden og hjertets kontraktionskraft." },
       ],
-      sourceIds: [S.bp.id, S.ver.id, S.ehra.id],
+      sourceIds: [S.bp.id, S.ver.id, S.dil.id, S.ehra.id],
     },
     {
       id: "pharm-ccb-interaction", title: "To veje til en langsom puls",
@@ -493,14 +497,14 @@ const calciumBlockers: LearningTopic = {
       sourceIds: [S.met.id, S.ver.id, S.svt.id, S.brady.id, S.abc.id],
     },
     {
-      id: "pharm-ccb-check", title: "Hvilket præparat er det?", body: [], sourceIds: [S.bp.id, S.svt.id],
+      id: "pharm-ccb-check", title: "Hvilket præparat er det?", body: [], sourceIds: [S.bp.id, S.ehra.id],
       check: {
         id: "theory-pharm-ccb-sort", kind: "classify", prompt: "Sortér efter den typiske virkning ved sædvanlige doser.",
         items: [{ id: "ver", text: "Verapamil" }, { id: "aml", text: "Amlodipin" }, { id: "dil", text: "Diltiazem" }],
         categories: [{ id: "vessel", text: "Især kar" }, { id: "node", text: "Også AV-knuden" }],
         correct: { ver: "node", aml: "vessel", dil: "node" },
         explanation: "Verapamil og diltiazem kan hæmme AV-overledningen. Amlodipin virker især på karrenes glatte muskulatur.",
-        concept: "Calciumantagonisternes to grupper", revisitStepId: "pharm-ccb-nodal", sourceIds: [S.bp.id, S.svt.id],
+        concept: "Calciumantagonisternes to grupper", revisitStepId: "pharm-ccb-nodal", sourceIds: [S.bp.id, S.ehra.id],
       },
     },
     {
@@ -510,7 +514,7 @@ const calciumBlockers: LearningTopic = {
   ],
   assessment: [
     {
-      id: "theory-pharm-ccb-pair", kind: "choice", prompt: "I hvilket par kan begge stoffer hæmme AV-overledningen?",
+      id: "theory-pharm-ccb-pair", kind: "choice", prompt: "I hvilket par kan begge stoffer direkte hæmme AV-overledningen ved sædvanlige doser?",
       options: [{ id: "ace", text: "Enalapril og amlodipin" }, { id: "node", text: "Metoprolol og verapamil" }, { id: "arb", text: "Candesartan og metoprolol" }],
       correct: "node", explanation: "Både metoprolol og verapamil kan bremse AV-overledningen. Alle tre kombinationer kan sænke blodtrykket.",
       concept: "Additiv virkning i AV-knuden", revisitStepId: "pharm-ccb-interaction", sourceIds: [S.met.id, S.ver.id, S.svt.id, S.bp.id],
@@ -526,16 +530,16 @@ const calciumBlockers: LearningTopic = {
       id: "theory-pharm-ccb-observe", kind: "multi", prompt: "En patient på diltiazem har puls 42 og er svimmel. Hvilke to oplysninger hjælper dig mest med at vurdere rytme og perfusion nu?",
       options: [{ id: "ecg", text: "EKG med fokus på P-takker og QRS" }, { id: "brand", text: "Tabletternes handelsnavn" }, { id: "trend", text: "Udvikling i bevidsthed og blodtryk" }, { id: "ankle", text: "Tidligere tendens til ankelødemer" }],
       correct: ["ecg", "trend"], explanation: "EKG viser rytmen. Følg samtidig tegn på nedsat perfusion. Medicinen kan bidrage, men årsagen er stadig åben.",
-      concept: "Rytme og perfusion", revisitStepId: "pharm-ccb-case", sourceIds: [S.ehra.id, S.brady.id, S.abc.id],
+      concept: "Rytme og perfusion", revisitStepId: "pharm-ccb-case", sourceIds: [S.dil.id, S.ehra.id, S.brady.id, S.abc.id],
     },
     {
-      id: "theory-pharm-ccb-oral", kind: "oral", prompt: "En kollega siger, at alle calciumantagonister sænker pulsen lige meget. Brug to præparater til at forklare forskellen.",
-      points: ["Amlodipin virker især på små arterier ved sædvanlige doser.", "Verapamil eller diltiazem kan også sænke sinusfrekvensen.", "Verapamil og diltiazem kan begge hæmme AV-overledningen."],
+      id: "theory-pharm-ccb-oral", kind: "oral", prompt: "En kollega siger, at alle calciumantagonister sænker pulsen lige meget. Sammenlign amlodipin med enten verapamil eller diltiazem. Inddrag kar, sinusknude og AV-knude.",
+      points: ["Amlodipin virker især på små arterier ved sædvanlige doser.", "Det andet præparat kan også sænke sinusfrekvensen.", "Det kan desuden hæmme AV-overledningen."],
       explanation: "Spørg efter det konkrete præparat. Gruppen alene fortæller for lidt om påvirkningen af hjertet.",
-      concept: "Karvirkning og hjertevirkning", revisitStepId: "pharm-ccb-nodal", sourceIds: [S.bp.id, S.ver.id, S.svt.id],
+      concept: "Karvirkning og hjertevirkning", revisitStepId: "pharm-ccb-nodal", sourceIds: [S.bp.id, S.ver.id, S.dil.id, S.ehra.id],
     },
   ],
-  sources: [S.bp, S.ehra, S.met, S.ver, S.amlo, S.svt, S.brady, S.abc],
+  sources: [S.bp, S.ehra, S.met, S.ver, S.dil, S.amlo, S.svt, S.brady, S.abc],
   review: { status: "independent-review-required", notes: ["Kontrollér gruppeforskelle ved terapeutiske doser og forløbet med samtidig betablokade. Scenariet fastslår hverken forgiftning eller AV-blok."] },
 };
 

@@ -11,6 +11,10 @@ for (const topic of topics) {
   assert.equal(topic.review.status, "independent-review-required");
   assert.equal(topic.steps.filter(s => s.check).length, 1);
   assert.equal(topic.assessment.length, 4);
+  const sourceIds = new Set(topic.sources.map(source => source.id));
+  for (const item of [...topic.steps, ...topic.steps.flatMap(step => step.check ?? []), ...topic.assessment]) {
+    assert.ok(item.sourceIds.length && item.sourceIds.every(id => sourceIds.has(id)), item.id);
+  }
   const oral = topic.assessment.filter(q => q.kind === "oral");
   assert.equal(oral.length, 1);
   const [rubric] = oral;

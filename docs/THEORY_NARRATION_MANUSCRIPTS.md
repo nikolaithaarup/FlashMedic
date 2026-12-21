@@ -1,5 +1,7 @@
 # Danske indtalingsmanuskripter
 
+Se [den kliniske kildegennemgang af 21. december 2026](THEORY_CLINICAL_REVIEW_2026-12-21.md) for rettelser, kilder og uafklarede lokale forhold.
+
 Kør `npm run manuscripts` for at oprette en ny pakke i `artifacts/manuskripter`. En eksisterende mappe bliver aldrig overskrevet. Vælg eventuelt et nyt mappenavn med `npm run manuscripts -- artifacts/ny-gennemgang`.
 
 - Læs `Laes-mig.md` for en emneoversigt og åbn de enkelte manuskripter for at se billedskift og stop.

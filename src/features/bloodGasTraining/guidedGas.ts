@@ -105,7 +105,7 @@ export const gasLessons: GuidedLesson[] = [
       {
         id: "gas-co2", title: method[1],
         body: [
-          "pCO₂ er kuldioxidens partialtryk. Her står det i kPa. Når lungerne udskiller mere CO₂, falder pCO₂, og det trækker pH opad.",
+          "pCO₂ er kuldioxidens partialtryk. Her står det i kPa. Når den alveolære ventilation stiger i forhold til kroppens produktion af CO₂, falder pCO₂, og det trækker pH opad.",
           "Her er pCO₂ lav. Det forklarer altså ikke, hvorfor pH er lav.",
         ],
         gas: { ...caseA, focus: ["pco2"], reveal: 2 },
@@ -163,7 +163,7 @@ export const gasLessons: GuidedLesson[] = [
         id: "gas-respiratory-alkalosis", title: "Høj pH og lav pCO₂",
         body: [
           "En alkalose trækker pH op. I prøve C passer den lave pCO₂ med den høje pH. BE ligger i intervallet.",
-          "Det ligner respiratorisk alkalose. Blodgassen fortæller ikke, hvorfor patienten udskiller så meget CO₂.",
+          "Det ligner respiratorisk alkalose. Blodgassen fortæller ikke, hvorfor patienten hyperventilerer.",
         ], gas: { ...venous("C", "7,50", "3,8", "22", "−1"), focus: ["ph", "pco2"] },
       },
       {
@@ -212,7 +212,7 @@ export const gasLessons: GuidedLesson[] = [
           id: "gas-both", kind: "choice", prompt: "Hvad passer bedst med prøve E?",
           options: [
             { id: "resp", text: "Respiratorisk acidose med kompensation fra nyrerne" },
-            { id: "met", text: "Metabolisk acidose med øget udskillelse af CO₂" },
+            { id: "met", text: "Metabolisk acidose med respiratorisk kompensation" },
             { id: "both", text: "Mulig blandet acidose" },
           ],
           correct: "both",

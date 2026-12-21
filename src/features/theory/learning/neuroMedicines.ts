@@ -11,14 +11,15 @@ const S = {
   status: source("status", "Lægehåndbogen · Status epilepticus før ankomst til sygehus", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/tilstande-og-sygdomme/kramper/status-epilepticus/"),
   timing: source("time", "NICE NG217 · Konvulsivt status epilepticus og anfaldsplan", "https://www.nice.org.uk/guidance/ng217/chapter/treating-status-epilepticus-repeated-or-cluster-seizures-and-prolonged-seizures"),
   buccal: source("buccal", "EMA · Buccolam, midazolam som mundhulevæske", "https://www.ema.europa.eu/da/documents/product-information/buccolam-epar-product-information_da.pdf"),
-  diazepam: source("diazepam", "NCBI Bookshelf · Diazepam og GABA-A-receptoren", "https://www.ncbi.nlm.nih.gov/books/NBK537022/"),
-  midazolam: source("midazolam", "NCBI Bookshelf · Midazolams virkning og bivirkninger", "https://www.ncbi.nlm.nih.gov/books/NBK537321/"),
+  diazepam: source("diazepam", "NCBI Bookshelf · Diazepam og GABA-A-receptoren", "https://www.ncbi.nlm.nih.gov/sites/books/NBK537022/"),
+  midazolam: source("midazolam", "NCBI Bookshelf · Midazolams virkning og bivirkninger", "https://www.ncbi.nlm.nih.gov/sites/books/NBK537321/"),
   breathing: source("breathing", "NCBI Bookshelf · Hjernestammen og vejrtrækningen", "https://www.ncbi.nlm.nih.gov/sites/books/NBK482414/", "physiology"),
   interaction: source("interaction", "MHRA · Benzodiazepiner og opioider kan hæmme vejrtrækningen", "https://www.gov.uk/drug-safety-update/benzodiazepines-and-opioids-reminder-of-risk-of-potentially-fatal-respiratory-depression"),
   abc: source("abc", "Resuscitation Council UK · ABCDE, iltmætning og ventilation", "https://www.resus.org.uk/library/abcde-approach"),
   ondansetron: source("ondansetron", "DLI Medicin · Ondansetron", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5872"),
   label: source("label", "FDA · Ondansetron, afsnit 4, 5 og 12.1", "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/020007s050lbl.pdf"),
-  reflex: source("reflex", "NCBI Bookshelf · Area postrema og opkastningsrefleksen", "https://www.ncbi.nlm.nih.gov/books/NBK544249/", "physiology"),
+  receptors: source("receptors", "DailyMed · Ondansetron og 5-HT₃ i tarm og hjernestamme, afsnit 12.1", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5566aebb-d84d-6d6a-e063-6294a90a746f", "physiology"),
+  reflex: source("reflex", "NCBI Bookshelf · Area postrema og opkastningsrefleksen", "https://www.ncbi.nlm.nih.gov/sites/books/NBK544249/", "physiology"),
   qt: source("qt", "NCBI Bookshelf · EKG og frekvenskorrektion af QT-intervallet", "https://www.ncbi.nlm.nih.gov/sites/books/NBK549803/", "physiology"),
   apomorphine: source("apomorphine", "DLI Medicin · Apomorphin ved Parkinsons sygdom", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5145"),
   acs: source("acs", "Region Midtjylland · Symptomer ved akut koronart syndrom", "https://www.sundhed.dk/sundhedsfaglig/information-til-praksis/midtjylland/almen-praksis/patientbehandling/patientforloeb/henvisning-visitation/vejledninger-retningslinjer/akut-koronart-syndrom/", "regional"),
@@ -72,15 +73,15 @@ const benzodiazepines: LearningTopic = {
   steps: [
     {
       id: "pharm-bzd-time", title: "Hvornår begyndte kramperne?",
-      body: ["En mand har haft uafbrudte tonisk-kloniske kramper i seks minutter, da I kommer. Når kramperne har varet fem minutter, skal I behandle anfaldet akut som konvulsivt status epilepticus.",
-        "Vurdér straks luftvej og vejrtrækning. Følg lokal instruks, og få din makker til at afklare, hvad der er sket. Husk at måle blodsukkeret. Lavt blodsukker kan udløse kramper."],
+      body: ["En mand har haft tonisk-kloniske kramper i seks minutter. Fem minutters uafbrudte kramper kræver akut behandling som ved konvulsiv status epilepticus. Det gælder også ved gentagne anfald, hvis patienten ikke når tilbage til sin vanlige tilstand imellem.",
+        "Vurdér straks luftvej, vejrtrækning og kredsløb. Følg lokal instruks. Mål blodsukkeret, da lavt blodsukker kan udløse kramper."],
       illustration: { id: "resp-airways", focus: ["tongue", "pharynx"], caption: "Vær opmærksom på pladsen i svælget bag tungen, når bevidstheden er påvirket." },
       terms: [{ term: "Tonisk-klonisk anfald", definition: "Et anfald med muskelstivhed efterfulgt af rytmiske ryk." }],
       sourceIds: [S.status.id, S.timing.id, S.abc.id, S.convulsion.id],
     },
     {
       id: "pharm-bzd-route", title: "Hvad har de pårørende givet?",
-      body: ["Hans kone har givet midazolam mellem kinden og gummen efter hans anfaldsplan. Det kaldes bukkal indgift. En anden patient kan have fået diazepam rektalt, altså i endetarmen.",
+      body: ["Manden har epilepsi. Hans kone har givet midazolam mellem kinden og gummen efter hans anfaldsplan. Det kaldes bukkal indgift. En anden patient kan have fået diazepam rektalt, altså i endetarmen.",
         "Få afklaret præparat, dosis, tidspunkt og indgiftsvej. Den medicin, der allerede er givet, tæller også med, når I vurderer næste skridt."],
       illustration: { id: "gi-digestive", focus: ["mouth", "rectum"], caption: "Find mundhulen og endetarmen. Indgiftsvejen afhænger af præparatets form og den konkrete plan." },
       terms: [{ term: "Bukkal", definition: "I mundhulen mellem kinden og gummen, hvor medicin kan optages gennem slimhinden." }],
@@ -99,7 +100,7 @@ const benzodiazepines: LearningTopic = {
     },
     {
       id: "pharm-bzd-breaths", title: "Kramperne er stoppet",
-      body: ["Manden får ilt. Iltmætningen er 97 procent, men han tager kun seks overfladiske vejrtrækninger i minuttet. Mætningen fortæller ikke, hvor godt han kommer af med kuldioxid.",
+      body: ["Manden har sikker puls, men tager kun seks overfladiske vejrtrækninger i minuttet. Med ilttilskud er mætningen 97 procent. Den fortæller ikke, hvor godt han kommer af med kuldioxid.",
         "Tilkald hjælp, skab fri luftvej og støt straks ventilationen efter lokal instruks. Revurdér vejrtrækning, kredsløb og bevidsthed. Giv tidsforløbet og ændringerne videre."],
       illustration: { id: "clinical-pulseox", focus: ["saturation"], caption: "Find iltmætningen på displayet. Kan du se dybden af et åndedrag her?" },
       sourceIds: [S.abc.id, S.status.id, S.midazolam.id],
@@ -111,7 +112,7 @@ const benzodiazepines: LearningTopic = {
         left: [{ id: "cheek", text: "Midazolam mellem kind og gumme" }, { id: "rectum", text: "Diazepam i endetarmen" }, { id: "opioid", text: "Har også fået et opioid" }],
         right: [{ id: "resp", text: "Større risiko for hæmmet vejrtrækning" }, { id: "rectal", text: "Rektal indgift" }, { id: "buccal", text: "Bukkal indgift" }],
         correct: { cheek: "buccal", rectum: "rectal", opioid: "resp" },
-        explanation: "Bukkal og rektal beskriver indgiftsvejen. Et samtidigt opioid kan forstærke den sløvende virkning af begge benzodiazepiner.",
+        explanation: "Bukkal og rektal beskriver indgiftsvejen. Et opioid sammen med midazolam eller diazepam øger risikoen for sløvhed og hæmmet vejrtrækning.",
         concept: "Indgiftsvej og interaktion", revisitStepId: "pharm-bzd-route", sourceIds: [S.status.id, S.buccal.id, S.interaction.id],
       },
     },
@@ -137,7 +138,7 @@ const benzodiazepines: LearningTopic = {
     },
     {
       id: "theory-pharm-bzd-oral", kind: "oral", prompt: "En mand har fået midazolam hjemme og er nu sløv efter anfaldet. Hvad vil du have med i overleveringen?",
-      points: ["Anfaldets start, varighed og om kramperne er ophørt.", "Præparat, dosis, tidspunkt og indgiftsvej samt eventuelle opioider.", "Luftvej, vejrtrækning, bevidsthed og respons på jeres indsats."],
+      points: ["Anfaldets start, varighed og om kramperne er ophørt.", "Præparat, dosis, tidspunkt og indgiftsvej samt eventuelle opioider.", "Luftvej, vejrtrækning, kredsløb, bevidsthed, blodsukker og respons på jeres indsats."],
       explanation: "Både anfaldet, den givne medicin og udviklingen i patientens tilstand er relevante for den videre behandling.",
       concept: "Tidsforløb og revurdering", revisitStepId: "pharm-bzd-breaths", sourceIds: [S.status.id, S.timing.id, S.buccal.id, S.interaction.id, S.abc.id],
     },
@@ -154,7 +155,7 @@ const ondansetron: LearningTopic = {
     {
       id: "pharm-onda-reflex", title: "Fra tarm til hjernestamme",
       body: ["I tyndtarmen kan serotonin aktivere vagusnervens nerveender. Signalet når hjernestammen og kan udløse opkastning.",
-        "Ondansetron blokerer serotoninreceptoren 5-HT₃, som findes begge steder. Det kan dæmpe kvalme og opkastning."],
+        "Ondansetron blokerer serotoninreceptoren 5-HT₃, som findes begge steder. Det kan dæmpe kvalme og opkastning. Vi ved ikke præcist, hvor stor en rolle hvert sted spiller."],
       diagram: { kind: "sequence", mechanism: "ondansetron-sites", title: "En vej til opkastning", items: [
         { label: "Tyndtarmen", detail: "Serotonin kan aktivere 5-HT₃ på vagusnervens nerveender." },
         { label: "Hjernestammen", detail: "Her indgår flere områder i opkastningsrefleksen." },
@@ -163,7 +164,7 @@ const ondansetron: LearningTopic = {
         { term: "Antiemetikum", definition: "Et lægemiddel mod kvalme og opkastning." },
         { term: "5-HT₃", definition: "En type receptor for serotonin. Ondansetron virker som antagonist ved denne receptor." },
       ],
-      sourceIds: [S.label.id, S.reflex.id, S.ondansetron.id],
+      sourceIds: [S.label.id, S.receptors.id, S.reflex.id, S.ondansetron.id],
     },
     {
       id: "pharm-onda-qt", title: "Find QT-intervallet",
@@ -198,9 +199,9 @@ const ondansetron: LearningTopic = {
     },
     {
       id: "pharm-onda-reassess", title: "Kvalmen letter, men trykket består",
-      body: ["En patient fortæller, at kvalmen er aftaget efter ondansetron. Han er stadig koldsvedende og har trykken for brystet. Det kan være tegn på akut koronart syndrom.",
-        "Revurdér straks patienten, og følg lokal instruks ved mistanke om akut koronart syndrom. Giv både den lindring, patienten beskriver, og de vedvarende symptomer videre."],
-      sourceIds: [S.acs.id, S.abc.id, S.ondansetron.id],
+      body: ["Patientens kvalme er aftaget efter ondansetron. Han har stadig koldsved og trykken for brystet. Revurdér straks patienten, og følg lokal instruks ved mistanke om akut koronart syndrom.",
+        "Reagér også på nye brystsmerter. Der er rapporteret iltmangel i hjertemusklen umiddelbart efter ondansetron, især efter indgift i en vene. Giv tidsforløbet videre."],
+      sourceIds: [S.acs.id, S.abc.id, S.ondansetron.id, S.label.id],
     },
   ],
   assessment: [
@@ -208,7 +209,7 @@ const ondansetron: LearningTopic = {
       id: "theory-pharm-onda-target", kind: "choice", prompt: "Hvordan påvirker ondansetron signalet fra serotonin?",
       options: [{ id: "stop", text: "Det stopper dannelsen af serotonin i tarmen" }, { id: "activate", text: "Det aktiverer 5-HT₃-receptorer" }, { id: "block", text: "Det blokerer 5-HT₃-receptorer" }],
       correct: "block", explanation: "Ondansetron er en antagonist ved 5-HT₃. Serotonin kan derfor få sværere ved at aktivere den del af opkastningsrefleksen.",
-      concept: "Antagonisme ved 5-HT₃", revisitStepId: "pharm-onda-reflex", sourceIds: [S.label.id, S.reflex.id],
+      concept: "Antagonisme ved 5-HT₃", revisitStepId: "pharm-onda-reflex", sourceIds: [S.label.id, S.receptors.id, S.reflex.id],
     },
     {
       id: "theory-pharm-onda-risks", kind: "multi", prompt: "Hvilke to oplysninger øger bekymringen for QT-forlængelse ved ondansetron?",
@@ -227,11 +228,11 @@ const ondansetron: LearningTopic = {
     {
       id: "theory-pharm-onda-oral", kind: "oral", prompt: "Efter ondansetron er kvalmen væk. Patienten har stadig trykken for brystet og koldsved. Hvad siger du til din makker?",
       points: ["Kvalmen er lindret, men årsagen er stadig uafklaret.", "Trykken for brystet og koldsved giver mistanke om akut koronart syndrom.", "Revurdér straks patienten og følg lokal instruks for den mistanke."],
-      explanation: "Symptomlindring kan godt gå hånd i hånd med en alvorlig tilstand. Beskriv, hvad der er blevet bedre, og hvad der stadig bekymrer dig.",
+      explanation: "Lindring af kvalmen udelukker ikke akut koronart syndrom. Oplys, hvilke symptomer der var til stede før ondansetron, og hvad der har ændret sig siden.",
       concept: "Symptomlindring og fortsat vurdering", revisitStepId: "pharm-onda-reassess", sourceIds: [S.acs.id, S.abc.id, S.ondansetron.id],
     },
   ],
-  sources: [S.ondansetron, S.label, S.reflex, S.qt, S.apomorphine, S.acs, S.abc],
+  sources: [S.ondansetron, S.label, S.receptors, S.reflex, S.qt, S.apomorphine, S.acs, S.abc],
   review: { status: "independent-review-required", notes: ["Kontrollér QT-risiko og interaktionen med apomorphin. EKG-kurven viser delene af et normalt slag uden måleskala."] },
 };
 

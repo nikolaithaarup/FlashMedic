@@ -8,6 +8,9 @@ import { gasLessons } from "../src/features/bloodGasTraining/guidedGas";
 import { ekgRhythmExamples } from "../src/features/ekgTraining/ekgRhythmExamples";
 import { ekg, manuscripts, modules, pendingTheory, registered } from "./manuscripts/catalogue";
 import { speak } from "./manuscripts/pronunciation";
+import { ekgReview } from "./manuscripts/ekgReview";
+import { moduleReview } from "./manuscripts/moduleReview";
+import { spokenSteps } from "./manuscripts/spoken";
 
 assert.equal(registered.size, batchLessonIds.length);
 assert.deepEqual([...registered, ...pendingTheory.map(t => t.id)].sort(), learningTopics.map(t => t.id).sort());
@@ -53,9 +56,34 @@ for (const lesson of drugLessons) for (const step of lesson.steps.filter(s => s.
 assert.equal(ekg.length, ekgRhythmExamples.length + 1);
 for (const rhythm of ekg.slice(1)) assert.deepEqual(rhythm.steps.map(c => c.stepId),
   ["intro", "rate", "regularity", "p", "pr", "qrs", "rhythm", "clinical", "outro"]);
+// No reviewed text may silently disappear when a step changes name or order.
+for (const [id, text] of Object.entries({ ...spokenSteps, ...moduleReview, ...ekgReview })) {
+  const cues = manuscripts.flatMap(m => m.steps.filter(s =>
+    (m.category === "ekg" ? m.id + "/" + s.stepId : s.stepId) === id));
+  assert.equal(cues.length, 1, id);
+  const copy = cues[0].parts.map(p => p.text).join(" ");
+  assert.ok(copy.includes(speak(text)), id + " missing reviewed copy");
+}
+for (const lesson of [...gasLessons, ...drugLessons]) for (const step of lesson.steps) {
+  const cue = modules.find(m => m.id === lesson.id)!.steps.find(c => c.stepId === step.id)!;
+  if (step.check && step.check.prompt !== step.title)
+    assert.equal(cue.parts.at(-1)?.text, speak(step.check.prompt), step.id);
+}
+const bradyCase = learningTopics.flatMap(t => t.steps).find(s => s.id === "pharm-ccb-case")!.scenario!;
+const opening = bradyCase.nodes.find(n => n.id === bradyCase.startNodeId)!;
+const briefing = pendingTheory.flatMap(t => t.steps).find(s => s.stepId === "pharm-ccb-case")!;
+assert.equal(briefing.stop, "scenario");
+for (const reading of opening.readings!) assert.ok(briefing.parts.at(-1)!.text.includes(reading.value.replace("/", " over ")));
+const waves = ekg[0].steps.find(s => s.stepId === "waves")!;
+assert.deepEqual(waves.parts.map(p => p.regions), [[], [], ["qrs"], []]);
+assert.equal(speak("1. grads AV-blok"), "Førstegrads A V-blok.");
+assert.equal(speak("2. grads AV-blok"), "Andengrads A V-blok.");
+assert.equal(speak("3. grads AV-blok"), "Tredjegrads A V-blok.");
+assert.equal(speak("0,10 mL og 0,01 mg"), "Nul komma et nul milliliter og nul komma nul et milligram.");
+assert.equal(speak("pH 7,22 og 17,22"), "p H syv komma to to og 17 komma to to.");
 assert.equal(speak("Læs og gå. Lægen må gerne gøre det."), "Læs og gå. Lægen må gerne gøre det.");
 assert.equal(speak("Søg hjælp. Læg mærke til, hvad der sker."), "Søg hjælp. Læg mærke til, hvad der sker.");
 assert.equal(speak("1 g i 2 L"), "1 gram i 2 liter.");
-assert.equal(speak("350 µg og 0,2 mg/kg"), "350 mikrogram og 0,2 milligram per kilo.");
+assert.equal(speak("350 µg og 0,2 mg/kg"), "350 mikrogram og nul komma to milligram per kilo.");
 assert.equal(speak("β₂, AT₁ og 5-HT₃"), "Beta to, A T et og fem H T tre.");
 console.log(registered.size, "registered theory tracks,", pendingTheory.length, "pending theory scripts,", modules.length, "guided module scripts,", ekg.length, "separate ECG walkthroughs.");

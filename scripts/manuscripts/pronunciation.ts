@@ -1,7 +1,7 @@
 // Ordered substitutions. Keep decimal precision and don't convert clinical units.
 const words: [RegExp, string][] = [
   [/f\.eks\.|fx\b/g, "for eksempel"], [/bl\.a\./g, "blandt andet"], [/\bca\./gi, "cirka"],
-  [/pr\./g, "per"], [/\bkl\./gi, "klokken"], [/1\.(-| )grads/g, "førstegrads"], [/2\.(-| )grads/g, "andengrads"],
+  [/pr\./g, "per"], [/\bkl\./gi, "klokken"], [/1\.(-| )grads/g, "førstegrads"], [/2\.(-| )grads/g, "andengrads"], [/3\.(-| )grads/g, "tredjegrads"],
   [/3½/g, "tre og en halv"], [/1:1/g, "én til én"], [/8 × 10 =/g, "otte gange ti giver"],
   [/masse\/volumen/g, "masse per volumen"], [/mm\/mV/g, "millimeter per millivolt"], [/mm\/s/g, "millimeter i sekundet"],
   [/mmol\/L/g, "millimol per liter"], [/mg\/L/g, "milligram per liter"], [/\bL\/min/g, "liter i minuttet"],
@@ -9,7 +9,6 @@ const words: [RegExp, string][] = [
   [/\bmg\b/g, "milligram"], [/[µμ]g\b/g, "mikrogram"], [/\bm[Ll]\b/g, "milliliter"], [/\bkg\b/g, "kilo"],
   [/(?<![\p{L}\p{N}])g(?![\p{L}\p{N}])/gu, "gram"], [/(?<![\p{L}\p{N}])L(?![\p{L}\p{N}]|-typen)/gu, "liter"], [/\bms\b/g, "millisekunder"], [/\bmV\b/g, "millivolt"],
   [/\bmmHg\b/g, "millimeter kviksølv"], [/\s?%/g, " procent"], [/(\d)–(?=\d)/g, "$1 til "],
-  [/7,22/g, "syv komma to to"], [/\b0,5\b/g, "nul komma fem"], [/\b0,1\b/g, "nul komma et"],
   [/K⁺/g, "kalium"], [/Na⁺/g, "natrium"], [/HCO₃⁻/g, "bikarbonat"], [/pCO₂/g, "p C O to"], [/CO₂/g, "kuldioxid"],
   [/\bBE\b/g, "base excess"], [/\bpH\b/g, "p H"], [/VGAS/g, "V-gas"], [/CRP/g, "C R P"],
   [/α₁|[Aa]lfa-1/g, "alfa et"], [/α₂|[Aa]lfa-2/g, "alfa to"], [/β₁|[Bb]eta-1/g, "beta et"],
@@ -30,7 +29,14 @@ const words: [RegExp, string][] = [
 ];
 
 export function speak(input: string): string {
-  let text = input.trim().replace(/^\d+\. /, "");
+  // Decimals are spoken digit by digit after the comma, preserving every
+  // significant zero. Only the ECG outline has removable list numbers.
+  let text = input.trim().replace(/\b(\d+),(\d+)\b/g, (_, integer: string, fraction: string) => {
+    const digits = ["nul", "et", "to", "tre", "fire", "fem", "seks", "syv", "otte", "ni"];
+    const readDigits = (s: string) => [...s].map(d => digits[Number(d)]).join(" ");
+    const whole = integer.length === 1 || integer.startsWith("0") ? readDigits(integer) : integer;
+    return whole + " komma " + readDigits(fraction);
+  });
   for (const [pattern, word] of words) text = text.replace(pattern, word);
   return text.replace(/\b(SABA|LABA|SAMA|GABA|DOAK|KOL)\b/g, s => s.toLowerCase())
     .replace(/\b(AV|QT|PR|RR|EKG|SVT|VT|PDE|ST|LBBB|RBBB)\b/g, s => s.split("").join(" "))

@@ -37,6 +37,20 @@ for (const model of Object.values(vascularModels)) {
   for (const frame of model.frames) assert.ok(frame.visual.focus.label, frame.label);
 }
 
+// Do not imply that assessing bleeding can wait for hypotension or a complete drug history.
+const [platelets, nitrates] = vascularTopics;
+const handover = platelets.steps.find(step => step.id === "pharm-platelet-report")!.body;
+assert.match(handover[0], /straks.*stigende puls/i);
+assert.doesNotMatch(handover[0], /faldende blodtryk|ændringen i puls, blodtryk/i);
+assert.match(handover[1], /DOAK.*navn, dosis og sidste indtag/i);
+
+// Screen by drug and time regardless of the indication for the PDE-5 inhibitor.
+const safety = nitrates.steps.find(step => step.id === "pharm-nitrate-safety")!.body.join(" ");
+assert.match(safety, /hvornår.*pulmonal arteriel hypertension.*prostata/i);
+assert.match(safety, /nylig brug af PDE-5-hæmmere.*mistanke om infarkt i højre ventrikel/i);
+assert.match(nitrates.steps.find(step => step.check)!.check!.prompt, /tadalafil.*prostata/i);
+assert.match(nitrates.steps.find(step => step.id === "pharm-nitrate-signal")!.body.join(" "), /ikke kombineres med riociguat/i);
+
 // Independently specify both correct submissions and realistic confusions.
 const pairs: [string, Answer, Answer][] = [
   ["platelet-pair", "dual", "mixed"],
