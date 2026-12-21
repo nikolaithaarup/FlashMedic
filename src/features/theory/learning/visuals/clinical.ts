@@ -1,3 +1,8 @@
+import { painClinical } from "../painMedicines";
+import { neuroClinical } from "../neuroMedicines";
+import { airwayClinical } from "../airwayMedicines";
+import { vascularClinical } from "../vascularMedicines";
+import { metabolicClinical } from "../metabolicMedicines";
 import type { Scene } from "./types";
 
 type Pin = readonly [label: string, x: number, y: number];
@@ -21,6 +26,12 @@ function observations(title: string, ...readings: Reading[]): Scene {
 // Assessment pictures show the setting or supplied facts only. Measurements
 // in a vignette always come from the question, never a stock monitor photo.
 export const clinicalScenes: Record<string, Scene> = {
+  ...painClinical,
+  ...neuroClinical,
+  ...airwayClinical,
+  ...vascularClinical,
+  ...metabolicClinical,
+
   "cardiology-pe-clot-route": detail(1674, "Fra en vene gennem højre hjertehalvdel til lungekredsløbet",
     ["Trombe", 49, 161], ["Højre hjertehalvdel", 157, 96], ["Embolus", 253, 43]),
   "cardiology-pe-right-load": detail(1678, "En hindring i lungekredsløbet kan belaste højre ventrikel",
@@ -31,19 +42,52 @@ export const clinicalScenes: Record<string, Scene> = {
     ["Aorta", 173, 100], ["Aneurisme i brystkassen", 290, 55], ["Aneurisme i maven", 278, 148]),
   "ba-cuff-fit": detail("clinical-cuff", "Manchetten skal passe til overarmens omkreds",
     ["Manchet", 143, 71], ["Manometer", 225, 47.5]),
+  "pharm-receptor-potency": detail(2661, "En receptor i cellemembranen. Figuren viser ikke størrelsen af et respons.",
+    ["Receptor", 115, 112], ["Cellemembran", 44, 102]),
+  "pharm-adr-alpha": detail("body-139", "Tværsnit af en arterie med tyk karvæg",
+    ["Karvæg", 251, 57], ["Hulrum", 178, 98]),
+  "pharm-tropic-excitability": detail("heart-internal", "Muskelvæv i venstre ventrikels væg",
+    ["Hjertemuskel", 302, 165]),
+  "pharm-tropic-relax": detail("body-1320", "Hjertets ventrikler i diastolen", ["Venstre ventrikel", 210, 34]),
+  "pharm-tropic-digoxin": plate("heart-conduction", "Impulsens vej fra AV-knuden mod ventriklerne", "av", "branches"),
+  "pharm-bb-selectivity": plate("renal-nephron", "Nyren kan frigive renin fra celler tæt ved glomerulus", "glomerulus"),
+  "pharm-bb-glucose": detail("body-949", "Glukosemåler uden måleresultat", ["Glukosemåler", 180, 75]),
+  "pharm-raas-chain": detail("pharm-raas", "Fra renin til aldosteron",
+    ["Nyre", 15, 28], ["Angiotensin II", 122, 80], ["Aldosteron", 208, 79]),
+  "pharm-raas-airway": plate("resp-airways", "En hævet tunge kan mindske pladsen i svælget", "tongue", "pharynx"),
+  "pharm-ccb-channel": plate("body-membrane", "Calciumkanaler går gennem dette dobbeltlag. Kun fedtstofferne er vist.", "bilayer"),
   "pharm-cardiac-adenosine": plate("heart-conduction", "AV-knuden i hjertets ledningssystem", "av"),
+  "pharm-cardiac-amiodarone": plate("heart-conduction", "To dele af hjertets ledningssystem", "av", "purkinje"),
+  "pharm-fibrin-build": detail("pharm-platelet-aggregation", "Fibrin danner et net omkring blodplader",
+    ["Blodplade", 102, 81], ["Fibrintråde", 230, 72]),
   "pharm-fibrin-breakdown": detail("pharm-clot-sem", "Fibrintråde mellem røde blodlegemer i et elektronmikroskop",
     ["Fibrin", 184, 115], ["Rødt blodlegeme", 173, 32]),
-  "pharm-pain-different-goals": observations("To forskellige virkninger", ["Analgesi", "Smertelindring"], ["Sedation", "Mindre vågenhed"]),
+  "pharm-pain-different-goals": {
+    ...plate("neuro-brain-sagittal", "Vurdér kontakt og vejrtrækning hver for sig", "cerebrum", "brainstem"),
+    readings: [["Analgesi", "Smertelindring"], ["Sedation", "Mindre vågenhed"]],
+  },
+  "pharm-pain-observe": plate("resp-airways", "Svælg og strubehoved i snit", "pharynx", "larynx"),
   "pharm-airway-wall": detail("pharm-asthma", "En åben bronkie og en forsnævret bronkie ved astma",
-    ["Glat muskulatur", 301, 35], ["Hævet slimhinde", 310, 63], ["Slim", 334, 81]),
+    ["Glat muskulatur", 325, 48], ["Hævet slimhinde", 300, 71], ["Slim", 326, 84]),
+  "pharm-airway-steroid": detail(1055, "En forsnævret bronkie i tværsnit",
+    ["Slimhinde", 99, 92], ["Glat muskulatur", 314, 91]),
+  "pharm-airway-allergy": detail("clinical-urticaria", "Nældefeber alene afgør ikke sværhedsgraden", ["Nældefeber", 216, 79]),
   "pharm-kidney-raas": detail("pharm-raas", "Fra renin til ændret karspænding og saltbalance",
     ["Renin fra nyren", 15, 28], ["Angiotensin II", 122, 80], ["Aldosteron", 208, 79], ["Nefron", 302, 70]),
+  "pharm-kidney-acute-risk": detail("renal-nephron", "Blodets vej ved glomerulus",
+    ["Tilførende kar", 62, 50.5], ["Fraførende kar", 64, 19], ["Glomerulus", 93.6, 30.6]),
+  "pharm-clot-platelets": plate("blood-smear", "En blodplade mellem røde blodlegemer", "platelet", "rbc"),
+  "pharm-clot-inr": detail("equipment-smart-blood-test", "En blodprøve til analyse", ["Prøveglas", 180, 85]),
   "pharm-diabetes-meal": detail("clinical-insulin", "En insulinpen. Virkningen afhænger af præparatet.",
     ["Insulinpen", 174, 80]),
-  "pharm-diabetes-ages": observations("Lavt blodsukker efter sulfonylurinstof",
-    ["Ældre patient", "Kan falde igen"], ["Lille barn", "Kan falde senere"]),
-  "pharm-psych-form": plate("equipment-syringe-ov", "Spørg også til depotindsprøjtninger"),
+  "pharm-diabetes-ages": {
+    ...detail("body-949", "Lavt blodsukker efter sulfonylurinstof", ["Glukosemåler", 180, 75]),
+    readings: [["Ældre patient", "Kan falde igen"], ["Lille barn", "Kan falde senere"]],
+  },
+  "pharm-diabetes-ketones": plate("renal-nephron", "SGLT2-hæmmere virker i den proksimale tubulus", "proximal"),
+  "pharm-psych-serotonin": detail("clinical-sweat", "Sved er ét af flere mulige fund", ["Sveddråbe", 82, 91]),
+  "pharm-psych-form": detail("equipment-syringe-ov", "Spørg også til depotindsprøjtninger", ["Sprøjte", 145, 88]),
+  "pharm-psych-nms": plate("locomotor-muscle", "Vurdér muskelstivhed hos patienten", "muscle-belly"),
   "tox-alcohol-withdrawal-signs": detail("body-1684", "Hurtig puls er ét af flere mulige fund ved abstinens", ["Puls ved håndleddet", 170, 73]),
   "tox-chemical-normal-mouth": plate("gi-digestive", "En synlig mundhule og den videre passage", "mouth", "oesophagus", "stomach"),
   "child-shock-causes": plate("heart-internal", "Fyldning og pumpefunktion kan påvirkes ved shock", "ra", "rv", "lv"),
@@ -150,12 +194,16 @@ export const clinicalScenes: Record<string, Scene> = {
 
   // Farmakologi
   "pharm-journey-check": plate("equipment-perfusion-overview", "Udstyr til infusion"),
+  "pharm-adr-check": plate("neuro-neuron", "En nervecelle og dens udløbere"),
+  "pharm-bb-check": plate("resp-lungs", "Luftvejene fra luftrør til bronkier"),
+  "pharm-raas-check": plate(2661, "En receptor i cellemembranen"),
+  "pharm-ccb-check": plate("heart-conduction", "Hjertets ledningssystem"),
   "pharm-receptor-check": plate(2661, "En receptor i cellemembranen"),
   "pharm-half-effect": detail(1565, "Koncentration over tid. Kurven viser ikke virkningen.",
     ["Højere koncentration", 22, 41], ["Lavere koncentration", 154, 150]),
   "pharm-half-check": observations("Modellens udgangspunkt", ["Fra start", "100 %"], ["Tilført undervejs", "Intet"]),
   "pharm-safety-order": detail("clinical-pharmacy", "Sammenhold præparat, form og styrke med ordinationen", ["Præparat", 263, 115]),
-  "pharm-safety-follow-up": plate("communication-blood-pressure", "Følg patientens respons efter indgift"),
+  "pharm-safety-follow-up": plate("communication-blood-pressure", "Følg patientens respons efter indgift", "stethoscope"),
   "pharm-safety-check": observations("Kontrol før indgift", ["Beregning", "Stemmer"], ["Styrke", "Afviger"]),
   "pharm-groups-check": plate(2661, "En receptor i cellemembranen"),
   "pharm-clearance-limits": detail(1567, "Eksempel på et koncentrationsfald med flere faser",

@@ -1,3 +1,9 @@
+import { painTopics } from "./painMedicines";
+import { neuroTopics } from "./neuroMedicines";
+import { airwayTopics } from "./airwayMedicines";
+import { vascularTopics } from "./vascularMedicines";
+import { metabolicTopics } from "./metabolicMedicines";
+import { cardiovascularPharmacologyTopics } from "./cardiovascularPharmacology";
 import type { LearningSubject, Source } from "./types";
 import { clinicalPharmacologyTopics } from "./pharmacologyClinicalContent";
 import { pharmacologyBreadthTopics } from "./pharmacologyBreadthContent";
@@ -205,6 +211,7 @@ export const pharmacologySubject: LearningSubject = {
       sources: sources("kinetics", "receptors", "dynamics", "autonomic", "opioid", "beta2", "administration"),
       review: { status: "independent-review-required", notes: ["Kontrollér receptoreksempler, partiel agonisme og skellet mellem potens, effekt og sikkerhed. Ingen administrationsret eller doser udledes af receptorviden."] },
     },
+    ...cardiovascularPharmacologyTopics,
     {
       id: "pharm-half-life", title: "Halveringstid og gentagne doser",
       objective: "Læs en faldende koncentrationskurve og forklar, hvorfor halveringstid ikke er det samme som sikker observationstid.",
@@ -621,7 +628,7 @@ export const pharmacologySubject: LearningSubject = {
         {
           id: "pharm-fibrin-volume", title: "Fibrinstabilitet erstatter ikke mistet blod",
           body: ["Et middel, der begrænser fibrinnedbrydning, tilfører hverken erytrocytter eller et tilstrækkeligt cirkulerende volumen. Blødning kan fortsat true venøst tilbageløb og vævenes iltlevering.", "Hvis patienten bliver bleg, kold eller sløv efter en allerede ordineret indsats, skal blødning og perfusion vurderes igen. Givet medicin er ikke dokumentation for opnået blødningskontrol."],
-          illustration: { id: "pharm-clot-sem", caption: "Erytrocytter i et fibrinnet på et kateter. Mikroskopien viser ikke tranexamsyrens effekt." },
+          illustration: { id: "pharm-clot-sem", focus: ["red-cell", "fibrin"], caption: "Erytrocytter i et fibrinnet på et kateter. Mikroskopien viser ikke tranexamsyrens effekt." },
           sourceIds: [P.haemostasis.id, P.tranexamic.id, P.cardiacPhysiology.id, P.administration.id],
         },
         {
@@ -749,7 +756,13 @@ export const pharmacologySubject: LearningSubject = {
       sources: sources("sensation", "painDefinition", "fentanyl", "midazolam", "sedatives", "ketamine", "administration"),
       review: { status: "independent-review-required", notes: ["Nyt Elev-emne om nociception, analgesi, sedation og dissociation. Ingen sedationsprocedure, dosis eller kompetencetildeling. Kontrollér især at patientens egen smerteoplevelse respekteres, og at bevarede reflekser ikke fremstilles som beskyttelse mod alle luftvejskomplikationer."] },
     },
-    ...pharmacologyBreadthTopics,
-    ...clinicalPharmacologyTopics,
+    ...painTopics,
+    ...neuroTopics,
+    ...pharmacologyBreadthTopics.flatMap(topic => topic.id === "pharm-airway-inflammation" ? [topic, ...airwayTopics] : [topic]),
+    ...clinicalPharmacologyTopics.flatMap(topic => {
+      if (topic.id === "pharm-antithrombotics") return [topic, ...vascularTopics];
+      if (topic.id === "pharm-diabetes-medicines") return [topic, ...metabolicTopics];
+      return [topic];
+    }),
   ],
 };

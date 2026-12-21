@@ -86,9 +86,9 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
-| F1.1 | 29 | Forklare medicinens rolle i arbejdet | Grundlag | `pharm-drug-groups`, `pharm-safe-administration` | Kobl virkning til det, der skal observeres efter indgift. |
+| F1.1 | 29 | Forklare medicinens rolle i arbejdet | Grundlag | `pharm-drug-groups`, `pharm-safe-administration`, `pharm-adrenaline`, `pharm-inhalers`, `pharm-glucose-glucagon` | Kobl virkning til det, der skal observeres efter indgift. |
 | F1.2 | 29 | Kende lovgrundlag og instrukser | Delvist | `pharm-safe-administration`, `law-delegation` B | Øv opslag i dateret lokal instruks og afklaring af egen opgave. |
-| F1.3 | 29 | Skelne administrationsveje | Grundlag | `pharm-drug-journey`, `pharm-safe-administration` | Forklar forskel på optagelse og valg af formulering. |
+| F1.3 | 29 | Skelne administrationsveje | Grundlag | `pharm-drug-journey`, `pharm-safe-administration`, `pharm-benzodiazepines` | Forklar forskel på optagelse og valg af formulering. |
 | F1.4 | 29 | Forebygge fejl og forurening ved håndtering | Delvist | `infection-control`, `pharm-safe-administration` | Mangler samlet øvelse i ren teknik fra klargøring til bortskaffelse. |
 
 #### Kommunikation 1 · 17789
@@ -156,9 +156,9 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
-| F2.1 | 33 | Kende grundlæggende farmakologi | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-half-life` | Sammenhold koncentration, receptor og effekt over tid. |
+| F2.1 | 33 | Kende grundlæggende farmakologi | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-adrenergic`, `pharm-cardiac-effects`, `pharm-half-life` | Sammenhold koncentration, receptor og effekt over tid. |
 | F2.2 | 33 | Anvende beregninger sikkert og selvstændigt | Delvist | `pharm-safe-administration` | Supplér i Lægemiddelregning. Bedøm også enhedstjek og fejl i inddata. |
-| F2.3 | 33 | Forklare farmakokinetik og dynamik ud fra kroppen | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-kidney-perfusion`, `pharm-clearance` PM | Følg stoffet fra indgift til mål og udskillelse. Clearance giver fordybelse. |
+| F2.3 | 33 | Forklare farmakokinetik og dynamik ud fra kroppen | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-ace-arb`, `pharm-kidney-perfusion`, `pharm-clearance` PM, `pharm-methylprednisolone`, `pharm-thiamin`, `pharm-platelet-therapy` | Følg stoffet fra indgift til mål og udskillelse. Clearance giver fordybelse. |
 
 #### Kommunikation · 17789
 
@@ -262,7 +262,7 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 | S3.2 | 38 | Assistere ved neurologisk sygdom | Delvist | `neuro-consciousness`, `neuro-focal-deficits`, `neuro-seizures`, `infection-meningitis` | Øv tidslinje, ændret kontakt og akut overlevering med kollega. |
 | S3.3 | 38 | Forklare fordøjelse og urinveje | Grundlag | `digest-food-route`, `digest-accessory-organs`, `endo-hormones`, `endo-thyroid-adrenal`, `renal-urine-formation`, `renal-water-balance`, `renal-urology` | Følg fødens vej og adskil urinproduktion, oplagring og tømning. |
 | S3.4 | 38 | Assistere ved abdominal, endokrin og urologisk sygdom | Delvist | `digest-abdominal-assessment`, `digest-bleeding-signs`, `digest-appendicitis-peritoneum`, `endo-glucose`, `endo-hypoglycaemia`, `endo-ketoacidosis` B, `endo-adrenal-crisis`, `endo-hyperosmolar`, `renal-flank-pain` | Øv den konkrete elevrolle i et forløb med flere plausible forklaringer. |
-| S3.5 | 39 | Vurdere og håndtere hjerte- og kredsløbssygdom | Delvist | `cardiology-acs`, `cardiology-shock` B, `cardiology-pulmonary-embolism`, `cardiology-aortic-syndromes`, `pharm-antithrombotics` | Afprøv begrundet prioritering og behandlingsrespons ved kredsløbssvigt. |
+| S3.5 | 39 | Vurdere og håndtere hjerte- og kredsløbssygdom | Delvist | `cardiology-acs`, `cardiology-shock` B, `cardiology-pulmonary-embolism`, `cardiology-aortic-syndromes`, `pharm-antithrombotics`, `pharm-nitrates` | Afprøv begrundet prioritering og behandlingsrespons ved kredsløbssvigt. |
 | S3.6 | 39 | Vurdere og håndtere respirationssygdom og allergi | Delvist | `acute-resp-asthma-copd`, `acute-resp-differentials` B, `acute-resp-anaphylaxis`, `acute-resp-failure` | Monitorcase indgår. Kombinér kliniske ændringer og assistance i en praktisk allergiøvelse. |
 | S3.7 | 39 | Vurdere infektion og bryde smitte under behandling | Delvist | `infection-microbes`, `infection-control`, `infection-sepsis`, `infection-meningitis` | Øv skift mellem ren og uren opgave under tidspres. |
 
@@ -295,8 +295,8 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
-| F4.1 | 40 | Begrunde valg ud fra symptomer | Delvist | `pharm-drug-groups`, `pharm-cardiac-targets`, `pharm-pain-sedation`, `pharm-airway-inflammation`, `pharm-diabetes-medicines` | Afprøv flere rimelige muligheder, fravalg og kompetencegrænser mod lokal instruks. |
-| F4.2 | 40 | Sammenholde effekt, bivirkning, interaktion, formulering og kontraindikation | Delvist | `pharm-safe-administration`, `pharm-psychotropics`, `pharm-antithrombotics`, `pharm-diabetes-medicines` | Psykofarmaka er med. Kontrollér bredde mod gældende sortiment og øv ny kombination uden svarmuligheder. |
+| F4.1 | 40 | Begrunde valg ud fra symptomer | Delvist | `pharm-drug-groups`, `pharm-cardiac-targets`, `pharm-pain-sedation`, `pharm-airway-inflammation`, `pharm-diabetes-medicines`, `pharm-fentanyl-naloxone`, `pharm-ketorolac-paracetamol`, `pharm-nitrates`, `pharm-ondansetron` | Afprøv flere rimelige muligheder, fravalg og kompetencegrænser mod lokal instruks. |
+| F4.2 | 40 | Sammenholde effekt, bivirkning, interaktion, formulering og kontraindikation | Delvist | `pharm-safe-administration`, `pharm-psychotropics`, `pharm-antithrombotics`, `pharm-diabetes-medicines`, `pharm-beta-blockers`, `pharm-calcium-blockers`, `pharm-nitrates`, `pharm-benzodiazepines`, `pharm-ketorolac-paracetamol`, `pharm-platelet-therapy`, `pharm-ondansetron` | Vurdér langsom puls ved kombinationen metoprolol og verapamil. Kontrollér bredde mod gældende sortiment og øv ny kombination uden svarmuligheder. |
 | F4.3 | 41 | Bestå skriftlig klinisk opgave | Eksternt | `pharm-safe-administration` | Skolens prøve med hjælpemidler. |
 
 #### Præhospitalt virke 4 · 17293

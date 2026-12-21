@@ -28,6 +28,12 @@ for (const example of ekgRhythmExamples) {
   }
   assert.ok(example.title&&example.context&&example.commonPitfall);
 }
+// The thick strokes on these drawings straddle the three-square threshold.
+for (const id of ["atrial-fibrillation", "first-degree-av-block"]) {
+  const item = ekgRhythmExamples.find(example => example.id === id)!.checks.qrs;
+  assert.match(item.options[item.correct], /tre små tern/i);
+  assert.match(item.explanation, /stregtykkelsen/i);
+}
 const doc=readFileSync("docs/EKG_GUIDED_ANALYSIS.md","utf8");
 const manifest=readFileSync("src/features/ekgTraining/ekgRhythmVisuals.ts","utf8");
 for (const file of readdirSync("assets/ekg/guided")) {

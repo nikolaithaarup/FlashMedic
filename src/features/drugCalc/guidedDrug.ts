@@ -341,7 +341,7 @@ export const drugLessons: GuidedLesson[] = [
       {
         id: "oxygen-check", title: "Regn på en større flaske", body: [],
         check: {
-          kind: "numeric", prompt: "En 5 L flaske viser 140 bar. I øvelsen er reserven 40 bar og flowet konstant på 10 L/min. Hvor mange minutter rækker ilten cirka?",
+          kind: "numeric", prompt: "En iltflaske på 5 L viser 140 bar. I øvelsen er reserven 40 bar og flowet konstant på 10 L/min. Hvor mange minutter rækker ilten cirka?",
           answer: 50, unit: "min", units: ["L", "min", "bar"], decimals: 0,
           explanation: "Efter fradrag af reserven er der 100 bar at regne med. 5 × 100 giver cirka 500 L. Det svarer til 50 minutter ved 10 L/min.",
         },
@@ -389,7 +389,7 @@ export const drugLessons: GuidedLesson[] = [
         id: "errors-start", title: "Lav et overslag først",
         body: [
           "En kollega har regnet 0,6 mg om til 60 µg. Kan det passe?",
-          "En halv mg er 500 µg. Derfor må 0,6 mg være lidt mere end 500 µg. Allerede her kan du se, at noget er galt.",
+          "Et halvt milligram er 500 µg. Derfor må 0,6 mg være lidt mere end 500 µg. Allerede her kan du se, at noget er galt.",
         ],
         drug: { kind: "readings", title: "Kollegaens regnestykke med fejl", rows: [
           ["Udgangspunkt", "0,6 mg"], ["Omregning", "0,6 × 100"], ["Foreslået svar", "60 µg"],

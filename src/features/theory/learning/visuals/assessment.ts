@@ -1,3 +1,8 @@
+import { painAssessment } from "../painMedicines";
+import { neuroAssessment } from "../neuroMedicines";
+import { airwayAssessment } from "../airwayMedicines";
+import { vascularAssessment } from "../vascularMedicines";
+import { metabolicAssessment } from "../metabolicMedicines";
 import type { Scene } from "./types";
 
 // Selected after reading the prompt and answer options. Use the same ID even
@@ -5,6 +10,12 @@ import type { Scene } from "./types";
 // Before submission only show neutral titles, supplied inputs and unmarked images.
 // The teaching caption, alt text and pin labels may contain the answer.
 export const assessmentScenes: Record<string, Scene> = {
+  ...painAssessment,
+  ...neuroAssessment,
+  ...airwayAssessment,
+  ...vascularAssessment,
+  ...metabolicAssessment,
+
   // foundations
   "body-final-laterality": { art: "@body-orientation", title: "Patienten set forfra" },
   "body-final-report": { art: "#body-directions-report", title: "Underarmen og hånden" },
@@ -212,9 +223,65 @@ export const assessmentScenes: Record<string, Scene> = {
   "theory-environment-crush-oral": { art: "#environment-crush-check", title: "Fastklemning af væv" },
 
   // pharmacology
+  "theory-pharm-iv-absorption": { art: "#pharm-psych-form", title: "Udstyr til indgift" },
+  "theory-pharm-metabolite-multi": { art: "@gi-liver", title: "Et organ i stofomsætningen", focus: ["liver"] },
+  "theory-pharm-agonist-classify": { art: "@body-membrane", title: "Cellemembran i snit", focus: ["bilayer"] },
+  "theory-pharm-potency": { art: "#pharm-safety-order", title: "To forskellige præparater" },
+  "theory-pharm-response-multi": { art: "@resp-alveoli", title: "De små luftveje", focus: ["bronchiole"] },
+  "theory-pharm-adr-oral": { art: "#pharm-adr-alpha", title: "Tværsnit af et blodkar" },
+  "theory-pharm-tropic-electric": { art: "@body-membrane", title: "En cellemembran", focus: ["bilayer"] },
+  "theory-pharm-tropic-relax": { art: "#pharm-tropic-relax", title: "Hjertet under fyldning" },
+  "theory-pharm-bb-match": { art: "#pharm-receptor-potency", title: "En receptor i membranen" },
+  "theory-pharm-bb-targets": { art: "@heart-conduction", title: "Elektrisk aktivitet i hjertet", focus: ["sa", "av"] },
+  "theory-pharm-raas-class": { art: "#pharm-safety-order", title: "Medicin fra forskellige grupper" },
+  "theory-pharm-raas-urgent": { art: "#pharm-raas-airway", title: "Mundhulen og de omgivende strukturer" },
+  "theory-pharm-ccb-sequence": { art: "#pharm-adr-alpha", title: "En arterie i tværsnit" },
+  "theory-pharm-ccb-oral": { art: "#pharm-safety-order", title: "Forskellige præparater i samme gruppe" },
+  "theory-pharm-half-accumulation": { art: "#pharm-psych-form", title: "Indgift i flere omgange" },
+  "theory-pharm-half-oral": { art: "#pharm-half-effect", title: "En koncentration over tid" },
+  "theory-pharm-safety-classify": { art: "#pharm-safety-order", title: "Præparater og emballage" },
+  "theory-pharm-document-response": { art: "#pharm-nitrate-check", title: "En måling under forløbet" },
+  "theory-pharm-safety-oral": { art: "@neuro-brain", title: "Centralnervesystemet", focus: ["brainstem"] },
+  "theory-pharm-nitrate-interaction": { art: "#pharm-adr-alpha", title: "Væggen i et blodkar" },
+  "theory-pharm-clotting-classify": { art: "#pharm-platelet-check", title: "Et lille kar efter en skade" },
+  "theory-pharm-sedation-monitoring": { art: "#pharm-pain-observe", title: "De øvre luftveje" },
+  "theory-pharm-clearance-units": { art: "#pharm-psych-form", title: "Udstyr til måling af volumen" },
+  "theory-pharm-vd-meaning": { art: "#pharm-clearance-limits", title: "Koncentration i en blodprøve over tid" },
+  "theory-pharm-cardiac-response": { art: "#pharm-nitrate-check", title: "Kredsløbsvurdering" },
+  "theory-pharm-cardiac-atropine-oral": { art: "#pharm-receptor-potency", title: "En receptor i cellemembranen" },
+  "theory-pharm-fibrinolysis-order": { art: "@clinical-fibrin", title: "Et blodudstryg" },
+  "theory-pharm-fibrin-ongoing-loss": { art: "#pharm-nitrate-check", title: "Kredsløbet under transport" },
+  "theory-pharm-fibrin-mechanism-multi": { art: "#pharm-clot-platelets", title: "Blodets bestanddele" },
+  "theory-pharm-pain-quiet": { art: "@neuro-brain", title: "Hjernen", focus: ["cerebrum"] },
+  "theory-pharm-pain-observation-classify": { art: "#pharm-nitrate-check", title: "Observation af patienten" },
+  "theory-pharm-pain-combination": { art: "#pharm-safety-order", title: "Præparater på medicinlisten" },
+  "theory-pharm-airway-timing": { art: "@resp-lungs", title: "Luftvejene", focus: ["main-bronchi"] },
+  "theory-pharm-airway-allergy-priority": { art: "#pharm-pain-observe", title: "Et snit gennem halsen" },
+  "theory-pharm-airway-oral": { art: "@resp-alveoli", title: "En lille luftvej med lungeblærer", focus: ["bronchiole"] },
+  "theory-pharm-kidney-context": { art: "@renal-kidney", title: "Nyrens blodforsyning", focus: ["renal-artery"] },
+  "theory-pharm-kidney-history": { art: "#pharm-safety-order", title: "Patientens sædvanlige medicin" },
+  "theory-pharm-kidney-oral": { art: "#pharm-nitrate-check", title: "Måling ved patienten" },
+  "theory-pharm-clot-order": { art: "#pharm-platelet-check", title: "En skade i et lille blodkar" },
+  "theory-pharm-clot-inr": { art: "#pharm-clot-inr", title: "En blodprøve til analyse" },
+  "theory-pharm-clot-report": { art: "@neuro-brain", title: "Hjernen set fra siden", focus: ["cerebrum"] },
+  "theory-pharm-diabetes-actions": { art: "@endocrine-pancreas", title: "Bugspytkirtlen i bughulen", focus: ["pancreas"] },
+  "theory-pharm-diabetes-mismatch": { art: "#pharm-diabetes-meal", title: "En insulinpen" },
+  "theory-pharm-psych-targets": { art: "#pharm-receptor-potency", title: "Et udsnit af cellemembranen" },
+  "theory-pharm-psych-priority": { art: "#pharm-psych-nms", title: "Skeletmuskulatur" },
+  "theory-pharm-psych-oral": { art: "#pharm-safety-order", title: "Ny og fast medicin" },
   "theory-pharm-first-pass-order": { art: "@gi-digestive", title: "Et overblik over fordøjelseskanalen" },
   "theory-pharm-route-oral": { art: "#pharm-journey-check", title: "Udstyr til infusion" },
   "theory-pharm-antagonist-oral": { art: "#pharm-receptor-check", title: "En receptor i nærbillede" },
+  "theory-pharm-adr-renin": { art: "@renal-nephron", title: "Et nefron med tilhørende blodkar" },
+  "theory-pharm-adr-feedback": { art: "@neuro-neuron", title: "Nervecellen og dens udløbere" },
+  "theory-pharm-tropic-pair": { art: "@heart-conduction", title: "Hjertets ledningssystem" },
+  "theory-pharm-tropic-oral": { art: "@heart-internal", title: "Hjertets kamre i snit" },
+  "theory-pharm-bb-glucose": { art: "@clinical-insulin", title: "En insulinpen" },
+  "theory-pharm-bb-oral": { art: "@clinical-1055", title: "En bronkie i tværsnit" },
+  "theory-pharm-raas-order": { art: "@endocrine-adrenal", title: "Et snit gennem binyren" },
+  "theory-pharm-raas-oral": { art: "@renal-nephron", title: "Nefronets opbygning" },
+  "theory-pharm-ccb-pair": { art: "@heart-conduction", title: "Impulsens vej gennem hjertet" },
+  "theory-pharm-ccb-observe": { art: "data", title: "Aktuel vurdering", readings: [["Puls", "42/min"], ["Symptom", "Svimmelhed"]] },
   "theory-pharm-half-number": { art: "data", title: "Fra start til sidste måling", readings: [["Ved start", "100 %"], ["Halveringstid", "2 timer"], ["Tid i alt", "6 timer"]] },
   "theory-pharm-half-amount": { art: "chart-bars", title: "Mængden ved tre målinger", readings: [["Først", "80 enheder"], ["Derefter", "40 enheder"], ["Senere", "20 enheder"]] },
   "theory-pharm-volume-number": { art: "@equipment-syringe", title: "En sprøjte til øvelsen", readings: [["Styrke", "3 mg/ml"], ["Mængde", "9 mg"]] },

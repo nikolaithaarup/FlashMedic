@@ -3,9 +3,17 @@ import { learningTopics } from "../src/features/theory/learning/catalogue";
 import { pharmacologySubject } from "../src/features/theory/learning/pharmacologyContent";
 import { accumulationPeaks, mechanisms, type MechanismFrame } from "../src/features/theory/learning/mechanismModels";
 
+import { assessmentScene, scenes } from "../src/features/theory/learning/visuals/catalogue";
+
 // Coverage check: every pharmacology topic features an actual rendered mechanism.
 const referenced = new Set<string>();
 for (const topic of pharmacologySubject.topics) {
+  for (const q of topic.assessment) assert.ok(q.kind === "anatomy" || assessmentScene(q.id), q.id);
+  for (const step of topic.steps) {
+    const scene = scenes[step.id];
+    if (step.check || step.scenario || step.model || step.trace || step.diagram?.mechanism) continue;
+    assert.ok(step.illustration?.focus?.length || scene?.pins?.length || scene?.focus?.length, step.id);
+  }
   const visual = topic.steps.filter(step => step.diagram?.mechanism);
   assert.ok(visual.length, topic.id + " has no interactive mechanism");
   for (const step of visual) {
@@ -24,10 +32,9 @@ for (const [id, model] of Object.entries(mechanisms)) {
     assert.ok(frame.label && frame.takeaway && frame.description, id);
     if (frame.visual.kind === "art") {
       assert.ok(frame.visual.id && frame.visual.caption, id);
-      if (frame.visual.focus) {
-        const {x,y,radius} = frame.visual.focus;
-        assert.ok(x>=0 && x<=100 && y>=0 && y<=100 && radius>0 && radius<=50, id);
-      }
+      assert.ok(frame.visual.focus?.label, frame.visual.id);
+      const {x,y,radius} = frame.visual.focus;
+      assert.ok(x>=0 && x<=100 && y>=0 && y<=100 && radius>0 && radius<=50, id);
     } else assert.equal(id, "accumulation");
   }
   assert.ok(model.frames.some((f, index) => index > 0 && JSON.stringify(f.visual) !== JSON.stringify(model.frames[0].visual)), id + " missing a visual change");

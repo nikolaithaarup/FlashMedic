@@ -1,10 +1,28 @@
 # Farmakologi: interaktive kildebilleder
 
-De 18 explorere i de 14 farmakologiemner bruger nu publicerede anatomiske, kliniske og eksperimentelle molekylære originalbilleder. Det tidligere hjemmelavede geometriske receptor-, transport- og organdiagram er fjernet. Den ene akkumulationskurve er fortsat et beregnet, dimensionsløst undervisningseksempel. Vælg et trin for at sammenligne kilder, fremhæve en struktur eller se en ny forklaring; det er ikke dynamisk molekylær simulering.
+Se [den kliniske kildegennemgang af 21. december 2026](THEORY_CLINICAL_REVIEW_2026-12-21.md) for rettelser, kilder og uafklarede lokale forhold.
 
-De lokale filer, ophav, individuelle licenser og begrænsninger er dokumenteret i [eksterne illustrationer](THEORY_EXTERNAL_ILLUSTRATIONS.md) og de øvrige anatomiregistre. Kilde, licens og forstørrelse er tilgængelige direkte fra hvert billede. Filintegritet valideres med SHA-256. Billeder er ikke facit til billeddiagnostik eller behandlingsvejledning.
+Farmakologi har 30 emner og 187 trin. I 34 af trinene kan eleven skifte mellem billeder i en af de 32 interaktive modeller. De 73 forskellige billedvisninger har hver en navngivet markering. Akkumulationskurven er en beregnet, dimensionsløs model.
 
-Særlige afgrænsninger: PDB 7BVQ er carazolol, ikke metoprolol; 9JEA er M₁ med atropin, ikke hjertets primære M₂; 6HUP er diazepam og GABA, ikke midazolam. Fibrin-SEM er af et kateter, ikke et behandlingsrespons. Andre PDB-komplekser viser den navngivne ligand; forskningskomponenter og forskellige forsøgsbetingelser er ikke en animation af binding. Markeringer er separate UI-lag, ikke ændrede originalfiler. Uafhængig klinisk og pædagogisk gennemgang udestår.
+## Fra virkningssted til patient
+
+- Sammenlign alfa- og betareceptorer i forskellige organer. Følg impulsen fra sinusknuden til AV-knuden og forbind fem hjertevirkninger med lægemidler.
+- Følg en patient efter en stentbehandling. Skeln mellem trombocythæmning og antikoagulation, og genkend tegn på blødning. Forbind virkningen af nitroglycerin med fyldning af hjertet og blodtryk.
+- Sammenlign adrenalin ved anafylaksi og hjertestop. Skeln mellem virkningsvarighed og anslagstid for inhalationsmedicin og mellem bronkodilatation og inflammationshæmning.
+- Vurdér smerter, kontakt og ventilation efter fentanyl. Forklar naloxon, ketorolac, paracetamol og risikoen ved samtidig medicin. Genkend midazolam og diazepam ved kramper. Brug den interaktive EKG-kurve til at finde dele af QT-intervallet ved gennemgang af ondansetron.
+- Skeln mellem at tilføre glukose og at frigive glukose fra leveren. Vurdér samtidig mistanke om thiaminmangel og akut hypoglykæmi. Rækkefølgen kræver særskilt vurdering op mod gældende regional instruks før udgivelse.
+
+Alle 120 afsluttende spørgsmål har et billede, en måling eller en interaktiv figur. Eleven ser en neutral billedtekst før besvarelsen. I anatomispørgsmål vises de mulige svarsteder uden facit. De frivillige billedøvelser i 24 emner træner udpegning, navngivning og sammenkobling uden at ændre emnetestens bedømmelse.
+
+## Billedkilder og afgrænsning
+
+Se [de 80 billedkilder med licens og emne](THEORY_PHARMACOLOGY_ART.md) og [oversigten over eksterne illustrationer](THEORY_EXTERNAL_ILLUSTRATIONS.md). Kilde, licens og forstørrelse er tilgængelige på billedet. SHA-256 bruges til at kontrollere de lokale filer. Markeringerne ligger oven på originalbillederne. Der er genbrugt billeder fra bl.a. Servier Medical Art, RCSB PDB, CDC og National Cancer Institute. De kræver ingen royaltybetaling. Krav om kreditering gælder fortsat efter den enkelte licens.
+
+På en anatomisk tegning viser markeringen et organ eller væv. En ring på en proteinstruktur angiver kun det beskrevne synlige område. PDB 7BVQ viser carazolol, mens 9JEA viser M₁ med atropin og 6HUP viser diazepam med GABA. Eleverne får særskilt forklaret forskellen til henholdsvis metoprolol, hjertets M₂ og midazolam. Fibrinbilledet er et elektronmikroskopisk billede af et koagel på et kateter. Billeder taget under forskellige forsøgsbetingelser kan ikke bruges til at måle en patients behandlingsrespons.
+
+Uafhængig klinisk og pædagogisk gennemgang udestår. Emnerne belyser lægemidler, man kan møde præhospitalt, herunder patientens egen medicin. De fastsætter ingen doser, kompetencer eller lokale instrukser.
+
+Se også [manuskripter til oplæsning](THEORY_NARRATION_MANUSCRIPTS.md).
 
 ## Danske betegnelser
 
