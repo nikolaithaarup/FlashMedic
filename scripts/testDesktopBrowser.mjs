@@ -175,8 +175,14 @@ export async function assertDesktopBrowser(browser, origin) {
     await nav("cases").click();
     const cases = page.getByTestId("patient-cases-screen");
     await cases.getByRole("button", { name: /^Elev\./ }).click();
-    await cases.getByRole("textbox", { name: "Søg i patientcases", exact: true }).fill("Forvirret ved morgenbordet");
-    await cases.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
+    await cases.getByRole("textbox", { name: "Søg i patientcases", exact: true }).fill("Ved morgenbordet");
+    await cases.getByRole("button", { name: "Ved morgenbordet", exact: true }).click();
+    for (const stage of ["MELDING", "ANKOMST"]) {
+      await page.getByTestId("case-briefing").getByText(stage, { exact: true }).waitFor({ state: "visible" });
+      await expectRail(72);
+      assert.equal(await page.getByTestId("case-question").count(), 0);
+      await page.getByTestId("brief-next").click();
+    }
     const caseAnswer = page.getByRole("textbox", { name: "Skriv kort fagligt svar", exact: true });
     await caseAnswer.fill("Blodsukker");
     await expectRail(72);
