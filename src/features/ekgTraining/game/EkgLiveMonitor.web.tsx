@@ -21,6 +21,9 @@ export function EkgLiveMonitor({ rhythmId, seed, paused, compact = false }: Prop
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const elapsedRef = useRef(0);
   const rhythm = getRhythm(rhythmId);
+  // The compact patient-case strip is 132 px tall. Leave room for the pacing
+  // spike superimposed on the QRS without changing the rhythm game or its gain.
+  const caseGain = rhythm.pattern === "paced_ventricular" ? 36 : 56;
   const [displayRate, setDisplayRate] = useState<number | null>(rhythm.baseBpm || null);
 
   useEffect(() => {
@@ -92,6 +95,10 @@ export function EkgLiveMonitor({ rhythmId, seed, paused, compact = false }: Prop
           if (!pulse) {
             // Preserve exact QRS extrema as they move between pixel coordinates.
             for (const beat of visible.beats) {
+              if (compact && beat.kind === "paced") {
+                const spike = beat.time - 0.032;
+                if (spike > start && spike < end) sampleTimes.push(spike);
+              }
               for (const offset of [-0.055, -0.028, -0.012, 0, 0.012, 0.028, 0.055, 0.078]) {
                 const t = beat.time + offset;
                 if (t > start && t < end) sampleTimes.push(t);
@@ -104,7 +111,7 @@ export function EkgLiveMonitor({ rhythmId, seed, paused, compact = false }: Prop
             const t = sampleTimes[i];
             const x = ((t - start) / windowSeconds) * width;
             const amplitude = pulse ? pulseAmplitude(t, visible, rhythm) : ecgAmplitude(t, visible, rhythm);
-            const y = pulse ? 210 - amplitude * 48 : compact ? 73 - amplitude * 56 : 95 - amplitude * 68;
+            const y = pulse ? 210 - amplitude * 48 : compact ? 73 - amplitude * caseGain : 95 - amplitude * 68;
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
           ctx.strokeStyle = pulse ? "#5fb7ff" : "#67efd4";
@@ -149,7 +156,7 @@ export function EkgLiveMonitor({ rhythmId, seed, paused, compact = false }: Prop
     }) : undefined;
     observer?.observe(canvas);
     return () => { observer?.disconnect(); window.cancelAnimationFrame(frame); };
-  }, [rhythm, seed, paused, compact, height, windowSeconds]);
+  }, [rhythm, seed, paused, compact, height, windowSeconds, caseGain]);
 
   return (
     <View style={styles.frame}>
