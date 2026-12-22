@@ -264,8 +264,14 @@ async function run() {
       if (viewport.width === 1280) {
         await page.getByTestId("flash-home-group-core").getByRole("button", { name: /^Patientcases(?:\.|$)/ }).click();
         await page.getByRole("button", { name: /Elev/ }).click();
-        await page.getByRole("textbox").fill("Forvirret ved morgenbordet");
-        await page.getByRole("button", { name: "Forvirret ved morgenbordet", exact: true }).click();
+        await page.getByRole("textbox").fill("Ved morgenbordet");
+        await page.getByRole("button", { name: "Ved morgenbordet", exact: true }).click();
+        for(const label of ["MELDING","ANKOMST"]) {
+          await page.getByTestId("case-briefing").getByText(label,{exact:true}).waitFor();
+          assert.equal(await page.getByTestId("patient-case-defi").count(),0);
+          assert.equal(await page.getByTestId("case-question").count(),0);
+          await page.getByTestId("brief-next").click();
+        }
         await page.getByRole("textbox", { name: "Skriv kort fagligt svar" }).fill("Blodsukker");
         assert.equal(await page.getByText("VITALE VÆRDIER",{exact:true}).count(),0);
         assert.equal(await page.getByText("108/min",{exact:true}).count(),0);
@@ -308,7 +314,7 @@ async function run() {
         });
         await page.goto(origin);
         await page.getByTestId("flash-home-group-core").getByRole("button", { name: /^Patientcases(?:\.|$)/ }).click({ timeout: 30000 });
-        await page.getByRole("button", { name: /Fortsæt case: Forvirret ved morgenbordet/ }).click();
+        await page.getByRole("button", { name: /Fortsæt case: Ved morgenbordet/ }).click();
         await page.getByText(/^2 \/ \d+$/, { exact: true }).waitFor({ state: "visible" });
       }
       console.log("Browser baseline passed:", viewport.width);

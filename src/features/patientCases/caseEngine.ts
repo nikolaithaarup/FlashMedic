@@ -18,7 +18,11 @@ export const levels = ['Elev','Behandler','Paramediciner'] as const;
 export type Level = typeof levels[number];
 export const subjects = ['Anatomi','Fysiologi','Patofysiologi','Sygdomslære','Mikrobiologi','Immunologi','Farmakologi','Endokrinologi','Medicinregning','Klinisk vurdering','Hygiejne','Kommunikation'] as const;
 export type Subject = typeof subjects[number];
-export type PatientCase = { id: string; familyId?: string; edition?: string; title: string; category: string; difficulty: Level; subjects: Subject[]; objectives: string[]; intro: string; vitals: Record<string,string>; steps: Step[]; takeaway: string; sources: {title:string; url:string}[]; status: 'draft' };
+export type PatientCase = {
+  /** No dispatch for stand-alone skills and calculation exercises. */
+  dispatch?: string;
+  review?: {change:string; pending?:string; visual?:string};
+  id: string; familyId?: string; edition?: string; title: string; category: string; difficulty: Level; subjects: Subject[]; objectives: string[]; intro: string; vitals: Record<string,string>; steps: Step[]; takeaway: string; sources: {title:string; url:string}[]; status: 'draft' };
 export type Answer = string | string[] | number | Record<string,string> | null;
 export const parseNumber = (value: string): number | null => {
   const trimmed = value.trim();

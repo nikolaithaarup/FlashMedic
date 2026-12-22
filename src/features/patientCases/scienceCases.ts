@@ -1,4 +1,4 @@
-import { levels, type PatientCase, type Step, type Level, type Subject, type Option } from './caseEngine';
+import { levels, type PatientCase, type Step, type Subject, type Option } from './caseEngine';
 const options=(v:string[]):Option[]=>v.map((text,i)=>({id:String(i),text}));
 // Keep stable answer IDs while varying display order deterministically by prompt.
 function shuffled(v:Option[], seed:string):Option[]{const copy=[...v];let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);for(let i=copy.length-1;i>0;i--){h=Math.imul(h^ (h>>>16),2246822519);const j=(h>>>0)%(i+1);[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
@@ -142,7 +142,39 @@ export const scienceCurriculum=Object.fromEntries(families().flatMap(f=>levels.m
 function build(index=0):PatientCase[]{return families(index).flatMap(f=>levels.map((difficulty,i)=>({id:`${f.id}-${difficulty.toLowerCase()}`,familyId:f.id,title:f.title,category:f.category,intro:f.intro,vitals:f.vitals,difficulty,subjects:f.subjects,objectives:f.objectives[i],steps:f.steps[i],takeaway:f.takeaway,sources:f.sources,status:'draft' as const})));}
 export const scienceCases=build();
 export const scienceMonthlyIds=['science-pe','science-renal','science-calcium'] as const;
+// Reviewed cases retain their staged history, sources and questions. A monthly
+// preset owns the first measurements and just these four calculations.
+export function reviewedScienceCalculation(step: Step, index: number): Step {
+ const n=index%6;
+ if(step.id==='index' && step.kind==='number') return {
+  ...step, prompt:'Beregn shockindeks ud fra monitorens værdier. Divider pulsen med det systoliske blodtryk, og afrund til to decimaler.',
+ };
+ if(step.id==='balance' && step.kind==='number'){
+  const {water,urine}=sciencePresets.renal[n];
+  return {...step,update:'Hjemmeplejen har skrevet gårsdagens væskeindtag og urinmængde ned.',
+   prompt:`I går var indtaget ${water} ml, og urinmængden var ${urine} ml. Beregn indtag minus urin. Husk fortegnet.`,
+   explanation:step.explanation+' Opgørelsen beskriver i går og siger ikke, hvor meget urin der kommer i dag.'};
+ }
+ if(step.id==='map' && step.kind==='scale') return {
+  ...step,prompt:'Estimér MAP ud fra det målte blodtryk. Brug (systolisk + 2 × diastolisk)/3, og afrund til hele mmHg.',
+  explanation:step.explanation+' Estimatet er usikkert ved hurtig puls. Sammenhold det med symptomer og øvrige fund.',
+ };
+ if(step.id==='calcium' && step.kind==='scale') return {
+  ...step,prompt:`I et regneeksempel er ioniseret calcium ${fmt(sciencePresets.calcium[n].ca)} mmol/L. Hvor langt under laboratoriets nedre grænse på 1,15 mmol/L ligger værdien?`,
+ };
+ return step;
+}
+
 export function scienceMonthlyCase(c:PatientCase,index:number,edition:string):PatientCase|undefined{
  if(!scienceMonthlyIds.some(id=>id===c.familyId))return undefined;
- const variant=build(index%6).find(v=>v.id===c.id);return variant?{...c,...variant,steps:c.steps.map(step=>{const dynamic=['index','balance','map','calcium'];if(!dynamic.includes(step.id))return step;const replacement=variant.steps.find(s=>s.id===step.id&&s.kind===step.kind);return replacement??step;}),edition}:undefined;
+ const variant=build(index%6).find(v=>v.id===c.id);
+ if(!variant)return undefined;
+ const steps=c.steps.map(step=>{
+  if(!['index','balance','map','calcium'].includes(step.id))return step;
+  const replacement=variant.steps.find(s=>s.id===step.id&&s.kind===step.kind);
+  if(!replacement)return step;
+  return c.review ? reviewedScienceCalculation(replacement,index) : replacement;
+ });
+ // The legacy path must preserve the exact serialized checkpoint fingerprint.
+ return c.review ? {...c,vitals:variant.vitals,steps,edition} : {...c,...variant,steps,edition};
 }

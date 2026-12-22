@@ -1,3 +1,4 @@
+import {acuteJourney} from './acuteJourney';
 import { scienceCases } from './scienceCases';
 import { microbiologyCases } from './microbiologyCases';
 import {targetedCases} from './targetedCases';
@@ -12,6 +13,9 @@ import { additionalCases } from './additionalCases';
 import { lupCases } from './lupCases';
 import { ecgCases } from './ecgCases';
 import { expandFamilies } from './caseFamilies';
+import {registerPredecessor} from './caseCheckpoint';
+import {ecgJourney} from './ecgJourney';
+import {scienceJourney} from './scienceJourney';
 const opts=(...texts:string[]):Option[]=>texts.map((text,i)=>({id:String(i+1),text}));
 const shock={title:'MSD Manual – Shock',url:'https://www.msdmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock'};
 const cardiac={title:'OpenStax – Cardiac physiology',url:'https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology'};
@@ -47,4 +51,16 @@ const baseCases: PatientCase[]=[
  ...lupCases,
 ];
 
-export const patientCases = [...expandFamilies(baseCases), ...ecgCases, ...scienceCases,...microbiologyCases,...targetedCases].map(evolveCase).map(extendToSix).map(diversifyQuestions).map(addVisualQuestions).map(enrichSubjects).map(addRhythmFollowups);
+const previous = [...expandFamilies(baseCases), ...ecgCases, ...scienceCases,...microbiologyCases,...targetedCases].map(evolveCase).map(extendToSix).map(diversifyQuestions).map(addVisualQuestions).map(enrichSubjects).map(addRhythmFollowups);
+
+// Apply scene edits after the legacy templates and interaction passes. Register
+// the exact predecessor for already-open attempts without rewriting stored data.
+
+export const patientCases=previous.map(original=>{
+ const revised=ecgJourney(original)??scienceJourney(original)??acuteJourney(original);
+ if(!revised)throw new Error("Missing case review for "+original.id);
+ const sources=[...new Map(revised.sources.map(source=>[source.url,source])).values()];
+ const item={...revised,sources};
+ registerPredecessor(item,original);
+ return item;
+});

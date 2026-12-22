@@ -36,7 +36,9 @@ export function monitorReadout(field:MonitorField,value?:string):MonitorReadout 
 }
 // Do not turn a separate comparison ECG into the patient's rhythm.
 export function monitorRhythm(caseId: string, step: Step): RhythmId | undefined {
-  if (step.id === 'mobitz-reference') return undefined;
+  if (step.id === 'mobitz-reference' ||
+      (caseId==='pacing-01' && step.id==='q3') ||
+      (caseId==='trauma-01' && step.id==='compensation-strip')) return undefined;
   return liveRhythmForStep(caseId, step);
 }
 // Only unambiguous positive measured rates can drive schematic waveforms.

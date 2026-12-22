@@ -24,7 +24,7 @@ export function monthlyCase(c:PatientCase,date=new Date()):PatientCase{
   const {hr,s,d,sv}=traumaPresets[n];const co=hr*sv/1000;const bt=`${s}/${d}`;
   const steps=c.steps.map(step=>{
    if(step.id==='findings')return replaceOptions(replaceOptions(step,'92/64',bt),'120/min',`${hr}/min`);
-   if(step.id==='co'&&step.kind==='number')return {...step,answer:co,update:`I en forenklet undervisningsmodel antager vi et slagvolumen på ${sv} ml og puls ${hr}/min.`,explanation:`${hr} × ${sv} / 1000 = ${fmt(co)} L/min. Slagvolumen er antaget, ikke målt.`};
+   if(step.id==='co'&&step.kind==='number')return {...step,answer:co,update:c.review?`Brug en model med et slagvolumen på ${sv} milliliter og mandens målte puls.`:`I en forenklet undervisningsmodel antager vi et slagvolumen på ${sv} ml og puls ${hr}/min.`,explanation:`${hr} × ${sv} / 1000 = ${fmt(co)} L/min. Slagvolumen er antaget, ikke målt.`};
    if(step.id==='map'&&step.kind==='scale')return {...step,answer:map(s,d),explanation:`(${s} + 2 × ${d})/3 ≈ ${map(s,d)} mmHg. MAP er et estimat.`};
    return step;
   });return {...c,edition:key,vitals:{...c.vitals,Puls:`${hr}/min`,BT:`${bt} mmHg`},steps};
@@ -33,8 +33,8 @@ export function monthlyCase(c:PatientCase,date=new Date()):PatientCase{
   const {rf,tv}=respPresets[n];const mv=rf*tv/1000,av=(tv-150)*rf/1000;
   const steps=c.steps.map(step=>{
    if(step.id==='signs')return replaceOptions(step,'30/min',`${rf}/min`);
-   if(step.id==='minute'&&step.kind==='number')return {...step,answer:mv,prompt:`Beregn minutventilationen ved RF ${rf}/min i L/min.`,update:`I en forenklet model antages tidalvolumen at være ${tv} ml.`,explanation:`${rf} × ${tv} / 1000 = ${fmt(mv)} L/min.`};
-   if(step.id==='alveolar'&&step.kind==='scale')return {...step,step:.1,answer:av,explanation:`(${tv} − 150) × ${rf} / 1000 = ${fmt(av)} L/min. Modellen bruger antagede værdier.`};
+   if(step.id==='minute'&&step.kind==='number')return {...step,answer:mv,prompt:c.review?'Beregn hans minutventilation i liter pr. minut ud fra respirationsfrekvensen på monitoren.':`Beregn minutventilationen ved RF ${rf}/min i L/min.`,update:c.review?`Regn med, at han trækker ${tv} milliliter luft ind ved hver vejrtrækning. Det er en antagelse i øvelsen.`:`I en forenklet model antages tidalvolumen at være ${tv} ml.`,explanation:`${rf} × ${tv} / 1000 = ${fmt(mv)} L/min.`};
+   if(step.id==='alveolar'&&step.kind==='scale')return {...step,step:.1,answer:av,...(c.review?{prompt:`Beregn den alveolære ventilation ved samme respirationsfrekvens, et tidalvolumen på ${tv} ml og et dead space på 150 ml.`}:{}),explanation:`(${tv} − 150) × ${rf} / 1000 = ${fmt(av)} L/min. Modellen bruger antagede værdier.`};
    return step;
   });return {...c,edition:key,vitals:{...c.vitals,RF:`${rf}/min`},steps};
  }
@@ -42,7 +42,7 @@ export function monthlyCase(c:PatientCase,date=new Date()):PatientCase{
   const {s,d,hr}=adrenalPresets[n];const bt=`${s}/${d}`;
   const steps=c.steps.map(step=>{
    if(step.id==='pressure')return replaceOptions(replaceOptions(step,'78/46',bt),'118/min',`${hr}/min`);
-   if(step.id==='q4'&&step.kind==='scale')return {...step,prompt:`Estimér MAP fra ${bt} mmHg (SBP + 2 × DBP)/3.`,answer:map(s,d),explanation:`(${s} + 2 × ${d})/3 ≈ ${map(s,d)} mmHg. MAP er et estimat.`};return step;
+   if(step.id==='q4'&&step.kind==='scale')return {...step,prompt:c.review?'Brug det målte blodtryk. Beregn MAP som (systolisk tryk + 2 × diastolisk tryk) / 3 og afrund til hele mmHg.':`Estimér MAP fra ${bt} mmHg (SBP + 2 × DBP)/3.`,answer:map(s,d),explanation:`(${s} + 2 × ${d})/3 ≈ ${map(s,d)} mmHg. MAP er et estimat.`};return step;
   });return {...c,edition:key,vitals:{...c.vitals,BT:`${bt} mmHg`,Puls:`${hr}/min`},steps};
  }
  if(family==='renal-01'){
