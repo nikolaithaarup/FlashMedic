@@ -1,0 +1,57 @@
+import type { LearningSubject, LearningTopic } from "./types";
+
+export type LearningSearchResult = { subject: LearningSubject; topic: LearningTopic };
+
+function normalize(text: string): string {
+  return text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "")
+    .replace(/æ/g, "ae").replace(/ø/g, "o").replace(/ß/g, "ss")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function searchable(text: string) {
+  const normalized = normalize(text);
+  // Treat the full Danish name and acronym as synonyms, including hyphenated spelling.
+  return /\brenin\s+angiotensin(?:\s+(?:og\s+)?aldosteron)?\b/.test(normalized)
+    ? normalized + " raas"
+    : /\braas\b/.test(normalized) ? normalized + " renin angiotensin aldosteron" : normalized;
+}
+
+type SearchField = { text: string; words: Set<string>; weight: number };
+function field(text: string, weight: number): SearchField {
+  const normalized = searchable(text);
+  return { text: normalized, words: new Set(normalized.split(" ")), weight };
+}
+
+export function createLearningSearch(subjects: readonly LearningSubject[]) {
+  // Index only authored learning material, not assessment answers or user data.
+  const index = subjects.flatMap(subject => subject.topics.map(topic => ({
+    subject, topic,
+    fields: [
+      field(topic.title, 20),
+      field(subject.title, 9),
+      field(topic.objective, 7),
+      field(topic.steps.flatMap(step => [step.title, ...(step.terms ?? []).map(term => term.term)]).join(" "), 12),
+      field(topic.steps.flatMap(step => [
+        ...step.body, step.clinical ?? "", step.diagram?.title ?? "",
+        ...(step.diagram?.items ?? []).flatMap(item => [item.label, item.detail]),
+        ...(step.terms ?? []).map(term => term.definition),
+      ]).join(" "), 3),
+    ],
+  })));
+  return (query: string): LearningSearchResult[] => {
+    const phrase = normalize(query);
+    if (phrase.length < 2) return [];
+    const tokens = [...new Set(phrase.split(" "))];
+    return index.flatMap(item => {
+      let score = 0;
+      for (const token of tokens) {
+        const best = Math.max(0, ...item.fields.map(({ words, weight }) => words.has(token)
+          ? weight : token.length >= 3 && [...words].some(word => word.startsWith(token)) ? weight / 2 : 0));
+        if (!best) return [];
+        score += best;
+      }
+      score += item.fields[0].text.includes(phrase) ? 30 : 0;
+      return [{ ...item, score }];
+    }).sort((a, b) => b.score - a.score).map(({ subject, topic }) => ({ subject, topic }));
+  };
+}

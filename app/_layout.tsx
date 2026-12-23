@@ -5,8 +5,9 @@ import {
   ThemeProvider,
 } from "@react-navigation/native";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
+import Head from "expo-router/head";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -19,6 +20,11 @@ export default function RootLayout() {
   return (
     <StatsProvider>
       <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        {Platform.OS === "web" && <Head>
+          <title>FlashMedic</title>
+          <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
+          <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+        </Head>}
         {/* Let expo-router auto-discover whatever exists in /app */}
         <Stack screenOptions={{ headerShown: false }} />
         <PwaManager />

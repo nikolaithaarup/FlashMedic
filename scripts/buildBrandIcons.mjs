@@ -110,22 +110,30 @@ function sample(source, x, y) {
   }
   return [a, rgb];
 }
-function render(source, size, scale) {
+function render(source, size, scale, samples = 1) {
   const rows = Buffer.alloc(size * (size * 4 + 1));
-  const projected = size * scale;
-  const origin = (size - projected) / 2;
+  const aspect = Math.max(source.width, source.height);
+  const projectedWidth = size * scale * (source.width / aspect);
+  const projectedHeight = size * scale * (source.height / aspect);
+  const originX = (size - projectedWidth) / 2;
+  const originY = (size - projectedHeight) / 2;
   for (let y = 0; y < size; y += 1) {
     const row = y * (size * 4 + 1);
     rows[row] = 0;
     for (let x = 0; x < size; x += 1) {
       const dst = row + 1 + 4 * x;
-      const sx = (x + .5 - origin) * source.width / projected - .5;
-      const sy = (y + .5 - origin) * source.height / projected - .5;
       let alpha = 0, rgb = [0, 0, 0];
-      if (sx >= 0 && sx < source.width && sy >= 0 && sy < source.height) {
-        [alpha, rgb] = sample(source, sx, sy);
+      // Supersample small favicons so a thin diagonal stroke cannot disappear.
+      for (let iy = 0; iy < samples; iy += 1) for (let ix = 0; ix < samples; ix += 1) {
+        const sx = (x + (ix + .5) / samples - originX) * source.width / projectedWidth - .5;
+        const sy = (y + (iy + .5) / samples - originY) * source.height / projectedHeight - .5;
+        if (sx < 0 || sx >= source.width || sy < 0 || sy >= source.height) continue;
+        const [a, color] = sample(source, sx, sy);
+        alpha += a;
+        for (let k = 0; k < 3; k += 1) rgb[k] += color[k];
       }
-      for (let k = 0; k < 3; k += 1) rows[dst + k] = Math.round(rgb[k] + background[k] * (1 - alpha));
+      alpha /= samples * samples;
+      for (let k = 0; k < 3; k += 1) rows[dst + k] = Math.round(rgb[k] / (samples * samples) + background[k] * (1 - alpha));
       rows[dst + 3] = 255;
     }
   }
@@ -145,7 +153,10 @@ const outputs = isFlash ? [
   ['public/icons/icon-maskable-512.png', 512, 0.64],
   ['public/icons/apple-touch-icon.png', 180, 0.90],
   ['assets/images/icon.png', 1024, 0.90],
-  ['assets/images/favicon.png', 48, 0.90],
+  // The official trimmed mark is much clearer than the full glow artwork at tab size.
+  ['assets/images/favicon.png', 48, 0.98, 'public/icons/flashmedic-brand-mark.png'],
+  ['public/icons/favicon-16.png', 16, 0.98, 'public/icons/flashmedic-brand-mark.png'],
+  ['public/icons/favicon-32.png', 32, 0.98, 'public/icons/flashmedic-brand-mark.png'],
 ] : [
   ['public/pwa-icon-192.png', 192, 0.90],
   ['public/pwa-icon-512.png', 512, 0.90],
@@ -156,9 +167,10 @@ const outputs = isFlash ? [
   ['assets/favicon.png', 48, 0.90],
 ];
 const cache = new Map();
-for (const [relative, size, scale] of outputs) {
-  const key = size + ':' + scale;
-  if (!cache.has(key)) cache.set(key, render(source, size, scale));
+for (const [relative, size, scale, alternativeArtwork] of outputs) {
+  const artwork = alternativeArtwork ? readPng(resolve(ROOT, alternativeArtwork)) : source;
+  const key = size + ':' + scale + ':' + (alternativeArtwork ?? iconPath);
+  if (!cache.has(key)) cache.set(key, render(artwork, size, scale, alternativeArtwork ? 4 : 1));
   const path = resolve(ROOT, relative);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, cache.get(key));

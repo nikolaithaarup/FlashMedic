@@ -51,25 +51,44 @@ export async function assertDesktopBrowser(browser, origin) {
 
   try {
     await page.goto(origin);
+    assert.equal(await page.title(), "FlashMedic", "Browser tab uses the branded title before sign-in");
+    for (const size of [16, 32]) {
+      const href = `/icons/favicon-${size}.png`;
+      const icon = page.locator(`head link[rel="icon"][sizes="${size}x${size}"][href="${href}"]`);
+      assert.equal(await icon.count(), 1, "Browser tab includes the correctly sized favicon");
+      const response = await page.request.get(origin + href);
+      assert.ok(response.ok(), "Favicon is served by the exported app");
+      const bytes = await response.body();
+      assert.equal(bytes.readUInt32BE(16), size);
+      assert.equal(bytes.readUInt32BE(20), size);
+    }
     await button("Fortsæt som gæst").click({ timeout: 30000 });
+    assert.equal(await page.title(), "FlashMedic", "Browser title survives guest sign-in");
     await expectRail(224);
     for (const id of ["core", "specialised", "challenges"]) {
       await page.getByTestId("flash-home-group-" + id).waitFor({ state: "visible" });
     }
 
     // Branding is centered in the content pane, not in the window including the sidebar.
-    async function expectCenteredBranding() {
-      const body = await page.getByTestId("desktop-shell-body").boundingBox();
-      const brand = await page.getByTestId("desktop-home-brand").boundingBox();
+    async function expectCenteredBranding(isDesktop = true) {
+      const body = isDesktop ? await page.getByTestId("desktop-shell-body").boundingBox() : { x: 0, width: page.viewportSize().width };
+      const lockup = page.getByTestId(isDesktop ? "desktop-home-brand" : "mobile-home-brand");
+      const brand = await lockup.boundingBox();
+      const mark = await lockup.getByTestId("home-brand-icon").boundingBox();
+      const wordmark = await lockup.getByTestId("home-brand-wordmark").boundingBox();
       const tagline = await page.getByTestId("flash-home-tagline").boundingBox();
       const footer = page.getByTestId("home-synapsestudio-footer");
       const part = await footer.getByText("Part of", { exact: true }).boundingBox();
       const logo = await footer.getByRole("link", { name: "Besøg SynapseStudio" }).boundingBox();
-      assert.ok(body && brand && tagline && part && logo);
+      assert.ok(body && brand && mark && wordmark && tagline && part && logo);
       const center = body.x + body.width / 2;
-      for (const [label, x] of [["brand", brand.x + brand.width / 2], ["tagline", tagline.x + tagline.width / 2], ["footer", (part.x + logo.x + logo.width) / 2]]) {
+      for (const [label, box] of Object.entries({ brand, mark, wordmark, tagline, part, logo })) {
+        const x = box.x + box.width / 2;
         assert.ok(Math.abs(center - x) <= 3, label + " must be centered in the content pane: " + x + " vs " + center);
       }
+      // BrandLockup uses a small negative margin to align the transparent artwork.
+      assert.ok(mark.y + mark.height <= wordmark.y + 5, "Infinity mark must be above the wordmark");
+      assert.ok(part.y + part.height <= logo.y + 1, "Part of must be above the studio logo");
     }
     await expectCenteredBranding();
     for (const [id, label] of [["theory","FAGLIG TRÆNING"],["ekg","SPECIALISERET TRÆNING"]]) {
@@ -80,6 +99,13 @@ export async function assertDesktopBrowser(browser, origin) {
 
     // Both pointer hover and keyboard focus reveal compact destination labels.
     await toggle.click();
+    await expectRail(72);
+    await expectCenteredBranding();
+    // The same vertical branding survives the mobile breakpoint and back.
+    await page.setViewportSize(mobile);
+    await rail.waitFor({ state: "hidden" });
+    await expectCenteredBranding(false);
+    await page.setViewportSize(desktop);
     await expectRail(72);
     await expectCenteredBranding();
     await nav("qbank").hover();

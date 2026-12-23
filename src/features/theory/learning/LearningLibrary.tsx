@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Image, Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
 import { Screen, SecondaryButton, SetupDialog, ToolPageHeader } from "../../../ui/primitives";
@@ -13,6 +13,7 @@ import { TheorySelect } from "./TheorySelect";
 import { SlidePanel } from "../../../ui/SlidePanel";
 import { NARRATION_PREVIEW_ENABLED } from "../availability";
 import { lessonPlaybackUrl } from "../narration/batchPreview";
+import { createLearningSearch } from "./search";
 
 type Area = LearningSubject["area"] | "all";
 type Level = LearningTopic["level"] | "all";
@@ -22,12 +23,17 @@ type Props = { subject?: LearningSubject; navigate: (route: LearningRoute, repla
 const areas = [...new Set(learningSubjects.map(item => item.area))];
 const areaOptions = [{ value: "all" as const, label: "Alle fag" }, ...areas.map(value => ({ value, label: value }))];
 const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlaybackUrl(id));
+const searchTopics = createLearningSearch(learningSubjects);
+const searchPageSize = 20;
 const entries = learningSubjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic })));
 
 export function LearningLibrary({ subject, navigate, learning, onBack, position, onPosition }: Props) {
   const windowSize = useWindowDimensions();
   const [layout, setLayout] = useState<{ width: number; height: number } | null>(null);
-  const [dialog, setDialog] = useState<"info" | "bookmarks" | "practice" | "credits" | null>(null);
+  const [dialog, setDialog] = useState<"info" | "bookmarks" | "practice" | "credits" | "search" | null>(null);
+  const [query, setQuery] = useState("");
+  const [searchLimit, setSearchLimit] = useState(searchPageSize);
+  const results = useMemo(() => dialog === "search" ? searchTopics(query) : [], [dialog, query]);
   const [linkError, setLinkError] = useState(false);
   const scroll = useRef<ScrollView>(null);
   const width = layout?.width ?? windowSize.width - 32;
@@ -63,6 +69,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
     const matching = inSubject.topics.filter(topic => level === "all" || topic.level === level);
     const offset = Math.max(0, matching.findIndex(topic => topic.id === item.id));
     onPosition({ ...position, topics: { ...position.topics, [inSubject.id]: { level, offset } } });
+    if (dialog === "search") Keyboard.dismiss();
     setDialog(null);
     navigate({ view: "topic", subject: inSubject.id, topic: item.id,
       ...(unfinishedAttempt(saved) ? { assessment: true } : last && !hasNarration(item.id) ? { step: last.id } : {}) });
@@ -136,7 +143,10 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       if (width > 0 && height > 0) setLayout(previous => previous?.width === width && previous.height === height ? previous : { width, height });
     }}>
       <ScrollView testID="learning-library-scroll" ref={scroll} style={s.scroll} contentContainerStyle={[s.page, height < 600 && s.compactPage]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>
-        <ToolPageHeader compact title={subject?.title ?? "Faglig teori"} onBack={onBack} backLabel={subject ? "Til alle fag" : "Til forsiden"} action={<Pressable accessibilityRole="button" accessibilityLabel={subject ? "Om faget" : "Om faglig teori"} testID="learning-library-info" onPress={() => setDialog("info")} style={s.icon}><Feather name="info" size={21} color={C.accent.focus} /></Pressable>} />
+        <ToolPageHeader compact title={subject?.title ?? "Faglig teori"} onBack={onBack} backLabel={subject ? "Til alle fag" : "Til forsiden"} action={<View style={s.headerActions}>
+          {!subject && <Pressable accessibilityRole="button" accessibilityLabel="Søg i faglig teori" testID="learning-library-search" onPress={() => { setQuery(""); setSearchLimit(searchPageSize); setDialog("search"); }} style={s.icon}><Feather name="search" size={22} color={C.accent.focus} /></Pressable>}
+          <Pressable accessibilityRole="button" accessibilityLabel={subject ? "Om faget" : "Om faglig teori"} testID="learning-library-info" onPress={() => setDialog("info")} style={s.icon}><Feather name="info" size={21} color={C.accent.focus} /></Pressable>
+        </View>} />
         {status === "error" && <View style={s.notice}><Text style={s.body}>Din fremgang kunne ikke indlæses. De gemte data er bevaret. Du kan læse videre, men nye resultater kan ikke gemmes endnu.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
         {canResume && <Pressable accessibilityRole="button" testID="learning-resume" accessibilityLabel={"Fortsæt: " + lastTopic.title} onPress={() => openTopic(lastTopic, lastSubject)} style={s.resume}>
           <Feather name="play-circle" size={23} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTSÆT</Text><Text style={s.rowTitle}>{lastTopic.title}</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus} />
@@ -165,9 +175,18 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       </ScrollView>
     </View>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
-      title={dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
+      title={dialog === "search" ? "Søg i faglig teori" : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
       testID="learning-library-dialog">
-      {dialog === "bookmarks" || dialog === "practice" ? (dialog === "bookmarks" ? bookmarks : needsPractice).map(item => topicRow(item.topic, item.subject, true)) : dialog === "credits" ? <>
+      {dialog === "search" ? <>
+        <View style={s.searchField}><Feather name="search" size={19} color={C.accent.focus} />
+          <TextInput testID="learning-search-input" accessibilityLabel="Søg efter fag, emner eller begreber" autoFocus autoCorrect={false} autoCapitalize="none" returnKeyType="search" placeholder="Fx RAAS, EKG eller nyrefunktion" placeholderTextColor={C.text.secondary}
+            value={query} onChangeText={value => { setQuery(value); setSearchLimit(searchPageSize); }} style={s.searchInput} />
+          {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Ryd søgning" onPress={() => { setQuery(""); setSearchLimit(searchPageSize); }} style={s.icon}><Feather name="x" size={19} color={C.accent.focus} /></Pressable>}
+        </View>
+        <Text accessibilityLiveRegion="polite" style={s.meta}>{query.trim().length < 2 ? "Søg på tværs af alle fag og lektioner." : results.length === 0 ? "Ingen emner fundet. Prøv et andet søgeord." : results.length + " emner fundet (viser " + Math.min(searchLimit, results.length) + ")"}</Text>
+        <View testID="learning-search-results">{results.slice(0, searchLimit).map(item => topicRow(item.topic, item.subject, true))}</View>
+        {searchLimit < results.length && <SecondaryButton label="Vis flere emner" onPress={() => setSearchLimit(value => value + searchPageSize)} />}
+      </> : dialog === "bookmarks" || dialog === "practice" ? (dialog === "bookmarks" ? bookmarks : needsPractice).map(item => topicRow(item.topic, item.subject, true)) : dialog === "credits" ? <>
         {[...new Set(learningSubjects.map(item => item.illustration))].map(id => {
           const { attribution: credit } = illustrations[id];
           return <View key={id} style={s.notice}><Text style={s.body}>{credit.title} · {credit.creator}</Text><Text style={s.meta}>{credit.license} · {credit.changes}</Text>
@@ -189,6 +208,9 @@ const s = StyleSheet.create({
   page: { width: "100%", maxWidth: 1040, alignSelf: "center", gap: 8, paddingBottom: 8 }, compactPage: { gap: 6, paddingBottom: 4 }, grow: { flex: 1, minWidth: 0 },
   eyebrow: { color: C.accent.focus, fontSize: 10, fontWeight: "700", lineHeight: 14, letterSpacing: .5 },
   body: { color: "#BCCCD5", fontSize: 15, lineHeight: 22 }, meta: { color: "#A8BDC9", fontSize: 12, lineHeight: 17 },
+  headerActions: { flexDirection: "row", alignItems: "center" },
+  searchField: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.border.default, borderRadius: Radii.control, paddingLeft: 12, minHeight: 48 },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 48, paddingVertical: 8, paddingRight: 8, color: C.text.primary, fontSize: 16 },
   toolbar: { width: "100%", maxWidth: 540, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 38 },
   count: { color: "#A8BDC9", fontSize: 12, lineHeight: 17, flexShrink: 0 }, category: { color: "#A8BDC9", fontSize: 14, lineHeight: 20 },
   list: { gap: 0 }, columns: { flexDirection: "row", flexWrap: "wrap", columnGap: "4%" },

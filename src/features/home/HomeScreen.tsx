@@ -182,10 +182,7 @@ export default function HomeScreen({
             />
           )}
           <View style={[styles.hero, desktop && styles.desktopHero]}>
-            {desktop ? <View accessible accessibilityLabel="FlashMedic" testID="desktop-home-brand" style={styles.desktopBrand}>
-              <Image testID="home-brand-icon" accessibilityElementsHidden resizeMode="cover" source={require("../../../assets/synapse-icon.png")} style={styles.desktopMark} />
-              <Image accessibilityElementsHidden resizeMode="contain" source={require("../../../public/icons/flashmedic-wordmark-trim.png")} style={styles.desktopWordmark} />
-            </View> : <BrandLockup compact={isPhone} />}
+            <BrandLockup compact={isPhone} testID={desktop ? "desktop-home-brand" : "mobile-home-brand"} />
             <Text testID="flash-home-tagline" style={[styles.tagline, desktop && styles.desktopTagline]}>
               Korte øvelser. Skarpere faglighed.
             </Text>
@@ -276,12 +273,12 @@ export default function HomeScreen({
               accessibilityLabel="Besøg SynapseStudio"
               hitSlop={8}
               onPress={() => { void Linking.openURL("https://synapsestudio.dk"); }}
-              style={({ pressed }) => [styles.studioLink, desktop && styles.desktopStudioLink, pressed && { opacity: 0.75 }]}
+              style={({ pressed }) => [styles.studioLink, pressed && { opacity: 0.75 }]}
             >
               <Image
                 source={require("../../../assets/synapsestudio-logo-white.png")}
                 resizeMode="contain"
-                style={[styles.studioLogo, desktop && styles.desktopStudioLogo]}
+                style={styles.studioLogo}
               />
             </Pressable>
           </View>
@@ -303,17 +300,12 @@ const styles = StyleSheet.create({
   },
   desktopContent: { maxWidth: 1280, paddingTop: Spacing.lg },
   desktopHero: { alignItems: "center", paddingTop: 0, paddingBottom: Spacing.md, marginBottom: Spacing.sm },
-  desktopBrand: { flexDirection: "row", alignItems: "center", gap: Spacing.sm },
-  desktopMark: { width: 64, height: 32 },
-  desktopWordmark: { width: 212, height: 32 },
   desktopTagline: { textAlign: "center", marginTop: Spacing.xs },
   desktopNotice: { alignSelf: "flex-start", maxWidth: 460 },
   desktopColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
   desktopColumn: { flex: 1, minWidth: 0, gap: Spacing.lg },
   desktopGroup: { gap: Spacing.sm },
-  desktopAttribution: { flexDirection: "row", justifyContent: "center", gap: Spacing.sm, marginTop: Spacing.lg },
-  desktopStudioLink: { minWidth: 120 },
-  desktopStudioLogo: { width: 120, height: 32 },
+  desktopAttribution: { marginTop: Spacing.lg },
   adminShortcut: {
     alignSelf: "flex-end",
     maxWidth: "100%",

@@ -34,6 +34,16 @@ assert(manifest.short_name === "FlashMedic", "PWA short name is missing or incor
 assert(manifest.display === "standalone", "PWA display mode must be standalone.");
 assert(manifest.start_url === "/" && manifest.scope === "/", "PWA start URL and scope must be root-relative.");
 
+const rootLayout = readFileSync(path.join(projectRoot, "app", "_layout.tsx"), "utf8");
+assert(rootLayout.includes("<title>FlashMedic</title>"), "The browser tab must use the FlashMedic title.");
+for (const size of [16, 32]) {
+  const name = `favicon-${size}.png`;
+  const dimensions = pngDimensions(path.join(projectRoot, "public", "icons", name));
+  assert(dimensions.width === size && dimensions.height === size, `Invalid favicon size: ${name}.`);
+  assert(rootLayout.includes(`href="/icons/${name}"`), `Missing browser favicon link: ${name}.`);
+}
+
+
 for (const icon of manifest.icons ?? []) {
   const source = icon.src;
   if (!source || !source.startsWith("/icons/")) {

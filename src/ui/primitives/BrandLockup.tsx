@@ -7,12 +7,13 @@ const wordmark = require("../../../public/icons/flashmedic-wordmark-trim.png");
 
 type BrandLockupProps = {
   compact?: boolean;
+  testID?: string;
   style?: ViewStyle | ViewStyle[];
 };
 
-export function BrandLockup({ compact = false, style }: BrandLockupProps) {
+export function BrandLockup({ compact = false, testID, style }: BrandLockupProps) {
   return (
-    <View accessible accessibilityLabel="FlashMedic" style={[styles.container, style]}>
+    <View accessible accessibilityLabel="FlashMedic" testID={testID} style={[styles.container, style]}>
       <Image
         testID="home-brand-icon"
         accessibilityElementsHidden
@@ -21,6 +22,7 @@ export function BrandLockup({ compact = false, style }: BrandLockupProps) {
         style={compact ? styles.markCompact : styles.mark}
       />
       <Image
+        testID="home-brand-wordmark"
         accessibilityElementsHidden
         resizeMode="contain"
         source={wordmark}
