@@ -59,6 +59,7 @@ import { lessonQuery, moduleLessonFromHash, routeLesson } from "../src/features/
 import type { GuidedLesson } from "../src/features/guidedModules/types";
 import { DrugCalcPracticeScreen } from "../src/features/drugCalc/DrugCalcPracticeScreen";
 import { DrugCalcTheoryScreen } from "../src/features/drugCalc/DrugCalcTheoryScreen";
+import { AuscultationScreen } from "../src/features/auscultation/AuscultationScreen";
 import { EkgImageDrillScreen } from "../src/features/ekgTraining/EkgImageDrillScreen";
 import { EkgIntroScreen } from "../src/features/ekgTraining/EkgIntroScreen";
 import { EkgTrainingHomeScreen } from "../src/features/ekgTraining/EkgTrainingHomeScreen";
@@ -122,6 +123,8 @@ type Screen =
   | "weeklyMatch"
   | "weeklyWord"
   | "contact"
+  | "auscultation" | "auscultationLearn" | "auscultationPractice"
+  | "auscultationLibrary" | "auscultationScope" | "auscultationCredits"
   | "ekgTrainingHome"
   | "ekgIntro"
   | "ekgRhythmTrainer"
@@ -159,6 +162,12 @@ const SCREEN_PATHS: Record<Screen, string> = {
   weeklyMatch: "/#/weekly/match",
   weeklyWord: "/#/weekly/word",
   contact: "/#/contact",
+  auscultation: "/#/auskultation",
+  auscultationLearn: "/#/auskultation/teori",
+  auscultationPractice: "/#/auskultation/traening",
+  auscultationLibrary: "/#/auskultation/opslag",
+  auscultationScope: "/#/auskultation/stetoskop",
+  auscultationCredits: "/#/auskultation/kilder",
   ekgTrainingHome: "/#/ekg",
   ekgIntro: "/#/ekg/intro",
   ekgRhythmTrainer: "/#/ekg/rhythm",
@@ -184,11 +193,12 @@ const SCREEN_PATHS: Record<Screen, string> = {
 
 const DESKTOP_ROUTES: Record<DesktopDestination, Screen> = {
   home: "home", theory: "theory", flashcards: "flashcardsHome", qbank: "questionBank",
-  cases: "patientCases", ekg: "ekgTrainingHome", drug: "drugCalcHome", vgas: "bloodGasTrainingHome",
+  auscultation: "auscultation", cases: "patientCases", ekg: "ekgTrainingHome", drug: "drugCalcHome", vgas: "bloodGasTrainingHome",
   challenges: "weeklyHome", stats: "stats", settings: "profile", contact: "contact",
 };
 function desktopDestination(screen: Screen): DesktopDestination {
   if (["flashcardsHome", "quiz", "examSummary"].includes(screen)) return "flashcards";
+  if (screen.startsWith("auscultation")) return "auscultation";
   if (screen.startsWith("ekg")) return "ekg";
   if (screen.startsWith("bloodGas")) return "vgas";
   if (screen.startsWith("drugCalc")) return "drug";
@@ -1676,6 +1686,13 @@ export default function Index() {
     );
   }
 
+  if (Platform.OS === "web" && trainingOwner && (screen === "auscultation" || screen === "auscultationLearn" ||
+    screen === "auscultationPractice" || screen === "auscultationLibrary" || screen === "auscultationScope" || screen === "auscultationCredits")) {
+    return <AuscultationScreen key={trainingOwner} owner={trainingOwner} view={screen} lesson={moduleLesson}
+      open={openModuleRoute} onBack={() => leaveModule(screen === "auscultation" ? "home" :
+        screen === "auscultationLearn" && moduleLesson ? "auscultationLearn" : "auscultation")} />;
+  }
+
   if (screen === "ekgTrainingHome") {
     return (
       <EkgTrainingHomeScreen
@@ -1750,6 +1767,7 @@ export default function Index() {
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
       onOpenPatientCases={() => setScreen("patientCases")}
       onOpenDrugCalcHome={() => setScreen("drugCalcHome")}
+      onOpenAuscultation={Platform.OS === "web" ? () => setScreen("auscultation") : undefined}
       onOpenEkgTraining={() => setScreen("ekgTrainingHome")}
       onOpenBloodGasTraining={() => setScreen("bloodGasTrainingHome")}
     />

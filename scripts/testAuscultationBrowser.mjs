@@ -1,0 +1,235 @@
+// Run against a local web export, using the same isolated Playwright setup as
+// testBrowserAudit. Reject every non-loopback request, including Firebase.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { mkdir, readFile } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import { createHash } from "node:crypto";
+import { chromium, webkit } from "playwright";
+
+const root = resolve(process.env.AUSCULTATION_BUILD || "dist");
+const inventory = JSON.parse(await readFile("src/features/auscultation/manifest.json", "utf8"));
+const types = { ".mp3": "audio/mpeg", ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
+  ".svg":"image/svg+xml", ".png":"image/png", ".ttf":"font/ttf", ".json":"application/json" };
+const server = createServer(async (req, res) => {
+  try {
+    const path = resolve(root, "." + decodeURIComponent(new URL(req.url, "http://localhost").pathname));
+    if (path !== root && !path.startsWith(root + sep)) return res.writeHead(403).end();
+    const file = path === root ? resolve(root, "index.html") : path;
+    const data = await readFile(file);
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+    const start = range ? Number(range[1]) : 0;
+    const end = range?.[2] ? Math.min(Number(range[2]),data.length - 1) : data.length - 1;
+    if (start > end) return res.writeHead(416).end();
+    res.writeHead(range ? 206 : 200, { "Content-Type": types[extname(file)] ?? "application/octet-stream",
+      "Accept-Ranges": "bytes", "Content-Length": end - start + 1,
+      ...(range ? {"Content-Range": "bytes " + start + "-" + end + "/" + data.length} : {}) });
+    res.end(data.subarray(start, end + 1));
+  } catch { res.writeHead(404).end(); }
+});
+
+async function audit(engine, width, height, origin) {
+  const name = engine.name() + "-" + width;
+  const browser = await engine.launch();
+  const context = await browser.newContext({ viewport: {width, height}, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: "block" });
+  let mode = "normal";
+  await context.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname.endsWith(".mp3")) {
+      if (mode === "missing") return route.fulfill({ status:404 });
+      if (mode === "slow") await new Promise(resolve => setTimeout(resolve, 1100));
+    }
+    await route.continue().catch(() => undefined);
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.setDefaultTimeout(12000);
+  const el = key => page.getByTestId(key);
+  const button = name => page.getByRole("button", { name, exact:true });
+  const shot = async stage => {
+    const size = await page.evaluate(() => [document.documentElement.scrollWidth,innerWidth]);
+    assert.ok(size[0] <= size[1]+1, stage + " overflow");
+    await page.screenshot({path:"artifacts/" + name + "-sound-" + stage + ".png"});
+  };
+  const stopped = () => page.waitForFunction(() => window.testMedia.every(m => m.paused && !m.getAttribute("src")));
+  const audible = () => page.waitForFunction(() => window.testMedia.filter(m => !m.paused && m.currentTime >= .5).length === 1);
+  // Safari and Chromium dispatch timeupdate at different intervals. Wait for
+  // both the real media clock and the app's acknowledgement of this site.
+  const listen = async point => {
+    await el("point-" + point).click();
+    await audible();
+    await page.waitForFunction(id => document.querySelector('[data-testid="point-' + id + '"]')
+      ?.getAttribute("aria-label")?.includes("aflyttet"), point);
+  };
+  // Observe real elements. No stub clocks, decoded media or play promises.
+  await page.addInitScript(() => {
+    window.testMedia = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function() {
+      if (this.src.includes("/auscultation/") && !window.testMedia.includes(this)) window.testMedia.push(this);
+      return play.call(this);
+    };
+  });
+  try {
+    await page.goto(origin);
+    await button("Fortsæt som gæst").click({timeout:30000});
+    await el("flash-home-group-specialised").getByRole("button", {name:/Auskultationstræner/}).click();
+    await el("sound-home").waitFor();
+    await shot("home");
+    await el("open-scope").click();
+    await el("point-front0").click();
+    await audible();
+    await el("point-front1").click();
+    await audible();
+    assert.equal(await page.evaluate(() => window.testMedia.filter(m => m.getAttribute("src")).length), 1);
+    await shot("front");
+    await el("aspect-back").click();
+    await stopped();
+    await el("point-back5").click();
+    await audible();
+    await shot("back");
+    await el("aspect-heart").click();
+    await el("point-mitral").click();
+    await audible();
+    await shot("heart");
+    await page.goBack();
+    await el("sound-home").waitFor();
+    await stopped();
+    await el("open-lessons").click();
+    await el("sound-lesson-1").click();
+    await el("module-step-aus-normal").waitFor();
+    await el("sound-toggle").click();
+    await audible();
+    await shot("theory");
+    await el("module-next").click();
+    await el("module-step-aus-wheeze").waitFor();
+    await stopped();
+    await page.waitForFunction(() => !document.querySelector("[data-slide-snapshot]"));
+    await page.reload();
+    await el("module-step-aus-wheeze").waitFor({timeout:30000});
+    await el("module-exit").click();
+    await el("sound-lessons").waitFor();
+    await button("Tilbage").click();
+    await el("sound-home").waitFor();
+    await el("sound-practice").click();
+    await el("mode-mixed").click();
+    await el("sound-advanced").click();
+    await el("sound-start").click();
+    await el("sound-task").waitFor();
+    assert.equal(await el("sound-feedback").count(), 0);
+    assert.ok(await el("sound-confirm").isDisabled());
+    mode = "missing";
+    await el("sound-toggle").click();
+    await page.getByText(/Lyden kunne ikke/).waitFor();
+    assert.ok(await el("sound-confirm").isDisabled());
+    mode = "slow";
+    await el("sound-toggle").click();
+    await page.getByText(/Henter lyd/).waitFor();
+    await audible();
+    mode = "normal";
+    await page.evaluate(() => window.testMedia.at(-1).pause());
+    await page.getByText(/Afspilningen blev afbrudt/).waitFor();
+    await stopped();
+    const urls = [];
+    for (let i=0; i<6; i++) {
+      await el("sound-toggle").click();
+      await audible();
+      urls.push(await page.evaluate(() => window.testMedia.at(-1).src));
+      if (!i) await shot("quiz");
+      await page.waitForFunction(() => !document.querySelector('[data-testid="sound-option-0"]')?.disabled);
+      await el("sound-option-0").click();
+      await el("sound-confirm").click();
+      await el("sound-feedback").waitFor();
+      if (!i) await shot("answer");
+      await el("sound-confirm").click();
+      await stopped();
+    }
+    assert.equal(new Set(urls).size,6);
+    await el("sound-result").waitFor();
+    await page.goBack();
+    await el("sound-accuracy").filter({hasText:/af 6 rigtige/}).waitFor();
+    await el("open-scope").click();
+    for (const [index, points, answer] of [
+      [0, ["front0", "front1"], /Pibelyde på begge sider/],
+      [1, ["front0", "front1", "front4", "front5"], /Grove krepitationer basalt/],
+    ]) {
+      await el("scenario-" + index).click();
+      for (const point of points) {
+        await listen(point);
+      }
+      await button("Gå til vurdering").click();
+      await stopped();
+      await page.getByRole("button", {name:answer}).click();
+      await button("Tjek svar").click();
+      await page.getByText("Korrekt", {exact:true}).waitFor();
+      await button("Tilbage til scenarier").last().click();
+    }
+    await el("scenario-2").click();
+    await shot("case");
+    for (const point of ["aortic","pulmonary","tricuspid","mitral"]) {
+      await listen(point);
+    }
+    await button("Gå til vurdering").click();
+    await stopped();
+    await page.getByRole("button", {name:/I systolen øverst/}).click();
+    await button("Tjek svar").click();
+    await page.getByText(/Besvimelse ved anstrengelse/).waitFor();
+    await button("Tilbage til scenarier").last().click();
+    await page.goBack();
+    await el("open-reference").click();
+    await button("Normal respirationslyd. Vis").click();
+    await el("sound-toggle").click();
+    await audible();
+    await button("Normal respirationslyd. Skjul").click();
+    await stopped();
+    if (width >= 1100) {
+      await el("desktop-nav-ekg").click();
+      await el("ekg-training-screen").waitFor();
+      await el("desktop-nav-auscultation").click();
+      await el("sound-home").waitFor();
+    }
+    // Validate every distributed file with the real browser codec. Decode
+    // sequentially to bound memory and keep missing/slow tests isolated.
+    const decoded = await page.evaluate(async list => {
+      const audio = new AudioContext();
+      const durations = [];
+      try {
+        for (const name of list) {
+          const res = await fetch("/auscultation/v1/" + name + ".mp3");
+          const buffer = await audio.decodeAudioData(await res.arrayBuffer());
+          durations.push(buffer.duration);
+        }
+      } finally { await audio.close(); }
+      return durations;
+    }, inventory.map(c => c.id));
+    decoded.forEach((value,i) => assert.ok(Math.abs(value - inventory[i].end + inventory[i].start) < .17, inventory[i].id));
+    assert.deepEqual(errors, []);
+    console.log("PASS", name, "navigation, clips, interruption, recovery, reload, six answers, all scenarios and all MP3 durations");
+  } catch (error) {
+    await shot("failure").catch(() => {});
+    console.error(name, page.url(), errors, (await page.locator("body").innerText().catch(() => "unavailable")).slice(-800));
+    throw error;
+  } finally { await browser.close(); }
+}
+
+const files = await Promise.all(inventory.map(async item => {
+  const data = await readFile(resolve(root,"auscultation/v1", item.id + ".mp3"));
+  assert.equal(createHash("sha256").update(data).digest("hex"), item.sha256);
+  assert.ok(item.original && item.annotation && item.end > item.start && item.license === "CC BY 4.0");
+  assert.equal(item.peaks.length,72);
+  return item.sha256;
+}));
+assert.equal(new Set(files).size, inventory.length);
+assert.ok(!(await readFile(resolve(root,"sw.js"),"utf8")).includes("/auscultation/v1/"));
+console.log("PASS", files.length, "checksums, metadata and offline exclusions");
+await mkdir("artifacts", { recursive: true });
+await new Promise(ok => server.listen(0,"127.0.0.1",ok));
+const origin = "http://127.0.0.1:" + server.address().port;
+try {
+  const results = await Promise.allSettled([[chromium,1280,800],[webkit,390,844],[chromium,320,640]]
+    .filter(([engine, width]) => !process.argv[2] || process.argv[2] === String(width))
+    .map(([engine, width, height]) => audit(engine, width, height, origin)));
+  for (const result of results) if (result.status === "rejected") { console.error(result.reason); process.exitCode = 1; }
+} finally { server.close(); }
