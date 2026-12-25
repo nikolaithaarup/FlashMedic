@@ -6,8 +6,10 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { chromium, webkit } from "playwright";
+import { require as tsRequire } from "tsx/cjs/api";
 
 const root = resolve(process.env.AUSCULTATION_BUILD || "dist");
+const { auscultationLessons: lessons } = tsRequire(resolve("src/features/auscultation/lessons.ts"), import.meta.url);
 const inventory = JSON.parse(await readFile("src/features/auscultation/manifest.json", "utf8"));
 const types = { ".mp3": "audio/mpeg", ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
   ".svg":"image/svg+xml", ".png":"image/png", ".ttf":"font/ttf", ".json":"application/json" };
@@ -98,19 +100,52 @@ async function audit(engine, width, height, origin) {
     await el("sound-home").waitFor();
     await stopped();
     await el("open-lessons").click();
-    await el("sound-lesson-1").click();
-    await el("module-step-aus-normal").waitFor();
-    await el("sound-toggle").click();
-    await audible();
-    await shot("theory");
-    await el("module-next").click();
-    await el("module-step-aus-wheeze").waitFor();
-    await stopped();
-    await page.waitForFunction(() => !document.querySelector("[data-slide-snapshot]"));
-    await page.reload();
-    await el("module-step-aus-wheeze").waitFor({timeout:30000});
+    await el("sound-lesson-0").click();
+    for (const [index, lesson] of lessons.entries()) {
+      for (const { id, check } of lesson.steps) {
+        const step = el("module-step-" + id);
+        await step.waitFor();
+        await page.waitForFunction(() => !document.querySelector("[data-slide-snapshot]"));
+        if (id === "aus-wheeze") {
+          await page.reload();
+          await step.waitFor({ timeout: 30000 });
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), id + " overflow");
+        if (await step.getByTestId("sound-toggle").count()) {
+          await el("sound-toggle").click();
+          await audible();
+          if (id === "aus-normal") await shot("theory");
+          if (id === "aus-extra" || id === "aus-murmur") {
+            const name = id === "aus-extra" ? /^S4 ·/ : /^Diastolisk ·/;
+            await step.getByRole("button", { name }).click();
+            await audible();
+          }
+        }
+        if (check) {
+          if (check.kind === "classify") {
+            for (const [question, answer] of Object.entries(check.correct)) {
+              await el("learning-pair-row-" + question).click();
+              await el("learning-pair-choice-" + answer).click();
+            }
+          } else {
+            for (const key of [check.correct].flat()) {
+              const name = check.options.find(option => option.id === key).text;
+              await step.getByRole(check.kind === "multi" ? "checkbox" : "button", { name, exact: true }).click();
+            }
+          }
+          await el("module-submit").click();
+          await el("learning-feedback").getByText("Korrekt", { exact: true }).waitFor();
+        }
+        await el("module-next").click();
+        await stopped();
+      }
+      await el("module-finish").waitFor();
+      if (index + 1 < lessons.length) await el("module-next-lesson").click();
+    }
     await el("module-exit").click();
     await el("sound-lessons").waitFor();
+    await page.reload();
+    await page.getByText("6 af 6 lektioner gennemført", { exact: true }).waitFor({ timeout: 30000 });
     await button("Tilbage").click();
     await el("sound-home").waitFor();
     await el("sound-practice").click();
@@ -206,7 +241,7 @@ async function audit(engine, width, height, origin) {
     }, inventory.map(c => c.id));
     decoded.forEach((value,i) => assert.ok(Math.abs(value - inventory[i].end + inventory[i].start) < .17, inventory[i].id));
     assert.deepEqual(errors, []);
-    console.log("PASS", name, "navigation, clips, interruption, recovery, reload, six answers, all scenarios and all MP3 durations");
+    console.log("PASS", name, "navigation, all lessons, clips, interruption, recovery, reload, six answers, all scenarios and all MP3 durations");
   } catch (error) {
     await shot("failure").catch(() => {});
     console.error(name, page.url(), errors, (await page.locator("body").innerText().catch(() => "unavailable")).slice(-800));

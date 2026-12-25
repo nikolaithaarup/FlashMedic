@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 const desktop = { width: 1280, height: 800 };
 const mobile = { width: 430, height: 780 };
 const theoryPreview = (process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true" || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true");
-const destinations = ["home", ...(theoryPreview?["theory"]:[]), "flashcards", "qbank", "cases", "ekg", "drug", "vgas", "challenges", "stats", "settings", "contact"];
+const destinations = ["home", ...(theoryPreview?["theory"]:[]), "flashcards", "qbank", "cases", "ekg", "auscultation", "drug", "vgas", "challenges", "stats", "settings", "contact"];
 
 /** Real offline guest UI; the caller owns the server, export and browser. */
 export async function assertDesktopBrowser(browser, origin) {
@@ -118,7 +118,12 @@ export async function assertDesktopBrowser(browser, origin) {
     await nav("ekg").focus();
     await tooltip.getByText("EKG", { exact: true }).waitFor({ state: "visible" });
     await page.keyboard.press("Tab");
+    assert.equal(await nav("auscultation").evaluate(element => element === document.activeElement), true);
+    await tooltip.getByText("Auskultation", { exact: true }).waitFor({ state: "visible" });
+    await page.keyboard.press("Tab");
     assert.equal(await nav("drug").evaluate(element => element === document.activeElement), true, "Compact controls follow the visible module order by keyboard");
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await nav("auscultation").evaluate(element => element === document.activeElement), true);
     await page.keyboard.press("Shift+Tab");
     assert.equal(await nav("ekg").evaluate(element => element === document.activeElement), true);
     await page.keyboard.press("Enter");
