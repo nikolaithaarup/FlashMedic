@@ -74,8 +74,11 @@ export async function assertDesktopBrowser(browser, origin) {
       const body = isDesktop ? await page.getByTestId("desktop-shell-body").boundingBox() : { x: 0, width: page.viewportSize().width };
       const lockup = page.getByTestId(isDesktop ? "desktop-home-brand" : "mobile-home-brand");
       const brand = await lockup.boundingBox();
-      const mark = await lockup.getByTestId("home-brand-icon").boundingBox();
-      const wordmark = await lockup.getByTestId("home-brand-wordmark").boundingBox();
+      // ResizeObserver switches the mobile artwork after the rail disappears.
+      // Measure both boxes in one frame, never across that layout change.
+      const [mark, wordmark] = await lockup.evaluate(element =>
+        ["home-brand-icon", "home-brand-wordmark"].map(id =>
+          element.querySelector('[data-testid="' + id + '"]')?.getBoundingClientRect().toJSON()));
       const tagline = await page.getByTestId("flash-home-tagline").boundingBox();
       const footer = page.getByTestId("home-synapsestudio-footer");
       const part = await footer.getByText("Part of", { exact: true }).boundingBox();
