@@ -62,22 +62,16 @@ export const auscultationLessons: GuidedLesson[] = [
         id: "aus-contact", title: "Læg membranen direkte på huden",
         body: [
           "Forklar undersøgelsen, og lad patienten sidde op, hvis tilstanden tillader det. Blot kun det område, du skal lytte på.",
-          "Hold membranen i ro mellem ribbenene og slangen fri af tøjet. Rengør stetoskopet mellem patienter, og følg de lokale hygiejneinstrukser.",
+          "Hold membranen i ro mellem ribbenene og slangen fri af tøjet. Hold pause ved ubehag. Rengør stetoskopet mellem patienter, og følg de lokale hygiejneinstrukser.",
         ],
       },
       {
         id: "aus-front", title: "Sammenlign i samme højde",
-        body: [
-          "Begynd fortil lige under kravebenene. Lyt til en hel ind- og udånding på hver side, før du går et niveau ned. Husk også siderne under armhulerne.",
-          "Bed om lidt dybere vejrtrækninger gennem munden, hvis patienten kan klare det. Giv plads til pauser ved ubehag.",
-        ],
+        body: ["Start under kravebenene. Lyt til et helt åndedrag på hver side, før du går nedad. Husk at lytte under armene. Bed om dybere vejrtrækning gennem munden, hvis patienten kan."],
       },
       {
         id: "aus-back", title: "Husk lungebaserne",
-        body: [
-          "Lyt mellem og neden for skulderbladene. Undgå selve knoglen, som dæmper lyden. Sammenlign igen fra side til side, helt ned til lungebaserne.",
-          "Kan patienten ikke flyttes forsvarligt, så lyt dér, hvor du kan komme til. Fortæl ved overleveringen, hvilke områder du fik undersøgt.",
-        ],
+        body: ["Lyt mellem og under skulderbladene. Undgå knoglerne. Sammenlign siderne helt ned til lungebaserne. Flyt kun patienten, hvis det er forsvarligt. Fortæl, hvor du har lyttet."],
       },
       {
         id: "aus-contact-check", title: "Når det skratter",
@@ -207,15 +201,13 @@ export const auscultationLessons: GuidedLesson[] = [
     steps: [
       {
         id: "aus-areas", title: "Find de fire lytteområder",
-        body: [
-          "Lyt ved brystbenet i 2. interkostalrum mellem andet og tredje ribben. Aortaområdet ligger på patientens højre side og pulmonalområdet på venstre.",
-          "Følg venstre brystbenskant ned til 4.–5. interkostalrum for trikuspidalområdet. Mitralområdet ligger ved apex, typisk i 5. interkostalrum under midten af venstre kraveben.",
-        ],
+        body: ["I 2. interkostalrum ved brystbenet finder du aortaområdet (A) til højre og pulmonalområdet (P) til venstre. Find trikuspidalområdet (T) længere nede og mitralområdet (M) ved apex."],
       },
       {
         id: "aus-apex", title: "Fra basis til apex",
         body: [
-          "Områderne viser, hvor lyden fra en klap ofte høres tydeligst. Selve klappen kan ligge et andet sted. Begynd med membranen, og følg flere slag i hvert område.",
+          "Lytteområderne viser, hvor klaplydene ofte høres bedst. Selve klappen kan ligge et andet sted. Det 2. interkostalrum er mellemrummet mellem 2. og 3. ribben.",
+          "Lyt ved venstre brystbenskant i 4.–5. interkostalrum (T) og i 5. interkostalrum under midten af venstre kraveben (M). Begynd med membranen, og følg flere slag hvert sted.",
           "Hvis patienten tåler venstre sideleje, kan dybe toner fra venstre hjertekammer træde tydeligere frem ved apex. Brug let tryk med klokken på et traditionelt stetoskop.",
         ],
       },

@@ -130,13 +130,24 @@ async function audit(engine, width, height, origin) {
         const step = el("module-step-" + id);
         await step.waitFor();
         await page.waitForFunction(() => !document.querySelector("[data-slide-snapshot]"));
-        if (["aus-front","aus-areas","aus-contact"].includes(id)) await shot(id);
+        const hasPoints = ["aus-front","aus-back","aus-areas"].includes(id);
+        if (hasPoints) {
+          const points = step.locator('[data-testid^="point-"]');
+          assert.equal(await points.count(), id === "aus-areas" ? 4 : 6);
+          const footer = await el("module-next").boundingBox();
+          const positions = await points.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().bottom));
+          assert.ok(Math.max(...positions) <= footer.y - 6, id + " points should clear the footer " + JSON.stringify({positions, footer}));
+          await shot(id);
+          await points.last().press("Enter");
+          await audible();
+        }
+        if (id === "aus-contact") await shot(id);
         if (id === "aus-wheeze") {
           await page.reload();
           await step.waitFor({ timeout: 30000 });
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), id + " overflow");
-        if (await step.getByTestId("sound-toggle").count()) {
+        if (!hasPoints && await step.getByTestId("sound-toggle").count()) {
           await el("sound-toggle").click();
           await audible();
           if (id === "aus-normal") await shot("theory");
