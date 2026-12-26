@@ -55,6 +55,7 @@ type HomeScreenProps = {
   onOpenFlashcardsHome: () => void;
   onOpenPatientCases: () => void;
   onOpenDrugCalcHome: () => void;
+  onOpenAuscultation?: () => void;
   onOpenEkgTraining: () => void;
   onOpenBloodGasTraining: () => void;
 };
@@ -82,6 +83,7 @@ export default function HomeScreen({
   onOpenFlashcardsHome,
   onOpenPatientCases,
   onOpenDrugCalcHome,
+  onOpenAuscultation,
   onOpenEkgTraining,
   onOpenBloodGasTraining,
 }: HomeScreenProps) {
@@ -97,6 +99,7 @@ export default function HomeScreen({
     ]},
     {id:"specialised",label:"SPECIALISERET TRÆNING",modules:[
       {id:"ekg",title:"EKG-træning",onPress:onOpenEkgTraining,color:ColorTokens.semantic.danger},
+      ...(onOpenAuscultation?[{id:"auscultation",title:"Auskultationstræner",onPress:onOpenAuscultation,color:ColorTokens.accent.focus}]:[]),
       {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
       {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
     ]},
@@ -111,7 +114,7 @@ export default function HomeScreen({
   const [labelWidths, setLabelWidths] = React.useState<Record<string, number>>({});
   const navigationLabels = [
     ...(onOpenTheory?["Faglig teori"]:[]), "Flashcards", "Spørgsmålsbank", "Ugens udfordringer", "Lægemiddelregning",
-    "EKG-træning", "VGAS & CRP", "Patientcases",
+    ...(onOpenAuscultation?["Auskultationstræner"]:[]), "EKG-træning", "VGAS & CRP", "Patientcases",
   ];
   // Measure real label widths rather than estimating from character counts.
   const longestLabel = Math.max(0, ...navigationLabels.map((label) => labelWidths[label] ?? 0));
@@ -139,6 +142,7 @@ export default function HomeScreen({
     flashcards: "Gentag fag og emner",
     "question-bank": "Forklaringer og eksamenstræning",
     cases: "ABCDE og kliniske beslutninger",
+    auscultation: "Lunge- og hjertelyde",
     ekg: "Rytmer og EKG-analyse",
     drug: "Enheder, dosis og infusion",
     vgas: "Blodgas, syre-base og CRP",

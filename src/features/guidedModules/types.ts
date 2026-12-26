@@ -6,6 +6,7 @@ import type { Step } from "../patientCases/caseEngine";
 
 export type ModuleId = "vgas" | "drug";
 export type PracticeTarget =
+  | { label: string; mode: "auscultation"; organ: "lung" | "heart" | "mixed"; related: string[] }
   | { label: string; mode: "values" | "patterns"; related: string[] }
   | { label: string; mode: "drug"; topics: DrugCalcTopic[] };
 

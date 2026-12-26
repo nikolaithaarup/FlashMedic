@@ -32,9 +32,12 @@ type Props = {
   onResult: (correct: boolean) => void;
   round?: Round;
   notice?: React.ReactNode;
+  visualForStep?: (step: GuidedStep) => React.ReactNode;
+  finishActions?: React.ReactNode;
 };
 
-function LessonStep({ lesson, step, wide, answer, submitted, onChange }: {
+function LessonStep({ lesson, step, wide, answer, submitted, onChange, visualForStep }: {
+  visualForStep?: Props["visualForStep"];
   lesson: GuidedLesson; step: GuidedStep; wide: boolean; answer: Answer;
   submitted: boolean; onChange: (answer: Answer) => void;
 }) {
@@ -48,10 +51,10 @@ function LessonStep({ lesson, step, wide, answer, submitted, onChange }: {
   // Fixed examples belong only to the authored lesson. A practice round
   // can change the numbers even if the topic and task type stay the same.
   const scene = lesson.steps.includes(step) ? moduleScenes[step.id] : undefined;
-  const visual = step.gas ? <GasPrintout chart={step.gas} selected={typeof answer === "string" && printout ? answer : undefined}
+  const visual = visualForStep?.(step) ?? (step.gas ? <GasPrintout chart={step.gas} selected={typeof answer === "string" && printout ? answer : undefined}
     onSelect={printout && !submitted ? onChange : undefined} correct={submitted ? printout?.correct : undefined} />
     : step.drug ? <DrugVisual graphic={step.drug} />
-    : scene ? <SceneFigure scene={scene} maxHeight={wide ? 215 : 108} question revealed={submitted} /> : null;
+    : scene ? <SceneFigure scene={scene} maxHeight={wide ? 215 : 108} question revealed={submitted} /> : null);
   const split = wide && !!visual;
   const question = !q ? null : q.kind === "printout" ? <>
     <Text style={s.prompt}>{q.prompt}</Text>
@@ -77,7 +80,7 @@ function LessonStep({ lesson, step, wide, answer, submitted, onChange }: {
   </View>;
 }
 
-export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack, onLearn, onPractice, onRound, onSimulation, onRetry, onResult, round, notice }: Props) {
+export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack, onLearn, onPractice, onRound, onSimulation, onRetry, onResult, round, notice, visualForStep, finishActions }: Props) {
   const { progress, status, save } = learning;
   const { width } = useWindowDimensions();
   const [availableWidth, setAvailableWidth] = useState(width - 32);
@@ -86,7 +89,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
   const steps = round?.steps ?? lesson.steps;
   const [index, setIndex] = useState(() => round?.start ?? resumeIndex(lesson, saved));
   const [results, setResults] = useState(() => saved?.attempts.find(a => a.id === round?.id)?.results ?? []);
-  const backLabel = round && !round.simulation ? "Tilbage til lektionen" : "Tilbage til " + moduleTitle;
+  const backLabel = !steps[index] && finishActions ? "Tilbage til oversigten" : round && !round.simulation ? "Tilbage til lektionen" : "Tilbage til " + moduleTitle;
   const [answer, setAnswer] = useState<Answer>(null);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -159,7 +162,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
         ? <PrimaryButton testID="module-submit" label="Tjek svar" disabled={checkResult(check, answer) === null}
             onPress={advance} style={s.action} />
         : <PrimaryButton testID="module-next" label="Næste trin" onPress={advance} loading={busy} style={s.action} />}
-    </> : <SecondaryButton label={round ? backLabel : "Tilbage til oversigten"} onPress={onBack} style={s.action} />}
+    </> : finishActions ?? <SecondaryButton label={round ? backLabel : "Tilbage til oversigten"} onPress={onBack} style={s.action} />}
   </View>;
 
   return <Screen testID="module-player" width="wide" backgroundVariant="quiet" scroll={false}
@@ -167,28 +170,28 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
     <View style={s.bar}>
       <Pressable accessibilityRole="button" accessibilityLabel={backLabel} testID="module-exit" style={s.back} onPress={onBack}>
         <Feather name="chevron-left" size={22} color={C.accent.focus} />
-        <Text style={s.link}>{round && !round.simulation ? "Tilbage til lektionen" : moduleTitle}</Text>
+        <Text style={s.link}>{!step && finishActions ? "Oversigt" : round && !round.simulation ? "Tilbage til lektionen" : moduleTitle}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Lektionens mål og kilder" style={s.icon} onPress={() => setSources(true)}>
         <Feather name="info" size={20} color={C.accent.focus} />
       </Pressable>
     </View>
-    <View style={s.progressInfo}>
+    {(step || !finishActions) && <><View style={s.progressInfo}>
       <Text style={s.topic}>{lesson.title}</Text>
       <Text style={s.counter}>{step ? (round ? "Opgave " : "Trin ") + count + "/" + total : "Gennemført"}</Text>
     </View>
     <View accessibilityRole="progressbar" accessibilityLabel="Trin i lektionen" accessibilityValue={{ min: 0, now: count, max: total }}
       aria-valuemin={0} aria-valuemax={total} aria-valuenow={count} style={s.segments}>
       {steps.map((item, i) => <View key={item.id} style={[s.segment, i < index && s.done, i === index && s.current]} />)}
-    </View>
+    </View></>}
     <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
       onLayout={event => setAvailableWidth(event.nativeEvent.layout.width)}
       contentContainerStyle={[s.stage, wide && s.desktop]}>
       {notice}
       {step ? <SlidePanel identity={step.id} order={index} scope={lesson.id} testID="module-slide">
-        <LessonStep key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
+        <LessonStep visualForStep={visualForStep} key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
       </SlidePanel> : round ? <RoundSummary round={round} results={results} lesson={lesson} nextLesson={nextLesson}
-        onLearn={onLearn} onPractice={onPractice} onRetry={onRetry} onSimulation={onSimulation} /> : <View style={s.result} testID="module-finish" accessibilityLiveRegion="polite">
+        onLearn={onLearn} onPractice={onPractice} onRetry={onRetry} onSimulation={onSimulation} /> : <View style={[s.result, finishActions ? s.compactResult : undefined]} testID="module-finish" accessibilityLiveRegion="polite">
         <View style={s.finished}>
           <ProgressCircle state="complete" fraction={1} label="Lektion" size={54} />
           <View style={s.column}>
@@ -196,17 +199,23 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
             <Text accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{lesson.title}</Text>
           </View>
         </View>
+        {!finishActions && <>
         <Text style={s.body}>{progressLabel(lesson, saved)} · Prøv tre opgaver om emnet. Du får svar efter hver opgave.</Text>
         <PrimaryButton testID="module-round" label={lesson.practice.label} onPress={onRound} />
         <SecondaryButton testID="module-practice" label={lesson.practice.mode === "drug"
           ? (lesson.id === "drug-parkland" ? "Fri træning · Infusion" : "Fri træning · " + lesson.title)
           : "Fri træning · " + lesson.practice.label} onPress={onPractice} />
-        {nextLesson && <View style={s.onward}>
+        </>}
+        {nextLesson && (finishActions ? <Pressable testID="module-next-lesson" accessibilityRole="button"
+          accessibilityLabel={"Næste lektion · " + nextLesson.title} onPress={() => onLearn(nextLesson)} style={s.back}>
+          <Feather name="arrow-right" size={18} color={C.accent.focus} />
+          <Text style={s.link}>Næste lektion · {nextLesson.title}</Text>
+        </Pressable> : <View style={s.onward}>
           <Text style={s.eyebrow}>NÆSTE LEKTION</Text>
           <Text style={s.prompt}>{nextLesson.title}</Text>
           <SecondaryButton label="Fortsæt til næste lektion" testID="module-next-lesson" onPress={() => onLearn(nextLesson)} />
-        </View>}
-        {!nextLesson && <SecondaryButton testID="module-final" label="Prøv den afsluttende simulation" onPress={onSimulation} />}
+        </View>)}
+        {!finishActions && !nextLesson && <SecondaryButton testID="module-final" label="Prøv den afsluttende simulation" onPress={onSimulation} />}
         <Pressable accessibilityRole="button" testID="module-replay" style={s.back} onPress={() => move(0)}>
           <Feather name="rotate-ccw" size={17} color={C.accent.focus} />
           <Text style={s.link}>Gentag lektionen</Text>
@@ -257,6 +266,7 @@ const s = StyleSheet.create({
     borderColor: C.border.divider, paddingVertical: 10 },
   action: { flex: 1, maxWidth: 520 },
   result: { width: "100%", maxWidth: 580, alignSelf: "center", gap: 18 },
+  compactResult: { gap: 6, marginVertical: "auto" },
   finished: { flexDirection: "row", gap: 15, alignItems: "center" },
   onward: { borderTopWidth: 1, borderColor: C.border.divider, gap: 10, paddingTop: 15 },
   source: { minHeight: 46, justifyContent: "center" },

@@ -18,7 +18,7 @@ import { createLatestNavigationGuard, createNavigationGuardRegistry, type Naviga
 
 export type DesktopDestination =
   | "home" | "theory" | "flashcards" | "qbank" | "cases"
-  | "ekg" | "drug" | "vgas" | "challenges"
+  | "ekg" | "auscultation" | "drug" | "vgas" | "challenges"
   | "stats" | "settings" | "contact";
 
 export type DesktopShellProps = {
@@ -78,6 +78,7 @@ const groups: readonly { id: string; label: string; items: readonly DestinationI
     id: "ekg", label: "Specialiseret træning",
     items: [
       { id: "ekg", label: "EKG", icon: "activity" },
+      { id: "auscultation", label: "Auskultation", icon: "headphones" },
       { id: "drug", label: "Lægemiddelregning", icon: "sliders" },
       { id: "vgas", label: "VGAS & CRP", icon: "droplet" },
     ],
