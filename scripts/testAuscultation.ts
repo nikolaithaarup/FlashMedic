@@ -3,13 +3,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  audioPath, clips, examples, keyForOwner, makeDeck, provenance, score, shuffle, trialFor,
+  audioPath, clips, comparisonFor, examples, keyForOwner, makeDeck, provenance, score, shuffle, trialFor,
 } from "../src/features/auscultation/clips";
 import { findingIds, findings } from "../src/features/auscultation/findings";
 import {
   auscultationLessons as lessons, lessonFigureIds, lessonMaps, lessonSounds,
 } from "../src/features/auscultation/lessons";
 import { pointsFor, readyToAnswer, soundFor } from "../src/features/auscultation/listening";
+import { listenSeconds } from "../src/features/auscultation/listenThresholds";
 import { createPlayer, type Playback } from "../src/features/auscultation/playback";
 import { scenarios } from "../src/features/auscultation/scenarios";
 import { checkResult, courseSummary, moduleProgressKey, resumeIndex } from "../src/features/guidedModules/course";
@@ -222,6 +223,7 @@ class TestAudio extends EventTarget {
   ended = false;
   currentTime = 0;
   duration = 8;
+  played = { length: 1, start: () => 0, end: () => this.currentTime };
   loads = 0;
   play() { this.paused = false; return Promise.resolve(); }
   pause() { this.paused = true; this.emit("pause"); }
@@ -239,9 +241,9 @@ function harness() {
   const heard: string[] = [];
   let media: TestAudio;
   const controller = createPlayer(state => states.push(state), () => media as unknown as HTMLAudioElement, 1000);
-  const start = (id: string, audio = new TestAudio()) => {
+  const start = (id: string, audio = new TestAudio(), threshold = 3) => {
     media = audio;
-    controller.play(id, () => heard.push(id));
+    controller.play(id, () => heard.push(id), threshold);
     return audio;
   };
   return { start, controller, states, heard, last: () => states.at(-1)! };
@@ -270,6 +272,7 @@ test("rapid A → B → A switches ignore stale errors, late clocks and obsolete
   replay.emit("timeupdate", 0.39);
   assert.deepEqual(heard, []);
   replay.emit("timeupdate", 0.4);
+  assert.deepEqual(heard, []);
   replay.emit("timeupdate", 4);
   assert.deepEqual(last(), { status: "playing", fraction: 0.5 });
   replay.emit("ended", 8);
@@ -329,4 +332,50 @@ test("external pause, page interruption, manual stop and lesson disposal release
   d.emit("ended", 8);
   assert.equal(states.length, count);
   assert.deepEqual(heard, []);
+});
+
+test("an uninterrupted representative cycle unlocks each clip once, never a tap, skip, gap or mute", () => {
+  for (const clip of clips) {
+    const target = listenSeconds(clip);
+    assert.ok(target >= 2.4 && target < clip.end - clip.start, clip.id);
+    const { start, heard } = harness();
+    const skipped = start(clip.id, new TestAudio(), target);
+    skipped.emit("seeking", target);
+    skipped.emit("ended", 8);
+    const partial = start(clip.id, new TestAudio(), target);
+    partial.played.end = () => .4;
+    partial.emit("timeupdate", target + 1);
+    const muted = Object.assign(new TestAudio(), { muted: true });
+    start(clip.id, muted, target).emit("volumechange");
+    muted.emit("ended", 8);
+    const real = start(clip.id, new TestAudio(), target);
+    real.emit("playing", .4);
+    real.emit("timeupdate", target - .01);
+    assert.deepEqual(heard, []);
+    real.emit("timeupdate", target);
+    real.emit("timeupdate", target + .05);
+    real.emit("ended", 8);
+    assert.deepEqual(heard, [clip.id]);
+  }
+});
+
+test("comparison pairs use the selected distractor and a real second recording", () => {
+  for (const finding of findingIds) {
+    const alt = comparisonFor(finding);
+    if (finding === "reduced") { assert.equal(alt, undefined); continue; }
+    assert.ok(alt);
+    assert.notEqual(alt.finding, finding);
+    assert.equal(findings[alt.finding].organ, findings[finding].organ);
+    for (const clip of examples(finding).filter(item => item.quiz)) {
+      for (const level of ["advanced", "intro"] as const) {
+        const trial = trialFor(clip, level, "name");
+        for (const choice of trial.choices) {
+          const other = comparisonFor(trial.correct, choice);
+          assert.ok(other);
+          assert.notEqual(other.id, clip.id);
+          if (choice !== trial.correct) assert.equal(other.finding, choice);
+        }
+      }
+    }
+  }
 });

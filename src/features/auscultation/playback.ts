@@ -25,7 +25,7 @@ export function createPlayer(update: (state: Playback) => void, create = () => n
   function interrupt() {
     if (active) stop("interrupted");
   }
-  function play(url: string, heard: () => void) {
+  function play(url: string, heard: () => void, requiredSeconds?: number) {
     release();
     const media = create();
     active = media;
@@ -33,6 +33,18 @@ export function createPlayer(update: (state: Playback) => void, create = () => n
     let lastTime = -1;
     const valid = () => active === media;
     const fail = () => { if (valid()) stop("error"); };
+    const checkListen = () => {
+      if (!valid() || notified || media.seeking || media.muted || media.volume === 0) return;
+      const target = requiredSeconds ?? media.duration;
+      if (!Number.isFinite(target) || target <= 0 || media.currentTime < target) return;
+      // Check the uninterrupted prefix of this element's played ranges. Seeking
+      // past an unheard portion, waiting for data or replaying a fragment cannot
+      // contribute elapsed time. The 50 ms tolerance covers decoder startup.
+      const played = media.played;
+      if (!played?.length || played.start(0) > 0.05 || played.end(0) < target) return;
+      notified = true;
+      heard();
+    };
     const pending = () => {
       if (!valid()) return;
       clearTimeout(timer);
@@ -47,20 +59,20 @@ export function createPlayer(update: (state: Playback) => void, create = () => n
       timer = setTimeout(fail, timeout);
       const fraction = Number.isFinite(media.duration) && media.duration > 0 ? media.currentTime / media.duration : 0;
       update({ status: "playing", fraction: Math.min(1, fraction) });
-      // A load request, network error or instantaneous tap is not a listen.
-      if (!notified && media.currentTime >= 0.4) {
-        notified = true;
-        heard();
-      }
+      checkListen();
     };
     media.addEventListener("playing", tick);
     media.addEventListener("timeupdate", tick);
     media.addEventListener("waiting", pending);
     media.addEventListener("error", fail);
+    media.addEventListener("seeking", () => { if (valid()) interrupt(); });
+    media.addEventListener("volumechange", () => {
+      if (valid() && (media.muted || media.volume === 0)) interrupt();
+    });
     media.addEventListener("pause", () => { if (valid() && !media.ended) interrupt(); });
     media.addEventListener("ended", () => {
       if (!valid()) return;
-      if (!notified && media.currentTime >= 0.4) heard();
+      checkListen();
       if (valid()) stop("ended");
     });
     pending();

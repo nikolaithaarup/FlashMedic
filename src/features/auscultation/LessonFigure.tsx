@@ -7,21 +7,64 @@ import { ColorTokens as C } from "../../../constants/theme";
 const gold = "#FFD481";
 
 function ContactGraphic() {
-  return <View style={s.figure} accessible accessibilityRole="image"
-    accessibilityLabel="Tværsnit af brystvæggen. Membranen ligger fladt på huden over mellemrummet mellem to ribben.">
-    <View style={s.wall}>
-      <View style={s.stem} />
-      <View style={s.head} />
-      <View style={s.membrane} />
-      <View style={s.skin}><Text style={s.annotation}>Hud</Text></View>
-      <View style={s.ribs}>
-        <Text style={[s.annotation, s.rib]}>Ribben</Text>
-        <View style={s.guide} />
-        <Text style={[s.annotation, s.rib]}>Ribben</Text>
-      </View>
-      <Text style={s.lung}>Lunge</Text>
-    </View>
-    <Text style={s.note}>Tværsnit · Membranen er markeret med gult</Text>
+  // Longitudinal section through one intercostal space. The diaphragm
+  // rests on bare skin. Neither the spacing nor the depth is to scale.
+  return <View style={s.figure}>
+    <svg viewBox="0 0 360 194" width="100%" role="img"
+      aria-label="Tværsnit af brystvæggen. Membranen ligger fladt på huden over mellemrummet mellem to ribben."
+      style={{ display: "block", borderRadius: 14, background: "#092634" }}>
+      <defs>
+        <linearGradient id="aus-steel">
+          <stop stopColor="#5c7485"/><stop offset=".18" stopColor="#edf8ff"/><stop offset=".3" stopColor="#b2c7d7"/>
+          <stop offset=".65" stopColor="#536878"/><stop offset=".9" stopColor="#cbdde8"/><stop offset="1" stopColor="#688392"/>
+        </linearGradient>
+        <linearGradient id="aus-skin" x2="0" y2="100%">
+          <stop stopColor="#dd8976"/><stop offset=".36" stopColor="#f4b790"/><stop offset="1" stopColor="#bd7868"/>
+        </linearGradient>
+        <linearGradient id="aus-muscle" x2="0" y2="100%">
+          <stop stopColor="#ad5458"/><stop offset=".48" stopColor="#9b404b"/><stop offset="1" stopColor="#642938"/>
+        </linearGradient>
+        <linearGradient id="aus-lung" x2="0" y2="100%">
+          <stop stopColor="#277d85"/><stop offset="1" stopColor="#10455a"/>
+        </linearGradient>
+        <radialGradient id="aus-bone" cx=".35" cy=".2" r=".9">
+          <stop stopColor="#fffce6"/><stop offset=".7" stopColor="#f3deb6"/><stop offset="1" stopColor="#bc886d"/>
+        </radialGradient>
+        <pattern id="aus-fibres" width="7" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+          <path d="M1 0v14" stroke="#ffc2a3" strokeWidth="1.5" opacity=".24"/>
+        </pattern>
+        <pattern id="aus-trabeculae" width="9" height="7" patternUnits="userSpaceOnUse">
+          <path d="M0 4 4 1 9 4 5 7ZM4 1V0" fill="#c69372" stroke="#f4d8ac" strokeWidth="1.5"/>
+        </pattern>
+      </defs>
+      <path d="M0 69Q86 53 131 69H229Q288 54 360 69V111H0Z" fill="url(#aus-skin)" stroke="#ffd3b3" strokeWidth="3"/>
+      <path d="M0 85Q70 71 142 86T360 85V151H0Z" fill="url(#aus-muscle)"/>
+      <path d="M0 85Q70 71 142 86T360 85V151H0Z" fill="url(#aus-fibres)"/>
+      <path d="M0 148Q63 135 135 146T263 145Q318 139 360 148V194H0Z" fill="url(#aus-lung)" stroke="#bce7e1" strokeWidth="3"/>
+      <path d="M0 153Q63 140 135 151T263 150Q318 144 360 153" fill="none" stroke="#89c9ce" strokeWidth="2"/>
+      {[95,265].map((x,i) => <g key={x} transform={`translate(${x} 113) rotate(${i ? 10 : -10})`}>
+        <ellipse rx="39" ry="25" fill="#55232c" opacity=".55" cy="3"/>
+        <ellipse rx="37" ry="24" fill="url(#aus-bone)" stroke="#ffe8be" strokeWidth="1.5"/>
+        <ellipse rx="30" ry="17" fill="url(#aus-trabeculae)" opacity=".8"/>
+      </g>)}
+      <path d="M180 73V144" stroke="#ffd481" strokeWidth="2" strokeDasharray="4 4"/>
+      <path d="M181 33C180 2 242 26 250 -9" fill="none" stroke="#146269" strokeWidth="15"/>
+      <path d="M179 33C178 2 240 26 248 -9" fill="none" stroke="#4db8b5" strokeWidth="3"/>
+      <rect x="169" y="26" width="22" height="20" rx="3" fill="url(#aus-steel)"/>
+      <path d="M126 59Q128 44 168 39H192Q232 44 234 59Z" fill="url(#aus-steel)" stroke="#d7f0ff"/>
+      <rect x="120" y="56" width="120" height="10" rx="5" fill="#123545" stroke="#b4d2de"/>
+      <path stroke="#ffd481" strokeWidth="4" strokeLinecap="round" d="M125 67H235"/>
+      <g fontSize="16" fontWeight="600" fontFamily="system-ui, sans-serif" fill="#f3fbff">
+        <text x="13" y="38">Hud</text>
+        <path d="M31 44V62" stroke="white" strokeWidth="1.5"/>
+        <text x="348" y="38" textAnchor="end" fill="#ffd481">Membran</text>
+        <path d="M281 44H260L235 67" stroke="#ffd481" strokeWidth="1.5" fill="none"/>
+        <text x="180" y="181" textAnchor="middle">Lunge</text>
+        {[95,265].map(x => <text key={x} x={x} y="119" textAnchor="middle" fill="#2f201e"
+          stroke="#ffe5c7" strokeWidth="3" paintOrder="stroke">Ribben</text>)}
+      </g>
+    </svg>
+    <Text style={s.note}>Tværsnit · Placér membranen mellem to ribben.</Text>
   </View>;
 }
 
@@ -127,19 +170,6 @@ export function LessonFigure({ stepId, tone = "S3" }: { stepId: string; tone?: s
 
 const s = StyleSheet.create({
   figure: { width: "100%", maxWidth: 450, alignSelf: "center", gap: 6, paddingVertical: 6 },
-  wall: { alignItems: "center" },
-  stem: { width: 14, height: 20, backgroundColor: "#2B7582", borderColor: "#B7DCE2", borderWidth: 2 },
-  head: { width: "33%", height: 20, backgroundColor: "#385970", borderColor: "#B7DCE2", borderWidth: 2,
-    borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  membrane: { width: "38%", height: 5, backgroundColor: gold, borderRadius: 4 },
-  skin: { backgroundColor: "#D59883", width: "100%", paddingLeft: 12, borderTopLeftRadius: 6, borderTopRightRadius: 6 },
-  annotation: { color: "#142431", fontSize: 13, lineHeight: 20, fontWeight: "600" },
-  ribs: { width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    paddingHorizontal: "5%", paddingVertical: 6, backgroundColor: "#854D53" },
-  rib: { width: "27%", borderRadius: 18, overflow: "hidden", backgroundColor: "#F7E3C9", paddingVertical: 5, textAlign: "center" },
-  guide: { height: 30, width: 2, backgroundColor: gold },
-  lung: { backgroundColor: "#1C5764", color: C.text.primary, width: "100%", textAlign: "center", borderTopWidth: 2,
-    borderColor: "#A6E5DF", fontSize: 13, lineHeight: 27, borderBottomLeftRadius: 9, borderBottomRightRadius: 9 },
   row: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   phase: { flex: 1, minWidth: 0, gap: 3 },
   label: { fontSize: 14, lineHeight: 20, color: C.text.secondary, textAlign: "center", fontWeight: "600" },

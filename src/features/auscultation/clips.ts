@@ -80,3 +80,18 @@ export function makeDeck(mode: Mode, level: Level, focus: string[] = [], recent:
   }
   return shuffle(selected, random).map((clip, i) => trialFor(clip, level, level === "advanced" && i % 2 === 0 ? "pattern" : "name", random));
 }
+
+// Use a fully identified clip for the comparison, never a diagnosis inferred
+// from the picked answer. An untyped crackle is not a fine/coarse exemplar.
+const neighbour: Record<Exclude<Finding, "reduced">, Finding> = {
+  normal: "wheeze", wheeze: "rhonchi", rhonchi: "wheeze", crackles: "normal",
+  fine: "coarse", coarse: "fine", stridor: "wheeze", rub: "coarse", mixed: "wheeze",
+  s1s2: "s3", s3: "s4", s4: "s3", systolic: "diastolic", diastolic: "systolic",
+};
+export function comparisonFor(correct: Finding, chosen?: Finding) {
+  if (correct === "reduced") return;
+  const key = chosen && chosen !== correct && chosen !== "reduced" &&
+    findings[chosen].organ === findings[correct].organ ? chosen : neighbour[correct];
+  const options = examples(key);
+  return options.find(clip => clip.kind === "patient" && clip.quiz) ?? options.find(clip => clip.quiz) ?? options[0];
+}

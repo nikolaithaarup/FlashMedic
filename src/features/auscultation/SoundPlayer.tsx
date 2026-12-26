@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../constants/theme";
 import { type Clip, audioPath, provenance } from "./clips";
+import { listenSeconds } from "./listenThresholds";
 import { createPlayer, initialPlayback } from "./playback";
 
 export const volumeTip = "Brug gerne hovedtelefoner. Start med lav lydstyrke og skru langsomt op.";
@@ -22,7 +23,7 @@ export function useSound() {
   }, [controller]);
   return {
     ...state,
-    play: (clip: Clip, heard = () => {}) => controller.play(audioPath(clip), heard),
+    play: (clip: Clip, heard = () => {}) => controller.play(audioPath(clip), heard, listenSeconds(clip)),
     stop: () => controller.stop(),
   };
 }

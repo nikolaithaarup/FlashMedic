@@ -10,9 +10,11 @@ import { require as tsRequire } from "tsx/cjs/api";
 
 const root = resolve(process.env.AUSCULTATION_BUILD || "dist");
 const { auscultationLessons: lessons } = tsRequire(resolve("src/features/auscultation/lessons.ts"), import.meta.url);
+const { findings } = tsRequire(resolve("src/features/auscultation/findings.ts"), import.meta.url);
+const { listenSeconds } = tsRequire(resolve("src/features/auscultation/listenThresholds.ts"), import.meta.url);
 const inventory = JSON.parse(await readFile("src/features/auscultation/manifest.json", "utf8"));
 const types = { ".mp3": "audio/mpeg", ".html":"text/html", ".js":"text/javascript", ".css":"text/css",
-  ".svg":"image/svg+xml", ".png":"image/png", ".ttf":"font/ttf", ".json":"application/json" };
+  ".svg":"image/svg+xml", ".webp":"image/webp", ".png":"image/png", ".ttf":"font/ttf", ".json":"application/json" };
 const server = createServer(async (req, res) => {
   try {
     const path = resolve(root, "." + decodeURIComponent(new URL(req.url, "http://localhost").pathname));
@@ -32,7 +34,7 @@ const server = createServer(async (req, res) => {
 
 async function audit(engine, width, height, origin) {
   const name = engine.name() + "-" + width;
-  const browser = await engine.launch();
+  const browser = await engine.launch(engine === chromium ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {});
   const context = await browser.newContext({ viewport: {width, height}, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: "block" });
   let mode = "normal";
   await context.route("**/*", async route => {
@@ -80,32 +82,55 @@ async function audit(engine, width, height, origin) {
     await el("flash-home-group-specialised").getByRole("button", {name:/Auskultationstræner/}).click();
     await el("sound-home").waitFor();
     await shot("home");
+    const title = await el("sound-home").getByRole("heading").first().boundingBox();
+    assert.ok(title && title.height < 40, "home title should fit on one line");
+
+    await el("point-front0").press("Enter");
+    await audible();
+    await el("sound-credits").click();
+    await stopped();
+    await el("sound-sources").getByText(/DBCLS TogoTV/).waitFor();
+    await shot("credits");
+    await button("Tilbage").click();
+    await el("open-lessons").click();
+    await el("sound-lessons").waitFor();
+    await shot("lessons");
     await el("open-scope").click();
-    await el("point-front0").click();
+    if (width < 600) await el("point-front0").tap();
+    else await el("point-front0").press("Enter");
     await audible();
     await el("point-front1").click();
     await audible();
     assert.equal(await page.evaluate(() => window.testMedia.filter(m => m.getAttribute("src")).length), 1);
-    await shot("front");
+    assert.doesNotMatch(await el("point-front0").getAttribute("aria-label"),/aflyttet/);
+    const checkPlate = async side => {
+      const loaded = await page.locator('img[src$="/anatomy/' + side + '.webp"]').evaluate(async img => {
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight];
+      });
+      assert.deepEqual(loaded, [1080,900]);
+      await shot(side);
+    };
+    await checkPlate("front");
     await el("aspect-back").click();
     await stopped();
     await el("point-back5").click();
     await audible();
-    await shot("back");
+    await checkPlate("back");
     await el("aspect-heart").click();
     await el("point-mitral").click();
     await audible();
-    await shot("heart");
+    await checkPlate("heart");
     await page.goBack();
-    await el("sound-home").waitFor();
+    await el("sound-lessons").waitFor();
     await stopped();
-    await el("open-lessons").click();
     await el("sound-lesson-0").click();
     for (const [index, lesson] of lessons.entries()) {
       for (const { id, check } of lesson.steps) {
         const step = el("module-step-" + id);
         await step.waitFor();
         await page.waitForFunction(() => !document.querySelector("[data-slide-snapshot]"));
+        if (["aus-front","aus-areas","aus-contact"].includes(id)) await shot(id);
         if (id === "aus-wheeze") {
           await page.reload();
           await step.waitFor({ timeout: 30000 });
@@ -140,16 +165,26 @@ async function audit(engine, width, height, origin) {
         await stopped();
       }
       await el("module-finish").waitFor();
+      if (!index) {
+        await shot("finish");
+        await el("sound-lesson-practice").click();
+        await el("sound-scope").waitFor();
+        await page.goBack();
+        await el("module-finish").waitFor();
+      }
       if (index + 1 < lessons.length) await el("module-next-lesson").click();
     }
     await el("module-exit").click();
     await el("sound-lessons").waitFor();
     await page.reload();
-    await page.getByText("6 af 6 lektioner gennemført", { exact: true }).waitFor({ timeout: 30000 });
+    await page.getByText("6 af 6 gennemført", { exact: true }).waitFor({ timeout: 30000 });
     await button("Tilbage").click();
     await el("sound-home").waitFor();
     await el("sound-practice").click();
+    await el("mode-lung").click();
+    await el("mode-heart").click();
     await el("mode-mixed").click();
+    await shot("setup");
     await el("sound-advanced").click();
     await el("sound-start").click();
     await el("sound-task").waitFor();
@@ -158,7 +193,8 @@ async function audit(engine, width, height, origin) {
     mode = "missing";
     await el("sound-toggle").click();
     await page.getByText(/Lyden kunne ikke/).waitFor();
-    assert.ok(await el("sound-confirm").isDisabled());
+    await button("Spring over uden point").waitFor();
+    assert.ok(await el("sound-option-0").isDisabled());
     mode = "slow";
     await el("sound-toggle").click();
     await page.getByText(/Henter lyd/).waitFor();
@@ -172,20 +208,51 @@ async function audit(engine, width, height, origin) {
       await el("sound-toggle").click();
       await audible();
       urls.push(await page.evaluate(() => window.testMedia.at(-1).src));
-      if (!i) await shot("quiz");
-      await page.waitForFunction(() => !document.querySelector('[data-testid="sound-option-0"]')?.disabled);
-      await el("sound-option-0").click();
+      const source = inventory.find(clip => urls[i].endsWith("/" + clip.id + ".mp3"));
+      assert.ok(source);
+      if (!i) {
+        assert.ok(await el("sound-option-0").isDisabled(), "0.5 seconds must not unlock an answer");
+        await shot("quiz");
+      }
+      await page.getByText("Vælg dit svar.", { exact: true }).waitFor();
+      const elapsed = await page.evaluate(() => window.testMedia.at(-1).currentTime);
+      assert.ok(elapsed + .1 >= listenSeconds(source), source.id + " unlocked too early");
+      // Alternate known correct and wrong choices without inspecting application state.
+      const options = page.locator('[data-testid^="sound-option-"]');
+      const labels = await options.allTextContents();
+      const info = findings[source.finding];
+      const index = labels.findIndex(text => text.includes(info.pattern) || text.includes(info.title));
+      assert.ok(index >= 0, JSON.stringify(labels));
+      await el("sound-option-" + (i % 2 ? index : (index + 1) % labels.length)).click();
       await el("sound-confirm").click();
-      await el("sound-feedback").waitFor();
-      if (!i) await shot("answer");
+      await el("sound-feedback").getByText(i % 2 ? "Korrekt" : "Ikke helt · Hør forskellen", {exact:true}).waitFor();
+      await stopped();
+      if (!i) {
+        await el("compare-a").click();
+        await audible();
+        assert.equal(await page.evaluate(() => window.testMedia.at(-1).src), urls[i]);
+        if (width < 600) await el("compare-b").tap();
+        else await el("compare-b").press("Enter");
+        await audible();
+        assert.notEqual(await page.evaluate(() => window.testMedia.at(-1).src), urls[i]);
+        await shot("answer");
+      }
       await el("sound-confirm").click();
       await stopped();
     }
     assert.equal(new Set(urls).size,6);
     await el("sound-result").waitFor();
-    await page.goBack();
-    await el("sound-accuracy").filter({hasText:/af 6 rigtige/}).waitFor();
-    await el("open-scope").click();
+    await page.getByText("3 af 6 rigtige", {exact:true}).waitFor();
+    await shot("result");
+    await el("sound-new").click();
+    await el("sound-task").waitFor();
+    await el("sound-toggle").click();
+    await audible();
+    await button("Afslut lydtræning").click();
+    await stopped();
+    await el("sound-accuracy").filter({hasText:/3 af 6 rigtige/}).waitFor();
+    await el("sound-practice").click();
+    await el("practice-scope").click();
     for (const [index, points, answer] of [
       [0, ["front0", "front1"], /Pibelyde på begge sider/],
       [1, ["front0", "front1", "front4", "front5"], /Grove krepitationer basalt/],
@@ -199,7 +266,7 @@ async function audit(engine, width, height, origin) {
       await page.getByRole("button", {name:answer}).click();
       await button("Tjek svar").click();
       await page.getByText("Korrekt", {exact:true}).waitFor();
-      await button("Tilbage til scenarier").last().click();
+      await button("Tilbage til øvelser").last().click();
     }
     await el("scenario-2").click();
     await shot("case");
@@ -211,13 +278,38 @@ async function audit(engine, width, height, origin) {
     await page.getByRole("button", {name:/I systolen øverst/}).click();
     await button("Tjek svar").click();
     await page.getByText(/Besvimelse ved anstrengelse/).waitFor();
-    await button("Tilbage til scenarier").last().click();
+    await button("Tilbage til øvelser").last().click();
     await page.goBack();
     await el("open-reference").click();
     await button("Normal respirationslyd. Vis").click();
-    await el("sound-toggle").click();
+    await el("compare-a").click();
+    await audible();
+    await el("compare-b").click();
+    await audible();
+    await shot("compare");
+    await el("example-next").click();
+    await stopped();
+    await el("compare-a").click();
     await audible();
     await button("Normal respirationslyd. Skjul").click();
+    await stopped();
+    await el("reference-heart").click();
+    await button("Tredje hjertetone (S3). Vis").click();
+    await el("compare-a").press("Enter");
+    await audible();
+    assert.match(await el("compare-b").innerText(),/S4/);
+    await shot("heart-library");
+    await el("reference-lung").click();
+    await stopped();
+    await page.goBack();
+    await el("open-lessons").click();
+    await page.route("**/auscultation/anatomy/back.webp", route => route.fulfill({ status:404, body:"missing" }));
+    await el("open-scope").click();
+    await el("aspect-back").click();
+    await page.getByText(/Figuren kunne ikke indlæses/).waitFor();
+    await el("point-back0").press("Enter");
+    await audible();
+    await page.goBack();
     await stopped();
     if (width >= 1100) {
       await el("desktop-nav-ekg").click();

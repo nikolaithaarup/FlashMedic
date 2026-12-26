@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Linking, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { Accordion, Chip, Screen, ToolPageHeader } from "../../ui/primitives";
 import { type Finding, findingIds, findings, type Organ } from "./findings";
-import { clips, type Clip, examples, modeLabels, provenance } from "./clips";
-import { Examples, volumeTip } from "./SoundPlayer";
+import { comparisonFor, clips, type Clip, examples, modeLabels, provenance } from "./clips";
+import { Comparison } from "./Comparison";
+import { QuietAction } from "./Controls";
 import { s } from "./styles";
 
 const sourceTitles: Record<string, string> = {
@@ -37,8 +38,8 @@ function Link({ title, url }: { title: string; url: string }) {
 }
 
 export function Credits({ onBack }: { onBack: () => void }) {
-  return <Screen backgroundVariant="quiet" contentContainerStyle={s.page}>
-    <ToolPageHeader compact title="Lyd og kilder" onBack={onBack} />
+  return <Screen testID="sound-sources" backgroundVariant="quiet" contentContainerStyle={s.page}>
+    <ToolPageHeader compact title="Kilder og licenser" onBack={onBack} />
     <Text style={s.body}>Klip fra fire datasæt. Hvert uddrag er beskåret og justeret med fast forstærkning, omsamplet og kodet som MP3 i mono. Ingen støjreduktion. Lydstyrken kan ikke sammenlignes på tværs af klip.</Text>
     <Link title="CC BY 4.0 · Vilkår for genbrug" url="https://creativecommons.org/licenses/by/4.0/" />
     {[...new Set(clips.map(item => item.source))].map(url => {
@@ -50,24 +51,43 @@ export function Credits({ onBack }: { onBack: () => void }) {
         <Text style={s.detail}>{provenance[first.kind]} · {group.length} klip · {first.license}</Text>
       </View>;
     })}
-    <Text style={s.body}>Illustrationer og scenarier er lavet til FlashMedic. Se de faglige kilder under infoikonet i hver lektion.</Text>
+    <Text style={s.detail}>HLS-CMDS er udgivet under CC BY 4.0. Retten til at videreudgive træningsdukkens indbyggede lyde er endnu ikke afklaret.</Text>
+    <View style={s.line}>
+      <Text style={s.strong}>Brystkassen forfra og bagfra</Text>
+      <Text style={s.body}>© 2022 DBCLS TogoTV. Tegnet af erico, redigeret af Hiromasa Ono. Tilpasset med nye farver, anatomiske lag og lyttepunkter. CC BY 4.0.</Text>
+      <View style={s.row}>
+        <Link title="Forfra" url="https://togotv.dbcls.jp/en/togopic.2022.076.html" />
+        <Link title="Bagfra" url="https://togotv.dbcls.jp/en/togopic.2022.075.html" />
+      </View>
+    </View>
+    <Text style={s.body}>Se de faglige kilder under infoikonet i hver lektion.</Text>
     <Text style={s.detail}>Klip og klassifikationer er udvalgt til gennemgang. Uafhængig klinisk godkendelse udestår. Brug altid patientens samlede tilstand og følg lokale instrukser.</Text>
   </Screen>;
 }
 
 function Details({ id }: { id: Finding }) {
-  const group = examples(id);
+  const group = examples(id).sort((a,b) => Number(a.kind === "manikin") - Number(b.kind === "manikin"));
   const [index, setIndex] = useState(0);
   const clip = group[index];
-  return <View style={s.stack}>
-    <Text style={s.body}>{findings[id].sound}</Text>
-    <Caveat finding={id} />
-    {clip && <>
-      <Examples items={group} onIndex={setIndex}/>
-      <Text style={s.detail}>{locations[clip.site] ?? clip.site} · {sourceTitle(clip)} · {clip.id.toUpperCase()}</Text>
-      {!!clip.cue && id !== "stridor" && <Text style={s.body}>{clip.cue}</Text>}
+  const other = comparisonFor(id);
+  const site = locations[clip?.site] ?? clip?.site;
+  const step = (amount: number) => setIndex(current => (current + amount + group.length) % group.length);
+  return <View style={s.stack} testID="sound-details">
+    {clip && other ? <>
+      {group.length > 1 && <View style={s.row}>
+        <QuietAction icon="chevron-left" iconOnly testID="example-prev" label="Forrige eksempel" onPress={() => step(-1)}/>
+        <Text style={[s.strong, s.flex, { textAlign: "center" }]} accessibilityLiveRegion="polite">Lyd A · {index + 1} af {group.length}</Text>
+        <QuietAction icon="chevron-right" iconOnly testID="example-next" label="Næste eksempel" onPress={() => step(1)}/>
+      </View>}
+      <Comparison key={clip.id} original={clip} finding={id} other={other}/>
+      <Caveat finding={id} />
+      <Caveat finding={other.finding} />
+      <Text style={s.detail}>A · {site} · {clip.id.toUpperCase()}{"\n"}B · {locations[other.site] ?? other.site} · {other.id.toUpperCase()}</Text>
+    </> : <>
+      <Text style={s.body}>{findings[id].sound}</Text>
+      <Caveat finding={id}/>
     </>}
-    <Text style={s.detail}>{findings[id].meaning}</Text>
+    <Text style={s.body}>{findings[id].meaning}</Text>
   </View>;
 }
 
@@ -77,10 +97,10 @@ export function Reference({ onBack }: { onBack: () => void }) {
   const wide = useWindowDimensions().width >= 1100;
   const items = findingIds.filter(key => findings[key].organ === organ);
   return <Screen width={wide ? "wide" : "reading"} backgroundVariant="quiet" contentContainerStyle={s.page} testID="sound-reference">
-    <ToolPageHeader compact title="Opslagsværk" onBack={onBack} />
-    <View style={s.row}>{(["lung", "heart"] as const).map(key => <Chip key={key} label={modeLabels[key]} selected={key === organ}
+    <ToolPageHeader compact title="Lydeksempler" onBack={onBack} />
+    <View style={s.row}>{(["lung", "heart"] as const).map(key => <Chip key={key} testID={"reference-" + key} label={modeLabels[key]} selected={key === organ}
       onPress={() => { if (organ !== key) { setOrgan(key); setExpanded(undefined); } }} />)}</View>
-    <Text style={s.detail}>{volumeTip}</Text>
+    <Text style={s.detail}>Vælg en lyd, og skift mellem A og B. Start med lav lydstyrke.</Text>
     <View style={[s.stack, wide && s.columns]}>
       <View style={[s.group, wide && s.column]}>
         {items.map(id => <Accordion key={id} title={findings[id].title} expanded={expanded === id}
@@ -89,8 +109,8 @@ export function Reference({ onBack }: { onBack: () => void }) {
         </Accordion>)}
       </View>
       {wide && <View style={s.column}>
-        {expanded ? <><Text style={s.title}>{findings[expanded].title}</Text><Details key={expanded} id={expanded}/></> :
-          <Text style={s.body}>Vælg et fund for at høre eksempler og se den kliniske betydning.</Text>}
+        {expanded ? <Details key={expanded} id={expanded}/> :
+          <Text style={s.body}>Lyt efter tonehøjde, varighed og pauser. Lydstyrken kan variere fra klip til klip.</Text>}
       </View>}
     </View>
   </Screen>;
