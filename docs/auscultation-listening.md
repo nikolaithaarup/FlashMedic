@@ -6,11 +6,12 @@ Formålet er at høre indånding og udånding eller følge hjertets toner gennem
 
 | Uddrag | Tid før svar | Grundlag |
 | --- | --- | --- |
-| L01–L06 · voksne | 3,2–5,8 s | Gentagelser og pauser i de enkelte respirationslyde. I L04 får man tid til at høre den korte pibelyd igen. |
-| P01–P05 · børn | 2,7–6,1 s | De markerede lydhændelser i [SPRSound](https://github.com/SJTU-YONGFU-RESEARCH-GRP/SPRSound/tree/bca1e51422a42a042441010081519610ef3845d0/BioCAS2022) er omregnet til tid fra klippets begyndelse. I P04 høres både knitren og to pibelyde inden den næste serie af knitrelyde slutter ved 5,96 s. P05 er kun et eksempel. |
-| H01–H03 · voksne og M01–M16 · træningsdukke | 2,4–3,0 s | Flere hjerteslag giver mulighed for at sammenligne tonerne og intervallerne mellem dem. |
-| M21–M26, M31–M36 og M41–M48 · træningsdukke | 5,6–5,8 s | Lydmønstret gentager sig efter cirka 5,45 s i disse uddrag fra [HLS-CMDS](https://arxiv.org/abs/2410.03280). |
+| L · voksne | 3,2–5,2 s | Åndedrag, pauser og gentagne fund i hvert udsnit. L13 har korte serier af knitrende lyde. I L14 ligger de længere fra hinanden. |
+| P · børn | 2,7–6,1 s | De oprindelige hændelser i SPRSound er omregnet til tid fra klippets begyndelse. I P04 høres både knitren og to pibelyde inden den næste serie af knitrelyde slutter ved 5,96 s. |
+| H · voksne | 2,4–2,9 s | Flere tonepar gennem systole og diastole ved det valgte område. |
+| U · undervisning | 2,4–3,3 s | Flere slag til at lokalisere S1, S2 og eventuelle ekstratoner eller mislyde. U16 giver 3,2 s til at følge suset efter S2. |
+| F · samtidige optagelser | 5,2 s | De to første markerede åndedrag. Kun til sammenligning. |
 
-De [enkelte tider](../src/features/auscultation/listenThresholds.ts) bygger på [kildeoplysningerne](../src/features/auscultation/manifest.json), en gennemgang af lydstyrkens variation over tid i alle 50 filer og gennemlytning af udvalgte eksempler. Ved ændringer i klippene skal tiderne vurderes igen. Nye klip uden en tidsgrænse skal afspilles til ende.
+De [enkelte tider](../src/features/auscultation/manifest.json) ligger i feltet `listenSeconds`. Tiderne er fastsat ud fra gennemlytning og tilgængelige kildeannotationer. Ved ændringer i klippene skal tiderne vurderes igen. Nye klip uden en tidsgrænse skal afspilles til ende.
 
 Afspilleren kontrollerer både afspilningspositionen og [browserens registrerede afspilningsintervaller](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/played). Ventetid på data tæller ikke. Flere korte forsøg lægges ikke sammen. Ved afbrydelse eller spoling før grænsen skal klippet startes forfra. Appen kan ikke afgøre, om lyden kan høres gennem brugerens højttalere eller hovedtelefoner.

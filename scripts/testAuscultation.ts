@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  audioPath, clips, comparisonFor, examples, keyForOwner, makeDeck, provenance, score, shuffle, trialFor,
+  audioPath, clips, comparisonFor, examples, keyForOwner, makeDeck, practicePool, provenance, score, shuffle, trialFor,
 } from "../src/features/auscultation/clips";
 import { findingIds, findings } from "../src/features/auscultation/findings";
 import {
@@ -99,33 +99,38 @@ test("guest and two synthetic accounts retain independent lesson and practice hi
 });
 
 test("the simulation preserves patient laterality, labelled sites and scenario-specific findings", () => {
-  const normalSites = ["RUA", "LUA", "RMA", "LMA", "RLA", "LLA"];
+  const cardiacSites = ["RUSB", "LUSB", "LLSB", "Apex"];
   for (const aspect of ["front", "back", "heart"] as const) {
     const points = pointsFor(aspect);
     const heart = aspect === "heart";
-    const sites = heart ? ["RUSB", "LUSB", "LLSB", "Apex"] : normalSites;
-    assert.equal(points.length, sites.length);
+    assert.equal(points.length, heart ? 4 : 6);
     unique(points.map(p => p.id));
     unique(points.map(p => p.tag));
     unique(points.map(p => soundFor(aspect, p)?.id));
     for (const [i, point] of points.entries()) {
       const base = soundFor(aspect, point);
-      assert.equal(base?.site, sites[i]);
-      assert.equal(base?.kind, "manikin");
+      assert.ok(base);
       assert.equal(base?.finding, heart ? "s1s2" : "normal");
       if (heart) {
         const murmur = soundFor(aspect, point, "murmur");
-        assert.equal(murmur?.kind, "manikin");
-        assert.equal(murmur?.site, sites[i]);
-        assert.equal(murmur?.finding, point.id === "aortic" ? "systolic" : "s1s2");
+        assert.equal(base.kind, "patient");
+        assert.equal(base.series, "heart-a");
+        assert.equal(base.site, cardiacSites[i]);
+        assert.equal(murmur?.site, cardiacSites[i]);
+        assert.equal(murmur?.finding, point.id === "mitral" ? "systolic" : "s1s2");
       } else {
         assert.equal(point.x < 180, aspect === "front" ? i % 2 === 0 : i % 2 === 1);
         assert.equal(point.y, points[i ^ 1].y);
+        const side = i % 2 === 0 ? /^Højre/ : /^Venstre/;
+        assert.match(base.site, side);
+        if (base.series) assert.equal(base.series, soundFor(aspect, points[i ^ 1])?.series);
         for (const id of ["wheeze", "bases"] as const) {
           const clip = soundFor(aspect, point, id);
-          assert.equal(clip?.kind, "manikin");
-          assert.equal(clip?.site, sites[i]);
-          assert.equal(clip?.finding, id === "wheeze" ? "wheeze" : i >= 4 ? "coarse" : "normal");
+          assert.ok(clip?.quiz);
+          assert.match(clip.site, side);
+          assert.equal(clip.kind, id === "wheeze" ? "paediatric" : "patient");
+          if (id === "wheeze") assert.equal(clip.series, "spr-c");
+          assert.equal(clip?.finding, id === "wheeze" ? "wheeze" : i >= 4 ? "crackles" : "normal");
         }
       }
     }
@@ -134,7 +139,7 @@ test("the simulation preserves patient laterality, labelled sites and scenario-s
 
 test("scenarios require actual pairs or all four cardiac sites", () => {
   assert.deepEqual(scenarios.map(s => s.id).sort(), ["bases", "murmur", "wheeze"]);
-  const expected = { wheeze: /Pibelyde på begge sider/, bases: /krepitationer basalt på begge sider/, murmur: /systolen øverst ved højre/ };
+  const expected = { wheeze: /Pibelyde på begge sider/, bases: /Krepitationer basalt på begge sider/, murmur: /systolen ved apex/ };
   for (const s of scenarios) {
     assert.match(s.choices[s.correct].text, expected[s.id]);
     assert.ok(s.choices.every(c => c.why && c.text) && s.history && s.vitals && s.prompt);
@@ -164,11 +169,11 @@ test("all clips have usable labels, answer choices and a listen gate", () => {
   unique(findingIds.map(id => findings[id].title));
   for (const clip of clips) {
     assert.ok(findings[clip.finding] && examples(clip.finding).includes(clip));
-    assert.match(provenance[clip.kind], { patient: /^Patient/, paediatric: /barn/, manikin: /Simulation/ }[clip.kind]);
+    assert.match(provenance[clip.kind], { patient: /^Patient/, paediatric: /barn/, teaching: /Michigan/ }[clip.kind]);
     if (!clip.quiz) continue;
     for (const level of ["advanced", "intro"] as const) {
       const t = trialFor(clip, level, "name", random(20));
-      const key = level === "intro" && ["fine", "coarse"].includes(clip.finding) ? "crackles" : clip.finding;
+      const key = ["fine", "coarse"].includes(clip.finding) ? "crackles" : clip.finding;
       assert.equal(t.correct, key);
       assert.equal(t.choices.length, level === "intro" ? 3 : 4);
       unique(t.choices);
@@ -215,6 +220,43 @@ test("decks vary recordings and answers, preserve source order and avoid repeate
   }
   assert.deepEqual(clips.map(c => c.id), original);
   assert.deepEqual(shuffle(original, random(3)).sort(), [...original].sort());
+});
+
+test("6, 12 and all cover the eligible pool without repeats or weak distractors", () => {
+  for (const mode of ["lung", "heart", "mixed"] as const) {
+    for (const level of ["intro", "advanced"] as const) {
+      const pool = practicePool(mode, level);
+      assert.ok(pool.length >= 12);
+      assert.ok(pool.every(c => c.quiz && (level === "advanced" || !c.advancedOnly)));
+      const previous: string[] = [];
+      for (const length of [6, 6, 12, "all"] as const) {
+        const round = makeDeck(mode, level, [], previous, random(19), length);
+        const ids = round.map(t => t.clip.id);
+        unique(ids);
+        assert.equal(ids.length, length === "all" ? pool.length : length);
+        assert.notEqual(ids[0], previous.at(-1));
+        assert.ok(round.every(t => !t.choices.some(f => ["stridor", "fine", "coarse", "rub", "split", "reduced"].includes(f))));
+        if (length === "all") assert.deepEqual(new Set(ids), new Set(pool.map(c => c.id)));
+        if (length === 6) unique([...previous, ...ids]);
+        previous.push(...ids);
+      }
+    }
+  }
+});
+
+test("sources, licences and matched pairs are explicit and complete", () => {
+  const hf = clips.filter(c => c.simultaneous);
+  assert.equal(hf.length, 2);
+  assert.equal(hf[0].simultaneous, hf[1].simultaneous);
+  assert.deepEqual(hf.map(c => [c.start, c.end, c.quiz]), [[1.07, 9.3, false], [1.07, 9.3, false]]);
+  for (const c of clips) {
+    assert.ok(!/^m|^l04$/.test(c.id));
+    if (c.kind === "teaching") {
+      assert.ok(c.originalTitle && c.archiveUrl?.startsWith("https://web.archive.org/"));
+      assert.equal(c.license, "CC BY-SA 3.0");
+      assert.ok(c.source.includes("open.umich.edu"));
+    } else assert.equal(c.license, "CC BY 4.0");
+  }
 });
 
 class TestAudio extends EventTarget {
@@ -362,7 +404,7 @@ test("an uninterrupted representative cycle unlocks each clip once, never a tap,
 test("comparison pairs use the selected distractor and a real second recording", () => {
   for (const finding of findingIds) {
     const alt = comparisonFor(finding);
-    if (finding === "reduced") { assert.equal(alt, undefined); continue; }
+    if (finding === "reduced" || finding === "rub") { assert.equal(alt, undefined); continue; }
     assert.ok(alt);
     assert.notEqual(alt.finding, finding);
     assert.equal(findings[alt.finding].organ, findings[finding].organ);

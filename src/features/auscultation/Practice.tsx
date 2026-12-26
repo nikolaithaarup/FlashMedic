@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { Chip, PrimaryButton, Screen, SelectableChoice, SetupDialog, ToolPageHeader } from "../../ui/primitives";
 import { type Finding, findings, type Level, type Mode } from "./findings";
-import { type Trial, comparisonFor, makeDeck, modeLabels, score } from "./clips";
+import { type Trial, type RoundLength, comparisonFor, makeDeck, modeLabels, practicePool, score } from "./clips";
 import { SoundControl, useSound, volumeTip } from "./SoundPlayer";
 import { Comparison } from "./Comparison";
 import { QuietAction, TrainingFooter } from "./Controls";
@@ -71,7 +71,7 @@ function Task({ trial, index, total, onBack, onNext, record, notice, level }: Pi
       <View style={[s.stack, wide && s.column]}>
         <Text style={s.title} accessibilityRole="header">{task === "name" ? "Hvad hører du?" :
           finding.organ === "heart" ? "Hvornår i hjertets cyklus hører du lyden?" : "Hvilket mønster hører du?"}</Text>
-        <SoundControl clip={clip} player={player} play={() => player.play(clip, () => setHeard(true))}/>
+        <SoundControl blind={finding.organ === "heart"} clip={clip} player={player} play={() => player.play(clip, () => setHeard(true))}/>
         <Text style={s.detail} testID="listen-status">{heard ? "Vælg dit svar." : player.status === "playing"
           ? "Lyt i " + seconds + " sek. mere, før du svarer." : "Lyt til klippet, før du svarer."}</Text>
         {level === "intro" && (hint ? <Text style={s.body}>{finding.cue}</Text> :
@@ -89,25 +89,30 @@ function Task({ trial, index, total, onBack, onNext, record, notice, level }: Pi
 export function Practice({ onBack, onScope, initialMode, recent, record, notice, focus }: Props) {
   const [mode, setMode] = useState<Mode>(initialMode ?? "mixed");
   const [level, setLevel] = useState<Level>("intro");
+  const [length, setLength] = useState<RoundLength>(6);
+  const available = practicePool(mode, level).length;
   const [round, setRound] = useState<Trial[]>();
   const [answers, setAnswers] = useState<(boolean | undefined)[]>([]);
   function start() {
     setAnswers([]);
-    setRound(makeDeck(mode, level, mode === initialMode ? focus : [], recent));
+    setRound(makeDeck(mode, level, mode === initialMode ? focus : [], recent, Math.random, length));
   }
   if (!round) return <SetupDialog visible testID="sound-setup" title="Lydtræning" onClose={onBack}
     footer={<PrimaryButton testID="sound-start" label="Start runde" onPress={start} />}>
-    <Text style={s.strong}>Hvad vil du lytte til?</Text>
+
     <View style={s.row}>{(["lung", "heart", "mixed"] as const).map(key =>
       <Chip key={key} selected={key === mode} label={modeLabels[key]} testID={"mode-" + key} style={{ paddingHorizontal: 8 }} onPress={() => setMode(key)} />)}</View>
-    <Text style={s.strong}>Niveau</Text>
+    <Text style={s.strong}>Klip pr. runde</Text>
+    <View style={s.row}>{([6, 12, "all"] as const).map(n =>
+      <Chip key={n} label={n === "all" ? "Alle (" + available + ")" : String(n)} selected={length === n}
+        testID={"round-" + n} onPress={() => setLength(n)} style={{ paddingHorizontal: 10 }} />)}</View>
     <View style={s.choices}>
-      <SelectableChoice variant="row" label="Introduktion" description="Genkend lyden med mulighed for et lyttetip"
+      <SelectableChoice variant="row" label="Introduktion" description="Genkend lyden med lyttetip"
         state={level === "intro" ? "selected" : "default"} onPress={() => setLevel("intro")} />
-      <SelectableChoice variant="row" label="Udvidet" description="Skeln mellem lyde, mønstre og tidspunkter"
+      <SelectableChoice variant="row" label="Udvidet" description="Genkend fund og deres timing"
         state={level === "advanced" ? "selected" : "default"} testID="sound-advanced" onPress={() => setLevel("advanced")} />
     </View>
-    <Text style={s.detail}>Seks klip pr. runde. {volumeTip}</Text>
+    <Text style={s.detail}>Kun klip til bedømmelse. {volumeTip}</Text>
     <QuietAction icon="crosshair" testID="practice-scope" label="Øv lyttepunkter med stetoskopet" onPress={onScope} />
   </SetupDialog>;
   const trial = round[answers.length];

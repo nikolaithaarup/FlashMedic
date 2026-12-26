@@ -39,8 +39,13 @@ export function Examination({ fixed, scenario, onReady, compact }: {
   const listening = point && !visited.includes(point.id) && (player.status === "playing" || player.status === "loading");
   const hint = listening ? (aspect === "heart" ? "Lyt til flere hjerteslag" : "Lyt til et helt åndedrag")
     : next ? "Næste punkt " + next.tag : "Alle punkter på denne side";
-  const description = compact && !point ? "Træningsdukke · Tryk på et lyttepunkt." : scenario ? "Separate optagelser fra en træningsdukke. Puls og RF kan afvige fra scenariet."
-    : "Simulation med en træningsdukke.";
+  const description = scenario
+    ? scenario.id === "wheeze"
+      ? "Fiktiv øvelse. Fire optagelser fra samme barn, bagpå og i siderne, genbruges ved flere punkter. Placering og værdier er illustrative."
+      : "Fiktiv øvelse med separate lydeksempler. Punkterne viser hverken en samlet undersøgelse eller målt lydudbredelse."
+    : aspect === "heart" ? "Fire områder hos samme voksne. Optagelserne er lavet hver for sig."
+    : aspect === "back" ? "Punkt 1–2 og 3–4 er par fra hver sit barn, optaget hver for sig. Højden er vejledende. Punkt 5–6 er fra to voksne."
+    : "Punkt 3–4 er fra samme barn. De øvrige punkter er fra forskellige voksne. Punkt 3–6 bruger lyde fra ryggen.";
   return <View style={[s.stack, wide && s.columns]}>
     <View style={[s.group, wide && s.column]}>
       {!fixed && allowed.length > 1 && <View style={s.row}>
@@ -59,7 +64,8 @@ export function Examination({ fixed, scenario, onReady, compact }: {
           : <Text style={s.warning}>Der mangler et eksempel til dette punkt.</Text>}
       </> : fixed || compact ? null : <Text style={s.body}>{aspect === "heart" ? "Tryk på et lytteområde. Find S1 og S2, og lyt i pauserne."
         : "Lyt til både ind- og udånding. Sammenlign punkter i samme højde på begge sider."}</Text>}
-      {(!point || scenario || aspect === "back") && <Text style={s.detail}>{description}{aspect === "back" ? " Lydene er optaget fortil." : ""}</Text>}
+      {clip && !scenario && aspect !== "heart" && <Text style={s.detail}>Optaget her · {clip.site}</Text>}
+      <Text style={s.detail}>{description}</Text>
       {!compact && !fixed && !scenario && !point && <Text style={s.detail}>{volumeTip}</Text>}
     </View>
   </View>;

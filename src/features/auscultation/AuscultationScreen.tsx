@@ -75,7 +75,7 @@ export function AuscultationScreen({ owner, view, lesson, open, onBack }: Props)
   if (view === "auscultationPractice") {
     const target = lesson?.practice.mode === "auscultation" ? lesson.practice : undefined;
     return <Practice onBack={onBack} onScope={() => open("auscultationScope", undefined, true)} notice={notice} initialMode={target?.organ} focus={target?.related}
-      recent={sounds.slice(-6).map(item => item.questionId)} record={(id, correct) => record("aus-sounds", id, correct)} />;
+      recent={sounds.slice(-60).map(item => item.questionId)} record={(id, correct) => record("aus-sounds", id, correct)} />;
   }
   if (view === "auscultationLearn" && lesson) {
     const train = () => open("auscultationPractice", lesson);
@@ -118,7 +118,7 @@ export function AuscultationScreen({ owner, view, lesson, open, onBack }: Props)
         <MenuGroup items={[
           { id: "theory", title: "Teori", description: "Lær, hvor og hvordan du lytter", testID: "open-lessons", onPress: () => open("auscultationLearn") },
           { id: "library", title: "Lydeksempler", description: "Sammenlign hjerte- og lungelyde", testID: "open-reference", onPress: () => open("auscultationLibrary") },
-          { id: "practice", title: "Lydtræning", description: "Test dig selv med seks lyde", testID: "sound-practice", onPress: () => open("auscultationPractice") },
+          { id: "practice", title: "Lydtræning", description: "Vælg 6, 12 eller alle træningsklip", testID: "sound-practice", onPress: () => open("auscultationPractice") },
         ]}/>
         <Text style={s.detail}>Brug hovedtelefoner ved lav lydstyrke.</Text>
         {(started || sounds.length > 0 || cases.length > 0) && <View style={s.line}>

@@ -24,14 +24,22 @@ export function pointsFor(aspect: Aspect): Point[] {
   }));
 }
 
-// Separate teaching recordings mapped onto a simulated examination. The
-// anterior manikin pairs are also used as examples at the posterior levels.
+// Only the cardiac series and the indicated lung pairs share a subject.
+// Lung heights outside the source labels are illustrative, never a radiation map.
+const lungSites = {
+  front: ["l10", "l12", "p07", "p06", "l11", "l02"],
+  back: ["p07", "p06", "p09", "p08", "l11", "l02"],
+};
+const wheeze = {
+  front: ["p11", "p12", "p01", "p10", "p11", "p12"],
+  back: ["p01", "p10", "p01", "p10", "p11", "p12"],
+};
 export function soundFor(aspect: Aspect, point: Point, scenario?: Scenario["id"]) {
-  const site = point.site;
-  const number = aspect === "heart" ? (scenario === "murmur" && site === 1 ? 8 : site)
-    : scenario === "wheeze" ? 30 + site
-    : scenario === "bases" && site >= 5 ? 36 + site : 20 + site;
-  return clips.find(clip => clip.id === "m" + String(number).padStart(2, "0"));
+  const sites = aspect === "heart" ? ["h04", "h05", "h06", scenario === "murmur" ? "u09" : "h07"]
+    : scenario === "wheeze" ? wheeze[aspect]
+    : scenario === "bases" ? ["l10", "l12", "l11", "l01", "l05", "l13"]
+    : lungSites[aspect];
+  return clips.find(clip => clip.id === sites[point.site - 1]);
 }
 export function readyToAnswer(scenario: Scenario["id"], visited: string[]) {
   if (scenario === "murmur") return ["aortic", "pulmonary", "tricuspid", "mitral"].every(id => visited.includes(id));

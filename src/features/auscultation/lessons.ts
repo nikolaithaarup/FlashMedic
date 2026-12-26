@@ -6,17 +6,20 @@ const sources = {
   hygiene: { title: "SSI · Rengøring af flergangsudstyr", url: "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/formidling/infektionshygiejnisk-inspirationsboks/infektionshygiejniske-forholdsregler-overordnet/sprgsmlskort---generelle-forholdsregler---quiz.pdf#page=6" },
   abcde: { title: "Resuscitation Council UK · ABCDE", url: "https://www.resus.org.uk/library/abcde-approach" },
   technique: { title: "Open RN · Undersøgelse af lungerne", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK596716/" },
-  lung: { title: "Sarkar m.fl. · Lungelyde og deres timing", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4518345/" },
+  lung: { title: "MSD Manual · Lungelyde og undersøgelse af thorax", url: "https://www.msdmanuals.com/professional/pulmonary-disorders/approach-to-the-pulmonary-patient/evaluation-of-the-patient-with-pulmonary-issues" },
   terminology: { title: "European Respiratory Society · Betegnelser for lungelyde", url: "https://publications.ersnet.org/content/erj/47/3/724" },
+  agreement: { title: "Melbye m.fl. · Hvor sikkert skelner vi mellem lungelyde?", url: "https://pubmed.ncbi.nlm.nih.gov/27158515/" },
   breathing: { title: "Lægehåndbogen · Åndedrætsbesvær", url: handbook + "generelt/symptomer-og-tegn/vejrtraekningsproblemer-og-aandedraetsbesvaer/" },
   asthma: { title: "Lægehåndbogen · Akut astma hos unge og voksne", url: handbook + "lunger/tilstande-og-sygdomme/obstruktive-lungesygdomme/astma-akut-hos-unge-og-voksne/" },
   stridor: { title: "MSD Manual · Stridor", url: "https://www.msdmanuals.com/professional/pulmonary-disorders/symptoms-of-pulmonary-disorders/stridor" },
   areas: { title: "Open RN · Hjertets lytteområder", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK596723/" },
   heart: { title: "MSD Manual · Hjertelyde og mislyde", url: "https://www.msdmanuals.com/professional/cardiovascular-disorders/approach-to-the-cardiac-patient/cardiac-auscultation" },
+  rhythm: { title: "NICE · Uregelmæssig puls og EKG ved mistanke om atrieflimren", url: "https://www.nice.org.uk/guidance/ng196/chapter/Recommendations" },
   valves: { title: "Patienthåndbogen · Mislyd ved hjertet hos voksne", url: "https://www.sundhed.dk/borger/patienthaandbogen/hjerte-og-blodkar/symptomer/mislyd-hos-voksne/" },
   aorticStenosis: { title: "Lægehåndbogen · Aortastenose", url: valve + "aortastenose/" },
   mitralRegurgitation: { title: "Lægehåndbogen · Mitralinsufficiens", url: valve + "mitralinsufficiens/" },
   aorticRegurgitation: { title: "Lægehåndbogen · Aortainsufficiens", url: valve + "aortainsufficiens/" },
+  heartFailure: { title: "Lægehåndbogen · Hjertesvigt", url: handbook + "hjerte-kar/tilstande-og-sygdomme/hjertesvigt/hjertesvigt/" },
 };
 
 // Only surface audio from the reviewed catalogue. A missing subtype is never
@@ -29,7 +32,6 @@ export const lessonSounds: Record<string, string[]> = {
   "aus-crackles": ["crackles"],
   "aus-fine": ["fine"],
   "aus-coarse": ["coarse"],
-  "aus-rub": ["rub"],
   "aus-tones": ["s1s2"],
   "aus-extra": ["s3", "s4"],
   "aus-murmur": ["systolic", "diastolic"],
@@ -62,16 +64,16 @@ export const auscultationLessons: GuidedLesson[] = [
         id: "aus-contact", title: "Læg membranen direkte på huden",
         body: [
           "Forklar undersøgelsen, og lad patienten sidde op, hvis tilstanden tillader det. Blot kun det område, du skal lytte på.",
-          "Hold membranen i ro mellem ribbenene og slangen fri af tøjet. Hold pause ved ubehag. Rengør stetoskopet mellem patienter, og følg de lokale hygiejneinstrukser.",
+          "Hold membranen i ro mellem ribbenene og slangen fri af tøjet. Hold pause ved ubehag. Rengør stetoskopet mellem patienter og ved synlig forurening. Følg lokale instrukser om desinfektion.",
         ],
       },
       {
         id: "aus-front", title: "Sammenlign i samme højde",
-        body: ["Start under kravebenene. Lyt til et helt åndedrag på hver side, før du går nedad. Husk at lytte under armene. Bed om dybere vejrtrækning gennem munden, hvis patienten kan."],
+        body: ["Begynd under kravebenene. Lyt til et helt åndedrag på hver side, før du går nedad. Husk at lytte under armene. Bed patienten trække vejret lidt dybere gennem munden, hvis det er muligt."],
       },
       {
         id: "aus-back", title: "Husk lungebaserne",
-        body: ["Lyt mellem og under skulderbladene. Undgå knoglerne. Sammenlign siderne helt ned til lungebaserne. Flyt kun patienten, hvis det er forsvarligt. Fortæl, hvor du har lyttet."],
+        body: ["Lyt mellem og under skulderbladene. Undgå at placere stetoskopet på knoglerne. Sammenlign siderne helt ned til lungebaserne. Flyt kun patienten, hvis det er forsvarligt."],
       },
       {
         id: "aus-contact-check", title: "Når det skratter",
@@ -92,34 +94,34 @@ export const auscultationLessons: GuidedLesson[] = [
   {
     id: "aus-airways", title: "Normal respiration, pibelyde og stridor",
     objective: "Skeln mellem normal respirationslyd, høj pibelyd, dybe rhonchi og stridor. Genkend tegn på en truet luftvej.",
-    sources: [sources.lung, sources.terminology, sources.breathing, sources.stridor, sources.abcde], practice: lungPractice("normal", "wheeze", "rhonchi", "stridor"),
+    sources: [sources.lung, sources.terminology, sources.breathing, sources.stridor, sources.abcde], practice: lungPractice("normal", "wheeze", "rhonchi"),
     steps: [
       {
         id: "aus-normal", title: "Følg brystkassens bevægelse",
         body: [
           "Lyt, mens brystkassen hæver sig under inspiration og falder under eksspiration. Perifert over lungerne er den normale respirationslyd blød og susende. Den kaldes også vesikulær.",
-          "Du hører typisk mest af indåndingen og kun starten af udåndingen. Tæt på luftrøret er lyden kraftigere og mere rørformet.",
+          "Du hører typisk det meste af indåndingen og kun starten af udåndingen. Over luftrøret er lyden kraftigere og mere ru.",
         ],
       },
       {
         id: "aus-wheeze", title: "En høj, vedvarende pibelyd",
         body: [
-          "Prøv at følge en enkelt tone gennem udåndingen. Den kan lyde som en fløjte. Den kaldes også wheeze eller sibilerende rhonchi.",
+          "Prøv at følge en enkelt tone gennem en del af åndedrættet. Den kan lyde som en fløjte. På engelsk kaldes lyden wheeze.",
           "Pibelyde kan opstå, når luftvejene er forsnævrede, fx ved astma eller KOL. De høres ofte tydeligst under udåndingen, men kan også høres ved indånding.",
         ],
       },
       {
         id: "aus-rhonchi", title: "Dybe, snorkende rhonchi",
         body: [
-          "Lyt efter en dyb, brummende eller snorkende lyd, der varer ved gennem en del af åndedrættet. På dansk kaldes den også sonore rhonchi.",
-          "Sekret i større luftveje kan spille en rolle. Beskriv gerne lydens karakter, da ordet rhonchi også bruges om lysere pibelyde.",
+          "Lyt efter en dyb, brummende eller snorkende lyd, der varer ved gennem en del af åndedrættet. Læg mærke til, om lyden ændrer sig efter hoste.",
+          "Sekret i de større luftveje kan spille en rolle. Beskriv altid lydens karakter, da ordet rhonchi også bruges om lysere pibelyde.",
         ],
       },
       {
         id: "aus-stridor", title: "En skarp lyd fra halsen",
         body: [
-          "Stridor er en kraftig, ofte skærende lyd, som typisk er tydeligst ved halsen under indånding. Den kan også høres i begge faser.",
-          "Nyopstået stridor kan betyde, at de øvre luftveje er truede. Vurdér straks A, tilkald relevant hjælp, og følg lokale instrukser. Resten af undersøgelsen må vente.",
+          "Stridor er en skarp, ofte ru lyd, som typisk høres tydeligst over halsen under indånding. Den kan også høres under udåndingen.",
+          "Nyopstået stridor kan være tegn på en truet luftvej. Vurdér straks A, tilkald hjælp, og følg lokale instrukser. Den fulde lungestetoskopi kan vente.",
         ],
       },
       {
@@ -141,27 +143,27 @@ export const auscultationLessons: GuidedLesson[] = [
   {
     id: "aus-chest", title: "Knitren, gnidning og svækkede lyde",
     objective: "Beskriv korte bilyde og sideforskel. Vurdér, hvornår svagere respirationslyde kan være et faresignal.",
-    sources: [sources.terminology, sources.lung, sources.technique, sources.breathing, sources.asthma, sources.abcde], practice: lungPractice("normal", "fine", "coarse", "crackles", "rub"),
+    sources: [sources.terminology, sources.agreement, sources.lung, sources.technique, sources.breathing, sources.asthma, sources.abcde], practice: lungPractice("normal", "fine", "coarse", "crackles"),
     steps: [
       {
         id: "aus-crackles", title: "Små, adskilte knæk",
         body: [
           "Krepitationer kaldes også knitrelyde eller crackles. Lyt efter en række korte knæk med små ophold imellem. De kommer ofte under indåndingen.",
-          "Læg mærke til, hvor de høres, og om de gentager sig samme sted i næste åndedrag.",
+          "Læg mærke til, hvor og hvornår du hører dem. Det kan være svært at skelne fine fra grove krepitationer. I lydtræningen er svaret i begge tilfælde krepitation.",
         ],
       },
       {
         id: "aus-fine", title: "Fine krepitationer",
         body: [
-          "De enkelte knæk er meget korte og lyse, lidt som velcro, der langsomt trækkes fra hinanden. De kan være tydeligst sent i indåndingen.",
+          "De enkelte knæk er meget korte og lyse, lidt som en velcrolukning, der åbnes langsomt. De kan være tydeligst sent i indåndingen.",
           "Fine krepitationer ved begge lungebaser kan fx høres ved lungestase eller fibrose. Spørg, hvor hurtigt åndenøden er kommet.",
         ],
       },
       {
         id: "aus-coarse", title: "Grove krepitationer",
         body: [
-          "Grove krepitationer er dybere, lidt længere og kan lyde boblende. De er stadig adskilte. Sonore rhonchi lyder mere som en vedvarende brummen.",
-          "Sekret kan bidrage. Er du i tvivl om typen, så beskriv tidspunkt og udbredelse, fx »knitrelyde under indånding nederst på højre side«.",
+          "Grove krepitationer er dybere og lidt længere end fine krepitationer. De kan lyde boblende. Du kan stadig skelne de enkelte knæk. Dybe rhonchi lyder mere som en vedvarende brummen.",
+          "Sekret kan bidrage. Er du i tvivl om typen, så beskriv, hvad du hører, fx »knitrelyde under indånding nederst på højre side«.",
         ],
       },
       {
@@ -174,8 +176,8 @@ export const auscultationLessons: GuidedLesson[] = [
       {
         id: "aus-quiet", title: "Svækket eller ophævet respirationslyd",
         body: [
-          "Sammenlign med samme sted på modsatte side. Ved tydelig forskel skal du straks vurdere vejrtrækning, brystbevægelser og kredsløb. Ensidig svækkelse kan fx ses ved pneumothorax eller pleuravæske.",
-          "Ved svær obstruktion kan luftskiftet blive så ringe, at pibelydene forsvinder på begge sider. Det kaldes tyst thorax.",
+          "Sammenlign siderne i samme højde. Ved tydelig forskel skal du straks vurdere vejrtrækning, brystkassens bevægelser og kredsløb. Ensidig svækkelse kan fx ses ved pneumothorax eller pleuravæske.",
+          "Ved svær obstruktion kan luftskiftet blive så ringe, at det er næsten stille over begge lunger. Det kaldes tyst thorax og er et faresignal.",
         ],
       },
       {
@@ -197,11 +199,11 @@ export const auscultationLessons: GuidedLesson[] = [
   {
     id: "aus-cycle", title: "Hjertets lytteområder og toner",
     objective: "Find de fire klassiske lytteområder. Brug S1 og S2 til at placere systole, diastole og ekstra hjertelyde.",
-    sources: [sources.areas, sources.valves, sources.heart], practice: heartPractice("s1s2", "s3", "s4"),
+    sources: [sources.areas, sources.valves, sources.heart, sources.rhythm], practice: heartPractice("s1s2", "s3", "s4"),
     steps: [
       {
         id: "aus-areas", title: "Find de fire lytteområder",
-        body: ["I 2. interkostalrum ved brystbenet finder du aortaområdet (A) til højre og pulmonalområdet (P) til venstre. Find trikuspidalområdet (T) længere nede og mitralområdet (M) ved apex."],
+        body: ["I 2. interkostalrum ved brystbenet finder du aortaområdet (A) på patientens højre side og pulmonalområdet (P) til venstre. Find trikuspidalområdet (T) længere nede ved venstre brystbenskant og mitralområdet (M) ved apex."],
       },
       {
         id: "aus-apex", title: "Fra basis til apex",
@@ -214,8 +216,9 @@ export const auscultationLessons: GuidedLesson[] = [
       {
         id: "aus-tones", title: "Find S1 og S2",
         body: [
-          "Første hjertelyd, S1, opstår i forbindelse med lukning af mitral- og trikuspidalklappen. Anden hjertelyd, S2, hænger sammen med lukning af aorta- og pulmonalklappen.",
-          "Systolen går fra S1 til S2. Diastolen går fra S2 til næste S1. Ved høj puls bliver diastolen kortere, så det kan være svært at skelne faserne.",
+          "Første hjertetone (S1) høres, når mitral- og trikuspidalklappen lukker. Anden hjertetone (S2) høres, når aorta- og pulmonalklappen lukker.",
+          "Systolen går fra S1 til S2. Diastolen går fra S2 til næste S1 og bliver kortere ved høj puls.",
+          "Lyt fra én S1 til den næste. Ved regelmæssig rytme er intervallerne omtrent lige lange. Hvis de varierer, så mærk pulsen, og vurdér rytmen med EKG. Lyden alene kan ikke afgøre årsagen.",
         ],
       },
       {
@@ -236,21 +239,22 @@ export const auscultationLessons: GuidedLesson[] = [
         id: "aus-extra", title: "En ekstra tone i diastolen",
         body: [
           "S3 høres kort efter S2, mens hjertekammeret fyldes hurtigt. Den kan være normal hos unge. Hos en ældre patient med åndenød kan den styrke mistanken om hjertesvigt.",
-          "S4 kan høres lige før næste S1, når forkammeret presser blod ind i et stift hjertekammer. En spaltet S2 kan også lyde som to toner, især under indånding.",
+          "S4 kan høres lige før næste S1, når forkammeret presser blod ind i et stift hjertekammer.",
+          "Hører du to helt tætte lyde ved S2, kan det være en spaltet anden hjertetone. Det er almindeligt under indånding. Sammenlign med S3 under Lydeksempler.",
         ],
       },
     ],
   },
   {
     id: "aus-valves", title: "Systoliske og diastoliske mislyde",
-    objective: "Beskriv mislydens timing, form og udbredelse. Genkend tre klassiske mønstre uden at slutte fra lyd til sikker klapdiagnose.",
+    objective: "Placér mislyden i hjertecyklussen, og beskriv, hvordan den ændrer sig. Genkend tre klassiske mønstre, og kend grænserne for, hvad lyden kan fortælle.",
     sources: [sources.heart, sources.aorticStenosis, sources.mitralRegurgitation, sources.aorticRegurgitation], practice: heartPractice("s1s2", "systolic", "diastolic"),
     steps: [
       {
         id: "aus-murmur", title: "Hvornår begynder mislyden?",
         body: [
-          "Turbulent blodstrøm kan give en længere susende eller ru mislyd. Find først de korte toner S1 og S2, og lyt så efter det, der ligger imellem dem.",
-          "Mellem S1 og S2 er mislyden systolisk. Mellem S2 og næste S1 er den diastolisk. Nogle mislyde strækker sig over begge faser.",
+          "Turbulent blodstrøm kan give en susende eller ru mislyd. Find de korte toner S1 og S2. Lyt efter, om suset gentager sig på samme tidspunkt i hvert slag.",
+          "Mellem S1 og S2 er mislyden systolisk. Efter S2 og før næste S1 er den diastolisk. I det diastoliske eksempel høres et svagt sus, der aftager lige efter S2.",
         ],
       },
       {
@@ -271,7 +275,7 @@ export const auscultationLessons: GuidedLesson[] = [
         id: "aus-aortic", title: "En aftagende lyd efter S2",
         body: [
           "Ved aortainsufficiens løber blod tilbage fra aorta til venstre hjertekammer i diastolen. En lys, blæsende mislyd kan begynde lige efter S2 og gradvist aftage.",
-          "Lyt langs venstre brystbenskant. Hvis patienten kan sidde let foroverbøjet, kan lyden træde tydeligere frem.",
+          "Lyt nederst langs venstre brystbenskant. Hvis patienten kan sidde let foroverbøjet, kan lyden træde tydeligere frem.",
         ],
       },
       {
@@ -293,13 +297,13 @@ export const auscultationLessons: GuidedLesson[] = [
   {
     id: "aus-assessment", title: "Fra fund til overlevering",
     objective: "Sæt lyden i sammenhæng med sygehistorie og vitalparametre. Giv en kort overlevering, der adskiller fund fra mistanke.",
-    sources: [sources.abcde, sources.breathing, sources.asthma, sources.aorticStenosis],
+    sources: [sources.abcde, sources.breathing, sources.heartFailure],
     practice: { mode: "auscultation", label: "Træn blandede lyde", organ: "mixed", related: [] },
     steps: [
       {
         id: "aus-combined", title: "Flere lyde på samme tid",
         body: [
-          "Du kan godt høre både pibelyde og krepitationer. Følg først den vedvarende tone. Lyt igen efter de korte knæk. Beskriv begge fund, også når årsagen er uklar.",
+          "Du kan høre både pibelyde og krepitationer hos samme patient. De kan komme i forskellige åndedrag. Følg først tonen, og lyt så efter de korte knæk. Beskriv begge fund.",
           "Spørg til debut, hoste, feber, brystsmerter og kendt hjerte- eller lungesygdom. Er åndenøden værre i liggende stilling?",
         ],
       },

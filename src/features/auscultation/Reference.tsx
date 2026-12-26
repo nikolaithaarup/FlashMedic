@@ -10,13 +10,12 @@ import { s } from "./styles";
 const sourceTitles: Record<string, string> = {
   jwyy9np4gv: "Lungelyde fra voksne · Mendeley Data, v3",
   jfbdvjw6sf: "Hjertelyde fra voksne · Mendeley Data, v1",
-  "8972jxbpmp": "HLS-CMDS · Træningsdukke, v2",
+  HF_Lung_V1: "HF_Lung_V1 · Voksne, originaludgave",
+  "open.umich.edu": "Heart Sound & Murmur Library · University of Michigan",
   SPRSound: "SPRSound · Børn, BioCAS 2022",
 };
 const locations: Record<string, string> = {
   RUSB: "Øverst ved højre sternalrand", LUSB: "Øverst ved venstre sternalrand", LLSB: "Nederst ved venstre sternalrand", Apex: "Apex",
-  RUA: "Øverst til højre fortil", LUA: "Øverst til venstre fortil", RMA: "Midt på højre side fortil",
-  LMA: "Midt på venstre side fortil", RLA: "Nederst til højre fortil", LLA: "Nederst til venstre fortil",
 };
 const sourceTitle = (clip: Clip) => Object.entries(sourceTitles).find(([key]) => clip.source.includes(key))?.[1] ?? clip.source;
 
@@ -24,8 +23,8 @@ export function Caveat({ finding }: { finding: string }) {
   const caution: Record<string, string> = {
     reduced: "Kun teori. Et tavst klip kan forveksles med en afspilningsfejl.",
     stridor: "Kilden angiver stridor hos et barn. Lyden er optaget på ryggen. Fasen er ukendt. Kun til demonstration.",
-    rub: "Gnidningslyden er diskret i simulationen. Kun til demonstration.",
-    diastolic: "Kilden angiver en sen diastolisk mislyd. Den kan være svær at skelne fra S1. Kun til demonstration.",
+    rub: "Kun teori. Vi har ikke et sikkert eksempel på pleural gnidningslyd.",
+    coarse: "Forskellen på fin og grov krepitation bedømmes ikke i lydtræningen.",
     mixed: "I dette klip høres piben og fin knitren i forskellige dele af optagelsen.",
   };
   return caution[finding] ? <Text style={[s.detail, s.warning]}>{caution[finding]}</Text> : null;
@@ -40,18 +39,23 @@ function Link({ title, url }: { title: string; url: string }) {
 export function Credits({ onBack }: { onBack: () => void }) {
   return <Screen testID="sound-sources" backgroundVariant="quiet" contentContainerStyle={s.page}>
     <ToolPageHeader compact title="Kilder og licenser" onBack={onBack} />
-    <Text style={s.body}>Klip fra fire datasæt. Hvert uddrag er beskåret og justeret med fast forstærkning, omsamplet og kodet som MP3 i mono. Ingen støjreduktion. Lydstyrken kan ikke sammenlignes på tværs af klip.</Text>
-    <Link title="CC BY 4.0 · Vilkår for genbrug" url="https://creativecommons.org/licenses/by/4.0/" />
+    <Text style={s.body}>FlashMedic har beskåret, niveaujusteret og omsamplet klippene fra fem kilder og kodet dem som MP3 i mono. Ingen støjreduktion. Lydstyrken kan ikke sammenlignes på tværs af klip.</Text>
+    <Link title="Lydmanifest med filnavne, tidsrum og ændringer" url="https://github.com/nikolaithaarup/FlashMedic/blob/release/auskultation-20261226/src/features/auscultation/manifest.json" />
     {[...new Set(clips.map(item => item.source))].map(url => {
       const group = clips.filter(item => item.source === url);
       const first = group[0];
       return <View style={s.line} key={url}>
         <Link title={sourceTitle(first)} url={url} />
         <Text style={s.body}>{first.author}</Text>
-        <Text style={s.detail}>{provenance[first.kind]} · {group.length} klip · {first.license}</Text>
+        <Text style={s.detail}>{provenance[first.kind]} · {group.length} klip · {group.map(item => item.id.toUpperCase()).sort().join(", ")}</Text>
+        <Link title={first.license + " · Vilkår for genbrug"} url={first.licenseUrl} />
+        {first.kind === "teaching" && <>
+          <Text style={s.detail}>Universitetet udgav hvert spor under CC BY-SA 3.0 i 2015. FlashMedic udgiver uddragene under samme licens. Den oprindelige meddelelse er bevaret her.</Text>
+          <Text style={s.detail}>{first.copyright}</Text>
+          {group.map(item => <Link key={item.id} title={item.id.toUpperCase() + " · " + item.originalTitle} url={item.archiveUrl ?? url} />)}
+        </>}
       </View>;
     })}
-    <Text style={s.detail}>HLS-CMDS er udgivet under CC BY 4.0. Retten til at videreudgive træningsdukkens indbyggede lyde er endnu ikke afklaret.</Text>
     <View style={s.line}>
       <Text style={s.strong}>Brystkassen forfra og bagfra</Text>
       <Text style={s.body}>© 2022 DBCLS TogoTV. Tegnet af erico, redigeret af Hiromasa Ono. Tilpasset med nye farver, anatomiske lag og lyttepunkter. CC BY 4.0.</Text>
@@ -61,15 +65,17 @@ export function Credits({ onBack }: { onBack: () => void }) {
       </View>
     </View>
     <Text style={s.body}>Se de faglige kilder under infoikonet i hver lektion.</Text>
-    <Text style={s.detail}>Klip og klassifikationer er udvalgt til gennemgang. Uafhængig klinisk godkendelse udestår. Brug altid patientens samlede tilstand og følg lokale instrukser.</Text>
+    <Text style={s.detail}>Lydklippene er undervisningseksempler. Et lydfund kan ikke alene afgøre en diagnose. Brug altid patientens samlede tilstand og følg lokale instrukser.</Text>
   </Screen>;
 }
 
 function Details({ id }: { id: Finding }) {
-  const group = examples(id).sort((a,b) => Number(a.kind === "manikin") - Number(b.kind === "manikin"));
+  const group = examples(id);
   const [index, setIndex] = useState(0);
   const clip = group[index];
-  const other = comparisonFor(id);
+  const other = clip?.simultaneous
+    ? group.find(item => item.id !== clip.id && item.simultaneous === clip.simultaneous)
+    : comparisonFor(id);
   const site = locations[clip?.site] ?? clip?.site;
   const step = (amount: number) => setIndex(current => (current + amount + group.length) % group.length);
   return <View style={s.stack} testID="sound-details">
@@ -80,6 +86,7 @@ function Details({ id }: { id: Finding }) {
         <QuietAction icon="chevron-right" iconOnly testID="example-next" label="Næste eksempel" onPress={() => step(1)}/>
       </View>}
       <Comparison key={clip.id} original={clip} finding={id} other={other}/>
+      {clip.simultaneous && <Text style={s.detail}>Samtidige optagelser fra samme voksne i respirator. Der høres en svag, regelmæssig baggrundstone, især til venstre.</Text>}
       <Caveat finding={id} />
       <Caveat finding={other.finding} />
       <Text style={s.detail}>A · {site} · {clip.id.toUpperCase()}{"\n"}B · {locations[other.site] ?? other.site} · {other.id.toUpperCase()}</Text>

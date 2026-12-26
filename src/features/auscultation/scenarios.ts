@@ -1,4 +1,4 @@
-// Fictional adult simulations. The clinical observations belong to the case,
+// Fictional teaching exercises. The clinical observations belong to the case,
 // independently of the respiratory or pulse rate in the teaching clips.
 export type Scenario = {
   id: "wheeze" | "bases" | "murmur";
@@ -14,8 +14,8 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     id: "wheeze", title: "Åndenød efter oprydning",
-    history: "En 36-årig med astma har ryddet op på et støvet loft. Nu er det svært at få vejret. Patienten sidder foroverbøjet og taler i korte sætninger.",
-    vitals: "RF 30/min · SpO₂ 91 % på luft · Puls 116/min · BT 146/86 mmHg",
+    history: "Et barn på 10 år med astma har hjulpet med at rydde op på et støvet loft. Nu er det svært at få vejret. Barnet sidder foroverbøjet og taler i korte sætninger.",
+    vitals: "RF 30/min · SpO₂ 91 % på luft · Puls 126/min · BT 118/76 mmHg",
     prompt: "Sammenlign højre og venstre side. Hvilket fund og hvilken vurdering passer bedst?",
     choices: [
       { text: "Korte knæk ved begge baser. Overvej lungestase.",
@@ -34,8 +34,8 @@ export const scenarios: Scenario[] = [
     vitals: "RF 28/min · SpO₂ 89 % på luft · Puls 106/min · BT 178/104 mmHg",
     prompt: "Lyt højt og lavt på begge sider, også ude i siderne. Hvad vil du give videre?",
     choices: [
-      { text: "Grove krepitationer basalt på begge sider. Lungestase er en mulighed.",
-        why: "Du hører adskilte, boblende knæk nederst på begge sider. Åndenød i liggende stilling og hævede ankler støtter mistanken om stase. Sekret eller infektion kan også give krepitationer." },
+      { text: "Krepitationer basalt på begge sider. Lungestase er en mulighed.",
+        why: "Du hører korte, adskilte knæk nederst på begge sider. Åndenød i liggende stilling og hævede ankler støtter mistanken om stase. Sekret eller infektion kan også give krepitationer." },
       { text: "Udbredte pibelyde. Overvej bronkospasme.",
         why: "Ved pibelyde kan du følge en tone gennem en del af åndedrættet. Her er der pauser mellem de korte knæk, især basalt." },
       { text: "Svækket lyd nederst til højre. Overvej pleuravæske.",
@@ -48,16 +48,16 @@ export const scenarios: Scenario[] = [
     id: "murmur", title: "Besvimelse på trappen",
     history: "En 72-årig besvimede kort på vej op ad en trappe. Patienten er nu vågen og fortæller om tiltagende åndenød ved anstrengelse de seneste måneder.",
     vitals: "RF 20/min · SpO₂ 96 % på luft · Regelmæssig puls 88/min · BT 106/70 mmHg",
-    prompt: "Sammenlign de fire lytteområder. Hvor og hvornår er mislyden tydeligst, og hvad kan den betyde?",
+    prompt: "Sammenlign de fire lytteområder. Hvor og hvornår hører du en mislyd, og hvad kan den betyde?",
     choices: [
       { text: "Efter S2 langs venstre brystbenskant. Overvej aortainsufficiens.",
         why: "Aortainsufficiens kan give en aftagende lyd tidligt i diastolen. Her ligger mislyden mellem S1 og S2." },
-      { text: "I hele systolen ved apex. Overvej mitralinsufficiens.",
-        why: "En holosystolisk lyd med maksimum ved apex ville passe. Her er lyden kraftigst øverst til højre ved brystbenet." },
+      { text: "I systolen ved apex. Overvej mitralinsufficiens.",
+        why: "Ved apex fylder mislyden hele intervallet fra S1 til S2. Det kan passe med mitralinsufficiens. Årsagen kan ikke fastslås ved auskultation alene." },
       { text: "I systolen øverst ved højre brystbenskant. Overvej aortastenose.",
-        why: "Du hører mislyden mellem S1 og S2 i aortaområdet. Besvimelse og åndenød ved anstrengelse styrker mistanken. Klapforholdene afklares med ekkokardiografi." },
+        why: "Ved anstrengelsesudløst besvimelse er aortastenose relevant at overveje. I øvelsen hører du dog mislyden ved apex." },
     ],
-    correct: 2,
+    correct: 1,
     debrief: "Besvimelse ved anstrengelse giver mistanke om en alvorlig kardiel årsag. Vurdér ABCDE, følg kredsløbet, og optag EKG efter lokal instruks. Overvej også rytmeforstyrrelse, selv om pulsen nu er regelmæssig.",
   },
 ];

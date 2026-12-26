@@ -23,7 +23,7 @@ export function Comparison({ original, finding, other, feedback }: {
     const active = selected === clip.id && (player.status === "playing" || player.status === "loading");
     const title = shortNames[key] ?? findings[key].title;
     const tag = first ? (feedback ? "Facit" : "Lyd A") : feedback === "incorrect" ? "Dit svar" : feedback ? "Sammenlign" : "Lyd B";
-    const intro = key === "rub" || key === "diastolic" || key === "stridor" ? " · Kun eksempel" : "";
+    const intro = !clip.quiz ? " · Kun eksempel" : "";
     const status = active && player.status === "loading" ? "Henter lyd…" : provenance[clip.kind];
     return <View style={[s.group, wide && s.column]}>
       <Pressable testID={first ? "compare-a" : "compare-b"} accessibilityRole="button"
@@ -46,7 +46,7 @@ export function Comparison({ original, finding, other, feedback }: {
           <View style={[styles.time, !first && styles.alt, { width: `${selected === clip.id ? player.fraction * 100 : 0}%` }]}/>
         </View>
       </Pressable>
-      <Text style={s.detail}>{!feedback && clip.cue && key !== "stridor" && key !== "mixed" ? clip.cue : findings[key].sound}</Text>
+      <Text style={s.detail}>{(!feedback || !first) && clip.cue ? clip.cue : findings[key].sound}</Text>
     </View>;
   }
   return <View style={s.stack}>

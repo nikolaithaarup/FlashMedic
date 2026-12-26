@@ -29,8 +29,8 @@ export function useSound() {
 }
 
 type Player = ReturnType<typeof useSound>;
-export function SoundControl({ player, clip, play, label }: {
-  player: Player; clip: Clip; play: () => void; label?: string;
+export function SoundControl({ player, clip, play, label, blind }: {
+  player: Player; clip: Clip; play: () => void; label?: string; blind?: boolean;
 }) {
   const { status, fraction } = player;
   const active = status === "playing" || status === "loading";
@@ -44,7 +44,7 @@ export function SoundControl({ player, clip, play, label }: {
       <View style={s.icon}><Feather name={active ? "square" : "play"} color={C.background.base} size={19} /></View>
       <View style={s.flex}>
         <Text style={s.emphasis}>{label || text}</Text>
-        <Text style={s.sub}>{label ? text + " · " : ""}{provenance[clip.kind]}</Text>
+        <Text style={s.sub}>{label ? text + " · " : ""}{blind ? "Hjertelyd" : provenance[clip.kind]}</Text>
       </View>
       <Text style={s.duration}>{fraction === 1 ? Math.round(seconds) : Math.floor(fraction * seconds)} / {Math.round(seconds)} s</Text>
     </Pressable>
