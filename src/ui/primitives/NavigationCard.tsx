@@ -21,6 +21,7 @@ import {
 type NavigationCardProps = {
   title: string;
   accentLine?: string;
+  leadingIcon?: React.ReactNode;
   description?: string;
   eyebrow?: string;
   onPress: () => void;
@@ -37,6 +38,7 @@ type NavigationCardProps = {
 export function NavigationCard({
   title,
   accentLine,
+  leadingIcon,
   description,
   eyebrow,
   onPress,
@@ -81,7 +83,8 @@ export function NavigationCard({
       ]}
     >
       {accentLine ? <View pointerEvents="none" accessibilityElementsHidden style={{position:"absolute",left:7,top:8,bottom:8,width:3,borderRadius:2,backgroundColor:accentLine}} /> : null}
-      <View style={[styles.copy, accentLine ? {paddingLeft:5} : undefined]}>
+      {leadingIcon ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.leadingIcon, accentLine ? {marginLeft:5} : undefined]}>{leadingIcon}</View> : null}
+      <View style={[styles.copy, accentLine && !leadingIcon ? {paddingLeft:5} : undefined]}>
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <Text style={styles.title}>{title}</Text>
         {description ? <Text style={styles.description}>{description}</Text> : null}
@@ -121,6 +124,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.995 }],
   },
   disabled: { opacity: Interaction.disabledOpacity },
+  leadingIcon: { width: 22, flexShrink: 0, alignItems: "center", justifyContent: "center" },
   copy: { flex: 1, minWidth: 0 },
   eyebrow: {
     color: ColorTokens.accent.focus,

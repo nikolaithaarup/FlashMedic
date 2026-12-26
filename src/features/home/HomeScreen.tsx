@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import StaticEcg from "../../ui/StaticEcg";
+import { HOME_NAVIGATION_ICONS, NAVIGATION_ICON_COLOR } from "../../ui/navigationIcons";
 import { HomeBottomBar, DESKTOP_NAV_WIDTH, useDesktopNavigation, type HomeTab } from "../../ui/HomeNavigation";
 import {
   Image,
@@ -90,16 +91,16 @@ export default function HomeScreen({
   const { width } = useWindowDimensions();
   const desktop = Platform.OS === "web" && width >= 1100;
   const desktopNav = useDesktopNavigation();
-  const groups: {id:string;label:string;modules:{id:string;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[]}[] = [
+  const groups: {id:string;label:string;modules:{id:keyof typeof HOME_NAVIGATION_ICONS;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[]}[] = [
     {id:"core",label:"FAGLIG TRÆNING",modules:[
-      ...(onOpenTheory?[{id:"theory",title:"Faglig teori",onPress:onOpenTheory,color:ColorTokens.accent.focus}]:[]),
+      ...(onOpenTheory?[{id:"theory" as const,title:"Faglig teori",onPress:onOpenTheory,color:ColorTokens.accent.focus}]:[]),
       {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
       {id:"question-bank",title:"Spørgsmålsbank",onPress:onOpenQuestionBank,color:ColorTokens.semantic.success},
       {id:"cases",title:"Patientcases",onPress:onOpenPatientCases,color:ColorTokens.accent.muted},
     ]},
     {id:"specialised",label:"SPECIALISERET TRÆNING",modules:[
       {id:"ekg",title:"EKG-træning",onPress:onOpenEkgTraining,color:ColorTokens.semantic.danger},
-      ...(onOpenAuscultation?[{id:"auscultation",title:"Auskultationstræner",onPress:onOpenAuscultation,color:ColorTokens.accent.focus}]:[]),
+      ...(onOpenAuscultation?[{id:"auscultation" as const,title:"Auskultationstræner",onPress:onOpenAuscultation,color:ColorTokens.accent.focus}]:[]),
       {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
       {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
     ]},
@@ -148,10 +149,11 @@ export default function HomeScreen({
     vgas: "Blodgas, syre-base og CRP",
     weekly: "Quiz, match og ordspil",
   };
+  const moduleIcon = (id: keyof typeof HOME_NAVIGATION_ICONS) => <Feather testID={"home-nav-icon-" + id} name={HOME_NAVIGATION_ICONS[id]} size={20} color={NAVIGATION_ICON_COLOR} accessible={false} />;
   const desktopGroup = (group: (typeof groups)[number]) => <View key={group.id} testID={"flash-home-group-" + group.id} style={styles.desktopGroup}>
     <SectionHeader compact label={group.label} />
     <MenuGroup items={group.modules.map(module => ({
-      id: module.id, title: module.title, description: moduleDescriptions[module.id], accentLine: module.color,
+      id: module.id, title: module.title, description: moduleDescriptions[module.id], accentLine: module.color, leadingIcon: moduleIcon(module.id),
       onPress: module.onPress, disabled: module.disabled, onLongPress: module.onLongPress,
       delayLongPress: module.onLongPress ? 800 : undefined,
     }))} />
@@ -263,7 +265,7 @@ export default function HomeScreen({
             </View> : groups.map(group=><View key={group.id} testID={"flash-home-group-"+group.id}>
               <SectionHeader compact label={group.label} style={styles.trainingHeader}/>
               <View style={styles.destinationList}>
-                {group.modules.map(m=><NavigationCard key={m.id} accentLine={m.color} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>)}
+                {group.modules.map(m=><NavigationCard key={m.id} accentLine={m.color} leadingIcon={moduleIcon(m.id)} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>)}
               </View>
             </View>)}
 

@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import React, { type ComponentProps, type ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import {
   Image,
   Platform,
@@ -13,6 +13,7 @@ import {
 } from "react-native";
 
 import { ColorTokens } from "../../constants/theme";
+import { NAVIGATION_ICONS, NAVIGATION_ICON_COLOR } from "./navigationIcons";
 import { THEORY_ENABLED } from "../features/theory/availability";
 import { createLatestNavigationGuard, createNavigationGuardRegistry, type NavigationGuard } from "./navigationGuards";
 
@@ -60,35 +61,34 @@ export function useDesktopNavigationGuard(requestExit: NavigationGuard) {
 type DestinationItem = {
   id: DesktopDestination;
   label: string;
-  icon: ComponentProps<typeof Feather>["name"];
 };
 
-const home: DestinationItem = { id: "home", label: "Hjem", icon: "home" };
+const home: DestinationItem = { id: "home", label: "Hjem" };
 const groups: readonly { id: string; label: string; items: readonly DestinationItem[] }[] = [
   {
     id: "theory", label: "Faglig træning",
     items: [
-      { id: "theory", label: "Faglig teori", icon: "book-open" },
-      { id: "flashcards", label: "Flashcards", icon: "layers" },
-      { id: "qbank", label: "Spørgsmålsbank", icon: "help-circle" },
-      { id: "cases", label: "Patientcases", icon: "clipboard" },
+      { id: "theory", label: "Faglig teori" },
+      { id: "flashcards", label: "Flashcards" },
+      { id: "qbank", label: "Spørgsmålsbank" },
+      { id: "cases", label: "Patientcases" },
     ],
   },
   {
     id: "ekg", label: "Specialiseret træning",
     items: [
-      { id: "ekg", label: "EKG", icon: "activity" },
-      { id: "auscultation", label: "Auskultation", icon: "headphones" },
-      { id: "drug", label: "Lægemiddelregning", icon: "sliders" },
-      { id: "vgas", label: "VGAS & CRP", icon: "droplet" },
+      { id: "ekg", label: "EKG" },
+      { id: "auscultation", label: "Auskultation" },
+      { id: "drug", label: "Lægemiddelregning" },
+      { id: "vgas", label: "VGAS & CRP" },
     ],
   },
 ];
-const challenges: DestinationItem = { id: "challenges", label: "Udfordringer", icon: "award" };
+const challenges: DestinationItem = { id: "challenges", label: "Udfordringer" };
 const utilities: readonly DestinationItem[] = [
-  { id: "stats", label: "Statistik", icon: "bar-chart-2" },
-  { id: "settings", label: "Indstillinger", icon: "settings" },
-  { id: "contact", label: "Kontakt", icon: "message-circle" },
+  { id: "stats", label: "Statistik" },
+  { id: "settings", label: "Indstillinger" },
+  { id: "contact", label: "Kontakt" },
 ];
 
 const EXPANDED_WIDTH = 224;
@@ -139,7 +139,7 @@ function NavigationButton({
         },
       ]}
     >
-      <Feather name={item.icon} size={19} color={color} accessible={false} />
+      <Feather testID={"desktop-nav-icon-" + item.id} name={NAVIGATION_ICONS[item.id]} size={20} color={selected ? ColorTokens.accent.focus : NAVIGATION_ICON_COLOR} accessible={false} />
       {!compact && <Text numberOfLines={1} style={[styles.navLabel, { color, fontWeight: selected ? "700" : "500" }]}>{item.label}</Text>}
     </Pressable>
   );

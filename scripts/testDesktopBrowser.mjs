@@ -100,6 +100,20 @@ export async function assertDesktopBrowser(browser, origin) {
       assert.equal(sidebarColor, sectionColor, "Sidebar group labels use the same teal as home headings");
     }
 
+    const iconPairs = [...(theoryPreview ? [["theory","theory"]] : []), ["flashcards","flashcards"], ["question-bank","qbank"], ["cases","cases"], ["ekg","ekg"], ["auscultation","auscultation"], ["drug","drug"], ["vgas","vgas"], ["weekly","challenges"]];
+    const iconAppearance = locator => locator.evaluate(el => ({ glyph: el.textContent, color: getComputedStyle(el).color }));
+    const savedIcons = new Map();
+    for (const [cardId, sidebarId] of iconPairs) {
+      const cardIcon = page.getByTestId("home-nav-icon-" + cardId);
+      const sidebarIcon = page.getByTestId("desktop-nav-icon-" + sidebarId);
+      await cardIcon.waitFor({ state: "visible" });
+      const appearance = await iconAppearance(cardIcon);
+      assert.ok(appearance.glyph, "Icon must render: " + cardId);
+      assert.equal(appearance.color, "rgb(168, 185, 196)", "Inactive icon uses blue-grey");
+      assert.deepEqual(await iconAppearance(sidebarIcon), appearance, "Home and sidebar share each icon: " + cardId);
+      savedIcons.set(cardId, appearance);
+    }
+    assert.equal((await iconAppearance(page.getByTestId("desktop-nav-icon-home"))).color, "rgb(94, 234, 212)", "Active navigation stays teal");
     // Both pointer hover and keyboard focus reveal compact destination labels.
     await toggle.click();
     await expectRail(72);
@@ -108,6 +122,7 @@ export async function assertDesktopBrowser(browser, origin) {
     await page.setViewportSize(mobile);
     await rail.waitFor({ state: "hidden" });
     await expectCenteredBranding(false);
+    for (const [cardId] of iconPairs) assert.deepEqual(await iconAppearance(page.getByTestId("home-nav-icon-" + cardId)), savedIcons.get(cardId), "Mobile home keeps the same icons");
     await page.setViewportSize(desktop);
     await expectRail(72);
     await expectCenteredBranding();
