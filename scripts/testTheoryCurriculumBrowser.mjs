@@ -90,6 +90,7 @@ async function assertImageGeometry(page, frameId, label) {
     const image = element.querySelector("img"), bounds = element.getBoundingClientRect();
     return { width: bounds.width, height: bounds.height, sourceRatio: image.naturalWidth / image.naturalHeight };
   });
+  assert.ok(geometry.width > 0 && geometry.height > 0, label + ": illustration must have a visible frame");
   assert.ok(Math.abs(geometry.height - geometry.width / geometry.sourceRatio) < 1, `${label}: anatomy markers must use the same frame as the uncropped source image: ${JSON.stringify(geometry)}`);
   return geometry;
 }
@@ -226,12 +227,20 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     const orientation = foundations.topics.find(topic => topic.steps.some(step => step.illustration?.id === "body-orientation"));
     const skeleton = orientation.steps.find(step => step.illustration?.id === "body-orientation");
     await go(foundations, orientation, skeleton);
+    // A cached image can finish before the desktop stage receives its resize.
+    // Compare the inline and enlarged frames in the same single-column phone layout.
+    await page.getByTestId("flash-desktop-navigation").waitFor({ state: "hidden" });
+    await page.waitForFunction(() => {
+      const step = document.querySelector('[data-testid="learning-step"]');
+      return step && getComputedStyle(step).flexDirection === "column";
+    });
+    await settledMetrics(page);
     const regular = await assertImageGeometry(page, "theory-art-frame", "Small-phone skeleton");
     await page.getByRole("button", { name: "Forstør illustration", exact: true }).click();
     const zoom = page.getByTestId("theory-art-dialog");
     await zoom.waitFor({ state: "visible" });
     const enlarged = await assertImageGeometry(page, "theory-art-frame-enlarged", "Enlarged skeleton");
-    assert.ok(enlarged.height > regular.height, "Enlarging a tall illustration must provide more detail");
+    assert.ok(enlarged.height > regular.height, "Enlarging a tall illustration must provide more detail " + JSON.stringify({ regular, enlarged }));
     assert.ok(enlarged.height <= 400, "A short phone keeps the enlarged figure at a useful bounded height");
     const close = await zoom.getByRole("button", { name: "Luk", exact: true }).boundingBox();
     assert.ok(close && close.y >= 0 && close.y + close.height <= 640, "The enlarged figure must keep its close action visible");
