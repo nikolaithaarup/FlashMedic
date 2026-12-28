@@ -306,7 +306,11 @@ const s = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center" },
   searchField: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.border.default, borderRadius: Radii.control, paddingLeft: 12, minHeight: 48 },
   searchInput: { flex: 1, minWidth: 0, minHeight: 48, paddingVertical: 8, paddingRight: 8, color: C.text.primary, fontSize: 16 },
-  toolbar: { width: "100%", maxWidth: 540, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 38 },
+  toolbar: {
+    width: "100%", maxWidth: 540, flexDirection: "row", alignItems: "center", gap: 12, minHeight: 38,
+    // The level selector must switch to half width in the same frame as the medicine group appears.
+    ...(Platform.OS === "web" ? { transitionProperty: "none" } : {}),
+  },
   count: { color: "#A8BDC9", fontSize: 12, lineHeight: 17, flexShrink: 0 }, category: { color: "#A8BDC9", fontSize: 14, lineHeight: 20 },
   list: { gap: 0 }, columns: { flexDirection: "row", flexWrap: "wrap", columnGap: "4%" },
   listRow: { width: "100%", minWidth: 0, flexDirection: "row", minHeight: 62, alignItems: "center", borderBottomWidth: 1, borderColor: C.border.divider, paddingVertical: 8, gap: 10 },
