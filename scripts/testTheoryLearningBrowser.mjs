@@ -77,13 +77,14 @@ export async function imageLoaded(page, id) {
   const { width, height } = (await loadLearningFixture()).illustrations[id];
   const art = page.getByTestId("theory-art-" + id).first();
   await art.waitFor({ state: "visible" });
-  const actual = await art.evaluate(async root => {
-    const image = root instanceof HTMLImageElement ? root : root?.querySelector("img");
-    if (!image) throw new Error("Missing image inside " + root.dataset.testid);
+  // React Native Web can mount the visible wrapper one render before its img.
+  // Resolve a live image locator so both a direct img and a nested img must attach.
+  const image = art.and(page.locator("img")).or(art.locator("img")).first();
+  const actual = await image.evaluate(async image => {
     await image.decode();
-    return { complete: image.complete, width: image.naturalWidth, height: image.naturalHeight };
+    return { connected: image.isConnected, complete: image.complete, width: image.naturalWidth, height: image.naturalHeight };
   });
-  assert.deepEqual(actual, { complete: true, width, height }, id + " must decode at its registered dimensions");
+  assert.deepEqual(actual, { connected: true, complete: true, width, height }, id + " must decode at its registered dimensions");
 }
 
 async function progress(page) {
