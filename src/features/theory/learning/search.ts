@@ -19,7 +19,14 @@ function searchable(text: string) {
 type SearchField = { text: string; words: Set<string>; weight: number };
 function field(text: string, weight: number): SearchField {
   const normalized = searchable(text);
-  return { text: normalized, words: new Set(normalized.split(" ")), weight };
+  const words = new Set(normalized.split(" "));
+  // Index a compact spelling of authored hyphenated terms, e.g. Solu-Medrol.
+  // Keep the original tokens and do not concatenate arbitrary adjacent words.
+  for (const match of text.matchAll(/\p{L}+(?:[-‐‑–]\p{L}+)+/gu)) {
+    const compact = normalize(match[0]).replace(/ /g, "");
+    if (compact.length >= 3) words.add(compact);
+  }
+  return { text: normalized, words, weight };
 }
 
 export function createLearningSearch(subjects: readonly LearningSubject[]) {

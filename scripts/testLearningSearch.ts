@@ -11,6 +11,10 @@ assert.deepEqual(search("nyrer").map(x => x.topic.id), search("NYRER").map(x => 
 assert.deepEqual(search("vaeske").map(x => x.topic.id), search("væske").map(x => x.topic.id));
 assert.ok(search("vaeske").some(x => x.subject.id === "renal"));
 assert.ok(search("ACE hæmmere").some(x => x.topic.id === "pharm-ace-arb"));
+const soluMedrol = search("Solu-Medrol")[0];
+assert.ok(soluMedrol?.topic.title.includes("Solu-Medrol"), "Brand-name title must be found");
+assert.equal(search("Solumedrol")[0]?.topic.id, soluMedrol?.topic.id, "Hyphenated brand names must also match compact spelling");
+assert.equal(search("Solu‑Medrol")[0]?.topic.id, soluMedrol?.topic.id, "Non-breaking hyphen must be accepted");
 assert.ok(search("vasopressin").some(x => x.topic.id === "renal-hormonal-control"), "Full teaching text must be indexed");
 assert.equal(search("zznoresultszz").length, 0);
 assert.deepEqual(search(""), []);
