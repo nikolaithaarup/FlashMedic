@@ -81,8 +81,14 @@ export async function assertDesktopBrowser(browser, origin) {
           element.querySelector('[data-testid="' + id + '"]')?.getBoundingClientRect().toJSON()));
       const tagline = await page.getByTestId("flash-home-tagline").boundingBox();
       const footer = page.getByTestId("home-synapsestudio-footer");
-      const part = await footer.getByText("Part of", { exact: true }).boundingBox();
-      const logo = await footer.getByRole("link", { name: "Besøg SynapseStudio" }).boundingBox();
+      const label = footer.getByText("Part of", { exact: true });
+      const link = footer.getByRole("link", { name: "Besøg SynapseStudio" });
+      // The menu reflows above the footer when mobile labels are measured.
+      // Read both positions in one frame so they share the same origin.
+      await Promise.all([label.waitFor({ state: "visible" }), link.waitFor({ state: "visible" })]);
+      const [part, logo] = await page.evaluate(nodes =>
+        nodes.map(node => node.isConnected && node.getBoundingClientRect().toJSON()),
+        await Promise.all([label.elementHandle(), link.elementHandle()]));
       assert.ok(body && brand && mark && wordmark && tagline && part && logo);
       const center = body.x + body.width / 2;
       for (const [label, box] of Object.entries({ brand, mark, wordmark, tagline, part, logo })) {
