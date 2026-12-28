@@ -23,6 +23,11 @@ const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlay
 const searchTopics = createLearningSearch(learningSubjects);
 const searchPageSize = 10;
 const entries = learningSubjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic })));
+const levelOrder = ["Elev", "Behandler", "Paramediciner"] as const;
+
+function orderedLevels(available: readonly LearningTopic["level"][]) {
+  return levelOrder.filter(level => available.includes(level));
+}
 
 const audioAvailable = entries.some(({ topic }) => hasNarration(topic.id));
 const categoryOptions = [
@@ -75,7 +80,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
   const collection = useMemo(() => subject ? entries.filter(item => item.subject === subject)
     : byCategory && position.category !== "all" ? entries.filter(item => categoriesFor(item.topic.id).some(c => c.id === position.category)) : entries,
   [byCategory, position.category, subject]);
-  const levels = [...new Set(collection.map(({ topic }) => topic.level))];
+  const levels = orderedLevels(collection.map(({ topic }) => topic.level));
   const grouped = subject?.id === "pharmacology" || (byCategory && position.category === "pharmacology");
   const selectedTopics = collection.filter(({ topic }) => matchesTopic(topic, current, hasNarration(topic.id)));
   const selectedSubjects = position.area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === position.area);
@@ -152,7 +157,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       }} style={({ pressed }) => [s.listRow, columns === 2 && s.half, pressed && s.pressed]}>
       <ProgressCircle fraction={fraction} state={state} label={item.title} size={35} />
       <View style={s.grow}><Text style={s.rowTitle}>{item.title}</Text>
-        <Text style={s.meta}>{item.topics.length} emner · {state === "not-started" ? [...new Set(item.topics.map(topic => topic.level))].join(" · ") : states.filter(value => value === "complete").length + " gennemført"}</Text>
+        <Text style={s.meta}>{item.topics.length} emner · {state === "not-started" ? orderedLevels(item.topics.map(topic => topic.level)).join(" · ") : states.filter(value => value === "complete").length + " gennemført"}</Text>
         {state !== "not-started" && <Text style={[s.meta, { color: progressColors[state] }]}>{progressLabels[state]}</Text>}
       </View>
       {columns === 2 && <View style={s.thumbnail}><Image source={image.image} accessibilityLabel={image.alt + " · " + image.attribution.creator} resizeMode="contain" style={s.thumbnailImage} /></View>}
@@ -248,7 +253,12 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
             value={query} onChangeText={value => changeSearch(value)} style={s.searchInput} />
           {query.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Ryd søgning" onPress={() => { changeSearch(""); input.current?.focus(); }} style={s.icon}><Feather name="x" size={19} color={C.accent.focus} /></Pressable>}
         </View>
-        <Text accessibilityLiveRegion="polite" style={s.meta}>{query.trim().length < 2 ? (subject && within ? "Søg i hele faget " + subject.title + "." : "Søg på tværs af alle fag og lektioner.") : results.length === 0 ? "Ingen emner fundet. Prøv et andet søgeord." : results.length + " emner fundet (viser " + Math.min(searchLimit, results.length) + ")"}</Text>
+        <Text accessibilityLiveRegion="polite" style={s.meta}>
+          {query.trim().length < 2 ? (subject && within ? "Søg i hele faget " + subject.title + "." : "Søg på tværs af alle fag og lektioner.")
+            : results.length === 0 ? "Ingen emner fundet. Prøv et andet søgeord."
+            : results.length === 1 ? "1 emne fundet"
+            : results.length + " emner fundet (viser " + Math.min(searchLimit, results.length) + ")"}
+        </Text>
         <View testID="learning-search-results">{results.slice(0, searchLimit).map(item => topicRow(item.topic, item.subject, true))}</View>
         {searchLimit < results.length && <SecondaryButton label="Vis flere emner" onPress={() => changeSearch(query, within, searchLimit + searchPageSize)} />}
       </> : dialog === "bookmarks" || dialog === "practice" ? (dialog === "bookmarks" ? bookmarks : needsPractice).map(item => topicRow(item.topic, item.subject, true)) : dialog === "credits" ? <>

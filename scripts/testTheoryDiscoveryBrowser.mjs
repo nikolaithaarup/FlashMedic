@@ -29,6 +29,8 @@ export async function assertTheoryDiscoveryBrowser(browser, origin, engine = "ch
         await check();
       }
       await category.selectOption("pharmacology");
+      assert.deepEqual(await el("level-select").locator("option").allTextContents(),
+        ["Alle niveauer", "Elev", "Behandler", "Paramediciner"]);
       for (const group of medicineGroups) {
         await el("group-select").selectOption(group.id);
         const first = await el("topic-grid").locator("[data-testid^=learning-topic-]").first().getAttribute("data-testid");
@@ -72,6 +74,8 @@ export async function assertTheoryDiscoveryBrowser(browser, origin, engine = "ch
       await page.getByText("Ingen emner fundet. Prøv et andet søgeord.").waitFor();
       await el("scope-all").click();
       const match = el("search-results").getByTestId("learning-topic-pharm-methylprednisolone");
+      await match.waitFor();
+      assert.equal(await el("library-dialog").getByText("1 emne fundet", { exact: true }).count(), 1);
       await match.click();
       await el("player").waitFor();
       await button("Tilbage til emner").click();
