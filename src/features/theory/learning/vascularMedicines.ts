@@ -7,6 +7,7 @@ function source(id: string, title: string, url: string, scope: Source["scope"] =
 }
 
 const S = {
+  asa: { ...source("asa", "DLI Medicin · Acetylsalicylsyre, Hjertemagnyl og kontraindikationer", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5022"), checked: "2026-12-28" },
   stent: source("stent", "Patienthåndbogen · Stent i en kranspulsåre", "https://www.sundhed.dk/borger/patienthaandbogen/hjerte-og-blodkar/sygdomme/koronarsygdom/stentbehandling-koronararterier-pci/"),
   dual: source("dual", "Lægehåndbogen · Blodpladehæmmere efter stentbehandling", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/koronarsygdom/sekundaer-profylakse-ved-iskaemisk-hjertesygdom/"),
   platelets: source("platelets", "Antithrombotic Therapy for Acute Coronary Syndrome · Figur 3 og trombocythæmning", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12120144/"),
@@ -31,18 +32,19 @@ const S = {
 
 const platelets: LearningTopic = {
   id: "pharm-platelet-therapy", title: "Trombocythæmmere, DOAK og blødning",
-  objective: "Forklar, hvorfor der kan stå to blodfortyndende midler på listen efter en stent. Brug forskellen på dem ved mistanke om blødning.",
+  objective: "Forklar, hvorfor man kombinerer to trombocythæmmere efter en stent. Skeln dem fra DOAK, og genkend tegn på blødning.",
   minutes: 8, level: "Elev", legacyLessonIds: ["clinical-drug-receptors", "clinical-drug-safety"], prerequisites: ["pharm-antithrombotics"],
   steps: [
     {
       id: "pharm-platelet-stent", title: "To midler efter en stent",
-      body: ["Jens har fået en stent i en kranspulsåre. Det lille metalgitter holder karret åbent. Nu tager han både acetylsalicylsyre, også kaldet ASA, og clopidogrel.",
-        "Begge hæmmer blodpladerne. Kombinationen kan forebygge en blodprop i stenten, men øger også risikoen for blødning."],
+      body: ["En stent holder Jens’ kranspulsåre åben. Nu tager han clopidogrel og Hjertemagnyl, som indeholder acetylsalicylsyre, også kaldet ASA. Begge hæmmer blodpladerne. Det kan forebygge en blodprop i stenten, men øger risikoen for blødning.",
+        "ASA kan også indgå tidligt ved mistanke om akut koronart syndrom. Frisk blødning fra mave eller tarm og tidligere astmaanfald udløst af ASA er kontraindikationer. Følg lokal instruks."],
       terms: [
+        { term: "Stent", definition: "Et lille metalgitter, der holder et blodkar åbent." },
         { term: "Trombocyt", definition: "En blodplade. Blodplader kan hæfte sig til et skadet kar og danne en prop." },
         { term: "Dobbelt trombocythæmning", definition: "To lægemidler, der hæmmer blodpladerne på hver sin måde. Forkortes også DAPT." },
       ],
-      sourceIds: [S.stent.id, S.dual.id, S.platelets.id, S.fibrin.id],
+      sourceIds: [S.stent.id, S.dual.id, S.platelets.id, S.fibrin.id, S.asa.id, S.angina.id],
     },
     {
       id: "pharm-platelet-signals", title: "To signaler til blodpladen",
@@ -69,12 +71,12 @@ const platelets: LearningTopic = {
     {
       id: "pharm-platelet-check", title: "Hvorfor begge præparater?", body: [],
       check: {
-        id: "theory-pharm-platelet-pair", kind: "choice", prompt: "Jens tager ASA og clopidogrel. Hvorfor kan det give mening at kombinere dem?",
+        id: "theory-pharm-platelet-pair", kind: "choice", prompt: "Jens tager Hjertemagnyl og clopidogrel efter sin stentbehandling. Hvorfor begge dele?",
         options: [{ id: "mixed", text: "Det ene hæmmer faktor Xa, det andet blodpladerne" }, { id: "dual", text: "De hæmmer to signalveje i blodpladerne" }, { id: "fibrin", text: "De nedbryder fibrin via to forskellige enzymer" }],
-        correct: "dual", explanation: "ASA mindsker dannelsen af tromboxan. Clopidogrel dæmper blodpladernes svar på ADP.",
-        concept: "Dobbelt trombocythæmning", revisitStepId: "pharm-platelet-signals", sourceIds: [S.dual.id, S.platelets.id],
+        correct: "dual", explanation: "Hjertemagnyl indeholder ASA, der mindsker dannelsen af tromboxan. Clopidogrel dæmper blodpladernes svar på ADP. Begge kan øge risikoen for blødning.",
+        concept: "Dobbelt trombocythæmning", revisitStepId: "pharm-platelet-signals", sourceIds: [S.dual.id, S.platelets.id, S.asa.id],
       },
-      sourceIds: [S.dual.id, S.platelets.id],
+      sourceIds: [S.dual.id, S.platelets.id, S.asa.id],
     },
     {
       id: "pharm-platelet-bleed", title: "Jens bliver bleg og klam",
@@ -121,8 +123,8 @@ const platelets: LearningTopic = {
       concept: "Melding ved mulig blødning", revisitStepId: "pharm-platelet-report", sourceIds: [S.bleed.id, S.abc.id, S.history.id, S.ak.id, S.platelets.id],
     },
   ],
-  sources: [S.stent, S.dual, S.platelets, S.receptors, S.fibrin, S.ak, S.bleed, S.history, S.abc, S.esc],
-  review: { status: "independent-review-required", notes: ["Gennemgå dobbelt trombocythæmning, DOAK og mistanke om gastrointestinal blødning. Ingen beslutning om pause, modgift eller dosis."] },
+  sources: [S.asa, S.angina, S.stent, S.dual, S.platelets, S.receptors, S.fibrin, S.ak, S.bleed, S.history, S.abc, S.esc],
+  review: { status: "independent-review-required", notes: ["Gennemgå ASA ved mistanke om AKS, kontraindikationer, dobbelt trombocythæmning, DOAK og gastrointestinal blødning. Ingen beslutning om pause, modgift eller dosis."] },
 };
 
 const nitrates: LearningTopic = {

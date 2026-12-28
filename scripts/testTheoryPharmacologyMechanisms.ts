@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import type { Answer } from "../src/features/patientCases/caseEngine";
+import { answerReady, assessAnswer } from "../src/features/theory/learning/assessment";
 import { learningTopics } from "../src/features/theory/learning/catalogue";
+import { infusionTopic } from "../src/features/theory/learning/infusionFluids";
 import { pharmacologySubject } from "../src/features/theory/learning/pharmacologyContent";
 import { accumulationPeaks, mechanisms, type MechanismFrame } from "../src/features/theory/learning/mechanismModels";
 
@@ -52,5 +55,30 @@ assert.equal(mechanisms["factor-xa"].frames[1].visual.id, "pdb-apixaban");
 assert.equal(mechanisms.sert.frames[1].visual.id, "pdb-sertraline");
 assert.equal(mechanisms.glp1.frames[0].visual.id, "pdb-semaglutide");
 assert.deepEqual(accumulationPeaks(4), [1,1.5,1.75,1.875]);
+
+// Keep independent cases for the formative check and all assessment formats.
+const answers: Record<string, [Answer, Answer]> = {
+  "theory-pharm-fluid-response": ["ongoing", "stopped"],
+  "theory-pharm-fluid-pair": [
+    { saline: "chloride", ringer: "balanced", space: "outside" },
+    { saline: "balanced", ringer: "chloride", space: "outside" },
+  ],
+  "theory-pharm-fluid-volume": [240 * (15 / 60), 240],
+  "theory-pharm-fluid-watch": [["sat", "effort"], ["sat", "bp"]],
+  "theory-pharm-fluid-oral": ["covered", "practice"],
+};
+assert.ok(pharmacologySubject.topics.includes(infusionTopic));
+assert.equal(infusionTopic.level, "Behandler");
+const questions = [...infusionTopic.steps.flatMap(step => step.check ?? []), ...infusionTopic.assessment];
+assert.deepEqual(questions.map(q => q.id).sort(), Object.keys(answers).sort());
+for (const question of questions) {
+  const [yes, no] = answers[question.id];
+  assert.equal(answerReady(question, null), false, question.id);
+  assert.equal(assessAnswer(question, yes).correct, true, question.id);
+  const retry = assessAnswer(question, no);
+  assert.equal(retry.correct, false, question.id);
+  assert.equal(retry.selfAssessed, question.kind === "oral", question.id);
+  assert.ok(infusionTopic.steps.some(step => step.id === retry.revisitStepId && !step.check), question.id);
+}
 assert.ok(learningTopics.every(topic => topic.steps.some(step => step.illustration || step.diagram || step.model || step.scenario || step.trace) || topic.assessment.some(q => q.kind === "anatomy")));
 console.log(`Visual coverage: ${pharmacologySubject.topics.length} pharmacology topics, ${referenced.size} source-backed explorers (one mathematical graph); source mapping and curve tests passed.`);

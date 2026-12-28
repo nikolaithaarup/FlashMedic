@@ -242,7 +242,7 @@ export function PwaManager() {
               <Pressable accessibilityRole="button" onPress={install} style={styles.action}>
                 <Text style={styles.actionText}>Installér</Text>
               </Pressable>
-              <Pressable accessibilityLabel="Skjul installationsvejledning" onPress={dismissInstall} style={styles.dismiss}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Skjul installationsvejledning" onPress={dismissInstall} style={styles.dismiss}>
                 <Text style={styles.dismissText}>×</Text>
               </Pressable>
             </>
@@ -255,11 +255,9 @@ export function PwaManager() {
 
 const styles = StyleSheet.create({
   container: {
-    position: "fixed" as never,
-    left: Spacing.sm,
-    right: Spacing.sm,
-    bottom: `max(${Spacing.sm}px, env(safe-area-inset-bottom))` as never,
-    zIndex: 1000,
+    // Reserve a row below the router so notices don't cover training controls.
+    flexShrink: 0,
+    width: "100%",
     maxWidth: 720,
     alignSelf: "center",
     flexDirection: "row",
@@ -279,13 +277,13 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
   },
   action: {
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: "center",
     borderRadius: Radii.control,
     backgroundColor: ColorTokens.accent.action,
     paddingHorizontal: Spacing.md,
   },
   actionText: { color: ColorTokens.text.primary, fontWeight: "700" },
-  dismiss: { minWidth: 36, minHeight: 40, alignItems: "center", justifyContent: "center" },
+  dismiss: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   dismissText: { color: ColorTokens.text.secondary, fontSize: 24, lineHeight: 26 },
 });

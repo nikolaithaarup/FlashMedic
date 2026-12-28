@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     minHeight: 0,
     flexShrink: 0,
     backgroundColor: ColorTokens.background.base,
-    height: "calc(100dvh - var(--fm-safe-top, 0px) - var(--fm-safe-bottom, 0px))",
+    height: "100%",
     overflow: "hidden",
   } as unknown as ViewStyle,
   contents: { display: "contents" } as unknown as ViewStyle,

@@ -12,14 +12,26 @@ const desktop = { width: 1280, height: 800 };
 
 // The UI is exercised through the exported app. The answer fixture comes from
 // its real content, so changing a question cannot silently leave a stale key.
-export async function loadSubjects() {
+let fixture;
+async function loadLearningFixture() {
+  if (fixture) return fixture;
   const result = await build({
-    stdin: { contents: 'export {learningSubjects} from "./src/features/theory/learning/catalogue";', resolveDir: resolve("."), loader: "ts" },
+    stdin: { contents: `
+      export { learningSubjects } from "./src/features/theory/learning/catalogue";
+      export { illustrations } from "./src/features/theory/learning/illustrations";
+    `, resolveDir: resolve("."), loader: "ts" },
+    // Load only the registry metadata. The browser decodes the deployed bytes.
+    loader: { ".png": "empty", ".jpg": "empty", ".jpeg": "empty" },
     bundle: true, write: false, format: "iife", globalName: "LearningBrowserData", platform: "node",
   });
   const scope = {};
   runInNewContext(result.outputFiles[0].text, scope);
-  return JSON.parse(JSON.stringify(scope.LearningBrowserData.learningSubjects));
+  fixture = scope.LearningBrowserData;
+  return fixture;
+}
+
+export async function loadSubjects() {
+  return JSON.parse(JSON.stringify((await loadLearningFixture()).learningSubjects));
 }
 
 async function inViewport(page, locator, label) {
@@ -61,13 +73,17 @@ async function noRoutineScroll(page, label) {
   await inViewport(page, page.getByTestId("learning-next"), `${label}: next action`);
 }
 
-async function imageLoaded(page, id) {
-  await page.getByTestId("theory-art-" + id).first().waitFor({ state: "visible" });
-  await page.waitForFunction(testId => {
-    const root = document.querySelector(`[data-testid="${testId}"]`);
+export async function imageLoaded(page, id) {
+  const { width, height } = (await loadLearningFixture()).illustrations[id];
+  const art = page.getByTestId("theory-art-" + id).first();
+  await art.waitFor({ state: "visible" });
+  const actual = await art.evaluate(async root => {
     const image = root instanceof HTMLImageElement ? root : root?.querySelector("img");
-    return image?.complete && image.naturalWidth > 100 && image.naturalHeight > 100;
-  }, "theory-art-" + id);
+    if (!image) throw new Error("Missing image inside " + root.dataset.testid);
+    await image.decode();
+    return { complete: image.complete, width: image.naturalWidth, height: image.naturalHeight };
+  });
+  assert.deepEqual(actual, { complete: true, width, height }, id + " must decode at its registered dimensions");
 }
 
 async function progress(page) {

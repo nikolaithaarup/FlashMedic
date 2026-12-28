@@ -569,14 +569,14 @@ export const neuroSubject: LearningSubject = {
         },
         {
           id: "theory-neuro-last-known-well", kind: "choice",
-          prompt: "En partner ser patienten tale og bruge begge arme som vanligt kl. 22.30. Kl. 06.45 vågner patienten med ny armkraftnedsættelse. Hvilken tidsoplysning er korrekt?",
+          prompt: "Kl. 22.30 så partneren patienten tale og bruge begge arme som vanligt. Kl. 06.45 vågner patienten med nedsat kraft i én arm. Hvad melder du videre?",
           options: [
-            { id: "wake", text: "Sikker symptomdebut kl. 06.45" },
-            { id: "sleep", text: "Sikker symptomdebut kl. 22.30" },
-            { id: "uncertain", text: "Sidst kendt uden symptomet kl. 22.30; opdaget kl. 06.45; debut ukendt" },
+            { id: "wake", text: "Sidst som vanligt kl. 22.30. Symptomerne begyndte kl. 06.45 ved opvågning." },
+            { id: "sleep", text: "Symptomerne begyndte kl. 22.30 og blev først opdaget kl. 06.45." },
+            { id: "uncertain", text: "Sidst som vanligt kl. 22.30. Symptomer opdaget kl. 06.45. Debut ukendt." },
           ],
           correct: "uncertain",
-          explanation: "Der er ingen observation af selve debuten. De to kendte tidspunkter skal bevares hver for sig, så opdagelsen ikke bliver til en opdigtet sikker debut.",
+          explanation: "Ingen så, hvornår symptomerne begyndte. Meld både sidste kendte symptomfri tidspunkt og tidspunktet, hvor symptomerne blev opdaget.",
           concept: "Sidste kendte symptomfri tidspunkt", revisitStepId: "neuro-onset-time", sourceIds: ["neuro-stroke-history"],
         },
         {

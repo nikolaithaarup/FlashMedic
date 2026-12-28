@@ -7,6 +7,8 @@ function source(key: string, title: string, url: string, scope: Source["scope"] 
 }
 
 const S = {
+  patch: { ...source("patch", "EMA · Durogesic, afsnit 4.4 og 5.2 om varme og fortsat optagelse fra huden", "https://www.ema.europa.eu/da/documents/referral/durogesic-article-30-referral-annex-iii_da.pdf"), checked: "2026-12-28" },
+  morphine: { ...source("morphine", "DLI Medicin · Morphin, virkning og respirationsdepression", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=6385"), checked: "2026-12-28" },
   bone: source("bone", "Cleveland Clinic · Knoglehindens nerver", "https://my.clevelandclinic.org/health/body/22740-periosteum", "anatomy"),
   receptor: source("receptor", "Lægehåndbogen · Højpotente opioider og my-receptoren", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/psykiatri/tilstande-og-sygdomme/afhaengighed/nye-hoejpotente-opioider/"),
   fentanyl: source("fentanyl", "DailyMed · Fentanyl, især afsnit 12 om hjernestammen", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ed25b2c-334e-4021-ada1-3396f07630dc"),
@@ -76,13 +78,13 @@ const opioid: LearningTopic = {
     {
       id: "pharm-fentanyl-pain", title: "Gør det mindre ondt?",
       body: ["En cyklist har stærke smerter i låret efter et fald. I mistænker et brud. Knoglehinden har nerver, der kan sende smertesignaler.",
-        "Fentanyl aktiverer især my-receptorer i nervesystemet. Det kan lindre smerter og samtidig gøre patienten døsig. Spørg til smerterne igen, og læg mærke til, hvor let patienten svarer."],
+        "Fentanyl aktiverer især my-receptorer i nervesystemet. Ligesom morfin kan det lindre smerter, gøre patienten døsig og hæmme vejrtrækningen. Spørg til smerterne igen, og læg mærke til, hvor let patienten svarer."],
       illustration: { id: "locomotor-bone", focus: ["periosteum"], caption: "Knoglehinden er løftet til side på tegningen. Den viser en normal rørknogle." },
       terms: [
         { term: "My-receptor (μ)", definition: "En opioidreceptor, som fentanyl aktiverer." },
         { term: "Analgesi", definition: "Smertelindring. Den kan vurderes ved at spørge, hvordan smerterne har ændret sig." },
       ],
-      sourceIds: [S.bone.id, S.receptor.id, S.fentanyl.id, S.fentaDk.id, S.abc.id],
+      sourceIds: [S.bone.id, S.receptor.id, S.fentanyl.id, S.fentaDk.id, S.abc.id, S.morphine.id],
     },
     {
       id: "pharm-fentanyl-drive", title: "Når åndedragene bliver mindre",
@@ -113,10 +115,10 @@ const opioid: LearningTopic = {
     },
     {
       id: "pharm-fentanyl-return", title: "Patienten bliver sløv igen",
-      body: ["Nogle opioider virker længere end naloxon. Derfor kan vejrtrækningen forværres igen. Ved fysisk afhængighed af opioider kan naloxon også udløse akutte abstinenser.",
-        "Følg fortsat vejrtrækning og bevidsthed under transporten. Spørg også til andre sløvende stoffer. Naloxon ophæver hverken virkningen af alkohol eller af benzodiazepiner."],
-      illustration: { id: "resp-lungs", focus: ["right-lung", "left-lung"], caption: "Se på begge sider af brystkassen ved hvert nyt åndedrag." },
-      sourceIds: [S.naloxone.id, S.abc.id, S.mixed.id],
+      body: ["Nogle opioider virker længere end naloxon. Spørg også til fentanylplastre som Durogesic. En varmepude over plastret kan øge optagelsen. Selv efter at plastret er fjernet, kan fentanyl fortsat optages fra huden.",
+        "Følg vejrtrækning og bevidsthed under transporten. Naloxon ophæver hverken virkningen af alkohol eller af benzodiazepiner. Ved fysisk afhængighed af opioider kan naloxon udløse akutte abstinenser."],
+      illustration: { id: "skin-servier", focus: ["epidermis", "capillaries"], caption: "Fentanyl kan passere gennem huden og nå blodet i de små kar. Selve plastret er ikke vist." },
+      sourceIds: [S.naloxone.id, S.abc.id, S.mixed.id, S.patch.id],
     },
     {
       id: "pharm-fentanyl-check", title: "På vej til hospitalet", body: [], sourceIds: [S.abc.id, S.rescue.id],
@@ -148,14 +150,14 @@ const opioid: LearningTopic = {
       concept: "Blandingsforgiftning", revisitStepId: "pharm-fentanyl-return", sourceIds: [S.naloxone.id, S.abc.id, S.mixed.id],
     },
     {
-      id: "theory-pharm-fentanyl-oral", kind: "oral", prompt: "En patient taler igen efter naloxon. Fortæl din makker, hvorfor I fortsat skal holde øje med patienten, og hvad I følger.",
-      points: ["Opioidet kan virke længere end naloxon.", "Vejrtrækningen kan blive utilstrækkelig igen.", "Følg kontakt, luftpassage og åndedragenes hyppighed og dybde."],
+      id: "theory-pharm-fentanyl-oral", kind: "oral", prompt: "Et fentanylplaster er fjernet. Patienten taler igen efter naloxon. Forklar din makker, hvorfor I skal blive ved med at observere, og hvad I følger.",
+      points: ["Fentanyl kan fortsat optages fra huden og virke længere end naloxon.", "Vejrtrækningen kan blive utilstrækkelig igen.", "Følg kontakt, luftpassage og åndedragenes hyppighed og dybde."],
       explanation: "Fortæl også ved overleveringen, hvornår patienten fik naloxon, og hvordan vejrtrækningen har ændret sig siden.",
-      concept: "Ny respirationshæmning efter naloxon", revisitStepId: "pharm-fentanyl-return", sourceIds: [S.naloxone.id, S.abc.id],
+      concept: "Ny respirationshæmning efter naloxon", revisitStepId: "pharm-fentanyl-return", sourceIds: [S.naloxone.id, S.abc.id, S.patch.id],
     },
   ],
-  sources: [S.bone, S.receptor, S.fentanyl, S.fentaDk, S.gas, S.abc, S.naloxone, S.mixed, S.rescue],
-  review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem iltning og ventilation ved opioidpåvirkning. Eksemplet med ventilationsstøtte forudsætter sikker puls."] },
+  sources: [S.patch, S.morphine, S.bone, S.receptor, S.fentanyl, S.fentaDk, S.gas, S.abc, S.naloxone, S.mixed, S.rescue],
+  review: { status: "independent-review-required", notes: ["Kontrollér iltning, ventilation og risikoen for ny respirationshæmning ved brug af depotplaster. Eksemplet med ventilationsstøtte forudsætter sikker puls."] },
 };
 
 const nonOpioid: LearningTopic = {

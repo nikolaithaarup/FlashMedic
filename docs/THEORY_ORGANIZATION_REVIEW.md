@@ -1,36 +1,53 @@
-# FlashMedic theory organization review — 28 December 2026
+# FlashMedic theory library review · 28 December 2026
 
-Audit baseline: main `873c97eb64a87505511dea547de7827435b14216`. This is a staged organization review, not a curriculum rewrite or release authorization.
+The candidate builds on `83d8001` on `review/theory-organization-20261228`. The [original proposal](https://github.com/nikolaithaarup/FlashMedic/blob/83d80010f7634d2acf0bfc1fca05c3eeec72fd34/docs/THEORY_ORGANIZATION_REVIEW.md) describes the earlier live interface. This branch is for protected review. Production, Firebase rules, the native apps, Patientcases and Skillstations have separate release decisions.
 
-## Verified baseline
+## Start here
 
-- Live guest PWA: Faglig teori exposes 27 fag and 201 emner. Existing search is the top-right magnifier on the Faglig teori landing page, not a visible field inside a subject. The `Fagområde` selector offers Kroppen og dens funktion, Undersøgelse og behandling, Sygdomme og patientgrupper, Det præhospitale arbejde. Individual subjects can filter by level where mixed. RAAS returns ADH og renin-angiotensin-aldosteron first. Solu-Medrol finds its lesson; Solumedrol returned zero. The compact-spelling regression is the first narrow correction in this review.
-- [Generated coverage](THEORY_COURSE_COVERAGE.md): 27 subjects, 201 topics, 1,099 steps, 976 distinct questions, 599 source URLs. All 201 topics have licensed imagery; 304 diagrams and 34 interactive mechanism explorers are listed. This is coverage per topic, not a guarantee of an image on every step, excellent marker placement, or clinical approval.
-- 30 pharmacology topics are already on the live PWA, and 14 have the narration badge. [Pharmacology art](THEORY_PHARMACOLOGY_ART.md) lists 80 image entries across teaching, tests and optional visual exercises. Related material spans drug action, monitoring, interactions and adverse effects; not an approved protocol or dosing reference.
-- [Narration manifest](THEORY_NARRATION_MANUSCRIPTS.md) and source `src/features/theory/narration/batchPreview.ts`: 185/201 guided topics registered, leaving 16, all within pharmacology. This agrees with the live pharmacology list badges. Seven VGAS/CRP and thirteen medication-calculation lessons are also in the manuscript queue (36 total). Badges and manifest are not a full audio-file or timing audit; verify deployed media and exact manifests before producing further recordings. Do not spend credits or regenerate existing audio without authorization.
+1. Open **Faglig teori** and switch between **Fag** and **Kategorier**. Choose **Farmakologi**, **Væske, nyrer og stofskifte**, then **Behandler**. Open **Væskebehandling med krystalloider** and go back. The selected list, page and filters should still be there. Clear the filters with the cross or return to **Fag**.
+2. Open a subject and search for **RAAS**. Switch from **I dette fag** to **Alle fag** without typing again. Open a result and use Back. Try **Solumedrol**, **trombocythaemmere**, **Ventoline** and **glukagon**. See [search rules and sources](THEORY_SEARCH.md).
+3. Open an unrecorded lesson, save a bookmark and complete a question. Web builds with configured lesson media also have a **Med lyd / Uden lyd** filter. Both are included by default. The ordinary protected Git export keeps the separate heart pilot and omits the released media base. Audio badges and the availability filter depend on that base or on locally supplied protected recordings. Do not copy the recordings into Git.
 
-### The 16 pharmacology topics without narration badges
+## Counts and provenance
 
-| Proposed group | Topics |
-| --- | --- |
-| General pharmacology and receptors | Alfa- og betareceptorer; Fem virkninger på hjertet |
-| Heart, circulation and blood | Betablokkere i hjerte og luftveje; ACE-hæmmere og angiotensin II-receptorblokkere; Calciumkanalblokkere i kar og hjerte; Trombocythæmmere, DOAK og blødning; Nitrater ved brystsmerter |
-| Pain, CNS and nausea | Fentanyl og naloxon; Ketorolac, andre NSAID og paracetamol; Midazolam og diazepam ved kramper; Ondansetron mod kvalme |
-| Airway and resuscitation | Adrenalin ved anafylaksi og hjertestop; SABA, LABA og ipratropium; Solu-Medrol (methylprednisolon) |
-| Metabolic support | Glukose og glukagon i ambulancen; Thiamin og Wernickes encefalopati |
+| Guided catalogue | Original | Review |
+| --- | ---: | ---: |
+| Subjects | 27 | 27 |
+| Topics with teaching steps and an assessment | 201 | 202 |
+| Elev / Behandler / Paramediciner | 174 / 24 / 3 | 174 / 25 / 3 |
+| Steps, including formative checks | 1,099 | 1,104 |
+| Distinct question IDs | 976 | 981 |
+| Diagrams, including comparisons | 304 | 305 |
+| Steps with interactive mechanism diagrams | 34 | 35 |
+| Unique image files referenced by teaching, mechanisms, questions and visual exercises | 267 | 268 |
+| Illustrated steps | 847 | 851 |
+| Assessment questions with figures | 404 / 792 | 408 / 796 |
+| Topics with at least one licensed image | 201 | 202 |
+| Distinct source URLs | 599 | 609 |
+| Registered theory tracks with fully decodable files | 185 | 185 |
 
-## Proposed next pass
+[One row per topic](theory-inventory.csv) contains IDs, route, status, level, objective, tags, LUP references, assets, question IDs and formats, source scopes and URLs, registration, measured media duration, timed steps and follow-up. Every guided entry has a route, teaching material and an assessment. There are no empty draft rows. The [legacy archive](CURRICULUM_COVERAGE.md), optional picture exercises, branching decisions and specialist courses have their own counts. They do not inflate the guided question total.
 
-1. Preserve all stable subject/topic/step IDs, progress namespaces, deep links, existing narration and question IDs. Add a visible compact search action on the landing page and search access inside a subject, with keyboard focus, clear and back behavior; search Danish generic names, recognized brand aliases and common acronyms using a reviewed alias map (no invented drug equivalences).
-2. Keep the existing subject hierarchy, while offering a second compact way to browse by learning intent: Anatomi og fysiologi; Sygdomslære og patofysiologi; Farmakologi; Mikrobiologi og infektion; Undersøgelse og behandling; Det præhospitale arbejde. Classify lessons with reviewed tags, not by moving or cloning lesson records. A lesson may appear under more than one tag; count and track progress once. Keep current filters and direct specialist routes accessible.
-3. Divide the 30 pharmacology lessons into compact groups such as Grundprincipper; Hjerte, kredsløb og blod; Smerter, nervesystem og kvalme; Luftveje, allergi og genoplivning; Væske, nyrer og stofskifte. Make individual medications findable by genuine Danish names and current recognized aliases. Consider filters for Med oplæsning and Uden oplæsning without hiding unrecorded material by default. Display one clear action per group and reuse current responsive pagination and UI primitives.
-4. Review topical coverage against the current LUP and relevant authoritative sources and verified regional scope before adding medicines or dosage details. Prefer a short existing-content gap list and visual QA, not redundant theory. Check cue timing, contrast, accurate labels and clinical relevance on actual screens; no synthetic clinical audio or licensed asset replacement without provenance.
-5. Keep outstanding parallel work separate: Patientcases review branch (3 commits ahead, 5 behind main at audit), Skillstations review branch (2 ahead, 31 behind), independent clinical review of all theory and auscultation, physical iPhone auscultation, and cross-device theory progress acceptance for signed-in accounts. Guided VGAS/drug calculation and receptor-cardiac-pharmacology branches are already ancestors of main at audit. Verify branch heads again before integrating. Existing expanded CI has a known offline illustration check to reproduce and correct separately; do not make tests green by weakening unrelated verification.
+A comparison with the branch parent verified subject and topic order for every earlier entry, its level, the 1,099 existing step IDs, 976 question IDs and grading keys, and all 1,005 existing topic-to-source URL associations. The added lesson uses the previously available `equipment-bag` image. No new image file was required. The [visual register](theory-visual-audit.md) and [pharmacology art](THEORY_PHARMACOLOGY_ART.md) track attribution. Presence, correct decoding and in-frame geometry do not certify every anatomical landmark.
 
-## Acceptance
+## Curriculum decisions
 
-- Unit: Danish characters, RAAS full-name/acronym, medicine aliases and hyphen/no-hyphen, title ranking, no-results, and canonical topic links. Current regressions in `scripts/testLearningSearch.ts`.
-- UI: guest and signed-in where safe, narrow phone and desktop, global/subject search, category and level selection, responsive paging, back/reload/resume; ensure focus and captions remain accessible.
-- Data: every current topic remains reachable, no duplicate counters or ID changes, no change to scoring/history.
-- Media: existing recorded topics retain badge, playback, cue alignment and manual question advance; missing recordings remain readable and clearly marked. New audio is a separate authorized task.
-- Report exact branch/commit, which tests actually ran, production status and outstanding clinical/physical device review. No automatic release from this review branch.
+[The U/NORD comparison](LUP_OBJECTIVES.md) maps all 202 topics to named goals. The 168 main-course objectives break down into 27 with a foundation, 89 partial, 39 requiring practical performance and 13 external requirements. There are no completely unmapped main-course theory rows under these definitions. GF2 separately has 44 gaps among 171 rows. Overlapping pathways and merit versions must not be added together. The academy and employer assess practical performance, delegation and local competence.
+
+- The new Behandler lesson adds partial practice for F2.2, F4.1 and F4.2. It connects a pump calculation to fluid distribution, blood loss and reassessment. Keep supervised preparation, IV access and administration outside the app. B3.2 and B3.3 already have introductory coverage of cooperation with police. Tactical training and local procedures are still outstanding.
+- The [pharmacology review](PHARMACOLOGY_REVIEW.md) covers all 31 subject lessons. There are 7 on fundamentals, 9 on circulation and blood, 6 on pain, CNS and nausea, 4 on airways, allergy and resuscitation, and 5 on fluids, kidneys and metabolism. Three earlier unrecorded topics clarify combination inhalers, antiplatelet therapy and fentanyl patches. No local dose, permission or formulary was added.
+- The **Farmakologi** category also leads to three related lessons from toxicology and geriatric care. The 34 results include the 31 subject lessons once each. Other category sizes are 45 for anatomy and physiology, 70 for pathology, 8 for microbiology and infection, 66 for assessment and treatment, 39 for prehospital work and 11 for research methods. Count distinct topic IDs for totals and progress.
+- Preserve purposeful overlap. Skin injury explains tissue damage, environmental burns address the incident and the calculation course handles arithmetic. Opioid toxicity teaches recognition, the pharmacology pair teaches mechanism and duration. Glucose regulation, recognition of hypoglycaemia and medication effects answer different questions. ABCDE and shock revisit perfusion from different starting points. Two near-identical prompts were differentiated and seven questions with unusually conspicuous correct options were revised. See the [question and maintenance review](MAINTENANCE_REVIEW.md).
+- Remaining thin areas include age-dependent pharmacology, paediatric weight and formulation checks, oxygen as a medicine, normal gynaecological physiology outside pregnancy, and comparing normal ageing with disease across organs. Prioritise guided comparisons and applied questions over repeating definitions. Confirm actual regional scope before expanding specialist drug examples.
+
+## Audio and maintenance
+
+The [media audit](THEORY_NARRATION_MANUSCRIPTS.md) distinguishes the 184 ordinary theory tracks, the partial heart pilot and 12 separate EKG recordings. The pilot has timed captions. Ordinary tracks use timed points and visual cues. A failed timing request or duration mismatch now stops the track with a choice to retry or read. The [recording queue](THEORY_NARRATION_QUEUE.md) has 37 lesson scripts with 238 clips. The additional three optional heart paragraphs, existing audio and retakes are excluded. VGAS and drug calculation still need player integration when recordings exist.
+
+For future edits, update the [topic membership lists](../src/features/theory/learning/classification.ts) and relevant goal rows. Run `npm run report:theory-inventory` and `npm run report:theory-learning`. Run `npm run validate:learning` to check the catalogue, image references, queue and source links against the checked-in reports. A new media release requires a separate decode and timeline audit. [Manuscript export instructions](THEORY_NARRATION_MANUSCRIPTS.md) include the offline media checks.
+
+## Release priorities
+
+1. **Ready for owner review** — catalogue and search, retry handling, question clarity, offline controls, illustration checks and patient-series spacing. Check the browser run notes with the candidate SHA before any merge.
+2. **Needs a decision** — independent review of the revised pharmacology, answer explanations and figures, especially fluid selection, contraindications and the thiamin/glucose wording. Authorise a voice, model and batch separately. Decide whether to extend the original heart recording. Verify installed iPhone playback and updates, accessibility and two-device synchronisation with test accounts.
+3. **Separate work** — verbatim captions, specialist audio integration, remaining LUP depth, Flashcard source review and the independent Patientcases and Skillstations branches. No merging, billing changes or clinical sign-off are implied by this review.

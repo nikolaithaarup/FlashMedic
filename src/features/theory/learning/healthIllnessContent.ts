@@ -33,7 +33,7 @@ export const healthIllness: LearningTopic = {
       id: "health-check", title: "Når forklaringen rammer skævt", body: [], sourceIds: [pressure, teach],
       check: {
         id: "theory-health-check", kind: "choice", prompt: "Poul siger »Så længe jeg har det godt, kan jeg altså mærke, at mit blodtryk er fint?« Hvad svarer du?",
-        options: [{ id: "echo", text: "»Prøv at gentage min forklaring ordret.«" }, { id: "explain", text: "»Jeg fik det sagt uklart. Trykket kan være højt, uden at du mærker det. Hvordan finder du ud af, hvad det ligger på?«" }, { id: "agree", text: "»Ja, hvis du også kan passe dit arbejde.«" }],
+        options: [{ id: "echo", text: "»Vil du gentage præcis det, jeg lige sagde om blodtrykket, så jeg kan høre, om du husker det?«" }, { id: "explain", text: "»Jeg var uklar. Du kan have højt blodtryk uden at mærke det. Hvordan kan du finde ud af, hvad det ligger på?«" }, { id: "agree", text: "»Ja, når du har det godt og kan passe dit arbejde som før, kan du regne med, at blodtrykket er fint.«" }],
         correct: "explain", explanation: "Ret misforståelsen med en kort forklaring. Giv Poul mulighed for selv at sige, at trykket skal måles.",
         sourceIds: [pressure, teach], concept: "Afklar misforståelser", revisitStepId: "health-feeling",
       },

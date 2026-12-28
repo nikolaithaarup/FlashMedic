@@ -39,11 +39,11 @@ import type { useLearningProgress } from "./useLearningProgress";
 
 const sourceScopeLabels: Record<Source["scope"], string> = { anatomy: "Almen anatomi", physiology: "Almen fysiologi", clinical: "Kliniske principper", national: "National vejledning", regional: "Regional instruks", methodology: "Metode og evidens", law: "Dansk lovgivning", professional: "Professionel praksis" };
 
-type Props = { subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
+type Props = { backTitle?: string; subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
   navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>;
   onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 
-export function LearningPlayer({ subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
+export function LearningPlayer({ backTitle, subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
   const { width, height } = useWindowDimensions();
   const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
   const availableWidth = stageSize?.width ?? width - 32;
@@ -330,7 +330,7 @@ export function LearningPlayer({ subject, topic, route, navigate, learning, onBa
     textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : renderFooter();
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
     <View style={s.top}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" accessibilityHint={subject.title} onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text numberOfLines={1} style={s.backText}>{subject.title}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" accessibilityHint={backTitle ?? subject.title} onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text numberOfLines={1} style={s.backText}>{backTitle ?? subject.title}</Text></Pressable>
       <View style={s.tools}>
         {hasPractice && !guidedStep && !showMenu && !assessmentMode && <Pressable testID="visual-practice-shortcut"
           accessibilityRole="button" accessibilityLabel="Billedøvelser" style={s.icon} onPress={() => setDialog("practice")}>

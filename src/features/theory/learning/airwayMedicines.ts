@@ -7,6 +7,8 @@ function source(key: string, title: string, url: string, scope: Source["scope"] 
 }
 
 const S = {
+  inhalers: { ...source("inhalers", "Regionernes inhalationsoversigt · Oktober 2026, præparater og lægemiddelgrupper", "https://www.sundhed.dk/content/cms/50/148850_inhalationsoversigt.pdf#page=2"), checked: "2026-12-28" },
+  tiotropium: { ...source("tiotropium", "DLI Medicin · Tiotropium som vedligeholdelse ved KOL", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5693"), checked: "2026-12-28" },
   allergy: source("allergy", "Lægehåndbogen · Anafylaksi", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/anafylaksi/"),
   anaphylaxis: source("anaphylaxis", "Resuscitation Council UK · Anafylaksi, afsnit 3–6", "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf"),
   voice: source("voice", "NIDCD · Stemmelæber og hæshed", "https://www.nidcd.nih.gov/health/hoarseness"),
@@ -222,10 +224,13 @@ const inhalers: LearningTopic = {
     },
     {
       id: "pharm-inhaler-ipratropium", title: "Ipratropium og acetylkolin",
-      body: ["Ipratropium er en korttidsvirkende muskarinantagonist, også kaldet SAMA. Det blokerer det signal fra acetylkolin, der får musklerne i bronkierne til at trække sig sammen.",
-        "Ved svær akut astma eller forværring af KOL kan du møde ipratropium sammen med salbutamol. De to stoffer kan udvide bronkierne ad hver sin vej."],
-      terms: [{ term: "SAMA", definition: "Korttidsvirkende muskarinantagonist. Ipratropium er et eksempel." }],
-      sourceIds: [S.ipratropium.id, S.copd.id, S.attack.id],
+      body: ["Ipratropium er en korttidsvirkende muskarinantagonist, også kaldet SAMA. Det dæmper signalet fra acetylkolin, som får musklerne i bronkierne til at trække sig sammen. Tiotropium virker længere og bruges til vedligeholdelse ved KOL.",
+        "Ved svær astma eller akut forværring af KOL kan du møde både salbutamol og ipratropium. Ventoline indeholder salbutamol og Atrovent indeholder ipratropium. Combivent til forstøver indeholder begge stoffer."],
+      terms: [
+        { term: "SAMA", definition: "Korttidsvirkende muskarinantagonist. Ipratropium er et eksempel." },
+        { term: "LAMA", definition: "Langtidsvirkende muskarinantagonist. Et eksempel er tiotropium i Spiriva." },
+      ],
+      sourceIds: [S.ipratropium.id, S.copd.id, S.attack.id, S.inhalers.id, S.tiotropium.id],
     },
     {
       id: "pharm-inhaler-response", title: "Flere pust og hurtig puls",
@@ -267,14 +272,14 @@ const inhalers: LearningTopic = {
       concept: "Symptomlindring og bivirkninger", revisitStepId: "pharm-inhaler-response", sourceIds: [S.salbutamol.id, S.signs.id, S.attack.id],
     },
     {
-      id: "theory-pharm-inhaler-oral", kind: "oral", prompt: "En patient med KOL spørger, hvorfor der er både salbutamol og ipratropium i inhalationen. Svar med almindelige ord.",
-      points: ["Begge stoffer kan give luften mere plads i bronkierne.", "Salbutamol aktiverer et signal, der får musklerne til at slappe af.", "Ipratropium dæmper et nervesignal, der får dem til at trække sig sammen."],
+      id: "theory-pharm-inhaler-oral", kind: "oral", prompt: "En patient med KOL spørger, hvad Combivent indeholder, og hvorfor der er to stoffer i én beholder. Svar med almindelige ord.",
+      points: ["Combivent indeholder salbutamol og ipratropium. Begge kan give luften mere plads i bronkierne.", "Salbutamol aktiverer et signal, der får musklerne til at slappe af.", "Ipratropium dæmper et nervesignal, der får dem til at trække sig sammen."],
       explanation: "To forskellige signaler påvirker de samme muskler. Spørg også patienten, om det er blevet lettere at få luft.",
-      concept: "Kombination af SABA og SAMA", revisitStepId: "pharm-inhaler-ipratropium", sourceIds: [S.salbutamol.id, S.ipratropium.id, S.copd.id],
+      concept: "Kombination af SABA og SAMA", revisitStepId: "pharm-inhaler-ipratropium", sourceIds: [S.salbutamol.id, S.ipratropium.id, S.copd.id, S.inhalers.id],
     },
   ],
-  sources: [S.salbutamol, S.relief, S.inhaled, S.maintenance, S.formoterol, S.salmeterol, S.ipratropium, S.copd, S.attack, S.signs],
-  review: { status: "independent-review-required", notes: ["Kontrollér skellet mellem hurtig effekt og lang virkningsvarighed samt afgrænsningen af behovsbehandling med inhalationssteroid og formoterol ved astma."] },
+  sources: [S.inhalers, S.tiotropium, S.salbutamol, S.relief, S.inhaled, S.maintenance, S.formoterol, S.salmeterol, S.ipratropium, S.copd, S.attack, S.signs],
+  review: { status: "independent-review-required", notes: ["Kontrollér handelsnavne, skellet mellem hurtig effekt og lang virkningsvarighed samt afgrænsningen af behovsbehandling med inhalationssteroid og formoterol ved astma."] },
 };
 
 const steroid: LearningTopic = {

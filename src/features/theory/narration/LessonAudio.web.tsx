@@ -78,13 +78,27 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
   useEffect(() => {
     if (!requested || heart || reviewedTimeline) return;
     const abort = new AbortController();
+    // The map also defines where teaching ends and a manual question starts.
+    // Never let a failed fetch turn this into one continuous recording.
+    const unavailable = () => {
+      if (abort.signal.aborted) return;
+      abort.abort();
+      setRequested(false);
+      if (!active.current) return;
+      stop();
+      onError("Tidskoderne kunne ikke indlæses. Prøv igen, eller fortsæt uden lyd.");
+    };
+    const deadline = setTimeout(unavailable, 8000);
     fetch(mediaBase + "/timelines.json", { signal: abort.signal, cache: "no-store" })
       .then(result => result.ok && result.headers.get("content-type")?.includes("json") ? result.json() : null)
       .then(value => {
-        if (!abort.signal.aborted) setTimeline(withRegionTiming(topicId, parseLessonTimeline(value, topicId, steps), visualTargets));
-      }).catch(() => {});
-    return () => abort.abort();
-  }, [heart, requested, topicId, reviewedTimeline, steps, visualTargets]);
+        if (abort.signal.aborted) return;
+        const map = parseLessonTimeline(value, topicId, steps);
+        if (!map) return unavailable();
+        setTimeline(withRegionTiming(topicId, map, visualTargets));
+      }).catch(unavailable).finally(() => clearTimeout(deadline));
+    return () => { abort.abort(); clearTimeout(deadline); };
+  }, [heart, requested, topicId, reviewedTimeline, steps, visualTargets]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function editFor(duration: number) {
     return timeline && Math.abs(duration - timeline.duration) <= .20
@@ -109,7 +123,11 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
     const duration = Number.isFinite(element.duration) ? element.duration : 0;
     clearEndTimer();
     const valid = timeline && duration > 0 && Math.abs(duration - timeline.duration) <= 0.20;
-    if (reviewedTimeline && duration > 0 && !valid) {
+    if (timeline && duration > 0 && !valid) {
+      if (!heart && !reviewedTimeline) {
+        setRequested(false);
+        setTimeline(undefined);
+      }
       stop();
       onError("Lydfil og tidskoder passer ikke sammen. Du kan fortsætte uden lyd.");
       return;

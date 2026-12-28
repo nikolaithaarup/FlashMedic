@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { characters, clipText, originalQueueIds, queueReport, recordingQueue, segmentId } from "./manuscripts/queue";
 import { learningTopics } from "../src/features/theory/learning/catalogue";
 import { mechanisms } from "../src/features/theory/learning/mechanismModels";
 import { scenes } from "../src/features/theory/learning/visuals/catalogue";
+import mediaAudit from "../docs/theory-audio-audit.json";
+import { reviewedQuestionPrompt, validQuestionPrompt } from "../src/features/theory/narration/reviewedQuestionPrompts";
+import pointData from "../src/features/theory/narration/teachingPoints.json";
 import { batchLessonIds } from "../src/features/theory/narration/batchPreview";
 import { drugLessons } from "../src/features/drugCalc/guidedDrug";
 import { gasLessons } from "../src/features/bloodGasTraining/guidedGas";
@@ -12,7 +17,35 @@ import { ekgReview } from "./manuscripts/ekgReview";
 import { moduleReview } from "./manuscripts/moduleReview";
 import { spokenSteps } from "./manuscripts/spoken";
 
+// Even an offline content edit must not detach a verified question clip or timed step.
+for (const [id, evidence] of Object.entries(mediaAudit)) {
+  const topic = learningTopics.find(t => t.id === id);
+  assert.ok(topic && registered.has(id) && evidence.durationSeconds > 0, id);
+  for (const stepId of evidence.stepIds) assert.ok(topic.steps.some(s => s.id === stepId), stepId);
+  for (const qid of evidence.questionIds) {
+    const question = topic.assessment.find(q => q.id === qid);
+    const clip = question && reviewedQuestionPrompt(id, qid, question.prompt);
+    assert.ok(clip && validQuestionPrompt(clip, pointData[id as keyof typeof pointData].sha256,
+      evidence.durationSeconds, evidence.durationSeconds), "Review audio before changing " + qid);
+  }
+}
+assert.equal(originalQueueIds.size, 36);
 assert.equal(registered.size, batchLessonIds.length);
+assert.deepEqual(recordingQueue.map(m => m.id), [...pendingTheory, ...modules].map(m => m.id));
+const segments = new Set<string>();
+for (const lesson of recordingQueue) {
+  assert.ok(!registered.has(lesson.id) && lesson.category !== "ekg", lesson.id);
+  for (const cue of [...lesson.steps, ...lesson.assessment]) {
+    const id = segmentId(lesson, cue);
+    assert.ok(!segments.has(id), id);
+    segments.add(id);
+    assert.equal(clipText(cue), cue.parts.map(p => p.text).join("\n\n"));
+    assert.equal(characters(cue), [...clipText(cue)].length);
+    assert.ok(characters(cue) > 0);
+  }
+}
+assert.equal(readFileSync("docs/THEORY_NARRATION_QUEUE.md", "utf8").replace(/\r\n/g, "\n"), queueReport(),
+  "Regenerate the reviewed queue with npm run manuscripts -- artifacts/queue --queue and copy Indtalingskoe.md.");
 assert.deepEqual([...registered, ...pendingTheory.map(t => t.id)].sort(), learningTopics.map(t => t.id).sort());
 assert.equal(registered.has("cardiac-cycle"), true);
 assert.equal(new Set(manuscripts.map(m => m.id)).size, manuscripts.length);
@@ -51,8 +84,10 @@ for (const script of pendingTheory) {
 }
 assert.deepEqual(modules.map(m => m.steps.map(c => [c.stepId, !!c.stop])),
   [...gasLessons, ...drugLessons].map(m => m.steps.map(s => [s.id, !!s.check])));
-for (const lesson of drugLessons) for (const step of lesson.steps.filter(s => s.example))
-  assert.ok(modules.find(m => m.id === lesson.id)!.steps.find(c => c.stepId === step.id)!.parts.at(-1)!.text.length > 100, step.id);
+for (const lesson of drugLessons) for (const step of lesson.steps.filter(s => s.example)) {
+  const example = modules.find(m => m.id === lesson.id)!.steps.find(c => c.stepId === step.id)!;
+  assert.ok(example.parts.slice(1).map(p => p.text).join(" ").length > 100, step.id);
+}
 assert.equal(ekg.length, ekgRhythmExamples.length + 1);
 for (const rhythm of ekg.slice(1)) assert.deepEqual(rhythm.steps.map(c => c.stepId),
   ["intro", "rate", "regularity", "p", "pr", "qrs", "rhythm", "clinical", "outro"]);
@@ -66,6 +101,13 @@ for (const [id, text] of Object.entries({ ...spokenSteps, ...moduleReview, ...ek
 }
 for (const lesson of [...gasLessons, ...drugLessons]) for (const step of lesson.steps) {
   const cue = modules.find(m => m.id === lesson.id)!.steps.find(c => c.stepId === step.id)!;
+  if (step.drug?.kind === "calculation")
+    assert.deepEqual(cue.parts.map(p => p.regions), [["field:goal"], ["field:units"], ["field:math"], ["field:check"]], step.id);
+  if (step.gas) for (const marker of cue.parts.flatMap(p => p.regions)) {
+    const visible = step.gas.rows.slice(0, step.gas.reveal);
+    assert.ok(!step.check && visible.some(r => "row:" + r.id === marker), step.id + " unavailable gas row");
+  }
+  if (step.check) assert.ok(cue.parts.every(p => p.regions.length === 0), step.id + " must not hint at the answer");
   if (step.check && step.check.prompt !== step.title)
     assert.equal(cue.parts.at(-1)?.text, speak(step.check.prompt), step.id);
 }

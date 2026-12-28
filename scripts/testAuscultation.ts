@@ -244,6 +244,32 @@ test("6, 12 and all cover the eligible pool without repeats or weak distractors"
   }
 });
 
+test("known patient series are separated within practice and across rounds", () => {
+  for (const mode of ["lung", "heart", "mixed"] as const) {
+    for (const level of ["intro", "advanced"] as const) {
+      for (const length of [6, 12, "all"] as const) {
+        for (let seed = 1; seed <= 20; seed++) {
+          const rng = random(seed);
+          const history: string[] = [];
+          for (let round = 0; round < 3; round++) {
+            const deck = makeDeck(mode, level, [], history, rng, length);
+            const previous = clips.find(c => c.id === history.at(-1));
+            const series = deck.map(t => t.clip.series);
+            // Unheard clips can dominate a short round. In that case the
+            // excess over the available gaps is the unavoidable minimum.
+            const minimum = Math.max(0, ...series.filter(Boolean).map(s =>
+              2 * series.filter(candidate => candidate === s).length - series.length - Number(s !== previous?.series)));
+            const repeats = series.filter((s, i) => s && s === (i ? series[i - 1] : previous?.series)).length;
+            assert.equal(repeats, minimum, [mode, level, length, seed, round, ...series].join(" "));
+            assert.notEqual(deck[0].clip.id, history.at(-1));
+            history.push(...deck.map(t => t.clip.id));
+          }
+        }
+      }
+    }
+  }
+});
+
 test("sources, licences and matched pairs are explicit and complete", () => {
   const hf = clips.filter(c => c.simultaneous);
   assert.equal(hf.length, 2);

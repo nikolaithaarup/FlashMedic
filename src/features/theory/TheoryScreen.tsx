@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { HASH_ROUTE_EVENT } from "../../navigation/browserHistory";
 import LegacyTheoryScreen from "./LegacyTheoryScreen";
-import { LearningLibrary, type LibraryPosition } from "./learning/LearningLibrary";
+import { allFilters, categories, matchesTopic, type LibraryPosition } from "./learning/classification";
+import { lessonPlaybackUrl } from "./narration/batchPreview";
+import { LearningLibrary } from "./learning/LearningLibrary";
 import { LearningPlayer } from "./learning/LearningPlayer";
 import { learningPath, parseLearningRoute, learningSubjects, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
 import type { useLearningProgress } from "./learning/useLearningProgress";
@@ -24,12 +26,15 @@ export default function TheoryScreen(props: Props) {
     const subject = subjectById(route.subject), topic = topicById(route.topic);
     if (!subject || !topic || !subject.topics.some(item => item.id === topic.id)) return;
     setPosition(previous => {
-      const area = previous.area === "all" || previous.area === subject.area ? previous.area : subject.area;
+      if (previous.returnTo?.topic === topic.id) return previous;
+      const area = previous.area === "all" || previous.area === subject.area ? previous.area : "all";
       const subjects = area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === area);
-      const oldLevel = previous.topics[subject.id]?.level ?? "all";
-      const level = oldLevel === "all" || oldLevel === topic.level ? oldLevel : "all";
-      const topics = subject.topics.filter(item => level === "all" || item.level === level);
-      return { area, subjectOffset: subjects.indexOf(subject), topics: { ...previous.topics, [subject.id]: { level, offset: topics.indexOf(topic) } } };
+      const old = previous.topics[subject.id] ?? allFilters;
+      const matches = (item: typeof topic) => matchesTopic(item, old, Platform.OS === "web" && !!lessonPlaybackUrl(item.id));
+      const keep = matches(topic);
+      const topics = keep ? subject.topics.filter(matches) : subject.topics;
+      return { ...previous, area, subjectOffset: subjects.indexOf(subject), topics: { ...previous.topics,
+        [subject.id]: { ...(keep ? old : allFilters), offset: topics.indexOf(topic) } } };
     });
   }, [route.subject, route.topic]);
   const navigate = useCallback((requested: LearningRoute, replace = false) => {
@@ -56,10 +61,13 @@ export default function TheoryScreen(props: Props) {
     return () => { window.removeEventListener("popstate", update); window.removeEventListener(HASH_ROUTE_EVENT, update); };
   }, []);
   const back = useCallback(() => {
-    if (route.view === "topic" || route.view === "narrated") navigate({ view: "subject", subject: route.subject });
+    if (route.view === "topic" && position.returnTo?.topic === route.topic) {
+      const origin = position.returnTo?.subject;
+      navigate(origin ? { view: "subject", subject: origin } : { view: "home" });
+    } else if (route.view === "topic" || route.view === "narrated") navigate({ view: "subject", subject: route.subject });
     else if (route.view !== "home") navigate({ view: "home" });
     else props.onBack();
-  }, [route, navigate, props]);
+  }, [route, navigate, props, position.returnTo]);
   useEffect(() => {
     if (Platform.OS !== "android" || route.view === "legacy") return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => { back(); return true; });
@@ -68,6 +76,9 @@ export default function TheoryScreen(props: Props) {
   const subject = subjectById(route.subject), topic = topicById(route.topic);
   if (NARRATION_PREVIEW_ENABLED && route.view === "narrated") return <NarratedHeartPilot key="heart-impulse" onBack={back} />;
   if (route.view === "legacy") return <LegacyTheoryScreen {...props} />;
-  if (route.view === "topic" && subject && topic) return <LearningPlayer key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
+  const backTitle = topic && position.returnTo?.topic === topic.id
+    ? subjectById(position.returnTo.subject)?.title ?? categories.find(c => c.id === position.category)?.label ?? "Faglig teori"
+    : undefined;
+  if (route.view === "topic" && subject && topic) return <LearningPlayer backTitle={backTitle} key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
   return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
 }

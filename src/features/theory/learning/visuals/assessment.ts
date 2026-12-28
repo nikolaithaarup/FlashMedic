@@ -2,6 +2,7 @@ import { painAssessment } from "../painMedicines";
 import { neuroAssessment } from "../neuroMedicines";
 import { airwayAssessment } from "../airwayMedicines";
 import { vascularAssessment } from "../vascularMedicines";
+import { fluidAssessment } from "../infusionFluids";
 import { metabolicAssessment } from "../metabolicMedicines";
 import type { Scene } from "./types";
 
@@ -15,6 +16,7 @@ export const assessmentScenes: Record<string, Scene> = {
   ...airwayAssessment,
   ...vascularAssessment,
   ...metabolicAssessment,
+  ...fluidAssessment,
 
   // foundations
   "body-final-laterality": { art: "@body-orientation", title: "Patienten set forfra" },
