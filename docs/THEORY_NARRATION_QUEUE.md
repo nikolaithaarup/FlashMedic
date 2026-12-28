@@ -6,12 +6,12 @@ Overslaget bruger [ét kreditpoint pr. tegn](https://elevenlabs.io/docs/overview
 
 | Omfang | Lektioner | Klip | Tegn / standard | Ved 50 % |
 | --- | ---: | ---: | ---: | ---: |
-| Farmakologi | 16 | 158 | 37177 | 18588,5 |
+| Farmakologi | 16 | 158 | 37187 | 18593,5 |
 | VGAS og CRP | 7 | 28 | 6568 | 3284 |
 | Lægemiddelregning | 13 | 43 | 10837 | 5418,5 |
-| Oprindelig kø med revideret tekst | 36 | 229 | 54582 | 27291 |
+| Oprindelig kø med revideret tekst | 36 | 229 | 54592 | 27296 |
 | Nye lektioner | 1 | 9 | 2176 | 1088 |
-| Samlet | 37 | 238 | 56758 | 28379 |
+| Samlet | 37 | 238 | 56768 | 28384 |
 
 ## Oprindelig kø
 
@@ -27,7 +27,7 @@ Overslaget bruger [ét kreditpoint pr. tegn](https://elevenlabs.io/docs/overview
 | Midazolam og diazepam ved kramper | `pharm-benzodiazepines` | 9 | 2002 |
 | Ondansetron mod kvalme | `pharm-ondansetron` | 10 | 2283 |
 | Adrenalin ved anafylaksi og hjertestop | `pharm-adrenaline` | 10 | 2441 |
-| SABA, LABA og ipratropium | `pharm-inhalers` | 10 | 2430 |
+| SABA, LABA og ipratropium | `pharm-inhalers` | 10 | 2440 |
 | Solu-Medrol (methylprednisolon) | `pharm-methylprednisolone` | 10 | 2141 |
 | Trombocythæmmere, DOAK og blødning | `pharm-platelet-therapy` | 10 | 2387 |
 | Nitrater ved brystsmerter | `pharm-nitrates` | 10 | 2555 |

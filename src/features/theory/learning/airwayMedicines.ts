@@ -225,7 +225,7 @@ const inhalers: LearningTopic = {
     {
       id: "pharm-inhaler-ipratropium", title: "Ipratropium og acetylkolin",
       body: ["Ipratropium er en korttidsvirkende muskarinantagonist, også kaldet SAMA. Det dæmper signalet fra acetylkolin, som får musklerne i bronkierne til at trække sig sammen. Tiotropium virker længere og bruges til vedligeholdelse ved KOL.",
-        "Ved svær astma eller akut forværring af KOL kan du møde både salbutamol og ipratropium. Ventoline indeholder salbutamol og Atrovent indeholder ipratropium. Combivent til forstøver indeholder begge stoffer."],
+        "Ved et svært astmaanfald eller akut forværring af KOL kan du møde både salbutamol og ipratropium. Ventoline indeholder salbutamol og Atrovent indeholder ipratropium. Combivent til forstøver indeholder begge stoffer."],
       terms: [
         { term: "SAMA", definition: "Korttidsvirkende muskarinantagonist. Ipratropium er et eksempel." },
         { term: "LAMA", definition: "Langtidsvirkende muskarinantagonist. Et eksempel er tiotropium i Spiriva." },
