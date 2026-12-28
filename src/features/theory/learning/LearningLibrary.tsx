@@ -86,9 +86,14 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
   const selectedSubjects = position.area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === position.area);
   const count = showTopics ? selectedTopics.length : selectedSubjects.length;
   const filtered = current.level !== "all" || current.group !== "all" || current.audio !== "all";
+  const showUtilities = !subject && (bookmarks.length > 0 || needsPractice.length > 0 || columns === 2);
+  // On phones even one saved/practice action adds a 44px row, divider and gap.
+  // Allow the resume title to wrap to two lines without shrinking touch targets.
+  const utilityHeight = (showUtilities && columns === 1 ? 53 : 0) + (bookmarks.length && needsPractice.length ? 44 : 0);
+  const resumeHeight = canResume ? (columns === 1 ? 80 : 64) : 0;
   // Allow for wrapping full titles. The scroll view remains available at high zoom.
   const overhead = (subject ? 226 + (NARRATION_PREVIEW_ENABLED && subject.id === "heart" ? 64 : 0)
-    : (columns === 2 ? 210 : 256) + (canResume ? 64 : 0) + (bookmarks.length && needsPractice.length ? 44 : 0))
+    : (columns === 2 ? 210 : 256) + resumeHeight + utilityHeight)
     + (byCategory ? 54 : 0) + (grouped && columns !== 2 ? 54 : 0);
   const rows = Math.max(2, Math.min(8, Math.floor((height - overhead) / (byCategory ? 100 : showTopics ? 87 : 78))));
   const perPage = rows * columns;
@@ -233,7 +238,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
         </SlidePanel>
         {pager}
         {count > 0 && progressSummary}
-        {!subject && (bookmarks.length > 0 || needsPractice.length > 0 || columns === 2) && <View style={s.utilities}>
+        {showUtilities && <View style={s.utilities}>
           {bookmarks.length > 0 && utility("Gemte emner (" + bookmarks.length + ")", "bookmark", () => setDialog("bookmarks"), "learning-bookmarks")}
           {needsPractice.length > 0 && utility("Øv videre (" + needsPractice.length + ")", "rotate-ccw", () => setDialog("practice"), "learning-practice")}
           {columns === 2 && utility("Illustrationer og licenser", "image", () => setDialog("credits"), "learning-library-credits")}
