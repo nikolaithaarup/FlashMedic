@@ -1,5 +1,5 @@
 import { gasRound, gasSimulation } from "../bloodGasTraining/gasRounds";
-import { drugRound, drugSimulation } from "../drugCalc/drugRounds";
+import { drugRound, drugSimulation, legacyDrugSimulation } from "../drugCalc/drugRounds";
 import type { AssessmentAttempt, QuestionResult, TopicProgress } from "../theory/learning/types";
 import { isFinished } from "./course";
 import type { GuidedLesson, GuidedStep, ModuleId } from "./types";
@@ -52,9 +52,9 @@ export function buildRound(moduleId: ModuleId, lesson: GuidedLesson | undefined,
   const pending = retry ? undefined : pendingRound(saved);
   const prior = pending && format.exec(pending.id);
   const variant = prior ? Number(prior[1]) : all.length;
-  const items = lesson
+  // The round ID carries the scenario-data version; older in-flight attempts\n  // retain the exact original fictional case until the learner completes them.\n  const drugSimulationV2 = moduleId === "drug" && !lesson && (!prior || pending!.id.startsWith(prior[0] + "d2-"));\n  const items = lesson
     ? (moduleId === "drug" ? drugRound : gasRound)(lesson.id, variant)
-    : (moduleId === "drug" ? drugSimulation : gasSimulation)(variant);
+    : (moduleId === "drug" ? (drugSimulationV2 ? drugSimulation : legacyDrugSimulation) : gasSimulation)(variant);
   const full = (1 << items.length) - 1;
   const desired = prior ? Number(prior[2]) : retry?.length && lesson
     ? items.reduce((mask, step, idx) => retry.includes(step.id) ? mask | 1 << idx : mask, 0) : full;
@@ -63,7 +63,7 @@ export function buildRound(moduleId: ModuleId, lesson: GuidedLesson | undefined,
   const canResume = pending && desired === mask && pending.results.length < steps.length &&
     pending.results.every((r, i) => r.questionId === steps[i].id);
   return {
-    id: canResume ? pending.id : "r" + variant + "-m" + mask + "-" + uniqueSuffix(),
+    id: canResume ? pending.id : "r" + variant + "-m" + mask + "-" + (drugSimulationV2 ? "d2-" : "") + uniqueSuffix(),
     steps, simulation: !lesson, subset: mask !== full, start: canResume ? pending.results.length : 0,
   };
 }
