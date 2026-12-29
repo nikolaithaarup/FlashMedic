@@ -117,8 +117,7 @@ export async function assertTheoryMotionBrowser(browser, origin, engine = "chrom
   const subjects = await loadSubjects();
   const foundation = subjects.find(subject => subject.id === "foundations");
   const cells = foundation.topics.find(topic => topic.id === "body-cells");
-  const longest = subjects.reduce((a, b) => a.topics.length >= b.topics.length ? a : b);
-  assert.equal(cells.steps[0].illustration.id, cells.steps[1].illustration.id, "Fixture exercises a shared image");
+    assert.equal(cells.steps[0].illustration.id, cells.steps[1].illustration.id, "Fixture exercises a shared image");
   await mkdir("artifacts", { recursive: true });
   for (const viewport of viewports) {
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 980, serviceWorkers: "block", reducedMotion: "no-preference" });
@@ -138,42 +137,23 @@ export async function assertTheoryMotionBrowser(browser, origin, engine = "chrom
       await page.goto(origin + "/#/theory");
       await page.getByTestId("learning-subject-grid").waitFor({ state: "visible" });
       await page.evaluate(async () => { await document.fonts.ready; for (let i = 0; i < 4; i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
-      const firstPage = await displayed();
-      const picker = page.getByTestId("learning-area-select"), pager = page.getByTestId("learning-library-pager");
-      const pickerBox = await picker.boundingBox(), pagerBox = await pager.boundingBox();
-      await arm(page, libraryPanel);
-      await button("Næste fag").click();
-      await phase(page, libraryPanel, 1);
-      assert.notDeepEqual(await displayed(), firstPage);
-      await stationary(picker, pickerBox, "Area selector");
-      await stationary(pager, pagerBox, "Pager");
-      await settle(page, libraryPanel);
-      await arm(page, libraryPanel);
-      await button("Forrige fag").click();
-      await phase(page, libraryPanel, -1);
-      assert.deepEqual(await displayed(), firstPage);
-      await settle(page, libraryPanel);
-
-      if (viewport.width === 1280 && viewport.height === 800) {
-        // A new destination cancels the paused old animation, including on rapid reversal.
-        await arm(page, libraryPanel); await button("Næste fag").click(); await phase(page, libraryPanel, 1);
-        await arm(page, libraryPanel); await button("Forrige fag").click(); await phase(page, libraryPanel, -1);
-        await settle(page, libraryPanel); assert.deepEqual(await displayed(), firstPage);
-        await arm(page, libraryPanel); await button("Næste fag").click(); await phase(page, libraryPanel, 1);
-        await page.setViewportSize({ width: 390, height: 844 });
-        await page.waitForFunction(() => !document.querySelector('[data-slide-snapshot="true"]'));
-        await settle(page, libraryPanel);
-        assert.ok((await displayed()).length, "Resizing mid-transition keeps real destinations");
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
-        await page.setViewportSize(viewport);
-      }
-      if (viewport.width === 320) {
-        await page.goto(origin + "/#/theory?subject=" + longest.id);
-        await page.getByTestId("learning-topic-grid").waitFor({ state: "visible" });
-        await arm(page, libraryPanel); await button("Næste emner").click(); await phase(page, libraryPanel, 1); await settle(page, libraryPanel);
-        await arm(page, libraryPanel); await button("Forrige emner").click(); await phase(page, libraryPanel, -1); await settle(page, libraryPanel);
-      }
-
+      const firstList=await displayed();
+      assert.equal(firstList.length,subjects.length,"All subjects are available without page turns");
+      const picker=page.getByTestId("learning-area-select");
+      const category=page.getByTestId("learning-by-category"),fag=page.getByTestId("learning-by-subject");
+      const before=await fag.boundingBox();
+      await arm(page,libraryPanel); await category.click();
+      await page.getByTestId("learning-topic-grid").waitFor({state:"visible"});
+      assert.equal(await page.evaluate(()=>window.__theoryMotionProbe.entries.filter(e=>e.panelId==="learning-library-motion").length),0,"Library tabs do not animate or reserve content height");
+      await stationary(fag,before,"Fag tab");
+      await fag.click(); await picker.waitFor({state:"visible"});
+      assert.deepEqual(await displayed(),firstList);
+      await page.setViewportSize(viewport.width < 980?{width:1280,height:800}:{width:390,height:844});
+      await picker.waitFor({state:"visible"});
+      assert.deepEqual(await displayed(),firstList,"Resizing preserves the whole list");
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      await page.setViewportSize(viewport);
+      assert.equal(await page.getByTestId("learning-library-pager").count(),0);
       await page.goto(`${origin}/#/theory?subject=foundations&topic=body-cells&step=${cells.steps[0].id}`);
       await waitStep(0);
       await page.waitForFunction(id => { const image = document.querySelector(`[data-testid="theory-art-${id}"] img`); return image?.complete && image.naturalWidth > 0; }, cells.steps[0].illustration.id);
@@ -232,5 +212,5 @@ export async function assertTheoryMotionBrowser(browser, origin, engine = "chrom
       throw error;
     } finally { await context.close(); }
   }
-  console.log(`Theory motion ${engine}: directional subject/topic pages and copy, inert snapshots, persistent illustration, keyboard/progress, reversal/resize/reduced-motion cancellation and reachable small/large layouts passed.`);
+  console.log(`Theory motion ${engine}: stable scrolling library, directional lesson copy, inert snapshots, persistent illustration, keyboard/progress, reversal/resize/reduced-motion cancellation and reachable small/large layouts passed.`);
 }
