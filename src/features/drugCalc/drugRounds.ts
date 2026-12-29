@@ -343,17 +343,17 @@ type Preparation = {
 // These are supplied physician orders in simulated supervised cases, not protocols.
 const preparations: Preparation[] = [
   { drug: "Morfin", kg: 40, mgPerKg: 0.05, strength: 10, pack: 1, otherStrength: 20, otherPack: 1,
-    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med stærke smerter ved lægeledsaget transport.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med opioidkrævende smerter ved lægeledsaget overflytning fra neurointensiv.", route: "i.v." },
   { drug: "Midazolam", kg: 20, mgPerKg: 0.1, strength: 5, pack: 1, otherStrength: 1, otherPack: 5,
     distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Et barn ved intensiv transport med anæstesilæge; lægen har ordineret sedation.", route: "i.v." },
   { drug: "Esketamin", kg: 50, mgPerKg: 1, strength: 25, pack: 2, otherStrength: 5, otherPack: 5,
-    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med alvorligt hovedtraume; akutlægen har ordineret supplerende medicin.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med hovedtraume og klinisk truende inkarceration; akutlægen har ordineret supplerende medicin.", route: "i.v." },
   { drug: "Morfin", kg: 80, mgPerKg: 0.05, strength: 10, pack: 1, otherStrength: 5, otherPack: 2,
-    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med stærke smerter ved lægeledsaget transport.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med opioidkrævende smerter ved lægeledsaget overflytning fra neurointensiv.", route: "i.v." },
   { drug: "Midazolam", kg: 30, mgPerKg: 0.1, strength: 1, pack: 5, otherStrength: 5, otherPack: 3,
     distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Et barn ved intensiv transport med anæstesilæge; lægen har ordineret sedation.", route: "i.v." },
   { drug: "Esketamin", kg: 40, mgPerKg: 1, strength: 5, pack: 5, otherStrength: 25, otherPack: 2,
-    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med alvorligt hovedtraume; akutlægen har ordineret supplerende medicin. Der er flere uåbnede ampuller til rådighed.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med hovedtraume og klinisk truende inkarceration; akutlægen har ordineret supplerende medicin. Der er flere uåbnede ampuller til rådighed.", route: "i.v." },
 ];
 
 export function drugSimulation(variant: number): GuidedStep[] {
