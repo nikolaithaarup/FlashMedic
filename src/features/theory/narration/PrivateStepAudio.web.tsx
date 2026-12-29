@@ -23,6 +23,8 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
   const [playing,setPlaying]=useState(false);
   const [prepared,setPrepared]=useState(false);
   const [error,setError]=useState("");
+  const [hint,setHint]=useState("");
+  const [captionClock,setCaptionClock]=useState(false);
   const [time,setTime]=useState(0);
   const [localCaptions,setLocalCaptions]=useState(true);
   const [localRate,setLocalRate]=useState(1);
@@ -72,10 +74,10 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
     }).catch(()=>{if(!abort.signal.aborted){setError("Oplæsningen kunne ikke kontrolleres.");callbacks.current.onMode(false);}});
     return ()=>{mounted.current=false;abort.abort();el.current?.pause();clearGap();active.current=false;callbacks.current.onRegions(undefined);callbacks.current.onPoints?.(undefined);if(objectUrl)URL.revokeObjectURL(objectUrl);};
   },[]); // keyed by the exact displayed step/question
-  function fail(){if(!mounted.current)return;el.current?.pause();clearGap();active.current=false;setPlaying(false);setDwell(false);callbacks.current.onMode(false);callbacks.current.onRegions(undefined);setError("Oplæsningen kunne ikke afspilles. Fortsæt uden lyd.");}
+  function fail(){if(!mounted.current)return;el.current?.pause();clearGap();active.current=false;setPlaying(false);setDwell(false);setCaptionClock(false);callbacks.current.onMode(false);callbacks.current.onRegions(undefined);callbacks.current.onPoints?.(undefined);setError("Oplæsningen kunne ikke afspilles. Fortsæt uden lyd.");}
   function play(){
     if(!prepared || suspended || !el.current || !clip || error)return false;
-    attempted.current=true;
+    attempted.current=true;setHint("");setCaptionClock(true);
     const audio=el.current;
     if(audio.ended)audio.currentTime=0;
     audio.playbackRate=rate;
@@ -85,7 +87,8 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
       void audio.play().catch((reason: unknown)=>{
         if (!mounted.current) return;
         if ((reason as {name?: string})?.name === "NotAllowedError") {
-          active.current=false;setPlaying(false);
+          active.current=false;setPlaying(false);setCaptionClock(false);
+          setHint("Lyden kunne ikke startes. Brug afspilningsknappen for at prøve igen.");
           callbacks.current.onMode(false);
         } else fail();
       });
@@ -94,7 +97,8 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
   }
   useImperativeHandle(controls,()=>({play}));
   useEffect(()=>{if(prepared && auto && !identity.manual && !attempted.current && !suspended && !hidden){play();}},[prepared,auto,suspended,hidden]);
-  useEffect(()=>{if(suspended){active.current=false;el.current?.pause();clearGap();setDwell(false);setPlaying(false);callbacks.current.onRegions(undefined);if(!identity.manual)callbacks.current.onMode(false);}},[suspended]);
+  useEffect(()=>{if(error&&auto)callbacks.current.onMode(false);},[error,auto]);
+  useEffect(()=>{if(suspended){setCaptionClock(false);active.current=false;el.current?.pause();clearGap();setDwell(false);setPlaying(false);callbacks.current.onRegions(undefined);if(!identity.manual)callbacks.current.onMode(false);}},[suspended]);
   useEffect(()=>{
     if(!playing || dwell)return;
     let frame=0;
@@ -112,7 +116,7 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
   }
   function ended(){
     if(!active.current)return;
-    if(identity.manual){active.current=false;setPlaying(false);callbacks.current.onRegions(undefined);return;}
+    if(identity.manual){active.current=false;setPlaying(false);setCaptionClock(false);callbacks.current.onRegions(undefined);return;}
     setDwell(true);setPlaying(true);
     const g={remaining:2000,deadline:0};
     gap.current=g;startGap(g);
@@ -128,7 +132,8 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
     if(el.current){el.current.currentTime=t;setTime(t);regionsAt(t);}
   }
   function stopForReading(){
-    active.current=false;attempted.current=true;el.current?.pause();clearGap();setPlaying(false);setDwell(false);
+    active.current=false;attempted.current=true;el.current?.pause();clearGap();setPlaying(false);setDwell(false);setCaptionClock(false);setHint("");
+    lastRegions.current=undefined;lastPoints.current="";
     callbacks.current.onMode(false);callbacks.current.onRegions(undefined);callbacks.current.onPoints?.(undefined);
     theory?.onPanel(null);theory?.onRead();
   }
@@ -147,9 +152,9 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
       <Pressable testID="lesson-text-mode" accessibilityRole="button" accessibilityLabel={`Tekstvisning: ${lessonTextLabels[theory.textMode]}`} accessibilityHint={`Skift til ${lessonTextLabels[nextLessonTextMode(theory.textMode)]}`} onPress={()=>theory.onTextMode(nextLessonTextMode(theory.textMode))} style={buttonStyle}><Feather name={theory.textMode==="full"?"file-text":theory.textMode==="points"?"list":"image"} color="#9CE8DC" size={19}/></Pressable>
     </View>;
     const panel=<>
-      {error?<Text accessibilityLiveRegion="polite" style={s.note}>{error}</Text>:null}
+      {error||hint?<Text accessibilityLiveRegion="polite" style={s.note}>{error||hint}</Text>:null}
       {!clip&&!error?<Text style={s.note}>Gør oplæsningen klar…</Text>:null}
-      {captions&&clip&&captionAt(clip,time)?<Text testID="private-timed-caption" style={s.caption}>{captionAt(clip,time)}</Text>:null}
+      {captionClock&&captions&&clip&&captionAt(clip,time)?<Text testID="private-timed-caption" style={s.caption}>{captionAt(clip,time)}</Text>:null}
       {dwell&&<Text style={s.note}>Næste trin…</Text>}
       {theory.panel==="seek"&&clip?<View style={s.theoryPanel} testID="lesson-seek-panel"><Text style={s.note}>{seconds(time)} / {seconds(clip.duration)}</Text><View style={s.seek}><NarrationSeek currentTime={time} duration={clip.duration} disabled={!prepared||suspended} onSeek={seek}/></View></View>:null}
       {theory.panel==="settings"?<View style={s.theoryPanel} testID="lesson-settings-panel">
@@ -164,7 +169,8 @@ function ClipControl({identity, auto, suspended, onMode, onRegions, onAdvance, h
   return <View style={s.wrap} testID="private-step-narration">
     {element}
     {error ? <Text style={s.note}>{error}</Text>: <>
-      {captions && clip && captionAt(clip,time) ? <Text testID="private-timed-caption" style={s.caption}>{captionAt(clip,time)}</Text>:null}
+      {hint&&<Text style={s.note}>{hint}</Text>}
+      {captionClock && captions && clip && captionAt(clip,time) ? <Text testID="private-timed-caption" style={s.caption}>{captionAt(clip,time)}</Text>:null}
       <View style={s.row}>
         <Pressable testID="private-narration-play" accessibilityRole="button" accessibilityLabel={playing?"Sæt oplæsning på pause":identity.manual?"Afspil opgaven":"Afspil oplæsning"}
           disabled={!prepared||suspended} onPress={toggle} style={s.button}><Feather name={playing?"pause":"play"} size={20} color={C.accent.focus}/></Pressable>
