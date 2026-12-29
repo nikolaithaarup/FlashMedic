@@ -164,6 +164,8 @@ for (let variant = 0; variant < 6; variant++) {
   const [otherAmount, otherSize] = numbers(label(verify));
   const other = otherAmount / otherSize;
   assert.ok(order.includes("Øvelse – ikke klinisk vejledning."));
+  assert.match(order, /lægens øvelsesordination/);
+  assert.doesNotMatch(order, /i\.v\.|i\.m\.|hovedtraume|inkarceration|sedation|opioidkrævende|neurointensiv/i, "The order is given mathematics, not treatment selection or a clinical protocol");
   assert.match(verify.check!.prompt, /må ikke gives/);
   assert.match(vial.check.explanation, /Stop/);
   // Independently confirm the Danish marketed label combinations used in the exercise.
