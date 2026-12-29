@@ -161,10 +161,20 @@ for (let variant = 0; variant < 6; variant++) {
   assert.equal(draw.drug.name, matches[0].name);
   assert.equal(numbers(draw.check!.prompt)[0], mg);
   verifyNumber(draw, "syringe", capacity, ml);
-  const [other] = numbers(label(verify));
+  const [otherAmount, otherSize] = numbers(label(verify));
+  const other = otherAmount / otherSize;
+  assert.ok(order.includes("Øvelse – ikke klinisk vejledning."));
+  assert.match(verify.check!.prompt, /må ikke gives/);
+  assert.match(vial.check.explanation, /Stop/);
+  // Independently confirm the Danish marketed label combinations used in the exercise.
+  const permitted = new Set(["Morfin|10|1","Morfin|20|1","Morfin|5|2","Ketamin|10|5","Ketamin|50|5","Midazolam|5|1","Midazolam|1|5","Midazolam|5|3","Esketamin|25|2","Esketamin|5|5"]);
+  for (const item of vial.drug.labels) {
+    const [amount, size] = numbers(item.strength);
+    assert.ok(permitted.has(item.name + "|" + amount / size + "|" + size));
+  }
   assert.notEqual(other, strength);
   assert.deepEqual(numbers(verify.check!.prompt), [ml, mg]);
-  verifyNumber(verify, "mg", 1, ml * other);
+  verifyNumber(verify, "mg", 2, ml * other);
 }
 assert.equal(capacities.size, 4);
 assert.equal(selectedLabels.size, 3);
