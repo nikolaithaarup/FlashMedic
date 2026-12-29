@@ -13,6 +13,6 @@ export function moduleConnector(auth: LearningSession, db: Firestore, moduleId: 
     accepts: topicId => moduleId === "vgas" ? /^gas-.+$/.test(topicId) || topicId === "vgas-final" : /^drug-.+$/.test(topicId),
     // Conflicting offline answers keep both histories. Retain the variant
     // and step mask so a forked, unfinished round resumes the same exercises.
-    forkPrefix: id => /^(?:t-|r\d{1,16}-m\d{1,3}-)/.exec(id)?.[0] ?? "",
+    forkPrefix: id => /^(?:t-|r\d{1,16}-m\d{1,3}-(?:d2-)?)/.exec(id)?.[0] ?? "",
   });
 }
