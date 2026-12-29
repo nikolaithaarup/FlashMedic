@@ -398,3 +398,57 @@ export function drugSimulation(variant: number): GuidedStep[] {
       { drug: label(drug, contents(otherStrength, otherPack), "Kollegaens injektionsvæske") }),
   ];
 }
+
+// Legacy in-flight rounds must finish against their original case, never against a new order.
+const legacyPreparations = [
+  { substance: "K", kg: 70, mgPerKg: 0.2, strength: 10 },
+  { substance: "N", kg: 60, mgPerKg: 0.2, strength: 5 },
+  { substance: "R", kg: 80, mgPerKg: 0.1, strength: 10 },
+  { substance: "D", kg: 75, mgPerKg: 0.4, strength: 4 },
+  { substance: "S", kg: 60, mgPerKg: 0.3, strength: 10 },
+  { substance: "B", kg: 80, mgPerKg: 0.2, strength: 5 },
+];
+
+export function legacyDrugSimulation(variant: number): GuidedStep[] {
+  const turn = Math.max(0, Math.trunc(variant));
+  const { substance, kg, mgPerKg, strength } = legacyPreparations[turn % legacyPreparations.length];
+  const dose = kg * mgPerKg;
+  const ml = dose / strength;
+  const sizes = [1, 2, 5, 10] as const;
+  const syringes = sizes.map(syringeSpec);
+  const index = syringes.findIndex(spec => ml <= spec.capacity &&
+    Math.abs(ml / spec.increment - Math.round(ml / spec.increment)) < 1e-8);
+  const capacity = sizes[index];
+  const drug = "Stof " + substance;
+  const order = `Fiktiv ordination · ${drug}, ${fmt(mgPerKg)} mg/kg til en voksen på ${kg} kg. Brug styrken ${strength} mg/mL.`;
+  const target = [1, 0, 2, 0, 1, 2][turn % legacyPreparations.length];
+  const wrongDrug = (target + (turn % 2 ? 1 : 2)) % 3;
+  const labels = ["A", "B", "C"].map((code, i) => ({
+    code,
+    name: i === wrongDrug ? "Stof T" : drug,
+    strength: (i === target || i === wrongDrug ? strength * 10 : strength) + " mg i 10 mL",
+  }));
+  const otherStrength = turn % 2 ? strength / 2 : strength * 2;
+  return [
+    choice("prep-label", "Find det rigtige glas", "Hvilken etiket passer til ordinationen?",
+      labels.map(item => "Etiket " + item.code), target,
+      `Etiket ${labels[target].code} viser både ${drug} og ${strength * 10} mg i 10 mL. Det svarer til ${strength} mg/mL. Kontrollér både navnet og styrken.`,
+      { hint: order, drug: { kind: "tray", labels } }),
+    numeric("prep-dose", "Kontrollér ordinationen", "Hvor mange mg er den samlede dosis?", dose, "mg", 0,
+      ["mL", "mg", "mg/kg"], `${kg} kg × ${fmt(mgPerKg)} mg/kg = ${fmt(dose)} mg. Det er den samlede stofmængde.`,
+      { hint: order }),
+    choice("prep-select", "Vælg en øvelsessprøjte",
+      "Hvilken af disse sprøjter er den mindste, der kan rumme hele dit volumen og måle det præcist på skalaen?",
+      syringes.map(s => s.capacity + " mL · trin på " + fmt(s.increment) + " mL"), index,
+      `På sprøjten på ${capacity} mL kan du måle hele volumen i trin på ${fmt(syringes[index].increment)} mL. Skalaerne gælder kun for øvelsen.`,
+      { hint: `${drug} · Dosis ${fmt(dose)} mg. Styrke ${strength} mg/mL.` }),
+    draw("prep-draw", "Træk op", `Indstil stemplet til den mængde, der svarer til ${fmt(dose)} mg.`,
+      ml, capacity, `${fmt(ml)} mL × ${strength} mg/mL giver ${fmt(dose)} mg. Det passer til ordinationen på ${fmt(mgPerKg)} mg/kg ved ${kg} kg.`,
+      { drug: label(drug, strength * 10 + " mg i 10 mL", "Det valgte øvelsesglas") }),
+    numeric("prep-verify", "Kontrollér en anden sprøjte",
+      `En kollega har trukket ${fmt(ml)} mL op fra et andet glas til samme ordination på ${fmt(dose)} mg. Hvor mange mg er der faktisk i kollegaens sprøjte?`,
+      ml * otherStrength, "mg", 1, volume,
+      `${fmt(ml)} mL × ${fmt(otherStrength)} mg/mL giver ${fmt(ml * otherStrength)} mg. Det er ${turn % 2 ? "halvdelen af" : "dobbelt så meget som"} den ordinerede mængde. Samme volumen giver kun samme dosis, når styrken er ens.`,
+      { drug: label(drug, fmt(otherStrength) + " mg/mL", "Kollegaens øvelsesglas") }),
+  ];
+}
