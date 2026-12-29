@@ -20,7 +20,7 @@ export const uniqueSuffix = () => Date.now().toString(36) + Math.random().toStri
 export const outcome = (step: GuidedStep, correct: boolean): QuestionResult =>
   ({ questionId: step.id, revisitStepId: step.id, concept: step.id, correct, selfAssessed: false });
 
-const format = /^r(\d{1,9})-m(\d{1,3})-/;
+const format = /^r(?:d2-)?(\d{1,9})-m(\d{1,3})-/;
 const isRound = (attempt: AssessmentAttempt) => format.test(attempt.id);
 const time = (a: AssessmentAttempt) => Date.parse(a.completedAt ?? a.startedAt);
 const ordered = (saved?: TopicProgress) => [...saved?.attempts ?? []].sort((a, b) => time(a) - time(b) || a.id.localeCompare(b.id));
@@ -54,7 +54,7 @@ export function buildRound(moduleId: ModuleId, lesson: GuidedLesson | undefined,
   const variant = prior ? Number(prior[1]) : all.length;
   // The round ID carries the scenario-data version; older in-flight attempts
   // retain the exact original fictional case until the learner completes them.
-  const drugSimulationV2 = moduleId === "drug" && !lesson && (!prior || pending!.id.startsWith(prior[0] + "d2-"));
+  const drugSimulationV2 = moduleId === "drug" && !lesson && (!prior || pending!.id.startsWith("rd2-"));
   const items = lesson
     ? (moduleId === "drug" ? drugRound : gasRound)(lesson.id, variant)
     : (moduleId === "drug" ? (drugSimulationV2 ? drugSimulation : legacyDrugSimulation) : gasSimulation)(variant);
@@ -66,7 +66,7 @@ export function buildRound(moduleId: ModuleId, lesson: GuidedLesson | undefined,
   const canResume = pending && desired === mask && pending.results.length < steps.length &&
     pending.results.every((r, i) => r.questionId === steps[i].id);
   return {
-    id: canResume ? pending.id : "r" + variant + "-m" + mask + "-" + (drugSimulationV2 ? "d2-" : "") + uniqueSuffix(),
+    id: canResume ? pending.id : (drugSimulationV2 ? "rd2-" : "r") + variant + "-m" + mask + "-" + uniqueSuffix(),
     steps, simulation: !lesson, subset: mask !== full, start: canResume ? pending.results.length : 0,
   };
 }
