@@ -18,6 +18,7 @@ BYTE_RATE = RATE * 2
 LEAD_SAMPLES = round(.75 * RATE)
 TAIL_SAMPLES = round(.25 * RATE)
 JOIN_SAMPLES = round(.12 * RATE)
+MP3_FRAME_SAMPLES = 1152  # MPEG-1 Layer III at the fixed 44.1 kHz output rate.
 # ElevenLabs's recorded word alignment is quantized in 40 ms frames. Actual
 # provider outputs carry a final 80 ms overhang relative to decoded MP3 PCM.
 # Permit at most two frames plus 1ms rounding, only on the last word end.
@@ -259,6 +260,14 @@ def load_clip(root: Path, row: dict, record: dict) -> Clip:
 
 
 def encode_and_verify(output: Path, pcm: bytes) -> dict:
+    # libmp3lame/FFmpeg has an observed gapless padding edge case: input
+    # length 36 modulo 1152 is decoded with 11 extra samples. Avoid accepting
+    # a mismatch or shifting any voice/cue: deliberately append silence up
+    # to the next whole MPEG-1 frame, then still demand an exact decoded
+    # sample count. This adds at most 1151 samples (~26.1 ms) to the tail.
+    requested_samples = samples(pcm)
+    frame_tail_samples = (-requested_samples) % MP3_FRAME_SAMPLES
+    pcm += silence(frame_tail_samples)
     output.parent.mkdir(parents=True, exist_ok=True)
     must(not output.exists(), "Refusing to overwrite staged media")
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n", "-threads", "1",
@@ -293,6 +302,8 @@ def encode_and_verify(output: Path, pcm: bytes) -> dict:
     must(bool(correlations), "No audible waveform window verified")
     return {"sha256": sha(output.read_bytes()), "duration": dur,
             "decodedDuration": seconds(samples(pcm)), "decodedSamples": samples(pcm),
+            "requestedSamplesBeforeFramePadding": requested_samples,
+            "encoderFrameTailSamples": frame_tail_samples,
             "minimumVerifiedWaveformCorrelation": min(correlations),
             "verifiedWaveformWindows": len(correlations)}
 
@@ -410,7 +421,7 @@ def compose(root: Path, out: Path, validate_only: bool, expected_manifest_sha: s
     report = {"version": 1, "mode": "validate-only" if validate_only else "offline-staging",
               "reviewedManifestSha256": sha(manifest_bytes), "planSha256": sha(plan_bytes),
               "sampleRate": RATE, "leadSamples": LEAD_SAMPLES, "tailSamples": TAIL_SAMPLES,
-              "joinSamples": JOIN_SAMPLES, "independentListeningVerified": False,
+              "joinSamples": JOIN_SAMPLES, "encoderFrameSamples": MP3_FRAME_SAMPLES, "independentListeningVerified": False,
               "segments": [], "lessons": []}
     by_lesson = {}
     for row in rows:

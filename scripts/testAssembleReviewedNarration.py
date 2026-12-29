@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from assembleReviewedNarration import (
-    RATE, Held, align_parts, compose, decode, probe, samples, seconds, sha,
+    RATE, Held, align_parts, compose, decode, encode_and_verify, probe, samples, seconds, sha,
     validated_plan,
 )
 
@@ -186,6 +186,22 @@ class AssemblyTest(unittest.TestCase):
         self.assertIn("Clinical hold",held["pharm-thiamin/pharm-thiamin-urgent"])
         with self.assertRaises(Held):
             compose(self.root,out,False,self.pin)
+
+    def test_mp3_gapless_frame_padding(self):
+        # The real encoder edge case is input length 36 modulo 1152.
+        # A synthetic waveform with that exact length must decode precisely,
+        # without touching its start, cue offsets, or speech-like signal.
+        requested=199332
+        self.assertEqual(requested % 1152,36)
+        tone=array.array("h",(int(6000*math.sin(2*math.pi*400*i/RATE))
+                               for i in range(requested-11025))).tobytes()+bytes(11025*2)
+        out=self.base/"frame-aligned.mp3"
+        evidence=encode_and_verify(out,tone)
+        self.assertEqual(evidence["requestedSamplesBeforeFramePadding"],requested)
+        self.assertEqual(evidence["encoderFrameTailSamples"],1116)
+        self.assertEqual(evidence["decodedSamples"],200448)
+        self.assertEqual(samples(decode(out)),200448)
+        self.assertGreaterEqual(evidence["minimumVerifiedWaveformCorrelation"],.94)
 
     def test_pilot_ledger_and_conflicting_completion(self):
         make_complete(self.root,self.plan[0])
