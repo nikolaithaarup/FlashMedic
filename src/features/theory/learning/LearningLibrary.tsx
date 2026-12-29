@@ -13,13 +13,14 @@ import { TheorySelect } from "./TheorySelect";
 import { SlidePanel } from "../../../ui/SlidePanel";
 import { NARRATION_PREVIEW_ENABLED } from "../availability";
 import { lessonPlaybackUrl } from "../narration/batchPreview";
+import { privateRuntimeLesson } from "../narration/privateRuntime";
 import { createLearningSearch } from "./search";
 import { allFilters, categories, categoriesFor, matchesTopic, medicineGroups, type Category, type Filters, type LibraryPosition } from "./classification";
 
 type Props = { subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void; position: LibraryPosition; onPosition: (position: LibraryPosition) => void };
 const areas = [...new Set(learningSubjects.map(item => item.area))];
 const areaOptions = [{ value: "all" as const, label: "Alle fag" }, ...areas.map(value => ({ value, label: value }))];
-const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlaybackUrl(id));
+const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlaybackUrl(id) || privateRuntimeLesson(id));
 const searchTopics = createLearningSearch(learningSubjects);
 const searchPageSize = 10;
 const entries = learningSubjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic })));
@@ -114,7 +115,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
     if (dialog === "search") Keyboard.dismiss();
     setDialog(null);
     navigate({ view: "topic", subject: inSubject.id, topic: item.id,
-      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !hasNarration(item.id) ? { step: last.id } : {}) });
+      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !lessonPlaybackUrl(item.id) ? { step: last.id } : {}) });
   };
   const setPage = (next: number) => {
     const offset = next * perPage;

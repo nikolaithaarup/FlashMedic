@@ -1103,11 +1103,11 @@
     ]
   },
   "pharm-thiamin/pharm-thiamin-urgent": {
-    "sourceSha256": "3ba52552f30602e7848e9eef8b12af5bcd08056356a664f943eacd1409324f24",
+    "sourceSha256": "62de325dc573043ff02e576deb4c7c682a2b12baa33f524602295f1ff186118c",
     "parts": [
       null,
-      "Ved svær hypoglykæmi må ventetid på thiamin ikke forsinke akut behandling af det lave blodsukker. Thiamin kan ikke i sig selv rette hypoglykæmien.",
-      "Meld samtidig mistanken om Wernickes encefalopati. Der er også brug for hurtig thiaminbehandling. Følg lokal instruks for rækkefølgen og søg straks lægelig støtte ved tvivl. Revurdér A B C D E og mål blodsukkeret igen."
+      "Svær hypoglykæmi kræver akut behandling. Thiamin kan ikke i sig selv rette det lave blodsukker. Ved mistanke om Wernickes encefalopati er både glukosebehandling og hurtig thiaminbehandling vigtige.",
+      "Danske instrukser kan angive thiamin før glukose. Afklar rækkefølgen efter lokal instruks og kontakt straks lægen ved tvivl, så livreddende behandling ikke forsinkes. Revurdér patienten systematisk og mål blodsukkeret igen."
     ]
   },
   "pharm-thiamin/theory-pharm-thiamin-risk": {

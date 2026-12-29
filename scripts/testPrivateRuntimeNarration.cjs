@@ -2,8 +2,22 @@ const assert = require("node:assert/strict");
 const {readFileSync} = require("node:fs");
 const path=require("node:path");
 for(const ext of [".png",".jpg",".jpeg",".webp",".svg"]) require.extensions[ext]=(m,filename)=>m.exports=filename;
-const {runtimeClip,runtimeDigest,privateRuntimeEnabled}=require("../src/features/theory/narration/privateRuntime.ts");
-assert.equal(privateRuntimeEnabled(),false);
+const {runtimeClip,runtimeDigest,privateRuntimeEnabled,resolveRuntimeSource,amendedThiaminManifestSha}=require("../src/features/theory/narration/privateRuntime.ts");
+if(!process.env.EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_BASE) assert.equal(privateRuntimeEnabled(),false);
+const base="https://flashmedic-media.pages.dev/releases/verified-segmented-example", digest="a".repeat(64);
+assert.equal(resolveRuntimeSource({release:true,publicBase:base,publicDigest:digest}).root,base+"/");
+assert.equal(resolveRuntimeSource({preview:true,hostedPreview:true,publicBase:base,publicDigest:digest}).digest,digest);
+for(const invalid of [{publicBase:base,publicDigest:digest},{release:true,publicBase:base,publicDigest:"bad"},
+ {release:true,publicBase:"https://other.invalid/releases/test",publicDigest:digest},
+ {release:true,publicBase:base+"/../other",publicDigest:digest},
+ {preview:true,publicBase:base,publicDigest:digest},
+ {release:true,publicBase:base,publicDigest:digest,localEnabled:true}]) assert.equal(resolveRuntimeSource(invalid),undefined);
+assert.equal(resolveRuntimeSource({localEnabled:true,localDigest:digest,hostname:"localhost"}).root,"/private-narration/runtime/");
+assert.equal(resolveRuntimeSource({localEnabled:true,localDigest:digest,hostname:"flashmedic.synapsestudio.dk"}),undefined);
+assert.equal(resolveRuntimeSource({release:true,publicBase:base,publicDigest:amendedThiaminManifestSha}),undefined);
+assert.ok(resolveRuntimeSource({release:true,publicBase:base,publicDigest:amendedThiaminManifestSha,thiaminApproved:true}));
+assert.ok(resolveRuntimeSource({localEnabled:true,localDigest:amendedThiaminManifestSha,hostname:"127.0.0.1"}));
+
 const {learningTopics}=require("../src/features/theory/learning/catalogue.ts");
 const {narrationTargets}=require("../src/features/theory/learning/visuals/targets.ts");
 const {gasLessons}=require("../src/features/bloodGasTraining/guidedGas.ts");
@@ -23,8 +37,9 @@ assert.equal(runtimeClip(fixture,{...syntheticIdentity,manual:false}),undefined)
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,lessonId:"pharm-thiamin"}),undefined);
 if(!root){console.log("Private runtime synthetic identity, manual stops, stale prompts, paths and timing guards passed.");process.exit(0);}
 const manifest=JSON.parse(readFileSync(path.join(root,"runtime-manifest.json")));
-assert.equal(Object.keys(manifest.lessons).length,36);
-assert.equal(manifest.lessons["pharm-thiamin"],undefined);
+const hasThiamin=Boolean(manifest.lessons["pharm-thiamin"]);
+assert.equal(Object.keys(manifest.lessons).length,hasThiamin?37:36);
+if(hasThiamin)assert.equal(runtimeDigest(readFileSync(path.join(root,"runtime-manifest.json"))),amendedThiaminManifestSha);
 let count=0, questionCount=0, teaching=0, manual=0;
 for(const [lessonId,clips] of Object.entries(manifest.lessons)){
  const theory=learningTopics.find(t=>t.id===lessonId);
@@ -47,5 +62,5 @@ for(const [lessonId,clips] of Object.entries(manifest.lessons)){
   count++;
  }
 }
-assert.equal(count,228);
+assert.equal(count,hasThiamin?238:228);
 console.log({count,questionCount,manual,teaching,lessons:Object.keys(manifest.lessons).length});

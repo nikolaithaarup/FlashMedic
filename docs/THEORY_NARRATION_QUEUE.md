@@ -6,12 +6,12 @@ Overslaget bruger [ét kreditpoint pr. tegn](https://elevenlabs.io/docs/overview
 
 | Omfang | Lektioner | Klip | Tegn / standard | Ved 50 % |
 | --- | ---: | ---: | ---: | ---: |
-| Farmakologi | 16 | 158 | 36452 | 18226 |
+| Farmakologi | 16 | 158 | 36508 | 18254 |
 | VGAS og CRP | 7 | 28 | 6621 | 3310,5 |
 | Lægemiddelregning | 13 | 43 | 12220 | 6110 |
-| Oprindelig kø med revideret tekst | 36 | 229 | 55293 | 27646,5 |
+| Oprindelig kø med revideret tekst | 36 | 229 | 55349 | 27674,5 |
 | Nye lektioner | 1 | 9 | 2094 | 1047 |
-| Samlet | 37 | 238 | 57387 | 28693,5 |
+| Samlet | 37 | 238 | 57443 | 28721,5 |
 
 ## Oprindelig kø
 
@@ -32,7 +32,7 @@ Overslaget bruger [ét kreditpoint pr. tegn](https://elevenlabs.io/docs/overview
 | Trombocythæmmere, DOAK og blødning | `pharm-platelet-therapy` | 10 | 2390 |
 | Nitrater ved brystsmerter | `pharm-nitrates` | 10 | 2416 |
 | Glukose og glukagon i ambulancen | `pharm-glucose-glucagon` | 9 | 2094 |
-| Thiamin og Wernickes encefalopati | `pharm-thiamin` | 10 | 2117 |
+| Thiamin og Wernickes encefalopati | `pharm-thiamin` | 10 | 2173 |
 | Hvilken prøve ser du på? | `gas-sample` | 4 | 683 |
 | Syre-base-metoden | `gas-method` | 5 | 1082 |
 | Fire grundmønstre | `gas-patterns` | 5 | 1295 |

@@ -4,6 +4,25 @@ if (process.env.VERCEL_ENV && (process.env.EXPO_PUBLIC_NARRATION_RUNTIME === "tr
   throw new Error("Private measured narration is a local QA feature only.");
 }
 
+// A distinct, reviewed segmented release can be hosted on the established
+// immutable public media root. Both the exact version and SHA are mandatory.
+const runtimeBase = process.env.EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_BASE;
+const runtimeSha = process.env.EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_SHA256;
+const runtimePreview = process.env.EXPO_PUBLIC_NARRATION_RUNTIME_HOSTED_PREVIEW === "true";
+const thiaminApproved = process.env.EXPO_PUBLIC_NARRATION_RUNTIME_THIAMIN_EDUCATIONAL_APPROVED === "true";
+const amendedThiaminManifestSha = "5b9d10fe4398965d8eb90b01a5c7181d1d7bc75e7448cb886781e6407c72ca6a";
+if (runtimeBase || runtimeSha || runtimePreview || thiaminApproved) {
+  const validSource = /^https:\/\/flashmedic-media\.pages\.dev\/releases\/[a-z0-9-]+$/.test(runtimeBase ?? "")
+    && /^[a-f0-9]{64}$/.test(runtimeSha ?? "")
+    && (runtimeSha === amendedThiaminManifestSha ? thiaminApproved : !thiaminApproved)
+    && process.env.EXPO_PUBLIC_NARRATION_RUNTIME !== "true" && !process.env.EXPO_PUBLIC_NARRATION_RUNTIME_SHA256;
+  const production = process.env.VERCEL_ENV === "production" && process.env.EXPO_PUBLIC_THEORY_RELEASE === "true" && !runtimePreview;
+  const preview = process.env.VERCEL_ENV === "preview" && process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true" && runtimePreview;
+  if (!validSource || (process.env.VERCEL_ENV && !production && !preview)) {
+    throw new Error("Segmented narration requires a verified immutable media base, exact manifest SHA, and explicit release/preview target.");
+  }
+}
+
 // Preview media and its local files must never be published through this route.
 const publicMedia = process.env.EXPO_PUBLIC_NARRATION_PUBLIC_BASE;
 if (publicMedia && (process.env.VERCEL_ENV !== "production"

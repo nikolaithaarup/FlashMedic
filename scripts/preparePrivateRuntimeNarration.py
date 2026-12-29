@@ -4,7 +4,7 @@ from pathlib import Path
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def fail(msg): raise ValueError(msg)
-def prepare(root, bindings, output):
+def prepare(root, bindings, output, include_amended_thiamin=False):
     report=json.loads((root/'assembly-report.json').read_text())
     binding=json.loads(bindings.read_text())
     if report['reviewedManifestSha256'] != binding['reviewedManifestSha256']: fail('Binding mismatch')
@@ -14,7 +14,11 @@ def prepare(root, bindings, output):
     for lesson in binding['lessons']:
         lid=lesson['lessonId']
         if lid not in complete: continue
-        if lid=='pharm-thiamin': fail('Clinical hold')
+        if lid=='pharm-thiamin':
+            if not include_amended_thiamin: continue
+            if (sha(root/'assembly-report.json') != 'edd4f18d7a2591860d488c0cd19667eccac7b079f61c4a1047e4e9ced4cbc1bf'
+                or report.get('postReviewAmendment',{}).get('newPromptSha256') != 'cde93544b298dfe952671f751ed97ea5a1140006efccf0b93c654444cf9719a6'):
+                fail('Unverified thiamin amendment')
         clips={}
         for b in [*lesson['steps'],*lesson['assessment']]:
             seg=records[b['segmentId']]
@@ -44,4 +48,5 @@ def prepare(root, bindings, output):
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('assembly',type=Path); p.add_argument('bindings',type=Path)
     p.add_argument('output',type=Path)
-    a=p.parse_args(); prepare(a.assembly.resolve(),a.bindings,a.output)
+    p.add_argument("--include-amended-thiamin",action="store_true")
+    a=p.parse_args(); prepare(a.assembly.resolve(),a.bindings,a.output,a.include_amended_thiamin)

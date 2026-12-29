@@ -4,6 +4,7 @@ import { HASH_ROUTE_EVENT } from "../../navigation/browserHistory";
 import LegacyTheoryScreen from "./LegacyTheoryScreen";
 import { allFilters, categories, matchesTopic, type LibraryPosition } from "./learning/classification";
 import { lessonPlaybackUrl } from "./narration/batchPreview";
+import { privateRuntimeLesson } from "./narration/privateRuntime";
 import { LearningLibrary } from "./learning/LearningLibrary";
 import { LearningPlayer } from "./learning/LearningPlayer";
 import { learningPath, parseLearningRoute, learningSubjects, subjectById, topicById, type LearningRoute } from "./learning/catalogue";
@@ -30,7 +31,7 @@ export default function TheoryScreen(props: Props) {
       const area = previous.area === "all" || previous.area === subject.area ? previous.area : "all";
       const subjects = area === "all" ? learningSubjects : learningSubjects.filter(item => item.area === area);
       const old = previous.topics[subject.id] ?? allFilters;
-      const matches = (item: typeof topic) => matchesTopic(item, old, Platform.OS === "web" && !!lessonPlaybackUrl(item.id));
+      const matches = (item: typeof topic) => matchesTopic(item, old, Platform.OS === "web" && !!(lessonPlaybackUrl(item.id) || privateRuntimeLesson(item.id)));
       const keep = matches(topic);
       const topics = keep ? subject.topics.filter(matches) : subject.topics;
       return { ...previous, area, subjectOffset: subjects.indexOf(subject), topics: { ...previous.topics,
