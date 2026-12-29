@@ -11,10 +11,10 @@ try {
   const context=await browser.newContext({viewport:{width,height:width===320?568:width===390?844:width===430?932:900},serviceWorkers:'block'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin||r.request().url().startsWith('blob:')?r.continue():r.abort());
   const page=await context.newPage();page.on('pageerror',e=>console.log('pageerror',e.message));
-  const play=page.getByTestId('private-narration-play');
+  const play=page.locator('[data-testid=private-narration-play], [data-testid=lesson-play-pause]');
   await page.goto(origin);await page.getByRole('button',{name:'Fortsæt som gæst',exact:true}).click();await page.getByTestId('flash-home-menu').waitFor();
   await page.goto(origin+'/#/theory?subject=pharmacology&topic=pharm-adrenergic&step=pharm-adr-signal');
-  await page.waitForFunction(()=>!!document.querySelector('[data-testid=private-narration-play]:not([aria-disabled=true])'),{},{timeout:20000});
+  await page.waitForFunction(()=>!!document.querySelector('[data-testid=lesson-play-pause]:not([aria-disabled=true])'),{},{timeout:20000});
   await play.click();await page.waitForFunction(()=>{const a=document.querySelector('audio');return a&&!a.paused&&a.currentTime>1;});
   await page.getByTestId('private-timed-caption').waitFor();
   assert.ok(await page.evaluate(()=>document.querySelector('audio').duration>30));
@@ -57,7 +57,7 @@ try {
  await page.route('**/*',r=>new URL(r.request().url()).origin===origin||r.request().url().startsWith('blob:')?r.continue():r.abort());
  await page.goto(origin);await page.getByRole('button',{name:'Fortsæt som gæst',exact:true}).click();
  await page.getByTestId('flash-home-menu').waitFor();
- const play=page.getByTestId('private-narration-play');
+ const play=page.locator('[data-testid=private-narration-play], [data-testid=lesson-play-pause]');
  const ready=async()=>{await play.waitFor();await page.waitForFunction(()=>!!document.querySelector('audio')&&document.querySelector('audio').readyState>=1);};
  const seek=async time=>page.evaluate(t=>{document.querySelector('audio').currentTime=t;},time);
  const nearEnd=async()=>page.evaluate(()=>{const a=document.querySelector('audio');a.currentTime=a.duration-.1;});
@@ -79,8 +79,8 @@ try {
  console.log('Drug measured field highlight passed');
  await page.goto(origin+'/#/theory?subject=pharmacology&topic=pharm-adrenergic&step=pharm-adr-alpha');await ready();await play.click();
  await seek(2);await page.getByTestId('spoken-diagram-item').first().waitFor();
- await page.getByRole('button',{name:'Afspilningshastighed'}).click();assert.equal(await page.evaluate(()=>document.querySelector('audio').playbackRate),1.5);
- await page.getByRole('button',{name:'Vis eller skjul undertekster'}).click();assert.equal(await page.getByTestId('private-timed-caption').count(),0);
+ await page.getByTestId('lesson-settings-toggle').click();await page.getByTestId('lesson-speed').click();assert.equal(await page.evaluate(()=>document.querySelector('audio').playbackRate),1.5);
+ await page.getByTestId('lesson-cc').click();assert.equal(await page.getByTestId('private-timed-caption').count(),0);
  await nearEnd();await page.getByText('Næste trin…',{exact:true}).waitFor();await page.waitForTimeout(300);await play.click();await page.waitForTimeout(2300);assert.match(page.url(),/pharm-adr-alpha$/);
  await play.click();await page.waitForURL(/pharm-adr-feedback$/);
  console.log('Theory marker + caption toggle + speed + paused/resumed page dwell passed');

@@ -9,7 +9,7 @@ import type { Answer } from "../../patientCases/caseEngine";
 import { lessonById } from "../lessons";
 import type { Lesson } from "../types";
 import { answerReady, assessAnswer } from "./assessment";
-import { PrivateStepAudio } from "../narration/PrivateStepAudio";
+import { PrivateStepAudio, type PrivateStepAudioControls } from "../narration/PrivateStepAudio";
 import { privateRuntimeLesson } from "../narration/privateRuntime";
 import type { LessonHighlight } from "../narration/batchTimeline";
 import { LessonAudio, type LessonAudioControls } from "../narration/LessonAudio";
@@ -68,7 +68,14 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const [privateRegions, setPrivateRegions] = useState<readonly string[]>();
   const [highlight, setHighlight] = useState<LessonHighlight | null>(null);
   const narrated = Platform.OS === "web" && Boolean(lessonPlaybackUrl(topic.id));
-  const [showStart, setShowStart] = useState(narrated && !route.step && !assessmentMode);
+  const segmented = Platform.OS === "web" && !narrated && privateRuntimeLesson(topic.id);
+  const hasNarration = narrated || segmented;
+  const [showStart, setShowStart] = useState(hasNarration && !route.step && !assessmentMode);
+  const privateControls = useRef<PrivateStepAudioControls>(null);
+  const [privateRate,setPrivateRate] = useState(1);
+  const [privateCaptions,setPrivateCaptions] = useState(true);
+  const [privatePanel,setPrivatePanel] = useState<"settings"|"seek"|null>(null);
+  const [privatePoints,setPrivatePoints] = useState<readonly string[]>();
   const [audioFinished, setAudioFinished] = useState(false);
   const [handoffFailed, setHandoffFailed] = useState(false);
   const handoffAttempted = useRef(false);
@@ -90,6 +97,14 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const showAudioFinish = audioFinished && !assessmentMode;
   function startLesson(withAudio: boolean) {
     if (transitioning.current) return;
+    if (segmented) {
+      // The verified segment is prepared while the choice is visible. Start
+      // directly from the trusted tap when possible, and never autoplay on entry.
+      setPrivateAuto(withAudio);
+      if (withAudio) privateControls.current?.play();
+      setShowStart(false);
+      return;
+    }
     if (withAudio && !reduce && Platform.OS === "web") {
       // Begin the shared jingle/voice clock from the trusted tap for Safari.
       transitioning.current = true;
@@ -125,8 +140,8 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const expandedVisual = textMode === "visual" && hasGuidedVisual;
   const guidedTitle = heartStage?.title ?? guidedStep?.title;
   const guidedIndex = guidedStep ? topic.steps.indexOf(guidedStep) : -1;
-  const silentVisual = narrated && textMode === "visual" && teachingVisual;
-  const silentPoints = narrated && textMode === "points";
+  const silentVisual = hasNarration && textMode === "visual" && teachingVisual && !step.check && !step.scenario;
+  const silentPoints = hasNarration && textMode === "points" && !step.check && !step.scenario;
   const nextTopic = subject.topics[subject.topics.findIndex(item => item.id === topic.id) + 1];
   const openNext = () => {
     if (!nextTopic) return;
@@ -170,6 +185,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const moveToStep = useCallback((index: number, continuePrivate = false) => {
     if (!continuePrivate) setPrivateAuto(false);
     setPrivateRegions(undefined);
+    setPrivatePoints(undefined);
     audioControls.current?.stop();
     setShowStart(false);
     setAudioFinished(false);
@@ -296,7 +312,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   </View>;
   const practiceButton = hasPractice && !guidedStep && <SecondaryButton label="Billedøvelser" testID="open-visual-practice"
     onPress={() => setDialog("practice")} />;
-  const audioVisible = narrated && !showMenu && !assessmentMode && !showAudioFinish;
+  const audioVisible = hasNarration && !showMenu && !assessmentMode && !showAudioFinish;
   const mediaOnly = showMenu || showAudioFinish;
   const renderFooter = (audioButtons?: React.ReactNode, audioPanel?: React.ReactNode) => <>
     {audioPanel}
@@ -304,7 +320,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       {!mediaOnly && !assessmentMode && <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin"
         disabled={!guidedStep && (stepIndex === 0 || busy)}
         onPress={() => { if (!guidedStep || !audioControls.current?.skip(-1)) previous(); }}
-        style={[narrated ? s.smallPrevious : s.previous, !guidedStep && (stepIndex === 0 || busy) && { opacity: .35 }]}>
+        style={[hasNarration && !assessmentMode ? s.smallPrevious : s.previous, !guidedStep && (stepIndex === 0 || busy) && { opacity: .35 }]}>
         <Feather name="arrow-left" size={21} color={C.text.primary} />
       </Pressable>}
       {audioButtons}
@@ -315,7 +331,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
           style={({ pressed }) => [s.nextIcon, (pressed || (!audioActive && actionDisabled)) && s.nextIconPressed]}
           onPress={() => {
             if (audioActive && audioControls.current?.skip(1)) return;
-            void next();
+            void next(segmented && privateAuto);
           }}>
           <Feather name="fast-forward" size={21} color={C.text.onAccent} />
         </Pressable> : showingResult ? <PrimaryButton label="Til emnerne" onPress={onBack} style={s.primary} /> : assessmentMode && (!attempt || cursor === null) ?
@@ -325,13 +341,17 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       </>}
     </View>
   </>;
-  const privateStep = privateRuntimeLesson(topic.id) && !narrated && !showingResult && !showMenu && !assessmentMode
+  const privateStep = segmented && !showingResult && !assessmentMode
     ? <PrivateStepAudio identity={{lessonId:topic.id,stepId:step.id,manual:!!(step.check||step.scenario),assessment:false,
         questionKey:step.check?.id,displayPrompt:step.check?.prompt,allowedRegions:visualTargets[step.id]?.map(t=>t.id)??[]}}
+        hidden={showMenu} controls={privateControls}
+        theory={{rate:privateRate,captions:privateCaptions,panel:privatePanel,textMode,onTextMode:setTextMode,
+          onRate:setPrivateRate,onCaptions:setPrivateCaptions,onPanel:setPrivatePanel,
+          onRead:()=>{setPrivateAuto(false);setPrivateRegions(undefined);setPrivatePoints(undefined);},renderFooter}}
         auto={privateAuto} suspended={!!dialog || !!checkResult}
-        onMode={setPrivateAuto} onRegions={setPrivateRegions}
+        onMode={setPrivateAuto} onRegions={setPrivateRegions} onPoints={setPrivatePoints}
         onAdvance={()=>void next(true)}/>
-    : privateRuntimeLesson(topic.id) && !narrated && assessmentMode && currentQuestion && !storedResult
+    : segmented && assessmentMode && currentQuestion && !storedResult
     ? <PrivateStepAudio identity={{lessonId:topic.id,stepId:currentQuestion.id,manual:true,assessment:true,
         questionKey:currentQuestion.id,displayPrompt:currentQuestion.prompt,allowedRegions:[]}}
         auto={false} suspended={!!dialog||busy} onMode={()=>{}} onRegions={()=>{}} onAdvance={()=>{}}/>
@@ -345,7 +365,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       setNarrateQuestions(true); setAudioFinished(true);
       scroller.current?.scrollTo({ y: 0, animated: false });
     }}
-    textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : <>{privateStep}{renderFooter()}</>;
+    textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : segmented && !assessmentMode ? privateStep : <>{privateStep}{renderFooter()}</>;
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
     <View style={s.top}>
       <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" accessibilityHint={backTitle ?? subject.title} onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text numberOfLines={1} style={s.backText}>{backTitle ?? subject.title}</Text></Pressable>
@@ -374,6 +394,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         <Text style={s.eyebrow}>{subject.title.toLocaleUpperCase("da-DK")} · {topic.level}</Text>
         <Text accessibilityRole="header" style={s.startTitle}>{topic.title}</Text>
         <Text style={s.startSubtitle}>{topic.objective}</Text>
+        {segmented && stepIndex > 0 && <Text style={s.note}>Fortsæt fra trin {stepIndex+1} af {topic.steps.length}: {step.title}</Text>}
         <View style={s.startActions}>
           <ButtonBase label="Afspil med lyd" testID="lesson-start-audio" onPress={() => startLesson(true)}
             containerStyle={s.startPlay} pressedStyle={s.startPlayPressed} indicatorColor={C.text.onAccent}
@@ -425,7 +446,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       </View> : assessmentMode ? <SlidePanel testID="learning-assessment-motion" identity={showingResult ? "result" : currentQuestion?.id ?? "intro"} order={cursor ?? -1} scope={topic.id + ":" + (assessmentAttemptId ?? "intro")}>
         {showingResult ? <View style={s.result} testID="learning-result">
         <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
-        {narrated && <>{logo}{onward}</>}
+        {hasNarration && <>{logo}{onward}</>}
         <Text style={s.body}>{autoResults.filter(item => item.correct).length} af {autoResults.length} automatisk rettede svar er korrekte.</Text>
         {finalAttempt && topic.assessment.some(item => !finalAttempt.results.some(result => result.questionId === item.id)) && <Text style={s.note}>Emnet er opdateret siden dette forsøg. Tag emnetesten igen for at afprøve de nye spørgsmål.</Text>}
         {selfResults.length > 0 && <Text style={s.note}>Egen vurdering: {selfResults.filter(item => item.correct).length} af {selfResults.length} mundtlige forklaringer dækkede nøglepunkterne.</Text>}
@@ -461,7 +482,8 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
           style={wide && (teachingVisual || step.scenario) ? s.copyColumn : undefined}
           contentStyle={[s.copy, !wide && shortStage && s.compactCopy]}>
           <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
-          {silentPoints ? untimedPointsFor(topic.id, step.id).length
+          {silentPoints && segmented ? <TeachingPointList points={privateAuto ? privatePoints ?? [] : [...step.body,...(step.clinical?[step.clinical]:[])]} /> :
+          silentPoints ? untimedPointsFor(topic.id, step.id).length
             ? <TeachingPointList points={untimedPointsFor(topic.id, step.id)} />
             : <Text style={s.note}>Der er endnu ingen punkter på dette trin. Skift til fuld tekst for at læse videre.</Text> : <>
             {step.body.map((paragraph, index) => <Text key={index} style={s.body}>{paragraph}</Text>)}
