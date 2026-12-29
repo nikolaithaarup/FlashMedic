@@ -16,7 +16,11 @@ import type { useProgressRecord } from "../theory/learning/useLearningProgress";
 import { checkResult, resumeIndex } from "./course";
 import { outcome, progressLabel, uniqueSuffix, type Round } from "./rounds";
 import { RoundSummary } from "./RoundSummary";
-import { PrivateStepAudio } from "../theory/narration/PrivateStepAudio";
+import { PrivateStepAudio, type PrivateStepAudioControls } from "../theory/narration/PrivateStepAudio";
+import { NarratedLessonStart } from "../theory/narration/NarratedLessonStart";
+import { useLessonTextMode } from "../theory/narration/useLessonTextMode";
+import type { LessonTextMode } from "../theory/narration/presentation";
+import { TeachingPointList } from "../theory/narration/TeachingPointList";
 import { privateRuntimeLesson } from "../theory/narration/privateRuntime";
 import type { GuidedLesson, GuidedStep } from "./types";
 
@@ -38,10 +42,10 @@ type Props = {
   finishActions?: React.ReactNode;
 };
 
-function LessonStep({ lesson, step, wide, answer, submitted, onChange, visualForStep, spoken }: {
+function LessonStep({ lesson, step, wide, answer, submitted, onChange, visualForStep, spoken, textMode, points }: {
   visualForStep?: Props["visualForStep"];
   lesson: GuidedLesson; step: GuidedStep; wide: boolean; answer: Answer;
-  spoken?: readonly string[]; submitted: boolean; onChange: (answer: Answer) => void;
+  spoken?: readonly string[]; textMode?: LessonTextMode; points?: readonly string[]; submitted: boolean; onChange: (answer: Answer) => void;
 }) {
   const q = step.check;
   const printout = q?.kind === "printout" ? q : undefined;
@@ -57,7 +61,8 @@ function LessonStep({ lesson, step, wide, answer, submitted, onChange, visualFor
     onSelect={printout && !submitted ? onChange : undefined} correct={submitted ? printout?.correct : undefined} />
     : step.drug ? <DrugVisual graphic={step.drug} spoken={q ? undefined : spoken} />
     : scene ? <SceneFigure scene={scene} maxHeight={wide ? 215 : 108} question revealed={submitted} /> : null);
-  const split = wide && !!visual;
+  const visualOnly = !q && textMode === "visual" && !!visual;
+  const split = wide && !!visual && !visualOnly;
   const question = !q ? null : q.kind === "printout" ? <>
     <Text style={s.prompt}>{q.prompt}</Text>
     {submitted && <View accessibilityLiveRegion="polite" testID="learning-feedback" style={s.feedback}>
@@ -72,9 +77,10 @@ function LessonStep({ lesson, step, wide, answer, submitted, onChange, visualFor
   return <View testID={"module-step-" + step.id} style={[s.step, split && s.split]}>
     <View style={[s.copy, split && s.column]}>
       {step.example && <Text style={s.eyebrow}>EKSEMPEL</Text>}
-      <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header"
+      <Text ref={heading} testID={visualOnly?"visual-step-title":undefined} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header"
         style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
-      {step.body.map((paragraph, i) => <Text style={s.body} key={i}>{paragraph}</Text>)}
+      {!q && textMode === "points" ? <TeachingPointList points={points??step.body} /> :
+        !visualOnly && step.body.map((paragraph, i) => <Text style={s.body} key={i}>{paragraph}</Text>)}
       {!wide && visual && !printout && visual}
       {question}
     </View>
@@ -92,7 +98,20 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
   const [index, setIndex] = useState(() => round?.start ?? resumeIndex(lesson, saved));
   const [results, setResults] = useState(() => saved?.attempts.find(a => a.id === round?.id)?.results ?? []);
   const backLabel = !steps[index] && finishActions ? "Tilbage til oversigten" : round && !round.simulation ? "Tilbage til lektionen" : "Tilbage til " + moduleTitle;
+  const narrated=Platform.OS==="web"&&!round&&!visualForStep&&privateRuntimeLesson(lesson.id);
+  const [showStart,setShowStart]=useState(narrated&&!!steps[index]);
+  const privateControls=useRef<PrivateStepAudioControls>(null);
   const [privateAuto,setPrivateAuto]=useState(false);
+  const [privateRate,setPrivateRate]=useState(1);
+  const [privateCaptions,setPrivateCaptions]=useState(true);
+  const [privatePanel,setPrivatePanel]=useState<"settings"|"seek"|null>(null);
+  const [privatePoints,setPrivatePoints]=useState<readonly string[]>();
+  const [textMode,setTextMode]=useLessonTextMode();
+  function startLesson(withAudio:boolean){
+    setPrivateAuto(withAudio);
+    if(withAudio)privateControls.current?.play();
+    setShowStart(false);
+  }
   const [privateRegions,setPrivateRegions]=useState<readonly string[]>();
   const [answer, setAnswer] = useState<Answer>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -107,10 +126,10 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
 
   useEffect(() => {
     scroller.current?.scrollTo({ y: 0, animated: false });
-    if (!round && step && status === "ready") {
+    if (!round && step && status === "ready" && !showStart) {
       void save({ kind: "view", topicId: lesson.id, stepId: step.id, now: new Date().toISOString() });
     }
-  }, [lesson.id, step, save, status, round]);
+  }, [lesson.id, step, save, status, round, showStart]);
 
   useEffect(() => {
     if (!submitted || check?.kind === "printout") return;
@@ -121,6 +140,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
   function move(to: number, continuePrivate = false) {
     if (!continuePrivate) setPrivateAuto(false);
     setPrivateRegions(undefined);
+    setPrivatePoints(undefined);
     setAnswer(null);
     setSubmitted(false);
     setIndex(to);
@@ -158,26 +178,36 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
     }
   }
 
-  const privateClip = privateRuntimeLesson(lesson.id) && !round && step && !visualForStep ? <PrivateStepAudio
+  const actions=(audioButtons?:React.ReactNode,audioPanel?:React.ReactNode)=><>
+    {audioPanel}
+    {!showStart && <View style={[s.footer,narrated&&step&&s.guidedFooter]}>
+      {step ? <>
+        {!round && <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin" testID="module-previous"
+          disabled={index === 0 || busy} style={[s.icon, (index === 0 || busy) && s.disabled]} onPress={() => move(index - 1)}>
+          <Feather name="arrow-left" size={21} color={C.text.primary} />
+        </Pressable>}
+        {audioButtons}
+        {check && !submitted
+          ? <PrimaryButton testID="module-submit" label="Tjek svar" disabled={checkResult(check, answer) === null}
+              onPress={()=>void advance(privateAuto)} style={s.action} />
+          : narrated ? <Pressable testID="module-next" accessibilityRole="button" accessibilityLabel="Næste trin" disabled={busy}
+              onPress={()=>void advance(privateAuto)} style={[s.nextIcon,busy&&s.disabled]}><Feather name="fast-forward" size={21} color={C.text.onAccent}/></Pressable>
+          : <PrimaryButton testID="module-next" label="Næste trin" onPress={()=>void advance(privateAuto)} loading={busy} style={s.action} />}
+      </> : finishActions ?? <SecondaryButton label={round ? backLabel : "Tilbage til oversigten"} onPress={onBack} style={s.action} />}
+    </View>}
+  </>;
+  const privateClip = narrated && step ? <PrivateStepAudio
     identity={{lessonId:lesson.id,stepId:step.id,manual:!!check,assessment:false,
       questionKey:check ? (("id" in check ? check.id : undefined) ?? step.id) : undefined,displayPrompt:check?.prompt,
       allowedRegions: check ? [] : [...(step.gas?.rows.slice(0,step.gas.reveal).map(r=>"row:"+r.id) ?? []),
         ...(step.drug?.kind==="calculation"?["field:goal","field:units","field:math","field:check"]:[])]}}
-    auto={privateAuto} suspended={sources||submitted} onMode={setPrivateAuto} onRegions={setPrivateRegions}
+    hidden={showStart} controls={privateControls}
+    theory={{rate:privateRate,captions:privateCaptions,panel:privatePanel,textMode,onTextMode:setTextMode,
+      onRate:setPrivateRate,onCaptions:setPrivateCaptions,onPanel:setPrivatePanel,renderFooter:actions,
+      onRead:()=>{setPrivateAuto(false);setPrivateRegions(undefined);setPrivatePoints(undefined);}}}
+    auto={privateAuto} suspended={sources||submitted} onMode={setPrivateAuto} onRegions={setPrivateRegions} onPoints={setPrivatePoints}
     onAdvance={()=>void advance(true)}/> : null;
-  const actions = <View style={s.footer}>
-    {step ? <>
-      {!round && <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin" testID="module-previous"
-        disabled={index === 0 || busy} style={[s.icon, (index === 0 || busy) && s.disabled]} onPress={() => move(index - 1)}>
-        <Feather name="arrow-left" size={21} color={C.text.primary} />
-      </Pressable>}
-      {check && !submitted
-        ? <PrimaryButton testID="module-submit" label="Tjek svar" disabled={checkResult(check, answer) === null}
-            onPress={()=>void advance(privateAuto)} style={s.action} />
-        : <PrimaryButton testID="module-next" label="Næste trin" onPress={()=>void advance(privateAuto)} loading={busy} style={s.action} />}
-    </> : finishActions ?? <SecondaryButton label={round ? backLabel : "Tilbage til oversigten"} onPress={onBack} style={s.action} />}
-  </View>;
-  const footer = privateClip ? <View>{privateClip}{actions}</View> : actions;
+  const footer=privateClip??actions();
 
   return <Screen testID="module-player" width="wide" backgroundVariant="quiet" scroll={false}
     contentContainerStyle={s.screen} footerPlacement="bottom" footer={footer}>
@@ -190,7 +220,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
         <Feather name="info" size={20} color={C.accent.focus} />
       </Pressable>
     </View>
-    {(step || !finishActions) && <><View style={s.progressInfo}>
+    {!showStart && (step || !finishActions) && <><View style={s.progressInfo}>
       <Text style={s.topic}>{lesson.title}</Text>
       <Text style={s.counter}>{step ? (round ? "Opgave " : "Trin ") + count + "/" + total : "Gennemført"}</Text>
     </View>
@@ -200,10 +230,13 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
     </View></>}
     <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
       onLayout={event => setAvailableWidth(event.nativeEvent.layout.width)}
-      contentContainerStyle={[s.stage, wide && s.desktop]}>
+      contentContainerStyle={[s.stage, (wide || showStart) && s.desktop]}>
       {notice}
-      {step ? <SlidePanel identity={step.id} order={index} scope={lesson.id} testID="module-slide">
-        <LessonStep spoken={privateRegions} visualForStep={visualForStep} key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
+      {showStart && step ? <NarratedLessonStart section={moduleTitle.toLocaleUpperCase("da-DK")}
+        title={lesson.title} objective={lesson.objective}
+        resume={index>0?`Fortsæt fra trin ${index+1} af ${total}: ${step.title}`:undefined}
+        onStart={startLesson}/> : step ? <SlidePanel identity={step.id} order={index} scope={lesson.id} testID="module-slide">
+        <LessonStep textMode={narrated?textMode:undefined} points={privateAuto?privatePoints??[]:undefined} spoken={privateRegions} visualForStep={visualForStep} key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
       </SlidePanel> : round ? <RoundSummary round={round} results={results} lesson={lesson} nextLesson={nextLesson}
         onLearn={onLearn} onPractice={onPractice} onRetry={onRetry} onSimulation={onSimulation} /> : <View style={[s.result, finishActions ? s.compactResult : undefined]} testID="module-finish" accessibilityLiveRegion="polite">
         <View style={s.finished}>
@@ -230,7 +263,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
           <SecondaryButton label="Fortsæt til næste lektion" testID="module-next-lesson" onPress={() => onLearn(nextLesson)} />
         </View>)}
         {!finishActions && !nextLesson && <SecondaryButton testID="module-final" label="Prøv den afsluttende simulation" onPress={onSimulation} />}
-        <Pressable accessibilityRole="button" testID="module-replay" style={s.back} onPress={() => move(0)}>
+        <Pressable accessibilityRole="button" testID="module-replay" style={s.back} onPress={() => {move(0);setShowStart(narrated);}}>
           <Feather name="rotate-ccw" size={17} color={C.accent.focus} />
           <Text style={s.link}>Gentag lektionen</Text>
         </Pressable>
@@ -278,6 +311,8 @@ const s = StyleSheet.create({
   retry: { color: "#E7B567" },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10, borderTopWidth: 1,
     borderColor: C.border.divider, paddingVertical: 10 },
+  guidedFooter:{gap:5,flexWrap:"wrap"},
+  nextIcon:{width:44,height:46,alignItems:"center",justifyContent:"center",borderRadius:13,backgroundColor:C.accent.primary},
   action: { flex: 1, maxWidth: 520 },
   result: { width: "100%", maxWidth: 580, alignSelf: "center", gap: 18 },
   compactResult: { gap: 6, marginVertical: "auto" },

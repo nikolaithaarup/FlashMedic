@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import { ColorTokens } from "../../../constants/theme";
+import { useDesktopShell } from "../DesktopShell";
 
 type BackgroundProps = PropsWithChildren<{
   variant?: "default" | "home" | "quiet";
@@ -20,9 +21,13 @@ export function Background({
   variant = "default",
   style,
 }: BackgroundProps) {
+  const { isActive: desktopShell } = useDesktopShell();
+  // Only decorative paint may extend into browser-reported safe areas.
+  // Keep the content and the independent desktop rail in their own bounds.
   return (
     <View style={[styles.root, style]}>
       <LinearGradient
+        testID={Platform.OS === "web" && !desktopShell ? "flash-page-background-bleed" : undefined}
         colors={[
           variant === "quiet" ? ColorTokens.background.center : ColorTokens.background.top,
           variant === "quiet" ? ColorTokens.background.base : ColorTokens.background.center,

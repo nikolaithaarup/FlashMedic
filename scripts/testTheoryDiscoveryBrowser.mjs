@@ -40,9 +40,11 @@ export async function assertTheoryDiscoveryBrowser(browser, origin, engine = "ch
       const fluid = el("topic-pharm-crystalloids");
       await fluid.waitFor();
       if (await el("audio-select").count()) {
-        await el("audio-select").selectOption("with");
+        const narrated = await el("narration-pharm-crystalloids").count() > 0;
+        if (process.env.FLASHMEDIC_EXPECT_HOSTED_NARRATION === "true") assert.ok(narrated, "Released crystalloid narration is marked available");
+        await el("audio-select").selectOption(narrated ? "without" : "with");
         await page.getByText("Ingen emner passer til filtrene.").waitFor();
-        await el("audio-select").selectOption("without");
+        await el("audio-select").selectOption(narrated ? "with" : "without");
         await fluid.waitFor();
       }
       await check();
