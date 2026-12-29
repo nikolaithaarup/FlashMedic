@@ -138,7 +138,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   }, [assessmentMode]);
   useEffect(() => {
     if (guidedStep) scroller.current?.scrollTo({ y: 0, animated: false });
-  }, [guidedStep?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [guidedStep?.id, heartStage?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const attempt = saved?.attempts.at(-1);
   const assessmentAttemptId = assessmentMode ? attempt?.id : undefined;
   const [cursor, setCursor] = useState<number | null>(null);

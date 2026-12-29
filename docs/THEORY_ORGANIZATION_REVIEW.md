@@ -51,3 +51,19 @@ For future edits, update the [topic membership lists](../src/features/theory/lea
 1. **Ready for owner review** — catalogue and search, retry handling, question clarity, offline controls, illustration checks and patient-series spacing. Check the browser run notes with the candidate SHA before any merge.
 2. **Needs a decision** — independent review of the revised pharmacology, answer explanations and figures, especially fluid selection, contraindications and the thiamin/glucose wording. Authorise a voice, model and batch separately. Decide whether to extend the original heart recording. Verify installed iPhone playback and updates, accessibility and two-device synchronisation with test accounts.
 3. **Separate work** — verbatim captions, specialist audio integration, remaining LUP depth, Flashcard source review and the independent Patientcases and Skillstations branches. No merging, billing changes or clinical sign-off are implied by this review.
+
+## Guided audio and practice review · 29 December 2026
+
+During continuous playback the guided web player holds a finished page for two seconds of wall time, including at 2× speed. It restarts at the original cue time. The cardiac walkthrough groups cues by their visible stage. Its diagram can highlight a structure later without another pause. Ordinary lessons and ECG use the step ID. Seeking and manual navigation supersede the timer. Pausing freezes the remaining wait. The separate heart pilot and manual question flow keep their own timing.
+
+The [guided playback regression](../scripts/testLessonPacingBrowser.mjs) exercises the actual guest routes, both browser engines and the shared media element. It serves synthetic tones through local request interception, including a test manifest with the reviewed radio question metadata to check the prompt stop. It blocks other origins. Use an isolated local checkout without private media, with the same Playwright installation as the PWA workflow. Build a disposable export and serve it on loopback.
+
+```sh
+VERCEL_ENV=preview FLASHMEDIC_REQUIRE_VERCEL_TARGET=preview \
+EXPO_PUBLIC_THEORY_PREVIEW=true EXPO_PUBLIC_THEORY_RELEASE=false \
+EXPO_PUBLIC_NARRATION_BATCH=true EXPO_PUBLIC_NARRATION_EKG=true \
+npm run build:web
+python3 -m http.server 4211 --bind 127.0.0.1 --directory dist
+```
+
+In a second terminal, run `node scripts/testLessonPacingBrowser.mjs http://127.0.0.1:4211`. The PWA matrix also tests guided progress, topic choice, keyboard submission, help and feedback in Lægemiddelregning. A physical phone with access to reviewed media is still needed to check audible word boundaries and iOS interruptions.

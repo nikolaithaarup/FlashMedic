@@ -40,7 +40,7 @@ export function SetupDialog({visible,title,onClose,children,footer,testID,subtit
 }
 const styles=StyleSheet.create({
  overlay:{flex:1,justifyContent:"center",alignItems:"center",padding:12,backgroundColor:"rgba(5,10,15,.70)"},
- shell:{width:"100%",maxWidth:520,flexShrink:1,zIndex:1,backgroundColor:ColorTokens.surface.tool,borderWidth:Borders.hairline,borderColor:ColorTokens.border.default,borderRadius:Radii.lg,overflow:"hidden"},
+ shell:{width:"100%",maxWidth:520,flexShrink:1,zIndex:1,backgroundColor:ColorTokens.background.center,borderWidth:Borders.hairline,borderColor:ColorTokens.border.default,borderRadius:Radii.lg,overflow:"hidden"},
  header:{flexDirection:"row",alignItems:"center",paddingLeft:Spacing.md,paddingRight:Spacing.xs,borderBottomWidth:Borders.hairline,borderBottomColor:ColorTokens.border.divider},
  copy:{flex:1,minWidth:0,paddingVertical:Spacing.sm},
  title:{fontSize:Typography.sizes.sectionTitle,lineHeight:Typography.lineHeights.sectionTitle,fontWeight:Typography.weights.bold,color:ColorTokens.text.primary},

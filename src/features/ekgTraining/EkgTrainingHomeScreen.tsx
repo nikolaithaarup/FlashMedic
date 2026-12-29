@@ -236,7 +236,7 @@ export function EkgTrainingHomeScreen({
               : "Tilbage til EKG-træning"
           }
           onBack={handleBack}
-          title="EKG-træning"
+          title={view === "reference" ? "Opslagsværk" : "EKG-træning"}
         />
 
         {view === "landing" ? (

@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import {
   Borders,
@@ -12,12 +12,12 @@ import {
 import {
   Accordion,
   Card,
-  Chip,
-  PrimaryButton,
+  MenuGroup,
   Screen,
-  SecondaryButton,
+  SetupDialog,
   ToolPageHeader,
 } from "../../ui/primitives";
+import { QuietAction, TrainingFooter } from "../../ui/TrainingControls";
 import {
   COMMON_PITFALLS,
   DRUG_TOPICS,
@@ -43,25 +43,27 @@ function BulletText({ children }: { children: string }) {
 }
 
 function WorkedExampleCard({ example }: { example: WorkedExample }) {
+  const steps = example.calculation.at(-1) === example.finalAnswer
+    ? example.calculation.slice(0, -1) : example.calculation;
   return (
-    <Card variant="subtle" style={styles.section}>
+    <Card variant="flat" style={styles.section}>
       <Text style={styles.cardTitle}>{example.title}</Text>
-      <View style={styles.infoBlock}>
+      {example.problem !== example.title && <View style={styles.infoBlock}>
         <Text style={styles.infoLabel}>Problem</Text>
         <Text style={styles.bodyText}>{example.problem}</Text>
-      </View>
+      </View>}
       <View style={styles.infoBlock}>
         <Text style={styles.infoLabel}>Formel</Text>
         <Text style={styles.formulaText}>{example.formula}</Text>
       </View>
-      <View style={styles.infoBlock}>
+      {steps.length > 0 && <View style={styles.infoBlock}>
         <Text style={styles.infoLabel}>Beregning</Text>
         <View style={styles.bulletList}>
-          {example.calculation.map((calculation) => (
+          {steps.map((calculation) => (
             <BulletText key={calculation}>{calculation}</BulletText>
           ))}
         </View>
-      </View>
+      </View>}
       <View style={styles.answerBlock}>
         <Text style={styles.answerLabel}>Slutsvar</Text>
         <Text style={styles.answerText}>{example.finalAnswer}</Text>
@@ -81,105 +83,86 @@ export function DrugCalcTheoryScreen({ onBack }: Props) {
   const [pitfallsExpanded, setPitfallsExpanded] = useState(false);
   const section = useMemo(() => THEORY.find((item) => item.topic === topic), [topic]);
   const topicIndex = DRUG_TOPICS.findIndex((item) => item.id === topic);
-  const selectedTopic = DRUG_TOPICS[topicIndex];
+  const { width } = useWindowDimensions();
+  const wide = Platform.OS === "web" && width >= 1100;
   const selectTopic = (nextTopic: DrugCalcTopic) => {
     setTopic(nextTopic);
     setTopicsExpanded(false);
     setMoreExamplesExpanded(false);
   };
 
-  return (
-    <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="drug-calc-theory-screen">
-      <StatusBar style="light" />
-      <ToolPageHeader compact
-        backLabel="Tilbage til Lægemiddelregning"
-        onBack={onBack}
-        subtitle="Vælg et emne, og tjek enhederne i beregningen."
-        title="Formler og eksempler"
-      />
+  const footer = <TrainingFooter label="Næste emne" disabled={topicIndex >= DRUG_TOPICS.length - 1}
+    onPress={() => selectTopic(DRUG_TOPICS[topicIndex + 1].id)}
+    back={topicIndex > 0 ? { label: "Forrige emne", onPress: () => selectTopic(DRUG_TOPICS[topicIndex - 1].id) } : undefined}
+    secondary={<Text style={styles.position}>{topicIndex + 1} af {DRUG_TOPICS.length}</Text>} />;
 
-      <Accordion
-        expanded={topicsExpanded}
-        onToggle={() => setTopicsExpanded((current) => !current)}
-        style={styles.section}
-        subtitle={selectedTopic?.title}
-        title="Vælg emne"
-      >
-        <View style={styles.topicGrid}>
-          {DRUG_TOPICS.map((item) => (
-            <Chip
-              key={item.id}
-              label={item.title}
-              onPress={() => selectTopic(item.id)}
-              selected={item.id === topic}
-            />
-          ))}
-        </View>
-      </Accordion>
+  return (
+    <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="drug-calc-theory-screen"
+      scrollToTopKey={topic} footer={footer} footerPlacement="bottom" width={wide ? "wide" : "reading"}>
+      <StatusBar style="light" />
+      <ToolPageHeader compact backLabel="Tilbage til Lægemiddelregning" onBack={onBack}
+        title={width < 365 ? "Formler" : "Formler og eksempler"}
+        action={<QuietAction icon="list" iconOnly={width < 420} label="Vælg emne" onPress={() => setTopicsExpanded(true)} />} />
+      <SetupDialog visible={topicsExpanded} title="Vælg emne" onClose={() => setTopicsExpanded(false)}
+        subtitle="Vælg et emne, og tjek enhederne i beregningen." testID="drug-reference-dialog">
+        <MenuGroup flat items={DRUG_TOPICS.map(item => ({
+          id: item.id, title: item.title, trailing: item.id === topic ? "✓" : "›",
+          description: item.id === topic ? "Valgt" : undefined, onPress: () => selectTopic(item.id),
+        }))} />
+      </SetupDialog>
 
       {section ? (
-        <>
-          <Card variant="subtle" style={styles.section}>
+        <View style={wide && styles.columns}>
+          <View style={wide && styles.column}>
             <Text style={styles.eyebrow}>LÆR METODEN</Text>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <View style={styles.bulletList}>
-              {section.bullets.map((bullet) => (
-                <BulletText key={bullet}>{bullet}</BulletText>
-              ))}
-            </View>
-          </Card>
+            <Card variant="flat" style={styles.section}>
+              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <View style={styles.bulletList}>
+                {section.bullets.map((bullet) => (
+                  <BulletText key={bullet}>{bullet}</BulletText>
+                ))}
+              </View>
+            </Card>
 
-          <Text style={styles.groupTitle}>Eksempel trin for trin</Text>
-          {section.workedExamples[0] ? (
-            <WorkedExampleCard example={section.workedExamples[0]} />
-          ) : null}
-          {section.workedExamples.length > 1 ? (
             <Accordion
-              expanded={moreExamplesExpanded}
-              onToggle={() =>
-                setMoreExamplesExpanded((current) => !current)
-              }
+              expanded={pitfallsExpanded}
+              onToggle={() => setPitfallsExpanded((current) => !current)}
               style={styles.section}
-              subtitle={`${section.workedExamples.length - 1} ekstra`}
-              title="Flere eksempler"
+              subtitle="Enheder, regneretning og plausibilitet"
+              title="Typiske fejl"
             >
-              <View style={styles.exampleList}>
-                {section.workedExamples.slice(1).map((example) => (
-                  <WorkedExampleCard example={example} key={example.title} />
+              <View style={styles.bulletList}>
+                {COMMON_PITFALLS.map((pitfall) => (
+                  <BulletText key={pitfall}>{pitfall}</BulletText>
                 ))}
               </View>
             </Accordion>
-          ) : null}
-          <View style={styles.topicActions}>
-            <SecondaryButton
-              disabled={topicIndex <= 0}
-              label="Forrige emne"
-              onPress={() => selectTopic(DRUG_TOPICS[topicIndex - 1].id)}
-              style={styles.topicAction}
-            />
-            <PrimaryButton
-              disabled={topicIndex >= DRUG_TOPICS.length - 1}
-              label="Næste emne"
-              onPress={() => selectTopic(DRUG_TOPICS[topicIndex + 1].id)}
-              style={styles.topicAction}
-            />
           </View>
-        </>
-      ) : null}
-
-      <Accordion
-        expanded={pitfallsExpanded}
-        onToggle={() => setPitfallsExpanded((current) => !current)}
-        style={styles.section}
-        subtitle="Enheder, regneretning og plausibilitet"
-        title="Typiske fejl"
-      >
-        <View style={styles.bulletList}>
-          {COMMON_PITFALLS.map((pitfall) => (
-            <BulletText key={pitfall}>{pitfall}</BulletText>
-          ))}
+          <View style={wide && styles.column}>
+            <Text style={styles.eyebrow}>EKSEMPEL TRIN FOR TRIN</Text>
+            {section.workedExamples[0] ? (
+              <WorkedExampleCard example={section.workedExamples[0]} />
+            ) : null}
+            {section.workedExamples.length > 1 ? (
+              <Accordion
+                expanded={moreExamplesExpanded}
+                onToggle={() =>
+                  setMoreExamplesExpanded((current) => !current)
+                }
+                style={styles.section}
+                subtitle={`${section.workedExamples.length - 1} ekstra`}
+                title="Flere eksempler"
+              >
+                <View style={styles.exampleList}>
+                  {section.workedExamples.slice(1).map((example) => (
+                    <WorkedExampleCard example={example} key={example.title} />
+                  ))}
+                </View>
+              </Accordion>
+            ) : null}
+          </View>
         </View>
-      </Accordion>
+      ) : null}
     </Screen>
   );
 }
@@ -187,10 +170,13 @@ export function DrugCalcTheoryScreen({ onBack }: Props) {
 export default DrugCalcTheoryScreen;
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: Spacing.xl },
-  section: { gap: Spacing.md, marginBottom: Spacing.md },
+  content: { paddingTop: Spacing.xs, paddingBottom: Spacing.lg, gap: Spacing.sm },
+  position: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.label, marginRight: Spacing.xs },
+  columns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.xl },
+  column: { flex: 1, minWidth: 0 },
+  section: { gap: Spacing.sm, marginBottom: Spacing.md },
   eyebrow: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
@@ -202,14 +188,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.sectionTitle,
     lineHeight: Typography.lineHeights.sectionTitle,
     fontWeight: Typography.weights.bold,
-  },
-  groupTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.bold,
-    marginBottom: Spacing.md,
   },
   cardTitle: {
     color: ColorTokens.text.primary,
@@ -225,17 +203,14 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.body,
     flex: 1,
   },
-  topicGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   exampleList: { gap: Spacing.md },
-  topicActions: { flexDirection: "row", gap: Spacing.sm },
-  topicAction: { flex: 1 },
   bulletList: { gap: Spacing.sm },
   bulletRow: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.sm },
   bullet: {
     width: 7,
     height: 7,
     borderRadius: Radii.circular,
-    backgroundColor: ColorTokens.accent.muted,
+    backgroundColor: ColorTokens.accent.focus,
     marginTop: 8,
   },
   infoBlock: { gap: Spacing.xs },
@@ -247,7 +222,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
   },
   formulaText: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontFamily: Typography.families.mono,
     fontSize: Typography.sizes.label,
     lineHeight: Typography.lineHeights.body,
@@ -261,7 +236,7 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   answerLabel: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,

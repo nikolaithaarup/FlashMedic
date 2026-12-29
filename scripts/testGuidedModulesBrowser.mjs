@@ -267,7 +267,8 @@ async function directGas(page) {
   await visibleAction(page, home.getByTestId("module-start"));
   for (const type of ["value", "pattern"]) {
     await page.getByTestId("start-blood-gas-" + type + "-trainer").click();
-    await page.getByTestId("blood-gas-" + type + "-trainer-screen").waitFor();
+    const trainer = page.getByTestId("blood-gas-" + type + "-trainer-screen");
+    await visibleAction(page, button(trainer, "Tilbage til VGAS & CRP"));
     await page.goBack();
     await home.waitFor();
   }
@@ -277,6 +278,41 @@ async function directGas(page) {
   await button(page, /^Lær værdierne/).click();
   await button(page, /^pH\./).click();
   await button(page, "Tilbage til VGAS & CRP").click();
+}
+
+async function checkDrugControls(page) {
+  const practice = page.getByTestId("drug-calc-practice-screen");
+  const fields = practice.getByRole("textbox");
+  const check = button(practice, "Tjek svar");
+  await visibleAction(page, check);
+  assert.ok(await check.isDisabled());
+  await fields.first().fill("1,2,3");
+  assert.ok(await check.isDisabled(), "Malformed decimals must not unlock submission");
+  for (const field of await fields.all()) await field.fill("1,5");
+  await button(practice, "Vis hjælp").click();
+  await visibleAction(page, page.getByTestId("drug-help-dialog"));
+  await page.keyboard.press("Escape");
+  await page.getByTestId("drug-help-dialog").waitFor({ state: "hidden" });
+
+  const topics = page.getByTestId("drug-practice-topics");
+  await button(practice, "Skift emner").click();
+  await button(topics, "Enheder").click();
+  await page.keyboard.press("Escape");
+  await topics.waitFor({ state: "hidden" });
+  await button(practice, "Skift emner").click();
+  await button(topics, "Enheder").click(); // Cancelled selections must not stick.
+  await button(topics, "Fortynding. Valgt").click();
+  await button(topics, "Brug valgte emner").click();
+  await practice.getByText(/^Fra næste opgave · /).waitFor();
+  await practice.getByText(/^Fortynding · /i).waitFor();
+  assert.equal(await fields.first().inputValue(), "1,5");
+  await fields.last().press("Enter");
+  await practice.getByTestId("drug-feedback").waitFor();
+  await visibleAction(page, button(practice, "Næste opgave"));
+  await button(practice, "Næste opgave").click();
+  await practice.getByText(/^Enheder · /i).waitFor();
+  await practice.getByText(/^Fra næste opgave · /).waitFor({ state: "hidden" });
+  await practice.getByTestId("drug-feedback").waitFor({ state: "hidden" });
 }
 
 async function directDrug(page) {
@@ -291,7 +327,7 @@ async function directDrug(page) {
   await page.getByTestId("drug-calc-theory-screen").waitFor();
   assert.equal(new URL(page.url()).hash, "#/drug-calculation/theory");
   await button(page, /^Vælg emne/).click();
-  await button(page, "Tabletter").click();
+  await button(page.getByTestId("drug-reference-dialog"), "Tabletter").click();
   await button(page, "Tilbage til Lægemiddelregning").click();
   await page.getByTestId("drug-open-training").click();
   await page.getByTestId("drug-calc-training-screen").waitFor();
@@ -308,6 +344,7 @@ async function directDrug(page) {
     const expected = { mixed: "Alle emner", topic: "Enheder · Styrke · Procent", custom: "Fortynding" };
     await page.getByTestId("drug-calc-practice-screen").getByText(expected[type], { exact: true }).waitFor();
     await page.getByTestId("drug-question-number").waitFor();
+    if (type === "custom") await checkDrugControls(page);
     await page.goBack();
     await page.getByTestId("drug-topic-basic").waitFor();
   }
@@ -323,6 +360,13 @@ async function checkEkgRoutes(page, enabled) {
     await page.getByTestId(entry).click();
     await page.getByTestId(destination).waitFor();
     assert.equal(new URL(page.url()).hash, "#/ekg/" + path);
+    if (path === "images") {
+      await button(page, "Tjek svar").click();
+      await button(page, "Næste billede").click();
+      await page.getByText(/^EKG 2 \/ /).waitFor();
+      // The next image is above the viewport if the previous result's scroll position survives.
+      await visibleAction(page, button(page, "Åbn EKG-billede i fuld skærm"));
+    }
     await page.goBack();
     await page.getByTestId("ekg-training-menu").waitFor();
   }
@@ -331,6 +375,7 @@ async function checkEkgRoutes(page, enabled) {
   await button(page, "Tilbage til EKG-træning").click();
   await button(page.getByTestId("ekg-theory-menu"), /^Opslagsværk/).click();
   await page.getByRole("textbox", { name: "Søg i EKG-opslagsværket" }).waitFor();
+  await page.getByTestId("ekg-training-screen").getByText("Opslagsværk", { exact: true }).waitFor();
 }
 
 async function invalidLessonLinks(page, origin) {
@@ -356,8 +401,9 @@ async function invalidLessonLinks(page, origin) {
   await practice.getByText("Alle emner", { exact: true }).waitFor();
   assert.equal(await page.getByTestId("drug-question-number").count(), 0);
   await button(practice, /^Du træner/).click();
-  await button(practice, "Enheder").click();
-  await button(practice, "Træn valgte emner").click();
+  const topics = page.getByTestId("drug-practice-topics");
+  await button(topics, "Enheder").click();
+  await button(topics, "Træn valgte emner").click();
   await page.getByTestId("drug-question-number").waitFor();
   await practice.getByText(/^Enheder · /i).waitFor();
 }

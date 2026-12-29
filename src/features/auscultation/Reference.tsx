@@ -4,7 +4,7 @@ import { Accordion, Chip, Screen, ToolPageHeader } from "../../ui/primitives";
 import { type Finding, findingIds, findings, type Organ } from "./findings";
 import { comparisonFor, clips, type Clip, examples, modeLabels, provenance } from "./clips";
 import { Comparison } from "./Comparison";
-import { QuietAction } from "./Controls";
+import { QuietAction } from "../../ui/TrainingControls";
 import { s } from "./styles";
 
 const sourceTitles: Record<string, string> = {

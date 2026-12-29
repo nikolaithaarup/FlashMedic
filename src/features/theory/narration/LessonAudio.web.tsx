@@ -16,6 +16,8 @@ import type { LessonAudioProps } from "./LessonAudio";
 const heartOpeningLead = 4.41;
 const heartVisualBoundaries = guidedDiagramTimes.map(t => t + heartOpeningLead);
 const endOfJingle = 4.0;
+const pagePauseMs = 2000;
+type PagePause = { start: number; remaining: number; deadline: number; timer?: ReturnType<typeof setTimeout> };
 const playbackRates = [0.5, 1, 1.5, 2] as const;
 const heartTimeline: LessonTimeline = {
   sha256: RECORDING_SHA256,
@@ -62,6 +64,9 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
   const pendingStep = useRef<string | undefined>(undefined);
   const finish = useRef(false);
   const playAttempt = useRef(0);
+  const pagePause = useRef<PagePause | null>(null);
+  const latestSeek = useRef(seek);
+  latestSeek.current = seek;
   const endTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endFrame = useRef<number | null>(null);
   const clearEndTimer = () => {
@@ -73,7 +78,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
 
   useEffect(() => {
     const element = audio.current;
-    return () => { active.current = false; clearEndTimer(); element?.pause(); };
+    return () => { active.current = false; clearPagePause(); clearEndTimer(); element?.pause(); };
   }, []);
   useEffect(() => {
     if (!requested || heart || reviewedTimeline) return;
@@ -105,10 +110,74 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
       ? reviewedNarrationEdit(topicId, timeline.sha256, duration) : undefined;
   }
 
-  function sync() {
+  // The heart walkthrough has several titled pages within each teaching step.
+  // Region changes, captions and the separate heart diagram clock stay continuous.
+  function samePage(a: LessonCue, b: LessonCue) {
+    return heart ? a.heartStage === b.heartStage : a.stepId === b.stepId;
+  }
+
+  function clearPagePause() {
+    const gap = pagePause.current;
+    pagePause.current = null;
+    if (gap?.timer !== undefined) clearTimeout(gap.timer);
+    return gap?.timer !== undefined;
+  }
+
+  function runPagePause(gap: PagePause) {
+    pagePause.current = gap;
+    gap.deadline = performance.now() + gap.remaining;
+    gap.timer = setTimeout(() => {
+      if (pagePause.current !== gap || !active.current) return;
+      // Seek back to the exact cue, even if a late animation frame overshot it.
+      latestSeek.current(gap.start);
+    }, gap.remaining);
+  }
+
+  function togglePlayback() {
+    const gap = pagePause.current;
+    if (!gap) {
+      if (playing) audio.current?.pause();
+      else play(currentStepId);
+      return;
+    }
+    if (gap.timer !== undefined) {
+      clearTimeout(gap.timer);
+      gap.timer = undefined;
+      gap.remaining = Math.max(0, gap.deadline - performance.now());
+      setPlaying(false);
+    } else {
+      runPagePause(gap);
+      setPlaying(true);
+    }
+  }
+
+  function seek(time: number) {
     const element = audio.current;
     if (!element || !active.current) return;
-    const time = element.currentTime;
+    const resume = clearPagePause();
+    pendingStep.current = undefined;
+    element.currentTime = time;
+    syncClock(time);
+    if (resume && active.current) play();
+  }
+
+  function sync() { syncClock(); }
+
+  function onSeeking(event: React.SyntheticEvent<HTMLAudioElement>) {
+    // Native media controls can also seek while the page timer is running.
+    const resume = clearPagePause();
+    syncClock(event.currentTarget.currentTime);
+    if (resume && active.current) play();
+  }
+
+  function syncClock(seekTime?: number) {
+    const element = audio.current;
+    if (!element || !active.current || pagePause.current) return;
+    const current = lastCue.current;
+    const raw = seekTime ?? element.currentTime;
+    // Chromium can report 19.439999 after seeking to the sinus cue at 19.44.
+    // Keep that cue selected instead of triggering the same pause again.
+    const time = current && Math.abs(raw - current.start) <= .000002 ? current.start : raw;
     const clip = prompt.current;
     if (clip) {
       clearEndTimer();
@@ -134,28 +203,40 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
     }
     const edit = valid ? editFor(duration) : undefined;
     const end = edit?.end ?? duration;
+    if (valid && pendingStep.current) {
+      const start = timeline.cues.find(cue => cue.stepId === pendingStep.current)?.start;
+      pendingStep.current = undefined;
+      if (start !== undefined && start !== time) { seek(start); return; }
+    }
+    const skip = edit?.skips.find(([, to]) => time < to);
+    const skipTo = skip && time >= skip[0] - .02 ? skip[1] : undefined;
+    if (valid && current && seekTime === undefined && !element.paused && !element.seeking && element.readyState >= 2) {
+      const next = timeline.cues.find(cue => cue.start > current.start && !samePage(cue, current));
+      // Stop just before the first sound of a new page. Check source time on
+      // every wakeup, so buffering and speed changes cannot advance the page.
+      if (next && next.start < end && next.start - (skipTo ?? time) <= .016 * element.playbackRate) {
+        const start = Math.max(next.start, skipTo ?? 0);
+        runPagePause({ start, remaining: pagePauseMs, deadline: 0 });
+        element.pause();
+        return;
+      }
+    }
     setClock({ time: presentedTime(Math.min(time, end), edit), duration: presentedTime(end, edit) });
     if (edit) {
       if (time >= end - .02) { ended(); return; }
-      const skip = edit.skips.find(([, to]) => time < to);
-      if (skip && time >= skip[0] - .02) { element.currentTime = skip[1]; return; }
+      if (skipTo !== undefined) { element.currentTime = skipTo; return; }
     }
     // A native timeupdate can arrive a quarter of a second late, long enough
     // to miss a short word at 2× speed. Wake near the next boundary, then
     // check the media clock itself. A buffering player never advances a cue.
     if (valid && !element.paused && !element.seeking && element.readyState >= 2) {
       const nextCue = timeline.cues.find(cue => cue.start > time)?.start;
-      const nextEdit = edit?.skips.find(([, to]) => time < to)?.[0];
+      const nextEdit = skip?.[0];
       const nextHeart = heart ? heartVisualBoundaries.find(t => t > time) : undefined;
       const boundary = Math.min(nextEdit ?? end, nextCue ?? end, nextHeart ?? end);
       const ms = (boundary - time) * 1000 / element.playbackRate;
       if (ms > 85) endTimer.current = setTimeout(sync, ms - 55);
       else if (ms > 0) endFrame.current = requestAnimationFrame(sync);
-    }
-    if (valid && pendingStep.current) {
-      const start = timeline.cues.find(cue => cue.stepId === pendingStep.current)?.start;
-      pendingStep.current = undefined;
-      if (start !== undefined && start !== time) { element.currentTime = start; return; }
     }
     // Before the first phrase the plate may be visible, but nothing has been named.
     const cue = valid ? highlightAt(timeline, time) : null;
@@ -177,12 +258,19 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
       onPoints?.(points);
     }
   }
-  useEffect(() => { sync(); }, [timeline, captions]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const gap = pagePause.current;
+    if (gap && timeline) onCaption(captions ? captionAt(timeline, gap.start - .001) : "");
+    else sync();
+  }, [timeline, captions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function stop() {
+    clearPagePause();
     clearEndTimer();
     playAttempt.current++;
     active.current = false;
+    pendingStep.current = undefined;
+    setPlaying(false);
     prompt.current = null;
     const element = audio.current;
     if (element) { element.pause(); element.muted = false; }
@@ -209,8 +297,8 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
     setRequested(true);
     onError("");
     if (element.getAttribute("src") !== url) element.src = url;
-    element.playbackRate = rate;
     if (!wasActive) {
+      element.playbackRate = rate;
       pendingStep.current = stepId;
       // Before metadata this sets the default playback position. Reduced
       // motion and manual starts skip the branded audio along with the video.
@@ -256,31 +344,29 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
   function skip(direction: 1 | -1) {
     const element = audio.current;
     if (!element || !timeline || !active.current) return false;
-    const same = (cue: LessonCue, other: LessonCue) => heart ? cue.heartStage === other.heartStage : cue.stepId === other.stepId;
     pendingStep.current = undefined;
     const current = lastCue.current ?? timeline.cues.find(cue => cue.stepId === currentStepId) ?? timeline.cues[0];
     const index = timeline.cues.indexOf(current);
     const target = direction > 0
-      ? timeline.cues.slice(index + 1).find(cue => !same(cue, current))
-      : timeline.cues.slice(0, index).reverse().find(cue => !same(cue, current));
+      ? timeline.cues.slice(index + 1).find(cue => !samePage(cue, current))
+      : timeline.cues.slice(0, index).reverse().find(cue => !samePage(cue, current));
     if (target) {
-      element.currentTime = timeline.cues.find(cue => same(cue, target))!.start;
-      sync();
+      seek(timeline.cues.find(cue => samePage(cue, target))!.start);
     } else if (direction > 0) ended();
-    else { element.currentTime = endOfJingle; sync(); }
+    else seek(endOfJingle);
     return true;
   }
   useImperativeHandle(controls, () => ({ play, playPrompt, stop, skip, clock: () => audio.current?.currentTime ?? 0 }));
 
   return <>
     <audio ref={audio} data-testid="lesson-audio" preload="none" hidden
-      onPlaying={sync} onRateChange={sync} onTimeUpdate={sync} onSeeking={sync} onSeeked={sync} onLoadedMetadata={sync} onDurationChange={sync} onEnded={ended}
-      onPlay={() => { setPlaying(true); sync(); }} onPause={event => { if (event.currentTarget.paused) { clearEndTimer(); setPlaying(false); if (active.current && !prompt.current) sync(); } }}
+      onPlaying={sync} onRateChange={sync} onTimeUpdate={sync} onSeeking={onSeeking} onSeeked={sync} onLoadedMetadata={sync} onDurationChange={sync} onEnded={ended}
+      onPlay={() => { setPlaying(true); sync(); }} onPause={event => { if (event.currentTarget.paused && !pagePause.current) { clearEndTimer(); setPlaying(false); if (active.current && !prompt.current) sync(); } }}
       onError={() => { if (active.current) { stop(); onError("Lyden kunne ikke indlæses. Du kan fortsætte uden lyd."); } }} />
     {renderFooter(visible && <View style={styles.buttons}>
       <Pressable testID="lesson-play-pause" accessibilityRole="button"
         accessibilityLabel={playing ? "Sæt lyd på pause" : "Afspil lyd"} style={styles.button}
-        onPress={() => playing ? audio.current?.pause() : play(currentStepId)}>
+        onPress={togglePlayback}>
         <Feather name={playing ? "pause" : "play"} color="#9CE8DC" size={20} />
       </Pressable>
       <Pressable testID="lesson-seek-toggle" accessibilityRole="button" accessibilityLabel="Lydposition"
@@ -305,7 +391,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
           style={{ flex: "1 1 0%", minWidth: 0, margin: 0, height: 36, accentColor: "#73dccb" }}
           onChange={event => {
             if (!audio.current || !active.current) return;
-            audio.current.currentTime = sourceTime(Number(event.currentTarget.value), editFor(audio.current.duration)); sync();
+            seek(sourceTime(Number(event.currentTarget.value), editFor(audio.current.duration)));
           }} />
       </View> : panel === "settings" ? <View style={[styles.seekPanel, styles.settingsPanel]} testID="lesson-settings-panel">
         <Pressable testID="lesson-speed" accessibilityRole="button"

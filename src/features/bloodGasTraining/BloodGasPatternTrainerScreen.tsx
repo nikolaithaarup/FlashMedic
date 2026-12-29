@@ -163,7 +163,7 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
       testID="blood-gas-pattern-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader compact backLabel={backLabel}
+      <ToolPageHeader compact backLabel={backLabel ?? "Tilbage til VGAS & CRP"}
         title="Forudsig værdier"
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
@@ -325,7 +325,6 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
           />
         </View>
       )}
-      <SecondaryButton label={backLabel ?? "Tilbage til VGAS & CRP"} onPress={onBack} />
     </Screen>
   );
 }

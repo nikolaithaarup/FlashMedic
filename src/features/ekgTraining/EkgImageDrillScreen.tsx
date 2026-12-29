@@ -254,6 +254,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
     <>
       <Screen backgroundVariant="quiet"
         contentContainerStyle={styles.content}
+        scrollToTopKey={`${deckSeed}:${currentIndex}`}
         testID="ekg-image-drill-screen"
       >
         <StatusBar style="light" />

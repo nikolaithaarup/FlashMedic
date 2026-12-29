@@ -8,7 +8,7 @@ import { build } from "esbuild";
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
 /** A measured, nonverbal PCM fixture generated only in memory on a loopback server. */
-function toneWav(seconds) {
+export function toneWav(seconds) {
   const sampleRate = 16_000;
   const sampleCount = sampleRate * seconds;
   const bytes = Buffer.alloc(44 + sampleCount * 2);

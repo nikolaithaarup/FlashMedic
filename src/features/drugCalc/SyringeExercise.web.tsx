@@ -1,4 +1,5 @@
 import React,{useRef} from 'react';
+import { Typography } from '../../../constants/theme';
 import { syringeReadingLabel } from './SyringeExerciseLabels';
 import {syringeGeometry,syringeTicks,snapVolume,type SyringeSpec} from './syringeGeometry';
 type Props={spec:SyringeSpec;value:number;onChange?:(v:number)=>void;disabled?:boolean;readOnly?:boolean};
@@ -17,7 +18,7 @@ export default function SyringeExercise({spec,value,onChange,disabled=false,read
      {direction < 0 ? '−' : '+'}
    </button>;
  };
- return <div style={{width:'100%',maxWidth:550,alignSelf:'center',color:'#e5e7eb'}}>
+ return <div style={{width:'100%',maxWidth:550,alignSelf:'center',color:'#e5e7eb',fontFamily:Typography.families.sans}}>
  <svg ref={svg} viewBox="0 0 320 90" width="100%" role={readOnly?'img':undefined} aria-label={readOnly?syringeReadingLabel(spec,g.volume):'Sprøjte med spids til venstre og stempel til højre'} style={{display:'block',userSelect:'none'}}>
  <rect x="3" y="52" width="10" height="6" rx="2" fill="#a7b5be"/><path d="M13 49 H24 L32 39 V71 L24 61 H13 Z" fill="#8598a5" stroke="#c6d4da"/>
  <rect x="32" y="35" width="136" height="40" rx="3" fill="#142d37" stroke="#9bb5c2" strokeWidth="1.2"/>
@@ -31,7 +32,7 @@ export default function SyringeExercise({spec,value,onChange,disabled=false,read
    {active && nudge(-1)}
    <div style={{textAlign:'center'}}>
      <div aria-live="polite" style={{fontSize:22,fontWeight:700,color:'#5eead4'}}>{fmt(g.volume)} mL</div>
-     {active && <div style={{fontSize:13,color:'#b9c9d2'}}>Træk i stemplet eller brug − og +.</div>}
+     {active && <div style={{fontSize:13,color:'#b9c9d2'}}>Træk i stemplet eller <span style={{whiteSpace:'nowrap'}}>brug − og +.</span></div>}
    </div>
    {active && nudge(1)}
  </div>}

@@ -243,7 +243,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
       testID="blood-gas-value-trainer-screen"
     >
       <StatusBar style="light" />
-      <ToolPageHeader compact backLabel={backLabel}
+      <ToolPageHeader compact backLabel={backLabel ?? "Tilbage til VGAS & CRP"}
         title="Tolk en blodgas"
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
@@ -464,8 +464,6 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
           />
         </View>
       ) : null}
-
-      <SecondaryButton label={backLabel ?? "Tilbage til VGAS & CRP"} onPress={onBack} />
     </Screen>
   );
 }
