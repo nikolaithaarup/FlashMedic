@@ -1,0 +1,48 @@
+# Private, measured narration assembly
+
+This handoff implements **offline assembly only** for the locked reviewed queue of 37 lessons / 238 clips at `review/narration-polish-20261229`, commit `535ea6fcd776bc1f63bf681330bf233ecccf946a`. No app/runtime changes, production registration, external provider calls or media upload are included. Keep assembled audio and JSON in a private staging folder, never in Git or a publicly served directory.
+
+## Inputs and run instructions
+
+Python 3.10+, FFmpeg with libmp3lame, and FFprobe are sufficient. Scripts do not use the network. The recording root contains `metadata/manifest-reviewed.json`, `metadata/plan.json`, one `metadata/<lesson>__<step>.complete.json` per completed paid clip (the first pilot may be recorded only in `metadata/ledger.jsonl`), and `clips/<lesson>/<step>.mp3`. The independently verified manifest digest for the current queue is:
+
+```
+b19e8481fdee65cd32f71937ccd31c35728e4f1e8dc4fbdca64e173d9175e267
+```
+
+The assembler validates the exact reconstructed plan (including every character, prompt digest, question ID, part and region) against that pinned file. A later manifest requires its own independent review and explicit `--expected-manifest-sha`. New clips arriving after the completion filename/pilot ledger snapshot are deferred to a new run. Conflicting completion and pilot ledger records cause a hold; no most-recent-take guessing. Source MP3 hashes are checked before and after read, and inputs remain untouched. Existing output directories, paths within the generator root and public media paths are refused.
+
+```sh
+# Report only; fully decode actual completed clips read-only.
+python scripts/assembleReviewedNarration.py /private/recording-root /private/fresh-validation --validate-only
+
+# After all desired clips complete, create fresh staging MP3s and JSON only.
+python scripts/assembleReviewedNarration.py /private/recording-root /private/fresh-assembly
+
+# Derive app bindings from the actual source catalogue; no audio required.
+node --import tsx scripts/exportNarrationStagingBindings.cjs /private/fresh-bindings.json
+
+# Repeatability, synthetic tones only.
+PYTHONDONTWRITEBYTECODE=1 python scripts/testAssembleReviewedNarration.py
+```
+
+The generator is not modified. The assembler cannot report a partial lesson as complete. Missing evidence, changed text or media hashes, unparseable records, wrong words, overlap, invalid timestamps, grossly displaced or absent audible material, and failed audio encoding/verification all become explicit holds. If a staged output partially fails, the report marks its lesson held; do not use its partial run files.
+
+**Clinical hold:** `pharm-thiamin/pharm-thiamin-urgent` remains excluded from assembly until the outstanding local Wernicke/severe-hypoglycaemia ordering review is resolved. Other completed thiamin segments can be validated individually, but the entire lesson remains held. All pharmacology retains the independent clinical approval gate. An alignment pass is not approval for publication.
+
+## Timing contract and limitations
+
+- Every source clip is decoded to measured 44.1 kHz mono PCM. The source MP3 container duration is independently probed and checked against the completion record. No estimated duration from text is used.
+- Exact provider word text must match every reviewed whitespace-separated token, case and punctuation included. Every part is located by its contiguous word indices; its visual region and initial word time remain paired. Caption text groups use the actual first and last word timestamps, not text-length-proportional estimates. Captions are split at sentence or compact text boundaries only.
+- Provider word alignment is not independent speech-to-text verification. It establishes identity of the provider alignment against the locked prompt, not proof that the voice pronounced everything correctly. Amplitude checks identify grossly displaced onset/end, not spoken semantics. Listen to the finished recordings to establish that separately.
+- An observed provider pattern is a final word endpoint 80 ms beyond the last decoded sample (two provider 40 ms frames). Only that final end may overhang by at most 81 ms including rounding. Its original endpoint is retained in `rawProviderWords`; displayed caption end is bounded to the actual measured PCM end. All starts and interior ends must be within decoded media and strictly nonoverlapping. No interior interpolation or guessing.
+- Draft per-segment audio has an exact 750 ms silent lead-in and 250 ms quiet tail. Contiguous teaching runs start with a 750 ms lead-in, use only a 120 ms join between existing source clips, and end with 250 ms trailing silence. The player supplies its separate two-second real-time page dwell; no additional two-second silence is encoded at every page turn.
+- MP3 staging is decoded again. Decoded sample length must equal the constructed PCM length; actual container duration is stored separately. Aligned waveform windows over the output must correlate at least 0.94 with the source PCM. Original input hashes are retained. The final output SHA-256 binds the draft timeline to the staged bytes, not to the source MP3's SHA.
+- Every segment file has a JSON sibling with raw provider words, source offsets, exact reviewed text, original source part IDs, captions, regions, stop and question IDs, source and staged hashes and actual durations. Each run's JSON has a version-1-shaped `timeline` (duration, sha256, cues, captions), original source part bindings, and `verbatimPartPointsCandidate` (not a curated or approved bullet summary). The report contains ordered runs and explicit manual prompt/assessment transitions. No clip designated inline `question`, `scenario` or assessment is ever concatenated into an autoplay run, including hypothetical case intros. Consecutive teaching steps on each side of a manual stop become **different** runs.
+
+## Future runtime integration, not done by this branch
+
+1. **Theory / pharmacology (17 lessons, one currently held).** Existing `LessonAudio.web.tsx` plays one continuous topic track from a versioned external media base. Its non-opening playback skips the first 4 s, which would cut our 750 ms lead-in and initial words. Integrate the staged run/segment contract with a deliberate zero-based start for the new format, or create and verify a separately padded branded-opening copy before using the old seeking behavior. Do not copy this candidate directly into current `timelines.json` or `batchLessonIds`. Existing guided mode treats highlights as teaching pages and normally hides inline quiz controls; it cannot honor these new manual run boundaries without a player/route state addition. At each run end return to the exact manual check/scenario, play its separate prompt only on deliberate entry/opt-in, wait for answer/explicit progress, and then start the next run. Do not jump straight to the end-of-topic assessment after each run. Keep later assessment prompts separate and opt-in.
+2. **Theory region and question bindings.** The current `guideSteps` in `LearningPlayer.tsx` only passes Illustration.focus to `parseLessonTimeline`, yet the new lessons also use scene pin, `item:N` and `frame:N` IDs. The source-only bindings exporter proves every proposed region is permitted by real `narrationTargets` and stable catalogue step IDs; use that validated union for new timelines without allowing arbitrary unknown regions. Existing question audio uses exact display prompt equality and shared-file offsets. New prompt files have polished speech that may not be byte-for-byte identical to the display prompt. Bind *both* the current display question digest and the reviewed spoken prompt digest, plus the separate output media SHA; do not weaken stale-question guards. The source binding file also identifies the application question ID independently from the recording step ID. For specialist checks without a separate ID, the application question key falls back to the stable displayed step ID. Use real measured points/captions and never transfer an old track's timeline or summary to new bytes.
+3. **Specialist modules (7 VGAS/CRP, 13 Lægemiddelregning).** These have distinct `GuidedLesson` / `ModulePlayer` workflows and currently no theory narration registry. Their markers are `row:<id>` for actually visible gas rows and `field:goal/units/math/check` for the worked calculation. The bindings exporter proves these against the actual visible rows / calculation kind and rejects checks with region hints. Keep official module checks, answers, simulation data, numeric parsing, progress and feedback unchanged. Link per-step media by lesson/step and question ID; do not route these modules through theory's topic playback. After each narrated step, resume/manual navigation must use the existing module progress rules, and prompt playback must never autoselect or reveal an answer.
+4. **Verification and release.** Re-open the exact final reviewed production candidate separately; keep the existing 185 theory tracks unchanged. Listen/transcribe the new media, especially first/last syllables, pronunciation, clinical instructions and all formula passages. Validate the real preview's media hash/duration, unknown/stale marker rejection, caption/marker/point sync, paused/seeking/replay, reduced motion, end of runs, manual checks/scenario/assessment, cancellation on exit and the separate two-second page transition. Exercise Chromium and WebKit at narrow mobile and desktop sizes and a physical iPhone. Clinical review, owner approval and a versioned external media rollout remain separate. No runtime registration or publication follows from successful staging alone.
