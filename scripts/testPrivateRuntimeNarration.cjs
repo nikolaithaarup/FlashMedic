@@ -16,6 +16,9 @@ assert.equal(resolveRuntimeSource({localEnabled:true,localDigest:digest,hostname
 assert.equal(resolveRuntimeSource({localEnabled:true,localDigest:digest,hostname:"flashmedic.synapsestudio.dk"}),undefined);
 assert.equal(resolveRuntimeSource({release:true,publicBase:base,publicDigest:amendedThiaminManifestSha}),undefined);
 assert.ok(resolveRuntimeSource({release:true,publicBase:base,publicDigest:amendedThiaminManifestSha,thiaminApproved:true}));
+const newMediaBase="https://flashmedic-lesson-media.pages.dev/releases/20261229-narration-v1";
+assert.ok(resolveRuntimeSource({release:true,publicBase:newMediaBase,publicDigest:amendedThiaminManifestSha,thiaminApproved:true}));
+assert.equal(resolveRuntimeSource({release:true,publicBase:newMediaBase+"/other",publicDigest:amendedThiaminManifestSha,thiaminApproved:true}),undefined);
 assert.ok(resolveRuntimeSource({localEnabled:true,localDigest:amendedThiaminManifestSha,hostname:"127.0.0.1"}));
 
 const {learningTopics}=require("../src/features/theory/learning/catalogue.ts");
@@ -35,6 +38,21 @@ for(const invalid of [{...syntheticClip,file:"../bad.mp3"},{...syntheticClip,cue
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,displayPrompt:"Hvorfor?"}),undefined);
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,manual:false}),undefined);
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,lessonId:"pharm-thiamin"}),undefined);
+const {cardiacCorrectionTimeline,cardiacCorrectionPoints}=require("../src/features/theory/narration/cardiacOutputCorrection.ts");
+const {reviewedPointTrack}=require("../src/features/theory/narration/reviewedPoints.ts");
+const {parseLessonTimeline}=require("../src/features/theory/narration/batchTimeline.ts");
+const originalCardiacSha="abef0f928765be6d732d0843cba3503ac5c91e67e79cc768db4068c639c7c133";
+const newCardiacSha="cd7061e33d76700d2ac2cc6f50c5cbcd51723a99ae78b01c7d4d6bd4f1f3dbf6";
+const cardiacTopic=learningTopics.find(t=>t.id==="cardiac-output");
+const cardiacSteps=Object.fromEntries(cardiacTopic.steps.map(step=>[step.id,[]]));
+assert.ok(parseLessonTimeline({version:1,lessons:{"cardiac-output":cardiacCorrectionTimeline}},"cardiac-output",cardiacSteps));
+assert.equal(cardiacCorrectionTimeline.sha256,newCardiacSha);
+assert.equal(cardiacCorrectionPoints.sha256,newCardiacSha);
+assert.equal(reviewedPointTrack("cardiac-output",originalCardiacSha).sha256,originalCardiacSha);
+assert.equal(reviewedPointTrack("cardiac-output",newCardiacSha).sha256,newCardiacSha);
+assert.ok(cardiacCorrectionTimeline.captions.some(c=>c.text.includes("Minutvolumen")));
+assert.equal(cardiacCorrectionTimeline.cues[1].start,43.82);
+if(root && require("node:fs").existsSync(path.join(root,"cardiac-output.mp3"))) assert.equal(runtimeDigest(readFileSync(path.join(root,"cardiac-output.mp3"))),newCardiacSha);
 if(!root){console.log("Private runtime synthetic identity, manual stops, stale prompts, paths and timing guards passed.");process.exit(0);}
 const manifest=JSON.parse(readFileSync(path.join(root,"runtime-manifest.json")));
 const hasThiamin=Boolean(manifest.lessons["pharm-thiamin"]);

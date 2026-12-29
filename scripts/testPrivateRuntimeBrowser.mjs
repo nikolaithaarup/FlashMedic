@@ -7,8 +7,8 @@ const engine=process.env.FLASHMEDIC_RUNTIME_ENGINE==="webkit"?webkit:chromium;
 const browser=await engine.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
   ...(engine===chromium?{args:["--no-sandbox","--disable-dev-shm-usage"]}:{})});
 try {
- for(const width of [390,1280]){
-  const context=await browser.newContext({viewport:{width,height:width===390?844:900},serviceWorkers:'block'});
+ for(const width of [320,390,430,1280]){
+  const context=await browser.newContext({viewport:{width,height:width===320?568:width===390?844:width===430?932:900},serviceWorkers:'block'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin||r.request().url().startsWith('blob:')?r.continue():r.abort());
   const page=await context.newPage();page.on('pageerror',e=>console.log('pageerror',e.message));
   const play=page.getByTestId('private-narration-play');
@@ -84,6 +84,24 @@ try {
  await nearEnd();await page.getByText('Næste trin…',{exact:true}).waitFor();await page.waitForTimeout(300);await play.click();await page.waitForTimeout(2300);assert.match(page.url(),/pharm-adr-alpha$/);
  await play.click();await page.waitForURL(/pharm-adr-feedback$/);
  console.log('Theory marker + caption toggle + speed + paused/resumed page dwell passed');
+ const testedManifest=await page.evaluate(async()=>await (await fetch("/private-narration/runtime/runtime-manifest.json")).json());
+ const amended=Boolean(testedManifest.lessons["pharm-thiamin"]);
+ await page.goto(origin+'/#/theory?subject=pharmacology&topic=pharm-thiamin&step=pharm-thiamin-urgent');
+ await page.getByText('Hvad hvis blodsukkeret også er lavt?',{exact:true}).first().waitFor();
+ if(amended){
+   await ready();
+   await play.click();await page.waitForFunction(()=>!document.querySelector('audio')?.paused);
+   assert.ok(await page.evaluate(()=>document.querySelector('audio').duration>27));
+   await page.getByTestId('private-timed-caption').waitFor();
+   const planned=testedManifest.lessons["pharm-thiamin"]["pharm-thiamin-urgent"];
+   const marked=planned.cues.find(c=>c.regions.includes("0"));
+   await seek(marked.start+.1);
+   await page.getByTestId('private-timed-caption').waitFor();
+   console.log("Exact amended thiamin clip plays with measured caption/marker clock");
+ } else {
+   assert.equal(await play.count(),0);
+   console.log("Partial release correctly withholds thiamin narration");
+ }
 
  await page.close();
 } finally { await browser.close(); }

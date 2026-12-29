@@ -16,7 +16,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Implemented guided material
 
-27 subjects, 202 topics (174 Elev, 25 Behandler, 3 Paramediciner), 1104 learning steps, 981 distinct questions, 609 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 202 topics (174 Elev, 25 Behandler, 3 Paramediciner), 1104 learning steps, 981 distinct questions, 610 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
 305 accessible mechanism/comparison diagrams and 13 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 

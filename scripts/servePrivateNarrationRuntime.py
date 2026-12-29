@@ -1,5 +1,5 @@
 """Loopback-only QA server. Never copies private media to the web export."""
-import argparse, json, pathlib, urllib.parse
+import argparse, hashlib, json, pathlib, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 p=argparse.ArgumentParser()
@@ -14,6 +14,9 @@ if (dist/'private-narration').exists():
     p.error('Do not export private media')
 manifest=json.loads((media/'runtime-manifest.json').read_text())
 allowed={'runtime-manifest.json',*(clip['file'] for lesson in manifest['lessons'].values() for clip in lesson.values())}
+correction=media/'cardiac-output.mp3'
+if correction.is_file() and hashlib.sha256(correction.read_bytes()).hexdigest()=='cd7061e33d76700d2ac2cc6f50c5cbcd51723a99ae78b01c7d4d6bd4f1f3dbf6':
+    allowed.add('cardiac-output.mp3')
 class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         relative=urllib.parse.unquote(urllib.parse.urlsplit(path).path).lstrip('/')

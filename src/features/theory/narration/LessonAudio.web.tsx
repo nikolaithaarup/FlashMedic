@@ -1,3 +1,4 @@
+import { cardiacCorrectionUrl, cardiacCorrectionTimeline } from "./cardiacOutputCorrection";
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
@@ -41,7 +42,8 @@ export function LessonAudio(props: LessonAudioProps) {
   const reviewedUrl = mediaBase && /^ekg-[a-z0-9-]+$/.test(props.topicId) && props.reviewedTimeline
     && props.playbackUrl === mediaBase + "/" + props.topicId + ".mp3" ? props.playbackUrl : undefined;
   const url = reviewedUrl ?? lessonPlaybackUrl(props.topicId);
-  return url ? <AudioControls {...props} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
+  const reviewedTimeline = url && url === cardiacCorrectionUrl(props.topicId) ? withRegionTiming(props.topicId, cardiacCorrectionTimeline, props.visualTargets) : props.reviewedTimeline;
+  return url ? <AudioControls {...props} reviewedTimeline={reviewedTimeline} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
 function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visualTargets, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {

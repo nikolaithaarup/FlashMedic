@@ -21,7 +21,7 @@ export const runtimeRoot = "/private-narration/runtime/";
 export function resolveRuntimeSource(options: RuntimeSourceOptions): RuntimeSource | undefined {
   // A hosted source must be the established, immutable release host; no arbitrary
   // URLs, relative paths, floating aliases, or URLs derived from a manifest.
-  const hosted = options.publicBase && /^https:\/\/flashmedic-media\.pages\.dev\/releases\/[a-z0-9-]+$/.test(options.publicBase)
+  const hosted = options.publicBase && /^https:\/\/(?:flashmedic-media\.pages\.dev\/releases\/[a-z0-9-]+|flashmedic-lesson-media\.pages\.dev\/releases\/20261229-narration-v1)$/.test(options.publicBase)
     && exactDigest(options.publicDigest) && (options.release || (options.preview && options.hostedPreview))
     && (options.publicDigest !== amendedThiaminManifestSha || options.thiaminApproved);
   if (hosted && !options.localEnabled) return {root: options.publicBase! + "/", digest: options.publicDigest!};

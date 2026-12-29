@@ -1,0 +1,158 @@
+{
+  "timeline": {
+    "sha256": "cd7061e33d76700d2ac2cc6f50c5cbcd51723a99ae78b01c7d4d6bd4f1f3dbf6",
+    "duration": 138.39673469387756,
+    "waitForFirstCue": true,
+    "cues": [
+      {
+        "start": 11.87,
+        "stepId": "cardiac-output-units",
+        "regions": []
+      },
+      {
+        "start": 43.82,
+        "stepId": "cardiac-output-model",
+        "regions": []
+      },
+      {
+        "start": 52.779999999999994,
+        "stepId": "cardiac-output-preload",
+        "regions": []
+      },
+      {
+        "start": 74.17,
+        "stepId": "cardiac-output-force",
+        "regions": []
+      },
+      {
+        "start": 95.46000000000001,
+        "stepId": "cardiac-output-time",
+        "regions": []
+      }
+    ],
+    "captions": [
+      {
+        "start": 11.87,
+        "end": 16.75,
+        "text": "Slagvolumen er den mængde blod, ét hjertekammer pumper ud ved hvert slag."
+      },
+      {
+        "start": 16.869999999999997,
+        "end": 19.15,
+        "text": "Her er slagvolumen halvfjerds milliliter."
+      },
+      {
+        "start": 19.71,
+        "end": 26.31,
+        "text": "Minutvolumen, på engelsk cardiac output, er den blodmængde, det samme kammer pumper ud på ét minut."
+      },
+      {
+        "start": 26.509999999999998,
+        "end": 30.71,
+        "text": "Du finder den ved at gange antallet af hjerteslag i minuttet med slagvolumen."
+      },
+      {
+        "start": 30.909999999999997,
+        "end": 36.589999999999996,
+        "text": "Ved firs slag i minuttet og halvfjerds milliliter per slag får du fem tusind seks hundrede milliliter i"
+      },
+      {
+        "start": 36.67,
+        "end": 40.03,
+        "text": "minuttet, altså fem komma seks liter i minuttet."
+      },
+      {
+        "start": 40.11,
+        "end": 43.47,
+        "text": "Højre og venstre hjertekammers mængder lægges ikke sammen."
+      }
+    ]
+  },
+  "points": {
+    "sha256": "cd7061e33d76700d2ac2cc6f50c5cbcd51723a99ae78b01c7d4d6bd4f1f3dbf6",
+    "steps": {
+      "cardiac-output-force": [
+        [
+          74.17,
+          "Kontraktilitet: evnen til at udvikle kraft ved en given fyldning."
+        ],
+        [
+          78.5,
+          "Afterload: den belastning, ventriklen skal overvinde under uddrivningen."
+        ],
+        [
+          84.68,
+          "Svagere kontraktion eller større afterload kan sænke slagvolumen."
+        ],
+        [
+          91.02000000000001,
+          "Samme puls kan give forskelligt minutvolumen."
+        ]
+      ],
+      "cardiac-output-model": [
+        [
+          43.839999999999996,
+          "Ved uændret slagvolumen følger minutvolumen pulsen."
+        ],
+        [
+          48.839999999999996,
+          "Afprøv sammenhængen, før du ændrer slagvolumen."
+        ]
+      ],
+      "cardiac-output-preload": [
+        [
+          52.82,
+          "Preload beskriver hjertemusklens stræk lige inden kontraktionen."
+        ],
+        [
+          57.04,
+          "Det venøse tilbageløb påvirker fyldningen."
+        ],
+        [
+          59.82,
+          "Mindre tilbageløb kan give et lavere slagvolumen."
+        ],
+        [
+          64.24,
+          "Mere fyldning kan øge kraften i slaget."
+        ],
+        [
+          67.76,
+          "Fyldningsreserven er begrænset, og ekstra væske hjælper ikke alle."
+        ]
+      ],
+      "cardiac-output-time": [
+        [
+          95.46000000000001,
+          "Ved høj puls forkortes især diastolen."
+        ],
+        [
+          100.44,
+          "Mindre tid til fyldning kan sænke slagvolumen."
+        ],
+        [
+          103.38000000000001,
+          "Blodforsyningen til venstre ventrikels muskel sker mest under diastolen."
+        ],
+        [
+          109.14,
+          "Regnemodellen justerer ikke fyldning eller kontraktilitet."
+        ],
+        [
+          113.2,
+          "Resultatet er produktet af to valgte tal, ikke en prognose for patienten."
+        ]
+      ],
+      "cardiac-output-units": [
+        [
+          11.87,
+          "Slagvolumen: blodmængden fra ét hjertekammer ved hvert slag. Her 70 ml."
+        ],
+        [
+          19.71,
+          "Minutvolumen (cardiac output): slagvolumen gange puls. Her 5,6 liter i minuttet."
+        ]
+      ]
+    }
+  }
+}
