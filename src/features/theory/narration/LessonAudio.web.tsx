@@ -60,9 +60,13 @@ function VerifiedCardiacAudio({ source, ...props }: LessonAudioProps & {source: 
     let objectUrl: string | undefined;
     let probe: HTMLAudioElement | undefined;
     let timer: ReturnType<typeof setTimeout>;
+    let probeTicker: ReturnType<typeof setInterval> | undefined;
     const clearProbe = () => {
+      if (probeTicker !== undefined) clearInterval(probeTicker);
+      probeTicker = undefined;
       if (!probe) return;
       probe.onloadedmetadata = null;
+      probe.ondurationchange = null;
       probe.onerror = null;
       probe.oncanplay = null;
       probe.onprogress = null;
@@ -91,7 +95,9 @@ function VerifiedCardiacAudio({ source, ...props }: LessonAudioProps & {source: 
       probe.preload = "auto";
       const finishProbe = () => {
         if (!mounted || abort.signal.aborted || !objectUrl || !probe) return;
-        if (!Number.isFinite(probe.duration)) return;
+        // Some WebKit engines report duration=0 at loadedmetadata and only
+        // expose the actual media duration/seekability on a later update.
+        if (!Number.isFinite(probe.duration) || probe.duration <= 0) return;
         if (Math.abs(probe.duration-cardiacCorrectionTimeline.duration) > .2) {
           fallback();
           return;
@@ -102,11 +108,15 @@ function VerifiedCardiacAudio({ source, ...props }: LessonAudioProps & {source: 
         setMedia({state:"ready",url:objectUrl});
       };
       probe.onloadedmetadata = finishProbe;
+      probe.ondurationchange = finishProbe;
       probe.oncanplay = finishProbe;
       probe.onprogress = finishProbe;
       probe.onerror = fallback;
       probe.src = objectUrl;
       probe.load();
+      // Observe the real native clock even in ports that do not dispatch a
+      // durationchange when the final demuxed duration becomes available.
+      probeTicker=setInterval(finishProbe,100);
     }).catch(() => { if (!abort.signal.aborted) fallback(); });
     return () => { mounted=false; abort.abort(); clearTimeout(timer); clearProbe(); cleanupUrl(); };
   }, [source]);
