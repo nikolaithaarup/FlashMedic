@@ -1,0 +1,51 @@
+const assert = require("node:assert/strict");
+const {readFileSync} = require("node:fs");
+const path=require("node:path");
+for(const ext of [".png",".jpg",".jpeg",".webp",".svg"]) require.extensions[ext]=(m,filename)=>m.exports=filename;
+const {runtimeClip,runtimeDigest,privateRuntimeEnabled}=require("../src/features/theory/narration/privateRuntime.ts");
+assert.equal(privateRuntimeEnabled(),false);
+const {learningTopics}=require("../src/features/theory/learning/catalogue.ts");
+const {narrationTargets}=require("../src/features/theory/learning/visuals/targets.ts");
+const {gasLessons}=require("../src/features/bloodGasTraining/guidedGas.ts");
+const {drugLessons}=require("../src/features/drugCalc/guidedDrug.ts");
+const root=process.argv[2];
+const syntheticIdentity={lessonId:"pharm-adrenergic",stepId:"pharm-adr-check",manual:true,assessment:false,questionKey:"test-q",displayPrompt:"Hvad?",allowedRegions:[]};
+const syntheticClip={stepId:syntheticIdentity.stepId,file:"segments/pharmacology/pharm-adrenergic/pharm-adr-check.mp3",
+  sha256:"a".repeat(64),spokenTextSha256:runtimeDigest("Hvad skal du svare?"),duration:3,manual:true,assessment:false,
+  questionKey:"test-q",displayPromptSha256:runtimeDigest("Hvad?"),allowedRegions:[],cues:[{start:.75,stepId:syntheticIdentity.stepId,regions:[]}],captions:[{start:.75,end:2.5,text:"Hvad skal du svare?"}]};
+const fixture={version:1,lessons:{"pharm-adrenergic":{"pharm-adr-check":syntheticClip}}};
+assert.ok(runtimeClip(fixture,syntheticIdentity));
+for(const invalid of [{...syntheticClip,file:"../bad.mp3"},{...syntheticClip,cues:[{start:0,stepId:"bad"}]},{...syntheticClip,questionKey:"changed"},{...syntheticClip,captions:[{start:2,end:4,text:"bad"}]}]){
+  assert.equal(runtimeClip({version:1,lessons:{"pharm-adrenergic":{"pharm-adr-check":invalid}}},syntheticIdentity),undefined);
+}
+assert.equal(runtimeClip(fixture,{...syntheticIdentity,displayPrompt:"Hvorfor?"}),undefined);
+assert.equal(runtimeClip(fixture,{...syntheticIdentity,manual:false}),undefined);
+assert.equal(runtimeClip(fixture,{...syntheticIdentity,lessonId:"pharm-thiamin"}),undefined);
+if(!root){console.log("Private runtime synthetic identity, manual stops, stale prompts, paths and timing guards passed.");process.exit(0);}
+const manifest=JSON.parse(readFileSync(path.join(root,"runtime-manifest.json")));
+assert.equal(Object.keys(manifest.lessons).length,36);
+assert.equal(manifest.lessons["pharm-thiamin"],undefined);
+let count=0, questionCount=0, teaching=0, manual=0;
+for(const [lessonId,clips] of Object.entries(manifest.lessons)){
+ const theory=learningTopics.find(t=>t.id===lessonId);
+ const displayed=theory??[...gasLessons,...drugLessons].find(t=>t.id===lessonId);
+ assert.ok(displayed,lessonId);
+ const targets=theory?narrationTargets(theory.steps):{};
+ for(const [stepId,clip] of Object.entries(clips)){
+  const step=displayed.steps.find(s=>s.id===stepId);
+  const assessment=theory?.assessment.find(q=>q.id===stepId);
+  const check=step?.check??assessment;
+  const identity={lessonId,stepId,manual:!!(check||step?.scenario),assessment:!!assessment,questionKey:check?(check.id??stepId):undefined,displayPrompt:check?.prompt,
+    allowedRegions:theory?(targets[stepId]?.map(t=>t.id)??[]):check?[]:[...(step.gas?.rows.slice(0,step.gas.reveal).map(r=>"row:"+r.id)??[]),...(step.drug?.kind==="calculation"?["field:goal","field:units","field:math","field:check"]:[])]};
+  assert.ok(runtimeClip(manifest,identity),lessonId+"/"+stepId+" "+JSON.stringify(identity));
+  assert.equal(runtimeDigest(readFileSync(path.join(root,clip.file))),clip.sha256);
+  assert.equal(runtimeClip(manifest,{...identity,manual:!identity.manual}),undefined);
+  assert.equal(runtimeClip(manifest,{...identity,stepId:"wrong"}),undefined);
+  if(check){questionCount++;assert.equal(runtimeClip(manifest,{...identity,displayPrompt:check.prompt+"!"}),undefined);}
+  if(clip.cues.some(c=>c.regions?.length))assert.equal(runtimeClip(manifest,{...identity,allowedRegions:[]}),undefined);
+  if(identity.manual)manual++;else teaching++;
+  count++;
+ }
+}
+assert.equal(count,228);
+console.log({count,questionCount,manual,teaching,lessons:Object.keys(manifest.lessons).length});

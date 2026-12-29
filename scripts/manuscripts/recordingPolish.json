@@ -1,0 +1,1758 @@
+{
+  "pharm-adrenergic/pharm-adr-signal": {
+    "sourceSha256": "37c609969724cefe6601ae5b983e35b31cc01b130018007fa3e62a1443fd23e8",
+    "parts": [
+      "Hvorfor kan adrenalin og noradrenalin få forskellige organer til at reagere så forskelligt?",
+      "Se på binyremarven midt i binyren. Når kroppen er under pres, kan den sende adrenalin ud i blodet.",
+      "Mange sympatiske nerveender frigiver i stedet noradrenalin tæt på målcellen.",
+      "Begge stoffer kan aktivere adrenerge receptorer i cellemembranen. Et G-protein sender signalet videre ind i cellen. Så hvad afgør, hvordan cellen reagerer? Både typen af receptor og den celle, den sidder på."
+    ]
+  },
+  "pharm-adrenergic/pharm-adr-alpha": {
+    "sourceSha256": "a2369a8695127befbf10191452723763f4b44341e375a021cb575aa1233121f2",
+    "parts": [
+      null,
+      "Find den glatte muskulatur i karvæggen. Både noradrenalin og lægemidlet phenylephrin kan aktivere alfa et-receptorerne her.",
+      "Så frigives der calcium fra lagre i muskelcellerne.",
+      "Musklerne trækker sig sammen, og karret bliver smallere. Det kaldes vasokonstriktion. Modstanden mod blodets strømning stiger. Derfor kan blodtrykket stige, selv om pulsen ikke gør det."
+    ]
+  },
+  "pharm-adrenergic/pharm-adr-feedback": {
+    "sourceSha256": "03a61280b0380568306ea5752d1f1614f231976723c9e8a5a45ea381793c4f22",
+    "parts": [
+      null,
+      "Følg nerven helt ud til enden. Noget af det noradrenalin, nerven lige har frigivet, binder sig til alfa to-receptorer på nerveenden. Det dæmper den videre frigivelse. På den måde kan nerven begrænse sit eget signal.",
+      "Der findes også alfa to-receptorer i hjernen. Når clonidin aktiverer dem, kan den sympatiske aktivitet falde."
+    ]
+  },
+  "pharm-adrenergic/pharm-adr-beta": {
+    "sourceSha256": "7a6455ceb469039afa9e7c7cfff9e6d852f39ae44ad0cf29abcdd41995e74e13",
+    "parts": [
+      null,
+      "På hjertet ser du sinusknuden. Når beta et stimuleres, kan den sende impulser oftere. Hjertet kan også slå kraftigere.",
+      "I nyren kan beta et få cellerne ved det tilførende kar til at frigive renin. Det er en del af reguleringen af blodtrykket.",
+      "På billedet er en bronkiole markeret. I både bronkier og bronkioler kan beta to få den glatte muskulatur til at slappe af. Både beta et- og beta to-receptorer kan øge mængden af cyklisk adenosinmonofosfat. Alligevel reagerer hjertemusklen og den glatte muskulatur forskelligt."
+    ]
+  },
+  "pharm-adrenergic/pharm-adr-selective": {
+    "sourceSha256": "33c6a2a0226b6564428c194cbc717fb37f6b599e4a2e1cd6ef6b0f6db0baba61",
+    "parts": [
+      null,
+      "Find den lille luftvej lige før lungeblærerne. Salbutamol er en agonist, der især aktiverer beta to. Når musklerne omkring luftvejen slapper af, kan luften lettere passere. Rysten på hænderne kan være en bivirkning. Der sidder også beta to-receptorer i blodkar, der forsyner skeletmusklerne. Her kan aktivering udvide karrene."
+    ]
+  },
+  "pharm-adrenergic/pharm-adr-bladder": {
+    "sourceSha256": "b5270f2e18b5c3e976504ac5cd5eab5909eff1615998405344494c86bd4a9bcd",
+    "parts": [
+      "Beta tre-receptorer findes blandt andet i urinblæren.",
+      "En patient med overaktiv blære kan også have en betaagonist på medicinlisten. Mirabegron aktiverer beta tre-receptorer, så blæremusklen kan slappe af, mens blæren fyldes.",
+      "Beta tre findes også i fedtvæv, hvor aktivering kan fremme nedbrydningen af fedt."
+    ]
+  },
+  "pharm-adrenergic/pharm-adr-check": {
+    "sourceSha256": "2404bcdace24db077de7edb97b7f2d1634602c10763c5055a5984cdef3861ab3",
+    "parts": [
+      null,
+      "Par hver receptor med virkningen af at aktivere den på det angivne sted."
+    ]
+  },
+  "pharm-adrenergic/theory-pharm-adr-renin": {
+    "sourceSha256": "1bb75e4ad7aff556a52f571a717559c4289969b9c8a0ff4bf6784278302625ce",
+    "parts": [
+      "Et stof stimulerer beta et-receptorer i nyren. Hvad forventer du som direkte svar?"
+    ]
+  },
+  "pharm-adrenergic/theory-pharm-adr-airway": {
+    "sourceSha256": "62a0e2e995e9937f9b432776be393a7ea146289bd58484a7e42692a425252ecb",
+    "parts": [
+      "Hvor på figuren kan salbutamol få den glatte muskulatur til at slappe af, så luften lettere passerer?"
+    ]
+  },
+  "pharm-adrenergic/theory-pharm-adr-feedback": {
+    "sourceSha256": "f01b1b08ee49e3f2f2aa83dd0532a4a96f3f25be82418c1baeaa17f03d3fff9d",
+    "parts": [
+      "Sæt trinene i rækkefølge fra første frigivelse til negativ feedback."
+    ]
+  },
+  "pharm-adrenergic/theory-pharm-adr-oral": {
+    "sourceSha256": "2a5744c9ecf070fd1488077df1ca54e733a3218c0757cf2a509670aa6aa1f6ec",
+    "parts": [
+      "Din makker undrer sig over, at adrenalin både kan øge karmodstanden og gøre det lettere at få luft. Forklar hvordan."
+    ]
+  },
+  "pharm-cardiac-effects/pharm-tropic-nodes": {
+    "sourceSha256": "aca4d12dd484bffea2764fe7cac5739dd0f53e6d3b2a5ca831669bfb8ea76d09",
+    "parts": [
+      "Vi begynder med to forskellige egenskaber ved den elektriske impuls.",
+      "Start i sinusknuden. Hvor ofte sender den en impuls? Det handler om kronotropi. Når sinusknuden danner flere impulser i minuttet, er virkningen positivt kronotrop.",
+      "Følg nu impulsen til den atrioventrikulære knude, også kaldet A V-knuden. Hvor hurtigt kommer den igennem? Det handler om dromotropi. Adenosin kan kortvarigt bremse overledningen her. Det er negativ dromotropi. Stimulation af beta et kan omvendt øge ledningshastigheden."
+    ]
+  },
+  "pharm-cardiac-effects/pharm-tropic-check": {
+    "sourceSha256": "0624113f6c19c16fbecf6e1df5c2160ae9e78c9e6684832d6a81a7f48348fbca",
+    "parts": [
+      null,
+      "Hvor kan adenosin kortvarigt blokere overledningen?"
+    ]
+  },
+  "pharm-cardiac-effects/pharm-tropic-excitability": {
+    "sourceSha256": "3aff021bd002d32d7b5e0f1945e926496ea242b9f03ba376f4d41555db658e8a",
+    "parts": [
+      "En tredje egenskab er batmotropi.",
+      "Hvor stærkt skal signalet være, før en hjertemuskelcelle danner et aktionspotentiale? Batmotropi beskriver ændringer i denne følsomhed, også kaldet excitabilitet. Automati er cellens evne til selv at danne impulser.",
+      "Ved positiv batmotropi kan en svagere påvirkning være nok, for eksempel ved betastimulation.",
+      "Lidocain blokerer natriumkanaler og kan sænke excitabiliteten, især i iskæmisk ventrikelvæv. Det er negativ batmotropi."
+    ]
+  },
+  "pharm-cardiac-effects/pharm-tropic-force": {
+    "sourceSha256": "3e018881ebd04c71ed241b7b3b696a8408f39f873b0dbfd07d5436fb8b6c3922",
+    "parts": [
+      "Lad os nu se på selve hjertemusklens kraft.",
+      "Forestil dig to hjerteslag. Ventriklen er fyldt lige meget før hvert slag, og modstanden mod at pumpe blodet ud er den samme. Hvis musklen kan trække sig kraftigere sammen ved det andet slag, har vi en positiv inotrop virkning. Adrenalin og dobutamin kan øge kraften via beta et. Metoprolol kan dæmpe den. Puls og blodtryk alene fortæller dig ikke, hvor kraftigt hjertet trækker sig sammen."
+    ]
+  },
+  "pharm-cardiac-effects/pharm-tropic-relax": {
+    "sourceSha256": "5239bc5ab113159f81ae997df34371ba6ae0fb03486df69c068811b716cd7e64",
+    "parts": [
+      "Lusitropi handler om, hvor hurtigt hjertemusklen slapper af.",
+      "Efter sammentrækningen pumpes noget af det frie calcium tilbage i hjertemuskelcellens lagre. Når mængden af frit calcium falder, kan musklen slappe af.",
+      "Ved beta et-stimulation bliver mere calcium tilgængeligt under sammentrækningen. Det øger kraften.",
+      "Bagefter pumpes calcium hurtigere tilbage i lagrene, så musklen slapper hurtigere af. Det er positiv lusitropi. Det fortæller ikke, hvor længe diastolen varer."
+    ]
+  },
+  "pharm-cardiac-effects/pharm-tropic-digoxin": {
+    "sourceSha256": "149b7748fb46c743d4edbd5b22df86b53cd68916289d810d26f05d032970458e",
+    "parts": [
+      "Kan hjertet slå kraftigere og samtidig langsommere?",
+      "Digoxin kan øge hjertemusklens kontraktionskraft.",
+      "Samtidig kan det via vagusnerven bremse overledningen i A V-knuden.",
+      "Ved atrieflimren kan færre impulser derfor nå ventriklerne. Ventrikelfrekvensen kan falde, selv om kraften stiger."
+    ]
+  },
+  "pharm-cardiac-effects/theory-pharm-tropic-electric": {
+    "sourceSha256": "6c554da42ebf23a56de97f996ae39f7da48f31d1842af0ba4307db6b2a883be5",
+    "parts": [
+      "Hvilken elektrisk egenskab ændrer sig i hvert eksempel?"
+    ]
+  },
+  "pharm-cardiac-effects/theory-pharm-tropic-relax": {
+    "sourceSha256": "c632806d62595a6b408738dad6b4b48251728ce9c5674bf235fe2b844096d1d1",
+    "parts": [
+      "Pulsen falder, så diastolen varer længere. Hvad kan du slutte om lusitropien ud fra det alene?"
+    ]
+  },
+  "pharm-cardiac-effects/theory-pharm-tropic-pair": {
+    "sourceSha256": "8c3eeb3020550e9f9682d9623a3ab04d3cba9c723120ac82442c9b343127c9ba",
+    "parts": [
+      "Hvilke to virkninger kan digoxin have samtidig?"
+    ]
+  },
+  "pharm-cardiac-effects/theory-pharm-tropic-oral": {
+    "sourceSha256": "fdb109ea0c50c43603916f376fd0d612afb246133dfcbb312211169e25401650",
+    "parts": [
+      "Forklar, hvordan beta et-stimulation kan give et kraftigere slag og en hurtigere afslapning. Brug begge fagudtryk."
+    ]
+  },
+  "pharm-beta-blockers/pharm-bb-heart": {
+    "sourceSha256": "ebd2af8312dafe0bce429ce28bf23df7542e8d4f8740484b4b3e684b223e7af2",
+    "parts": [
+      "Hvad sker der, når man dæmper hjertets svar på adrenalin?",
+      "Her ser du en beta et-receptor med noradrenalin. Adrenalin og noradrenalin kan sætte tempoet og kraften i hjertet op.",
+      "På det andet billede er der bundet en betablokker. Stoffet på billedet hedder carazolol. Et præparat, du oftere møder på medicinlisten, er metoprolol. Det blokerer især beta et. Sinusknuden kan sætte tempoet ned, A V-knuden kan lede langsommere, og musklen kan trække sig mindre kraftigt sammen. Metoprolol bruges blandt andet ved forhøjet blodtryk og atrieflimren."
+    ]
+  },
+  "pharm-beta-blockers/pharm-bb-selectivity": {
+    "sourceSha256": "d45083d4be50e879ecaf48fe07fc506b97b53960a4afd8a369129e6a24ca2e50",
+    "parts": [
+      null,
+      "Metoprolol og bisoprolol er kardioselektive. De blokerer især beta et-receptorer, blandt andet i nyrerne, hvor reninfrigivelsen kan falde. Ved højere doser kan virkningen på beta to blive mere udtalt.",
+      "Propranolol blokerer både beta et og beta to.",
+      "Carvedilol blokerer desuden alfa et og kan derfor også udvide blodkarrene."
+    ]
+  },
+  "pharm-beta-blockers/pharm-bb-bronchi": {
+    "sourceSha256": "63eb0357163208fa7721e585db6c1fb2ab03fa20263cf9de4ce9ffdbac7ea282",
+    "parts": [
+      null,
+      "En patient med astma har propranolol på medicinlisten. Astma er en kontraindikation for propranolol, fordi stoffet også blokerer de beta to-receptorer, som salbutamol aktiverer for at udvide bronkierne.",
+      "Det øger risikoen for bronkospasme og kan svække effekten af salbutamol. Følg luftpassagen, talefunktionen og arbejdet med at trække vejret. Afklar, om patienten har taget propranolol, og giv oplysningen videre."
+    ]
+  },
+  "pharm-beta-blockers/pharm-bb-glucose": {
+    "sourceSha256": "2ccb6c4bb7dfa5f272e10e87553fe5541c973cb2b8599d8b790e775cb97b35f0",
+    "parts": [
+      null,
+      "En patient får insulin og metoprolol. Han er svedende og forvirret, men pulsen er tooghalvfjerds. Ved lavt blodsukker kan stressresponsen få pulsen til at stige. En betablokker kan dæmpe den stigning.",
+      "Mål blodsukkeret som led i A B C D E. En normal pulsfrekvens udelukker hverken hypoglykæmi eller alvorlig sygdom."
+    ]
+  },
+  "pharm-beta-blockers/pharm-bb-check": {
+    "sourceSha256": "ef343441f0e5b7689051b675a3efa40de59fe13f2e8ceecc549d01b04cf92861",
+    "parts": [
+      null,
+      "En patient med astma får metoprolol. Hvad betyder det, at stoffet er beta et-selektivt?"
+    ]
+  },
+  "pharm-beta-blockers/theory-pharm-bb-match": {
+    "sourceSha256": "ebcc6e3f78a812ca2c9255f2bf83ac8f6c9747091d425759aea1ac9e8d01f1eb",
+    "parts": [
+      "Hvilken receptorprofil passer bedst til hvert lægemiddel?"
+    ]
+  },
+  "pharm-beta-blockers/theory-pharm-bb-glucose": {
+    "sourceSha256": "f4ceea37ed9db01028666c144e6b771668e4bc86c779d4c9d368a624738f17e3",
+    "parts": [
+      "En patient på insulin og metoprolol bliver konfus. A, B og C er vurderet. Pulsen er otteoghalvfjerds. Hvad gør du nu under D?"
+    ]
+  },
+  "pharm-beta-blockers/theory-pharm-bb-targets": {
+    "sourceSha256": "953660c8ec2c5e4b54c3f0888c56e79221da0d60a2f9707dd1f26efad9ac26f6",
+    "parts": [
+      "Hvilke to ændringer kan skyldes blokade af beta et?"
+    ]
+  },
+  "pharm-beta-blockers/theory-pharm-bb-oral": {
+    "sourceSha256": "a90191c5c04d8eb9e0565c39a9ce5b600df4ee02bb042074895cc7d5b60e46bc",
+    "parts": [
+      "En patient med astma oplever mindre effekt af salbutamol end vanligt. Hvorfor er det relevant at spørge til propranolol?"
+    ]
+  },
+  "pharm-ace-arb/pharm-raas-chain": {
+    "sourceSha256": "869f0db6688914c1e990ba1d28aa4f602448be87a68ad3bdf7850970904691c8",
+    "parts": [
+      null,
+      "Når trykket falder i det kar, der fører blod ind til nyrens filter, kan nyren frigive renin. Det samme kan ske ved stimulation af beta et. Renin sætter gang i renin-angiotensin-aldosteron-systemet. Renin spalter angiotensinogen til angiotensin et.",
+      "Det angiotensinkonverterende enzym, A C E, omdanner angiotensin et til angiotensin to.",
+      "Angiotensin to får blandt andet blodkar til at trække sig sammen."
+    ]
+  },
+  "pharm-ace-arb/pharm-raas-salt": {
+    "sourceSha256": "24ce78268b94eca10ffa7d20550fab014356ba61d3398bb0e3acf690dc6bc970",
+    "parts": [
+      null,
+      "Angiotensin to stimulerer også binyrebarken til at frigive aldosteron. Det får nyrerne til at holde på mere natrium og udskille mere kalium. Vand følger med natrium og bidrager til at bevare blodvolumen."
+    ]
+  },
+  "pharm-ace-arb/pharm-raas-targets": {
+    "sourceSha256": "8c5f9857964d09b408f807ac43bf970c49eddec3253400bbe2e21ceb50d51666",
+    "parts": [
+      null,
+      "Følg rækken fra renin til angiotensin to. Hvor kan medicinen gribe ind?",
+      "Enalapril og ramipril hæmmer det angiotensinkonverterende enzym, så der dannes mindre angiotensin to. Billedet viser enzymet med lisinopril, som også hæmmer det.",
+      "Candesartan og losartan blokerer i stedet angiotensinreceptoren af type et, A T et. Angiotensin to kan stadig dannes. Tallet to hører til navnet på hormonet, og tallet et fortæller, hvilken receptor medicinen blokerer."
+    ]
+  },
+  "pharm-ace-arb/pharm-raas-effects": {
+    "sourceSha256": "12fa37c234a5b20454764907bfeb850530ad8c0ffdf96796b69cfa25d9691bba",
+    "parts": [
+      null,
+      "Når angiotensin to har mindre virkning gennem angiotensinreceptoren af type et, trækker karrene sig mindre sammen, og der kan frigives mindre aldosteron. Begge grupper kan sænke blodtrykket.",
+      "Nyrerne kan også udskille mindre kalium. Risikoen for hyperkaliæmi er særlig vigtig ved nedsat nyrefunktion. Det kræver en måling at kende patientens kaliumværdi."
+    ]
+  },
+  "pharm-ace-arb/pharm-raas-airway": {
+    "sourceSha256": "312723619c33113d10ce55ed7cd710b421e773363b74ffd69b7276defb7e4f20",
+    "parts": [
+      null,
+      "Enzymet A C E nedbryder også bradykinin. Når enzymet hæmmes, kan bradykinin ophobes og bidrage til tør hoste. Hoste er mindre almindelig ved angiotensinreceptorblokkere.",
+      "A C E-hæmmere kan i sjældne tilfælde give angioødem, selv efter flere års behandling og uden nældefeber. Ved mistanke om angioødem kan hævet tunge eller ændret stemme være tegn på en truet luftvej. Vurdér straks luftvejen, og tilkald akut hjælp."
+    ]
+  },
+  "pharm-ace-arb/pharm-raas-check": {
+    "sourceSha256": "8191ff5218ceea972a8f6b901b8319065f529e2a5756e9323503ac935d432d3a",
+    "parts": [
+      null,
+      "Hvilket mål blokerer candesartan direkte?"
+    ]
+  },
+  "pharm-ace-arb/theory-pharm-raas-order": {
+    "sourceSha256": "e8ab0f82f7dfb8827a3105d75d01c149b756483291718081389db73c11fdbeb5",
+    "parts": [
+      "Følg renin-angiotensin-aldosteron-systemet fra nyren til binyrebarken."
+    ]
+  },
+  "pharm-ace-arb/theory-pharm-raas-class": {
+    "sourceSha256": "4f3c5d85801d330b87f9bcf262e4eef31eb35137b51d414c9eabe6137b2066a1",
+    "parts": [
+      "Sortér præparaterne efter, hvad de hæmmer eller blokerer i kroppen."
+    ]
+  },
+  "pharm-ace-arb/theory-pharm-raas-urgent": {
+    "sourceSha256": "1f1d70d8bb04b32ae0cf229c87c3d3212b2c99372608ed28564af4860940f12b",
+    "parts": [
+      "En patient har taget enalapril i fire år. Tungen hæver nu, og stemmen ændrer sig. Der er intet udslæt. Hvad prioriterer du?"
+    ]
+  },
+  "pharm-ace-arb/theory-pharm-raas-oral": {
+    "sourceSha256": "71023dbbb43afed88eaa65d686d881ae51606bb46acd673d41d02c4a06451ec9",
+    "parts": [
+      "Hvorfor kan kalium i blodet stige ved både enalapril og candesartan?"
+    ]
+  },
+  "pharm-calcium-blockers/pharm-ccb-channel": {
+    "sourceSha256": "13a15473d0323e59b779078d89c70accd018c88f0d00abd41d740ef29d7c3b3c",
+    "parts": [
+      null,
+      "Når spændingen over cellemembranen ændres, kan calciumkanaler af den såkaldte L-type åbne. Calcium strømmer ind i cellen. I glatte muskelceller i karvæggen fremmer det sammentrækning.",
+      "Calciumkanalblokkere kaldes også calciumantagonister. De begrænser strømmen gennem kanalen. I A V-knuden kan især verapamil og diltiazem bremse den elektriske overledning."
+    ]
+  },
+  "pharm-calcium-blockers/pharm-ccb-vascular": {
+    "sourceSha256": "fa38d0224009af3eaa6d5e841289d04dbf607c77f7b09f80479ef6965cf8a197",
+    "parts": [
+      null,
+      "Amlodipin og nifedipin er dihydropyridiner. I sædvanlige doser virker de især i de små arterier. Når karrene udvider sig, falder den perifere modstand, og blodtrykket kan falde.",
+      "Ankelødemer er en kendt bivirkning ved amlodipin. Udtalt hæmning af A V-overledningen er derimod atypisk ved almindelig brug."
+    ]
+  },
+  "pharm-calcium-blockers/pharm-ccb-nodal": {
+    "sourceSha256": "72f1956e1f91427421db825ced7a7f528f3e3773ba3eadd0c26d61c725a08bea",
+    "parts": [
+      null,
+      "Verapamil og diltiazem er calciumantagonister af typen non-dihydropyridiner. I sinusknuden kan begge præparater sænke frekvensen.",
+      "I A V-knuden kan de bremse overledningen fra atrierne til ventriklerne.",
+      "I hjertemusklen kan de også dæmpe kontraktionskraften. Den virkning er især tydelig ved verapamil."
+    ]
+  },
+  "pharm-calcium-blockers/pharm-ccb-interaction": {
+    "sourceSha256": "40311c2c50f252b71dd27a263fb0dd73ff14372280b891d6428ac7d7de826e9c",
+    "parts": [
+      "To forskellige slags medicin kan begge sænke pulsen.",
+      "Metoprolol blokerer især beta et. Verapamil blokerer calciumkanaler. Begge kan sænke sinusfrekvensen og bremse A V-overledningen.",
+      "Sammen kan de øge risikoen for bradykardi, A V-blok og hypotension. Spørg til ændringer og faktisk indtag. Følg rytmen på E K G, og vurdér patientens perfusion løbende."
+    ]
+  },
+  "pharm-calcium-blockers/pharm-ccb-check": {
+    "sourceSha256": "f7b8cae92c8301e40917575ef48c8a3caef0733c8d5fedf4ba55a570e82452ca",
+    "parts": [
+      null,
+      "Sortér efter den typiske virkning ved sædvanlige doser."
+    ]
+  },
+  "pharm-calcium-blockers/pharm-ccb-case": {
+    "sourceSha256": "1889965ae5167d5c65dc9e2329c756bcd564035d0df6baec04cd140f27ed7e32",
+    "parts": [
+      null,
+      "En kvinde på fireoghalvfjerds år er svimmel og bleg, men svarer klart. Hendes hjertemedicin er lige blevet ændret. Pulsen er seksogfyrre i minuttet. Blodtrykket er hundrede og to over fireogtres. Hvad prioriterer du nu?"
+    ]
+  },
+  "pharm-calcium-blockers/theory-pharm-ccb-pair": {
+    "sourceSha256": "8843064b1c8ac6d94022878bebf59e604429204fdd7e11a2b18f8ab7c544b510",
+    "parts": [
+      "I hvilket par kan begge stoffer direkte hæmme A V-overledningen ved sædvanlige doser?"
+    ]
+  },
+  "pharm-calcium-blockers/theory-pharm-ccb-sequence": {
+    "sourceSha256": "968ab9a3d79a615d100c04ff866635626b76912558449dc45bb82131cb1f249d",
+    "parts": [
+      "Følg amlodipins virkning i en lille arterie, fra kanal til karmodstand."
+    ]
+  },
+  "pharm-calcium-blockers/theory-pharm-ccb-observe": {
+    "sourceSha256": "f23f36197a2ed2b2b11a3bb527689f0cc6a83d24b2481f3ce2e8374649ead82b",
+    "parts": [
+      "En patient på diltiazem har puls toogfyrre og er svimmel. Hvilke to oplysninger hjælper dig mest med at vurdere rytme og perfusion nu?"
+    ]
+  },
+  "pharm-calcium-blockers/theory-pharm-ccb-oral": {
+    "sourceSha256": "7c10d977f563a990f8d80081c8dff65e8bdb2aeb590758c8213151d9b5720e40",
+    "parts": [
+      "En kollega siger, at alle calciumantagonister sænker pulsen lige meget. Sammenlign amlodipin med enten verapamil eller diltiazem. Inddrag kar, sinusknude og A V-knude."
+    ]
+  },
+  "pharm-fentanyl-naloxone/pharm-fentanyl-pain": {
+    "sourceSha256": "df05cfe94d77f7e77fb3f14802a727ededc0b9202f8771fe5f38cfea3a5cd0f8",
+    "parts": [
+      null,
+      "En cyklist har stærke smerter i låret efter et fald. Du og din makker mistænker et brud. Knoglehinden har nerver, der kan sende smertesignaler.",
+      "Fentanyl aktiverer især my-opioidreceptorer i nervesystemet. Ligesom morfin kan det lindre smerter, gøre patienten døsig og hæmme vejrtrækningen. Spørg til smerterne igen, og læg mærke til, hvor let patienten svarer."
+    ]
+  },
+  "pharm-fentanyl-naloxone/pharm-fentanyl-drive": {
+    "sourceSha256": "106b79cf1b006bda0721a039fc921cb28868fcd64432605416cfe693b3d7224d",
+    "parts": [
+      "Smertelindring og vejrtrækning hænger sammen.",
+      "Normalt får en stigning i blodets indhold af kuldioxid os til at trække vejret mere. Fentanyl kan dæmpe den reaktion i hjernestammen.",
+      "Se på de små lungeblærer. Hvis patienten trækker vejret langsommere og mere overfladisk, når der mindre frisk luft herud. Så bliver det sværere at komme af med kuldioxid."
+    ]
+  },
+  "pharm-fentanyl-naloxone/pharm-fentanyl-saturation": {
+    "sourceSha256": "1049e1572d210894b33969f6eabf463ac429de0dbd875af6ab160b5696206403",
+    "parts": [
+      null,
+      "Pulsoximeteret viser en iltmætning på syvoghalvfems procent. Det fortæller dig ikke, hvor meget kuldioxid patienten kommer af med. Især ved ilttilskud kan iltmætningen se fin ud, selv om ventilationen svigter.",
+      "Tæl åndedragene, se på brystkassens bevægelser, og vurder luftpassage og kontakt. Sammenlign med før smertelindringen."
+    ]
+  },
+  "pharm-fentanyl-naloxone/pharm-fentanyl-antidote": {
+    "sourceSha256": "76bff34d7715e9c58c98a659099307e578dea7b435f6decacd69756da00ab079",
+    "parts": [
+      null,
+      "Naloxon konkurrerer med opioidet om receptorerne uden selv at aktivere dem. Det kan bedre vejrtrækningen. Naloxon findes blandt andet som næsespray.",
+      "Har patienten sikker puls, men trækker vejret utilstrækkeligt, så tilkald hjælp, skab fri luftvej og støt straks ventilationen. Vent ikke på, at naloxon virker. Følg lokal instruks."
+    ]
+  },
+  "pharm-fentanyl-naloxone/pharm-fentanyl-return": {
+    "sourceSha256": "9b9bfd7b91fbf682a04a9266570a4de2c0575e541ad51c0db81f0c9c778f78d1",
+    "parts": [
+      null,
+      "Nogle opioider virker længere end naloxon.",
+      "Spørg også til fentanylplastre som Durogesic. En varmepude over plastret kan øge optagelsen.",
+      "Selv efter at plastret er fjernet, kan fentanyl fortsat optages fra huden.",
+      "Følg vejrtrækning og bevidsthed under transporten. Naloxon ophæver hverken virkningen af alkohol eller af benzodiazepiner. Ved fysisk afhængighed af opioider kan naloxon udløse akutte abstinenser."
+    ]
+  },
+  "pharm-fentanyl-naloxone/pharm-fentanyl-check": {
+    "sourceSha256": "761b87169a227f498c32854ef60ee019efec8b65a5db243f38850b865ace4bf4",
+    "parts": [
+      "I er på vej til hospitalet.",
+      "Efter fentanyl har patienten sikker puls, men kun seks små åndedrag i minuttet. På ilt er mætningen otteoghalvfems procent. Hvad haster mest?"
+    ]
+  },
+  "pharm-fentanyl-naloxone/theory-pharm-fentanyl-centre": {
+    "sourceSha256": "a9375cdc6250f2a7e98c178c4c1bc028451bb06434ebf3479f5f1f489dc7e82f",
+    "parts": [
+      "Hvor kan fentanyl dæmpe respirationscentrenes reaktion på stigende kuldioxid?"
+    ]
+  },
+  "pharm-fentanyl-naloxone/theory-pharm-fentanyl-sequence": {
+    "sourceSha256": "8847f5883b1cffa17c2a89e4c4e1388c665a454786cd6ce15984584e73fe9c2c",
+    "parts": [
+      "Følg virkningen fra fentanyl til ophobning af kuldioxid."
+    ]
+  },
+  "pharm-fentanyl-naloxone/theory-pharm-fentanyl-mixed": {
+    "sourceSha256": "5f59fafbcd2810cb846bb3a7444d7cdd1b16ce547dd8bf74cad9b2e4ab60b8d2",
+    "parts": [
+      "En patient har taget et opioid og diazepam. Vejrtrækningen bedres efter naloxon. Hvorfor kan patienten stadig være døsig?"
+    ]
+  },
+  "pharm-fentanyl-naloxone/theory-pharm-fentanyl-oral": {
+    "sourceSha256": "e5181113675420bd6f7fdf54d3c4b1898c7765cf53dbaa81561b334c3102c3e0",
+    "parts": [
+      "Et fentanylplaster er fjernet. Patienten taler igen efter naloxon. Forklar din makker, hvorfor observation fortsat er nødvendig, og hvad I skal holde øje med."
+    ]
+  },
+  "pharm-ketorolac-paracetamol/pharm-ketorolac-cox": {
+    "sourceSha256": "9b03aaab2f5f9a03a0eac7ed96ae708804e2580a7f29699864ee493d096d77f5",
+    "parts": [
+      null,
+      "Du henter en patient, der har fået Toradol på hospitalet efter en knæoperation. Det aktive stof er ketorolac. Ligesom ibuprofen hører det til gruppen af non-steroide antiinflammatoriske lægemidler, som forkortes N S A I D.",
+      "Stofferne hæmmer enzymer, der hedder cyklooxygenase. Så danner vævet færre prostaglandiner. Det kan dæmpe smerter og inflammation, for eksempel omkring et led."
+    ]
+  },
+  "pharm-ketorolac-paracetamol/pharm-ketorolac-sites": {
+    "sourceSha256": "f7ce3cc3b5b0b4ffe492c8c2988d3d0e6fe6e57e692d7f83fae52306d0701967",
+    "parts": [
+      null,
+      "Hvorfor spørger vi til maven, når patienten har fået ketorolac? Prostaglandiner er med til at beskytte maveslimhinden. Den beskyttelse kan blive svækket, når vi hæmmer dannelsen af prostaglandiner.",
+      "Ketorolac kan også gøre det sværere for blodpladerne at klumpe sammen. Spørg til tidligere blødninger.",
+      "Ved stort væsketab hjælper prostaglandiner med at holde blodkarrene i nyrerne åbne. Hæmmer ketorolac dannelsen af prostaglandiner, kan nyrerne filtrere mindre blod."
+    ]
+  },
+  "pharm-ketorolac-paracetamol/pharm-ketorolac-history": {
+    "sourceSha256": "7cad7c7e201b639cb3bdcc7eb1c93b11398c4f555a39013fd66d13f46afd72a3",
+    "parts": [
+      "Det er også vigtigt at spørge til håndkøbsmedicin.",
+      "Patienten har også taget ibuprofen. Toradol må ikke gives sammen med andre non-steroide antiinflammatoriske lægemidler som ibuprofen. Det må heller ikke gives sammen med warfarin. Afklar tidspunkterne, og giv straks besked om mulig samtidig brug.",
+      "Spørg til mavesår, blodfortyndende medicin, nyresygdom og væsketab. Blodigt opkast eller sort, tjæreagtig afføring kan være tegn på blødning og kræver akut vurdering."
+    ]
+  },
+  "pharm-ketorolac-paracetamol/pharm-ketorolac-brands": {
+    "sourceSha256": "3928f7e4011adf6d232f28e29889ace0138c4ecb7606631eb895305c7448df0a",
+    "parts": [
+      null,
+      "En anden patient har taget både Panodil og Pamol. Begge indeholder paracetamol, som lindrer smerter og sænker feber. Det hører til en anden gruppe end ibuprofen.",
+      "Se efter aktivt stof og styrke på pakkerne. Spørg, hvor mange tabletter patienten har taget fra hver pakke, og hvornår. Husk også gentagne doser over flere dage."
+    ]
+  },
+  "pharm-ketorolac-paracetamol/pharm-ketorolac-liver": {
+    "sourceSha256": "b7ae671d87a82cd8f62f6e915286ccbaa83e163a19892a42e8efc2ac2e6f4d81",
+    "parts": [
+      null,
+      "Når leveren nedbryder paracetamol, dannes også et giftigt stof. Normalt gør glutathion det uskadeligt. Ved en overdosis kan glutathion slippe op, så levercellerne tager skade.",
+      "Mistanke om overdosering kræver akut vurdering på hospitalet, selv om patienten har det godt. Modgiften acetylcystein hjælper leveren med at danne mere glutathion."
+    ]
+  },
+  "pharm-ketorolac-paracetamol/pharm-ketorolac-check": {
+    "sourceSha256": "fc8aa01a8aa31a82bac1e711c1321019d23f6ec94060de5b688cdc4c86974952",
+    "parts": [
+      null,
+      "Hvilke præparater tilhører gruppen af non-steroide antiinflammatoriske lægemidler, N S A I D, og hvilke indeholder paracetamol?"
+    ]
+  },
+  "pharm-ketorolac-paracetamol/theory-pharm-ketorolac-bleed": {
+    "sourceSha256": "810e7826a02f94f0587b5ac5e4c2586e6224e4d1958778c8797af21cee4d9203",
+    "parts": [
+      "En patient har fået ketorolac og har nu sort, tjæreagtig afføring. Hvilke to virkninger kan øge risikoen for blødning?"
+    ]
+  },
+  "pharm-ketorolac-paracetamol/theory-pharm-ketorolac-kidney": {
+    "sourceSha256": "1953eb169e3fd0ee31d6c6193065f347fc2ecfa8bdb8b3f59248ccd0eaca37c5",
+    "parts": [
+      "Hvorfor øger et stort væsketab risikoen for nyrepåvirkning ved ketorolac?"
+    ]
+  },
+  "pharm-ketorolac-paracetamol/theory-pharm-ketorolac-organ": {
+    "sourceSha256": "8044fc450e6d0c7bcc3ae1cb6b74381fe349fefd914905d4ce3c48c633a41362",
+    "parts": [
+      "Hvilket organ er særligt udsat ved en overdosis paracetamol?"
+    ]
+  },
+  "pharm-ketorolac-paracetamol/theory-pharm-ketorolac-oral": {
+    "sourceSha256": "361e672657c052b5628b81b357e298d995972642465d05eca95462e7289bc434",
+    "parts": [
+      "En patient har taget ukendte mængder Panodil og Pamol, men har det godt. Hvad vil du afklare og melde videre?"
+    ]
+  },
+  "pharm-benzodiazepines/pharm-bzd-time": {
+    "sourceSha256": "63b16d6676bfa7bf8dd0bdab95d91e724f9a759a73b0fbdffac713d4cdcfd480",
+    "parts": [
+      null,
+      "En mand har haft tonisk-kloniske kramper i seks minutter. Fem minutters uafbrudte kramper kræver akut behandling som ved konvulsiv status epilepticus. Det gælder også ved gentagne anfald, hvis patienten ikke når tilbage til sin vanlige tilstand imellem.",
+      "Vurdér straks luftvej, vejrtrækning og kredsløb. Følg lokal instruks. Mål blodsukkeret, da lavt blodsukker kan udløse kramper."
+    ]
+  },
+  "pharm-benzodiazepines/pharm-bzd-route": {
+    "sourceSha256": "3ba74a1e5199057e5150837e1e9b4d69b4e7447e1f0eed237356ba4c7b3cabb0",
+    "parts": [
+      null,
+      "Manden har epilepsi. Hans kone har givet midazolam mellem kinden og gummen efter hans anfaldsplan. Det kaldes bukkal indgift.",
+      "En anden patient kan have fået diazepam rektalt, altså i endetarmen.",
+      "Få afklaret præparat, dosis, tidspunkt og indgiftsvej. Den medicin, der allerede er givet, tæller også med, når I vurderer næste skridt."
+    ]
+  },
+  "pharm-benzodiazepines/pharm-bzd-gaba": {
+    "sourceSha256": "763d2b21e74ee23739051a40813750d81f45c2200bc3d54a1d8ff39067ebd0ba",
+    "parts": [
+      null,
+      "Midazolam og diazepam er benzodiazepiner. Se på kontakten mellem nervecellerne. Begge stoffer binder sig til gaba A-receptoren og forstærker det hæmmende signal fra gamma-aminosmørsyre, der også kaldes gaba. Det kan standse kramperne.",
+      "Her i hjernestammen styres grundrytmen i vejrtrækningen. Patienten kan blive sløv og trække vejret for lidt. Spørg også til opioider. Sammen med benzodiazepiner kan de hæmme vejrtrækningen yderligere."
+    ]
+  },
+  "pharm-benzodiazepines/pharm-bzd-breaths": {
+    "sourceSha256": "3a8558d8d1356c4385f65862e3a1646b6ac46839eaac7d8187d929b204d49c32",
+    "parts": [
+      "Kramperne er stoppet. Nu skal vi se på vejrtrækningen.",
+      "Manden har sikker puls, men tager kun seks overfladiske vejrtrækninger i minuttet. Med ilttilskud er mætningen syvoghalvfems procent. Den fortæller ikke, hvor godt han kommer af med kuldioxid.",
+      "Tilkald hjælp, skab fri luftvej og støt straks ventilationen efter lokal instruks. Revurdér vejrtrækning, kredsløb og bevidsthed. Giv tidsforløbet og ændringerne videre."
+    ]
+  },
+  "pharm-benzodiazepines/pharm-bzd-check": {
+    "sourceSha256": "74e68a6f505604ec3f588b2e8c67e02335bc8634a4724022d49295d2a93ca879",
+    "parts": [
+      null,
+      "Par hver oplysning fra de pårørende med dens betydning."
+    ]
+  },
+  "pharm-benzodiazepines/theory-pharm-bzd-signal": {
+    "sourceSha256": "5d5a4f9606da1acd613b190c278cea1d812d632c20cc6a2528b3632994486aba",
+    "parts": [
+      "Hvad har diazepam og midazolam til fælles i en hæmmende synapse?"
+    ]
+  },
+  "pharm-benzodiazepines/theory-pharm-bzd-centre": {
+    "sourceSha256": "87fdad62198db65f9031fa17ae52d74bfe7052526c32a0dd719c695bc64dc741",
+    "parts": [
+      "Hvor dannes grundrytmen for den automatiske vejrtrækning?"
+    ]
+  },
+  "pharm-benzodiazepines/theory-pharm-bzd-response": {
+    "sourceSha256": "838ab37316e1ea7be3e8fb8ce15cce254c81c0befc88e0dcab3ed17a15fd91b2",
+    "parts": [
+      "En voksen får ilt efter et anfald. Hvilke to fund giver mistanke om utilstrækkelig ventilation trods en god iltmætning?"
+    ]
+  },
+  "pharm-benzodiazepines/theory-pharm-bzd-oral": {
+    "sourceSha256": "0752603e299c7d61dc7f9aa9edb6a9764e45f0140f1a4a737c362a9f2fe8122d",
+    "parts": [
+      "En mand har fået midazolam hjemme og er nu sløv efter anfaldet. Hvad vil du have med i overleveringen?"
+    ]
+  },
+  "pharm-ondansetron/pharm-onda-reflex": {
+    "sourceSha256": "11924853765627b6ab1bb4232c4c5c4b67da99a785cf395268ae1c352a109d40",
+    "parts": [
+      null,
+      "Vi begynder i tyndtarmen. Serotonin kan aktivere en bestemt type receptor på vagusnervens nerveender i tarmvæggen. Den kaldes serotoninreceptoren fem H T tre.",
+      "Vagusnerven fører signalet videre til hjernestammen, hvor det kan udløse opkastning. Her findes samme type receptor. Ondansetron blokerer denne type receptor og kan dæmpe kvalme og opkastning. Vi ved ikke præcist, hvor stor en rolle hvert sted spiller."
+    ]
+  },
+  "pharm-ondansetron/pharm-onda-qt": {
+    "sourceSha256": "d89522c92368ce23823dac2092c24bf15697c4fb2f9bad8861ea597a7341a585",
+    "parts": [
+      null,
+      "Ondansetron kan forlænge Q T-intervallet på elektrokardiogrammet, altså E K G'et. Det øger risikoen for en sjælden, men farlig rytmeforstyrrelse i hjertekamrene, som kaldes torsades de pointes.",
+      "Vælg først Q R S og derefter T på kurven. Q T-intervallet går fra starten af Q R S-komplekset til slutningen af T-takken. Markeringerne hjælper dig med at finde delene. De er ikke præcise målegrænser."
+    ]
+  },
+  "pharm-ondansetron/pharm-onda-risk": {
+    "sourceSha256": "34cc24789016e619c23e68070e9348695cc0e3b32f6bce6738bcba89f8c7ac8b",
+    "parts": [
+      null,
+      "Spørg til medfødt langt Q T-syndrom. Her bør ondansetron undgås. En langsom hjerterytme eller anden medicin, der forlænger Q T-intervallet, kan også øge risikoen for en rytmeforstyrrelse.",
+      "Lavt kalium eller magnesium skal korrigeres før behandling. Afklar risikoen efter lokal instruks. Ved øget risiko er det vigtigt at overvåge hjerterytmen med E K G."
+    ]
+  },
+  "pharm-ondansetron/pharm-onda-interaction": {
+    "sourceSha256": "cfd3413a13f050aba83228af20c1a67e73fa11d57b8c5d364f5c617bc837e747",
+    "parts": [
+      null,
+      "En patient med Parkinsons sygdom får apomorfin. Læg mærke til det præcise navn, når du gennemgår medicinlisten.",
+      "Ondansetron må ikke gives sammen med apomorfin. Kombinationen har medført kraftige blodtryksfald og bevidsthedstab. Gør opmærksom på interaktionen, så en anden plan kan afklares."
+    ]
+  },
+  "pharm-ondansetron/pharm-onda-check": {
+    "sourceSha256": "f5162624518d4ba5d12eab021f6b6ece56a16e261156484baa5c64311fbbce4a",
+    "parts": [
+      null,
+      "Pulsen er fireogfyrre. Hvad betyder det, når I overvejer ondansetron mod kvalme?"
+    ]
+  },
+  "pharm-ondansetron/pharm-onda-reassess": {
+    "sourceSha256": "9141e30532d6f4026d3d559ef3eccd93e2e9ec8cf11ad97522b23eb82455b599",
+    "parts": [
+      null,
+      "Patientens kvalme er aftaget efter ondansetron. Han har stadig koldsved og trykken for brystet. Revurdér straks patienten, og følg lokal instruks ved mistanke om akut koronart syndrom.",
+      "Reagér også på nye brystsmerter. Der er rapporteret iltmangel i hjertemusklen umiddelbart efter ondansetron, især efter indgift i en vene. Giv tidsforløbet videre."
+    ]
+  },
+  "pharm-ondansetron/theory-pharm-onda-target": {
+    "sourceSha256": "f3818612b0dc5774aaebd6aa3548252255db1d5e003e9950da6e0b1fd480bea0",
+    "parts": [
+      "Hvordan påvirker ondansetron signalet fra serotonin?"
+    ]
+  },
+  "pharm-ondansetron/theory-pharm-onda-risks": {
+    "sourceSha256": "2e5bbf37d72da8085301013f5b091b9ecc9d66dd835ac7fa75638e71ad90dbb2",
+    "parts": [
+      "Hvilke to oplysninger øger bekymringen for Q T-forlængelse ved ondansetron?"
+    ]
+  },
+  "pharm-ondansetron/theory-pharm-onda-match": {
+    "sourceSha256": "128d9fc1ff27ba396541fe9266605f75668b3d73465d12d63f42501c9e3e8a8a",
+    "parts": [
+      "Par oplysningerne med deres betydning for vurderingen af ondansetron."
+    ]
+  },
+  "pharm-ondansetron/theory-pharm-onda-oral": {
+    "sourceSha256": "09733234d6db012a96dc715fff61259590734f63505e805d400c38ed2b16f339",
+    "parts": [
+      "Efter ondansetron er kvalmen væk. Patienten har stadig trykken for brystet og koldsved. Hvad siger du til din makker?"
+    ]
+  },
+  "pharm-adrenaline/pharm-epi-sting": {
+    "sourceSha256": "0770a9d479a9a6cd8854cacb8b9976fba1828a86f8367dad0a48330c47bf9be9",
+    "parts": [
+      null,
+      "En voksen bliver hæs og svimmel få minutter efter et hvepsestik. Blodtrykket falder, men du ser intet udslæt.",
+      "Mistænk anafylaksi, selv uden hudforandringer. Tilkald hjælp og vurdér luftvej, vejrtrækning og kredsløb. Patienten skal straks have adrenalin i en muskel efter lokal instruks."
+    ]
+  },
+  "pharm-adrenaline/pharm-epi-sites": {
+    "sourceSha256": "9c576ea936c8f1b97abd9f45e4768d2b4eb2fae882075989efb44a813ad3e0d6",
+    "parts": [
+      null,
+      "Se på struben. Selv en lille hævelse her kan gøre det svært at få luft. Via alfa et får adrenalin blodkar til at trække sig sammen. Det kan mindske hævelsen og modvirke et fald i blodtrykket.",
+      "Længere nede i luftvejene sidder der beta to-receptorer. Når adrenalin aktiverer dem, slapper den glatte muskulatur af, så bronkierne udvider sig.",
+      "Markeringen viser sinusknuden. Her kan adrenalin via beta et øge pulsen. I hjertets arbejdsmuskulatur kan det samtidig øge kraften i hvert slag."
+    ]
+  },
+  "pharm-adrenaline/pharm-epi-route": {
+    "sourceSha256": "d0f00302d0045d736c01ec5f6bbdee48c52474ced6ad71c68256ec9f5eb76fab",
+    "parts": [
+      null,
+      "Ved anafylaksi med bevaret kredsløb er førstevalget adrenalin i musklen midt på lårets forreste yderside. Vent ikke på en veneadgang. Adrenalin direkte i en vene kan her give farlige rytmeforstyrrelser og kræver specialistbehandling.",
+      "Salbutamol kan supplere ved fortsat bronkospasme. Det behandler hverken blodtryksfaldet eller hævelsen i den øvre luftvej."
+    ]
+  },
+  "pharm-adrenaline/pharm-epi-review": {
+    "sourceSha256": "3b210aac49643976f7ddd7107c528d1ff46625b80c0863a270d1e6bc46391fb5",
+    "parts": [
+      null,
+      "Efter adrenalin stiger pulsen. Det kan skyldes både medicinen og den fortsatte reaktion.",
+      "Lyt til stemmen og vejrtrækningen igen. Følg blodtryk, puls, iltmætning og bevidsthed. Ved fortsat truet luftvej, vejrtrækning eller kredsløb kan det være nødvendigt at gentage adrenalin i musklen efter lokal instruks. Selv ved bedring skal patienten på sygehus."
+    ]
+  },
+  "pharm-adrenaline/pharm-epi-arrest": {
+    "sourceSha256": "b7f65e37a8a6d4b2f25d682b0a030c2740724656033a19440ab7bd0558256c10",
+    "parts": [
+      "Hvis patienten får hjertestop, ændrer behandlingen sig.",
+      "Start straks hjerte-lunge-redning. Medicin må ikke forsinke kompressioner eller defibrillering. Følg hjertestopalgoritmen. Tidspunktet for adrenalin afhænger af hjerterytmen.",
+      "Optagelse fra en muskel er nu upålidelig. Ved avanceret genoplivning af voksne forsøger man først at få en veneadgang. Lykkes det ikke hurtigt, kan man bruge en intraossøs adgang. Adrenalin kan øge det tryk, der driver blod gennem kranspulsårerne under kompressionerne."
+    ]
+  },
+  "pharm-adrenaline/pharm-epi-check": {
+    "sourceSha256": "13d5279aacd85706425e81fd7aa36855e712435d2dc5072727f8bf7d46f69b55",
+    "parts": [
+      null,
+      "En vågen voksen med anafylaksi har lavt blodtryk. Hvilket lægemiddel har førsteprioritet?"
+    ]
+  },
+  "pharm-adrenaline/theory-pharm-epi-receptors": {
+    "sourceSha256": "903eb3d2e7c60e7787e80108757b8d91fbbdcba5bb854a041b1ff62be477e679",
+    "parts": [
+      "Par hver receptor med en virkning af adrenalin."
+    ]
+  },
+  "pharm-adrenaline/theory-pharm-epi-voice": {
+    "sourceSha256": "a7fa86103b58d3060842aaaf770ef4838a887febd9793b016e87cf51ff94605a",
+    "parts": [
+      "Patienten er stadig hæs. Hvor sidder stemmelæberne?"
+    ]
+  },
+  "pharm-adrenaline/theory-pharm-epi-reassess": {
+    "sourceSha256": "3a960c1fec197e349c7759bcc0ace3fca30ba7449a021179a1c71a9e91b63022",
+    "parts": [
+      "Pulsen er steget efter adrenalin. Hvilke to fund tyder på fortsat fare?"
+    ]
+  },
+  "pharm-adrenaline/theory-pharm-epi-oral": {
+    "sourceSha256": "f9957d03313e5acf5199f8a3585d34d0b2506391592209f8d286b8d13fc7ce82",
+    "parts": [
+      "En voksen med anafylaksi får hjertestop. Forklar din makker, hvad der skifter, og hvorfor."
+    ]
+  },
+  "pharm-inhalers/pharm-inhaler-duration": {
+    "sourceSha256": "41993f6823e738ee621f92e709b58a0b81426dc13d946921ea3310b0388d278f",
+    "parts": [
+      null,
+      "En patient med astma har taget flere pust inden ankomsten. Spørg, hvilken inhalator patienten brugte, hvor mange pust, hvornår og med hvilken effekt.",
+      "Salbutamol er en korttidsvirkende beta to-agonist, ofte forkortet saba. Formoterol og salmeterol er langtidsvirkende beta to-agonister, ofte forkortet laba. Kort og lang beskriver, hvor længe virkningen holder."
+    ]
+  },
+  "pharm-inhalers/pharm-inhaler-onset": {
+    "sourceSha256": "f6a105197a6d138a1cbdc31be2871a6b339e95115798ed6469907a6df33b60ee",
+    "parts": [
+      "Lang virkningsvarighed er ikke det samme som langsom indsættende virkning.",
+      "Både salbutamol og formoterol kan hurtigt afslappe musklerne i bronkierne. Formoterol virker i længere tid. Salmeterol bruges til vedligeholdelse og egner sig ikke til at lindre et akut anfald.",
+      "Ved astma skal en langtidsvirkende beta to-agonist altid kombineres med inhalationssteroid. Unge og voksne, der kun bruger en korttidsvirkende beta to-agonist mod deres astma, har øget risiko for nye anfald. Spørg også til den forebyggende behandling."
+    ]
+  },
+  "pharm-inhalers/pharm-inhaler-combination": {
+    "sourceSha256": "c53097c985e619f4390df2db5aadd69fb5529743e53bd43dfc4dcef464d5d128",
+    "parts": [
+      null,
+      "På medicinlisten står der både formoterol og budesonid, men patienten viser dig kun én inhalator. Hvad bidrager de to stoffer med? Formoterol virker længe, men kan også hurtigt få musklerne omkring bronkierne til at slappe af via beta to.",
+      "Budesonid dæmper inflammationen over tid. Ved astma kan visse kombinationer og styrker være ordineret både fast og ved behov. Spørg patienten, hvad der står i behandlingsplanen."
+    ]
+  },
+  "pharm-inhalers/pharm-inhaler-ipratropium": {
+    "sourceSha256": "acb8a348fea778702c2da10a21ef7a0ead1453913fbc93179fce643ef5291c10",
+    "parts": [
+      null,
+      "Ipratropium er en korttidsvirkende muskarinantagonist, ofte forkortet sama. Det dæmper signalet fra acetylkolin, som får musklerne i bronkierne til at trække sig sammen. Tiotropium virker længere og bruges til vedligeholdelsesbehandling ved kronisk obstruktiv lungesygdom, også kaldet kol.",
+      "Ved et svært astmaanfald eller akut forværring af kol kan du møde både salbutamol og ipratropium.",
+      "Ventoline indeholder salbutamol og Atrovent indeholder ipratropium. Combivent til forstøver indeholder begge stoffer."
+    ]
+  },
+  "pharm-inhalers/pharm-inhaler-response": {
+    "sourceSha256": "cf06d411fb9f27fb5ac7a9490ff534fd091677fffb26a98e6bd61aaf4af2f337",
+    "parts": [
+      null,
+      "En patient ryster på hænderne efter gentagne inhalationer med salbutamol. Pulsen er hurtig. Begge dele kan være bivirkninger.",
+      "Hurtig puls kan også skyldes et svært anfald. Kan patienten tale i længere sætninger? Er vejrtrækningen lettere? Følg også respirationsfrekvens, iltmætning og bevidsthed."
+    ]
+  },
+  "pharm-inhalers/pharm-inhaler-check": {
+    "sourceSha256": "f309805257907cc6264792f1a5b0e9785897e8b229a69a891695a28e56d37ea5",
+    "parts": [
+      null,
+      "Placér hvert stof i den rigtige gruppe."
+    ]
+  },
+  "pharm-inhalers/theory-pharm-inhaler-plan": {
+    "sourceSha256": "59fd0ae1d9881101894efde89c4c6540c60e03e03d1570a4a38bcd7d5bc8ece3",
+    "parts": [
+      "En voksen med astma bruger budesonid og formoterol efter behov. Hvad kan forklare planen?"
+    ]
+  },
+  "pharm-inhalers/theory-pharm-inhaler-pair": {
+    "sourceSha256": "60b7ffaf54023a91ab268739ca4622bcec2126888deca8ef6b10f90aaecc34e1",
+    "parts": [
+      "Par stoffet med virkningen."
+    ]
+  },
+  "pharm-inhalers/theory-pharm-inhaler-observe": {
+    "sourceSha256": "cb828f4103c2f3f08adc5bff882bcba2ccf535846c29fef480a37be3a0be17a6",
+    "parts": [
+      "Hvilke to fund efter salbutamol taler bedst for, at vejrtrækningen er blevet lettere?"
+    ]
+  },
+  "pharm-inhalers/theory-pharm-inhaler-oral": {
+    "sourceSha256": "0863a6b9531d9ce903254956a3c665664f9b12deed29c226fbc47c65ef814b21",
+    "parts": [
+      "En patient med kol spørger, hvad Combivent indeholder, og hvorfor der er to stoffer i én beholder. Svar med almindelige ord."
+    ]
+  },
+  "pharm-methylprednisolone/pharm-steroid-name": {
+    "sourceSha256": "c9cb8de2f7bf9034ab5cd81900d97c9e668d4dd4319271196032827571db853b",
+    "parts": [
+      null,
+      "Solu-Medrol er et handelsnavn. Det aktive stof er methylprednisolon, et glukokortikoid, som dæmper inflammation.",
+      "Ved et svært akut astmaanfald kan systemisk steroid indgå tidligt i behandlingen efter lokal instruks. Det når ud i kroppen via blodet. Inhalationssteroid virker især lokalt i luftvejene."
+    ]
+  },
+  "pharm-methylprednisolone/pharm-steroid-cell": {
+    "sourceSha256": "37613fa773ee2e503e024a9f9f98e217165ea298eb985faa542545ac7363dc6e",
+    "parts": [
+      "Vi følger steroidets vej ind i cellen.",
+      "Følg methylprednisolon ind gennem cellemembranen.",
+      "Inde i cellen binder det sig til en glukokortikoidreceptor.",
+      "I cellekernen kan stoffet og receptoren sammen ændre, hvilke gener cellen aflæser. Cellen kan så danne færre af de signalstoffer, der fremmer inflammation."
+    ]
+  },
+  "pharm-methylprednisolone/pharm-steroid-time": {
+    "sourceSha256": "50af677f7f73a1160b0b6db729c306410e6e27397c6cc776e172fdf140851108",
+    "parts": [
+      null,
+      "En patient har inhaleret salbutamol og fået methylprednisolon i en vene. Efter få minutter kan patienten igen tale i sætninger.",
+      "Den hurtige bedring passer bedst med salbutamol.",
+      "Steroidets kliniske effekt ved et astmaanfald udvikler sig typisk over flere timer, selv når medicinen gives direkte i blodet. Derfor starter man steroidbehandlingen tidligt uden at forsinke den bronkieudvidende behandling."
+    ]
+  },
+  "pharm-methylprednisolone/pharm-steroid-worse": {
+    "sourceSha256": "5f2939454eb5a5fb6573d5085348944c39326e290f4b7c70959ac744b7bbc538",
+    "parts": [
+      null,
+      "En anden patient piber mindre efter behandling, men bliver døsig. Du hører næsten ingen luftbevægelse over lungerne.",
+      "Der kan passere så lidt luft, at pibelydene forsvinder. Revurdér straks luftvej, ventilation og kredsløb. Tilkald hjælp og følg akut instruks uden at vente på steroidets effekt."
+    ]
+  },
+  "pharm-methylprednisolone/pharm-steroid-glucose": {
+    "sourceSha256": "0428d9d3457c8aa66570a3ad94daf359210d45f548a36a6a5dcafa7449d900e8",
+    "parts": [
+      "Steroidbehandling kan også påvirke blodsukkeret.",
+      "Spørg, om patienten allerede er i behandling med binyrebarkhormon, for eksempel prednisolontabletter. Systemiske glukokortikoider kan øge leverens dannelse af glukose og gøre vævene mindre følsomme for insulin.",
+      "Blodsukkeret kan derfor stige. Fortæl ved overleveringen, hvad patienten har fået, hvornår, og hvilke blodsukkerværdier I eventuelt har målt."
+    ]
+  },
+  "pharm-methylprednisolone/pharm-steroid-check": {
+    "sourceSha256": "4fbb1005ee7b5f1fe6860b226ff081767bdeec92d8b11ecbf12920e81d8011af",
+    "parts": [
+      null,
+      "Sæt trinene i rækkefølge fra stoffet uden for cellen."
+    ]
+  },
+  "pharm-methylprednisolone/theory-pharm-steroid-name": {
+    "sourceSha256": "4cd7d64663a863e41444aec82fc88b8da135452cbcb4e25e76183a75d8422ad7",
+    "parts": [
+      "Hvilket aktivt stof indeholder Solu-Medrol?"
+    ]
+  },
+  "pharm-methylprednisolone/theory-pharm-steroid-danger": {
+    "sourceSha256": "0be4e57a8d8323c6ec35de7f63a4e5b7a917f076cae4e554d0632997d6cb1464",
+    "parts": [
+      "Pibelydene forsvinder, men patienten bliver døsig efter behandling. Hvad vejer tungest?"
+    ]
+  },
+  "pharm-methylprednisolone/theory-pharm-steroid-glucose": {
+    "sourceSha256": "2233e6fc45140f0e16335338f8b8ad3130ebbbec10655724b63bbb8f905cccdf",
+    "parts": [
+      "Hvad kan få blodsukkeret til at stige under steroidbehandling? Vælg to."
+    ]
+  },
+  "pharm-methylprednisolone/theory-pharm-steroid-oral": {
+    "sourceSha256": "a9bbfca403c12210af027dfb589ea9c8d953c5138f020fb40dc683b7c81e61b8",
+    "parts": [
+      "Patienten spørger, hvorfor både salbutamol og Solu-Medrol er relevante ved et svært astmaanfald. Forklar forskellen."
+    ]
+  },
+  "pharm-platelet-therapy/pharm-platelet-stent": {
+    "sourceSha256": "bf51ac3b9b0c9c3cfa5ddaf05fc0d905734b39d35a2ab54e28add9e4e4e6d969",
+    "parts": [
+      null,
+      "En stent holder Jens’ kranspulsåre åben. Nu tager han clopidogrel og Hjertemagnyl, som indeholder acetylsalicylsyre, også kaldet A S A. Begge hæmmer blodpladerne. Det kan forebygge en blodprop i stenten, men øger risikoen for blødning.",
+      "A S A kan også indgå tidligt ved mistanke om akut koronart syndrom. Frisk blødning fra mave eller tarm og tidligere astmaanfald udløst af A S A er kontraindikationer. Følg lokal instruks."
+    ]
+  },
+  "pharm-platelet-therapy/pharm-platelet-signals": {
+    "sourceSha256": "c24fd01f6febb66274cc1676d262f406b575a59ef4f34b33c6d4bc232905ca3f",
+    "parts": [
+      null,
+      "Når blodplader klumper sammen, kaldes det aggregation. Acetylsalicylsyre hæmmer et enzym i blodpladen, så den danner mindre tromboxan. Det svækker et af signalerne til at klumpe sammen.",
+      "Et andet signal kommer fra adenosindifosfat, forkortet A D P. Leveren omdanner clopidogrel til et stof, der blokerer blodpladens P to Y tolv-receptor. Ticagrelor blokerer receptoren direkte. Begge dæmper svaret på adenosindifosfat."
+    ]
+  },
+  "pharm-platelet-therapy/pharm-platelet-fibrin": {
+    "sourceSha256": "762d548933f3074bd7cb658e059af93040d6e779beddd378e420693b93482d46",
+    "parts": [
+      null,
+      "Find først blodpladen. Clopidogrel dæmper blodpladens svar på signalstoffet adenosindifosfat. Men hvad sker der, hvis vi i stedet påvirker dannelsen af fibrin?",
+      "Se på trådene mellem blodcellerne. Direkte orale antikoagulantia, også kaldet doak, kan mindske dannelsen af fibrin. Apixaban og rivaroxaban hæmmer den aktiverede faktor ti. Dabigatran hæmmer trombin direkte. De her midler kan blandt andet forebygge blodpropper hos patienter med atrieflimren."
+    ]
+  },
+  "pharm-platelet-therapy/pharm-platelet-check": {
+    "sourceSha256": "a74342132be2c08cfa6e2831785727802e5795e487c6f89ac1b0a3cb0ffdadc5",
+    "parts": [
+      null,
+      "Jens tager Hjertemagnyl og clopidogrel efter sin stentbehandling. Hvorfor begge dele?"
+    ]
+  },
+  "pharm-platelet-therapy/pharm-platelet-bleed": {
+    "sourceSha256": "23aee95c813f20db249f12f397e4fa7ca7812c15111c8f86d07195bb91115411",
+    "parts": [
+      null,
+      "Jens fortæller, at hans afføring er sort og tjæreagtig. Nu kaster han blod op. Det giver mistanke om blødning fra den øvre del af mave-tarm-kanalen.",
+      "Han bliver bleg og klam, og pulsen stiger. Revurdér straks A B C D E, og tilkald hjælp efter lokal instruks. Hold især øje med luftvejen, kredsløbet og kontakten med Jens."
+    ]
+  },
+  "pharm-platelet-therapy/pharm-platelet-report": {
+    "sourceSha256": "f8c3d9f23ae5241c29bdc5dd62ea0cba48bd909c1b83ed87ed7d21a8018ffe3e",
+    "parts": [
+      "Lad os samle de vigtige oplysninger til overleveringen.",
+      "Meld straks om blodigt opkast, sort afføring, bleg og klam hud og stigende puls. Oplys også det målte blodtryk og Jens’ bevidsthedsniveau.",
+      "Bed din makker afklare, hvornår Jens fik sin stent. Spørg til al blodfortyndende medicin, også de direkte orale antikoagulantia. Meld navn, dosis og sidste indtag for hvert præparat. Sig, hvad der stadig er usikkert."
+    ]
+  },
+  "pharm-platelet-therapy/theory-pharm-platelet-class": {
+    "sourceSha256": "a83b32d98c9dd3d191d5c2135c73a824a4e9f33d5a66005e0df29ac217c52562",
+    "parts": [
+      "Hvilken gruppe tilhører hvert stof?"
+    ]
+  },
+  "pharm-platelet-therapy/theory-pharm-platelet-match": {
+    "sourceSha256": "ab621474ebefe7fa9aa00939e58cb1f17ba11f43357eae070ef47a2b1c7042dd",
+    "parts": [
+      "Forbind lægemidlet med dets virkning."
+    ]
+  },
+  "pharm-platelet-therapy/theory-pharm-platelet-alarm": {
+    "sourceSha256": "1a9202255c2a0b9e6c99ec90beca13b8f7aed4084d5a25e4db1d5dff075c9d39",
+    "parts": [
+      "Jens har kastet blod op. Hvilke to ændringer tyder på tiltagende kredsløbspåvirkning?"
+    ]
+  },
+  "pharm-platelet-therapy/theory-pharm-platelet-oral": {
+    "sourceSha256": "d6d194b5c8f26a70d6a140d0cd1b28a4ecb9dac7257cc88df74ff095b6e96142",
+    "parts": [
+      "En patient med sort, tjæreagtig afføring bliver sløv. Der står apixaban og clopidogrel på listen. Giv en kort melding."
+    ]
+  },
+  "pharm-nitrates/pharm-nitrate-angina": {
+    "sourceSha256": "9a419f55940d457e52195d23c7693dd253e4ee9a5401c378c685f1acddcfee5a",
+    "parts": [
+      null,
+      "Ved angina pectoris får hjertemusklen for lidt ilt i forhold til sit behov. Nitroglycerin som spray under tungen kan hurtigt lindre trykken i brystet. Stoffet hedder også glyceryltrinitrat.",
+      "På medicinlisten kan der også stå isosorbidmononitrat. Det er et nitrat til at forebygge anfald. Spørg, hvilket middel patienten har brugt, og hvornår."
+    ]
+  },
+  "pharm-nitrates/pharm-nitrate-return": {
+    "sourceSha256": "5accc3dcc41448c64dad84c7ebd99593824c51a323f675cf8ba957c08c7dfded",
+    "parts": [
+      null,
+      "Nitroglycerin får den glatte muskulatur i karvæggen til at slappe af. Især venerne udvider sig. Nu kan de rumme mere blod, så der kommer mindre blod tilbage til højre forkammer gennem hulvenerne.",
+      "Følg blodet gennem lungerne og videre til venstre forkammer. Nu fyldes venstre hjertekammer også mindre.",
+      "Når ventriklen fyldes mindre, kan spændingen i væggen falde. Det kan nedsætte hjertemusklens behov for ilt. Det kan lindre angina."
+    ]
+  },
+  "pharm-nitrates/pharm-nitrate-signal": {
+    "sourceSha256": "e74ec098b2801d8f253d140f1ae77e27d383d473ccbca9dcf53ab5be73513462",
+    "parts": [
+      null,
+      "Nitroglycerin virker via nitrogenmonoxid. Signalet øger mængden af cyklisk guanosinmonofosfat i muskelcellerne, så karrene udvider sig.",
+      "Sildenafil og tadalafil hæmmer enzymet fosfodiesterase type fem, som nedbryder cyklisk guanosinmonofosfat. Sammen med nitrater kan de derfor give et farligt blodtryksfald. Kombinationen er kontraindiceret. Nitrater må heller ikke kombineres med riociguat."
+    ]
+  },
+  "pharm-nitrates/pharm-nitrate-check": {
+    "sourceSha256": "40860c96422b96fa4ad595cac4fa6106b9f49bdd31343c47e81740617f3d9aec",
+    "parts": [
+      null,
+      "En patient med brystsmerter tog tadalafil mod forstørret prostata i morges. Blodtrykket er normalt. Hvad betyder det for nitroglycerin?"
+    ]
+  },
+  "pharm-nitrates/pharm-nitrate-safety": {
+    "sourceSha256": "c61ac013a30bac0c90c722e244e46794d1558b23ce57db7d02ca7581435f916b",
+    "parts": [
+      null,
+      "Spørg diskret, hvad patienten har taget og hvornår. Sildenafil og tadalafil bruges mod rejsningsproblemer og ved pulmonal arteriel hypertension. Tadalafil bruges også ved godartet forstørrelse af prostata.",
+      "Undlad nitrat ved nylig brug af hæmmere af fosfodiesterase type fem, lavt blodtryk, meget langsom eller meget hurtig puls, mistanke om infarkt i højre ventrikel eller kendt svær aortastenose. Følg lokal instruks."
+    ]
+  },
+  "pharm-nitrates/pharm-nitrate-trend": {
+    "sourceSha256": "80bbd3b573718ec849c938addb803d0dfbeda96b4a0ed1b7de80070158d2c38b",
+    "parts": [
+      null,
+      "Lise fik trykken i brystet i hvile. Efter sin egen nitrospray har hun mindre ondt, men bliver svimmel. Mål blodtrykket igen, og revurdér A B C D E. Trykket kan være faldet.",
+      "Lindring afgør ikke, om Lise har akut koronart syndrom. Fortsæt den akutte vurdering med tolvaflednings-E K G og overvågning. Meld ændringer i smerter og kredsløb."
+    ]
+  },
+  "pharm-nitrates/theory-pharm-nitrate-order": {
+    "sourceSha256": "2ff5bd0a1314211d331b00e806b21a2db717100b9e6a7da0702d0abc4e870d48",
+    "parts": [
+      "Sæt virkningerne i rækkefølge fra venen til hjertemusklens iltbehov."
+    ]
+  },
+  "pharm-nitrates/theory-pharm-nitrate-flags": {
+    "sourceSha256": "1a96540c52ab0ee017a203a330d0fd294dc851f70ca4caca81366f477ffed702",
+    "parts": [
+      "Hvilke to fund taler hver for sig imod nitrat ved mistanke om akut koronart syndrom?"
+    ]
+  },
+  "pharm-nitrates/theory-pharm-nitrate-relief": {
+    "sourceSha256": "b9ef3ad69e4a2dea54f6c1c8e3dee635fdc5362cbf22d13eb25d176796d30063",
+    "parts": [
+      "Brystsmerterne er væk efter nitrospray. Hvad kan du slutte ud fra lindringen alene?"
+    ]
+  },
+  "pharm-nitrates/theory-pharm-nitrate-oral": {
+    "sourceSha256": "e648eb906207525ffe02b6681661b4802224fc5e8fc481e4a124a19fa2c47967",
+    "parts": [
+      "En patient bliver svimmel efter nitrospray og fortæller nu om sildenafil samme morgen. Forklar risikoen og din revurdering."
+    ]
+  },
+  "pharm-glucose-glucagon/pharm-glucose-swallow": {
+    "sourceSha256": "4d73d0915addeea61a18786e9ab826686d539b2a2cc15308ecc1db9554f24023",
+    "parts": [
+      null,
+      "En patient med diabetes er svær at vække. Blodsukkeret er lavt. En pårørende står klar med et glas juice. Giv intet gennem munden, før patienten er vågen og kan synke sikkert. Juicen kan ende i luftvejene.",
+      "Foretag en systematisk A B C D E-vurdering, og behandl de problemer, du finder. Svær hypoglykæmi kræver straks behandling efter lokal instruks. Mulighederne omfatter glukose i en vene eller glukagon i en muskel."
+    ]
+  },
+  "pharm-glucose-glucagon/pharm-glucose-stores": {
+    "sourceSha256": "be0912d53e3e52bc4573cd718b0d70d9fc871825a7ad4243ad99e577253d25dd",
+    "parts": [
+      null,
+      "Når en patient med lavt blodsukker er vågen og kan synke sikkert, kan druesukker optages fra tarmen. Her tilfører vi glukose udefra.",
+      "Glukagon er et hormon, der aktiverer receptorer på levercellerne. Det får leveren til at nedbryde glykogen og frigive glukose. Efter langvarig faste kan der være så lidt glykogen tilbage, at glukagon næsten ingen effekt har. Spørg, hvornår patienten sidst har spist."
+    ]
+  },
+  "pharm-glucose-glucagon/pharm-glucose-check": {
+    "sourceSha256": "9d7882ceaad7de38ff148b7642a9210d1e22422601c73d98e7977684e18101b8",
+    "parts": [
+      "Patienten er stadig svær at vække.",
+      "Blodsukkeret er stadig lavt efter glukagon. Hvad kan svække virkningen?"
+    ]
+  },
+  "pharm-glucose-glucagon/pharm-glucose-vein": {
+    "sourceSha256": "b3f742f8ad3b9193272c4d7c524774506490532494e34509a284f92f70a6acfb",
+    "parts": [
+      null,
+      "Intravenøs glukose kommer direkte ind i blodbanen og virker uafhængigt af leverens glykogenlager.",
+      "Hold øje med indstiksstedet. Smerte eller hævelse kan betyde, at væsken løber ud i vævet. Koncentreret glukose kan give vævsskade. Stop indgiften gennem den mistænkte adgang og følg lokal instruks."
+    ]
+  },
+  "pharm-glucose-glucagon/pharm-glucose-response": {
+    "sourceSha256": "4941c8551069476573f646d254a6a014550cd271d4f218b1d1d9f3ef934e011e",
+    "parts": [
+      null,
+      "Glukagon kan give kvalme og opkast. Beskyt luftvejen. Mål blodsukkeret igen og revurdér bevidstheden. Er patienten fortsat svær at vække trods normalt blodsukker? Gentag A B C D E, søg andre årsager og sørg for akut vurdering på sygehus.",
+      "Blodsukkeret kan falde igen. Når patienten er vågen og kan synke sikkert, kan kulhydrater efter glukagon hjælpe med at genopbygge leverens lager. Spørg til diabetesmedicinen. Hypoglykæmi på grund af et sulfonylurinstof som gliclazid kan vare længe og kræver indlæggelse, selv ved kortvarig bedring."
+    ]
+  },
+  "pharm-glucose-glucagon/theory-pharm-glucose-organ": {
+    "sourceSha256": "f87e0528b070634ee9b71182e66d57dd8764914bee0704d2873ba5feb9947fda",
+    "parts": [
+      "Hvor skal der være glykogen, for at glukagon kan hæve blodsukkeret effektivt?"
+    ]
+  },
+  "pharm-glucose-glucagon/theory-pharm-glucose-swelling": {
+    "sourceSha256": "a93aea13ef21c75da4dbdb1d294d01bc3b8e4de47b10a3585cc3bd9c2fd46199",
+    "parts": [
+      "Der opstår hævelse omkring venekateteret under indgift af glukose. Hvad gør du først?"
+    ]
+  },
+  "pharm-glucose-glucagon/theory-pharm-glucose-vomit": {
+    "sourceSha256": "ad3430e65f9c26d507bfd993f033b73194b5d8541884d0026bdef2d34d15b4df",
+    "parts": [
+      "Efter glukagon kaster en sløv patient op. Vælg to sikre handlinger."
+    ]
+  },
+  "pharm-glucose-glucagon/theory-pharm-glucose-oral": {
+    "sourceSha256": "be501c47d094b602f01c9d5ed957c93c94687c48608da0bbcbab8b56a701026e",
+    "parts": [
+      "Blodsukkeret er normalt efter behandling. Patienten er stadig svær at vække. Overlevér kort til din makker."
+    ]
+  },
+  "pharm-thiamin/pharm-thiamin-risk": {
+    "sourceSha256": "6f4574e98e11db08e074b702ad6ef7091c860b81b45d9d6811387102a484b0a3",
+    "parts": [
+      null,
+      "Efter en fedmeoperation har en patient kastet op i flere uger. Nu fortæller familien, at han virker forvirret og går usikkert.",
+      "Spørg, hvor meget mad han har kunnet holde i sig. Kroppen har små lagre af thiamin, også kaldet vitamin B et. Langvarig opkast, underernæring og et stort alkoholforbrug over tid kan hver især øge risikoen for mangel."
+    ]
+  },
+  "pharm-thiamin/pharm-thiamin-energy": {
+    "sourceSha256": "e59244e4e963dac431121ce2bd83825120e47d9cc5345ddbee29d49aa063f125",
+    "parts": [
+      null,
+      "Nerveceller bruger blandt andet glukose som energikilde. Inde i mitokondrierne har flere enzymer brug for den aktive form af thiamin for at omsætte næringsstoffer til energi.",
+      "Ved svær mangel kan energiomsætningen i hjernen svigte. Et af de områder, der kan tage skade, er thalamus. Risikoen kan være til stede, selv om blodsukkeret er normalt."
+    ]
+  },
+  "pharm-thiamin/pharm-thiamin-signs": {
+    "sourceSha256": "526337bd9e2f402dce279254f6222ae9a0fb2f085ae266e45fefa6e32f8e0c63",
+    "parts": [
+      null,
+      "Wernickes encefalopati er en akut påvirkning af hjernen ved thiaminmangel. Vær opmærksom på ny forvirring, usikker gang og unormale øjenbevægelser. Patienten kan opleve dobbeltsyn.",
+      "De tre tegn behøver ikke alle at være til stede. Ved mistanke er der brug for akut indlæggelse. Fortsæt samtidig vurderingen af andre årsager til symptomerne."
+    ]
+  },
+  "pharm-thiamin/pharm-thiamin-check": {
+    "sourceSha256": "145ee6fcea2219129b6476cd50e5877d8813f12ce0ffc151def4375ef50feed7",
+    "parts": [
+      null,
+      "Patienten er konfus og usikker på benene. Hvad betyder de normale øjenbevægelser?"
+    ]
+  },
+  "pharm-thiamin/pharm-thiamin-injection": {
+    "sourceSha256": "79f3b95ae427e4f0b154bce98348e877b401ea12cc69764b4e040252aceb5854",
+    "parts": [
+      null,
+      "Meld straks mistanke om Wernickes encefalopati. Det haster med at erstatte det manglende vitamin. Optagelsen fra tarmen kan være nedsat. Derfor indledes behandlingen med en injektion af thiamin.",
+      "Ny åndenød eller blodtryksfald under eller efter indgift kan være tegn på en alvorlig overfølsomhedsreaktion. Tilkald hjælp og reagér straks efter lokal instruks."
+    ]
+  },
+  "pharm-thiamin/pharm-thiamin-urgent": {
+    "sourceSha256": "3ba52552f30602e7848e9eef8b12af5bcd08056356a664f943eacd1409324f24",
+    "parts": [
+      null,
+      "Ved svær hypoglykæmi må ventetid på thiamin ikke forsinke akut behandling af det lave blodsukker. Thiamin kan ikke i sig selv rette hypoglykæmien.",
+      "Meld samtidig mistanken om Wernickes encefalopati. Der er også brug for hurtig thiaminbehandling. Følg lokal instruks for rækkefølgen og søg straks lægelig støtte ved tvivl. Revurdér A B C D E og mål blodsukkeret igen."
+    ]
+  },
+  "pharm-thiamin/theory-pharm-thiamin-risk": {
+    "sourceSha256": "6180e40c9b0c0359943f54b79887305995a778b6b68cefd5ae2d0c57c3ca7db9",
+    "parts": [
+      "Hvilke to oplysninger øger risikoen for thiaminmangel?"
+    ]
+  },
+  "pharm-thiamin/theory-pharm-thiamin-match": {
+    "sourceSha256": "1546f478ab96596e5799daa39d965083d291deb0c19f9ce7e67836d2d558b9e0",
+    "parts": [
+      "Par hvert stof med dets rolle."
+    ]
+  },
+  "pharm-thiamin/theory-pharm-thiamin-route": {
+    "sourceSha256": "880bdd37a8bd42d0ec291e1dc99ba59be0e0ba94e8eec30f24a5e4d4d420419f",
+    "parts": [
+      "Hvorfor foretrækkes injektion frem for tabletter i starten ved mistanke om Wernicke?"
+    ]
+  },
+  "pharm-thiamin/theory-pharm-thiamin-oral": {
+    "sourceSha256": "3dd02ee756587bbd0918d444040f68249a8c43086bca90a8f4d5aef22f842b75",
+    "parts": [
+      "Efter flere ugers opkast er en patient konfus og går usikkert. Blodsukkeret er meget lavt. Hvad melder du til lægen?"
+    ]
+  },
+  "pharm-crystalloids/pharm-fluid-bag": {
+    "sourceSha256": "0525589d6eb0e52277ac23ebc736f44341aa637e916b60b18a7b72f9294f1a16",
+    "parts": [
+      null,
+      "Se på infusionsposen. Du kan ikke se på en klar væske, hvilke salte den indeholder. Læs etiketten. Isotonisk saltvand indeholder natriumklorid i vand. Ringer-acetat indeholder flere forskellige salte. Sammensætningen minder mere om den, du finder i blodplasma. Begge væsker er krystalloider.",
+      "Husk, at væske er et lægemiddel. Store mængder isotonisk saltvand kan øge indholdet af klorid i blodet og bidrage til metabolisk acidose. Afklar valg af væske, mængde og hastighed efter lokal instruks."
+    ]
+  },
+  "pharm-crystalloids/pharm-fluid-distribution": {
+    "sourceSha256": "32e7bfaea20913be652ae3f9e4683296e826cc59b21e9ab2fad9d9081716d5ac",
+    "parts": [
+      "Men hvor bliver væsken af, når den er givet?",
+      "Ved hypovolæmi er der for lidt væske i kredsløbet. En infusion kan øge blodvolumen. Her i huden ser du et af de små blodkar.",
+      "Noget af væsken passerer gennem karvæggen og ud mellem cellerne i vævet. Ved hypovolæmi bliver en større del i blodbanen end ved normalt blodvolumen."
+    ]
+  },
+  "pharm-crystalloids/pharm-fluid-loss": {
+    "sourceSha256": "3f402feeda9ba7721ef7ca92aa3868ffc91d651e9e108e272e532ff7051476a4",
+    "parts": [
+      null,
+      "En voksen har mistet blod ved en ulykke. Efter en infusion stiger blodtrykket. Er problemet løst?",
+      "Med blodet mister patienten også røde blodlegemer, der transporterer ilt. Dem får patienten ikke tilbage med saltvand. Blødningen kan fortsætte, selv om trykket stiger. Prioritér blødningskontrol, og følg hud, kontakt, puls og blodtryk."
+    ]
+  },
+  "pharm-crystalloids/pharm-fluid-check": {
+    "sourceSha256": "7eb2d80f72035dc6fdd099a9f55aa4024e58e3817b6835c675c8187cf6a24315",
+    "parts": [
+      null,
+      "Blodtrykket stiger efter saltvand, men patienten er stadig kold og omtåget. Hvad kan du slutte?"
+    ]
+  },
+  "pharm-crystalloids/pharm-fluid-reassess": {
+    "sourceSha256": "21c03b92b572afb6308d2f09e44ecbb0f0bdfc57a573485a134f99de7d97579b",
+    "parts": [
+      null,
+      "En patient får pludselig svært ved at trække vejret under en infusion. Se på lungeblæren, som også kaldes en alveole.",
+      "Ved lungeødem kan der komme væske ind i alveolerne. Så bliver det sværere at ilte blodet. For meget væske er én mulig årsag, men åndenøden kan også skyldes noget andet.",
+      "Revurdér straks patienten efter A B C D E, tilkald hjælp og afklar den videre behandling efter lokal instruks. Meld, hvilken væske der er løbet ind, hvor meget og over hvor lang tid. Fortæl også, hvordan patientens tilstand har ændret sig."
+    ]
+  },
+  "pharm-crystalloids/theory-pharm-fluid-pair": {
+    "sourceSha256": "c84cad7d33d85082ea978feaf2f6e22f0b308e9f5749bbb9d9963d8eec48b3ae",
+    "parts": [
+      "Hvad passer bedst sammen?"
+    ]
+  },
+  "pharm-crystalloids/theory-pharm-fluid-volume": {
+    "sourceSha256": "739bc5fa7deb8e1d9ffdc333d12f3144ddab02e8b6120fe533377976bb849c6d",
+    "parts": [
+      "En øvelsespumpe leverer to hundrede og fyrre milliliter i timen i femten minutter. Hvor mange milliliter er løbet ind?"
+    ]
+  },
+  "pharm-crystalloids/theory-pharm-fluid-watch": {
+    "sourceSha256": "85496ae153e220479bc28913c6aea79dfc03d1ee98e1e9cc29b49978f37d02a3",
+    "parts": [
+      "Hvilke to fund under en infusion taler for forværret vejrtrækning?"
+    ]
+  },
+  "pharm-crystalloids/theory-pharm-fluid-oral": {
+    "sourceSha256": "b2d20aabcf0db5aa4565d4b9c5ff73da248fa250f6284194915364f62cbdc158",
+    "parts": [
+      "Din makker siger, at hele den indgivne væskemængde nu er i blodbanen. Forklar, hvorfor regnestykket ikke holder."
+    ]
+  },
+  "gas-sample/gas-slip": {
+    "sourceSha256": "9b6f31be3372f52c9e1d1deb9d2b7460bda1c8baf9cb7d1f5abf8cf1206b79d8",
+    "parts": [
+      "Start altid med at se, hvilken slags prøve du har.",
+      "Der står perifert veneblod. Prøven er taget fra en vene. Det er en venøs blodgas, ofte kaldet en V-gas.",
+      "Du ser først referenceintervallerne. De afhænger af prøvetype, apparat og laboratorium. Svarene kommer frem trin for trin."
+    ]
+  },
+  "gas-sample/gas-first-value": {
+    "sourceSha256": "255cc4771b78dbdcebfb5cf17510176e99ab2b5c6e943db4a65df3cabf933a60",
+    "parts": [
+      null,
+      "Tryk på den række, der viser, hvor surt eller basisk blodet er."
+    ]
+  },
+  "gas-sample/gas-observation": {
+    "sourceSha256": "32a02b656f61480e9c073cc56b48c8e174b93fb9d7ac2b0a0c76225d3f235965",
+    "parts": [
+      "Skeln mellem det, du måler, og det, du tolker.",
+      "Jeg ser en venøs p H på syv komma to to. Det er min observation. Jeg kalder det acidæmi, fordi p H ligger lavt.",
+      "Jeg kan endnu ikke sige, om årsagen især ligger i vejrtrækningen eller i stofskiftet."
+    ]
+  },
+  "gas-sample/gas-limit": {
+    "sourceSha256": "b52b0470e8c05172c25063152cd1571839c259d1d14ec97ccb4bff0b8e17e22d",
+    "parts": [
+      null,
+      "En kollega spørger, om patienten får ilt nok.",
+      "Hvad kan du svare ud fra en venøs blodgas alene?"
+    ]
+  },
+  "gas-method/gas-ph": {
+    "sourceSha256": "b7ce4bda15fbe1793e67ffea094cab6147091cbb1e4badee17c5880a74562f1e",
+    "parts": [
+      null,
+      "p H har ingen enhed. I prøve A er venøs p H syv komma to to. Det ligger under det viste interval for voksne, fra syv komma tre nul til syv komma fire tre. En lav p H kalder vi acidæmi og en høj p H alkalæmi. Selv en p H inden for intervallet kan skjule to forstyrrelser, der trækker i hver sin retning."
+    ]
+  },
+  "gas-method/gas-co2": {
+    "sourceSha256": "f5cd6ae56998bfedc31b2aead790523cf75542fea664830d9f8e7d6813764c07",
+    "parts": [
+      null,
+      "Det tal, der står som p C O to på prøvesvaret, er kuldioxidens partialtryk. Når ventilationen i alveolerne stiger i forhold til kroppens produktion af kuldioxid, falder det arterielle partialtryk. Det trækker p H opad. Den venøse værdi her er fire komma nul kilopascal. Den er lav og forklarer derfor ikke den lave p H. Vi kan ikke aflæse den præcise arterielle værdi på en venøs prøve."
+    ]
+  },
+  "gas-method/gas-base": {
+    "sourceSha256": "8cf65fd3bcbcf176787a496deb34421a2956f955d938a7c405f8b1002da4c187",
+    "parts": [
+      null,
+      "Bikarbonat hjælper med at binde syre. I prøve A er bikarbonat lavt, tolv millimol per liter.",
+      "På næste linje står der B E, som betyder base excess. Her er standard base excess minus seksten millimol per liter. Det viser et underskud af base og peger på et metabolisk bidrag til den lave p H."
+    ]
+  },
+  "gas-method/gas-second-value": {
+    "sourceSha256": "4d794648783a632b5f77ae127f9b096b0d0871bd5648a020daf34e3d53ba4646",
+    "parts": [
+      null,
+      "Du har set, at p H er lav. Tryk på den næste værdi i metoden."
+    ]
+  },
+  "gas-method/gas-sequence": {
+    "sourceSha256": "7a179f1a7b8366a94944069e2aaa6d09f719d8fc48289105d1b2693b0ef7ec3f",
+    "parts": [
+      null,
+      "Du har tjekket prøvearten. Hvad gør du nu?"
+    ]
+  },
+  "gas-patterns/gas-metabolic-acidosis": {
+    "sourceSha256": "100fe964d5976f151f124be12b7d3d4f11fa908c413c4b060e9c29b1f612f16e",
+    "parts": [
+      "Her ser du lav p H sammen med lavt bikarbonat.",
+      "Acidæmi beskriver en lav p H. Acidose er en proces, som trækker p H ned.",
+      "I prøve A trækker det lave bikarbonat p H ned, mens det lave kuldioxidpartialtryk trækker op. Det passer bedst med metabolisk acidose."
+    ]
+  },
+  "gas-patterns/gas-respiratory-acidosis": {
+    "sourceSha256": "4bd6e12b1ddd9c2b3ea7054b9858b88edb9e1659d2f7197a12e5771df5f3fe1c",
+    "parts": [
+      "I den næste prøve er p H lav, men kuldioxidens partialtryk højt.",
+      "I prøve B ligger bikarbonat og base excess i intervallet. Her er det det høje kuldioxidpartialtryk, der passer med den lave p H.",
+      "Det peger mod respiratorisk acidose. Hvordan trækker patienten vejret, og er bevidstheden ændret?"
+    ]
+  },
+  "gas-patterns/gas-respiratory-alkalosis": {
+    "sourceSha256": "fba2136d9a56916845d46044af53dff27d3224fdc7d3f81dd2d399c84d91314a",
+    "parts": [
+      "Nu vender mønsteret om: høj p H og lavt kuldioxidpartialtryk.",
+      "En alkalose er en proces, som trækker p H op. I prøve C er venøs p H syv komma fem nul. Kuldioxidens partialtryk er lavt, tre komma otte kilopascal. Base excess ligger i intervallet. Det passer med respiratorisk alkalose. Prøven alene fortæller os ikke, hvorfor patienten hyperventilerer."
+    ]
+  },
+  "gas-patterns/gas-metabolic-alkalosis": {
+    "sourceSha256": "ab92fab698839b408d97b15da5c13f7b1f3745250bbc2e72c1c312b96d5b7887",
+    "parts": [
+      "Den fjerde prøve har høj p H og højt bikarbonat.",
+      "I prøve D er både bikarbonat og base excess høje. Det passer med metabolisk alkalose.",
+      "Stil det samme spørgsmål ved alle fire prøver. Hvilken ændring trækker p H i den retning, du ser?"
+    ]
+  },
+  "gas-patterns/gas-predict": {
+    "sourceSha256": "f8b6c8ac1824def1feb5d14480de758b090966b6f99ded2e16517976bc6136c0",
+    "parts": [
+      null,
+      "Forestil dig en akut respiratorisk acidose uden metabolisk bidrag eller nævneværdig kompensation.",
+      "Hvor forventer du, at værdierne ligger i dette enkle eksempel?"
+    ]
+  },
+  "gas-compensation/gas-response": {
+    "sourceSha256": "91bd513a82bcdf552306d052d04ef08ce1a2ddc7b7a0af9a4d50d34d3651c236",
+    "parts": [
+      null,
+      "Ved metabolisk acidose kan øget ventilation sænke kuldioxidens partialtryk. Det trækker p H tilbage mod intervallet. Det kaldes respiratorisk kompensation.",
+      "I prøve A passer retningen. Den venøse prøve alene viser ikke, om kompensationen er tilstrækkelig."
+    ]
+  },
+  "gas-compensation/gas-kidneys": {
+    "sourceSha256": "60736652395e433c0ebb2b1358975371dfbb2692877d7cae9f7320c0415550af",
+    "parts": [
+      "Nyrernes kompensation tager længere tid.",
+      "Hvis kuldioxidens partialtryk er højt gennem længere tid, kan nyrerne holde på mere bikarbonat. Det trækker p H op igen.",
+      "I prøve B er kuldioxidens partialtryk højt, mens bikarbonat stadig ligger i intervallet. Spørg til forløbet og tidligere prøver, før du siger noget om varigheden."
+    ]
+  },
+  "gas-compensation/gas-mixed": {
+    "sourceSha256": "ef1ec9a0e8131aedbfcf1c0982aaaf19f8c844978ba92a757646e19b75efadee",
+    "parts": [
+      null,
+      "I prøve E er venøs p H syv komma et tre. Kuldioxidens partialtryk er otte komma et kilopascal. Bikarbonat er tyve millimol per liter og base excess minus ni millimol per liter.",
+      "Hvad passer bedst med prøve E?"
+    ]
+  },
+  "gas-context/gas-lactate": {
+    "sourceSha256": "e2192c84a3a8fd615bdc198c3d833cb9b33c7d75551a80f25196d209394b02da",
+    "parts": [
+      null,
+      "En løber er blevet utilpas lige efter et hårdt løb. p H er i intervallet, men laktat er forhøjet.",
+      "Både kraftigt muskelarbejde og nedsat blodforsyning til vævet kan hæve laktat. Hvordan er kredsløbet nu, og hvordan har løberen det efter hvile?"
+    ]
+  },
+  "gas-context/gas-electrolytes": {
+    "sourceSha256": "834a944d52a134e695771fe9910138b2d679c08f33ec9c10ae67455cdc37c06d",
+    "parts": [
+      null,
+      "I plasmaprøve G er natrium lavt, hundrede og tredive millimol per liter. Spørg til væskebalance, symptomer og tidligere værdier.",
+      "Kalium er forhøjet, fem komma ni millimol per liter. Det kan påvirke hjerterytmen. Vurdér patienten og E K G. Spørg til nyresygdom og medicin, og kontrollér prøvens kvalitet."
+    ]
+  },
+  "gas-context/gas-glucose": {
+    "sourceSha256": "a1ce52eac1a9ea378fc3fd5ac48cb515b645418675186445892961a46a4af23b",
+    "parts": [
+      null,
+      "Patienten er konfus. Hvilken række viser patientens blodsukker? Tryk på den."
+    ]
+  },
+  "gas-context/gas-error": {
+    "sourceSha256": "646bbeb0e41ffee321bc4965dbfc68ca3eadbc7d1c391c09faf78d75d3a87d88",
+    "parts": [
+      "Inden du tolker værdien, får du en besked om prøvens kvalitet.",
+      "Laboratoriet melder hæmolyse i prøve G. Nogle af de røde blodlegemer er gået i stykker. Kalium var fem komma ni millimol per liter.",
+      "Hvad betyder det for tolkningen?"
+    ]
+  },
+  "gas-crp/gas-inflammation": {
+    "sourceSha256": "4b7c7e3c239e1d28f06f3fe52c64e75cabe2aae32f3009c68f3bb372726004d2",
+    "parts": [
+      null,
+      "C R P står for C-reaktivt protein, som vi måler separat i blodet. Ved inflammation, for eksempel efter en vævsskade eller ved en infektion, danner leveren mere af det. Her ser du en særskilt analyse af plasma. Læg mærke til enheden, milligram per liter. C R P indgår ikke i vurderingen af syre-base-balancen."
+    ]
+  },
+  "gas-crp/gas-late": {
+    "sourceSha256": "b7e51711adb10c0a779baab8857894f6892068cde8166e32b7d757ad650ffe0d",
+    "parts": [
+      null,
+      "En patient har hostet og haft feber i tre døgn. Værdien af C R P er otteogtres milligram per liter. Det ligger over laboratoriets grænse og støtter mistanken om inflammation.",
+      "Jeg kan ikke afgøre ud fra værdien alene, om årsagen er bakterier. Jeg vil også høre om åndenød og se på vitalparametrene."
+    ]
+  },
+  "gas-crp/gas-early": {
+    "sourceSha256": "0a5ec171074f5553250e4bed3bb593a55b3735511e9981572b9c740d68366c23",
+    "parts": [
+      null,
+      "En anden patient har haft kulderystelser i to timer og virker nu sløv. Sløvhed er et faresignal. Vurdér straks patienten efter A B C D E.",
+      "Hvad kan du sige om en C R P på tre milligram per liter her?"
+    ]
+  },
+  "gas-cases/gas-handover": {
+    "sourceSha256": "ef7d203192c9ac7f00bdb01294be6ef2947fee9c57ff2fed73f92178d7882993",
+    "parts": [
+      null,
+      "Patient A er tørstig og trækker vejret dybt. Hør, hvordan du kan begynde en overlevering. Venøs p H er syv komma to to. Bikarbonat og base excess er lave. Det ligner en metabolisk acidose. Det lave kuldioxidpartialtryk kan passe med kompensation. Vi kender endnu ikke årsagen."
+    ]
+  },
+  "gas-cases/gas-ketones": {
+    "sourceSha256": "ba9738fbf567cceb941e56392e27377b09e4bdcf256a67821faadd00cfb89a1f",
+    "parts": [
+      null,
+      "Patient A har type et-diabetes. Du har fundet et mønster med metabolisk acidose. Nu viser en separat plasmaprøve en glukoseværdi på fireogtyve millimol per liter.",
+      "Hvad vil du føje til overleveringen?"
+    ]
+  },
+  "gas-cases/gas-new-case": {
+    "sourceSha256": "f54c48d07d02b33b08374ada59569b34ea05a8ecd6463bf930883f5cadc6fb27",
+    "parts": [
+      "Patient J er sløv.",
+      "Patient J har haft feber i to døgn og trækker vejret langsomt og overfladisk. Vurdér straks luftvejen og vejrtrækningen. Tilkald hjælp og støt ventilationen ved behov uden at vente på prøvesvar. Venøs p H er syv komma to et. Kuldioxidens partialtryk er ni komma tre kilopascal. Bikarbonat er otteogtyve millimol per liter og base excess nul millimol per liter.",
+      "Hvilket mønster passer bedst?"
+    ]
+  },
+  "gas-cases/gas-uncertainty": {
+    "sourceSha256": "590f17ab5d8f388a2589bff85cd9b8af36a5b6603f3eae407ae486087614e6bc",
+    "parts": [
+      null,
+      "Patient J har lav venøs p H og højt kuldioxidpartialtryk. Den separate måling af C R P viser toogfirs milligram per liter. Laboratoriet angiver en referenceværdi under fem milligram per liter.",
+      "Hvilke spørgsmål står stadig åbne?"
+    ]
+  },
+  "drug-units/units-start": {
+    "sourceSha256": "4719d627f035b1725490b75909e468b5029afb40969820e22db1b5435b3127d0",
+    "parts": [
+      null,
+      "Læs spørgsmålet først. Når du går fra milligram til mikrogram, ganger du med tusind. Den anden vej dividerer du med tusind. Mængden er den samme.",
+      "Skriv et nul foran kommaet, som i nul komma fem milligram. I øvelserne kan du bruge både komma og punktum."
+    ]
+  },
+  "drug-units/units-example": {
+    "sourceSha256": "4cd9025b19df12ce54dd0b0b4551140e7de90c8c73815affabd88676a70a2456",
+    "parts": [
+      "Vi skal omregne den samme lægemiddelmængde til mikrogram.",
+      "På øvelsesordinationen står der nul komma et to fem milligram. Vi skal finde mængden i mikrogram. Ét milligram er tusind mikrogram.",
+      "Når vi ganger med tusind, får vi hundrede og femogtyve mikrogram.",
+      "Det svarer til en ottendedel af et milligram."
+    ]
+  },
+  "drug-units/units-check": {
+    "sourceSha256": "b67e75c5bb1704e6ef606a92c6acad1144e16494f7981da26dc384613080e1f1",
+    "parts": [
+      null,
+      "På en øvelsesetiket står der tre hundrede og halvtreds mikrogram. Hvor mange milligram er det?"
+    ]
+  },
+  "drug-strength/strength-start": {
+    "sourceSha256": "aa8b61fe9336f2477fffbc9fcf7f1b05b5c96ceb1def7d6628ff21f4513e26f5",
+    "parts": [
+      null,
+      "Her står der fireogtyve milligram i seks milliliter. Det er indholdet i hele glasset.",
+      "Styrken fortæller, hvor meget stof der er i én milliliter. Forestil dig, at du fordeler de fireogtyve milligram ligeligt på seks portioner."
+    ]
+  },
+  "drug-strength/strength-example": {
+    "sourceSha256": "6e2f965ff5afec1f78a373c49b9a110dfa0c0e6062edc5b0c18e70558818bee5",
+    "parts": [
+      "Målet er at finde, hvor mange milligram der er i én milliliter.",
+      "I hele glasset er der fireogtyve milligram i seks milliliter.",
+      "For at finde indholdet i én milliliter dividerer du de fireogtyve milligram med seks milliliter. Det giver fire milligram per milliliter.",
+      "Gang tilbage med seks milliliter. Så er du tilbage på de fireogtyve milligram, der står på etiketten."
+    ]
+  },
+  "drug-strength/strength-check": {
+    "sourceSha256": "f36225552206e04188d5858e810964b72439b1985bc85d986267a18141dc9fd3",
+    "parts": [
+      null,
+      "Hætteglasset indeholder i alt femogfyrre milligram i tre milliliter.",
+      "Hvad er styrken i milligram per milliliter?"
+    ]
+  },
+  "drug-percentage/percentage-start": {
+    "sourceSha256": "9a0dcb0377602801c25ebb6edaef701124fdbf5a696fc1a766ca99fac99f9996",
+    "parts": [
+      null,
+      "Se efter, hvordan procenten er angivet. Her står der masse per volumen. Det vil sige antal gram per hundrede milliliter af den færdige opløsning.",
+      "I denne pose er der nul komma fem gram i hver hundrede milliliter. En dobbelt så stor pose med samme styrke ville indeholde dobbelt så mange gram."
+    ]
+  },
+  "drug-percentage/percentage-example": {
+    "sourceSha256": "b274b9f7fc1d4a0a6d88de19ecf89e4366c513f2773f7d43361d98b1b8093fee",
+    "parts": [
+      "Vi skal omsætte procentstyrken til milligram per milliliter.",
+      "Her er styrken en halv procent, angivet som masse per volumen. Der er altså et halvt gram i hundrede milliliter. Et halvt gram er fem hundrede milligram.",
+      "Når vi fordeler de fem hundrede milligram på hundrede milliliter, får vi fem milligram per milliliter.",
+      "I to hundrede milliliter er der derfor ét gram."
+    ]
+  },
+  "drug-percentage/percentage-check": {
+    "sourceSha256": "f89e8910982f90d396df6c028672d55c503df0b3f5a64166a99d9276d2ed205e",
+    "parts": [
+      null,
+      "Posen indeholder to hundrede og halvtreds milliliter opløsning. På etiketten står der to procent, angivet som masse per volumen.",
+      "Hvor mange gram er der i hele posen?"
+    ]
+  },
+  "drug-dose/dose-start": {
+    "sourceSha256": "9035ba5fe38bc9da3422499058f30fc2a241b240097f7f40d8d2ccc8556085e6",
+    "parts": [
+      null,
+      "I øvelsen er dosis angivet i milligram per kilo. Gang dosis per kilo med vægten i kilo for at finde den samlede dosis i milligram. Tjek, at styrken på etiketten også er angivet i milligram per milliliter. Hvis enhederne ikke passer sammen, skal du omregne først. Divider derefter den samlede dosis med styrken for at finde volumen i milliliter."
+    ]
+  },
+  "drug-dose/dose-example": {
+    "sourceSha256": "1d5d3ba31b4afaff792cbdc0ed3466370aa8528f57e3086e462aef8029a7d97d",
+    "parts": [
+      "Denne gang finder vi først dosis og bagefter det volumen, der skal trækkes op.",
+      "I denne øvelse vejer patienten tres kilo. Når vi ganger nul komma to milligram per kilo med tres kilo, bliver den samlede dosis tolv milligram.",
+      "Hver milliliter indeholder fire milligram. Derfor dividerer vi de tolv milligram med fire milligram per milliliter og får tre milliliter.",
+      "Tjek den anden vej. Tre milliliter indeholder tolv milligram, præcis den mængde vi skulle finde."
+    ]
+  },
+  "drug-dose/dose-setup": {
+    "sourceSha256": "dc465af6181b7062cb8593ed21c82335e3d2f4110937f35d9432794363bd5e2d",
+    "parts": [
+      null,
+      "Du kender vægten, dosis per kilo og styrken. Hvordan finder og tjekker du volumen?"
+    ]
+  },
+  "drug-dose/dose-check": {
+    "sourceSha256": "c643a5c5d3233714d0bef85e7215bddd01318c9bd12efed89509b751657a7eee",
+    "parts": [
+      null,
+      "I en ny øvelse er vægten femoghalvfjerds kilo, dosis nul komma to milligram per kilo og styrken fem milligram per milliliter. Hvor mange milligram er den samlede dosis?"
+    ]
+  },
+  "drug-syringe/syringe-start": {
+    "sourceSha256": "ec6c74b186df856a4051b6be7a3ed71f240c5b9539aa7730cefff0a01b6aa3c2",
+    "parts": [
+      null,
+      "Se på skalaen fra én til halvanden milliliter. Der er fem lige store mellemrum. Hvert trin svarer altså til nul komma et milliliter. Aflæs den kant af stemplet, der er nærmest spidsen. Her står den to trin efter mærket ved én milliliter. En anden sprøjte kan have en anden skala."
+    ]
+  },
+  "drug-syringe/syringe-example": {
+    "sourceSha256": "769c19070892d0588934ccb809650840febd6e8e5e45c323f14d663d170230cd",
+    "parts": [
+      "Lad os finde det rigtige mærke på sprøjtens skala.",
+      "Øvelsesdosis er fire komma otte milligram. Hver milliliter indeholder fire milligram.",
+      "Når vi dividerer fire komma otte milligram med fire milligram per milliliter, får vi én komma to milliliter.",
+      "Find først stregen ved én milliliter. De sidste nul komma to milliliter bidrager med de resterende nul komma otte milligram."
+    ]
+  },
+  "drug-syringe/syringe-check": {
+    "sourceSha256": "c0c7567884986916c2adeb792422ecec7022aca9e3e4cb3ed65cfee6bd3d613a",
+    "parts": [
+      null,
+      "Træk syv milligram af øvelsesstoffet op. Styrken er fem milligram per milliliter. Hvert trin er nul komma et milliliter."
+    ]
+  },
+  "drug-syringe/syringe-scale": {
+    "sourceSha256": "48a326f6fc9c0b97628fc8639edfb2a301ce841d4ac60952cc285cf6b7582a12",
+    "parts": [
+      null,
+      "Dosis er stadig syv milligram. Nu er styrken to komma fem milligram per milliliter, og hvert trin er nul komma to milliliter. Indstil sprøjten."
+    ]
+  },
+  "drug-dilution/dilution-start": {
+    "sourceSha256": "0d1cf1abe2ee99877a96fd1c85053131f8c6431069191b44aed1fb4dc10d04ff",
+    "parts": [
+      null,
+      "Du har to milliliter og skal fortynde til ti milliliter i alt. Så er der plads til otte milliliter mere. Hvis du tilsatte ti milliliter, ville du ende på tolv. I øvelsen lægger vi de to væskers volumen sammen. Antallet af milligram er uændret, fordi den tilsatte væske ikke indeholder øvelsesstoffet. I praksis skal du kontrollere, hvilken væske der må bruges, og hvad slutvolumen bliver."
+    ]
+  },
+  "drug-dilution/dilution-example": {
+    "sourceSha256": "03f5f5e4d25e07b12dacb71fa1adeb3509430c2daf08943c52165aa4ba5d9d74",
+    "parts": [
+      "Hvad bliver styrken, når vi fordeler samme mængde stof i mere væske?",
+      "Du har to milliliter med fem milligram stof per milliliter. Det er ti milligram i alt.",
+      "Du fortynder til et samlet volumen på ti milliliter. De samme ti milligram er nu fordelt på ti milliliter. Det giver ét milligram per milliliter.",
+      "Volumen er fem gange så stort, så styrken er en femtedel af den oprindelige."
+    ]
+  },
+  "drug-dilution/dilution-check": {
+    "sourceSha256": "49e42c8fbfb554f066f4cd3ad1a9ce76c6959c79d365fc952cf950959f41305c",
+    "parts": [
+      null,
+      "Du har tre milliliter med en styrke på otte milligram per milliliter og tilsætter ni milliliter uden øvelsesstof. Hvad bliver slutstyrken i milligram per milliliter?"
+    ]
+  },
+  "drug-infusion/infusion-start": {
+    "sourceSha256": "7533c1138564e815064d4aad1d9bbb3049fc7242175a7bf7a8f49dfd89936986",
+    "parts": [
+      null,
+      "Se på enheden på pumpen. Viser den milliliter i timen, skal du dele volumen med tiden i timer.",
+      "Du kan også regne i milliliter per minut og gange med tres. Behold alle decimaler, indtil du har regnet færdig."
+    ]
+  },
+  "drug-infusion/infusion-example": {
+    "sourceSha256": "eb0e4c4a1200d7678847fcba7feca14a80c784a1bab1e45953da6e2a439de43e",
+    "parts": [
+      "Vi vil finde pumpens hastighed ud fra den mængde og den tid, der er ordineret i øvelsen.",
+      "Pumpen skal levere hundrede og halvtreds milliliter på femogfyrre minutter. Det er tre kvarter, altså nul komma syv fem timer.",
+      "Divider de hundrede og halvtreds milliliter med nul komma syv fem timer. Det giver to hundrede milliliter i timen.",
+      "Tjek dit svar. Tre fjerdedele af to hundrede er netop hundrede og halvtreds."
+    ]
+  },
+  "drug-infusion/infusion-check": {
+    "sourceSha256": "9550c1c09de44feacd5e5a5985870d847de001e24986b9c2a2ec6ba4aa73c7ab",
+    "parts": [
+      null,
+      "Angiv dit endelige svar med én decimal.",
+      "To hundrede og tyve milliliter skal løbe ind over halvfems minutter. Hvad er hastigheden i milliliter i timen?"
+    ]
+  },
+  "drug-time/time-start": {
+    "sourceSha256": "30ff3abaafd7f4009d26777c8b539d4c4599fd043cdf80869a2dd29f75271ad7",
+    "parts": [
+      null,
+      "Posen indeholdt fem hundrede milliliter fra start. Der er allerede løbet hundrede og femogtyve milliliter ind. Det efterlader tre hundrede og femoghalvfjerds milliliter.",
+      "Del de resterende milliliter med hastigheden i milliliter i timen. Så får du timer. Gang med tres, hvis der spørges efter minutter."
+    ]
+  },
+  "drug-time/time-example": {
+    "sourceSha256": "63912054448e4594d89c5492ac4b1dd8a75bec28f7fb85598987b6337dd025b4",
+    "parts": [
+      "Lad os regne ud, hvor lang tid der er tilbage af infusionen.",
+      "Der er tre hundrede og femoghalvfjerds milliliter tilbage. Med en hastighed på to hundrede og halvtreds milliliter i timen tager det halvanden time.",
+      "Vi ganger halvanden time med tres minutter per time. Det giver halvfems minutter.",
+      "Efter den første time er der hundrede og femogtyve milliliter tilbage. De tager en halv time."
+    ]
+  },
+  "drug-time/time-check": {
+    "sourceSha256": "ed69fd7e764ba71b9e5304f10dae05b747701813a9271f3c58857c0c6547c086",
+    "parts": [
+      null,
+      "Af tre hundrede milliliter er hundrede og halvtreds milliliter løbet ind. Hastigheden er nu to hundrede milliliter i timen og forbliver konstant. Hvor mange minutter er der tilbage?"
+    ]
+  },
+  "drug-drops/drops-start": {
+    "sourceSha256": "379205deb34b8f30cb9012599206dee60301018548b9e2c25c375aafb74cdadc",
+    "parts": [
+      null,
+      "På dette sæt svarer femten dråber til én milliliter. Dråbefaktoren kan variere, så brug det tal, der står på sættet i opgaven.",
+      "Gang milliliter med dråber per milliliter. Del så det samlede antal dråber med tiden i minutter."
+    ]
+  },
+  "drug-drops/drops-example": {
+    "sourceSha256": "5bfd49f50edd12f61a4228f80b23b33c3de2b48e4e49941ec717173549142dec",
+    "parts": [
+      "Nu skal vi omregne en volumenhastighed til dråber i minuttet.",
+      "På sættet står der femten dråber per milliliter. Gang hundrede og tyve milliliter i timen med dråbefaktoren på femten dråber per milliliter. Det giver tusind otte hundrede dråber på en time.",
+      "Der går tres minutter på en time. Vi dividerer derfor antallet af dråber med tres og får tredive dråber i minuttet.",
+      "Det svarer til to milliliter i minuttet, altså hundrede og tyve milliliter på en time."
+    ]
+  },
+  "drug-drops/drops-check": {
+    "sourceSha256": "c5c6f7fdbd94cbaf405de6dcad7f1a12dc160e0cd0197d08d770be24e0df44f8",
+    "parts": [
+      null,
+      "Det nye sæt giver tyve dråber per milliliter. Afrund til nærmeste hele dråbe i minuttet.",
+      "Hundrede milliliter skal løbe ind på tredive minutter. Hvor mange dråber per minut svarer det til?"
+    ]
+  },
+  "drug-oxygen/oxygen-start": {
+    "sourceSha256": "ee0255a460f4de09e650b18666565f24f39397422320792053b98bcb9ae78b59",
+    "parts": [
+      null,
+      "Træk opgavens reserve fra trykket i bar. Gang med flaskens volumen i liter. Så har du et skøn over, hvor mange liter ilt der kan bruges. Del med flowet for at få tiden.",
+      "Flow og reserve gælder kun i øvelsen. Skønnet kan ikke stå alene ved planlægning af en transport. Følg lokale instrukser for udstyret."
+    ]
+  },
+  "drug-oxygen/oxygen-example": {
+    "sourceSha256": "365171af9a5ac5b47a522f28e2bfe9b53af9a55133cfcf5d07b9f4d30df1fb0b",
+    "parts": [
+      "Vi skal skønne, hvor mange minutters ilt der er til rådighed i øvelsen.",
+      "I øvelsen viser tolitersflasken hundrede og halvfjerds bar. Træk reserven på halvtreds bar fra. Så har vi hundrede og tyve bar at regne med. Gang med flaskens to liter. Det svarer til cirka to hundrede og fyrre liter ilt.",
+      "Med et flow på otte liter i minuttet rækker det til cirka tredive minutter.",
+      "Tjek selv ved at gange otte liter i minuttet med tredive minutter. Det giver to hundrede og fyrre liter."
+    ]
+  },
+  "drug-oxygen/oxygen-check": {
+    "sourceSha256": "fafe03e30bdc2afb5d7e8d4a76c62aff3321404a667e2855303dee5ecb508671",
+    "parts": [
+      null,
+      "En iltflaske på fem liter viser hundrede og fyrre bar. I øvelsen er reserven fyrre bar og flowet konstant på ti liter i minuttet. Hvor mange minutter rækker ilten cirka?"
+    ]
+  },
+  "drug-mixed/mixed-start": {
+    "sourceSha256": "11ecab65b94ef606d8acc46c9d3a1ddc42936eee52d85b8bf6ea38e3575788de",
+    "parts": [
+      null,
+      "Den fiktive ordination er i mikrogram per kilo, men etiketten viser milligram per milliliter. Find først dosis i mikrogram. Omregn så styrken til mikrogram per milliliter.",
+      "Nu kan du finde volumen. Til sidst bruger du tiden til at finde hastigheden."
+    ]
+  },
+  "drug-mixed/mixed-example": {
+    "sourceSha256": "d23370f9c0178cc4b805b20dbf7a346240bd9f45aa0c3cccfb9b4e4bcdb3016b",
+    "parts": [
+      "Nu samler vi de tre trin: dosis, volumen og hastighed.",
+      "I øvelsen ganger vi fire mikrogram per kilo med tres kilo. Det giver to hundrede og fyrre mikrogram. Styrken er nul komma et to milligram per milliliter, altså hundrede og tyve mikrogram per milliliter.",
+      "Når vi dividerer to hundrede og fyrre mikrogram med hundrede og tyve mikrogram per milliliter, får vi to milliliter. De skal løbe ind på en halv time. Det svarer til fire milliliter i timen.",
+      "Tjek igen. På den halve time får patienten to milliliter. Det er to hundrede og fyrre mikrogram i alt."
+    ]
+  },
+  "drug-mixed/mixed-check": {
+    "sourceSha256": "8fee836f3102f63312b0099912cea224045dfc6feaf2a74dabddac66d0405d6d",
+    "parts": [
+      null,
+      "I den fiktive ordination er dosis tre mikrogram per kilo. Patienten vejer femoghalvfjerds kilo. Styrken er nul komma et fem milligram per milliliter. Hele dosis skal løbe ind over femogfyrre minutter.",
+      "Hvilken hastighed i milliliter i timen svarer ordinationen til?"
+    ]
+  },
+  "drug-errors/errors-start": {
+    "sourceSha256": "9dbdc7a53d34000506334ceab64825770363dbe9ef83bf5226cb41063c2767dd",
+    "parts": [
+      null,
+      "En kollega foreslår, at nul komma seks milligram svarer til tres mikrogram. Kan det passe? Et halvt milligram er fem hundrede mikrogram. Derfor må nul komma seks milligram være lidt mere end fem hundrede mikrogram. Allerede her kan du se, at noget er galt."
+    ]
+  },
+  "drug-errors/errors-example": {
+    "sourceSha256": "5039b7a26d8271efc5fce694bb868443d7775d632e063b99ff2a991114c732bb",
+    "parts": [
+      "Lad os finde og rette fejlen i regnestykket.",
+      "Din kollega gangede med hundrede. Men der går tusind mikrogram på ét milligram.",
+      "Nul komma seks milligram svarer derfor til seks hundrede mikrogram.",
+      "Det passer med vores overslag. Det første bud på tres mikrogram var ti gange for lille."
+    ]
+  },
+  "drug-errors/errors-check": {
+    "sourceSha256": "3ff171fda483955cf20c25f56ffc01b51ce7165eda5fa32163c074d9be64cda9",
+    "parts": [
+      null,
+      "En øvelsesdosis på tolv milligram skal fordeles over tredive minutter. Styrken er fire milligram per milliliter. Vælg den første forkerte linje."
+    ]
+  },
+  "drug-errors/errors-verify": {
+    "sourceSha256": "2f75e61a1c73dee46c6fcee37ccf34514c77b76a8ebe6e9c47f85e14f4165048",
+    "parts": [
+      null,
+      "En kollega foreslår otte milliliter til otte milligram af et øvelsesstof med styrken to milligram per milliliter. Hvor mange milliliter svarer faktisk til otte milligram?"
+    ]
+  },
+  "drug-parkland/parkland-model": {
+    "sourceSha256": "c2718316f80b8614b93b876637f60132de9b50221290583dc6f3fca284bdbf10",
+    "parts": [
+      "I regnemodellen bruger vi procenttallet direkte.",
+      "I denne øvelse bruger vi en modificeret Parkland-formel. En fiktiv voksen vejer firs kilo og har forbrændinger på femogtyve procent af kropsoverfladen. Vi tæller kun anden- og tredjegradsforbrændinger med. I modellen ganger vi tre milliliter med vægten i kilo og det forbrændte areal angivet i procent af kropsoverfladen. Tre gange firs gange femogtyve giver et skøn på seks tusind milliliter i det første døgn efter skaden. I praksis følger man lokale instrukser og justerer væsken løbende efter blandt andet kredsløb og urinproduktion."
+    ]
+  },
+  "drug-parkland/parkland-clock": {
+    "sourceSha256": "4d21cd0529f0efcc10abe68130ce0413bb417ea7b22c5449d971d694261ededf",
+    "parts": [
+      null,
+      "I modellen fordeles halvdelen over de første otte timer efter skaden og resten over de næste seksten timer.",
+      "Skaden skete klokken ti. Klokken er nu tolv. Der er derfor seks timer tilbage af den første periode."
+    ]
+  },
+  "drug-parkland/parkland-example": {
+    "sourceSha256": "10faa5f44d47e417c00e6072b5317448843eb3f99f5ab8dffa379b3c07e9a1c7",
+    "parts": [
+      "Hvor meget mangler i den første periode, og hvor lang tid er der tilbage?",
+      "I dette regneeksempel er skønnet for det første døgn seks tusind milliliter. Halvdelen, altså tre tusind, hører til de første otte timer efter skaden. Efter to timer er der givet seks hundrede milliliter. Der mangler to tusind fire hundrede milliliter, og der er seks timer tilbage.",
+      "Vi dividerer de to tusind fire hundrede milliliter med de seks timer, der er tilbage. Det giver i gennemsnit fire hundrede milliliter i timen i resten af den første periode.",
+      "Tjek regnestykket. Seks gange fire hundrede plus de seks hundrede, der allerede er givet, giver tre tusind milliliter."
+    ]
+  },
+  "drug-parkland/parkland-check": {
+    "sourceSha256": "7ae7bfde746685de789641a6f3657d940b0fccd847a0631bd729d55e27b747d7",
+    "parts": [
+      null,
+      "Brug samme regnemodel for en voksen på tres kilo. Det forbrændte areal er tredive procent af kropsoverfladen. Der er gået tre timer siden skaden, og patienten har allerede fået fem hundrede milliliter væske.",
+      "Hvad bliver den gennemsnitlige hastighed i milliliter i timen frem til otte timer efter skaden?"
+    ]
+  }
+}

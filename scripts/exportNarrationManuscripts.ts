@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { characters, clipText, queueReport, recordingQueue, segmentId } from "./manuscripts/queue";
-import { manuscripts, pendingTheory, registered, modules, ekg, type Cue } from "./manuscripts/catalogue";
+import { pendingTheory, registered, modules, ekg, type Cue } from "./manuscripts/catalogue";
 
 // Keep scripts outside Metro, public media, and the audio pipeline. Refuse an
 // existing output directory so stale takes can never enter a new package.
 const queueOnly = process.argv.includes("--queue");
-const selected = queueOnly ? recordingQueue : manuscripts;
+const selected = queueOnly ? recordingQueue : [...recordingQueue, ...ekg];
 const root = process.argv.slice(2).find(arg => arg !== "--queue") ?? "artifacts/manuskripter";
 mkdirSync(join(root, ".."), { recursive: true });
 mkdirSync(root);
@@ -40,7 +40,7 @@ const packageLessons = selected.map(lesson => {
     write(path, clipText(cue));
     const id = segmentId(lesson, cue);
     return { ...cue, path, segmentId: id, characters: characters(cue),
-      parts: cue.parts.map((part, i) => ({ ...part, id: id + "/" + (i + 1) })) };
+      parts: cue.parts.map((part, i) => ({ ...part, id: id + "/" + ((part.sourcePartIndex ?? i) + 1) })) };
   };
   const steps = lesson.steps.map(render);
   if (lesson.assessment.length) doc.push("", "## Selvstændige opgaveklip", "", "> Afspilles kun ved den tilhørende opgave.");

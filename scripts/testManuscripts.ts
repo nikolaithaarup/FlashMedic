@@ -44,6 +44,40 @@ for (const lesson of recordingQueue) {
     assert.ok(characters(cue) > 0);
   }
 }
+// The spoken-only overlay is reviewed clip by clip and cannot change the
+// learner's visible title, question, stop or marker identity.
+const baselineQueue = [...pendingTheory, ...modules];
+assert.equal(recordingQueue.length, 37);
+assert.equal(segments.size, 238);
+for (const [li, lesson] of recordingQueue.entries()) {
+  const baseline = baselineQueue[li];
+  const baseCues = [...baseline.steps, ...baseline.assessment];
+  const polishedCues = [...lesson.steps, ...lesson.assessment];
+  assert.equal(polishedCues.length, baseCues.length, lesson.id);
+  for (const [ci, cue] of polishedCues.entries()) {
+    const { parts, ...metadata } = cue;
+    const { parts: original, ...expectedMetadata } = baseCues[ci];
+    assert.deepEqual(metadata, expectedMetadata, cue.stepId);
+    assert.deepEqual(parts.flatMap(p => p.regions), original.flatMap(p => p.regions), cue.stepId);
+    const indices = parts.map(p => p.sourcePartIndex!);
+    assert.deepEqual(indices, [...new Set(indices)].sort((a,b) => a-b), cue.stepId);
+    for (const part of parts) {
+      assert.ok(part.sourcePartIndex !== undefined && original[part.sourcePartIndex], cue.stepId);
+      assert.deepEqual(part.regions, original[part.sourcePartIndex].regions, cue.stepId);
+      assert.doesNotMatch(part.text, /[×÷/αβ₀-₉µμ⁺⁻]|\b(?:CO|MV|SV|MAP|HR)\b|\d/, cue.stepId);
+    }
+    if (cue.stop === "question") {
+      assert.equal(parts.at(-1)?.sourcePartIndex, original.length - 1, cue.stepId);
+      assert.ok(parts.every(p => p.regions.length === 0), cue.stepId);
+    }
+  }
+}
+const spokenClip = (id: string) => clipText(recordingQueue.flatMap(m => [...m.steps, ...m.assessment]).find(c => c.stepId === id)!);
+assert.match(spokenClip("gas-co2"), /kuldioxidens partialtryk/);
+assert.match(spokenClip("pharm-nitrate-signal"), /fosfodiesterase type fem/);
+assert.match(spokenClip("dose-example"), /tolv milligram med fire milligram per milliliter/);
+assert.match(spokenClip("parkland-example"), /to tusind fire hundrede milliliter med de seks timer/);
+assert.doesNotMatch(spokenClip("pharm-adr-check"), /Hvor ender signalet/);
 assert.equal(readFileSync("docs/THEORY_NARRATION_QUEUE.md", "utf8").replace(/\r\n/g, "\n"), queueReport(),
   "Regenerate the reviewed queue with npm run manuscripts -- artifacts/queue --queue and copy Indtalingskoe.md.");
 assert.deepEqual([...registered, ...pendingTheory.map(t => t.id)].sort(), learningTopics.map(t => t.id).sort());

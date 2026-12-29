@@ -9,6 +9,8 @@ import type { Answer } from "../../patientCases/caseEngine";
 import { lessonById } from "../lessons";
 import type { Lesson } from "../types";
 import { answerReady, assessAnswer } from "./assessment";
+import { PrivateStepAudio } from "../narration/PrivateStepAudio";
+import { privateRuntimeLesson } from "../narration/privateRuntime";
 import type { LessonHighlight } from "../narration/batchTimeline";
 import { LessonAudio, type LessonAudioControls } from "../narration/LessonAudio";
 import { TeachingPointList } from "../narration/TeachingPointList";
@@ -62,6 +64,8 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const [measured, setMeasured] = useState<{ id: string; height: number }>();
   const smallFigure = !wide && measured?.id === layoutId && !!stageSize && measured.height + 16 > stageSize.height + 2;
   const assessmentMode = Boolean(route.assessment);
+  const [privateAuto, setPrivateAuto] = useState(false);
+  const [privateRegions, setPrivateRegions] = useState<readonly string[]>();
   const [highlight, setHighlight] = useState<LessonHighlight | null>(null);
   const narrated = Platform.OS === "web" && Boolean(lessonPlaybackUrl(topic.id));
   const [showStart, setShowStart] = useState(narrated && !route.step && !assessmentMode);
@@ -131,6 +135,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   };
   useEffect(() => {
     if (assessmentMode) {
+      setPrivateAuto(false);
       audioControls.current?.stop();
       setAudioFinished(false);
       handoffAttempted.current = false;
@@ -162,7 +167,9 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const showingResult = assessmentMode && cursor === topic.assessment.length;
   const result = assessmentMode ? storedResult : checkResult;
   const question = assessmentMode ? currentQuestion : step.check;
-  const moveToStep = useCallback((index: number) => {
+  const moveToStep = useCallback((index: number, continuePrivate = false) => {
+    if (!continuePrivate) setPrivateAuto(false);
+    setPrivateRegions(undefined);
     audioControls.current?.stop();
     setShowStart(false);
     setAudioFinished(false);
@@ -240,7 +247,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         questionIds: topic.assessment.map(item => item.id), now: new Date().toISOString() });
     } finally { locked.current = false; setBusy(false); }
   }
-  async function next() {
+  async function next(continuePrivate = false) {
     if (locked.current) return;
     if (assessmentMode) {
       if (!storedResult || cursor === null) return;
@@ -254,7 +261,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       if (status === "ready") updated = await save({ kind: "complete-step", topicId: topic.id, stepId: step.id, now: new Date().toISOString() });
     } finally { locked.current = false; setBusy(false); }
     if (!updated) return;
-    if (stepIndex < topic.steps.length - 1) moveToStep(stepIndex + 1);
+    if (stepIndex < topic.steps.length - 1) moveToStep(stepIndex + 1, continuePrivate);
     else if (status === "ready") await startAssessment();
   }
   const previous = () => { if (!assessmentMode && stepIndex > 0) moveToStep(stepIndex - 1); };
@@ -314,10 +321,21 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         </Pressable> : showingResult ? <PrimaryButton label="Til emnerne" onPress={onBack} style={s.primary} /> : assessmentMode && (!attempt || cursor === null) ?
         <PrimaryButton label={unfinishedAttempt(saved) ? "Fortsæt emnetest" : "Start emnetest"} onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} style={s.primary} /> : <>
         {question && !result ? <PrimaryButton testID="learning-submit" label={question.kind === "oral" ? "Gem egen vurdering" : "Tjek svar"} disabled={!answerReady(question, answer) || (assessmentMode && status !== "ready")} loading={busy} onPress={() => void submitAnswer()} style={s.primary} />
-          : <PrimaryButton testID="learning-next" label={assessmentMode ? cursor === topic.assessment.length - 1 ? "Se resultat" : "Næste spørgsmål" : stepIndex === topic.steps.length - 1 ? "Har du forstået emnet?" : "Næste trin"} disabled={actionDisabled || (!assessmentMode && stepIndex === topic.steps.length - 1 && status !== "ready")} loading={busy} onPress={() => void next()} style={s.primary} />}
+          : <PrimaryButton testID="learning-next" label={assessmentMode ? cursor === topic.assessment.length - 1 ? "Se resultat" : "Næste spørgsmål" : stepIndex === topic.steps.length - 1 ? "Har du forstået emnet?" : "Næste trin"} disabled={actionDisabled || (!assessmentMode && stepIndex === topic.steps.length - 1 && status !== "ready")} loading={busy} onPress={() => void next(privateAuto)} style={s.primary} />}
       </>}
     </View>
   </>;
+  const privateStep = privateRuntimeLesson(topic.id) && !narrated && !showingResult && !showMenu && !assessmentMode
+    ? <PrivateStepAudio identity={{lessonId:topic.id,stepId:step.id,manual:!!(step.check||step.scenario),assessment:false,
+        questionKey:step.check?.id,displayPrompt:step.check?.prompt,allowedRegions:visualTargets[step.id]?.map(t=>t.id)??[]}}
+        auto={privateAuto} suspended={!!dialog || !!checkResult}
+        onMode={setPrivateAuto} onRegions={setPrivateRegions}
+        onAdvance={()=>void next(true)}/>
+    : privateRuntimeLesson(topic.id) && !narrated && assessmentMode && currentQuestion && !storedResult
+    ? <PrivateStepAudio identity={{lessonId:topic.id,stepId:currentQuestion.id,manual:true,assessment:true,
+        questionKey:currentQuestion.id,displayPrompt:currentQuestion.prompt,allowedRegions:[]}}
+        auto={false} suspended={!!dialog||busy} onMode={()=>{}} onRegions={()=>{}} onAdvance={()=>{}}/>
+    : null;
   const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps} visualTargets={visualTargets}
     currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
     onPromptPlaying={setPromptPlaying}
@@ -327,7 +345,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       setNarrateQuestions(true); setAudioFinished(true);
       scroller.current?.scrollTo({ y: 0, animated: false });
     }}
-    textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : renderFooter();
+    textMode={textMode} onTextMode={setTextMode} renderFooter={renderFooter} /> : <>{privateStep}{renderFooter()}</>;
   return <Screen width="wide" scroll={false} backgroundVariant="quiet" footerPlacement="bottom" footer={footer} contentContainerStyle={s.screen} testID="learning-player">
     <View style={s.top}>
       <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til emner" accessibilityHint={backTitle ?? subject.title} onPress={onBack} style={s.back}><Feather name="chevron-left" size={22} color={C.accent.focus} /><Text numberOfLines={1} style={s.backText}>{backTitle ?? subject.title}</Text></Pressable>
@@ -452,15 +470,15 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         </SlidePanel>}
         {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id}
           style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}>
-          <TopicFigure key={step.illustration.id} step={step} expanded={silentVisual}
+          <TopicFigure key={step.illustration.id} step={step} expanded={silentVisual} spoken={privateRegions}
             maxHeight={silentVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118))
               : wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} />
         </SlidePanel>}
         {topicFigure && <View style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}>
-          <SceneFigure scene={topicFigure} key={step.id} maxHeight={silentVisual ? 400 : wide ? 260 : compactIllustration ? 145 : 180} />
+          <SceneFigure scene={topicFigure} key={step.id} spoken={privateRegions} maxHeight={silentVisual ? 400 : wide ? 260 : compactIllustration ? 145 : 180} />
         </View>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
-        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram key={step.id} diagram={step.diagram} scene={supplement} expandedView={silentVisual} smallFigure={smallFigure} /></View>}
+        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram key={step.id} diagram={step.diagram} scene={supplement} spoken={privateRegions} expandedView={silentVisual} smallFigure={smallFigure} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
         {step.scenario && <View style={[s.visual, wide && s.visualColumn]}><ScenarioExplorer key={step.id} scenario={step.scenario} onComplete={scenarioCompleted} /></View>}
         {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} scene={supplement} inline={!wide} smallFigure={smallFigure} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}

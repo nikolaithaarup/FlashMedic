@@ -1,4 +1,5 @@
 import { modules, pendingTheory, type Cue, type Manuscript } from "./catalogue";
+import { reviewedRecordingQueue } from "./recordingPolish";
 
 // Freeze the requested scope by ID. A new lesson must never silently become
 // part of the original estimate. Neither EKG nor retakes enter this queue.
@@ -12,7 +13,7 @@ export const originalQueueIds = new Set([
   "drug-units", "drug-strength", "drug-percentage", "drug-dose", "drug-syringe", "drug-dilution",
   "drug-infusion", "drug-time", "drug-drops", "drug-oxygen", "drug-mixed", "drug-errors", "drug-parkland",
 ]);
-export const recordingQueue = [...pendingTheory, ...modules];
+export const recordingQueue = reviewedRecordingQueue([...pendingTheory, ...modules]);
 export const clipText = (cue: Cue) => cue.parts.map(part => part.text).join("\n\n").trim();
 export const characters = (cue: Cue) => [...clipText(cue)].length;
 export const segmentId = (lesson: Manuscript, cue: Cue) => lesson.id + "/" + cue.stepId;
@@ -28,7 +29,7 @@ export function queueReport() {
   const added = recordingQueue.filter(l => !originalQueueIds.has(l.id));
   const lines = [
     "# Indtalingskø til faglig gennemgang", "",
-    "Tegn tælles i den danske taletekst efter udtaleregler, inklusive mellemrum, tegnsætning og to linjeskift mellem afsnit i samme klip. Overskrifter i læseudgaven, metadata og afsluttende linjeskift i tekstfiler tæller ikke med. Talte trintitler og separate opgaveoplæg tæller med.",
+    "Tegn tælles i den danske taletekst efter udtaleregler, inklusive mellemrum, tegnsætning og to linjeskift mellem afsnit i samme klip. Overskrifter i læseudgaven, metadata og afsluttende linjeskift i tekstfiler tæller ikke med. Kun indtalte afsnit og separate opgaveoplæg tæller med; overflødige trintitler er fjernet.",
     "",
     "Overslaget bruger [ét kreditpoint pr. tegn](https://elevenlabs.io/docs/overview/intro/) og et særskilt scenarie med 50 % MCP-rabat. Bekræft rabat, stemme og model før bestilling. Der er ikke afrundet pr. klip. Ingen omtagninger, EKG-gennemgange eller eksisterende optagelser er med.",
     "",
