@@ -61,10 +61,14 @@ python scripts/preparePrivateRuntimeNarration.py /private/assembly /private/fres
 node --import tsx scripts/testPrivateRuntimeNarration.cjs /private/assembly
 EXPO_PUBLIC_THEORY_PREVIEW=true EXPO_PUBLIC_NARRATION_RUNTIME=true \
 EXPO_PUBLIC_NARRATION_RUNTIME_SHA256=<manifest-sha-from-prepare-script> \
-npx expo export --platform web --output-dir /tmp/fm-runtime-dist
+npx expo export --clear --platform web --output-dir /tmp/fm-runtime-dist
 python scripts/servePrivateNarrationRuntime.py /tmp/fm-runtime-dist /private/assembly
+# From a separate shell with the repository browser-test dependencies installed:
+node scripts/testPrivateRuntimeBrowser.mjs http://127.0.0.1:4829
 ```
 
 Open `http://127.0.0.1:4829/#/theory?subject=pharmacology&topic=pharm-adrenergic`. No provider requests occur. The flag defaults off and accepts only loopback hosts, with the exact manifest SHA. Each fetched file is verified against the staged audio hash before creating a temporary Blob; the actual media duration must match. The manifest binds spoken prompt and displayed question digests separately, checks live permitted visual regions, and rejects stale question IDs and paths. The loopback server serves only the manifest and permitted complete-lesson clip paths; it is not a deployment mechanism. Hosted Vercel builds reject the private flag even if accidentally configured. Existing service-worker privacy rules exclude this namespace. The original 185 tracks and ECG player are separate and unchanged.
 
 This is not clinical approval, independent listening approval, a public preview, or a release. The complete thiamin lesson and its otherwise recorded nine clips remain withheld. Before any hosted rollout, complete independent listening/clinical checks, verify full browser and physical iPhone interactions, design a protected versioned media rollout, and obtain release approval. A Safari autoplay policy denial can require a new explicit Play tap; no automatic continuation should bypass this.
+
+Local Chromium evidence (390×844, 1280×900): actual staged media hash and measured duration loaded; captions, pause/resume, auto advancement after visible dwell, manually triggered question prompt without auto-submit, and both specialist lesson flows passed. Further 390px runs verified the VGAS unanswered check stayed manual, explicit correct answer/next resumed teaching, measured pH row focus, drug-calculation worked field highlight, theory visual marker, 1.5× rate, captions toggle and pausable two-second dwell. Exact source/manifest/audio identity was checked offline for all 228 eligible clips, 119 teaching and 109 manual (108 with application question identity). WebKit/physical iPhone and independent listening/clinical checks remain outstanding.
