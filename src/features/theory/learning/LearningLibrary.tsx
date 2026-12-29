@@ -156,7 +156,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
     if (dialog === "search") Keyboard.dismiss();
     setDialog(null);
     navigate({ view: "topic", subject: inSubject.id, topic: item.id,
-      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !lessonPlaybackUrl(item.id) ? { step: last.id } : {}) });
+      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !hasNarration(item.id) ? { step: last.id } : {}) });
   };
   useEffect(() => { setDialog(null); }, [subject?.id]);
 
