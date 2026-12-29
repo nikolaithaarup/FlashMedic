@@ -335,30 +335,30 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
 type Preparation = {
   drug: string; kg: number; mgPerKg: number; strength: number; pack: number;
   otherStrength: number; otherPack: number; distractor: string; distractorStrength: number; distractorPack: number;
-  context: string; route: string;
+  context: string;
 };
 
 // Fixed, source-reviewed teaching cards; no random combinations of real
 // medication, dose or concentration. See docs/DRUG_CALC_SCENARIOS.md.
-// These are supplied physician orders in simulated supervised cases, not protocols.
+// These are supplied fictional calculation orders, not indications or clinical protocols.
 const preparations: Preparation[] = [
   { drug: "Morfin", kg: 40, mgPerKg: 0.05, strength: 10, pack: 1, otherStrength: 20, otherPack: 1,
-    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med opioidkrævende smerter ved lægeledsaget overflytning fra neurointensiv.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "Du dobbelttjekker et ordinationskort inden en simuleret lægeledsaget transport." },
   { drug: "Midazolam", kg: 20, mgPerKg: 0.1, strength: 5, pack: 1, otherStrength: 1, otherPack: 5,
-    distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Et barn ved intensiv transport med anæstesilæge; lægen har ordineret sedation.", route: "i.v." },
+    distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Du læser et ordinationskort til et barn på en færdighedsstation." },
   { drug: "Esketamin", kg: 50, mgPerKg: 1, strength: 25, pack: 2, otherStrength: 5, otherPack: 5,
-    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med hovedtraume og klinisk truende inkarceration; akutlægen har ordineret supplerende medicin.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "Du kontrollerer medicinbakken sammen med en kollega." },
   { drug: "Morfin", kg: 80, mgPerKg: 0.05, strength: 10, pack: 1, otherStrength: 5, otherPack: 2,
-    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med opioidkrævende smerter ved lægeledsaget overflytning fra neurointensiv.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "Ved en simuleret overlevering får du en ordination, som du skal regne efter." },
   { drug: "Midazolam", kg: 30, mgPerKg: 0.1, strength: 1, pack: 5, otherStrength: 5, otherPack: 3,
-    distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Et barn ved intensiv transport med anæstesilæge; lægen har ordineret sedation.", route: "i.v." },
+    distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Du og din makker kontrollerer et ordinationskort til et barn." },
   { drug: "Esketamin", kg: 40, mgPerKg: 1, strength: 5, pack: 5, otherStrength: 25, otherPack: 2,
-    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med hovedtraume og klinisk truende inkarceration; akutlægen har ordineret supplerende medicin. Der er flere uåbnede ampuller til rådighed.", route: "i.v." },
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "Du kontrollerer et ordinationskort og har flere uåbnede ampuller på medicinbakken." },
 ];
 
 export function drugSimulation(variant: number): GuidedStep[] {
   const turn = Math.max(0, Math.trunc(variant));
-  const { drug, kg, mgPerKg, strength, pack, otherStrength, otherPack, distractor, distractorStrength, distractorPack, context, route } = preparations[turn % preparations.length];
+  const { drug, kg, mgPerKg, strength, pack, otherStrength, otherPack, distractor, distractorStrength, distractorPack, context } = preparations[turn % preparations.length];
   const dose = kg * mgPerKg;
   const ml = dose / strength;
   const sizes = [1, 2, 5, 10] as const;
@@ -366,7 +366,7 @@ export function drugSimulation(variant: number): GuidedStep[] {
   const index = syringes.findIndex(spec => ml <= spec.capacity &&
     Math.abs(ml / spec.increment - Math.round(ml / spec.increment)) < 1e-8);
   const capacity = sizes[index];
-  const order = `Øvelse – ikke klinisk vejledning. ${context} Lægens ordination: ${drug} ${fmt(mgPerKg)} mg/kg ${route}, patienten vejer ${kg} kg. Brug ${strength} mg/mL.`;
+  const order = `Øvelse – ikke klinisk vejledning. ${context} På lægens øvelsesordination står: ${drug} ${fmt(mgPerKg)} mg/kg, patienten vejer ${kg} kg. Angivet styrke: ${strength} mg/mL.`;
   const target = [1, 0, 2, 0, 1, 2][turn % preparations.length];
   const wrongDrug = (target + (turn % 2 ? 1 : 2)) % 3;
   const contents = (c: number, v: number) => fmt(c * v) + " mg i " + fmt(v) + " mL";
@@ -376,7 +376,7 @@ export function drugSimulation(variant: number): GuidedStep[] {
     strength: i === target ? contents(strength, pack) : i === wrongDrug ? contents(distractorStrength, distractorPack) : contents(otherStrength, otherPack),
   }));
   return [
-    choice("prep-label", "Find det rigtige glas", "Hvilken injektionsvæske passer præcist til lægens ordination?",
+    choice("prep-label", "Find det rigtige glas", "Hvilken injektionsvæske passer præcist til øvelsesordinationen?",
       labels.map(item => "Etiket " + item.code), target,
       `Etiket ${labels[target].code} viser ${drug}, ${contents(strength, pack)}. Det svarer til ${strength} mg/mL. Kontrollér både lægemidlets navn og styrke. Stop, hvis de ikke stemmer.`,
       { hint: order, drug: { kind: "tray", labels } }),
@@ -392,7 +392,7 @@ export function drugSimulation(variant: number): GuidedStep[] {
       ml, capacity, `${fmt(ml)} mL × ${strength} mg/mL giver ${fmt(dose)} mg. Det passer til den angivne ordination.`,
       { drug: label(drug, contents(strength, pack), ml > pack ? "Injektionsvæske · flere ampuller" : "Injektionsvæske") }),
     numeric("prep-verify", "Dobbelttjek en kollegas sprøjte",
-      `En kollega har trukket ${fmt(ml)} mL op med forkert styrke til samme ordination på ${fmt(dose)} mg. Præparatet må ikke gives. Hvor mange mg indeholder sprøjten faktisk?`,
+      `En kollega har trukket ${fmt(ml)} mL op med forkert styrke til samme ordination på ${fmt(dose)} mg. Sprøjten må ikke gives. Hvor mange mg indeholder sprøjten faktisk?`,
       ml * otherStrength, "mg", 2, volume,
       `${fmt(ml)} mL × ${fmt(otherStrength)} mg/mL = ${fmt(ml * otherStrength)} mg. Den ordinerede mængde er ${fmt(dose)} mg. Stop og afklar afvigelsen før klargøring eller administration.`,
       { drug: label(drug, contents(otherStrength, otherPack), "Kollegaens injektionsvæske") }),
