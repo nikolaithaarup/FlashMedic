@@ -73,6 +73,14 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
     page.on("pageerror", error => errors.push(error.message));
     const grid = kind => page.getByTestId("learning-" + kind + "-grid");
     const button = name => page.getByRole("button", { name, exact: true });
+    // When the real narration release is enabled, catalogue navigation must
+    // retain the new explicit start choice rather than assume automatic entry.
+    const enterLesson = async () => {
+      const step = page.getByTestId("learning-step"), start = page.getByTestId("lesson-start-menu");
+      await step.or(start).waitFor({state:"visible"});
+      if (await start.isVisible()) await page.getByTestId("lesson-start-silent").click();
+      await step.waitFor({state:"visible"});
+    };
     const check = async label => {
       await page.evaluate(async () => { await document.fonts.ready; for (let i=0;i<5;i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
       const result = await page.getByTestId("learning-library-scroll").evaluate(el => ({
@@ -136,7 +144,7 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
       await page.getByTestId("learning-search-input").fill("RAAS");
       const searchResults=page.getByTestId("learning-search-results");
       await searchResults.getByRole("button").first().click();
-      await page.getByTestId("learning-step").waitFor({state:"visible"});
+      await enterLesson();
       await page.getByRole("button",{name:"Tilbage til emner",exact:true}).click();
       await page.getByTestId("learning-category-select").waitFor({state:"visible"});
       assert.equal(await page.getByTestId("learning-category-select").inputValue(),"all");
@@ -163,7 +171,7 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
       const last = longest.topics.at(-1);
       await collect("topic",ids(longest.topics),viewport.width+"px restored all topics");
       await page.getByTestId("learning-topic-" + last.id).click();
-      await page.getByTestId("learning-step").waitFor({ state:"visible" });
+      await enterLesson();
       await button("Gem emne").click();
       await button("Fjern bogmærke").waitFor({ state:"visible" });
       await button("Tilbage til emner").click();
@@ -175,9 +183,9 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
       await inViewport(page.getByTestId("learning-subject-" + longest.id));
       // A direct URL followed by a reload must also return to the correct page.
       await page.goto(origin + "/#/theory?subject=" + longest.id + "&topic=" + last.id);
-      await page.getByTestId("learning-step").waitFor({ state:"visible" });
+      await enterLesson();
       await page.reload();
-      await page.getByTestId("learning-step").waitFor({ state:"visible" });
+      await enterLesson();
       await button("Tilbage til emner").click();
       await page.getByTestId("learning-topic-" + last.id).waitFor({ state:"visible" });
       if (viewport.width === 390 || viewport.width === 1280 && viewport.height === 800) await page.screenshot({path:"artifacts/theory-topics-" + engine + "-" + viewport.width + ".png"});
