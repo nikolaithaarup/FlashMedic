@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../../constants/theme";
 import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui/primitives";
 import { SlidePanel } from "../../../ui/SlidePanel";
-import { ButtonBase } from "../../../ui/primitives/ButtonBase";
+import { NarratedLessonStart } from "../narration/NarratedLessonStart";
 import type { Answer } from "../../patientCases/caseEngine";
 import { lessonById } from "../lessons";
 import type { Lesson } from "../types";
@@ -390,21 +390,10 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {audioVisible && audioError ? <Text accessibilityLiveRegion="polite" style={s.note}>{audioError}</Text> : null}
-      {showMenu ? <View style={s.startCard} testID="lesson-start-menu">
-        <Text style={s.eyebrow}>{subject.title.toLocaleUpperCase("da-DK")} · {topic.level}</Text>
-        <Text accessibilityRole="header" style={s.startTitle}>{topic.title}</Text>
-        <Text style={s.startSubtitle}>{topic.objective}</Text>
-        {segmented && stepIndex > 0 && <Text style={s.note}>Fortsæt fra trin {stepIndex+1} af {topic.steps.length}: {step.title}</Text>}
-        <View style={s.startActions}>
-          <ButtonBase label="Afspil med lyd" testID="lesson-start-audio" onPress={() => startLesson(true)}
-            containerStyle={s.startPlay} pressedStyle={s.startPlayPressed} indicatorColor={C.text.onAccent}
-            labelStyle={s.startPlayLabel} icon={<Feather name="play" size={18} color={C.text.onAccent} />} />
-          <ButtonBase label="Start uden lyd" testID="lesson-start-silent" onPress={() => startLesson(false)}
-            containerStyle={s.startSilent} pressedStyle={s.startSilentPressed} indicatorColor={C.accent.focus}
-            labelStyle={s.startSilentLabel} />
-          {practiceButton}
-        </View>
-      </View> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
+      {showMenu ? <NarratedLessonStart section={subject.title.toLocaleUpperCase("da-DK")+" · "+topic.level}
+        title={topic.title} objective={topic.objective}
+        resume={segmented && stepIndex > 0 ? `Fortsæt fra trin ${stepIndex+1} af ${topic.steps.length}: ${step.title}` : undefined}
+        onStart={startLesson}>{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
         {handoffFailed || status === "error" ? <>
           <Text style={s.note}>Opgaverne kunne ikke åbnes.</Text>
           <SecondaryButton label="Gå til opgaverne" onPress={() => void startAssessment()} disabled={status !== "ready" || busy} />
@@ -530,16 +519,6 @@ const s = StyleSheet.create({
   promptAudio: { alignSelf: "flex-start", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   stageFrame: { flex: 1, minHeight: 0 },
   centerStage: { justifyContent: "center", paddingVertical: 20 },
-  startCard: { alignSelf: "center", width: "100%", maxWidth: 520, gap: 14, padding: 22, borderRadius: 22, backgroundColor: "#14262E", borderWidth: 1, borderColor: "#28424D" },
-  startTitle: { fontSize: 28, lineHeight: 34, fontWeight: "700", color: "#EFF7F8" },
-  startSubtitle: { color: "#C2D3DB", fontSize: 16, lineHeight: 24 },
-  startActions: { gap: 4, marginTop: 8 },
-  startPlay: { borderWidth: 0, minHeight: 50, backgroundColor: C.accent.primary },
-  startPlayPressed: { backgroundColor: C.accent.primaryPressed },
-  startPlayLabel: { color: C.text.onAccent },
-  startSilent: { borderWidth: 0, minHeight: 44, backgroundColor: "transparent" },
-  startSilentPressed: { backgroundColor: C.interaction.pressed },
-  startSilentLabel: { color: C.accent.focus, fontWeight: "600" },
   nextLesson: { gap: 8, paddingTop: 12, marginTop: 4, borderTopWidth: 1, borderColor: "#31545C" },
   nextTitle: { color: "#E6F1F4", fontSize: 17, lineHeight: 23, fontWeight: "600" },
   studioLogo: { width: 140, height: 36, alignSelf: "flex-start" },

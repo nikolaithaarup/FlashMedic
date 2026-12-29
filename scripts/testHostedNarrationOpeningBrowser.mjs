@@ -88,6 +88,51 @@ try{
     await el("lesson-play-pause").click();await playing();await audio.evaluate(a=>{a.currentTime=a.duration-.1;});
     await page.waitForTimeout(2400);assert.match(page.url(),/step=pharm-bb-check/);
     assert.ok(await el("learning-submit").isDisabled());
+    for(const [route,lesson,manual] of [["vgas","gas-sample",true],["drug-calculation","drug-units",false]]){
+      await page.goto(origin+"/#/"+route+"/learn?lesson="+lesson);
+      await el("lesson-start-menu").waitFor();await ready();await paused();
+      if(manual){
+        await el("lesson-start-silent").click();await paused();
+        await el("lesson-play-pause").click();
+      }else await el("lesson-start-audio").click();
+      await playing();
+      await el("lesson-settings-toggle").click();
+      await el("lesson-speed").click();assert.equal(await audio.evaluate(a=>a.playbackRate),1.5);
+      await el("lesson-cc").click();await el("lesson-settings-toggle").click();
+      await el("lesson-text-mode").click();
+      await audio.evaluate(a=>{a.currentTime=a.duration-.1;});
+      await page.getByText("Næste trin…",{exact:true}).waitFor();
+      const before=await page.locator('[data-testid^="module-step-"]').first().getAttribute("data-testid");
+      await page.waitForTimeout(1000);
+      assert.equal(await page.locator('[data-testid^="module-step-"]').first().getAttribute("data-testid"),before);
+      await page.waitForFunction(old=>document.querySelector('[data-testid^="module-step-"]')?.getAttribute("data-testid")!==old,before,{timeout:10000});
+      await ready();
+      if(manual){
+        await el("module-step-gas-first-value").waitFor();await paused();
+        assert.ok(await el("module-submit").isDisabled());
+        await el("lesson-play-pause").click();await playing();
+        await audio.evaluate(a=>{a.currentTime=a.duration-.1;});await page.waitForTimeout(2300);
+        await el("module-step-gas-first-value").waitFor();
+        assert.ok(await el("module-submit").isDisabled());
+        await el("gas-row-ph").click();await el("module-submit").click();await el("module-next").click();
+        await el("module-step-gas-observation").waitFor();await ready();await playing();
+      }else{
+        await el("module-step-units-example").waitFor();await playing();
+      }
+      assert.equal(await audio.evaluate(a=>a.playbackRate),1.5);
+      await el("lesson-settings-toggle").click();
+      assert.equal(await el("lesson-cc").getAttribute("aria-label"),"Vis undertekster");
+      await page.getByRole("button",{name:"Fortsæt uden lyd",exact:true}).click();await paused();
+      // Authored module footer controls stay within narrow viewports.
+      for(const id of ["lesson-play-pause","lesson-seek-toggle","lesson-settings-toggle","lesson-text-mode","module-next"]){
+        const box=await el(id).boundingBox();
+        assert.ok(box&&box.x>=0&&box.x+box.width<=width+1&&box.y+box.height<=page.viewportSize().height+1,id+" in "+route);
+      }
+      // Restore text preference for the next lesson.
+      const mode=await el("lesson-text-mode").getAttribute("aria-label");
+      if(mode?.includes("Punkter"))await el("lesson-text-mode").click();
+      if(!(await el("lesson-text-mode").getAttribute("aria-label"))?.includes("Fuld tekst"))await el("lesson-text-mode").click();
+    }
     await page.goto(origin+"/#/theory?subject=heart&topic=heart-anatomy");
     await el("lesson-start-menu").waitFor();await el("lesson-start-silent").click();
     await el("learning-step").waitFor();assert.equal(await audio.getAttribute("src"),null);
