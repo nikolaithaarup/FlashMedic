@@ -13,7 +13,7 @@ import { ekgReview } from "./ekgReview";
 import { frameSpeech, spokenSteps } from "./spoken";
 
 export const registered = new Set<string>(batchLessonIds.map(id => id === "fra-impuls-til-hjerteslag" ? guidedHeartId : id));
-type Part = { text: string; regions: string[] };
+type Part = { text: string; regions: string[]; sourcePartIndex?: number };
 export type Cue = {
   stepId: string; title: string; parts: Part[]; visual?: string;
   // Manual work never shares audio with the following step or feedback.
