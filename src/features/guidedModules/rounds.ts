@@ -52,7 +52,10 @@ export function buildRound(moduleId: ModuleId, lesson: GuidedLesson | undefined,
   const pending = retry ? undefined : pendingRound(saved);
   const prior = pending && format.exec(pending.id);
   const variant = prior ? Number(prior[1]) : all.length;
-  // The round ID carries the scenario-data version; older in-flight attempts\n  // retain the exact original fictional case until the learner completes them.\n  const drugSimulationV2 = moduleId === "drug" && !lesson && (!prior || pending!.id.startsWith(prior[0] + "d2-"));\n  const items = lesson
+  // The round ID carries the scenario-data version; older in-flight attempts
+  // retain the exact original fictional case until the learner completes them.
+  const drugSimulationV2 = moduleId === "drug" && !lesson && (!prior || pending!.id.startsWith(prior[0] + "d2-"));
+  const items = lesson
     ? (moduleId === "drug" ? drugRound : gasRound)(lesson.id, variant)
     : (moduleId === "drug" ? (drugSimulationV2 ? drugSimulation : legacyDrugSimulation) : gasSimulation)(variant);
   const full = (1 << items.length) - 1;
