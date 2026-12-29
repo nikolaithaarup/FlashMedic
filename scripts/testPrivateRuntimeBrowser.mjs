@@ -38,6 +38,7 @@ try {
   for(const [route,id,testId] of [['vgas','gas-sample','module-player'],['drug-calculation','drug-units','module-player']]){
    await page.goto(origin+'/#/'+route+'/learn?lesson='+id);
    await page.getByTestId(testId).waitFor();
+   await page.getByTestId('lesson-start-silent').click();
    await play.waitFor();
    await page.waitForFunction(()=>!!document.querySelector('audio')&&document.querySelector('audio').readyState>=1);
    await play.click();await page.waitForFunction(()=>!document.querySelector('audio')?.paused);
@@ -61,7 +62,7 @@ try {
  const ready=async()=>{await play.waitFor();await page.waitForFunction(()=>!!document.querySelector('audio')&&document.querySelector('audio').readyState>=1);};
  const seek=async time=>page.evaluate(t=>{document.querySelector('audio').currentTime=t;},time);
  const nearEnd=async()=>page.evaluate(()=>{const a=document.querySelector('audio');a.currentTime=a.duration-.1;});
- await page.goto(origin+'/#/vgas/learn?lesson=gas-sample');await ready();await play.click();await nearEnd();
+ await page.goto(origin+'/#/vgas/learn?lesson=gas-sample');await page.getByTestId('lesson-start-silent').click();await ready();await play.click();await nearEnd();
  await page.getByTestId('module-step-gas-first-value').waitFor();await ready();
  assert.ok(await page.evaluate(()=>document.querySelector('audio').paused));
  assert.ok(await page.getByTestId('module-submit').isDisabled());
@@ -73,7 +74,7 @@ try {
  const hidden=await page.getByTestId('gas-row-pco2').getAttribute('aria-label').catch(()=>null);
  if(hidden)assert.doesNotMatch(hidden,/I fokus/);
  console.log('Gas manual answer, subsequent autoplay and allowed row focus passed');
- await page.goto(origin+'/#/drug-calculation/learn?lesson=drug-units');await ready();await play.click();await nearEnd();
+ await page.goto(origin+'/#/drug-calculation/learn?lesson=drug-units');await page.getByTestId('lesson-start-silent').click();await ready();await play.click();await nearEnd();
  await page.getByTestId('module-step-units-example').waitFor();await ready();await seek(14.1);await page.getByTestId('spoken-diagram-item').waitFor();
  assert.match(await page.getByTestId('spoken-diagram-item').locator('..').innerText(),/Regn ud/);
  console.log('Drug measured field highlight passed');
