@@ -352,8 +352,8 @@ const preparations: Preparation[] = [
     distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "En voksen med stærke smerter ved lægeledsaget transport.", route: "i.v." },
   { drug: "Midazolam", kg: 30, mgPerKg: 0.1, strength: 1, pack: 5, otherStrength: 5, otherPack: 3,
     distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Et barn ved intensiv transport med anæstesilæge; lægen har ordineret sedation.", route: "i.v." },
-  { drug: "Esketamin", kg: 40, mgPerKg: 1, strength: 25, pack: 2, otherStrength: 5, otherPack: 5,
-    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med alvorligt hovedtraume; akutlægen har ordineret supplerende medicin.", route: "i.v." },
+  { drug: "Esketamin", kg: 40, mgPerKg: 1, strength: 5, pack: 5, otherStrength: 25, otherPack: 2,
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "En voksen med alvorligt hovedtraume; akutlægen har ordineret supplerende medicin. Der er flere uåbnede ampuller til rådighed.", route: "i.v." },
 ];
 
 export function drugSimulation(variant: number): GuidedStep[] {
@@ -376,7 +376,7 @@ export function drugSimulation(variant: number): GuidedStep[] {
     strength: i === target ? contents(strength, pack) : i === wrongDrug ? contents(distractorStrength, distractorPack) : contents(otherStrength, otherPack),
   }));
   return [
-    choice("prep-label", "Find den rigtige ampul", "Hvilken injektionsvæske passer præcist til lægens ordination?",
+    choice("prep-label", "Find det rigtige glas", "Hvilken injektionsvæske passer præcist til lægens ordination?",
       labels.map(item => "Etiket " + item.code), target,
       `Etiket ${labels[target].code} viser ${drug}, ${contents(strength, pack)}. Det svarer til ${strength} mg/mL. Kontrollér både lægemidlets navn og styrke. Stop, hvis de ikke stemmer.`,
       { hint: order, drug: { kind: "tray", labels } }),
@@ -390,11 +390,11 @@ export function drugSimulation(variant: number): GuidedStep[] {
       { hint: `${drug} · Dosis ${fmt(dose)} mg. Styrke ${strength} mg/mL.` }),
     draw("prep-draw", "Træk op", `Indstil stemplet til den mængde, der svarer til ${fmt(dose)} mg.`,
       ml, capacity, `${fmt(ml)} mL × ${strength} mg/mL giver ${fmt(dose)} mg. Det passer til den angivne ordination.`,
-      { drug: label(drug, contents(strength, pack), "Injektionsvæske") }),
+      { drug: label(drug, contents(strength, pack), ml > pack ? "Injektionsvæske · flere ampuller" : "Injektionsvæske") }),
     numeric("prep-verify", "Dobbelttjek en kollegas sprøjte",
       `En kollega har trukket ${fmt(ml)} mL op med forkert styrke til samme ordination på ${fmt(dose)} mg. Præparatet må ikke gives. Hvor mange mg indeholder sprøjten faktisk?`,
       ml * otherStrength, "mg", 2, volume,
       `${fmt(ml)} mL × ${fmt(otherStrength)} mg/mL = ${fmt(ml * otherStrength)} mg. Den ordinerede mængde er ${fmt(dose)} mg. Stop og afklar afvigelsen før klargøring eller administration.`,
-      { drug: label(drug, contents(otherStrength, otherPack), "Kollegaens ampul") }),
+      { drug: label(drug, contents(otherStrength, otherPack), "Kollegaens injektionsvæske") }),
   ];
 }
