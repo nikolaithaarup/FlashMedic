@@ -74,7 +74,7 @@ async function bundle() {
   return fixture.outputFiles[0].text;
 }
 
-const generatedAt = "2026-12-19T13:15:00Z";
+const generatedAt = "2027-01-12T13:15:00Z";
 const accounts = Array.from({ length: 10 }, (_, index) => ({
   name: index === 1 ? null : "Testperson " + (index + 1),
   email: index === 2 ? "ekstra-lang-epost-adresse.til-test-af-layout-og-ombrydning@example.invalid" : "test" + (index + 1) + "@example.invalid",
@@ -83,23 +83,23 @@ const accounts = Array.from({ length: 10 }, (_, index) => ({
 const info = {
   generatedAt, accounts: { registered: 10, likelyAnonymous: 901, unknown: 2, disabled: 1, newRegistered30d: 3, signedInRegistered30d: 8, partial: false },
   activity: { drug: 320, ekg: 200, vgas: 120, flashcards: 28110, cases: null },
-  weeks: [51, 50, 49, 48].map((n, i) => ({ weekKey: "2026-W" + n, participants: 15 + i, submissions: 23 + i })),
+  weeks: ["2027-W02", "2027-W01", "2026-W53", "2026-W52"].map((weekKey, i) => ({ weekKey, participants: 15 + i, submissions: 23 + i })),
   supportNew: 0,
 };
 const history = [
-  { title: "Luftveje", participants: 1, submissions: 2, legacy: 1, state: "recorded" },
-  { title: "ABCDE", participants: 0, submissions: 0, legacy: 0, state: "none" },
+  { title: "Kulde på skadestedet", participants: 1, submissions: 2, legacy: 1, state: "recorded" },
+  { title: "Når næste vagt tager over", participants: 0, submissions: 0, legacy: 0, state: "none" },
   { title: "Kredsløb", participants: null, submissions: null, legacy: 3, state: "legacy" },
   { title: null, participants: null, submissions: null, legacy: null, state: "missing" },
   { title: "Observationer", participants: null, submissions: null, legacy: null, state: "unavailable" },
   { title: "Fra observation til vurdering af den tilskadekomne patient", participants: 15, submissions: 17, legacy: 0, state: "recorded" },
   { title: "Transport", participants: 4, submissions: 5, legacy: 0, state: "recorded" },
-].map((row, i) => ({ ...row, weekKey: "2026-W" + (50 - i) }));
+].map((row, i) => ({ ...row, weekKey: i === 0 ? "2027-W01" : "2026-W" + (54 - i) }));
 
 export async function assertAdminBrowser(browser) {
   const script = await bundle();
   const url = "https://admin-fixture.invalid/";
-  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 850 }, { width: 1280, height: 800 }]) {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 430, height: 932 }, { width: 768, height: 850 }, { width: 1280, height: 800 }]) {
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 700, serviceWorkers: "block" });
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
@@ -185,20 +185,20 @@ export async function assertAdminBrowser(browser) {
       await page.getByText("901", { exact: true }).waitFor();
       await screenshot("overview");
       const bar = key => page.getByTestId("admin-week-bar-" + key);
-      const olderBar = await bar("2026-W48").boundingBox();
-      const currentBar = await bar("2026-W51").boundingBox();
+      const olderBar = await bar("2026-W52").boundingBox();
+      const currentBar = await bar("2027-W02").boundingBox();
       assert.ok(olderBar && currentBar && olderBar.width > 8 && currentBar.width > 8, "Trend markers must be visibly sized at phone widths");
       assert.ok(olderBar.height > currentBar.height && currentBar.height > 8, "Trend reflects reported participation");
       mode = "sparse";
       await button("Opdater oplysninger").click();
       await page.getByTestId("admin-overview-accounts").getByText("–", { exact: true }).first().waitFor();
-      assert.equal(await bar("2026-W51").count(), 0, "Missing counts do not draw a zero bar");
-      assert.ok((await bar("2026-W50").boundingBox()).height <= 2.5, "A reported zero remains distinct from missing data");
+      assert.equal(await bar("2027-W02").count(), 0, "Missing counts do not draw a zero bar");
+      assert.ok((await bar("2027-W01").boundingBox()).height <= 2.5, "A reported zero remains distinct from missing data");
       mode = "normal";
       await button("Opdater oplysninger").click();
       await page.getByText("901", { exact: true }).waitFor();
       await button("Se al aktivitet").click();
-      await page.getByText("51 / 2026", { exact: true }).waitFor();
+      await page.getByText("2 / 2027", { exact: true }).waitFor();
       await button("Overblik").click();
       await button("Se tilmeldte brugere").click();
       await button("Vis konto for Testperson 1").waitFor();
@@ -206,44 +206,50 @@ export async function assertAdminBrowser(browser) {
       await page.getByText("901", { exact: true }).waitFor();
       await button("Aktivitet").focus();
       await page.keyboard.press("Enter");
-      await page.getByText("51 / 2026", { exact: true }).waitFor();
+      await page.getByText("2 / 2027", { exact: true }).waitFor();
       await page.getByText(/Enkelte tal kunne/).waitFor();
       await screenshot("activity");
       assert.ok(!events.some(e => e.body.operation === "history"));
       await button("Historik").click();
-      const archive = n => page.getByTestId("admin-week-2026-W" + n);
-      await archive(50).waitFor();
+      const archive = key => page.getByTestId("admin-week-" + key);
+      const latest = archive("2027-W01");
+      const emptyWeek = archive("2026-W53");
+      const legacy = archive("2026-W52");
+      await latest.waitFor();
       await page.getByText("1–6 af 7", { exact: true }).waitFor();
       assert.ok(await button("Forrige side").isDisabled());
+      await latest.getByText("Uge 1 / 2027", { exact: true }).waitFor();
+      await emptyWeek.getByText("Uge 53 / 2026", { exact: true }).waitFor();
+      assert.equal(await archive("2027-W02").count(), 0);
       await screenshot("history");
       if (await page.getByText("Uge og udfordring", { exact: true }).count()) {
-        assert.deepEqual(await archive(50).locator(":scope > div").allTextContents(), ["Uge 50 · Luftveje", "1", "2", "1"]);
-        assert.equal(await archive(49).getByText("0", { exact: true }).count(), 3);
-        assert.equal(await archive(48).getByText("–", { exact: true }).count(), 2);
-        await archive(48).getByText("Kun ældre resultater", { exact: true }).waitFor();
+        assert.deepEqual(await latest.locator(":scope > div").allTextContents(), ["Uge 1 / 2027 · Kulde på skadestedet", "1", "2", "1"]);
+        assert.equal(await emptyWeek.getByText("0", { exact: true }).count(), 3);
+        assert.equal(await legacy.getByText("–", { exact: true }).count(), 2);
+        await legacy.getByText("Kun ældre resultater", { exact: true }).waitFor();
       } else {
-        await archive(50).getByText("1 deltager · 2 indsendelser").waitFor();
-        await archive(49).getByText("0 deltagere · 0 indsendelser").waitFor();
-        await archive(48).getByText("Kun ældre resultater · 3").waitFor();
+        await latest.getByText("1 deltager · 2 indsendelser").waitFor();
+        await emptyWeek.getByText("0 deltagere · 0 indsendelser").waitFor();
+        await legacy.getByText("Kun ældre resultater · 3").waitFor();
       }
-      await archive(47).getByText("Mangler i arkivet").waitFor();
-      await archive(46).getByText("Tal kan ikke bekræftes").waitFor();
-      for (const week of [48, 47, 46]) assert.doesNotMatch(await archive(week).innerText(), /\b0\b/);
+      await archive("2026-W51").getByText("Mangler i arkivet").waitFor();
+      await archive("2026-W50").getByText("Tal kan ikke bekræftes").waitFor();
+      for (const week of ["2026-W52", "2026-W51", "2026-W50"]) assert.doesNotMatch(await archive(week).innerText(), /\b0\b/);
       await button("Næste side").click();
-      await archive(44).waitFor();
+      await archive("2026-W48").waitFor();
       assert.ok(await button("Næste side").isDisabled());
       assert.deepEqual(events.at(-1).body, { operation: "history", page: 2 });
       mode = "refreshed";
       await button("Opdater oplysninger").click();
-      await archive(44).getByText(/Transport og overlevering/).waitFor();
+      await archive("2026-W48").getByText(/Transport og overlevering/).waitFor();
       assert.deepEqual(events.at(-1).body, { operation: "history", page: 2 });
       mode = "normal";
       await button("Forrige side").click();
-      await archive(50).waitFor();
+      await latest.waitFor();
       mode = "invalid";
       await button("Opdater oplysninger").click();
       await button("Prøv igen").waitFor();
-      assert.equal(await archive(50).count(), 0);
+      assert.equal(await latest.count(), 0);
       mode = "empty";
       await button("Prøv igen").click();
       await page.getByText("Ingen afsluttede uger").waitFor();
@@ -265,7 +271,7 @@ export async function assertAdminBrowser(browser) {
       await button("Vis konto for Testperson 4").waitFor();
       assert.equal(await page.getByRole("button", { name: /^Vis konto for/ }).count(), 1);
       await button("Historik").click();
-      await archive(50).waitFor();
+      await latest.waitFor();
       assert.deepEqual(events.at(-1).body, { operation: "history", page: 1 });
       await button("Brugere").click();
       await button("Vis konto for Testperson 4").waitFor();
@@ -294,7 +300,7 @@ export async function assertAdminBrowser(browser) {
       await page.evaluate(() => { window.signIn("owner"); window.show("owner"); });
       await page.getByText("901", { exact: true }).waitFor();
       await button("Historik").click();
-      await archive(50).waitFor();
+      await latest.waitFor();
       mode = "revoked";
       await button("Opdater oplysninger").click();
       await access("denied");

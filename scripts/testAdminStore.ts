@@ -20,12 +20,13 @@ async function main() {
     ["support_messages/admin-fixture", { status: "new", message: "Secret message" }],
     ["support_messages/admin-fixture-done", { status: "closed" }],
     ["weekly_leaderboards/2027-W01/users/admin-fixture-one", { uid: "admin-fixture-one", nickname: "Secret nickname" }],
-    ["weekly_score_submissions/admin-fixture-mcq", { weekKey: "2027-W01", game: "mcq" }],
+    ["weekly_score_submissions/admin-fixture-mcq", { weekKey: "2027-W01", game: "mcq", points: 0 }],
     ["weekly_score_submissions/admin-fixture-word", { weekKey: "2027-W01", game: "word" }],
     ["weekly_score_submissions/admin-fixture-match", { weekKey: "2026-W53", game: "match" }],
     ["weekly_leaderboards/2026-W53/users/admin-fixture-two", { uid: "admin-fixture-two" }],
     ["weekly_index/2026-W53", { title: "Testuge 53" }],
     ["weekly_index/2026-W52", { title: "Testuge 52" }],
+    ["weekly_index/2027-W03", { title: "   " }],
     ["weekly_results/2026-W53/users/admin-fixture-two", { nickname: "Secret nickname" }],
     ["weekly_results/2026-W51/users/admin-fixture-one", { score: 0 }],
     ["weekly_results/week_50/users/admin-fixture-one", { score: 100 }],
@@ -64,6 +65,22 @@ async function main() {
     assert.equal(last.weeks.length, 5);
     assert.equal(last.weeks.at(-1)?.weekKey, "2026-W01");
     assert.equal((await readAdminHistory(db, 1, new Date("2026-12-19T13:00:00Z"))).weeks[0].weekKey, "2026-W50");
+    // Missing index documents are normal for built-in weeks. A zero-point
+    // submission is still a recorded game, unlike a week with no submissions.
+    const january = await readAdminHistory(db, 1, new Date("2027-01-24T23:00:00Z"));
+    assert.deepEqual(january.weeks.slice(0, 3), [
+      { weekKey: "2027-W03", title: "En tur gennem hjertet", participants: 0, submissions: 0, legacy: 0, state: "none" },
+      { weekKey: "2027-W02", title: "Følg et åndedrag", participants: 0, submissions: 0, legacy: 0, state: "none" },
+      { weekKey: "2027-W01", title: "Kulde på skadestedet", participants: 1, submissions: 2, legacy: 0, state: "recorded" },
+    ]);
+    assert.deepEqual(january.weeks.slice(3), history.weeks.slice(0, 3));
+    const future = await readAdminHistory(db, 1, new Date("2028-01-09T23:00:00Z"));
+    assert.deepEqual(future.weeks[0], {
+      weekKey: "2028-W01", title: null, participants: null, submissions: null, legacy: null, state: "missing",
+    });
+    assert.equal(future.weeks[1].weekKey, "2027-W52");
+    assert.equal(future.weeks[1].state, "none");
+    assert.equal((await db.doc("weekly_index/2027-W01").get()).exists, false);
     console.log("Admin emulator verified module totals, flashcard attempts, ISO week counts, archive states, support and privacy.");
   } finally {
     const release = db.batch();
