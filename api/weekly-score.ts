@@ -43,7 +43,78 @@ export async function OPTIONS(request: Request): Promise<Response> {
   });
 }
 
+// Only the information required by the ranking UI leaves the server.
+async function rankingResponse(request: Request): Promise<Response> {
+  if (!isSameOrigin(request)) return response({ error: "origin_not_allowed" }, 403);
+  const params = new URL(request.url).searchParams;
+  const scope = params.get("scope");
+  const weekKey = recentWeekKeys(1)[0];
+  if (
+    (scope !== "week" && scope !== "all-time") ||
+    [...params.keys()].some(key => key !== "scope" && key !== "weekKey") ||
+    params.getAll("scope").length !== 1 ||
+    params.getAll("weekKey").length > 1 ||
+    (scope === "week" ? params.get("weekKey") !== weekKey : params.has("weekKey"))
+  ) return response({ error: "invalid_ranking" }, 400);
+
+  try {
+    const { auth, db } = getAdminServices();
+    const authorization = request.headers.get("authorization");
+    let uid: string | null = null;
+    if (authorization !== null) {
+      if (!authorization.startsWith("Bearer ")) return response({ error: "unauthenticated" }, 401);
+      let identity;
+      try {
+        identity = await auth.verifyIdToken(authorization.slice(7), true);
+      } catch {
+        return response({ error: "unauthenticated" }, 401);
+      }
+      if (
+        identity.firebase?.sign_in_provider === "anonymous" ||
+        identity.synapse_email_verified !== true ||
+        identity.synapse_portal_user_id !== identity.uid
+      ) return response({ error: "trusted_portal_account_required" }, 403);
+      uid = identity.uid;
+    }
+
+    const users = scope === "week"
+      ? db.collection("weekly_leaderboards").doc(weekKey).collection("users")
+      : db.collection("weekly_all_time");
+    // All ranking reads use a single read-only snapshot, including the count
+    // for a signed-in learner outside the public top ten.
+    const result = await db.runTransaction(async tx => {
+      const row = (data: Record<string, unknown>, rank: number, isMe: boolean) => {
+        if (typeof data.totalPoints !== "number" || !Number.isSafeInteger(data.totalPoints) || data.totalPoints < 0) {
+          throw new Error("invalid_rank_points");
+        }
+        return { rank, label: isMe ? "Dig" : `Spiller ${rank}`, totalPoints: data.totalPoints, isMe };
+      };
+      const highest = await tx.get(users.orderBy("rankKey").limit(10));
+      const top = highest.docs.map((item, index) => row(item.data(), index + 1, item.id === uid));
+      let current = top.find(item => item.isMe) ?? null;
+      if (uid && !current) {
+        const personal = await tx.get(users.doc(uid));
+        if (personal.exists) {
+          const data = personal.data()!;
+          if (typeof data.rankKey !== "string" || !data.rankKey) throw new Error("invalid_rank_key");
+          const count = await tx.get(users.where("rankKey", "<", data.rankKey).count());
+          current = row(data, count.data().count + 1, true);
+        }
+      }
+      return { top, current };
+    }, { readOnly: true });
+
+    return response(result);
+  } catch {
+    // Do not log or return profile data or underlying document paths.
+    return response({ error: "ranking_unavailable" }, 503);
+  }
+}
+
 export async function POST(request: Request): Promise<Response> {
+  // Existing installed service workers cache GET requests. A read-only POST
+  // is deliberately used for ranking so no personalized response reaches that cache.
+  if (new URL(request.url).searchParams.has("scope")) return rankingResponse(request);
   if (!isSameOrigin(request)) return response({ error: "origin_not_allowed" }, 403);
   if (Number(request.headers.get("content-length") ?? 0) > 8_192) {
     return response({ error: "request_too_large" }, 413);

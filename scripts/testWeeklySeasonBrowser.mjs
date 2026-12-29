@@ -131,6 +131,25 @@ export async function assertWeeklySeasonBrowser(browser, origin) {
       await page.goto(origin);
       await button(page, "Fortsæt som gæst").click();
       await page.getByTestId("flash-home-menu").waitFor();
+      // Exercise the real weekly view with synthetic same-origin rankings before
+      // the offline calendar checks. No live Firebase or learner data.
+      await page.clock.setFixedTime(new Date(dates[0][0]));
+      await context.route("**/api/weekly-score?*", async route => {
+        assert.equal(route.request().method(), "POST");
+        const scope = new URL(route.request().url()).searchParams.get("scope");
+        assert.ok(!route.request().headers().authorization);
+        await route.fulfill({ json: { top: [{ rank: 1, label: scope === "week" ? "Spiller 1" : "Spiller 2", totalPoints: 1000, isMe: false }], current: null } });
+      });
+      const entry = button(page.getByTestId("flash-home-group-challenges"), /^Ugens udfordringer/);
+      await entry.click();
+      const home = page.getByTestId("weekly-home");
+      await text(home, "Spiller 1").waitFor();
+      await home.getByRole("tab", { name: "Alle tider" }).click();
+      await text(home, "Spiller 2").waitFor();
+      await home.getByRole("tab", { name: "Denne uge" }).click();
+      await text(home, "Spiller 1").waitFor();
+      await checkWidth(page);
+      await button(home, "Tilbage til forsiden").click();
       await context.setOffline(true);
       for (const date of dates) await checkSeason(page, ...date);
       assert.deepEqual(errors, []);

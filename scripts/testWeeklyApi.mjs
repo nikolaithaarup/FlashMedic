@@ -19,9 +19,10 @@ globalThis.weeklyFixtures = {
   db, FieldValue,
   recentWeekKeys: count => recentWeekKeys(count, now),
   auth: {
-    async verifyIdToken(uid) {
+    async verifyIdToken(uid, checkRevoked) {
+      if (uid === "invalid" || (uid === "revoked" && checkRevoked)) throw new Error("invalid token");
       return {
-        uid, synapse_email_verified: uid !== "unverified", synapse_portal_user_id: uid,
+        uid, synapse_email_verified: uid !== "unverified", synapse_portal_user_id: uid === "unbound" ? "another-user" : uid,
         firebase: { sign_in_provider: uid === "guest" ? "anonymous" : "custom" },
       };
     },
@@ -148,7 +149,57 @@ try {
   await submit("alice", { ...legacy, submissionId: "unknown:alice:mcq" }, 422);
   now = new Date("2027-02-01T10:00:00Z");
   await submit("alice", input, 400);
-  console.log("Weekly API verified custom edition retries after rollover, offline calendar, auth, evidence and legacy uploads.");
+  // Test a full ranking with tied scores and private fields in the synthetic database.
+  const rankingWeek = recentWeekKeys(1, now)[0];
+  const board = db.collection("weekly_leaderboards/" + rankingWeek + "/users");
+  for (let i = 0; i < 13; i++) {
+    const id = "synthetic-private-" + String(i).padStart(2, "0");
+    const totalPoints = 2000 - Math.floor(i / 2) * 100;
+    const fixture = {
+      uid: id, nickname: "private-name-" + i, totalPoints,
+      rankKey: String(999999999 - totalPoints).padStart(9, "0") + ":" + id,
+      updatedAt: FieldValue.serverTimestamp(), gamePoints: { mcq: 1000 },
+    };
+    await board.doc(id).set(fixture);
+    await db.collection("weekly_all_time").doc(id).set(fixture);
+  }
+  async function ranking(params, uid, status = 200, origin) {
+    const request = new Request("https://test.invalid/api/weekly-score?" + params, {
+      method: "POST",
+      headers: { ...(uid ? { authorization: "Bearer " + uid } : {}), ...(origin ? {origin} : {}) },
+    });
+    const result = await POST(request);
+    assert.equal(result.status, status);
+    assert.equal(result.headers.get("cache-control"), "no-store");
+    const body = await result.json();
+    assert.ok(!JSON.stringify(body).includes("synthetic-private"));
+    assert.ok(!JSON.stringify(body).includes("private-name"));
+    return body;
+  }
+  const weekly = "scope=week&weekKey=" + rankingWeek;
+  const guest = await ranking(weekly);
+  assert.equal(guest.top.length, 10);
+  assert.equal(guest.current, null);
+  assert.deepEqual(guest.top.map(r => r.rank), Array.from({length: 10}, (_, i) => i + 1));
+  assert.deepEqual(Object.keys(guest.top[0]).sort(), ["isMe", "label", "rank", "totalPoints"]);
+  assert.ok(guest.top.every(r => !r.isMe && r.label === "Spiller " + r.rank));
+  assert.equal(guest.top[0].totalPoints, guest.top[1].totalPoints);
+  const ownTop = await ranking(weekly, "synthetic-private-01");
+  assert.deepEqual(ownTop.current, { rank: 2, label: "Dig", totalPoints: 2000, isMe: true });
+  assert.equal(ownTop.top.filter(r => r.isMe).length, 1);
+  const ownOutside = await ranking(weekly, "synthetic-private-12");
+  assert.equal(ownOutside.current.rank, 13);
+  assert.ok(ownOutside.top.every(r => !r.isMe));
+  assert.equal((await ranking(weekly, "no-score")).current, null);
+  assert.equal((await ranking("scope=all-time")).top.length, 10);
+  assert.ok((await ranking("scope=all-time", "synthetic-private-12")).current.rank > 10);
+  for (const id of ["guest", "unverified", "unbound"]) await ranking(weekly, id, 403);
+  for (const id of ["invalid", "revoked"]) await ranking(weekly, id, 401);
+  await ranking(weekly + "&uid=alice", undefined, 400);
+  await ranking("scope=week&weekKey=2026-W53", undefined, 400);
+  await ranking("scope=all-time&weekKey=" + rankingWeek, undefined, 400);
+  await ranking(weekly, undefined, 403, "https://other.invalid");
+  console.log("Weekly API verified scoring, rollover, bounded ranking projection and owner isolation.");
 } finally {
   await deleteApp(app);
   delete globalThis.weeklyFixtures;
