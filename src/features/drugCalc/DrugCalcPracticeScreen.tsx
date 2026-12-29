@@ -1,9 +1,10 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import { ColorTokens, Radii, Spacing, Typography } from "../../../constants/theme";
+import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
 import {
   Accordion,
+  GroupedRows,
   MenuGroup,
   NumberInput,
   PrimaryButton,
@@ -177,13 +178,13 @@ export function DrugCalcPracticeScreen({
           </View>}
 
           {question.syringe && <SyringeExercise spec={question.syringe} value={question.syringe.volume} disabled readOnly />}
-          {exercise?.kind === "audit" && <View style={styles.choices}>
+          {exercise?.kind === "audit" && <GroupedRows>
             {exercise.options.map((option, i) => <SelectableChoice key={i} variant="row" indicator={String.fromCharCode(65 + i)}
               label={option} disabled={submitted} dimWhenDisabled={false}
               state={submitted ? (i === exercise.correctIndex ? "correct" : response.choice === i ? "incorrect" : "default")
                 : response.choice === i ? "selected" : "default"}
               onPress={() => setDrugAnswer(JSON.stringify({ ...response, choice: i }))} />)}
-          </View>}
+          </GroupedRows>}
           {exercise?.kind==='audit'?null:fields? fields.map((field, i) =>
             <NumberInput key={i} label={field.label} unit={field.unit} value={response.values[i]} clearable
               readOnly={submitted} onChangeText={value => changeField(i, value)} inputProps={inputProps}
@@ -273,7 +274,6 @@ const styles = StyleSheet.create({
   vialName: { color: "#344851", fontSize: 12, fontWeight: "700" },
   vialStrength: { color: "#172b33", fontSize: 22, fontWeight: "700" },
   vialDetail: { color: "#344851", fontSize: 14 },
-  choices: { overflow: "hidden", backgroundColor: ColorTokens.surface.tool, borderRadius: Radii.md },
   eyebrow: { color: ColorTokens.accent.focus, fontSize: Typography.sizes.label, lineHeight: 20, fontWeight: "600" },
   questionText: { color: ColorTokens.text.primary, fontSize: Typography.sizes.cardTitle, lineHeight: 25, fontWeight: "600" },
   bodyText: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.body, lineHeight: Typography.lineHeights.body },

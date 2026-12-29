@@ -19,6 +19,7 @@ import {
 } from "../../../constants/theme";
 
 type NavigationCardProps = {
+  accessibilityLabel?: string;
   title: string;
   accentLine?: string;
   leadingIcon?: React.ReactNode;
@@ -36,6 +37,7 @@ type NavigationCardProps = {
 };
 
 export function NavigationCard({
+  accessibilityLabel,
   title,
   accentLine,
   leadingIcon,
@@ -57,7 +59,7 @@ export function NavigationCard({
 
   return (
     <Pressable
-      accessibilityLabel={[title, description].filter(Boolean).join(". ")}
+      accessibilityLabel={accessibilityLabel ?? [title, description].filter(Boolean).join(". ")}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       delayLongPress={delayLongPress}
@@ -110,7 +112,7 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.md,
     gap: Spacing.md,
   },
-  grouped: { borderWidth: 0, borderRadius: 0, minHeight: 50, paddingVertical: Spacing.xs },
+  grouped: { borderWidth: 0, borderRadius: 0, minHeight: 48, paddingVertical: Spacing.xs },
   compact: { minHeight: Interaction.minimumTouchTarget },
   withDescription: { minHeight: 68, paddingVertical: Spacing.sm },
   secondary: {

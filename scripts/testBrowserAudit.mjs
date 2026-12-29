@@ -18,7 +18,7 @@ import { assertTheoryDiscoveryBrowser } from "./testTheoryDiscoveryBrowser.mjs";
 import { assertTheoryMotionBrowser } from "./testTheoryMotionBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
-import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
+import { assertDesktopBrowser, assertHomeRows } from "./testDesktopBrowser.mjs";
 import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs";
 import { assertNarrationBrowser } from "./testNarrationBrowser.mjs";
 import { assertTheoryMechanismsBrowser } from "./testTheoryMechanismsBrowser.mjs";
@@ -348,10 +348,12 @@ async function run() {
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertClinicalPharmacologyBrowser(browser, origin);
+    await assertHomeRows(browser, origin);
     await assertDesktopBrowser(browser, origin);
     if (theoryEnabled) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertHomeRows(safariEngine, origin);
         await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
         await assertAdminBrowser(safariEngine);
         await assertWeeklySeasonBrowser(safariEngine, origin);

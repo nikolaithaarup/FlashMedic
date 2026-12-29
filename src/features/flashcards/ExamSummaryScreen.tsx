@@ -17,6 +17,7 @@ import {
   PrimaryButton,
   Screen,
   SecondaryButton,
+  SectionHeader,
   ToolPageHeader,
 } from "../../ui/primitives";
 
@@ -49,7 +50,7 @@ export default function ExamSummaryScreen({
         title="Eksamensmode gennemført"
       />
 
-      <Card variant="subtle" style={styles.summaryCard}>
+      <Card variant="flat">
         <Text style={styles.summaryLabel}>Samlet resultat</Text>
         <Text style={styles.summaryValue}>{formatAccuracy(summary.accuracy)}</Text>
         <View style={styles.metricRow}>
@@ -87,8 +88,8 @@ export default function ExamSummaryScreen({
         style={styles.backButton}
       />
 
-      <Text style={styles.sectionLabel}>FORDELING</Text>
-      <Card variant="subtle" style={styles.breakdownCard}>
+      <SectionHeader compact label="FORDELING" />
+      <Card variant="flat">
         {summary.bySubject.slice(0, 6).map((row) => (
           <View key={row.key} style={styles.breakdownRow}>
             <View style={styles.breakdownCopy}>
@@ -102,8 +103,8 @@ export default function ExamSummaryScreen({
         ))}
       </Card>
 
-      <Text style={styles.sectionLabel}>FORKERTE SVAR</Text>
-      <Card variant="subtle" style={styles.incorrectCard}>
+      <SectionHeader compact label="FORKERTE SVAR" />
+      <Card variant="flat" style={styles.incorrectCard}>
         {incorrectCards.length === 0 ? (
           <EmptyState
             message="Der er ingen forkerte svar i denne eksamen."
@@ -139,7 +140,6 @@ export default function ExamSummaryScreen({
 }
 
 const styles = StyleSheet.create({
-  summaryCard: { padding: Spacing.lg },
   summaryLabel: {
     color: ColorTokens.text.secondary,
     fontSize: Typography.sizes.label,
@@ -173,22 +173,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.sm,
-    marginTop: Spacing.lg,
+    marginTop: Spacing.sm,
   },
   actionButton: { flex: 1, minWidth: 190 },
   backButton: { marginTop: Spacing.sm },
-  sectionLabel: {
-    color: ColorTokens.accent.muted,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.8,
-    marginTop: Spacing.xl,
-    marginBottom: Spacing.xs,
-  },
-  breakdownCard: { gap: Spacing.sm },
   breakdownRow: {
     minHeight: 48,
+    paddingVertical: Spacing.xs,
+    borderBottomWidth: Borders.hairline,
+    borderBottomColor: ColorTokens.border.divider,
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.md,
@@ -203,7 +196,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.caption,
   },
   breakdownAccuracy: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontWeight: Typography.weights.bold,
   },
   incorrectCard: { gap: Spacing.md },
@@ -214,7 +207,7 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   reviewMeta: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontSize: Typography.sizes.caption,
   },
   reviewQuestion: {

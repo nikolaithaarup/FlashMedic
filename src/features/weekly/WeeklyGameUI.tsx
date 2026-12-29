@@ -38,7 +38,7 @@ export function WeeklyGameFrame({ title, subtitle, onBack, children, keyboardAwa
       <ToolPageHeader compact
         backLabel="Tilbage til Ugens udfordringer"
         onBack={onBack}
-        subtitle={subtitle}
+        subtitle={focusNavigation ? undefined : subtitle}
         title={title}
       />
       {children}
@@ -47,8 +47,6 @@ export function WeeklyGameFrame({ title, subtitle, onBack, children, keyboardAwa
 }
 
 type IntroProps = {
-  eyebrow: string;
-  title: string;
   description: string;
   rules: string[];
   topicLabel: string;
@@ -58,8 +56,6 @@ type IntroProps = {
 };
 
 export function WeeklyGameIntro({
-  eyebrow,
-  title,
   description,
   rules,
   topicLabel,
@@ -72,8 +68,10 @@ export function WeeklyGameIntro({
   return (
     <View style={styles.introStack}>
       <Surface presentation="flat" style={styles.introCard}>
-        <Text style={styles.eyebrow}>{eyebrow}</Text>
-        <Text style={styles.title}>{title}</Text>
+        <View style={styles.topic}>
+          <Text style={styles.eyebrow}>{topicLabel}</Text>
+          <Text style={styles.topicText}>{topic}</Text>
+        </View>
         <Text style={styles.body}>{description}</Text>
         <PrimaryButton
           accessibilityHint={
@@ -94,15 +92,11 @@ export function WeeklyGameIntro({
           {rules.map((rule) => (
             <View key={rule} style={styles.ruleRow}>
               <View style={styles.bullet} />
-              <Text style={styles.body}>{rule}</Text>
+              <Text style={[styles.body, styles.ruleText]}>{rule}</Text>
             </View>
           ))}
         </View>
       </Accordion>
-      <Surface presentation="flat" style={styles.topicCard}>
-        <Text style={styles.eyebrow}>{topicLabel}</Text>
-        <Text style={styles.topicText}>{topic}</Text>
-      </Surface>
     </View>
   );
 }
@@ -167,6 +161,7 @@ export function WeeklyResultModal({
           <View accessibilityViewIsModal style={styles.modalPanel}>
             <ResultSummary
               message={message}
+              presentation={tone === "accent" ? "flat" : "panel"}
               title={title}
               tone={tone}
               value={value}
@@ -192,20 +187,20 @@ export function WeeklyResultModal({
 }
 
 export const weeklyGameStyles = StyleSheet.create({
-  gameStack: { gap: Spacing.md },
+  gameStack: { gap: Spacing.sm },
   questionCard: { gap: Spacing.sm },
   eyebrow: {
     color: ColorTokens.accent.focus,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
+    fontWeight: Typography.weights.semibold,
     letterSpacing: 0.7,
   },
   title: {
     color: ColorTokens.text.primary,
     fontSize: Typography.sizes.sectionTitle,
     lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.heavy,
+    fontWeight: Typography.weights.semibold,
   },
   body: {
     color: ColorTokens.text.secondary,
@@ -217,10 +212,9 @@ export const weeklyGameStyles = StyleSheet.create({
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
   },
-  choiceList: { gap: 12 },
-  quizChoices: { gap: 1, borderRadius:Radii.md, backgroundColor:ColorTokens.surface.inverse,overflow:"hidden" },
+  choiceList: { gap: Spacing.xs },
   feedback: { gap: Spacing.sm },
-  matchHeader: { flexDirection: "row", gap: Spacing.sm },
+  matchHeader: { flexDirection: "row", gap: Spacing.xs },
   matchHeaderText: {
     flex: 1,
     color: ColorTokens.text.secondary,
@@ -228,8 +222,8 @@ export const weeklyGameStyles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.bold,
   },
-  matchRow: { flexDirection: "row", gap: 12 },
-  matchChoice: { flex: 1, minWidth: 0, minHeight: 60 },
+  matchRow: { flexDirection: "row", gap: Spacing.xs },
+  matchChoice: { flex: 1, minWidth: 0, minHeight: 60, paddingHorizontal: Spacing.xs, gap: Spacing.xs },
   actionStack: { gap: Spacing.sm },
   wordLetters: {
     flexDirection: "row",
@@ -239,7 +233,7 @@ export const weeklyGameStyles = StyleSheet.create({
   },
   letterTile: {
     minWidth: 36,
-    height: 48,
+    minHeight: 48,
     borderRadius: Radii.sm,
     borderWidth: Borders.hairline,
     borderColor: ColorTokens.accent.selectedBorder,
@@ -281,7 +275,7 @@ const styles = StyleSheet.create({
   screen: { paddingBottom: Spacing.xxl },
   introStack: { gap: Spacing.md },
   introCard: { gap: Spacing.sm },
-  topicCard: { gap: Spacing.xs },
+  topic: { gap: Spacing.xs },
   eyebrow: {
     color: ColorTokens.accent.focus,
     fontSize: Typography.sizes.caption,
@@ -289,19 +283,13 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.heavy,
     letterSpacing: 0.7,
   },
-  title: {
-    color: ColorTokens.text.primary,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.heavy,
-  },
   body: {
-    flex: 1,
     color: ColorTokens.text.secondary,
     fontSize: Typography.sizes.body,
     lineHeight: Typography.lineHeights.body,
   },
   ruleList: { gap: Spacing.sm },
+  ruleText: { flex: 1, minWidth: 0 },
   ruleRow: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.sm },
   bullet: {
     width: 7,
@@ -319,6 +307,7 @@ const styles = StyleSheet.create({
   status: { gap: Spacing.xs, marginBottom: Spacing.sm },
   statusValue: {
     color: ColorTokens.text.primary,
+    fontVariant: ["tabular-nums"],
     fontSize: Typography.sizes.cardTitle,
     lineHeight: Typography.lineHeights.cardTitle,
     fontWeight: Typography.weights.bold,

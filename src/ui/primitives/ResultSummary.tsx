@@ -9,6 +9,7 @@ type ResultSummaryProps = {
   title: string;
   value?: string;
   message?: string;
+  presentation?: "panel" | "flat";
   tone?: Extract<SurfaceTone, "accent" | "success" | "warning" | "danger">;
   children?: ReactNode;
   style?: ViewStyle | ViewStyle[];
@@ -19,12 +20,13 @@ export function ResultSummary({
   title,
   value,
   message,
+  presentation,
   tone = "accent",
   children,
   style,
 }: ResultSummaryProps) {
   return (
-    <Surface elevated style={[styles.surface, style]} tone={tone}>
+    <Surface elevated presentation={presentation} style={[styles.surface, style]} tone={tone}>
       <Text style={styles.label}>{label}</Text>
       <Text style={styles.title}>{title}</Text>
       {value ? <Text style={styles.value}>{value}</Text> : null}

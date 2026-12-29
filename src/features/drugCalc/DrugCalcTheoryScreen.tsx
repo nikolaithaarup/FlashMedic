@@ -228,11 +228,9 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.body,
   },
   answerBlock: {
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.accent.border,
-    backgroundColor: ColorTokens.accent.surface,
-    padding: Spacing.md,
+    borderTopWidth: Borders.hairline,
+    borderTopColor: ColorTokens.border.divider,
+    paddingTop: Spacing.sm,
     gap: Spacing.xs,
   },
   answerLabel: {

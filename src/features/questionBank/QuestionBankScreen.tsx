@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Borders, ColorTokens, Radii, Spacing, Typography } from "../../../constants/theme";
-import { Accordion, Chip, MenuGroup, PrimaryButton, SecondaryButton, SelectableChoice, Screen, SectionHeader, SetupDialog, ToolPageHeader } from "../../ui/primitives";
+import { Accordion, Chip, GroupedRows, MenuGroup, PrimaryButton, SecondaryButton, SelectableChoice, Screen, SectionHeader, SetupDialog, ToolPageHeader } from "../../ui/primitives";
 import { appStorage } from "../../storage/appStorage";
 import { categories, questions, type Category, type Level } from "./questions";
 import { applyAnswers, decodeProgress, eligible, makeSession, type Answer, type Mode, type Progress, type SessionQuestion } from "./model";
@@ -82,12 +82,14 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
       <PrimaryButton label={lessonFocus?"Tilbage til lektion":"Ny træning"} onPress={lessonFocus?onBack:reset}/>
       {lessonFocus&&<SecondaryButton label="Træn igen" onPress={()=>start()}/> }
       <SectionHeader compact label="RESULTAT PR. EMNE"/>
-      <View style={styles.statsList}>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</View>
+      <GroupedRows flat>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</GroupedRows>
       {onOpenTraining&&recommendations.length>0?<><SectionHeader compact label="TRÆN VIDERE"/><MenuGroup items={recommendations.map(r=>({id:r.module,title:r.title,description:r.category,onPress:()=>onOpenTraining(r.module)}))}/></>:null}
       <SecondaryButton label={showReview?"Skjul gennemgang":"Gennemgå svar"} onPress={()=>{setShowReview(v=>!v);setReviewIndex(null);}}/>
-      {showReview&&deck.map((question,i)=><Accordion key={question.id} title={question.prompt} subtitle={answers[i]?.correct?"Korrekt":"Forkert"} expanded={reviewIndex===i} onToggle={()=>setReviewIndex(reviewIndex===i?null:i)}>
-        <View style={styles.stack}><Text style={styles.body}>Dit svar: {question.choices[answers[i].option]}</Text>{!answers[i].correct?<Text style={styles.body}>Korrekt svar: {question.choices[question.correct]}</Text>:null}<Text style={styles.body}>{question.explanation}</Text>{source(question)}</View>
-      </Accordion>)}
+      {showReview&&<GroupedRows>{deck.map((question,i)=>
+        <Accordion grouped key={question.id} title={question.prompt} subtitle={answers[i]?.correct?"Korrekt":"Forkert"} expanded={reviewIndex===i} onToggle={()=>setReviewIndex(reviewIndex===i?null:i)}>
+          <View style={styles.stack}><Text style={styles.body}>Dit svar: {question.choices[answers[i].option]}</Text>{!answers[i].correct?<Text style={styles.body}>Korrekt svar: {question.choices[question.correct]}</Text>:null}<Text style={styles.body}>{question.explanation}</Text>{source(question)}</View>
+        </Accordion>
+      )}</GroupedRows>}
     </View></Screen>;
   }
   if(current)return <Screen key={current.id} testID="question-bank-session" backgroundVariant="quiet" footerPlacement="bottom"
@@ -103,20 +105,20 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
         <View style={styles.progressTrack}><View style={[styles.progressFill,{width:`${(index+1)/deck.length*100}%`}]}/></View>
       </View>
       <Text accessibilityRole="header" style={styles.question} testID="question-bank-prompt">{current.prompt}</Text>
-      <View style={styles.answerGroup} testID="question-bank-options">
-        {current.order.map((option,i)=><View key={option} style={i<current.order.length-1?styles.answerDivider:undefined}><SelectableChoice variant="row" testID={"question-bank-choice-"+i} label={current.choices[option]} indicator={String.fromCharCode(65+i)} disabled={confirmed||busy} dimWhenDisabled={false} state={confirmed?(option===current.correct?"correct":option===selectedAnswer?"incorrect":"default"):option===selectedAnswer?"selected":"default"} onPress={()=>setSelectedAnswer(option)}/></View>)}
-      </View>
+      <GroupedRows testID="question-bank-options">
+        {current.order.map((option,i)=><SelectableChoice key={option} variant="row" testID={"question-bank-choice-"+i} label={current.choices[option]} indicator={String.fromCharCode(65+i)} disabled={confirmed||busy} dimWhenDisabled={false} state={confirmed?(option===current.correct?"correct":option===selectedAnswer?"incorrect":"default"):option===selectedAnswer?"selected":"default"} onPress={()=>setSelectedAnswer(option)}/>)}
+      </GroupedRows>
       {confirmed?feedback(current,selectedAnswer===current.correct):null}
       {mode==="exam"?<Text style={styles.meta}>Resultater gemmes først, når eksamen gennemføres.</Text>:null}
     </View>
   </Screen>;
   if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Elev"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
   return <Screen testID="question-bank-setup" backgroundVariant="quiet"><ToolPageHeader compact title="Spørgsmålsbank" onBack={onBack} backLabel="Til forsiden"/><View style={styles.stack}>
-    <View style={styles.scoreBlock}>
-      <Text style={styles.score}>{questions.length}</Text><Text style={styles.heading}>Faglige spørgsmål</Text>
-      <Text style={styles.body}>{Object.keys(progress).length} / {questions.length} prøvet · {total?Math.round(100*correct/total)+" % korrekte":"Ingen besvarelser endnu"}</Text>
-      <PrimaryButton label="Hurtig træning · 10 spørgsmål" onPress={()=>start(true)}/>
+    <View style={styles.overview}>
+      <Text style={styles.heading}>{questions.length} faglige spørgsmål</Text>
+      <Text style={styles.body}>{total?Math.round(100*correct/total)+" % korrekte":"Ingen besvarelser endnu"}</Text>
     </View>
+    <PrimaryButton label="Hurtig træning · 10 spørgsmål" onPress={()=>start(true)}/>
     <MenuGroup items={[
       {id:"setup",title:"Tilpas træning",onPress:()=>setDialog("setup")},
       {id:"stats",title:"Dine emner",description:Object.keys(progress).length+" / "+questions.length+" prøvet",onPress:()=>setDialog("stats")},
@@ -138,7 +140,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
       </>}
     </SetupDialog>
     <SetupDialog visible={dialog==="stats"} title="Dine emner" onClose={()=>setDialog(null)} testID="question-bank-stats-dialog">
-      <View style={styles.statsList}>{categories.map(category=>{const items=questions.filter(q=>q.category===category);const entries=items.map(q=>progress[q.id]).filter(Boolean);const attempts=entries.reduce((n,p)=>n+p.attempts,0);const correct=entries.reduce((n,p)=>n+p.correct,0);return <View key={category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{category}</Text><Text style={styles.meta}>{entries.length}/{items.length}{attempts?" · "+Math.round(100*correct/attempts)+" %":""}</Text></View>;})}</View>
+      <GroupedRows flat>{categories.map(category=>{const items=questions.filter(q=>q.category===category);const entries=items.map(q=>progress[q.id]).filter(Boolean);const attempts=entries.reduce((n,p)=>n+p.attempts,0);const correct=entries.reduce((n,p)=>n+p.correct,0);return <View key={category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{category}</Text><Text style={styles.meta}>{entries.length}/{items.length}{attempts?" · "+Math.round(100*correct/attempts)+" %":""}</Text></View>;})}</GroupedRows>
       <Text style={styles.meta}>Baseret på LUP (U/NORD, 2024). Statistik gemmes lokalt.</Text>
     </SetupDialog>
   </View></Screen>;
@@ -151,8 +153,6 @@ counter:{color:ColorTokens.text.primary,fontSize:Typography.sizes.body,fontWeigh
 progressTrack:{height:3,borderRadius:Radii.circular,backgroundColor:ColorTokens.border.divider,overflow:"hidden"},
 progressFill:{height:"100%",borderRadius:Radii.circular,backgroundColor:ColorTokens.accent.focus},
 question:{color:ColorTokens.text.primary,fontSize:22,lineHeight:29,fontWeight:Typography.weights.semibold,letterSpacing:-0.35,marginVertical:Spacing.xs},
-answerGroup:{borderRadius:Radii.md,backgroundColor:ColorTokens.surface.inverse,overflow:"hidden",borderWidth:Borders.hairline,borderColor:ColorTokens.border.divider},
-answerDivider:{borderBottomWidth:Borders.hairline,borderBottomColor:ColorTokens.border.divider},
 sessionFooter:{paddingTop:Spacing.sm,paddingBottom:Spacing.md,gap:Spacing.xs,backgroundColor:ColorTokens.background.bottom,borderTopWidth:Borders.hairline,borderTopColor:ColorTokens.border.divider},
 textAction:{minHeight:44,justifyContent:"center",alignSelf:"flex-start",paddingHorizontal:Spacing.xs},
 textPressed:{opacity:0.65},
@@ -163,4 +163,12 @@ explanation:{color:ColorTokens.text.primary,fontSize:Typography.sizes.body,lineH
 scoreBlock:{gap:Spacing.xs,paddingVertical:Spacing.sm},
 score:{fontSize:48,lineHeight:56,fontWeight:Typography.weights.bold,color:ColorTokens.text.primary,letterSpacing:-1.5,fontVariant:["tabular-nums"]},
 scoreUnit:{fontSize:Typography.sizes.sectionTitle,letterSpacing:0,color:ColorTokens.accent.focus},
-stack:{gap:Spacing.md},wrap:{flexDirection:"row",flexWrap:"wrap",gap:Spacing.sm},grow:{flex:1,minWidth:0},statsList:{gap:Spacing.xs},statRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingVertical:Spacing.xs},heading:{color:ColorTokens.text.primary,fontSize:Typography.sizes.sectionTitle,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.sectionTitle},body:{color:ColorTokens.text.primary,fontSize:Typography.sizes.label,lineHeight:Typography.lineHeights.label},meta:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,lineHeight:Typography.lineHeights.caption}});
+overview:{gap:Spacing.xs},
+stack:{gap:Spacing.md},
+wrap:{flexDirection:"row",flexWrap:"wrap",gap:Spacing.xs},
+grow:{flex:1,minWidth:0},
+statRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingVertical:Spacing.sm},
+heading:{color:ColorTokens.text.primary,fontSize:Typography.sizes.cardTitle,fontWeight:Typography.weights.semibold,lineHeight:Typography.lineHeights.cardTitle},
+body:{color:ColorTokens.text.primary,fontSize:Typography.sizes.label,lineHeight:Typography.lineHeights.label},
+meta:{color:ColorTokens.text.secondary,fontSize:Typography.sizes.caption,lineHeight:Typography.lineHeights.caption}
+});

@@ -2,7 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { Image, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ColorTokens as C } from "../../../constants/theme";
-import { PrimaryButton, Screen, SecondaryButton, SelectableChoice, SetupDialog, ToolPageHeader } from "../../ui/primitives";
+import { GroupedRows, PrimaryButton, Screen, SecondaryButton, SelectableChoice, SetupDialog, ToolPageHeader } from "../../ui/primitives";
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import { ekgRhythmExamples, ekgRhythmSteps, type EkgRhythmExample, type EkgRhythmStepKey } from "./ekgRhythmExamples";
 import { ekgRhythmVisuals } from "./ekgRhythmVisuals";
@@ -162,11 +162,11 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
           <Text accessibilityRole="header" style={s.heading}>{step.title}</Text>
           <Text style={s.body}>{step.key==="clinical" ? example.context + " " + step.prompt : task?.prompt ?? step.prompt}</Text>
           {feedbackAbove && feedback}
-          {task && <View style={s.choices}>
+          {task && <GroupedRows flat>
             {task.options.map((option,i)=><SelectableChoice variant="row" key={i} label={option} testID={"ekg-guided-answer-"+i}
               state={(response?.selected===i||revealed&&i===task.correct) ? i===task.correct?"correct":"incorrect":"default"}
               onPress={()=>setAnswer(i)} style={s.choice}/>)}
-          </View>}
+          </GroupedRows>}
           {!feedbackAbove && feedback}
           {!canAdvance && <Pressable accessibilityRole="button" onPress={reveal} testID="ekg-guided-reveal" style={s.reveal}><Text style={s.link}>Vis forklaring</Text></Pressable>}
         </>}
@@ -182,7 +182,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
 
 export default EkgRhythmTrainerScreen;
 const s = StyleSheet.create({
-  content:{paddingBottom:8,flexGrow:1},
+  content:{paddingVertical:6,flexGrow:1},
   progressRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},
   caseTitle:{fontSize:13,fontWeight:"700",color:C.accent.focus},
   caption:{fontSize:12,lineHeight:16,color:C.text.secondary,flexShrink:1},
@@ -209,15 +209,15 @@ const s = StyleSheet.create({
   copy:{gap:7,minWidth:0},
   heading:{fontSize:22,lineHeight:27,fontWeight:"700",color:C.text.primary},
   body:{fontSize:15,lineHeight:21,color:C.text.primary},
-  choices:{gap:2},
   choice:{minHeight:44},
   feedback:{fontSize:14,lineHeight:19,color:C.text.primary,borderLeftWidth:3,borderLeftColor:"#69DBA7",paddingLeft:8},
   wrong:{borderLeftColor:"#EF9B89"},
-  reveal:{minHeight:36,alignSelf:"flex-start",justifyContent:"center"},
+  reveal:{minHeight:44,alignSelf:"flex-start",justifyContent:"center"},
   iconButton:{minWidth:44,minHeight:44,alignItems:"center",justifyContent:"center"},
-  footer:{flexDirection:"row",alignItems:"center",gap:8},
-  prev:{flex:.55,minHeight:48},
-  mainAction:{flex:1,minHeight:48},
+  footer:{flexDirection:"row",alignItems:"center",justifyContent:"flex-end",gap:8,paddingVertical:8,
+    borderTopWidth:1,borderTopColor:C.border.divider},
+  prev:{flex:.55,minHeight:48,maxWidth:180,paddingHorizontal:8},
+  mainAction:{flex:1,minHeight:48,maxWidth:520,paddingHorizontal:8},
   findingList:{gap:0},
   finding:{flexDirection:"row",gap:8,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:C.border.divider,paddingVertical:5,alignItems:"center"},
   findingLabel:{color:C.accent.focus,fontWeight:"700",fontSize:12,flex:.75},

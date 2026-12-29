@@ -133,7 +133,7 @@ export default function FlashcardsHomeScreen({
           <MenuGroup items={[modes[1], modes[2]]} />
         </View>
       </View> : <>
-        <SectionHeader label="VÆLG TRÆNING" />
+        <SectionHeader compact label="VÆLG TRÆNING" />
         <MenuGroup items={modes} />
       </>}
 
@@ -214,7 +214,7 @@ export default function FlashcardsHomeScreen({
       ) : null}
 
       {setupView === "topics" && !selectedSubject ? (
-        <Surface style={styles.sectionCard}>
+        <Surface presentation="flat" style={styles.sectionCard}>
           <EmptyState
             message="Vælg et fag, før du vælger emner."
             title="Intet fag valgt"
@@ -232,23 +232,15 @@ export default function FlashcardsHomeScreen({
 
 const styles = StyleSheet.create({
   landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
-  landingColumn: { flex: 1, minWidth: 0, gap: Spacing.sm },
-  modeList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
-  modeCard: { flexGrow: 1, flexBasis: 260, minWidth: 0 },
+  landingColumn: { flex: 1, minWidth: 0 },
   cardTitle: {
     color: ColorTokens.text.primary,
     fontSize: Typography.sizes.cardTitle,
     lineHeight: Typography.lineHeights.cardTitle,
     fontWeight: Typography.weights.bold,
   },
-  cardDescription: {
-    color: ColorTokens.text.secondary,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-    marginTop: 2,
-  },
-  sectionCard: { gap: Spacing.md },
-  chipList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  sectionCard: { gap: Spacing.sm },
+  chipList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   selectionHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -261,14 +253,13 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.label,
     lineHeight: Typography.lineHeights.label,
   },
-  selectAllButton: { minWidth: 132 },
+  selectAllButton: { minWidth: 112, paddingHorizontal: Spacing.sm },
   subjectSummary: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     gap: Spacing.sm,
-    marginBottom: Spacing.sm,
   },
-  subjectSummaryCopy: { flex: 1, minWidth: 150 },
-  changeSubjectButton: { minWidth: 112 },
+  subjectSummaryCopy: { flex: 1, minWidth: 128 },
+  changeSubjectButton: { minWidth: 112, paddingHorizontal: Spacing.sm },
 });

@@ -2,8 +2,9 @@ import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import StaticEcg from "../../ui/StaticEcg";
+import { pressMotion, useReducedMotionPreference } from "../../ui/motion";
 import { HOME_NAVIGATION_ICONS, NAVIGATION_ICON_COLOR } from "../../ui/navigationIcons";
-import { HomeBottomBar, DESKTOP_NAV_WIDTH, useDesktopNavigation, type HomeTab } from "../../ui/HomeNavigation";
+import { HomeBottomBar, useDesktopNavigation, type HomeTab } from "../../ui/HomeNavigation";
 import {
   Image,
   Linking,
@@ -29,7 +30,7 @@ import {
   Background,
   BrandLockup,
   MenuGroup,
-  NavigationCard,
+  type MenuItem,
   SectionHeader,
   SecondaryButton,
 } from "../../ui/primitives";
@@ -88,90 +89,57 @@ export default function HomeScreen({
   onOpenEkgTraining,
   onOpenBloodGasTraining,
 }: HomeScreenProps) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const reducedMotion = useReducedMotionPreference();
   const desktop = Platform.OS === "web" && width >= 1100;
   const desktopNav = useDesktopNavigation();
-  const groups: {id:string;label:string;modules:{id:keyof typeof HOME_NAVIGATION_ICONS;title:string;onPress:()=>void;color:string;disabled?:boolean;onLongPress?:()=>void}[]}[] = [
-    {id:"core",label:"FAGLIG TRÆNING",modules:[
-      ...(onOpenTheory?[{id:"theory" as const,title:"Faglig teori",onPress:onOpenTheory,color:ColorTokens.accent.focus}]:[]),
-      {id:"flashcards",title:"Flashcards",onPress:onOpenFlashcardsHome,color:ColorTokens.accent.focus},
-      {id:"question-bank",title:"Spørgsmålsbank",onPress:onOpenQuestionBank,color:ColorTokens.semantic.success},
-      {id:"cases",title:"Patientcases",onPress:onOpenPatientCases,color:ColorTokens.accent.muted},
-    ]},
-    {id:"specialised",label:"SPECIALISERET TRÆNING",modules:[
-      {id:"ekg",title:"EKG-træning",onPress:onOpenEkgTraining,color:ColorTokens.semantic.danger},
-      ...(onOpenAuscultation?[{id:"auscultation" as const,title:"Auskultationstræner",onPress:onOpenAuscultation,color:ColorTokens.accent.focus}]:[]),
-      {id:"drug",title:"Lægemiddelregning",onPress:onOpenDrugCalcHome,color:ColorTokens.semantic.warning},
-      {id:"vgas",title:"VGAS & CRP",onPress:onOpenBloodGasTraining,color:ColorTokens.accent.default},
-    ]},
-    {id:"challenges",label:"UDFORDRINGER",modules:[
-      {id:"weekly",title:"Ugens udfordringer",onPress:onOpenWeeklyHome,color:ColorTokens.text.secondary,onLongPress:onOpenWeeklyDev},
-    ]},
-  ];
-  const [availableWidth, setAvailableWidth] = React.useState<number | null>(null);
-  const layoutWidth = (Platform.OS === "web" && availableWidth !== null ? availableWidth : width) - (desktopNav ? DESKTOP_NAV_WIDTH : 0);
-  const isPhone = layoutWidth < 700;
-  const twoColumns = layoutWidth >= 900;
-  const [labelWidths, setLabelWidths] = React.useState<Record<string, number>>({});
-  const navigationLabels = [
-    ...(onOpenTheory?["Faglig teori"]:[]), "Flashcards", "Spørgsmålsbank", "Ugens udfordringer", "Lægemiddelregning",
-    ...(onOpenAuscultation?["Auskultationstræner"]:[]), "EKG-træning", "VGAS & CRP", "Patientcases",
-  ];
-  // Measure real label widths rather than estimating from character counts.
-  const longestLabel = Math.max(0, ...navigationLabels.map((label) => labelWidths[label] ?? 0));
-  const horizontalPadding = isPhone ? 20 : 28;
-  const availableMenuWidth = Math.max(0, layoutWidth - horizontalPadding * 2 - 24);
-  const webButtonWidth = Math.max(0, Math.min(
-    420,
-    twoColumns ? (availableMenuWidth - 7) / 2 : availableMenuWidth,
-    longestLabel > 0 ? Math.max(268, Math.ceil(longestLabel + 96)) : 290,
-  ));
-  const webMenuWidth = twoColumns ? webButtonWidth * 2 + 7 : webButtonWidth;
-  const moduleWidth = twoColumns ? "48%" : "100%";
-  const cardWidth = Platform.OS === "web" ? webButtonWidth : moduleWidth;
+  const twoColumns = width >= 900;
+  const isPhone = width < 700;
+  const horizontalPadding = isPhone ? Spacing.md : Spacing.xl;
 
-  const measureTitle = (title: string, measured: number) => {
-    if (measured <= 0) return;
-    setLabelWidths((current) =>
-      Math.abs((current[title] ?? 0) - measured) < 1
-        ? current
-        : { ...current, [title]: measured },
-    );
-  };
-  const moduleDescriptions: Record<string, string> = {
-    theory: "Fag, lektioner og selvvurdering",
-    flashcards: "Gentag fag og emner",
-    "question-bank": "Forklaringer og eksamenstræning",
-    cases: "ABCDE og kliniske beslutninger",
-    auscultation: "Lunge- og hjertelyde",
-    ekg: "Rytmer og EKG-analyse",
-    drug: "Enheder, dosis og infusion",
-    vgas: "Blodgas, syre-base og CRP",
-    weekly: "Quiz, match og ordspil",
-  };
-  const moduleIcon = (id: keyof typeof HOME_NAVIGATION_ICONS) => <Feather testID={"home-nav-icon-" + id} name={HOME_NAVIGATION_ICONS[id]} size={20} color={NAVIGATION_ICON_COLOR} accessible={false} />;
-  const desktopGroup = (group: (typeof groups)[number]) => <View key={group.id} testID={"flash-home-group-" + group.id} style={styles.desktopGroup}>
-    <SectionHeader compact label={group.label} />
-    <MenuGroup items={group.modules.map(module => ({
-      id: module.id, title: module.title, description: moduleDescriptions[module.id], accentLine: module.color, leadingIcon: moduleIcon(module.id),
-      onPress: module.onPress, disabled: module.disabled, onLongPress: module.onLongPress,
-      delayLongPress: module.onLongPress ? 800 : undefined,
-    }))} />
-  </View>;
+  function destination(
+    id: keyof typeof HOME_NAVIGATION_ICONS,
+    title: string,
+    description: string,
+    onPress: () => void,
+    onLongPress?: () => void,
+  ): MenuItem {
+    return {
+      id, title, description: desktop ? description : undefined, onPress, onLongPress,
+      delayLongPress: onLongPress ? 800 : undefined,
+      leadingIcon: <Feather testID={"home-nav-icon-" + id} name={HOME_NAVIGATION_ICONS[id]}
+        size={20} color={NAVIGATION_ICON_COLOR} accessible={false} />,
+    };
+  }
+
+  const groups = [
+    { id: "core", label: "FAGLIG TRÆNING", items: [
+      ...(onOpenTheory ? [destination("theory", "Faglig teori", "Fag, lektioner og selvvurdering", onOpenTheory)] : []),
+      destination("flashcards", "Flashcards", "Gentag fag og emner", onOpenFlashcardsHome),
+      destination("question-bank", "Spørgsmålsbank", "Forklaringer og eksamenstræning", onOpenQuestionBank),
+      destination("cases", "Patientcases", "ABCDE og kliniske beslutninger", onOpenPatientCases),
+    ] },
+    { id: "specialised", label: "SPECIALISERET TRÆNING", items: [
+      destination("ekg", "EKG-træning", "Rytmer og EKG-analyse", onOpenEkgTraining),
+      ...(onOpenAuscultation ? [destination("auscultation", "Auskultationstræner", "Lunge- og hjertelyde", onOpenAuscultation)] : []),
+      destination("drug", "Lægemiddelregning", "Enheder, dosis og infusion", onOpenDrugCalcHome),
+      destination("vgas", "VGAS & CRP", "Blodgas, syre-base og CRP", onOpenBloodGasTraining),
+    ] },
+    { id: "challenges", label: "UDFORDRINGER", items: [
+      destination("weekly", "Ugens udfordringer", "Quiz, match og ordspil", onOpenWeeklyHome, onOpenWeeklyDev),
+    ] },
+  ].map(({ id, label, items }) => (
+    <View key={id} testID={"flash-home-group-" + id}>
+      <SectionHeader compact label={label} style={styles.trainingHeader} />
+      <MenuGroup items={items} />
+    </View>
+  ));
 
   return (
     <Background variant="home">
       <StatusBar style="light" />
       <ContentSafeArea
         style={[styles.safeArea, desktopNav && { flexDirection: "row-reverse" }]}
-        onLayout={Platform.OS === "web" ? (event) => {
-          const measured = event.nativeEvent.layout.width;
-          if (measured > 0) {
-            setAvailableWidth((current) =>
-              current === null || Math.abs(current - measured) > 1 ? measured : current,
-            );
-          }
-        } : undefined}
       >
         <ScrollView
           style={{flex:1,minHeight:0}}
@@ -192,7 +160,7 @@ export default function HomeScreen({
             <Text testID="flash-home-tagline" style={[styles.tagline, desktop && styles.desktopTagline]}>
               Korte øvelser. Skarpere faglighed.
             </Text>
-            {!desktop && <StaticEcg color={ColorTokens.accent.focus}/>}
+            {!desktop && height >= 860 && <StaticEcg color={ColorTokens.accent.focus}/>}
           </View>
 
           {profileIsAnonymous ? (
@@ -204,6 +172,7 @@ export default function HomeScreen({
                 styles.guestLoginAction,
                 desktop && styles.desktopNotice,
                 pressed && styles.actionPressed,
+                pressMotion(pressed, reducedMotion),
               ]}
             >
               <Feather name="cloud" size={20} color={ColorTokens.accent.focus} />
@@ -229,47 +198,11 @@ export default function HomeScreen({
           {onResume ? <Pressable accessibilityRole="button" onPress={onResume} style={[styles.guestLoginAction, desktop && styles.desktopNotice]}><Feather name="play-circle" size={20} color={ColorTokens.accent.focus}/><View style={styles.guestLoginCopy}><Text style={styles.guestLoginTitle}>Fortsæt træning</Text><Text style={styles.guestLoginHint}>Fortsæt hvor du slap</Text></View><Feather name="chevron-right" size={20} color={ColorTokens.text.secondary}/></Pressable> : null}
           {onDiscardResume ? <Pressable accessibilityRole="button" onPress={onDiscardResume} style={{ minHeight: 44, alignSelf: desktop ? "flex-start" : "center", justifyContent: "center" }}><Text style={styles.guestLoginHint}>Fjern gemt træning</Text></Pressable> : null}
           {resumeError ? <Text accessibilityLiveRegion="polite" style={styles.statusText}>Gemt træning kunne ikke indlæses eller gemmes på denne enhed.</Text> : null}
-          <View
-            testID="flash-home-menu"
-            style={{ width: desktop ? "100%" : Platform.OS === "web" ? webMenuWidth : "100%", maxWidth: "100%", alignSelf: "center" }}
-          >
-            {Platform.OS === "web" && !desktop ? (
-              <View
-                testID="flash-home-label-measure"
-                pointerEvents="none"
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                style={{ position: "absolute", left: 0, top: 0, opacity: 0, alignItems: "flex-start" }}
-              >
-                {navigationLabels.map((label) => (
-                  <Text
-                    key={label}
-                    numberOfLines={1}
-                    onLayout={(event) => measureTitle(label, event.nativeEvent.layout.width)}
-                    style={{
-                      alignSelf: "flex-start",
-                      color: ColorTokens.text.primary,
-                      fontSize: Typography.sizes.body,
-                      lineHeight: 22,
-                      fontWeight: Typography.weights.bold,
-                    }}
-                  >
-                    {label}
-                  </Text>
-                ))}
-              </View>
-            ) : null}
-            {desktop ? <View style={styles.desktopColumns}>
-              <View style={styles.desktopColumn}>{desktopGroup(groups[0])}</View>
-              <View style={styles.desktopColumn}>{desktopGroup(groups[1])}{desktopGroup(groups[2])}</View>
-            </View> : groups.map(group=><View key={group.id} testID={"flash-home-group-"+group.id}>
-              <SectionHeader compact label={group.label} style={styles.trainingHeader}/>
-              <View style={styles.destinationList}>
-                {group.modules.map(m=><NavigationCard key={m.id} accentLine={m.color} leadingIcon={moduleIcon(m.id)} onPress={m.onPress} disabled={m.disabled} onLongPress={m.onLongPress} delayLongPress={m.onLongPress?800:undefined} style={[styles.destinationCard,{width:cardWidth,flexGrow:Platform.OS==="web"?0:1}]} title={m.title}/>)}
-              </View>
-            </View>)}
-
-
+          <View testID="flash-home-menu" style={twoColumns ? styles.columns : styles.singleColumn}>
+            {twoColumns ? <>
+              <View style={styles.column}>{groups[0]}</View>
+              <View style={styles.column}>{groups[1]}{groups[2]}</View>
+            </> : groups}
           </View>
 
           <View testID="home-synapsestudio-footer" style={[styles.attribution, desktop && styles.desktopAttribution]}>
@@ -308,9 +241,9 @@ const styles = StyleSheet.create({
   desktopHero: { alignItems: "center", paddingTop: 0, paddingBottom: Spacing.md, marginBottom: Spacing.sm },
   desktopTagline: { textAlign: "center", marginTop: Spacing.xs },
   desktopNotice: { alignSelf: "flex-start", maxWidth: 460 },
-  desktopColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
-  desktopColumn: { flex: 1, minWidth: 0, gap: Spacing.lg },
-  desktopGroup: { gap: Spacing.sm },
+  singleColumn: { width: "100%", maxWidth: 520, alignSelf: "center", gap: Spacing.md },
+  columns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
+  column: { flex: 1, minWidth: 0, gap: Spacing.lg },
   desktopAttribution: { marginTop: Spacing.lg },
   adminShortcut: {
     alignSelf: "flex-end",
@@ -320,13 +253,12 @@ const styles = StyleSheet.create({
   },
   actionPressed: {
     opacity: Interaction.pressedOpacity,
-    transform: [{ scale: Interaction.controlPressedScale }],
   },
   hero: {
     width: "100%",
     alignItems: "center",
-    paddingTop: 14,
-    paddingBottom: 4,
+    paddingTop: 0,
+    paddingBottom: Spacing.sm,
     gap: 0,
   },
   tagline: {
@@ -363,7 +295,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
   },
-  trainingHeader: { marginTop: 12, marginBottom: 7 },
+  trainingHeader: { marginTop: 0, marginBottom: Spacing.xs },
   statusSurface: {
     borderRadius: Radii.md,
     borderWidth: Borders.hairline,
@@ -375,14 +307,6 @@ const styles = StyleSheet.create({
   errorSurface: { borderColor: ColorTokens.semantic.danger },
   statusText: { color: ColorTokens.text.secondary, textAlign: "center" },
   errorText: { color: ColorTokens.text.primary, textAlign: "center" },
-  destinationList: {
-    width: "100%",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "stretch",
-    gap: 7,
-  },
-  destinationCard: { minWidth: 0, flexShrink: 1, minHeight: 52 },
   attribution: {
     alignItems: "center",
     gap: 0,

@@ -11,7 +11,7 @@ import {
 } from "../../../constants/theme";
 import type { Flashcard } from "../../types/Flashcard";
 import { deriveTopicStats, selectMistakeReviewCards } from "../flashcards/learningSelectors";
-import { EmptyState, PrimaryButton, Screen, SecondaryButton, ToolPageHeader } from "../../ui/primitives";
+import { EmptyState, PrimaryButton, Screen, SecondaryButton, SectionHeader, ToolPageHeader } from "../../ui/primitives";
 import { useStats, type StatsMap } from "./StatsContext";
 import { getPersonalTotals } from "./statsSelectors";
 import { loadSyncedModuleProgress, type ModuleProgress, type TrainingModule } from "./moduleProgress";
@@ -114,7 +114,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
 
       <View style={styles.overviewGrid}>
       <View style={styles.overviewColumn}>
-        <Text style={styles.sectionLabel}>FLASHCARDS</Text>
+        <SectionHeader compact label="FLASHCARDS" />
         <View style={styles.summaryCard}>
         <View style={styles.summaryTop}>
           <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Besvarede spørgsmål</Text><Text style={styles.summaryValue}>{totalSeen}</Text></View>
@@ -136,7 +136,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       </View>
 
       <View style={styles.overviewColumn}>
-        <Text style={styles.sectionLabel}>REPETITION</Text>
+        <SectionHeader compact label="REPETITION" />
         <View style={styles.learningCard}>
         <View style={styles.learningRow}>
           <View style={styles.subjectCopy}>
@@ -173,7 +173,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       </View>
       </View>
 
-      <Text style={[styles.sectionLabel, styles.subjectLabel]}>PR. FAG</Text>
+      <SectionHeader compact label="PR. FAG" />
       <View>
         {subjectStats.length === 0 ? (
           <EmptyState
@@ -197,10 +197,10 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
         )}
       </View>
 
-      <Text style={[styles.sectionLabel, styles.subjectLabel]}>ØVRIG TRÆNING</Text>
+      <SectionHeader compact label="ØVRIG TRÆNING" />
       <View><Text style={styles.subjectMeta}>{moduleScope === "cloud" ? "Resultater på tværs af synkroniserede enheder" : moduleScope === "pending" ? "Resultater på denne enhed · synkronisering afventer" : "Resultater på denne enhed"}</Text>{moduleScope === "pending" ? <SecondaryButton label="Prøv synkronisering igen" onPress={() => setModuleRetry(n => n + 1)} /> : null}{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</View>
       {recentTopics.length>0&&<>
-        <Text style={[styles.sectionLabel,styles.subjectLabel]}>SENEST ØVET</Text>
+        <SectionHeader compact label="SENEST ØVET" />
         <View>{recentTopics.map(topic=><View key={topic.key} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.subject}</Text></View><Text style={styles.subjectMeta}>{new Date(topic.lastPracticedAt!).toLocaleDateString("da-DK",{day:"numeric",month:"short"})}</Text></View>)}</View>
       </>}
     </Screen>
@@ -208,22 +208,14 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
 }
 
 const styles = StyleSheet.create({
-  sectionLabel: {
-    color: ColorTokens.accent.muted,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.8,
-    marginBottom: Spacing.xs,
-  },
   summaryCard: { gap: Spacing.sm, paddingVertical: Spacing.xs },
-  summaryTop: {flexDirection:"row",gap:Spacing.md},
+  summaryTop: { flexDirection: "row", alignItems: "flex-end", gap: Spacing.md },
   track:{height:6,borderRadius:3,backgroundColor:ColorTokens.border.divider,overflow:"hidden",marginTop:5},
   fill:{height:6,borderRadius:3,backgroundColor:ColorTokens.accent.focus},
-  subjectGroup: { paddingVertical: Spacing.xs },
+  subjectGroup: { gap: Spacing.xs },
   topicRow:{flexDirection:"row",alignItems:"center",gap:Spacing.sm,paddingLeft:Spacing.md,paddingVertical:Spacing.sm},
-  overviewGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.md },
-  overviewColumn: { flexGrow: 1, flexBasis: 320, minWidth: 0 },
+  overviewGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: Spacing.lg },
+  overviewColumn: { flexGrow: 1, flexShrink: 1, flexBasis: 320, maxWidth: "100%", minWidth: 0 },
   summaryLabel: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.label },
   summaryValue: {
     color: ColorTokens.text.primary,
@@ -244,9 +236,9 @@ const styles = StyleSheet.create({
   success: { color: SemanticStates.success.foreground },
   danger: { color: SemanticStates.danger.foreground },
   info: { color: SemanticStates.info.foreground },
-  subjectLabel: { marginTop: Spacing.xl },
   subjectRow: {
     minHeight: 52,
+    paddingVertical: Spacing.xs,
     gap: Spacing.md,
     flexDirection: "row",
     alignItems: "center",
@@ -256,7 +248,7 @@ const styles = StyleSheet.create({
   subjectCopy: { flex: 1, minWidth: 0 },
   subjectTitle: { color: ColorTokens.text.primary, fontWeight: Typography.weights.semibold },
   subjectMeta: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption },
-  subjectAccuracy: { color: ColorTokens.accent.muted, fontWeight: Typography.weights.bold },
+  subjectAccuracy: { color: ColorTokens.accent.focus, fontWeight: Typography.weights.bold, fontVariant: ["tabular-nums"] },
   learningCard: { gap: Spacing.sm, paddingVertical: Spacing.xs },
   learningRow: { flexDirection: "row", alignItems: "center", gap: Spacing.md },
   learningButton: { minWidth: 96 },

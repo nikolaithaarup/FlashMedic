@@ -13,7 +13,9 @@ import {
   Typography,
 } from "../../../constants/theme";
 import {
+  Accordion,
   Card,
+  GroupedRows,
   NoticeCard,
   PrimaryButton,
   Screen,
@@ -70,10 +72,11 @@ function ChoiceGroup<T extends string>({
   return (
     <Card variant="flat" style={styles.answerCard}>
       <Text style={styles.answerTitle}>{label}</Text>
-      <View style={styles.optionList}>
+      <GroupedRows>
         {options.map((option) => (
           <Pressable
             accessibilityRole="radio"
+            accessibilityLabel={option.label}
             aria-checked={selected === option.id}
             accessibilityState={{
               checked: selected === option.id,
@@ -88,6 +91,7 @@ function ChoiceGroup<T extends string>({
               pressed && styles.pressed,
             ]}
           >
+            <Text accessibilityElementsHidden style={styles.choiceMark}>{selected === option.id ? "✓" : "○"}</Text>
             <Text
               style={[
                 styles.optionText,
@@ -98,7 +102,7 @@ function ChoiceGroup<T extends string>({
             </Text>
           </Pressable>
         ))}
-      </View>
+      </GroupedRows>
       {checked ? (
         <Text
           style={[
@@ -129,22 +133,9 @@ function FeedbackAccordion({
   children: React.ReactNode;
 }) {
   return (
-    <Card variant="subtle" style={styles.detailCard}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        aria-expanded={expanded}
-        onPress={() => onToggle(id)}
-        style={({ pressed }) => [
-          styles.detailHeader,
-          pressed && styles.pressed,
-        ]}
-      >
-        <Text style={styles.detailTitle}>{title}</Text>
-        <Text style={styles.detailIcon}>{expanded ? "−" : "+"}</Text>
-      </Pressable>
-      {expanded ? <View style={styles.detailContent}>{children}</View> : null}
-    </Card>
+    <Accordion grouped title={title} expanded={expanded} onToggle={() => onToggle(id)}>
+      <View style={styles.detailContent}>{children}</View>
+    </Accordion>
   );
 }
 
@@ -249,9 +240,12 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
         onBack={onBack}
       />
 
-      <NoticeCard title="Til faglig træning" tone="info">
-        Sammenlign hvert tal med intervallet under det. Tallene er fiktive. Brug lokale grænser i praksis.
-      </NoticeCard>
+      <View style={styles.instructions}>
+        <Text style={styles.badge}>Til faglig træning</Text>
+        <Text style={styles.bodyText}>
+          Sammenlign hvert tal med intervallet under det. Tallene er fiktive. Brug lokale grænser i praksis.
+        </Text>
+      </View>
 
       <Card variant="flat" style={styles.caseCard}>
         <View style={styles.badgeRow}>
@@ -396,66 +390,68 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
           <NoticeCard title="Samlet vurdering" tone="info">
             {`${patternOptions.find((option) => option.id === currentCase.expected.patternId)?.label}. ${currentCase.keyAbnormalities.join(" · ")}. ${currentCase.limitation}`}
           </NoticeCard>
-          <FeedbackAccordion
-            id="reasoning"
-            title="Se begrundelse"
-            expanded={expandedFeedback === "reasoning"}
-            onToggle={(id) =>
-              setExpandedFeedback((value) => (value === id ? null : id))
-            }
-          >
-            {currentCase.reasoning.map((item) => (
-              <Text key={item} style={styles.bodyText}>
-                • {item}
+          <GroupedRows>
+            <FeedbackAccordion
+              id="reasoning"
+              title="Se begrundelse"
+              expanded={expandedFeedback === "reasoning"}
+              onToggle={(id) =>
+                setExpandedFeedback((value) => (value === id ? null : id))
+              }
+            >
+              {currentCase.reasoning.map((item) => (
+                <Text key={item} style={styles.bodyText}>
+                  • {item}
+                </Text>
+              ))}
+            </FeedbackAccordion>
+            <FeedbackAccordion
+              id="abnormalities"
+              title="Nøgleafvigelser"
+              expanded={expandedFeedback === "abnormalities"}
+              onToggle={(id) =>
+                setExpandedFeedback((value) => (value === id ? null : id))
+              }
+            >
+              {currentCase.keyAbnormalities.map((item) => (
+                <Text key={item} style={styles.bodyText}>
+                  • {item}
+                </Text>
+              ))}
+            </FeedbackAccordion>
+            <FeedbackAccordion
+              id="pitfall"
+              title="Typisk faldgrube"
+              expanded={expandedFeedback === "pitfall"}
+              onToggle={(id) =>
+                setExpandedFeedback((value) => (value === id ? null : id))
+              }
+            >
+              <Text style={styles.bodyText}>{currentCase.commonPitfall}</Text>
+            </FeedbackAccordion>
+            <FeedbackAccordion
+              id="ambulance"
+              title="Ambulancefokus"
+              expanded={expandedFeedback === "ambulance"}
+              onToggle={(id) =>
+                setExpandedFeedback((value) => (value === id ? null : id))
+              }
+            >
+              <Text style={styles.bodyText}>
+                {currentCase.prehospitalRelevance}
               </Text>
-            ))}
-          </FeedbackAccordion>
-          <FeedbackAccordion
-            id="abnormalities"
-            title="Nøgleafvigelser"
-            expanded={expandedFeedback === "abnormalities"}
-            onToggle={(id) =>
-              setExpandedFeedback((value) => (value === id ? null : id))
-            }
-          >
-            {currentCase.keyAbnormalities.map((item) => (
-              <Text key={item} style={styles.bodyText}>
-                • {item}
-              </Text>
-            ))}
-          </FeedbackAccordion>
-          <FeedbackAccordion
-            id="pitfall"
-            title="Typisk faldgrube"
-            expanded={expandedFeedback === "pitfall"}
-            onToggle={(id) =>
-              setExpandedFeedback((value) => (value === id ? null : id))
-            }
-          >
-            <Text style={styles.bodyText}>{currentCase.commonPitfall}</Text>
-          </FeedbackAccordion>
-          <FeedbackAccordion
-            id="ambulance"
-            title="Ambulancefokus"
-            expanded={expandedFeedback === "ambulance"}
-            onToggle={(id) =>
-              setExpandedFeedback((value) => (value === id ? null : id))
-            }
-          >
-            <Text style={styles.bodyText}>
-              {currentCase.prehospitalRelevance}
-            </Text>
-          </FeedbackAccordion>
-          <FeedbackAccordion
-            id="limitation"
-            title="Begrænsning"
-            expanded={expandedFeedback === "limitation"}
-            onToggle={(id) =>
-              setExpandedFeedback((value) => (value === id ? null : id))
-            }
-          >
-            <Text style={styles.bodyText}>{currentCase.limitation}</Text>
-          </FeedbackAccordion>
+            </FeedbackAccordion>
+            <FeedbackAccordion
+              id="limitation"
+              title="Begrænsning"
+              expanded={expandedFeedback === "limitation"}
+              onToggle={(id) =>
+                setExpandedFeedback((value) => (value === id ? null : id))
+              }
+            >
+              <Text style={styles.bodyText}>{currentCase.limitation}</Text>
+            </FeedbackAccordion>
+          </GroupedRows>
           <PrimaryButton
             label={
               caseIndex === deck.length - 1 ? "Afslut runde" : "Næste case"
@@ -469,8 +465,9 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Spacing.sm, paddingBottom: Spacing.xl },
-  caseCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
+  content: { gap: Spacing.sm, paddingTop: Spacing.xs, paddingBottom: Spacing.xl },
+  instructions: { gap: 2 },
+  caseCard: { gap: Spacing.xs, paddingVertical: Spacing.xs },
   badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   badge: {
     color: ColorTokens.accent.muted,
@@ -478,11 +475,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.bold,
-    borderWidth: Borders.hairline,
-    borderColor: "transparent",
-    borderRadius: Radii.sm,
-    paddingHorizontal: 0,
-    paddingVertical: 2,
   },
   caseTitle: {
     color: ColorTokens.text.primary,
@@ -497,7 +489,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.label,
     lineHeight: Typography.lineHeights.label,
   },
-  sectionGap: { gap: Spacing.sm },
+  sectionGap: { gap: Spacing.xs },
   sectionTitle: {
     color: ColorTokens.text.primary,
     fontFamily: Typography.families.sans,
@@ -505,10 +497,11 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.cardTitle,
     fontWeight: Typography.weights.bold,
   },
-  valueCard: { gap: Spacing.sm, paddingVertical: Spacing.sm },
+  valueCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
   reference: { color: ColorTokens.text.secondary, fontSize: 13, lineHeight: 18 },
   valueHeader: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "baseline",
     justifyContent: "space-between",
     gap: Spacing.sm,
@@ -540,7 +533,13 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.label,
     fontWeight: Typography.weights.bold,
   },
-  compactOptions: { flexDirection: "row", gap: 4 },
+  compactOptions: {
+    flexDirection: "row",
+    borderRadius: Radii.sm,
+    borderWidth: Borders.hairline,
+    borderColor: ColorTokens.border.divider,
+    backgroundColor: ColorTokens.surface.tool,
+  },
   compactOption: {
     flex: 1,
     minWidth: 0,
@@ -549,8 +548,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: Radii.sm,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.divider,
-    backgroundColor: ColorTokens.surface.subtle,
+    borderColor: "transparent",
     paddingHorizontal: 4,
     paddingVertical: Spacing.xs,
   },
@@ -570,24 +568,24 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.body,
     fontWeight: Typography.weights.bold,
   },
-  optionList: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   option: {
     minHeight: Interaction.compactTouchTarget,
-    flexGrow: 1,
-    flexBasis: "46%",
-    justifyContent: "center",
-    borderRadius: Radii.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.inverse,
+    borderColor: "transparent",
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
   },
+  choiceMark: { width: 20, color: ColorTokens.accent.focus, textAlign: "center", fontSize: Typography.sizes.body },
   optionSelected: {
-    borderColor: ColorTokens.interaction.selectedBorder,
-    backgroundColor: ColorTokens.interaction.selected,
+    borderColor: ColorTokens.accent.selectedBorder,
+    backgroundColor: ColorTokens.accent.selected,
   },
   optionText: {
+    flex: 1,
+    minWidth: 0,
     color: ColorTokens.text.secondary,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.label,
@@ -607,21 +605,6 @@ const styles = StyleSheet.create({
   correctText: { color: ColorTokens.semantic.success },
   incorrectText: { color: ColorTokens.semantic.warning },
   feedbackSection: { gap: Spacing.xs },
-  detailCard: { padding: 0, overflow: "hidden" },
-  detailHeader: {
-    minHeight: Interaction.compactTouchTarget,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: Spacing.sm,
-  },
-  detailTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-    fontWeight: Typography.weights.bold,
-  },
   detailIcon: {
     color: ColorTokens.accent.muted,
     fontFamily: Typography.families.sans,
@@ -629,11 +612,6 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.sectionTitle,
     fontWeight: Typography.weights.bold,
   },
-  detailContent: {
-    gap: Spacing.xs,
-    borderTopWidth: Borders.hairline,
-    borderTopColor: ColorTokens.border.divider,
-    padding: Spacing.sm,
-  },
+  detailContent: { gap: Spacing.xs },
   pressed: { opacity: Interaction.pressedOpacity },
 });

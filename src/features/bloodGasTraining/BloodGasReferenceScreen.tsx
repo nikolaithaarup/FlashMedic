@@ -1,6 +1,6 @@
 import { gasReference } from "./gasReferences";
 import { StatusBar } from "expo-status-bar";
-import React, { type ReactNode, useState } from "react";
+import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
@@ -12,7 +12,8 @@ import {
   Typography,
 } from "../../../constants/theme";
 import {
-  Card,
+  Accordion,
+  GroupedRows,
   Screen,
   ToolPageHeader,
 } from "../../ui/primitives";
@@ -30,16 +31,6 @@ type Props = {
 };
 
 type SectionId = "analytes" | "venous" | "patterns" | "ambulance";
-
-type SectionAccordionProps = {
-  id: SectionId;
-  eyebrow: string;
-  title: string;
-  summary: string;
-  expanded: boolean;
-  onToggle: (id: SectionId) => void;
-  children: ReactNode;
-};
 
 function BulletText({ children }: { children: string }) {
   return (
@@ -71,13 +62,7 @@ function ValueTile({ value }: { value: BloodGasExampleValue }) {
   const isAbnormal = value.direction === "low" || value.direction === "high";
 
   return (
-    <View
-      style={[
-        styles.valueTile,
-        isReference && styles.valueTileReference,
-        isAbnormal && styles.valueTileAbnormal,
-      ]}
-    >
+    <View style={styles.valueTile}>
       <View style={styles.valueTileMain}>
         <Text style={styles.valueLabel}>{value.label}</Text>
         <View style={styles.valueReading}>
@@ -102,42 +87,6 @@ function ValueTile({ value }: { value: BloodGasExampleValue }) {
   );
 }
 
-function SectionAccordion({
-  id,
-  eyebrow,
-  title,
-  summary,
-  expanded,
-  onToggle,
-  children,
-}: SectionAccordionProps) {
-  return (
-    <Card variant="subtle" style={styles.sectionAccordion}>
-      <Pressable
-        accessibilityLabel={`${title}. ${expanded ? "Skjul" : "Vis"}`}
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        aria-expanded={expanded}
-        onPress={() => onToggle(id)}
-        style={({ pressed }) => [
-          styles.sectionHeader,
-          pressed && styles.pressed,
-        ]}
-      >
-        <View style={styles.headerCopy}>
-          <Text style={styles.eyebrow}>{eyebrow}</Text>
-          <Text style={styles.sectionTitle}>{title}</Text>
-          <Text style={styles.summaryText}>{summary}</Text>
-        </View>
-        <Text style={styles.expandIcon} accessibilityElementsHidden>
-          {expanded ? "⌃" : "⌄"}
-        </Text>
-      </Pressable>
-      {expanded ? <View style={styles.sectionContent}>{children}</View> : null}
-    </Card>
-  );
-}
-
 export function BloodGasReferenceScreen({ onBack }: Props) {
   const [expandedSection, setExpandedSection] = useState<SectionId | null>(
     null,
@@ -156,24 +105,23 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
     <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} testID="blood-gas-reference-screen">
       <StatusBar style="light" />
       <ToolPageHeader compact backLabel="Tilbage til VGAS & CRP" onBack={onBack} title="Opslagsværk" />
-      <View style={styles.sectionList}>
-        <SectionAccordion
+      <GroupedRows>
+        <Accordion grouped
           eyebrow="ANALYTTER"
           expanded={expandedSection === "analytes"}
-          id="analytes"
-          onToggle={toggleSection}
-          summary="12 værdier med betydning, faldgruber og begrænsninger."
+          onToggle={() => toggleSection("analytes")}
+          subtitle="12 værdier med betydning, faldgruber og begrænsninger."
           title="Lær værdierne"
         >
           <Text style={styles.sectionHint}>
             Intervallerne gælder øvelserne for voksne. Lokale grænser kan variere med prøvetype og apparat.
           </Text>
-          <View style={styles.nestedList}>
+          <GroupedRows flat>
             {bloodGasAnalytes.map((analyte) => {
               const expanded = expandedAnalyteId === analyte.id;
               const reference = gasReference(analyte.id);
               return (
-                <View key={analyte.id} style={styles.nestedItem}>
+                <View key={analyte.id}>
                   <Pressable
                     accessibilityLabel={`${analyte.name}. ${analyte.unit}`}
                     accessibilityRole="button"
@@ -222,15 +170,14 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
                 </View>
               );
             })}
-          </View>
-        </SectionAccordion>
+          </GroupedRows>
+        </Accordion>
 
-        <SectionAccordion
+        <Accordion grouped
           eyebrow="PRØVETYPE"
           expanded={expandedSection === "venous"}
-          id="venous"
-          onToggle={toggleSection}
-          summary="Hvad en venøs prøve kan og ikke kan vise."
+          onToggle={() => toggleSection("venous")}
+          subtitle="Hvad en venøs prøve kan og ikke kan vise."
           title="Venøse begrænsninger"
         >
           <View style={styles.bulletList}>
@@ -238,21 +185,20 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
               <BulletText key={limitation}>{limitation}</BulletText>
             ))}
           </View>
-        </SectionAccordion>
+        </Accordion>
 
-        <SectionAccordion
+        <Accordion grouped
           eyebrow="MØNSTERFORSTÅELSE"
           expanded={expandedSection === "patterns"}
-          id="patterns"
-          onToggle={toggleSection}
-          summary="8 statiske eksempler med konkrete værdier."
+          onToggle={() => toggleSection("patterns")}
+          subtitle="8 statiske eksempler med konkrete værdier."
           title="Eksempler med værdier"
         >
-          <View style={styles.nestedList}>
+          <GroupedRows flat>
             {bloodGasPatternExamples.map((pattern) => {
               const expanded = expandedPatternId === pattern.id;
               return (
-                <View key={pattern.id} style={styles.nestedItem}>
+                <View key={pattern.id}>
                   <Pressable
                     accessibilityLabel={pattern.title}
                     accessibilityRole="button"
@@ -286,14 +232,14 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
                         label="Kontekst"
                         text={pattern.clinicalContext}
                       />
-                      <View style={styles.valueList}>
+                      <GroupedRows flat>
                         {pattern.values.map((value) => (
                           <ValueTile
                             key={`${pattern.id}-${value.analyteId}`}
                             value={value}
                           />
                         ))}
-                      </View>
+                      </GroupedRows>
                       <InfoBlock
                         label="Fortolkning"
                         text={pattern.interpretation}
@@ -325,15 +271,14 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
                 </View>
               );
             })}
-          </View>
-        </SectionAccordion>
+          </GroupedRows>
+        </Accordion>
 
-        <SectionAccordion
+        <Accordion grouped
           eyebrow="PRAKTISK OVERBLIK"
           expanded={expandedSection === "ambulance"}
-          id="ambulance"
-          onToggle={toggleSection}
-          summary="Klinik, trends, prøvekvalitet og overlevering."
+          onToggle={() => toggleSection("ambulance")}
+          subtitle="Klinik, trends, prøvekvalitet og overlevering."
           title="Ambulancefokus"
         >
           <View style={styles.bulletList}>
@@ -341,29 +286,15 @@ export function BloodGasReferenceScreen({ onBack }: Props) {
               <BulletText key={point}>{point}</BulletText>
             ))}
           </View>
-        </SectionAccordion>
-      </View>
+        </Accordion>
+      </GroupedRows>
     </Screen>
   );
 }
 
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: Spacing.xl },
-  eyebrow: {
-    color: ColorTokens.accent.muted,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-  },
-  sectionTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.bold,
-  },
+  content: { paddingTop: Spacing.xs, paddingBottom: Spacing.xl, gap: Spacing.sm },
   cardTitle: {
     color: ColorTokens.text.primary,
     fontFamily: Typography.families.sans,
@@ -384,81 +315,20 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.label,
     lineHeight: Typography.lineHeights.label,
   },
-  methodList: { gap: Spacing.xs },
-  methodRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: Spacing.sm,
-    borderTopWidth: Borders.hairline,
-    borderTopColor: ColorTokens.border.divider,
-    paddingTop: Spacing.xs,
-  },
-  methodLabel: {
-    width: 118,
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.bold,
-  },
-  methodText: {
-    flex: 1,
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-  },
-  sectionList: { gap: Spacing.sm },
-  sectionAccordion: { padding: 0, overflow: "hidden" },
-  sectionHeader: {
-    minHeight: Interaction.minimumTouchTarget,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
-    padding: Spacing.md,
-  },
   headerCopy: { flex: 1, minWidth: 0, gap: 2 },
-  summaryText: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-  },
-  expandIcon: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.cardTitle,
-    lineHeight: Typography.lineHeights.cardTitle,
-    fontWeight: Typography.weights.bold,
-  },
-  sectionContent: {
-    borderTopWidth: Borders.hairline,
-    borderTopColor: ColorTokens.border.divider,
-    padding: Spacing.sm,
-    gap: Spacing.sm,
-  },
   sectionHint: {
     color: ColorTokens.text.secondary,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
-    paddingHorizontal: Spacing.xs,
-  },
-  nestedList: { gap: Spacing.xs },
-  nestedItem: {
-    borderRadius: Radii.md,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.divider,
-    backgroundColor: ColorTokens.surface.inverse,
-    overflow: "hidden",
+    paddingBottom: Spacing.xs,
   },
   nestedHeader: {
     minHeight: Interaction.minimumTouchTarget,
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.sm,
   },
   titleRow: {
     flexDirection: "row",
@@ -467,6 +337,7 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   unitText: {
+    flexShrink: 1,
     color: ColorTokens.accent.muted,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
@@ -496,7 +367,7 @@ const styles = StyleSheet.create({
   nestedContent: {
     borderTopWidth: Borders.hairline,
     borderTopColor: ColorTokens.border.divider,
-    padding: Spacing.sm,
+    paddingVertical: Spacing.sm,
     gap: Spacing.sm,
   },
   infoBlock: { gap: 2 },
@@ -520,22 +391,12 @@ const styles = StyleSheet.create({
     backgroundColor: ColorTokens.accent.muted,
     marginTop: 7,
   },
-  valueList: { gap: Spacing.xs },
-  valueTile: {
-    borderRadius: Radii.sm,
-    borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.default,
-    backgroundColor: ColorTokens.surface.subtle,
-    padding: Spacing.sm,
-    gap: Spacing.xs,
-  },
-  valueTileReference: { borderColor: ColorTokens.accent.border },
-  valueTileAbnormal: { borderColor: ColorTokens.semantic.warning },
+  valueTile: { paddingVertical: Spacing.xs, gap: 2 },
   valueTileMain: {
-    minHeight: Interaction.compactTouchTarget,
     flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.sm,
+    alignItems: "baseline",
+    flexWrap: "wrap",
+    gap: Spacing.xs,
   },
   valueLabel: {
     width: 72,
@@ -546,7 +407,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
   },
   valueReading: {
-    minWidth: 88,
+    minWidth: 84,
     flexDirection: "row",
     alignItems: "baseline",
     flexWrap: "wrap",
@@ -566,7 +427,8 @@ const styles = StyleSheet.create({
     lineHeight: Typography.lineHeights.caption,
   },
   valueDirection: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 76,
     color: ColorTokens.text.secondary,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,

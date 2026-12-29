@@ -14,7 +14,6 @@ import {
 } from "react-native";
 
 import {
-  Borders,
   ColorTokens,
   Interaction,
   Radii,
@@ -133,7 +132,7 @@ export default function QuizScreen({
     ? "Daily10"
     : isExamMode
       ? "Eksamensmode"
-      : "FlashMedic";
+      : "Flashcards";
   const imageUri = useMemo(
     () => toImageUri((currentCard as any).image),
     [currentCard],
@@ -182,12 +181,7 @@ export default function QuizScreen({
               {currentCard.subtopic ? ` · ${currentCard.subtopic}` : ""}
             </Text>
           </View>
-          <View
-            style={[
-              styles.difficulty,
-              { borderColor: difficultyColors[currentCard.difficulty] },
-            ]}
-          >
+          <View style={styles.difficulty}>
             <View
               style={[
                 styles.difficultyDot,
@@ -344,14 +338,14 @@ export default function QuizScreen({
 }
 
 const styles = StyleSheet.create({
-  previousButton: { minWidth: 104 },
-  progress: { marginBottom: Spacing.md },
+  previousButton: { minWidth: 88, paddingHorizontal: Spacing.sm },
+  progress: { marginBottom: Spacing.sm },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: Spacing.md,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   metaCopy: { flex: 1, minWidth: 0 },
   subject: {
@@ -365,12 +359,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   difficulty: {
-    minHeight: 36,
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: Radii.control,
-    borderWidth: Borders.hairline,
-    paddingHorizontal: Spacing.sm,
     gap: Spacing.xs,
   },
   difficultyDot: { width: 8, height: 8, borderRadius: Radii.circular },
@@ -381,7 +371,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.semibold,
   },
   semanticLabel: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
     fontWeight: Typography.weights.heavy,
@@ -393,7 +383,7 @@ const styles = StyleSheet.create({
   imagePressed: { opacity: Interaction.pressedOpacity },
   questionImage: { width: "100%", height: 210 },
   imageHint: {
-    color: ColorTokens.text.muted,
+    color: ColorTokens.text.secondary,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
     marginTop: Spacing.xs,
@@ -425,13 +415,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     marginTop: Spacing.md,
   },
-  primaryAction: { marginTop: Spacing.lg },
-  assessmentSection: { marginTop: Spacing.xl, gap: Spacing.md },
+  primaryAction: { marginTop: Spacing.md },
+  assessmentSection: { marginTop: Spacing.md, gap: Spacing.sm },
   assessmentTitle: {
     color: ColorTokens.text.primary,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.bold,
+    fontSize: Typography.sizes.body,
+    lineHeight: Typography.lineHeights.body,
+    fontWeight: Typography.weights.semibold,
   },
   assessmentHelp: {
     color: ColorTokens.text.secondary,

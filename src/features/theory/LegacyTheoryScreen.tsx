@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii, Spacing, Typography } from "../../../constants/theme";
-import { Accordion, Chip, MenuGroup, PrimaryButton, SecondaryButton, Screen, SectionHeader, SetupDialog, ToolPageHeader } from "../../ui/primitives";
+import { Accordion, Chip, GroupedRows, MenuGroup, PrimaryButton, SecondaryButton, Screen, SectionHeader, SetupDialog, ToolPageHeader } from "../../ui/primitives";
 import { appStorage } from "../../storage/appStorage";
 import { VisualExercise } from "../patientCases/VisualExercise";
 import { diagrams } from "../patientCases/visualModels";
@@ -129,15 +129,13 @@ export default function TheoryScreen({ owner, initialLessonId, onBack, onPractic
     const stage = learningStages.find(item => item.id === id)!;
     const available = courses.filter(item => (item.stage ?? "foundation") === stage.id && matches.some(lesson => lesson.course === item.id));
     if (!available.length) return null;
-    return <View key={stage.id} style={s.full}>
-      <Accordion title={stage.title} subtitle={available.length + " fag · " + stage.description} expanded={isDesktop ? !collapsedStages.includes(stage.id) : openStage === stage.id} onToggle={() => isDesktop ? setCollapsedStages(value => value.includes(stage.id) ? value.filter(id => id !== stage.id) : [...value, stage.id]) : setOpenStage(value => value === stage.id ? null : stage.id)}>
+    return <Accordion grouped key={stage.id} title={stage.title} subtitle={available.length + " fag · " + stage.description} expanded={isDesktop ? !collapsedStages.includes(stage.id) : openStage === stage.id} onToggle={() => isDesktop ? setCollapsedStages(value => value.includes(stage.id) ? value.filter(id => id !== stage.id) : [...value, stage.id]) : setOpenStage(value => value === stage.id ? null : stage.id)}>
         <MenuGroup flat items={available.map(item => {
           const visible = matches.filter(lesson => lesson.course === item.id);
           const visibleRead = visible.filter(lesson => read.includes(lesson.id)).length;
           return { id: item.id, title: item.title, description: visible.length + (visible.length === 1 ? " lektion" : " lektioner") + (status === "ready" && visibleRead ? " · " + visibleRead + " læst" : ""), testID: "theory-course-" + item.id, onPress: () => openCourse(item.id) };
         })} />
-      </Accordion>
-    </View>;
+    </Accordion>;
   };
   return <Screen key={selectedCourse?.id ?? "library"} width="wide" keyboardAware backgroundVariant="quiet" testID="theory-library">
     <ToolPageHeader compact title={selectedCourse?.title ?? "Faglig teori"} onBack={back} backLabel={selectedCourse ? "Tilbage til fag" : "Til forsiden"} />
@@ -161,9 +159,9 @@ export default function TheoryScreen({ owner, initialLessonId, onBack, onPractic
         {matches.length ? <MenuGroup items={matches.map(item => ({ id: item.id, title: item.title, description: courses.find(course => course.id === item.course)?.title + " · " + (item.level ?? "Elev"), testID: "theory-result-" + item.id, onPress: () => openLesson(item) }))} /> : <Text style={s.body}>Ingen lektioner matcher søgningen. Prøv færre ord eller et andet niveau.</Text>}
       </> : <View style={s.groups}>
         {isDesktop ? <View style={s.columns}>
-          <View style={s.column}>{renderStage("foundation")}{renderStage("assessment")}</View>
-          <View style={s.column}>{renderStage("clinical")}{renderStage("practice")}</View>
-        </View> : learningStages.map(stage => renderStage(stage.id))}
+          <View style={s.column}><GroupedRows>{renderStage("foundation")}{renderStage("assessment")}</GroupedRows></View>
+          <View style={s.column}><GroupedRows>{renderStage("clinical")}{renderStage("practice")}</GroupedRows></View>
+        </View> : <GroupedRows>{learningStages.map(stage => renderStage(stage.id))}</GroupedRows>}
         {!matches.length && <Text style={s.body}>Ingen lektioner matcher filtrene. Vælg et andet niveau eller en anden læsestatus.</Text>}
       </View>}
       {!selectedCourse && <Text style={s.meta}>Start med kroppens normale funktion, og brug de kliniske fag til at forstå patientens fund. Praktiske færdigheder trænes og vurderes sammen med din vejleder.</Text>}
@@ -190,5 +188,5 @@ const s = StyleSheet.create({
   search: { flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: C.border.default, borderRadius: Radii.control, paddingHorizontal: Spacing.sm, color: C.text.primary, backgroundColor: C.surface.tool, fontSize: Typography.sizes.body },
   filterButton: { width: 48, height: 48, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.border.default, borderRadius: Radii.control },
   groups: { gap: Spacing.md }, columns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.md },
-  column: { flex: 1, minWidth: 0, gap: Spacing.md }, full: { width: "100%" },
+  column: { flex: 1, minWidth: 0 },
 });

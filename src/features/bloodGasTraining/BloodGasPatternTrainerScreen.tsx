@@ -12,7 +12,9 @@ import {
   Typography,
 } from "../../../constants/theme";
 import {
+  Accordion,
   Card,
+  GroupedRows,
   NoticeCard,
   PrimaryButton,
   Screen,
@@ -51,26 +53,9 @@ function Detail({
   children: React.ReactNode;
 }) {
   return (
-    <Card variant="subtle" style={styles.detailCard}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        aria-expanded={expanded}
-        onPress={onPress}
-        style={({ pressed }) => [
-          styles.detailHeader,
-          pressed && styles.pressed,
-        ]}
-      >
-        <Text style={styles.detailTitle}>{title}</Text>
-        <Text style={styles.icon}>{expanded ? "−" : "+"}</Text>
-      </Pressable>
-      {expanded ? (
-        <View style={styles.detailContent}>
-          <Text style={styles.body}>{children}</Text>
-        </View>
-      ) : null}
-    </Card>
+    <Accordion grouped title={title} expanded={expanded} onToggle={onPress}>
+      <Text style={styles.body}>{children}</Text>
+    </Accordion>
   );
 }
 
@@ -168,9 +153,12 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
         subtitle={`Case ${caseIndex + 1} af ${deck.length}`}
         onBack={onBack}
       />
-      <NoticeCard title="Til faglig træning" tone="info">
-        Forudsig, hvor værdien ligger i forhold til intervallet. Vælg »Usikker«, hvis oplysningerne ikke peger i én retning. Alle cases er fiktive.
-      </NoticeCard>
+      <View style={styles.instructions}>
+        <Text style={styles.badge}>Til faglig træning</Text>
+        <Text style={styles.body}>
+          Forudsig, hvor værdien ligger i forhold til intervallet. Vælg »Usikker«, hvis oplysningerne ikke peger i én retning. Alle cases er fiktive.
+        </Text>
+      </View>
       <Card variant="flat" style={styles.caseCard}>
         <View style={styles.badges}>
           <Text style={styles.badge}>
@@ -277,42 +265,44 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
             title="Kort feedback"
             tone="info"
           >{`Du vurderede ${correctCount} af ${currentCase.valuesToPredict.length} værdier korrekt.`}</NoticeCard>
-          <Detail
-            title="Forklaring"
-            expanded={expanded === "learning"}
-            onPress={() =>
-              setExpanded(expanded === "learning" ? null : "learning")
-            }
-          >
-            {currentCase.keyLearningPoint}
-          </Detail>
-          <Detail
-            title="Faldgrube"
-            expanded={expanded === "pitfall"}
-            onPress={() =>
-              setExpanded(expanded === "pitfall" ? null : "pitfall")
-            }
-          >
-            {currentCase.commonPitfall}
-          </Detail>
-          <Detail
-            title="Ambulancefokus"
-            expanded={expanded === "ambulance"}
-            onPress={() =>
-              setExpanded(expanded === "ambulance" ? null : "ambulance")
-            }
-          >
-            {currentCase.prehospitalRelevance}
-          </Detail>
-          <Detail
-            title="Begrænsning"
-            expanded={expanded === "limitation"}
-            onPress={() =>
-              setExpanded(expanded === "limitation" ? null : "limitation")
-            }
-          >
-            {currentCase.limitation}
-          </Detail>
+          <GroupedRows>
+            <Detail
+              title="Forklaring"
+              expanded={expanded === "learning"}
+              onPress={() =>
+                setExpanded(expanded === "learning" ? null : "learning")
+              }
+            >
+              {currentCase.keyLearningPoint}
+            </Detail>
+            <Detail
+              title="Faldgrube"
+              expanded={expanded === "pitfall"}
+              onPress={() =>
+                setExpanded(expanded === "pitfall" ? null : "pitfall")
+              }
+            >
+              {currentCase.commonPitfall}
+            </Detail>
+            <Detail
+              title="Ambulancefokus"
+              expanded={expanded === "ambulance"}
+              onPress={() =>
+                setExpanded(expanded === "ambulance" ? null : "ambulance")
+              }
+            >
+              {currentCase.prehospitalRelevance}
+            </Detail>
+            <Detail
+              title="Begrænsning"
+              expanded={expanded === "limitation"}
+              onPress={() =>
+                setExpanded(expanded === "limitation" ? null : "limitation")
+              }
+            >
+              {currentCase.limitation}
+            </Detail>
+          </GroupedRows>
           <PrimaryButton
             label={
               caseIndex === deck.length - 1 ? "Afslut runde" : "Næste case"
@@ -330,17 +320,13 @@ export function BloodGasPatternTrainerScreen({ related, backLabel, onBack, onRes
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Spacing.sm, paddingBottom: Spacing.xl },
+  content: { gap: Spacing.sm, paddingTop: Spacing.xs, paddingBottom: Spacing.xl },
+  instructions: { gap: 2 },
   list: { gap: Spacing.xs },
-  caseCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
+  caseCard: { gap: Spacing.xs, paddingVertical: Spacing.xs },
   badges: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
   badge: {
     color: ColorTokens.accent.muted,
-    borderWidth: Borders.hairline,
-    borderColor: "transparent",
-    borderRadius: Radii.sm,
-    paddingHorizontal: 0,
-    paddingVertical: 2,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
     fontWeight: Typography.weights.bold,
@@ -361,6 +347,7 @@ const styles = StyleSheet.create({
   valueCard: { gap: Spacing.xs, paddingVertical: Spacing.sm },
   valueHeader: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "baseline",
     gap: Spacing.sm,
@@ -376,7 +363,13 @@ const styles = StyleSheet.create({
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
   },
-  options: { flexDirection: "row", gap: 4 },
+  options: {
+    flexDirection: "row",
+    borderRadius: Radii.sm,
+    borderWidth: Borders.hairline,
+    borderColor: ColorTokens.border.divider,
+    backgroundColor: ColorTokens.surface.tool,
+  },
   option: {
     flex: 1,
     minWidth: 0,
@@ -385,13 +378,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: Radii.sm,
     borderWidth: Borders.hairline,
-    borderColor: ColorTokens.border.divider,
-    backgroundColor: ColorTokens.surface.subtle,
+    borderColor: "transparent",
     paddingHorizontal: 2,
   },
   selected: {
-    borderColor: ColorTokens.interaction.selectedBorder,
-    backgroundColor: ColorTokens.interaction.selected,
+    borderColor: ColorTokens.accent.selectedBorder,
+    backgroundColor: ColorTokens.accent.selected,
   },
   optionText: {
     color: ColorTokens.text.secondary,
@@ -416,29 +408,6 @@ const styles = StyleSheet.create({
     color: ColorTokens.accent.muted,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.caption,
-  },
-  detailCard: { padding: 0, overflow: "hidden" },
-  detailHeader: {
-    minHeight: Interaction.compactTouchTarget,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: Spacing.sm,
-  },
-  detailTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.label,
-    fontWeight: Typography.weights.bold,
-  },
-  icon: {
-    color: ColorTokens.accent.muted,
-    fontSize: Typography.sizes.sectionTitle,
-  },
-  detailContent: {
-    borderTopWidth: Borders.hairline,
-    borderTopColor: ColorTokens.border.divider,
-    padding: Spacing.sm,
   },
   pressed: { opacity: Interaction.pressedOpacity },
 });

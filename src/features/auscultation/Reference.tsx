@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Linking, Pressable, Text, View, useWindowDimensions } from "react-native";
-import { Accordion, Chip, Screen, ToolPageHeader } from "../../ui/primitives";
+import { Accordion, Chip, GroupedRows, Screen, ToolPageHeader } from "../../ui/primitives";
 import { type Finding, findingIds, findings, type Organ } from "./findings";
 import { comparisonFor, clips, type Clip, examples, modeLabels, provenance } from "./clips";
 import { Comparison } from "./Comparison";
@@ -110,10 +110,12 @@ export function Reference({ onBack }: { onBack: () => void }) {
     <Text style={s.detail}>Vælg en lyd, og skift mellem A og B. Start med lav lydstyrke.</Text>
     <View style={[s.stack, wide && s.columns]}>
       <View style={[s.group, wide && s.column]}>
-        {items.map(id => <Accordion key={id} title={findings[id].title} expanded={expanded === id}
-          onToggle={() => setExpanded(current => current === id ? undefined : id)}>
-          {wide ? <Text style={s.link}>Valgt</Text> : <Details id={id} />}
-        </Accordion>)}
+        <GroupedRows>
+          {items.map(id => <Accordion grouped key={id} title={findings[id].title} expanded={expanded === id}
+            onToggle={() => setExpanded(current => current === id ? undefined : id)}>
+            {wide ? <Text style={s.link}>Valgt</Text> : <Details id={id} />}
+          </Accordion>)}
+        </GroupedRows>
       </View>
       {wide && <View style={s.column}>
         {expanded ? <Details key={expanded} id={expanded}/> :
