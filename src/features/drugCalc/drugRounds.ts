@@ -59,7 +59,7 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
           { hint: "Når du går fra mg til µg, har du 1000 af de små enheder for hver stor enhed." }),
         numeric("units-milli", "Læs etiketten", "Hvor mange milligram er der i hele glasset?",
           ug / 1000, "mg", 2, mass, `Divider ${ug} µg med 1000 for at få ${fmt(ug / 1000)} mg.`,
-          { drug: label("Stof L", ug + " µg", "Samlet indhold i ét hætteglas") }),
+          { drug: label("Træningsetiket", ug + " µg", "Samlet indhold i ét hætteglas") }),
         numeric("units-combine", "To portioner",
           `Den ene portion indeholder ${fmt(first)} mg og den anden ${second} µg af samme stof. Hvor mange mikrogram er der i alt?`,
           first * 1000 + second, "µg", 0, mass,
@@ -75,11 +75,11 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
         numeric("strength-vial", "Styrken i én mL", "Hvad er styrken i mg/mL?", mg / ml, "mg/mL", 0, volume,
           `${mg} mg ÷ ${ml} mL = ${mg / ml} mg/mL. Gang med ${ml} mL for at kontrollere indholdet i glasset.`,
           { hint: "Fordel det samlede antal mg på de mL, du ser på etiketten.",
-            drug: label("Stof M", mg + " mg i " + ml + " mL", "Hele glasset") }),
+            drug: label("Træningsetiket", mg + " mg i " + ml + " mL", "Hele glasset") }),
         numeric("strength-prefix", "En anden enhed", "Hvad er styrken i mg/mL?",
           ug / vial / 1000, "mg/mL", 2, volume,
           `Hver mL indeholder ${ug / vial} µg. Det svarer til ${fmt(ug / vial / 1000)} mg/mL.`,
-          { drug: label("Stof N", ug + " µg i " + vial + " mL", "Én ampul") }),
+          { drug: label("Træningsetiket", ug + " µg i " + vial + " mL", "Én ampul") }),
         numeric("strength-pool", "Samme styrke",
           `Du samler ${count} ens ampuller med hver ${amount} mg i ${size} mL. Hvad bliver styrken i mg/mL?`,
           amount / size, "mg/mL", 0, volume,
@@ -95,11 +95,11 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
         numeric("percent-strength", "Én mL", "Hvad er styrken i mg/mL?", pct * 10, "mg/mL", 0, volume,
           `${fmt(pct)} g i 100 mL svarer til ${fmt(pct * 1000)} mg i 100 mL. Hver mL indeholder ${fmt(pct * 10)} mg.`,
           { hint: "Procent for masse/volumen angiver gram pr. 100 mL færdig opløsning.",
-            drug: label("Øvelsesvæske K", fmt(pct) + " %", "Masse/volumen") }),
+            drug: label("Opløsning", fmt(pct) + " %", "Masse/volumen") }),
         numeric("percent-bag", "Indholdet i posen", "Hvor mange gram er der i posen?",
           concentration * size / 100, "g", 0, mass,
           `Der er ${concentration} g i hver 100 mL. Gang med ${fmt(size / 100)}, så får du mængden i hele posen.`,
-          { drug: label("Øvelsesvæske L", concentration + " %", "Masse/volumen · " + size + " mL") }),
+          { drug: label("Infusionspose", concentration + " %", "Masse/volumen · " + size + " mL") }),
         numeric("percent-inverse", "Udfyld etiketten",
           `Der er ${content} g i ${ml} mL færdig opløsning. Hvilket procenttal skal stå på etiketten for masse/volumen?`,
           content * 100 / ml, "%", 1, ["mg/mL", "%", "g"],
@@ -113,14 +113,14 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
         [90, 0.2, 65, 0.4, 5, 20, 85, 1], [60, 0.4, 50, 0.3, 6, 50, 80, 2],
       ]);
       return [
-        numeric("dose-mg", "Dosis i alt", `Vægten er ${kg} kg, og øvelsesdosis er ${fmt(per)} mg/kg. Hvor mange mg er det?`,
+        numeric("dose-mg", "Dosis i alt", `På patientkortet står ${kg} kg og en dosis på ${fmt(per)} mg/kg. Hvor mange mg er det?`,
           kg * per, "mg", 0, ["mg/kg", "mg", "mL"], `${kg} kg × ${fmt(per)} mg/kg = ${fmt(kg * per)} mg i alt.`,
           { hint: "Gang vægten med mængden pr. kg. Vent med at regne på volumen." }),
         numeric("dose-volume", "Fra ordination til volumen",
-          `En fiktiv ordination lyder på ${fmt(amount)} mg/kg til en voksen på ${weight} kg. Hvor mange mL skal du bruge?`,
+          `På ordinationskortet står ${fmt(amount)} mg/kg til en voksen på ${weight} kg. Hvor mange mL skal du bruge?`,
           amount * weight / c, "mL", 1, volume,
           `Dosis er ${fmt(amount * weight)} mg. Del med ${c} mg/mL for at få ${fmt(amount * weight / c)} mL.`,
-          { drug: label("Stof B", c + " mg/mL", "Øvelsesglas · 10 mL") }),
+          { drug: label("Træningsetiket", c + " mg/mL", "Øvelsesglas · 10 mL") }),
         numeric("dose-prefix", "Skift enhed",
           `I øvelsen er dosis ${micro} µg/kg, vægten ${massKg} kg og styrken ${strength} mg/mL. Hvilket volumen i mL svarer det til?`,
           micro * massKg / (1000 * strength), "mL", 1, volume,
@@ -139,9 +139,9 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
           { hint: "Hvert interval på denne sprøjte er 0,1 mL. Flyt stempelkanten nærmest spidsen." }),
         draw("syringe-medium", "Skift sprøjte", `Træk ${fmt(second * strength)} mg op med denne sprøjte.`, second, 5,
           `Hvert interval er 0,2 mL. ${Math.round(second * 5)} intervaller giver ${fmt(second)} mL. Det svarer til ${fmt(second * strength)} mg.`,
-          { drug: label("Stof C", strength + " mg/mL", "5 mL pr. glas") }),
+          { drug: label("Træningsetiket", strength + " mg/mL", "5 mL pr. glas") }),
         draw("syringe-weight", "Brug vægten",
-          `En voksen vejer ${kg} kg. Træk ${fmt(per)} mg/kg op. Styrken er ${vial} mg/mL.`,
+          `På patientkortet står ${kg} kg. Den ordinerede mængde er ${fmt(per)} mg/kg; styrken er ${vial} mg/mL. Hvor meget trækker du op?`,
           kg * per / vial, 2, `Dosis er ${fmt(kg * per)} mg. ${fmt(kg * per / vial)} mL × ${vial} mg/mL giver netop den dosis.`),
       ];
     }
@@ -159,7 +159,7 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
         numeric("dilution-target", "Find slutstyrken", `Du fortynder ${ml} mL til i alt ${final} mL. Hvad bliver styrken i mg/mL?`,
           ml * c / final, "mg/mL", 1, volume,
           `De ${ml} mL indeholder ${ml * c} mg. Det er stadig ${ml * c} mg efter fortyndingen, nu i ${final} mL.`,
-          { drug: label("Stof E", c + " mg/mL", "Stamopløsning") }),
+          { drug: label("Træningsetiket", c + " mg/mL", "Stamopløsning") }),
         numeric("dilution-added", "Læs blandingskortet",
           `Du har ${amount} mL med en styrke på ${stock} mg/mL. Du tilsætter ${added} mL væske uden stof. Hvad bliver styrken i mg/mL?`,
           amount * stock / (amount + added), "mg/mL", 1, volume,
@@ -179,7 +179,7 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
           { hint: "Del volumen med tiden i minutter. Gang med 60 for at få mL pr. time." }),
         numeric("infusion-pump", "Indstil øvelsespumpen", "Hvilken hastighed i mL/time passer til planen?",
           volumeMl * 60 / time, "mL/time", 0, rate, `${volumeMl} mL ÷ ${time} min × 60 = ${volumeMl * 60 / time} mL/time.`,
-          { drug: panel("Fiktiv infusion", [["Volumen", volumeMl + " mL"], ["Varighed", time + " min"]]) }),
+          { drug: panel("Infusionsplan", [["Volumen", volumeMl + " mL"], ["Varighed", time + " min"]]) }),
         numeric("infusion-rest", "En ny tidsplan",
           `Posen indeholdt ${total} mL. Der er løbet ${used} mL ind. Resten skal løbe ind på ${left} minutter. Hvad bliver hastigheden i mL/time?`,
           (total - used) * 60 / left, "mL/time", 1, rate,
@@ -266,14 +266,14 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
           weight * micro / 1000, "mg", 2, mass,
           `${weight} × ${micro} = ${weight * micro} µg. Det svarer til ${fmt(weight * micro / 1000)} mg.`,
           { hint: "Find den samlede dosis i mikrogram, før du skifter til milligram." }),
-        numeric("mixed-volume", "Ordination og glas", `Øvelsesdosis er ${per} µg/kg til en voksen på ${kg} kg. Hvor mange mL skal du bruge?`,
+        numeric("mixed-volume", "Ordination og glas", `Den angivne dosis er ${per} µg/kg til en voksen på ${kg} kg. Hvor mange mL skal du bruge?`,
           per * kg / (c * 1000), "mL", 1, volume,
           `Styrken er ${fmt(c * 1000)} µg/mL. Divider ${per * kg} µg med styrken for at finde volumen.`,
-          { drug: label("Stof F", fmt(c) + " mg/mL", "5 mL pr. glas") }),
+          { drug: label("Træningsetiket", fmt(c) + " mg/mL", "5 mL pr. glas") }),
         numeric("mixed-rate", "Hele ordinationen", "Hvilken hastighed i mL/time svarer ordinationen til?",
           ml * 60 / time, "mL/time", 1, rate,
           `${dose * massKg} µg svarer til ${fmt(ml)} mL. Fordel det over ${fmt(time / 60)} timer. Gang tilbage med tiden og styrken for at kontrollere dosis.`,
-          { drug: panel("Fiktiv ordination", [["Dosis", dose + " µg/kg"], ["Vægt", massKg + " kg"], ["Styrke", fmt(strength) + " mg/mL"], ["Varighed", time + " min"]]) }),
+          { drug: panel("Ordinationskort", [["Dosis", dose + " µg/kg"], ["Vægt", massKg + " kg"], ["Styrke", fmt(strength) + " mg/mL"], ["Varighed", time + " min"]]) }),
       ];
     }
     case "drug-errors": {
@@ -312,14 +312,14 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
       const last = parklandExample(massKg, area).first - used;
       return [
         numeric("parkland-day", "Modificeret Parkland",
-          `En fiktiv voksen vejer ${kg} kg. Det forbrændte areal er ${pct} %. Hvad er døgnestimatet i mL?`,
+          `En voksen i scenariet vejer ${kg} kg. Det forbrændte areal er ${pct} %. Hvad er døgnestimatet i mL?`,
           parklandExample(kg, pct).total, "mL", 0, ["mL/time", "L", "mL"],
           `Brug procenttallet ${pct}. Døgnestimatet er 3 × ${kg} × ${pct} mL. Det er et regneeksempel, og lokale instrukser kan afvige.`,
           { hint: "I denne øvelse ganger du 3 mL med vægten i kg og det forbrændte areal i procent." }),
         numeric("parkland-fluid", "Det første tidsrum", "Brug modificeret Parkland. Hvor mange mL mangler frem til 8 timer efter skaden?",
           first - given, "mL", 0, ["mL", "mL/time", "L"],
           `Af de første ${fmt(first)} mL er der givet ${given} mL. Træk dem fra den første halvdel af døgnestimatet.`,
-          { drug: panel("Fiktiv voksen", [["Vægt", weight + " kg"], ["Forbrændt areal", percent + " %"], ["Allerede givet", given + " mL"]]) }),
+          { drug: panel("Patientoplysninger", [["Vægt", weight + " kg"], ["Forbrændt areal", percent + " %"], ["Allerede givet", given + " mL"]]) }),
         numeric("parkland-time", "Tid siden skaden",
           `En voksen på ${massKg} kg har en forbrænding på ${area} %. Der er gået ${elapsed} timer siden skaden og givet ${used} mL. Hvad bliver den gennemsnitlige hastighed i mL/time i resten af den første periode efter modificeret Parkland?`,
           last / (8 - elapsed), "mL/time", 0, rate,
@@ -332,7 +332,75 @@ export function drugRound(lessonId: string, variant: number): GuidedStep[] {
 
 // A learner who makes an error gets a correction before the next task. Each
 // new step shows authoritative case data, so an earlier error cannot cascade.
-const preparations = [
+type Preparation = {
+  drug: string; kg: number; mgPerKg: number; strength: number; pack: number;
+  otherStrength: number; otherPack: number; distractor: string; distractorStrength: number; distractorPack: number;
+  context: string;
+};
+
+// Fixed, source-reviewed teaching cards; no random combinations of real
+// medication, dose or concentration. See docs/DRUG_CALC_SCENARIOS.md.
+// These are supplied fictional calculation orders, not indications or clinical protocols.
+const preparations: Preparation[] = [
+  { drug: "Morfin", kg: 40, mgPerKg: 0.05, strength: 10, pack: 1, otherStrength: 20, otherPack: 1,
+    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "Du dobbelttjekker et ordinationskort inden en simuleret lægeledsaget transport." },
+  { drug: "Midazolam", kg: 20, mgPerKg: 0.1, strength: 5, pack: 1, otherStrength: 1, otherPack: 5,
+    distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Du læser et ordinationskort til et barn på en færdighedsstation." },
+  { drug: "Esketamin", kg: 50, mgPerKg: 1, strength: 25, pack: 2, otherStrength: 5, otherPack: 5,
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "Du kontrollerer medicinbakken sammen med en kollega." },
+  { drug: "Morfin", kg: 80, mgPerKg: 0.05, strength: 10, pack: 1, otherStrength: 5, otherPack: 2,
+    distractor: "Ketamin", distractorStrength: 10, distractorPack: 5, context: "Ved en simuleret overlevering får du en ordination, som du skal regne efter." },
+  { drug: "Midazolam", kg: 30, mgPerKg: 0.1, strength: 1, pack: 5, otherStrength: 5, otherPack: 3,
+    distractor: "Morfin", distractorStrength: 5, distractorPack: 2, context: "Du og din makker kontrollerer et ordinationskort til et barn." },
+  { drug: "Esketamin", kg: 40, mgPerKg: 1, strength: 5, pack: 5, otherStrength: 25, otherPack: 2,
+    distractor: "Ketamin", distractorStrength: 50, distractorPack: 5, context: "Du kontrollerer et ordinationskort og har flere uåbnede ampuller på medicinbakken." },
+];
+
+export function drugSimulation(variant: number): GuidedStep[] {
+  const turn = Math.max(0, Math.trunc(variant));
+  const { drug, kg, mgPerKg, strength, pack, otherStrength, otherPack, distractor, distractorStrength, distractorPack, context } = preparations[turn % preparations.length];
+  const dose = kg * mgPerKg;
+  const ml = dose / strength;
+  const sizes = [1, 2, 5, 10] as const;
+  const syringes = sizes.map(syringeSpec);
+  const index = syringes.findIndex(spec => ml <= spec.capacity &&
+    Math.abs(ml / spec.increment - Math.round(ml / spec.increment)) < 1e-8);
+  const capacity = sizes[index];
+  const order = `Øvelse – ikke klinisk vejledning. ${context} På lægens øvelsesordination står: ${drug} ${fmt(mgPerKg)} mg/kg, patienten vejer ${kg} kg. Angivet styrke: ${strength} mg/mL.`;
+  const target = [1, 0, 2, 0, 1, 2][turn % preparations.length];
+  const wrongDrug = (target + (turn % 2 ? 1 : 2)) % 3;
+  const contents = (c: number, v: number) => fmt(c * v) + " mg i " + fmt(v) + " mL";
+  const labels = ["A", "B", "C"].map((code, i) => ({
+    code,
+    name: i === wrongDrug ? distractor : drug,
+    strength: i === target ? contents(strength, pack) : i === wrongDrug ? contents(distractorStrength, distractorPack) : contents(otherStrength, otherPack),
+  }));
+  return [
+    choice("prep-label", "Find det rigtige glas", "Hvilken injektionsvæske passer præcist til øvelsesordinationen?",
+      labels.map(item => "Etiket " + item.code), target,
+      `Etiket ${labels[target].code} viser ${drug}, ${contents(strength, pack)}. Det svarer til ${strength} mg/mL. Kontrollér både lægemidlets navn og styrke. Stop, hvis de ikke stemmer.`,
+      { hint: order, drug: { kind: "tray", labels } }),
+    numeric("prep-dose", "Kontrollér ordinationen", "Hvor mange mg er der ordineret i alt?", dose, "mg", 0,
+      ["mL", "mg", "mg/kg"], `${kg} kg × ${fmt(mgPerKg)} mg/kg = ${fmt(dose)} mg. Det er den samlede ordinerede mængde.`,
+      { hint: order }),
+    choice("prep-select", "Vælg sprøjte",
+      "Hvilken sprøjte er den mindste, der både rummer hele volumen og kan måle det præcist?",
+      syringes.map(s => s.capacity + " mL · trin på " + fmt(s.increment) + " mL"), index,
+      `På sprøjten på ${capacity} mL kan du måle hele volumen i trin på ${fmt(syringes[index].increment)} mL. Skalaerne gælder kun for øvelsen.`,
+      { hint: `${drug} · Dosis ${fmt(dose)} mg. Styrke ${strength} mg/mL.` }),
+    draw("prep-draw", "Træk op", `Indstil stemplet til den mængde, der svarer til ${fmt(dose)} mg.`,
+      ml, capacity, `${fmt(ml)} mL × ${strength} mg/mL giver ${fmt(dose)} mg. Det passer til den angivne ordination.`,
+      { drug: label(drug, contents(strength, pack), ml > pack ? "Injektionsvæske · flere ampuller" : "Injektionsvæske") }),
+    numeric("prep-verify", "Dobbelttjek en kollegas sprøjte",
+      `En kollega har trukket ${fmt(ml)} mL op med forkert styrke til samme ordination på ${fmt(dose)} mg. Sprøjten må ikke gives. Hvor mange mg indeholder sprøjten faktisk?`,
+      ml * otherStrength, "mg", 2, volume,
+      `${fmt(ml)} mL × ${fmt(otherStrength)} mg/mL = ${fmt(ml * otherStrength)} mg. Den ordinerede mængde er ${fmt(dose)} mg. Stop og afklar afvigelsen før klargøring eller administration.`,
+      { drug: label(drug, contents(otherStrength, otherPack), "Kollegaens injektionsvæske") }),
+  ];
+}
+
+// Legacy in-flight rounds must finish against their original case, never against a new order.
+const legacyPreparations = [
   { substance: "K", kg: 70, mgPerKg: 0.2, strength: 10 },
   { substance: "N", kg: 60, mgPerKg: 0.2, strength: 5 },
   { substance: "R", kg: 80, mgPerKg: 0.1, strength: 10 },
@@ -341,9 +409,9 @@ const preparations = [
   { substance: "B", kg: 80, mgPerKg: 0.2, strength: 5 },
 ];
 
-export function drugSimulation(variant: number): GuidedStep[] {
+export function legacyDrugSimulation(variant: number): GuidedStep[] {
   const turn = Math.max(0, Math.trunc(variant));
-  const { substance, kg, mgPerKg, strength } = preparations[turn % preparations.length];
+  const { substance, kg, mgPerKg, strength } = legacyPreparations[turn % legacyPreparations.length];
   const dose = kg * mgPerKg;
   const ml = dose / strength;
   const sizes = [1, 2, 5, 10] as const;
@@ -353,7 +421,7 @@ export function drugSimulation(variant: number): GuidedStep[] {
   const capacity = sizes[index];
   const drug = "Stof " + substance;
   const order = `Fiktiv ordination · ${drug}, ${fmt(mgPerKg)} mg/kg til en voksen på ${kg} kg. Brug styrken ${strength} mg/mL.`;
-  const target = [1, 0, 2, 0, 1, 2][turn % preparations.length];
+  const target = [1, 0, 2, 0, 1, 2][turn % legacyPreparations.length];
   const wrongDrug = (target + (turn % 2 ? 1 : 2)) % 3;
   const labels = ["A", "B", "C"].map((code, i) => ({
     code,

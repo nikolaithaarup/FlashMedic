@@ -3,6 +3,8 @@ import { learningConnector, type LearningSession } from "../theory/learning/lear
 import { moduleProgressKey } from "./course";
 import type { ModuleId } from "./types";
 
+export const moduleForkPrefix = (id: string) => /^(?:t-|r(?:d2-)?\d{1,16}-m\d{1,3}-)/.exec(id)?.[0] ?? "";
+
 // Each module has a separate listener and local outbox. Opening one module
 // must never copy the other module's progress or start a theory sync.
 export function moduleConnector(auth: LearningSession, db: Firestore, moduleId: ModuleId) {
@@ -13,6 +15,6 @@ export function moduleConnector(auth: LearningSession, db: Firestore, moduleId: 
     accepts: topicId => moduleId === "vgas" ? /^gas-.+$/.test(topicId) || topicId === "vgas-final" : /^drug-.+$/.test(topicId),
     // Conflicting offline answers keep both histories. Retain the variant
     // and step mask so a forked, unfinished round resumes the same exercises.
-    forkPrefix: id => /^(?:t-|r\d{1,16}-m\d{1,3}-)/.exec(id)?.[0] ?? "",
+    forkPrefix: moduleForkPrefix,
   });
 }

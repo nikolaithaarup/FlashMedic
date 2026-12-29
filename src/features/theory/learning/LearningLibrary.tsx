@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Image, Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Radii } from "../../../../constants/theme";
@@ -10,7 +10,6 @@ import { topicFraction, topicState, unfinishedAttempt } from "./progress";
 import type { LearningSubject, LearningTopic, ProgressState } from "./types";
 import type { useLearningProgress } from "./useLearningProgress";
 import { TheorySelect } from "./TheorySelect";
-import { SlidePanel } from "../../../ui/SlidePanel";
 import { NARRATION_PREVIEW_ENABLED } from "../availability";
 import { lessonPlaybackUrl } from "../narration/batchPreview";
 import { privateRuntimeLesson } from "../narration/privateRuntime";
@@ -23,6 +22,8 @@ const areaOptions = [{ value: "all" as const, label: "Alle fag" }, ...areas.map(
 const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlaybackUrl(id) || privateRuntimeLesson(id));
 const searchTopics = createLearningSearch(learningSubjects);
 const searchPageSize = 10;
+// A long category is progressively extended, never sliced into tiny pages.
+const libraryChunk = 32;
 const entries = learningSubjects.flatMap(subject => subject.topics.map(topic => ({ subject, topic })));
 const levelOrder = ["Elev", "Behandler", "Paramediciner"] as const;
 
@@ -67,16 +68,16 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
   const { progress, status, reload } = learning;
   const lastTopic = topicById(progress.lastTopicId);
   const lastSubject = lastTopic && entries.find(item => item.topic.id === lastTopic.id)?.subject;
-  const canResume = !showTopics && lastTopic && lastSubject && topicState(lastTopic, progress.topics[lastTopic.id]) !== "complete";
+  const canResume = !subject && lastTopic && lastSubject && topicState(lastTopic, progress.topics[lastTopic.id]) !== "complete";
   const needsPractice = entries.filter(item => topicState(item.topic, progress.topics[item.topic.id]) === "practice");
   const bookmarks = entries.filter(item => progress.topics[item.topic.id]?.bookmark);
   const current = position.topics[scope] ?? { ...allFilters, offset: 0 };
-  const filter = (patch: Partial<Filters>) => onPosition({ ...position, topics: {
+  const filter = (patch: Partial<Filters>) => onPosition({ ...position, scrollOffsets: { ...position.scrollOffsets, [scope]: 0 }, topics: {
     ...position.topics, [scope]: { ...current, ...patch, offset: 0 },
   } });
   const changeCategory = (category?: Category) => onPosition({
-    ...position, category, returnTo: undefined,
-    ...(category === undefined ? { area: "all", subjectOffset: 0 } : {}),
+    ...position, category, returnTo: undefined, scrollOffsets: { ...position.scrollOffsets, [category === undefined ? "library" : "category-" + category]: 0 },
+    ...(category === undefined ? { subjectOffset: 0 } : { topics: { ...position.topics, ["category-" + category]: { ...(position.topics["category-" + category] ?? allFilters), offset: 0 } } }),
   });
   const collection = useMemo(() => subject ? entries.filter(item => item.subject === subject)
     : byCategory && position.category !== "all" ? entries.filter(item => categoriesFor(item.topic.id).some(c => c.id === position.category)) : entries,
@@ -88,56 +89,81 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
   const count = showTopics ? selectedTopics.length : selectedSubjects.length;
   const filtered = current.level !== "all" || current.group !== "all" || current.audio !== "all";
   const showUtilities = !subject && (bookmarks.length > 0 || needsPractice.length > 0 || columns === 2);
-  // On phones even one saved/practice action adds a 44px row, divider and gap.
-  // Allow the resume title to wrap to two lines without shrinking touch targets.
-  const utilityHeight = (showUtilities && columns === 1 ? 53 : 0) + (bookmarks.length && needsPractice.length ? 44 : 0);
-  const resumeHeight = canResume ? (columns === 1 ? 80 : 64) : 0;
-  // Allow for wrapping full titles. The scroll view remains available at high zoom.
-  const overhead = (subject ? 226 + (NARRATION_PREVIEW_ENABLED && subject.id === "heart" ? 64 : 0)
-    : (columns === 2 ? 210 : 256) + resumeHeight + utilityHeight)
-    + (byCategory ? 54 : 0) + (grouped && columns !== 2 ? 54 : 0);
-  const rows = Math.max(2, Math.min(8, Math.floor((height - overhead) / (byCategory ? 100 : showTopics ? 87 : 78))));
-  const perPage = rows * columns;
-  const pageCount = Math.max(1, Math.ceil(count / perPage));
   const offset = showTopics ? current.offset : position.subjectOffset;
-  const page = Math.min(Math.floor(offset / perPage), pageCount - 1);
-  const visibleSubjects = selectedSubjects.slice(page * perPage, (page + 1) * perPage);
-  const visibleTopics = selectedTopics.slice(page * perPage, (page + 1) * perPage);
+  const listKey = [scope, position.area, current.level, current.group, current.audio].join(":");
+  const requiredLimit = Math.max(libraryChunk, (Math.floor(offset / libraryChunk) + 1) * libraryChunk);
+  const [loaded, setLoaded] = useState({ key: listKey, limit: requiredLimit });
+  const renderLimit = Math.max(requiredLimit, loaded.key === listKey ? loaded.limit : libraryChunk);
+  const visibleTopics = selectedTopics.slice(0, renderLimit);
+  const moreTopics = showTopics && renderLimit < count;
+  const loadMore = () => setLoaded({ key: listKey, limit: renderLimit + libraryChunk });
+
+  // Preserve the actual library scroll position when a learner opens a row.
+  // For a direct lesson URL, restore the selected row even without a saved
+  // scroll position. Layout callbacks work for native and RN Web.
+  const scrollY = useRef(0);
+  const gridY = useRef<number | null>(null);
+  const rowY = useRef<number | null>(null);
+  const restoration = useRef({ key: listKey, done: false, offset, savedY: position.scrollOffsets?.[scope] });
+  const anchorId = offset > 0 ? (showTopics ? selectedTopics[offset]?.topic.id : selectedSubjects[offset]?.id) : undefined;
+  const restore = () => {
+    const target = restoration.current;
+    if (target.done || target.key !== listKey) return;
+    if (Platform.OS === "web" && typeof document !== "undefined" && anchorId) {
+      requestAnimationFrame(() => {
+        if (restoration.current !== target || target.done) return;
+        const container = document.querySelector<HTMLElement>('[data-testid="learning-library-scroll"]');
+        const row = container?.querySelector<HTMLElement>('[data-testid="learning-' + (showTopics ? 'topic-' : 'subject-') + anchorId + '"]');
+        if (!container || !row || !container.clientHeight || !row.offsetHeight) return;
+        const bounds = container.getBoundingClientRect();
+        const item = row.getBoundingClientRect();
+        if (item.top < bounds.top || item.bottom > bounds.bottom) {
+          container.scrollTop += item.top - bounds.top - 8;
+        }
+        target.done = true;
+      });
+      return;
+    }
+    if (target.offset > 0 && (gridY.current === null || rowY.current === null)) return;
+    const y = target.offset > 0 ? (gridY.current ?? 0) + (rowY.current ?? 0) - 8 : target.savedY ?? 0;
+    requestAnimationFrame(() => {
+      if (restoration.current !== target || target.done) return;
+      scroll.current?.scrollTo({ y: Math.max(0, y), animated: false });
+      target.done = true;
+    });
+  };
+  useLayoutEffect(() => {
+    restoration.current = { key: listKey, done: false, offset, savedY: position.scrollOffsets?.[scope] };
+    gridY.current = null; rowY.current = null; scrollY.current = 0;
+    if ((restoration.current.savedY ?? offset) === 0 && offset === 0) scroll.current?.scrollTo({ y: 0, animated: false });
+    // The row may already exist after switching tabs or returning from a lesson.
+    restore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listKey]);
+  const rememberScroll = () => ({ ...position.scrollOffsets, [scope]: scrollY.current });
+  const measureRow = (index: number, y: number) => {
+    if (index === restoration.current.offset) { rowY.current = y; restore(); }
+  };
   const openTopic = (item: LearningTopic, inSubject: LearningSubject) => {
     const saved = progress.topics[item.id];
     const last = item.steps.find(step => step.id === saved?.lastStepId);
     const index = selectedTopics.findIndex(entry => entry.topic.id === item.id);
     // A cross-subject result must not replace the filters of the list it came from.
-    onPosition({ ...position,
+    onPosition({ ...position, scrollOffsets: rememberScroll(),
       returnTo: byCategory || (dialog === "search" && (subject || position.area !== "all")) ? { subject: subject?.id, topic: item.id } : undefined,
       topics: showTopics && index >= 0 ? { ...position.topics, [scope]: { ...current, offset: index } } : position.topics,
     });
     if (dialog === "search") Keyboard.dismiss();
     setDialog(null);
     navigate({ view: "topic", subject: inSubject.id, topic: item.id,
-      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !lessonPlaybackUrl(item.id) ? { step: last.id } : {}) });
+      ...(unfinishedAttempt(saved) ? { assessment: true } : last && !hasNarration(item.id) ? { step: last.id } : {}) });
   };
-  const setPage = (next: number) => {
-    const offset = next * perPage;
-    if (showTopics) onPosition({ ...position, topics: { ...position.topics, [scope]: { ...current, offset } } });
-    else onPosition({ ...position, subjectOffset: offset });
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  };
-  useEffect(() => {
-    setDialog(null);
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [subject?.id]);
+  useEffect(() => { setDialog(null); }, [subject?.id]);
 
-  const pager = pageCount > 1 && <View testID="learning-library-pager" style={s.pager}>
-    <Pressable accessibilityRole="button" accessibilityLabel={"Forrige " + (showTopics ? "emner" : "fag")} disabled={page === 0} onPress={() => setPage(page - 1)} style={[s.pageButton, page === 0 && s.disabled]}><Feather name="chevron-left" size={20} color={C.accent.focus} /><Text style={s.pageText}>Forrige</Text></Pressable>
-    <Text accessibilityLiveRegion="polite" style={s.meta}>{page * perPage + 1}{page * perPage + 1 < count ? "–" + Math.min(count, (page + 1) * perPage) : ""} af {count}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={"Næste " + (showTopics ? "emner" : "fag")} disabled={page === pageCount - 1} onPress={() => setPage(page + 1)} style={[s.pageButton, page === pageCount - 1 && s.disabled]}><Text style={s.pageText}>Næste</Text><Feather name="chevron-right" size={20} color={C.accent.focus} /></Pressable>
-  </View>;
-
-  const topicRow = (topic: LearningTopic, parent: LearningSubject, inDialog = false) => {
+  const topicRow = (topic: LearningTopic, parent: LearningSubject, inDialog = false, index = -1) => {
     const saved = progress.topics[topic.id], state = topicState(topic, saved);
     const narrated = hasNarration(topic.id);
-    return <Pressable key={topic.id} testID={"learning-topic-" + topic.id} accessibilityRole="button"
+    return <Pressable key={topic.id} testID={"learning-topic-" + topic.id} accessibilityRole="button" onLayout={inDialog ? undefined : event => measureRow(index, event.nativeEvent.layout.y)}
       accessibilityLabel={topic.title + ". " + (inDialog || byCategory ? parent.title + ". " : "") + topic.level + ". " + progressLabels[state] + (narrated ? ". Med oplæsning" : "")}
       onPress={() => openTopic(topic, parent)} style={({ pressed }) => [s.listRow, !inDialog && columns === 2 && s.half, pressed && s.pressed]}>
       <ProgressCircle fraction={topicFraction(topic, saved)} state={state} label={topic.title} size={34} />
@@ -151,14 +177,14 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       {saved?.bookmark && <Feather name="bookmark" color={C.accent.focus} size={15} />}<Feather name="chevron-right" size={18} color={C.accent.focus} />
     </Pressable>;
   };
-  const subjectRow = (item: LearningSubject) => {
+  const subjectRow = (item: LearningSubject, index: number) => {
     const states = item.topics.map(topic => topicState(topic, progress.topics[topic.id]));
     const state: ProgressState = states.every(value => value === "complete") ? "complete" : states.includes("practice") ? "practice" : states.every(value => value === "not-started") ? "not-started" : "learning";
     const fraction = item.topics.reduce((sum, topic) => sum + topicFraction(topic, progress.topics[topic.id]), 0) / item.topics.length;
     const image = illustrations[item.illustration];
-    return <Pressable key={item.id} testID={"learning-subject-" + item.id} accessibilityRole="button" accessibilityLabel={item.title + ". " + progressLabels[state]}
+    return <Pressable key={item.id} testID={"learning-subject-" + item.id} accessibilityRole="button" onLayout={event => measureRow(index, event.nativeEvent.layout.y)} accessibilityLabel={item.title + ". " + progressLabels[state]}
       onPress={() => {
-        onPosition({ ...position, subjectOffset: selectedSubjects.indexOf(item) });
+        onPosition({ ...position, scrollOffsets: rememberScroll(), subjectOffset: selectedSubjects.indexOf(item) });
         navigate({ view: "subject", subject: item.id });
       }} style={({ pressed }) => [s.listRow, columns === 2 && s.half, pressed && s.pressed]}>
       <ProgressCircle fraction={fraction} state={state} label={item.title} size={35} />
@@ -185,7 +211,8 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       const { width, height } = event.nativeEvent.layout;
       if (width > 0 && height > 0) setLayout(previous => previous?.width === width && previous.height === height ? previous : { width, height });
     }}>
-      <ScrollView testID="learning-library-scroll" ref={scroll} style={s.scroll} contentContainerStyle={[s.page, height < 600 && s.compactPage]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>
+      <ScrollView testID="learning-library-scroll" ref={scroll} style={s.scroll} contentContainerStyle={[s.page, height < 600 && s.compactPage]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator
+        scrollEventThrottle={32} onScroll={event => { scrollY.current = event.nativeEvent.contentOffset.y; }} onContentSizeChange={restore}>
         <ToolPageHeader compact title={subject?.title ?? "Faglig teori"} onBack={onBack} backLabel={subject ? "Til alle fag" : "Til forsiden"} action={<View style={s.headerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel={subject ? "Om faget" : "Om faglig teori"} testID="learning-library-info" onPress={() => setDialog("info")} style={s.icon}><Feather name="info" size={21} color={C.accent.focus} /></Pressable>
         </View>} />
@@ -207,14 +234,11 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
               <Feather name="search" size={17} color={C.accent.focus} />
               <Text style={s.action}>{subject ? "Søg i faget" : width > 480 ? "Søg i faglig teori" : "Søg"}</Text>
             </Pressable>
-            {showTopics && (!byCategory || (filtered && width >= 331) || width >= 480) && <Text accessibilityLiveRegion="polite" style={s.count}>{count} {count === 1 ? "emne" : "emner"}</Text>}
-            {showTopics && filtered && <Pressable accessibilityLabel="Nulstil filtre" accessibilityRole="button"
-              style={s.icon} onPress={() => filter(allFilters)}><Feather name="x-circle" size={19} color={C.accent.focus} /></Pressable>}
           </View>
           {!subject && <View style={[s.toolbar, columns === 2 && s.half]}>
             {byCategory ? <TheorySelect label="Kategori" value={position.category ?? "all"} options={categoryOptions} onChange={changeCategory} testID="learning-category-select" />
-              : <TheorySelect label="Fagområde" value={position.area} options={areaOptions} onChange={area => onPosition({ ...position, area, subjectOffset: 0 })} testID="learning-area-select" />}
-            {!byCategory && <Text style={s.count}>{count} fag</Text>}
+              : <TheorySelect label="Fagområde" value={position.area} options={areaOptions} onChange={area => onPosition({ ...position, area, subjectOffset: 0, scrollOffsets: { ...position.scrollOffsets, library: 0 } })} testID="learning-area-select" />}
+            <Text accessibilityLiveRegion="polite" style={s.count}>{count} {byCategory ? count === 1 ? "emne" : "emner" : "fag"}</Text>
           </View>}
         </View>
         {showTopics && <View style={columns === 2 && grouped ? s.dual : s.stack}>
@@ -226,24 +250,24 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
               options={[{ value: "all" as const, label: "Alle niveauer" }, ...levels.map(value => ({ value, label: value }))]}
               onChange={level => filter({ level })} /> : <Text style={s.category}>{levels[0]}</Text>}
             {audioAvailable && <TheorySelect label="Oplæsning" testID="learning-audio-select" value={current.audio} options={audioOptions} onChange={audio => filter({ audio })} />}
-            {byCategory && filtered && width < 331 && !audioAvailable && <Text style={s.count}>{count} {count === 1 ? "emne" : "emner"}</Text>}
+            {subject && <Text accessibilityLiveRegion="polite" style={s.count}>{count} {count === 1 ? "emne" : "emner"}</Text>}
+            <Pressable accessibilityLabel="Nulstil filtre" accessibilityRole="button" accessibilityState={{ disabled: !filtered }} disabled={!filtered} style={[s.icon, !filtered && { opacity: .35 }]} onPress={() => filter(allFilters)}><Feather name="x-circle" size={19} color={C.accent.focus} /></Pressable>
           </View>
         </View>}
         {count === 0 && <View style={s.notice}><Text style={s.body}>Ingen emner passer til filtrene.</Text>
           <SecondaryButton label="Vis alle emner" onPress={() => filter(allFilters)} /></View>}
-        <SlidePanel testID="learning-library-motion" identity={page} order={page}
-          scope={[scope, position.area, current.level, current.group, current.audio, perPage].join(":")} reserveSpace>
-          <View testID={showTopics ? "learning-topic-grid" : "learning-subject-grid"} style={[s.list, columns === 2 && s.columns]}>
-            {showTopics ? visibleTopics.map(({ topic, subject }) => topicRow(topic, subject)) : visibleSubjects.map(subjectRow)}
-          </View>
-        </SlidePanel>
-        {pager}
         {count > 0 && progressSummary}
         {showUtilities && <View style={s.utilities}>
           {bookmarks.length > 0 && utility("Gemte emner (" + bookmarks.length + ")", "bookmark", () => setDialog("bookmarks"), "learning-bookmarks")}
           {needsPractice.length > 0 && utility("Øv videre (" + needsPractice.length + ")", "rotate-ccw", () => setDialog("practice"), "learning-practice")}
           {columns === 2 && utility("Illustrationer og licenser", "image", () => setDialog("credits"), "learning-library-credits")}
         </View>}
+        <View testID="learning-library-motion" onLayout={event => {gridY.current = event.nativeEvent.layout.y; restore();}}>
+          <View testID={showTopics ? "learning-topic-grid" : "learning-subject-grid"} style={[s.list, columns === 2 && s.columns]}>
+            {showTopics ? visibleTopics.map(({ topic, subject }, index) => topicRow(topic, subject, false, index)) : selectedSubjects.map(subjectRow)}
+          </View>
+        </View>
+        {moreTopics && <View style={s.more}><SecondaryButton label={"Vis flere emner (" + visibleTopics.length + " af " + count + ")"} onPress={loadMore} /></View>}
       </ScrollView>
     </View>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
@@ -326,5 +350,5 @@ const s = StyleSheet.create({
   utilities: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, borderTopWidth: 1, borderColor: C.border.divider },
   utility: { flexDirection: "row", alignItems: "center", minHeight: 44, gap: 6, maxWidth: "100%" }, utilityText: { color: C.accent.focus, fontSize: 13, lineHeight: 19, flexShrink: 1 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 10 }, dot: { width: 9, height: 9, borderRadius: 5 },
-  pager: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }, pageButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 4 }, pageText: { color: C.accent.focus, fontSize: 13, lineHeight: 20 }, disabled: { opacity: .35 },
+  more: { paddingVertical: 8, maxWidth: 360, width: "100%", alignSelf: "center" }, pageText: { color: C.accent.focus, fontSize: 13, lineHeight: 20 },
 });

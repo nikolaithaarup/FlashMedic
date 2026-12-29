@@ -102,6 +102,7 @@ export const allFilters: Filters = { level: "all", group: "all", audio: "all" };
 export type LibraryPosition = {
   area: LearningSubject["area"] | "all";
   subjectOffset: number;
+  scrollOffsets?: Record<string, number>;
   topics: Record<string, Filters & { offset: number }>;
   category?: Category;
   search?: { query: string; within: boolean; scope: string; limit: number };

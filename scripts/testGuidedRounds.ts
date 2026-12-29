@@ -77,3 +77,32 @@ for (const moduleId of ["drug", "vgas"] as const) {
   }
 }
 console.log("Passed progress, pause, stale tabs, sync forks, fresh variants, targeted retries and mastery for both modules.");
+
+import { legacyDrugSimulation, drugSimulation } from "../src/features/drugCalc/drugRounds";
+import { moduleForkPrefix } from "../src/features/guidedModules/moduleSync";
+
+// Reproduce a pending pre-update session (two old checked tasks). New
+// installations use new data; resuming old and new IDs must preserve a case.
+const legacyId = "r0-m31-legacy123";
+const legacySteps = legacyDrugSimulation(0);
+const initial = applyProgressAction(null, {kind:"start-assessment", topicId:"drug-final", attemptId:legacyId, now:now()});
+const answered = applyProgressAction(initial, {kind:"answer", topicId:"drug-final", attemptId:legacyId, questionIds:legacySteps.map(s=>s.id), result:outcome(legacySteps[0],true), now:now()});
+const savedLegacy = decodeLearningProgress(answered).topics["drug-final"];
+const resumedLegacy = buildRound("drug",undefined,savedLegacy);
+assert.equal(resumedLegacy.id,legacyId);
+assert.equal(resumedLegacy.start,1);
+assert.deepEqual(resumedLegacy.steps,legacySteps);
+const newRound = buildRound("drug",undefined);
+assert.match(newRound.id,/^rd2-0-m31-/);
+assert.deepEqual(newRound.steps,drugSimulation(0));
+assert.doesNotMatch(newRound.id,/^r\d{1,9}-m\d{1,3}-/,"A stale client must not recognize or resume new scenario data");
+assert.notDeepEqual(newRound.steps,legacySteps);
+const newForkId = moduleForkPrefix(newRound.id)+"fork-synthetic";
+assert.match(newForkId,/^rd2-0-m31-fork-/);
+assert.equal(moduleForkPrefix(legacyId),"r0-m31-");
+const forked = {...savedLegacy, attempts:[{...savedLegacy.attempts[0],id:newForkId}]};
+const resumedFork = buildRound("drug",undefined,forked);
+assert.equal(resumedFork.id,newForkId);
+assert.equal(resumedFork.start,1);
+assert.deepEqual(resumedFork.steps,newRound.steps);
+console.log("Passed legacy in-flight and versioned offline preparation-round compatibility.");
