@@ -38,7 +38,7 @@ for(const invalid of [{...syntheticClip,file:"../bad.mp3"},{...syntheticClip,cue
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,displayPrompt:"Hvorfor?"}),undefined);
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,manual:false}),undefined);
 assert.equal(runtimeClip(fixture,{...syntheticIdentity,lessonId:"pharm-thiamin"}),undefined);
-const {cardiacCorrectionTimeline,cardiacCorrectionPoints}=require("../src/features/theory/narration/cardiacOutputCorrection.ts");
+const {cardiacCorrectionTimeline,cardiacCorrectionPoints,cardiacCorrectionUrl,fetchVerifiedCardiacCorrection}=require("../src/features/theory/narration/cardiacOutputCorrection.ts");
 const {reviewedPointTrack}=require("../src/features/theory/narration/reviewedPoints.ts");
 const {parseLessonTimeline}=require("../src/features/theory/narration/batchTimeline.ts");
 const originalCardiacSha="abef0f928765be6d732d0843cba3503ac5c91e67e79cc768db4068c639c7c133";
@@ -53,7 +53,34 @@ assert.equal(reviewedPointTrack("cardiac-output",newCardiacSha).sha256,newCardia
 assert.ok(cardiacCorrectionTimeline.captions.some(c=>c.text.includes("Minutvolumen")));
 assert.equal(cardiacCorrectionTimeline.cues[1].start,43.82);
 if(root && require("node:fs").existsSync(path.join(root,"cardiac-output.mp3"))) assert.equal(runtimeDigest(readFileSync(path.join(root,"cardiac-output.mp3"))),newCardiacSha);
-if(!root){console.log("Private runtime synthetic identity, manual stops, stale prompts, paths and timing guards passed.");process.exit(0);}
+async function checkCardiacFetchGuard(){
+ const keys=["EXPO_PUBLIC_THEORY_RELEASE","EXPO_PUBLIC_THEORY_PREVIEW","EXPO_PUBLIC_NARRATION_RUNTIME","EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_BASE","EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_SHA256","EXPO_PUBLIC_NARRATION_RUNTIME_THIAMIN_EDUCATIONAL_APPROVED","EXPO_PUBLIC_NARRATION_CARDIAC_CORRECTION"];
+ const saved=Object.fromEntries(keys.map(key=>[key,process.env[key]]));const fetchOriginal=global.fetch;
+ const src=newMediaBase+"/cardiac-output.mp3";const signal=new AbortController().signal;
+ try{
+  Object.assign(process.env,{EXPO_PUBLIC_THEORY_RELEASE:"true",EXPO_PUBLIC_THEORY_PREVIEW:"false",EXPO_PUBLIC_NARRATION_RUNTIME:"false",EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_BASE:newMediaBase,EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_SHA256:amendedThiaminManifestSha,EXPO_PUBLIC_NARRATION_RUNTIME_THIAMIN_EDUCATIONAL_APPROVED:"true",EXPO_PUBLIC_NARRATION_CARDIAC_CORRECTION:"false"});
+  global.fetch=()=>{throw Error("Unexpected network attempt")};
+  assert.equal(cardiacCorrectionUrl("cardiac-output"),undefined);
+  await assert.rejects(fetchVerifiedCardiacCorrection(src,signal),/Unexpected cardiac correction source/);
+  process.env.EXPO_PUBLIC_NARRATION_CARDIAC_CORRECTION="true";
+  assert.equal(cardiacCorrectionUrl("cardiac-output"),src);
+  await assert.rejects(fetchVerifiedCardiacCorrection(newMediaBase+"/other.mp3",signal),/Unexpected cardiac correction source/);
+  global.fetch=async()=>new Response("bad",{status:404});
+  await assert.rejects(fetchVerifiedCardiacCorrection(src,signal),/Cardiac audio unavailable/);
+  global.fetch=async()=>new Response(new Uint8Array(4),{headers:{"content-type":"audio/mpeg"}});
+  await assert.rejects(fetchVerifiedCardiacCorrection(src,signal),/Cardiac audio changed/);
+  // A correct size alone must not authorize playback.
+  global.fetch=async(input,init)=>{
+   assert.equal(input,src);assert.equal(init.signal,signal);assert.equal(init.credentials,"omit");assert.equal(init.redirect,"error");
+   return new Response(new Uint8Array(3322818),{headers:{"content-type":"audio/mpeg"}});
+  };
+  await assert.rejects(fetchVerifiedCardiacCorrection(src,signal),/Cardiac audio changed/);
+ }finally{global.fetch=fetchOriginal;for(const key of keys){if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key]}}
+}
+if(!root){
+ checkCardiacFetchGuard().then(()=>console.log("Private runtime synthetic identity, manual stops, stale prompts, paths, timing and cardiac byte-verification guards passed."),error=>{console.error(error);process.exitCode=1});
+ return;
+}
 const manifest=JSON.parse(readFileSync(path.join(root,"runtime-manifest.json")));
 const hasThiamin=Boolean(manifest.lessons["pharm-thiamin"]);
 assert.equal(Object.keys(manifest.lessons).length,hasThiamin?37:36);

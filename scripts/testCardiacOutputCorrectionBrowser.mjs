@@ -11,12 +11,11 @@ for(const engine of [chromium,webkit]){
  const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block",reducedMotion:"reduce"});
  await page.route("**/*",route=>{
    const url=new URL(route.request().url());
+   if(url.protocol==="blob:")return route.continue();
    if(url.origin!==origin)return route.abort();
    if(!url.pathname.endsWith("/runtime/cardiac-output.mp3"))return route.continue();
-   const range=/^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range??"");
-   const start=range?Number(range[1]):0;
-   const end=range?.[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;
-   return route.fulfill({status:range?206:200,contentType:"audio/mpeg",headers:{"accept-ranges":"bytes",...(range?{"content-range":`bytes ${start}-${end}/${bytes.length}`}:{})},body:bytes.subarray(start,end+1)});
+   // Pages supplies the full verified file, even when media requests ranges.
+   return route.fulfill({status:200,contentType:"audio/mpeg",body:bytes});
  });
  await page.goto(origin);await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).click();
  await page.getByTestId("flash-home-menu").waitFor();
@@ -24,7 +23,7 @@ for(const engine of [chromium,webkit]){
  await page.getByTestId("lesson-start-audio").click();
  const audio=page.getByTestId("lesson-audio");
  await page.waitForFunction(()=>{const a=document.querySelector("audio[data-testid=lesson-audio]");return a&&!a.paused&&a.readyState>=2});
- assert.match(await audio.getAttribute("src"),/\/runtime\/cardiac-output\.mp3$/);
+ assert.match(await audio.getAttribute("src"),/^blob:/);
  assert.ok(Math.abs(await audio.evaluate(a=>a.duration)-138.396735)<.2);
  await page.getByTestId("lesson-settings-toggle").click();
  await page.getByTestId("lesson-cc").click();await page.getByTestId("lesson-settings-toggle").click();
@@ -37,6 +36,6 @@ for(const engine of [chromium,webkit]){
  await page.waitForTimeout(1000);
  assert.ok(await page.getByTestId("audio-guided-step").getByRole("heading",{name:"Mængde pr. slag og pr. minut"}).isVisible());
  await page.getByTestId("audio-guided-step").getByRole("heading",{name:"Forudsig ændringen"}).waitFor();
- console.log(engine.name(),"exact corrected source/hash, measured caption, preserved 2s dwell and subsequent visible page passed");
+ console.log(engine.name(),"exact corrected source/hash through HTTP200 verified Blob, measured caption, preserved 2s dwell and subsequent visible page passed");
  }finally{await browser.close();}
 }
