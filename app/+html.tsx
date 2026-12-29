@@ -116,6 +116,15 @@ const globalStyles = `
     scroll-padding-bottom: calc(var(--fm-safe-bottom) + 32px);
   }
   #root > * { min-width: 0; max-width: 100%; }
+  /* Extend only the active page's noninteractive decorative gradient over
+     the safe-area padding; controls retain the original inset layout. */
+  #root [data-testid="flash-page-background-bleed"] {
+    top: calc(-1 * var(--fm-safe-top)) !important;
+    right: calc(-1 * var(--fm-safe-right)) !important;
+    bottom: calc(-1 * var(--fm-safe-bottom)) !important;
+    left: calc(-1 * var(--fm-safe-left)) !important;
+    pointer-events: none;
+  }
   img, canvas, video { max-width: 100%; }
   :focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
   input:focus-visible, textarea:focus-visible {

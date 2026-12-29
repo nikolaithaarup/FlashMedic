@@ -8,6 +8,53 @@ const sizes = [
   { width: 1280, height: 540 },
 ];
 
+// A foldable/browser safe-area can be asymmetric. The background may bleed
+// behind that area, but none of the actual controls may follow it.
+export async function assertTheorySafeAreaBrowser(browser, origin, engine = "chromium") {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce" });
+  await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  const page = await context.newPage();
+  try {
+    await page.goto(origin);
+    await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click({ timeout: 30000 });
+    await page.getByTestId("flash-home-menu").waitFor();
+    await page.getByTestId("flash-home-group-core").getByRole("button", { name: /^Faglig teori(?:\.|$)/ }).click();
+    await page.getByTestId("theory-library").waitFor();
+    for (const [width, height, right, bottom, left, top] of [
+      [320, 568, 0, 0, 0, 0], [390, 844, 0, 0, 0, 0],
+      [466, 800, 84, 20, 0, 0], [540, 720, 84, 20, 0, 0],
+      [844, 390, 47, 21, 47, 0], [390, 844, 0, 34, 0, 44],
+      [1114, 720, 0, 0, 0, 0], [390, 844, 0, 0, 0, 0],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(([right, bottom, left, top]) => {
+        const root = document.documentElement.style;
+        for (const [side, value] of Object.entries({right, bottom, left, top})) root.setProperty("--fm-safe-" + side, value + "px");
+      }, [right, bottom, left, top]);
+      const desktop = width >= 1100;
+      if (desktop) await page.getByTestId("desktop-shell").waitFor();
+      else await page.getByTestId("flash-page-background-bleed").waitFor();
+      await page.evaluate(async () => { for (let i=0;i<5;i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
+      const result = await page.evaluate(() => {
+        const root = document.querySelector("#root"), library = document.querySelector('[data-testid="theory-library"]'), scroll = document.querySelector('[data-testid="learning-library-scroll"]');
+        const gradient = document.querySelector('[data-testid="flash-page-background-bleed"]');
+        const rect = el => { const r = el.getBoundingClientRect(); return {left:r.left, top:r.top, right:r.right, bottom:r.bottom}; };
+        return {root: rect(root), library:rect(library), scroll:rect(scroll), gradient:gradient && rect(gradient), pointer:gradient && getComputedStyle(gradient).pointerEvents, docWidth:document.documentElement.scrollWidth, scrollWidth:scroll.scrollWidth, clientWidth:scroll.clientWidth};
+      });
+      assert.ok(result.docWidth <= width + 1 && result.scrollWidth <= result.clientWidth + 1, JSON.stringify(result));
+      assert.ok(result.library.left >= left - 1 && result.library.top >= top - 1 && result.library.right <= width - right + 1 && result.library.bottom <= height - bottom + 1, "content must respect safe-area " + JSON.stringify(result));
+      if (!desktop) {
+        assert.equal(result.pointer, "none");
+        for (const side of ["left", "right", "top", "bottom"]) assert.ok(Math.abs(result.gradient[side]-result.root[side]) <= 1, "decorative gradient must cover viewport " + JSON.stringify(result));
+      } else assert.equal(result.gradient, null, "desktop rail must not be painted over");
+      if (width === 466) {
+        await page.screenshot({path: "artifacts/theory-safe-area-" + engine + ".png"});
+        await page.getByRole("combobox", {name: "Fagområde", exact:true}).waitFor();
+      }
+    }
+    console.log("Theory safe-area gradient, orientation and desktop containment passed", engine);
+  } finally { await context.close(); }
+}
 export async function assertTheoryLibraryBrowser(browser, origin, engine = "chromium") {
   const subjects = await loadSubjects();
   const longest = subjects.reduce((a, b) => a.topics.length >= b.topics.length ? a : b);
@@ -15,6 +62,7 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
   const ids = list => list.map(item => item.id);
   let pages = 0;
   await mkdir("artifacts", { recursive: true });
+  await assertTheorySafeAreaBrowser(browser, origin, engine);
   for (const viewport of sizes) {
     const context = await browser.newContext({ viewport, hasTouch: viewport.width < 980, serviceWorkers: "block", reducedMotion: "reduce" });
     await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
