@@ -110,12 +110,6 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
     const grid = page.getByTestId("learning-subject-grid");
     await grid.waitFor({ state: "visible" });
     await page.evaluate(async () => { for (let i = 0; i < 5; i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
-    const previousPage = page.getByRole("button", { name: "Forrige fag", exact: true });
-    while (await previousPage.count() && await previousPage.isEnabled()) {
-      const current = await grid.innerText();
-      await previousPage.click();
-      await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, current);
-    }
     await grid.getByTestId("learning-subject-" + subjects[0].id).waitFor({ state: "visible" });
     return grid;
   };
@@ -133,16 +127,8 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
       await page.setViewportSize(viewport);
       await page.goto(`${origin}/#/theory`);
       const grid = await firstCataloguePage();
-      const seen = new Set();
-      while (true) {
-        for (const id of await grid.locator('[data-testid^="learning-subject-"]').evaluateAll(elements => elements.map(element => element.dataset.testid))) seen.add(id);
-        const next = page.getByRole("button", { name: "Næste fag", exact: true });
-        if (!await next.count() || !await next.isEnabled()) break;
-        const old = await grid.innerText();
-        await next.click();
-        await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, old);
-      }
-      assert.equal(seen.size, subjects.length, "Pagination must keep every subject reachable at " + viewport.width);
+      const seen = new Set(await grid.locator('[data-testid^="learning-subject-"]').evaluateAll(elements => elements.map(element => element.dataset.testid)));
+      assert.equal(seen.size,subjects.length,"All subjects remain present in a scrollable library at "+viewport.width);
       for (const subject of subjects) for (const topic of subject.topics) for (const step of topic.steps) {
         await go(subject, topic, step);
         const measured = await settledMetrics(page);
@@ -250,22 +236,13 @@ export async function assertTheoryCurriculumBrowser(browser, origin) {
 
     await page.goto(`${origin}/#/theory`);
     const grid = await firstCataloguePage();
-    const nextPage = page.getByRole("button", { name: "Næste fag", exact: true });
-    await nextPage.focus();
-    const firstPage = await grid.innerText();
-    await page.keyboard.press("Enter");
-    await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, firstPage);
+    const lastSubject=grid.getByTestId("learning-subject-"+subjects.at(-1).id);
+    await lastSubject.focus();
+    await lastSubject.scrollIntoViewIfNeeded();
     await page.setViewportSize(viewports[1]);
     await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
-    assert.ok(await grid.locator('[data-testid^="learning-subject-"]').count(), "Resizing a paginated library must keep subjects available");
-    const previousPage = page.getByRole("button", { name: "Forrige fag", exact: true });
-    while (await previousPage.isEnabled()) {
-      const current = await grid.innerText();
-      await previousPage.focus();
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(text => document.querySelector('[data-testid="learning-subject-grid"]')?.innerText !== text, current);
-    }
-    await page.getByTestId("learning-subject-" + subjects[0].id).waitFor({ state: "visible" });
+    assert.equal(await grid.locator('[data-testid^="learning-subject-"]').count(),subjects.length,"Resize preserves every subject");
+    await grid.getByTestId("learning-subject-"+subjects[0].id).focus();
     await writeFile("artifacts/theory-curriculum-layout.json", JSON.stringify({ metrics, assessmentMetrics, failures }, null, 2));
     assert.deepEqual(errors, [], "No runtime errors in the expanded curriculum");
     assert.deepEqual(failures, [], "Routine learning steps must fit on phone and desktop: " + JSON.stringify(failures));
