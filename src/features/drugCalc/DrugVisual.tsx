@@ -5,10 +5,10 @@ import { TeachingDiagram } from "../theory/learning/TeachingDiagram";
 import type { DrugGraphic } from "./guidedDrug";
 import SyringeExercise from "./SyringeExercise";
 
-export function DrugVisual({ graphic }: { graphic: DrugGraphic }) {
+export function DrugVisual({ graphic, spoken }: { graphic: DrugGraphic; spoken?: readonly string[] }) {
   switch (graphic.kind) {
     case "calculation":
-      return <TeachingDiagram diagram={{
+      return <TeachingDiagram spoken={spoken?.map(field=>"item:"+["field:goal","field:units","field:math","field:check"].indexOf(field))} diagram={{
         kind: "sequence", title: "Regn med",
         items: [
           { label: "Hvad skal du finde?", detail: graphic.goal },

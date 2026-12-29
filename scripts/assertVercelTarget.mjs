@@ -1,5 +1,8 @@
 import { existsSync } from "node:fs";
 const requiredTarget = process.env.FLASHMEDIC_REQUIRE_VERCEL_TARGET;
+if (process.env.VERCEL_ENV && (process.env.EXPO_PUBLIC_NARRATION_RUNTIME === "true" || process.env.EXPO_PUBLIC_NARRATION_RUNTIME_SHA256)) {
+  throw new Error("Private measured narration is a local QA feature only.");
+}
 
 // Preview media and its local files must never be published through this route.
 const publicMedia = process.env.EXPO_PUBLIC_NARRATION_PUBLIC_BASE;
