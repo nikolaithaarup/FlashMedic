@@ -32,7 +32,6 @@ import {
   MenuGroup,
   type MenuItem,
   SectionHeader,
-  SecondaryButton,
 } from "../../ui/primitives";
 
 type HomeScreenProps = {
@@ -96,6 +95,9 @@ export default function HomeScreen({
   const twoColumns = width >= 900;
   const isPhone = width < 700;
   const horizontalPadding = isPhone ? Spacing.md : Spacing.xl;
+  const adminShortcut = Boolean(onOpenAdmin && !profileIsAnonymous);
+  const accountLabel = adminShortcut ? "Administration" : "Profil";
+  const [accountTooltip, setAccountTooltip] = React.useState(false);
 
   function destination(
     id: keyof typeof HOME_NAVIGATION_ICONS,
@@ -146,16 +148,24 @@ export default function HomeScreen({
           contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding, paddingTop: isPhone ? 8 : 12 }, desktop && styles.desktopContent]}
           showsVerticalScrollIndicator={false}
         >
-          {onOpenAdmin && !profileIsAnonymous && (
-            <SecondaryButton
-              testID="flash-home-admin"
-              label="Administration"
-              onPress={onOpenAdmin}
-              icon={<Feather name="shield" size={18} color={ColorTokens.accent.focus} />}
-              style={styles.adminShortcut}
-            />
-          )}
-          <View style={[styles.hero, desktop && styles.desktopHero]}>
+          <View testID="flash-home-header" style={[styles.hero, desktop && styles.desktopHero]}>
+            {!profileIsAnonymous && <View style={styles.accountSlot}>
+              <Pressable
+                testID={adminShortcut ? "flash-home-admin" : "flash-home-profile"}
+                accessibilityRole="button"
+                accessibilityLabel={accountLabel}
+                accessibilityHint={adminShortcut ? "Åbn administration" : "Åbn profil"}
+                onPress={adminShortcut ? onOpenAdmin : onOpenProfile}
+                onHoverIn={() => setAccountTooltip(true)}
+                onHoverOut={() => setAccountTooltip(false)}
+                onFocus={() => setAccountTooltip(true)}
+                onBlur={() => setAccountTooltip(false)}
+                style={({pressed}) => [styles.accountButton, pressed && styles.actionPressed, pressMotion(pressed, reducedMotion)]}
+              >
+                <Feather name={adminShortcut ? "shield" : "user"} size={20} color={adminShortcut ? ColorTokens.accent.focus : NAVIGATION_ICON_COLOR} accessible={false}/>
+              </Pressable>
+              {accountTooltip && <View testID="flash-home-account-tooltip" pointerEvents="none" style={styles.accountTooltip}><Text style={styles.accountTooltipText}>{accountLabel}</Text></View>}
+            </View>}
             <BrandLockup compact={isPhone} testID={desktop ? "desktop-home-brand" : "mobile-home-brand"} />
             <Text testID="flash-home-tagline" style={[styles.tagline, desktop && styles.desktopTagline]}>
               Korte øvelser. Skarpere faglighed.
@@ -245,12 +255,21 @@ const styles = StyleSheet.create({
   columns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
   column: { flex: 1, minWidth: 0, gap: Spacing.lg },
   desktopAttribution: { marginTop: Spacing.lg },
-  adminShortcut: {
-    alignSelf: "flex-end",
-    maxWidth: "100%",
-    paddingHorizontal: Spacing.md,
-    marginBottom: Spacing.xs,
+  accountSlot: { position: "absolute", right: 0, top: 0, zIndex: 2 },
+  accountButton: {
+    width: Interaction.minimumTouchTarget,
+    height: Interaction.minimumTouchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: Radii.md,
   },
+  accountTooltip: {
+    position: "absolute", right: 0, top: Interaction.minimumTouchTarget,
+    paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs,
+    borderRadius: Radii.sm, backgroundColor: ColorTokens.surface.toolElevated,
+    borderColor: ColorTokens.border.divider, borderWidth: Borders.hairline,
+  },
+  accountTooltipText: { color: ColorTokens.text.primary, fontSize: Typography.sizes.caption },
   actionPressed: {
     opacity: Interaction.pressedOpacity,
   },

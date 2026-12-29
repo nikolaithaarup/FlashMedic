@@ -41,18 +41,29 @@ async function bundle() {
         import {createRoot} from "react-dom/client";
         import {flushSync} from "react-dom";
         import {AdminScreen} from "./src/features/admin/AdminScreen";
+        import HomeScreen from "./src/features/home/HomeScreen";
         import {useAdminAccess} from "./src/features/admin/useAdminAccess";
         import {DesktopShell} from "./src/ui/DesktopShell";
         const root = createRoot(document.getElementById("root"));
-        function Harness({ owner }) {
+        function Harness({ owner, surface = "admin", guest = false }) {
           const access = useAdminAccess(owner);
           return <>
             <span data-testid="access" hidden>{access}</span>
-            <DesktopShell enabled active="settings" onNavigate={() => {}}>
-              {access === "allowed" && <AdminScreen owner={owner} onBack={() => {}} />}
+            <DesktopShell enabled active={surface === "home" ? "home" : "settings"} onNavigate={() => {}}>
+              {surface === "home" ? <HomeScreen
+                onSelectTab={() => {}} headingFont={24} subtitleFont={14} loadingCards={false}
+                loadError={null} profileIsAnonymous={guest} classLabel="Test" appLogo={null}
+                onOpenProfile={() => window.homeActions.push("profile")}
+                onOpenAdmin={access === "allowed" && !guest ? () => window.homeActions.push("admin") : undefined}
+                onOpenWeeklyHome={() => {}} onOpenTheory={() => {}} onOpenQuestionBank={() => {}}
+                onOpenFlashcardsHome={() => {}} onOpenPatientCases={() => {}} onOpenDrugCalcHome={() => {}}
+                onOpenAuscultation={() => {}} onOpenEkgTraining={() => {}} onOpenBloodGasTraining={() => {}}
+              /> : access === "allowed" && <AdminScreen owner={owner} onBack={() => {}} />}
             </DesktopShell>
           </>;
         }
+        window.homeActions = [];
+        window.showHome = (owner,guest=false) => flushSync(() => root.render(<Harness owner={owner} surface="home" guest={guest} />));
         window.show = (owner) => flushSync(() => root.render(<Harness owner={owner} />));
         window.show(null);
       `,
@@ -180,6 +191,43 @@ export async function assertAdminBrowser(browser) {
       await page.evaluate(() => { window.signIn("learner"); window.show("learner"); });
       await access("denied");
       assert.ok(events.every(e => e.body.operation === "capability"));
+      await page.evaluate(() => window.showHome("learner"));
+      await access("denied");
+      const profile = page.getByTestId("flash-home-profile");
+      await profile.waitFor();
+      assert.equal(await page.getByTestId("flash-home-admin").count(),0);
+      assert.equal(await profile.getAttribute("aria-label"),"Profil");
+      const homeGeometry = async shortcut => {
+        await page.evaluate(() => document.fonts.ready);
+        const box = await shortcut.boundingBox();
+        const header = await page.getByTestId("flash-home-header").boundingBox();
+        const menu = await page.getByTestId("flash-home-menu").boundingBox();
+        const brand = await page.getByTestId("home-brand-icon").boundingBox();
+        assert.ok(box && header && menu && brand);
+        assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x+box.width <= viewport.width+1);
+        assert.ok(box.x >= brand.x+brand.width-1, "Shortcut must not overlap the centered brand mark");
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth+1), "Home fits viewport");
+        return {box,header,menu,brand};
+      };
+      const regularGeometry=await homeGeometry(profile);
+      await profile.click();
+      assert.deepEqual(await page.evaluate(() => window.homeActions),["profile"]);
+      await page.evaluate(() => {window.signIn("owner");window.showHome("owner");});
+      await access("allowed");
+      const adminShortcut=page.getByTestId("flash-home-admin");
+      await adminShortcut.waitFor();
+      assert.equal(await adminShortcut.getAttribute("aria-label"),"Administration");
+      assert.equal(await page.getByTestId("flash-home-profile").count(),0);
+      assert.equal(await adminShortcut.getByText("Administration",{exact:true}).count(),0,"Icon only, no visible button label");
+      const adminGeometry=await homeGeometry(adminShortcut);
+      for(const field of ["box","header","menu","brand"]) for(const key of ["x","y","width","height"]) {
+        assert.ok(Math.abs(adminGeometry[field][key]-regularGeometry[field][key])<=1,field+" "+key+" changes when admin role appears");
+      }
+      await adminShortcut.focus();
+      await page.getByTestId("flash-home-account-tooltip").getByText("Administration",{exact:true}).waitFor();
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await page.evaluate(() => window.homeActions),["profile","admin"]);
+      console.log("Home compact icon passed",viewport.width,"normal and admin identical geometry, accessible tooltip and gated action");
       await page.evaluate(() => { window.signIn("owner"); window.show("owner"); });
       await access("allowed");
       await page.getByText("901", { exact: true }).waitFor();
