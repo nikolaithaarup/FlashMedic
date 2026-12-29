@@ -5,7 +5,7 @@ import { type Finding, findings, type Level, type Mode } from "./findings";
 import { type Trial, type RoundLength, comparisonFor, makeDeck, modeLabels, practicePool, score } from "./clips";
 import { SoundControl, useSound, volumeTip } from "./SoundPlayer";
 import { Comparison } from "./Comparison";
-import { QuietAction, TrainingFooter } from "./Controls";
+import { QuietAction, TrainingFooter } from "../../ui/TrainingControls";
 import { listenSeconds } from "./listenThresholds";
 import { Caveat } from "./Reference";
 import { s } from "./styles";

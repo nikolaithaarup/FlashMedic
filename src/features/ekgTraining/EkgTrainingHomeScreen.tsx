@@ -16,6 +16,7 @@ import { additionalEkgReferences } from "./ekgReferenceExtras";
 import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImageModal";
 import {
   Accordion,
+  GroupedRows,
   MenuGroup,
   SectionHeader,
   Screen,
@@ -236,13 +237,13 @@ export function EkgTrainingHomeScreen({
               : "Tilbage til EKG-træning"
           }
           onBack={handleBack}
-          title="EKG-træning"
+          title={view === "reference" ? "Opslagsværk" : "EKG-træning"}
         />
 
         {view === "landing" ? (
           <View style={[styles.secondaryList, desktop && styles.landingColumns]}>
             <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
-              <SectionHeader compact label="TRÆNING"/>
+              <SectionHeader compact label="TRÆNING" style={styles.heading} />
               <MenuGroup testID="ekg-training-menu" items={[
                 ...(onStartIntro ? [{ id:"intro", title:"Grundlæggende EKG", description:"Ledningssystem, sinusrytme og rytmeanalyse", onPress:onStartIntro, testID:"start-ekg-intro" }, { id:"guided", title:"Guidet rytmeanalyse", description:"Undersøg EKG trin for trin", onPress:onStartRhythmTrainer, testID:"start-ekg-guided" }] : []),
                 {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
@@ -250,7 +251,7 @@ export function EkgTrainingHomeScreen({
               ]}/>
             </View>
             <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
-              <SectionHeader compact label="TEORI"/>
+              <SectionHeader compact label="TEORI" style={styles.heading} />
               <MenuGroup testID="ekg-theory-menu" items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
             </View>
           </View>
@@ -269,7 +270,7 @@ export function EkgTrainingHomeScreen({
               style={styles.searchInput}
               value={searchQuery}
             />
-            <View style={styles.rhythmList}>
+            <GroupedRows flat={!visibleRhythms.length}>
               {visibleRhythms.map((rhythm) => {
                 const expanded = expandedRhythmKey === rhythm.key;
                 const imageSource = rhythm.key === "normal-sinus" ? ekgIntroVisuals.leadII.source : rhythm.exampleImageKey ? ekgImageLookup[rhythm.exampleImageKey] : null;
@@ -278,7 +279,7 @@ export function EkgTrainingHomeScreen({
                     expanded={expanded}
                     key={rhythm.key}
                     onToggle={() => setExpandedRhythmKey(expanded ? null : rhythm.key)}
-                    style={styles.rhythmItem}
+                    grouped
                     title={rhythm.title}
                   >
                     <View style={styles.rhythmPanel}>
@@ -317,7 +318,7 @@ export function EkgTrainingHomeScreen({
               {visibleRhythms.length === 0 ? (
                 <Text style={styles.bodyText}>Ingen fund matcher søgningen.</Text>
               ) : null}
-            </View>
+            </GroupedRows>
           </View>
         ) : null}
       </Screen>
@@ -337,9 +338,8 @@ export function EkgTrainingHomeScreen({
 export default EkgTrainingHomeScreen;
 
 const styles = StyleSheet.create({
-  content: {
-    paddingBottom: Spacing.xl,
-  },
+  content: { paddingTop: Spacing.xs, paddingBottom: Spacing.xl, gap: Spacing.sm },
+  heading: { marginTop: 0, marginBottom: 0 },
   introCard: {
     marginBottom: Spacing.md,
     gap: Spacing.xs,
@@ -348,8 +348,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     gap: Spacing.sm,
   },
-  secondaryList: { flexDirection: "column", width: "100%", gap: Spacing.sm },
-  landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.lg },
+  secondaryList: { flexDirection: "column", width: "100%", gap: Spacing.lg },
+  landingColumns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.xl },
   landingGroup: { minWidth: 0, gap: Spacing.sm },
   landingColumn: { flex: 1 },
   methodCard: {
@@ -440,12 +440,6 @@ const styles = StyleSheet.create({
   },
   referenceSection: { width: "100%", gap: Spacing.sm },
   searchInput: { height: 48, borderRadius: 11, borderWidth: 1, borderColor: ColorTokens.border.default, color: ColorTokens.text.primary, backgroundColor: ColorTokens.surface.inverse, paddingHorizontal: Spacing.md, fontFamily: Typography.families.sans, fontSize: Typography.sizes.body },
-  rhythmList: {    gap: Spacing.sm,
-    marginTop: Spacing.xs,
-  },
-  rhythmItem: {
-    width: "100%",
-  },
   rhythmPressed: {
     opacity: 0.88,
   },

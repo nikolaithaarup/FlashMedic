@@ -488,7 +488,6 @@ export function WeeklyWordScreen({
         {packLoaded && loadStatus === "ready" && !started && !finished ? (
           <WeeklyGameIntro
             description="Gæt et blandet, ambulance-relevant ord på dansk, før tiden løber ud."
-            eyebrow="UGENS UDFORDRING"
             locked={isLocked}
             onStart={handleStart}
             rules={[
@@ -501,7 +500,6 @@ export function WeeklyWordScreen({
               "Forkert svar eller timeout giver 0 point",
               "Spillet kan kun gennemføres én gang pr. uge",
             ]}
-            title="Ugens ord"
             topic={weeklyTopicsBullets}
             topicLabel={
               devWeekKey ? `FORHÅNDSVISNING · ${devWeekKey}` : "UGENS EMNER"

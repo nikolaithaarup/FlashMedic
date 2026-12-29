@@ -2,6 +2,7 @@ import { painClinical } from "../painMedicines";
 import { neuroClinical } from "../neuroMedicines";
 import { airwayClinical } from "../airwayMedicines";
 import { vascularClinical } from "../vascularMedicines";
+import { fluidClinical } from "../infusionFluids";
 import { metabolicClinical } from "../metabolicMedicines";
 import type { Scene } from "./types";
 
@@ -31,6 +32,7 @@ export const clinicalScenes: Record<string, Scene> = {
   ...airwayClinical,
   ...vascularClinical,
   ...metabolicClinical,
+  ...fluidClinical,
 
   "cardiology-pe-clot-route": detail(1674, "Fra en vene gennem højre hjertehalvdel til lungekredsløbet",
     ["Trombe", 49, 161], ["Højre hjertehalvdel", 157, 96], ["Embolus", 253, 43]),

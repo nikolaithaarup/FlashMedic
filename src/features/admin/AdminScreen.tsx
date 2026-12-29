@@ -275,7 +275,7 @@ function weekStatus(item: AdminWeek) {
 }
 
 function History({ data, wide, change }: PageProps<AdminHistory>) {
-  return <Panel title="Afsluttede udfordringer" subtitle="Arkiv · 2026">
+  return <Panel title="Afsluttede udfordringer">
     <Pager data={data} change={change} />
     {wide && data.weeks.length > 0 && <View style={[s.week, s.tableHeader]}>
       <Text style={[s.note, s.flex]}>Uge og udfordring</Text>
@@ -291,7 +291,7 @@ function History({ data, wide, change }: PageProps<AdminHistory>) {
         return <View key={weekKey} testID={"admin-week-" + weekKey} style={[s.archive, wide && s.inline]}>
           <View style={wide && s.flex}>
             <Text style={s.accountName}>
-              <Text style={s.highlight}>Uge {Number(weekKey.slice(6))}</Text>{title && " · " + title}
+              <Text style={s.highlight}>Uge {week(weekKey)}</Text>{title && " · " + title}
             </Text>
             {status && (wide || !recorded) && <Text style={item.state === "none" ? s.note : s.warning}>
               {status}{!wide && item.state === "legacy" && " · " + number(legacy)}

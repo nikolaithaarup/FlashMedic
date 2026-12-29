@@ -5,7 +5,7 @@ Den godkendte ejer kan åbne **Administration** fra skjoldet på forsiden eller 
 - **Overblik** viser konti, ugens deltagelse og nye supportbeskeder.
 - **Brugere** søger i navn og e-mail. Tryk på en bruger for at se kontodetaljer.
 - **Aktivitet** viser synkroniserede svar og fire ugers deltagelse.
-- **Historik** viser afsluttede udfordringer fra 2026, nyeste uge først. På telefonen står tallene under hver titel. På større skærme står de i kolonner.
+- **Historik** viser afsluttede udfordringer fra og med uge 1 i 2026, nyeste uge først. Hver række viser uge og ISO-år. På telefonen står tallene under hver titel. På større skærme står de i kolonner.
 
 Pilene skifter side med op til seks brugere eller uger ad gangen. Søgning og sidetal bevares, når du skifter fane. Knappen **Opdater oplysninger** henter den viste side igen. Når appen går i baggrunden, fjernes rækkerne fra visningen. Ved retur kontrollerer serveren adgangen igen.
 
@@ -29,15 +29,15 @@ Fjern begge servervariabler i den relevante udgivelse for at lukke adgang. Ved e
 | Seneste 30 dage | Antal tilmeldte med oprettelse eller seneste login inden for 30 døgn. En gemt session kan bruges uden nyt login. Deaktiverede konti tælles i deres respektive gruppe og vises også særskilt. |
 | Aktivitet | Summen af `total` på tværs af synkroniserede `moduleDevices` for lægemiddelregning, VGAS, EKG og patientcases. Flashcards tæller `progressEvents` af typen `attempt`. Importerede startsaldi, nulstillinger og markerede fejl bidrager ikke til flashcardtallet. Der registreres ingen nye besøg eller klik. En case kan give flere svar. Ubesvarede læsetrin, rent lokale øvelser og afventende synkronisering indgår ikke. |
 | Ugentlige udfordringer | Deltagere tæller brugerposter i `weekly_leaderboards/{uge}/users`. Indsendelser tæller accepterede spil i `weekly_score_submissions` for det kanoniske uge-id. En person kan spille flere spil. Ældre resultater uden for disse samlinger indgår ikke. Kalenderen følger dansk tid. |
-| Historik | Afsluttede ISO-uger i 2026. Titler hentes fra `weekly_index/{uge}`. Ældre resultater tæller brugerposter i `weekly_results/{uge}/users` og vises særskilt for at undgå dobbelttælling. Nøgler uden årstal som `week_06` udelades. Historikken hentes først ved åbning af fanen. |
+| Historik | Ugen flytter til arkivet mandag kl. 00.00 dansk tid. Titlen hentes fra `weekly_index/{uge}`. Mangler titlen, bruges den præcise ugenøgle i [den indbyggede kalender](weekly-2027.md) for uge 53 i 2026 og uge 1–52 i 2027. Ældre resultater tæller brugerposter i `weekly_results/{uge}/users` og vises særskilt for at undgå dobbelttælling. Nøgler uden årstal som `week_06` udelades. Historikken hentes først ved åbning af fanen. |
 | Support | Antal dokumenter med `status == new` i `support_messages`. Beskeder og afsenderoplysninger bliver i den [private supportindbakke](SUPPORT.md). |
 
 ## Hvilke uger kan genbruges?
 
-Se efter lave deltagerantal og kontrollér også kolonnen med ældre resultater. **0 deltagere** kræver, at ugen findes i indekset, og at alle tre optællinger lykkes og giver nul. Det viser, at der ikke er registreret svar i de undersøgte kilder. Det siger intet om lokale spil eller antallet af personer, der så opgaven.
+Se efter lave deltagerantal og kontrollér også kolonnen med ældre resultater. **0 deltagere** kræver, at ugen findes i indekset eller i den indbyggede kalender, og at alle tre optællinger lykkes og giver nul. En godkendt indsendelse med 0 point tæller stadig som et spil. Tallene siger intet om lokale spil eller antallet af personer, der så opgaven.
 
 - **Kun ældre resultater** viser antallet af ældre brugerposter, når der mangler nyere registreringer.
-- **Mangler i arkivet** betyder, at både ugepost og resultater mangler.
+- **Mangler i arkivet** betyder, at der hverken findes en ugepost, en indbygget udfordring eller registrerede resultater for ugen.
 - **Tal kan ikke bekræftes** betyder, at en kilde ikke kunne læses, eller at optællingerne ikke stemmer overens.
 
 Undlad at tælle de tre sidste grupper som ubesvarede. Historikken ændrer hverken opgaver, kalender eller resultater.

@@ -1,3 +1,4 @@
+import { cardiacCorrectionUrl } from "./cardiacOutputCorrection";
 // The audio files are deployed separately, never committed to Git.
 export const batchPreviewEnabled = process.env.EXPO_PUBLIC_NARRATION_BATCH === "true";
 export const batchLessonIds = [
@@ -33,6 +34,8 @@ const publicMedia = process.env.EXPO_PUBLIC_THEORY_RELEASE === "true" && configu
 export const mediaBase = batchPreviewEnabled ? "/private-narration/batch-01" : publicMedia ?? "";
 
 export function lessonPlaybackUrl(topicId: string): string | undefined {
+  const corrected = cardiacCorrectionUrl(topicId);
+  if (corrected) return corrected;
   if (topicId === guidedHeartId) topicId = heartAsset;
   return mediaBase && batchLessonIds.some(id => id === topicId) ? mediaBase + "/" + topicId + ".mp3" : undefined;
 }

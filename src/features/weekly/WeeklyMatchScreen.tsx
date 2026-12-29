@@ -506,7 +506,6 @@ export function WeeklyMatchScreen({
         {packLoaded && loadStatus === "ready" && !started && !finished ? (
           <WeeklyGameIntro
             description="Find de par, der hører sammen – fx præparat og virkning, organ og hormon, eller suffiks og lægemiddeltype."
-            eyebrow="UGENS UDFORDRING"
             locked={isLocked}
             onStart={handleStart}
             rules={[
@@ -517,7 +516,6 @@ export function WeeklyMatchScreen({
               "Der trækkes 50 point pr. sekund i hver runde",
               "Spillet kan kun gennemføres én gang pr. uge",
             ]}
-            title="Match parrene"
             topic={weeklyTopicsBullets}
             topicLabel={
               devWeekKey ? `FORHÅNDSVISNING · ${devWeekKey}` : "UGENS EMNER"

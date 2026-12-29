@@ -24,6 +24,7 @@ import {
   Accordion,
   Card,
   EmptyState,
+  GroupedRows,
   PrimaryButton,
   ProgressHeader,
   ResultSummary,
@@ -92,7 +93,7 @@ function StepCard({
       expanded={expanded}
       eyebrow={ekgStepLabels[stepName]}
       onToggle={() => onToggle(stepName)}
-      style={styles.stepCard}
+      grouped
       title={
         selectedOptionId
           ? getEkgStepOptionLabel(stepName, selectedOptionId)
@@ -116,7 +117,7 @@ function StepCard({
       }
     >
         <>
-          <View style={styles.optionGrid}>
+          <GroupedRows flat>
             {ekgStepOptions[stepName].map((option) => {
               const selected = selectedOptionId === option.id;
               const isCorrectOption =
@@ -143,7 +144,7 @@ function StepCard({
                 />
               );
             })}
-          </View>
+          </GroupedRows>
 
           {checked ? (
             <View
@@ -254,6 +255,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
     <>
       <Screen backgroundVariant="quiet"
         contentContainerStyle={styles.content}
+        scrollToTopKey={`${deckSeed}:${currentIndex}`}
         testID="ekg-image-drill-screen"
       >
         <StatusBar style="light" />
@@ -331,21 +333,26 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
               total={ekgAssessmentStepOrder.length}
             />
 
-            {ekgAssessmentStepOrder.map((stepName) => (
-              <StepCard
-                assessment={assessment}
-                checked={checked}
-                expanded={expandedStep === stepName}
-                key={stepName}
-                onSelect={updateAnswer}
-                onToggle={toggleStep}
-                selectedOptionId={answers[stepName]}
-                stepName={stepName}
-              />
-            ))}
+            <View style={styles.stepList}>
+              <GroupedRows>
+                {ekgAssessmentStepOrder.map((stepName) => (
+                  <StepCard
+                    assessment={assessment}
+                    checked={checked}
+                    expanded={expandedStep === stepName}
+                    key={stepName}
+                    onSelect={updateAnswer}
+                    onToggle={toggleStep}
+                    selectedOptionId={answers[stepName]}
+                    stepName={stepName}
+                  />
+                ))}
+              </GroupedRows>
+            </View>
 
             {checked ? (
               <ResultSummary
+                presentation="flat"
                 style={styles.summaryCard}
                 title={`Rytmen passer bedst med ${assessment.rhythmName}`}
                 value={`${correctCount} / ${ekgAssessmentStepOrder.length}`}
@@ -409,8 +416,7 @@ export default EkgImageDrillScreen;
 
 const styles = StyleSheet.create({
   analysisGuide: { color: ColorTokens.text.secondary, fontFamily: Typography.families.sans, fontSize: Typography.sizes.caption, lineHeight: Typography.lineHeights.caption, marginBottom: Spacing.sm },
-  content: {    paddingBottom: Spacing.xl,
-  },
+  content: { paddingTop: Spacing.xs, paddingBottom: Spacing.xl },
   notice: {
     marginBottom: Spacing.md,
   },
@@ -425,8 +431,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   imageCard: {
-    gap: Spacing.md,
-    marginBottom: Spacing.md,
+    gap: Spacing.xs,
+    marginBottom: Spacing.sm,
   },
   imageHeader: {
     flexDirection: "row",
@@ -453,6 +459,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
   },
   bodyText: {
+    flexShrink: 1,
     color: ColorTokens.text.secondary,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.body,
@@ -498,15 +505,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   progressRow: { marginBottom: Spacing.md },
-  stepCard: {
-    marginBottom: Spacing.md,
-  },
-  optionGrid: {
-    gap: 1, backgroundColor:ColorTokens.surface.inverse,borderRadius:Radii.md,overflow:"hidden",
-  },
-  optionButton: {
-    width: "100%",
-  },
+  stepList: { marginBottom: Spacing.md },
+  optionButton: { width: "100%", minHeight: Interaction.compactTouchTarget, paddingHorizontal: Spacing.xs },
   feedbackBadge: {
     minHeight: 30,
     justifyContent: "center",

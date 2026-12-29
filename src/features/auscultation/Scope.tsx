@@ -6,7 +6,7 @@ import { type Scenario, scenarios } from "./scenarios";
 import { shuffle } from "./clips";
 import { type Aspect, type Point, pointsFor, readyToAnswer, soundFor } from "./listening";
 import { SoundControl, useSound, volumeTip } from "./SoundPlayer";
-import { TrainingFooter } from "./Controls";
+import { TrainingFooter } from "../../ui/TrainingControls";
 import { s } from "./styles";
 
 const names = { front: "Forside", back: "Bagside", heart: "Hjerte" };

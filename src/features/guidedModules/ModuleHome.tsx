@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from
 import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C, Spacing } from "../../../constants/theme";
-import { MenuGroup, PrimaryButton, Screen, SectionHeader, SetupDialog, ToolPageHeader } from "../../ui/primitives";
+import { MenuGroup, Screen, SectionHeader, SetupDialog, ToolPageHeader } from "../../ui/primitives";
 import { ProgressCircle } from "../theory/learning/ProgressCircle";
 import type { LearningProgress } from "../theory/learning/types";
 import { completedCount, courseSummary, resumeIndex } from "./course";
@@ -27,6 +27,10 @@ type Props = {
   | { moduleId: "drug"; onTrain: () => void }
 );
 
+function icon(name: React.ComponentProps<typeof Feather>["name"]) {
+  return <Feather name={name} size={19} color={C.text.disabled} />;
+}
+
 export function ModuleHome(props: Props) {
   const { lessons, progress, onBack, onLearn, onReference, pending } = props;
   const [outline, setOutline] = useState(false);
@@ -38,7 +42,7 @@ export function ModuleHome(props: Props) {
   const stepIndex = resumeIndex(next, progress.topics[next.id]);
   const start = () => complete ? setOutline(true) : onLearn(next);
   const summary = <View style={s.summary} testID="module-progress">
-    <ProgressCircle fraction={fraction} size={46} label="Teori" state={complete ? "complete" : started ? "learning" : "not-started"} />
+    <ProgressCircle fraction={fraction} size={40} label="Teori" state={complete ? "complete" : started ? "learning" : "not-started"} />
     <View style={s.flex}>
       <Text style={s.detail}>{pending ? "Henter fremgang…" : count + " af " + lessons.length + " lektioner gennemført"}</Text>
       <Text style={s.title}>{complete ? "Alle lektioner gennemført" : (lessonIndex + 1) + ". " + next.title}</Text>
@@ -54,57 +58,55 @@ export function ModuleHome(props: Props) {
     local: "Gemt på denne enhed", synced: "Synkroniseret", pending: "Afventer synkronisering",
     partial: "Delvist synkroniseret", unavailable: "Synkronisering er midlertidigt utilgængelig",
   }[props.syncStatus];
-  const simulation = <MenuGroup items={[{
-    id: "final", title: simulationTitle(props.moduleId), testID: "module-simulation", onPress: props.onSimulation,
+  const theory = <MenuGroup items={[{
+    id: "start", title: complete ? "Gentag teori" : started ? "Fortsæt teori" : "Lær teorien",
+    leadingIcon: icon(started ? "play-circle" : "book-open"), testID: "module-start", disabled: pending, onPress: start,
+  }, {
+    id: "outline", title: "Alle lektioner", leadingIcon: icon("list"), testID: "module-outline", onPress: () => setOutline(true),
+  }, ...(practice ? [{
+    id: "continue", title: "Fortsæt øvelser", description: practice.title, leadingIcon: icon("play-circle"),
+    testID: "module-continue-round", onPress: () => props.onRound(practice),
+  }] : review.length ? [{
+    id: "review", title: "Øv igen", description: review[0].title, leadingIcon: icon("rotate-ccw"),
+    testID: "module-review", onPress: () => props.onRound(review[0]),
+  }] : [])]} />;
+  const simulation = {
+    id: "final", title: simulationTitle(props.moduleId), leadingIcon: icon("clipboard"),
+    testID: "module-simulation", onPress: props.onSimulation,
     description: pendingRound(finalSaved) ? "Fortsæt simulationen" : latest
       ? "Ny simulation · Sidst " + latest.results.filter(r => r.correct).length + " af " + latest.results.length + " rigtige"
       : "Selvstændig simulation med en fiktiv case",
-  }]} />;
-  const allLessons = <MenuGroup items={[{
-    id: "outline", title: "Alle lektioner", testID: "module-outline", onPress: () => setOutline(true),
-  }, ...(practice ? [{
-    id: "continue", title: "Fortsæt øvelser", description: practice.title, testID: "module-continue-round", onPress: () => props.onRound(practice),
-  }] : review.length ? [{
-    id: "review", title: "Øv igen", description: review[0].title, testID: "module-review", onPress: () => props.onRound(review[0]),
-  }] : [])]} />;
-  const reference = <>
-    <SectionHeader compact label="SLÅ OP" />
-    <MenuGroup testID={drug ? "drug-reference-menu" : "vgas-theory-menu"} items={[{
-      id: "reference", title: drug ? "Formler og eksempler" : "Opslagsværk",
-      description: drug ? "Find en formel eller se et regneeksempel" : "Værdier, mønstre og prøvens begrænsninger",
-      onPress: onReference,
-    }]} />
-  </>;
+  };
   return <Screen backgroundVariant="quiet" width={desktop ? "wide" : "reading"} contentContainerStyle={s.content}
     testID={drug ? "drug-calc-home-screen" : "blood-gas-training-screen"}>
     <StatusBar style="light" />
     <ToolPageHeader compact title={drug ? "Lægemiddelregning" : "VGAS & CRP"} onBack={onBack} backLabel="Tilbage til forsiden" />
-    {drug && <View style={s.actions}>
-      <PrimaryButton testID="drug-open-training" label="Træn" style={s.half} onPress={props.onTrain} />
-      <PrimaryButton testID="module-start" label="Lær teorien" style={s.half} disabled={pending} onPress={start}
-        accessibilityHint={complete ? "Se alle lektioner" : next.title} />
-    </View>}
+    {props.notice}
     <View style={[s.groups, desktop && s.columns]}>
-      <View style={[s.group, desktop && s.flex]}>
-        <SectionHeader compact label={drug ? "DIN TEORI" : "LÆR"} />
+      <View style={[s.group, desktop && s.column]}>
+        <SectionHeader compact label="TEORI" style={s.heading} />
+        {theory}
         {summary}
-        {props.notice}
-        {!drug && <PrimaryButton testID="module-start" disabled={pending} onPress={start}
-          label={complete ? "Gentag teori" : started ? "Fortsæt teori" : "Start teori"} />}
-        {allLessons}
         {!!count && <Text style={s.detail}>{mastered} mestret · {review.length} skal øves · {syncCopy}</Text>}
       </View>
-      <View style={[s.group, desktop && s.flex]}>
-        {!drug && <>
-          <SectionHeader compact label="TRÆN" />
-          <MenuGroup testID="vgas-training-menu" items={[
-            { id: "value", title: "Tolk en blodgas", description: "Værdier og kliniske fund", testID: "start-blood-gas-value-trainer", onPress: props.onValues },
-            { id: "pattern", title: "Forudsig værdier", description: "Syre-base-forstyrrelser", testID: "start-blood-gas-pattern-trainer", onPress: props.onPatterns },
-          ]} />
-        </>}
-        {reference}
-        <SectionHeader compact label="PRØV SELV" />
-        {simulation}
+      <View style={[s.group, desktop && s.column]}>
+        <SectionHeader compact label="TRÆNING" style={s.heading} />
+        <MenuGroup testID={drug ? "drug-training-menu" : "vgas-training-menu"} items={[
+          ...(drug ? [
+            { id: "practice", title: "Træn beregninger", leadingIcon: icon("edit-3"), testID: "drug-open-training", onPress: props.onTrain },
+          ] : [
+            { id: "value", title: "Tolk en blodgas", description: "Værdier og kliniske fund", leadingIcon: icon("activity"),
+              testID: "start-blood-gas-value-trainer", onPress: props.onValues },
+            { id: "pattern", title: "Forudsig værdier", description: "Syre-base-forstyrrelser", leadingIcon: icon("trending-up"),
+              testID: "start-blood-gas-pattern-trainer", onPress: props.onPatterns },
+          ]),
+          simulation,
+        ]} />
+        <SectionHeader compact label="SLÅ OP" style={s.reference} />
+        <MenuGroup testID={drug ? "drug-reference-menu" : "vgas-theory-menu"} items={[{
+          id: "reference", title: drug ? "Formler og eksempler" : "Opslagsværk", leadingIcon: icon("search"),
+          description: drug ? undefined : "Værdier, mønstre og prøvens begrænsninger", onPress: onReference,
+        }]} />
       </View>
     </View>
     <SetupDialog visible={outline} title="Alle lektioner" testID="module-outline-dialog" onClose={() => setOutline(false)}
@@ -132,15 +134,16 @@ export function ModuleHome(props: Props) {
 }
 
 const s = StyleSheet.create({
-  content: { paddingBottom: Spacing.xl, gap: Spacing.sm },
+  content: { paddingTop: Spacing.xs, paddingBottom: Spacing.xl, gap: Spacing.sm },
   groups: { gap: Spacing.sm },
   columns: { flexDirection: "row", alignItems: "flex-start", gap: Spacing.xl },
   group: { minWidth: 0, gap: Spacing.sm },
-  actions: { flexDirection: "row", gap: Spacing.sm, marginBottom: 8 },
-  half: { flex: 1, minWidth: 0, paddingHorizontal: 6 },
+  column: { flex: 1 },
+  heading: { marginTop: 0, marginBottom: 0 },
+  reference: { marginTop: Spacing.sm, marginBottom: 0 },
   flex: { flex: 1, minWidth: 0, gap: 4 },
-  summary: { flexDirection: "row", gap: 14, alignItems: "center", paddingVertical: 8 },
-  title: { color: C.text.primary, fontWeight: "600", fontSize: 19, lineHeight: 25 },
+  summary: { flexDirection: "row", gap: Spacing.sm, alignItems: "center", paddingVertical: Spacing.xs },
+  title: { color: C.text.primary, fontWeight: "600", fontSize: 16, lineHeight: 22 },
   detail: { color: C.text.secondary, fontSize: 14, lineHeight: 20 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7, borderBottomWidth: 1, borderColor: C.border.divider },
   index: { width: 24, textAlign: "center", fontSize: 14, color: C.accent.focus },

@@ -6,9 +6,9 @@ Begge forløb åbnes fra forsiden eller sidemenuen. Du kan træne og slå op med
 
 | Område | Bevaret | Flyttet | Erstattet |
 | --- | --- | --- | --- |
-| [VGAS & CRP](../src/features/bloodGasTraining/guidedGas.ts) | De syv led i Syre-base-metoden, opslag, 18 tolkningscases og 16 mønstercases med [reviderede facitter](vgas-practice-audit.md) | Opslagsværk har sin egen side. Begge trænere er tilgængelige under Træn og efter en relevant lektion. | De syv læsekort indgår nu i ét forløb med gradvis visning af prøvesvar, eksempler og spørgsmål. |
-| [Lægemiddelregning](../src/features/drugCalc/guidedDrug.ts) | De 13 træningsemner, variantsystemet, sprøjten, tolerancerne og Formler og eksempler | Træn åbner blandet træning, emnegrupper eller selvvalgte emner. Formler og eksempler ligger under Slå op. | Den tidligere startmenu har fået to lige store indgange, Træn og Lær teorien. |
-| [Afspiller](../src/features/guidedModules/ModulePlayer.tsx) | Visning og bedømmelse af fælles opgavetyper, trinanimation, fremgangscirkel og lokal lagring fra Faglig teori | Forløbene har egne indgange og egen fremgang. | De nye opgavetyper til udskrifter, enheder og sprøjter supplerer de fælles spørgsmål. EKG følger visningen fra hovedgrenen og er ikke ændret her. |
+| [VGAS & CRP](../src/features/bloodGasTraining/guidedGas.ts) | De syv led i Syre-base-metoden, opslag, 18 tolkningscases og 16 mønstercases med [reviderede facitter](vgas-practice-audit.md) | Opslagsværk har sin egen side. Begge trænere er tilgængelige under Træning og efter en relevant lektion. | De syv læsekort indgår nu i ét forløb med gradvis visning af prøvesvar, eksempler og spørgsmål. |
+| [Lægemiddelregning](../src/features/drugCalc/guidedDrug.ts) | De 13 træningsemner, variantsystemet, sprøjten, tolerancerne og Formler og eksempler | Træn beregninger åbner blandet træning, emnegrupper eller selvvalgte emner. Formler og eksempler ligger under Slå op. | Teori, Træning og Slå op har hver sin gruppe. Under en opgave står Vis hjælp og Tjek svar nederst. Emneskift gælder fra næste opgave. |
+| [Afspiller](../src/features/guidedModules/ModulePlayer.tsx) | Visning og bedømmelse af fælles opgavetyper, trinanimation, fremgangscirkel og lokal lagring fra Faglig teori | Forløbene har egne indgange og egen fremgang. | De nye opgavetyper til udskrifter, enheder og sprøjter supplerer de fælles spørgsmål. |
 
 ## Forløb og træning
 

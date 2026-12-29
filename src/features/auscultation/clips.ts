@@ -97,10 +97,27 @@ export function makeDeck(mode: Mode, level: Level, focus: string[] = [], recent:
     pool.sort((a, b) => rank(a) - rank(b));
     selected.push(pool.shift()!);
   }
-  // Deal a fresh order, avoiding the recording that just finished even for "all".
-  const ordered = shuffle(selected, random);
-  if (ordered.length > 1 && ordered[0].id === recent[recent.length - 1]) ordered.push(ordered.shift()!);
+  const ordered = deal(selected, recent.at(-1), random);
   return ordered.map((clip, i) => trialFor(clip, level, level === "advanced" && i % 2 === 0 ? "pattern" : "name", random));
+}
+
+// Keep the chosen clips. Only a declared series identifies a shared patient.
+// If one series holds more than half the remaining slots, it must go next
+// whenever possible or we will run out of other patients to put between it.
+function deal(selected: Clip[], lastId: string | undefined, random: () => number) {
+  const remaining = shuffle(selected, random);
+  let last = clips.find(clip => clip.id === lastId);
+  const ordered: Clip[] = [];
+  while (remaining.length) {
+    const counts = new Map<string, number>();
+    for (const { series } of remaining) if (series) counts.set(series, (counts.get(series) ?? 0) + 1);
+    const eligible = (clip: Clip) => clip.id !== last?.id && (!clip.series || clip.series !== last?.series);
+    const urgent = remaining.find(clip => eligible(clip) && clip.series && counts.get(clip.series)! > remaining.length / 2);
+    last = urgent ?? remaining.find(eligible) ?? remaining.find(clip => clip.id !== last?.id) ?? remaining[0];
+    ordered.push(last);
+    remaining.splice(remaining.indexOf(last), 1);
+  }
+  return ordered;
 }
 
 // Use a fully identified clip for the comparison, never a diagnosis inferred

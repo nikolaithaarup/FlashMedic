@@ -1,6 +1,6 @@
 # U/NORD · Hvad træner FlashMedic på hvert læringsmål?
 
-**15. december 2026 · Beskyttet gennemgang.** Vi har sammenholdt de guidede emner med den lokale undervisningsplan for ambulancebehandler, 1570-10, august 2024, version 1.0. [U/NORDs oversigt](https://unord.dk/om-unord/lokale-uddannelsesplaner-lup) henviser til [denne udgave](https://unord.dk/files/media/document/LUP%20Ambulancebehandler%20af%2001.08.2024%20vers%201.0.pdf). Sidetallene følger den udleverede 62-siders kopi. Vi har også åbnet skolens PDF og efterkontrolleret hovedforløbets nummerering og udvalgte mål på side 29–51.
+**28. december 2026 · Beskyttet gennemgang.** Vi har sammenholdt de guidede emner med den lokale undervisningsplan for ambulancebehandler, 1570-10, august 2024, version 1.0. [U/NORDs oversigt](https://unord.dk/om-unord/lokale-uddannelsesplaner-lup) henviser til [denne udgave](https://unord.dk/files/media/document/LUP%20Ambulancebehandler%20af%2001.08.2024%20vers%201.0.pdf). Sidetallene følger den udleverede 62-siders kopi. Vi har også åbnet skolens PDF og efterkontrolleret hovedforløbets nummerering og udvalgte mål på side 29–51.
 
 ## Resultat
 
@@ -38,7 +38,7 @@ Dette er en redaktionel gennemgang med AI. Klinisk, juridisk og didaktisk godken
 | F3.2, F4.2 og TR3.2 | Der manglede patientforløb om flere lægemiddelgrupper. | Følg en patient efter hovedtraume, vurder diabetesmidler på tværs af alder, og skeln mellem interaktioner, kontraindikationer og bivirkninger ved psykofarmaka. |
 | B3.4, TR3.1 og V6.4 | Et princip om revurdering kunne gengives uden at prioritere flere patienter. | Vælg mellem to tilskadekomne, begrund et skift i prioritet og giv ændringen videre. |
 
-De to mål uden målrettet guidet stof i hovedforløbet er B3.2 og B3.3 på side 48. De handler om uddannelsesrammer for taktisk medicin og politiets arbejde med sporbevaring. Brug skolens og de ansvarlige myndigheders undervisning til disse mål.
+B3.2 og B3.3 på side 48 er delvist dækket af `operations-police-cooperation`. Konkrete uddannelseskrav, taktisk træning og praktisk samarbejde om sporbevaring hører fortsat til hos skolen, arbejdsgiveren og myndighederne.
 
 ### Fordybelse efter elevstoffet
 
@@ -157,7 +157,7 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
 | F2.1 | 33 | Kende grundlæggende farmakologi | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-adrenergic`, `pharm-cardiac-effects`, `pharm-half-life` | Sammenhold koncentration, receptor og effekt over tid. |
-| F2.2 | 33 | Anvende beregninger sikkert og selvstændigt | Delvist | `pharm-safe-administration` | Supplér i Lægemiddelregning. Bedøm også enhedstjek og fejl i inddata. |
+| F2.2 | 33 | Anvende beregninger sikkert og selvstændigt | Delvist | `pharm-safe-administration`, `pharm-crystalloids` B | Beregn volumen ved kendt hastighed og tid. Fortsæt i Lægemiddelregning med enhedstjek, styrke og fejl i inddata. Selvstændighed skal vurderes separat. |
 | F2.3 | 33 | Forklare farmakokinetik og dynamik ud fra kroppen | Grundlag | `pharm-drug-journey`, `pharm-receptors`, `pharm-ace-arb`, `pharm-kidney-perfusion`, `pharm-clearance` PM, `pharm-methylprednisolone`, `pharm-thiamin`, `pharm-platelet-therapy` | Følg stoffet fra indgift til mål og udskillelse. Clearance giver fordybelse. |
 
 #### Kommunikation · 17789
@@ -295,8 +295,8 @@ Fire overordnede fagmål står også anført særskilt før de lokale mål. På 
 
 | Mål | Side | Eleven skal kunne | Vurdering | Emne-id | Kontrol eller næste skridt |
 | --- | --- | --- | --- | --- | --- |
-| F4.1 | 40 | Begrunde valg ud fra symptomer | Delvist | `pharm-drug-groups`, `pharm-cardiac-targets`, `pharm-pain-sedation`, `pharm-airway-inflammation`, `pharm-diabetes-medicines`, `pharm-fentanyl-naloxone`, `pharm-ketorolac-paracetamol`, `pharm-nitrates`, `pharm-ondansetron` | Afprøv flere rimelige muligheder, fravalg og kompetencegrænser mod lokal instruks. |
-| F4.2 | 40 | Sammenholde effekt, bivirkning, interaktion, formulering og kontraindikation | Delvist | `pharm-safe-administration`, `pharm-psychotropics`, `pharm-antithrombotics`, `pharm-diabetes-medicines`, `pharm-beta-blockers`, `pharm-calcium-blockers`, `pharm-nitrates`, `pharm-benzodiazepines`, `pharm-ketorolac-paracetamol`, `pharm-platelet-therapy`, `pharm-ondansetron` | Vurdér langsom puls ved kombinationen metoprolol og verapamil. Kontrollér bredde mod gældende sortiment og øv ny kombination uden svarmuligheder. |
+| F4.1 | 40 | Begrunde valg ud fra symptomer | Delvist | `pharm-drug-groups`, `pharm-cardiac-targets`, `pharm-pain-sedation`, `pharm-airway-inflammation`, `pharm-diabetes-medicines`, `pharm-fentanyl-naloxone`, `pharm-ketorolac-paracetamol`, `pharm-nitrates`, `pharm-ondansetron`, `pharm-crystalloids` B | Afprøv flere rimelige muligheder, fravalg og kompetencegrænser mod lokal instruks. |
+| F4.2 | 40 | Sammenholde effekt, bivirkning, interaktion, formulering og kontraindikation | Delvist | `pharm-safe-administration`, `pharm-psychotropics`, `pharm-antithrombotics`, `pharm-diabetes-medicines`, `pharm-beta-blockers`, `pharm-calcium-blockers`, `pharm-nitrates`, `pharm-benzodiazepines`, `pharm-ketorolac-paracetamol`, `pharm-platelet-therapy`, `pharm-ondansetron`, `pharm-crystalloids` B | Vurdér langsom puls ved kombinationen metoprolol og verapamil. Kontrollér bredde mod gældende sortiment og øv ny kombination uden svarmuligheder. |
 | F4.3 | 41 | Bestå skriftlig klinisk opgave | Eksternt | `pharm-safe-administration` | Skolens prøve med hjælpemidler. |
 
 #### Præhospitalt virke 4 · 17293

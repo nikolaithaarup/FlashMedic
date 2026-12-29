@@ -72,10 +72,14 @@ export async function assertTheoryLibraryBrowser(browser, origin, engine = "chro
         assert.ok(await previous.isEnabled(), "Filtered subject stays reachable");
         await previous.click();
       }
-      await page.getByTestId("learning-subject-" + longest.id).click();
+      const subjectRow = page.getByTestId("learning-subject-" + longest.id);
+      const levels = ["Elev", "Behandler", "Paramediciner"].filter(level => longest.topics.some(topic => topic.level === level));
+      assert.ok((await subjectRow.innerText()).includes(levels.join(" · ")), "Subject levels follow progression order");
+      await subjectRow.click();
       const level = page.getByRole("combobox", { name: "Niveau", exact: true });
       await level.waitFor({ state:"visible" });
       assert.equal(await level.inputValue(), "all");
+      assert.deepEqual(await level.locator("option").allTextContents(), ["Alle niveauer", ...levels]);
       await collect("topic", ids(longest.topics), viewport.width + "px all topics");
       const upper = longest.topics.find(topic => topic.level !== "Elev");
       assert.ok(upper, "Test a higher-level option");

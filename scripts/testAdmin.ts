@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type { Firestore } from "@google-cloud/firestore";
 import type { Auth, DecodedIdToken, UserRecord } from "firebase-admin/auth";
 import { createAdminHandler } from "../api/admin";
-import { readAdminOverview, readAdminUsers } from "../src/server/adminStore";
+import { readAdminHistory, readAdminOverview, readAdminUsers } from "../src/server/adminStore";
 
 const email = "owner@example.invalid";
 const uid = "synthetic-owner";
@@ -180,6 +180,28 @@ async function main() {
   assert.deepEqual(result.weeks.map(week => week.weekKey), ["2027-W01", "2026-W53", "2026-W52", "2026-W51"]);
   assert.ok(result.weeks.every(week => week.submissions === null && week.participants === null));
   assert.doesNotMatch(JSON.stringify(result), /@example.invalid|Søren/);
+  // The competition changes at Monday midnight in Copenhagen, even on a UTC server.
+  const history = (date: string, page = 1) => readAdminHistory(db, page, new Date(date));
+  assert.equal((await history("2025-12-28T22:59:59Z")).total, 0);
+  assert.equal((await history("2026-01-04T22:59:59Z")).total, 0);
+  assert.equal((await history("2026-01-04T23:00:00Z")).weeks[0].weekKey, "2026-W01");
+  assert.equal((await history("2026-12-27T23:00:00Z")).weeks[0].weekKey, "2026-W52");
+  assert.equal((await history("2027-01-03T22:59:59Z")).total, 52);
+  assert.equal((await history("2027-01-03T23:00:00Z")).weeks[0].weekKey, "2026-W53");
+  const january = await history("2027-01-10T23:00:00Z");
+  assert.equal(january.total, 54);
+  assert.deepEqual(january.weeks.map(week => week.weekKey),
+    ["2027-W01", "2026-W53", "2026-W52", "2026-W51", "2026-W50", "2026-W49"]);
+  assert.ok(january.weeks.every(week => week.state === "unavailable" && week.participants === null && week.submissions === null));
+  assert.equal((await history("2027-01-10T23:00:00Z", 9)).weeks.at(-1)?.weekKey, "2026-W01");
+  assert.deepEqual((await history("2027-01-10T23:00:00Z", 10)).weeks, []);
+  const later = "2027-02-21T23:00:00Z";
+  assert.equal((await history(later)).weeks.at(-1)?.weekKey, "2027-W02");
+  assert.deepEqual((await history(later, 2)).weeks.slice(0, 2).map(week => week.weekKey), ["2027-W01", "2026-W53"]);
+  const future = await history("2028-01-02T23:00:00Z");
+  assert.equal(future.total, 105);
+  assert.equal(future.weeks[0].weekKey, "2027-W52");
+  assert.equal((await history("2033-01-02T23:00:00Z")).weeks[0].weekKey, "2032-W53");
   // Missing module indexes can use a small projection, never a partial sum.
   let deviceCount = 2;
   const noIndex = {

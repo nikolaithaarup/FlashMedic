@@ -79,6 +79,7 @@ expectAnswer("move-check-pulse", "exclude", false);
 expectAnswer("move-final-dms-sort", { touch: "sensation", move: "motor", pulse: "circulation" }, true);
 expectAnswer("move-final-document", "specific", true);
 expectAnswer("move-final-document", "general", false);
+expectAnswer("move-final-document", "pain", false);
 
 expectAnswer("theory-resp-air-route-order", ["larynx", "trachea", "bronchi", "bronchioles", "alveoli"], true);
 expectAnswer("theory-resp-air-route-order", ["larynx", "trachea", "bronchioles", "bronchi", "alveoli"], false);
@@ -115,6 +116,15 @@ expectAnswer("theory-neuro-glucose-term", "blodtryk", false);
 expectAnswer("theory-neuro-awake-stroke", "does-not-exclude", true);
 expectAnswer("theory-neuro-last-known-well", "uncertain", true);
 expectAnswer("theory-neuro-last-known-well", "wake", false);
+expectAnswer("theory-neuro-last-known-well", "sleep", false);
+// Every candidate handover uses the two observations. The learner must
+// distinguish discovery from onset rather than just count the timestamps.
+const onset = questionIndex.get("theory-neuro-last-known-well");
+assert.ok(onset?.kind === "choice");
+for (const option of onset.options) {
+  assert.match(option.text, /22\.30/);
+  assert.match(option.text, /06\.45/);
+}
 expectAnswer("theory-neuro-crossed-side", "right", true);
 expectAnswer("theory-neuro-crossed-side", "left", false);
 expectAnswer("theory-neuro-stroke-mechanisms", { embolus: "ischaemic", bleed: "haemorrhagic", thrombus: "ischaemic" }, true);

@@ -38,6 +38,13 @@ for (const topic of topics) {
   }
 }
 assert.equal(steps.size, 73);
+// The accepted handover mentions what was visible as well as what was
+// inaccessible. Both observations must be supplied by the vignette.
+const exposure = questions.get("theory-ba-exposure");
+assert.ok(exposure?.kind === "choice");
+assert.match(exposure.prompt, /ingen mærker/i);
+assert.match(exposure.prompt, /hudfold/i);
+assert.equal(assessAnswer(exposure, "certain").correct, false);
 assert.ok(steps.has("trauma-thorax-haemothorax-image"));
 assert.equal(questions.size, 70);
 assert.equal(traumaSubject.topics.find(topic => topic.id === "trauma-bariatric")?.level, "Elev");

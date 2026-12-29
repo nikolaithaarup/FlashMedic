@@ -16,9 +16,9 @@ Denne oversigt dokumenterer tematisk indhold i appen. Den er ikke en godkendelse
 - [ ] Særskilt juridisk gennemgang af lovstoffet og lokal kontrol af instrukser, kompetencefordeling, visitation og lægemiddelvalg.
 - [ ] Praktiske færdigheder, kørekort, certifikater og uddannelsens prøver gennemføres og vurderes uden for FlashMedic.
 
-## Guidede forløb under udvikling
+## Guidede forløb i denne version
 
-27 fag, 201 emner og 1099 læringstrin er implementeret i det beskyttede teoripreview. Teorien er fortsat skjult i den offentlige app.
+27 fag, 202 emner og 1104 læringstrin indgår i dette katalog. Faglig teori er udgivet. Nye tilføjelser afventer godkendelse i det beskyttede preview.
 
 Se [gennemgangen af de enkelte U/NORD-mål](LUP_OBJECTIVES.md) for hovedforløb, GF2, merit og de opgaver, der fortsat kræver undervisning eller praktisk træning.
 

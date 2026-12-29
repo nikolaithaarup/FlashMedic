@@ -9,7 +9,7 @@ De [13 lektioner](../src/features/drugCalc/guidedDrug.ts) har hver en [runde med
 - Efter **Træk op i sprøjten** arbejder eleven direkte med stemplet i alle tre opgaver.
 - Efter **Infusionshastighed** handler alle tre opgaver om mL/time. Modificeret Parkland har sin egen lektion sidst i forløbet.
 - I **Find regnefejlen** skal eleven først finde den første fejl i en række beregninger og dernæst efterprøve to andre beregninger.
-- Indgangen **Træn** går fortsat til den frie opgavebank. Alle 13 emner, også tabletter, er tilgængelige. Blandet infusionstræning indeholder fortsat de fem opgavetyper om modificeret Parkland.
+- Indgangen **Træn beregninger** går fortsat til den frie opgavebank. Alle 13 emner, også tabletter, er tilgængelige. Blandet infusionstræning indeholder fortsat de fem opgavetyper om modificeret Parkland.
 
 Hver opgave har seks sæt tal. En ny runde skifter til næste sæt, og efter seks runder starter rækken forfra. Ved genoptagelse af samme runde bruges samme tal. Opgavernes id'er er stabile, så eleven kan gentage bestemte færdigheder. Valgene ændrer ikke rækkefølgen i den frie opgavebank.
 

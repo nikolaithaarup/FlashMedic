@@ -306,6 +306,10 @@ async function audit(engine, width, height, origin) {
         const source = await audible();
         assert.ok(pool.includes(source), "ineligible " + source.id + " in " + organ);
         assert.ok(!ids.has(source.id), "repeated " + source.id);
+        if (total === pool.length && source.series) {
+          const previous = byId.get([...ids].at(-1));
+          assert.notEqual(source.series, previous?.series, "adjacent patient series " + source.series);
+        }
         ids.add(source.id);
         if (findings[source.finding].organ === "heart") {
           hearts++;

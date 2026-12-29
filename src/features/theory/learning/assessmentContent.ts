@@ -134,7 +134,7 @@ export const assessmentSubject: LearningSubject = {
           concept: "Åbne og målrettede spørgsmål", revisitStepId: "assessment-history-open", sourceIds: [S.history.id],
         },
         {
-          id: "theory-assessment-history-classify", kind: "classify", prompt: "Placér hver oplysning efter, hvordan den er fremkommet.",
+          id: "theory-assessment-history-classify", kind: "classify", prompt: "Hvad fortæller patienten, hvad ser du selv, og hvad mangler du stadig at få afklaret?",
           items: [{ id: "nausea", text: "Patienten siger: ‘Jeg har kvalme’" }, { id: "vomiting", text: "Du ser patienten kaste op" }, { id: "time", text: "Ingen ved, hvornår generne begyndte" }],
           categories: [{ id: "unknown", text: "Uafklaret oplysning" }, { id: "reported", text: "Patientens udsagn" }, { id: "observed", text: "Din observation" }],
           correct: { nausea: "reported", vomiting: "observed", time: "unknown" },

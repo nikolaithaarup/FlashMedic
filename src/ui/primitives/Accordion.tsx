@@ -11,6 +11,7 @@ import {
 } from "../../../constants/theme";
 
 type AccordionProps = {
+  grouped?: boolean;
   title: string;
   subtitle?: string;
   expanded: boolean;
@@ -22,6 +23,7 @@ type AccordionProps = {
 };
 
 export function Accordion({
+  grouped = false,
   title,
   subtitle,
   expanded,
@@ -35,11 +37,12 @@ export function Accordion({
   const [hovered, setHovered] = useState(false);
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, grouped && styles.grouped, style]}>
       <Pressable
         accessibilityLabel={`${title}. ${expanded ? "Skjul" : "Vis"}`}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
+        aria-expanded={expanded}
         onBlur={() => setFocused(false)}
         onFocus={() => setFocused(true)}
         onHoverIn={() => setHovered(true)}
@@ -47,6 +50,7 @@ export function Accordion({
         onPress={onToggle}
         style={({ pressed }) => [
           styles.header,
+          grouped && styles.groupedHeader,
           (hovered || focused) && styles.interactive,
           focused && styles.focused,
           pressed && styles.pressed,
@@ -75,6 +79,8 @@ const styles = StyleSheet.create({
     borderColor: ColorTokens.border.divider,
     backgroundColor: ColorTokens.surface.tool,
   },
+  grouped: { borderRadius: 0, borderWidth: 0, backgroundColor: "transparent" },
+  groupedHeader: { minHeight: 48 },
   header: {
     minHeight: 58,
     flexDirection: "row",

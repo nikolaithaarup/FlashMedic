@@ -8,7 +8,7 @@ import { build } from "esbuild";
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
 /** A measured, nonverbal PCM fixture generated only in memory on a loopback server. */
-function toneWav(seconds) {
+export function toneWav(seconds) {
   const sampleRate = 16_000;
   const sampleCount = sampleRate * seconds;
   const bytes = Buffer.alloc(44 + sampleCount * 2);
@@ -261,18 +261,29 @@ async function playerAssertions(page, origin, engine) {
   await slider.focus();
   await slider.press("Home");
   for (let step = 0; step < 32; step += 1) await slider.press("ArrowRight");
-  await wait(page, () => !window.mediaHarness.elements[0].seeking && document.querySelector('[data-testid="narration-conduction-diagram"]').getAttribute("data-stage") === "av");
+  // WebKit can report seeking=false and the right broad stage for the
+  // penultimate native seek before the final keyboard target commits. Keep
+  // all 32 rapid keyboard events and the original exact tolerance; wait for
+  // the paused media clock, controlled range and rendered stage to agree.
+  const waitForSettledSeek = (target, stage) => wait(page, ({target, stage}) => {
+    const audio = window.mediaHarness.elements[0];
+    const range = document.querySelector('[data-testid="narration-timeline"] input[type="range"]');
+    return audio.paused && !audio.seeking && Math.abs(audio.currentTime-target) < .02 &&
+      range && Math.abs(Number(range.value)-target) < .02 &&
+      document.querySelector('[data-testid="narration-conduction-diagram"]').getAttribute("data-stage") === stage;
+  }, {target, stage});
+  await waitForSettledSeek(3.2, "av");
   assert.ok(Math.abs((await mediaValues(page)).time - 3.2) < .02);
   await assertVisibleCue(page, engine);
   await page.getByTestId("narration-speed").click();
   assert.equal((await mediaValues(page)).rate, 1.25);
   assert.match(await page.getByTestId("narration-speed").innerText(), /1,25/);
   await page.getByTestId("narration-next").click();
-  await wait(page, () => !window.mediaHarness.elements[0].seeking && document.querySelector('[data-testid="narration-conduction-diagram"]').getAttribute("data-stage") === "his");
+  await waitForSettledSeek(4, "his");
   assert.ok(Math.abs((await mediaValues(page)).time - 4) < .02);
   await assertVisibleCue(page, engine);
   await page.getByTestId("narration-previous").click();
-  await wait(page, () => !window.mediaHarness.elements[0].seeking && document.querySelector('[data-testid="narration-conduction-diagram"]').getAttribute("data-stage") === "av");
+  await waitForSettledSeek(3, "av");
   assert.ok(Math.abs((await mediaValues(page)).time - 3) < .02);
 
   // A full uninterrupted native playback must reveal all eight actual SVG stages.

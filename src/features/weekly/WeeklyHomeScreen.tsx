@@ -164,7 +164,7 @@ export function WeeklyHomeScreen({
             Resultatet er gemt på denne enhed.
           </NoticeCard>}
           {weeklyError ? (
-            <Card variant="subtle" style={styles.statusCard}>
+            <Card variant="flat">
               <ErrorState
                 action={
                   <PrimaryButton
@@ -179,7 +179,7 @@ export function WeeklyHomeScreen({
           ) : loadingWeekly && !week ? (
             <LoadingState title="Henter ugens indhold" />
           ) : !week || !available.length ? (
-            <Card variant="subtle" style={styles.statusCard}>
+            <Card variant="flat">
               <EmptyState
                 message="Kom tilbage senere."
                 title="Intet indhold denne uge"
@@ -238,11 +238,11 @@ export function WeeklyHomeScreen({
 
 const styles = StyleSheet.create({
   sectionLabel: {
-    color: ColorTokens.accent.muted,
+    color: ColorTokens.accent.focus,
     fontSize: Typography.sizes.caption,
     lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-    letterSpacing: 0.8,
+    fontWeight: Typography.weights.semibold,
+    letterSpacing: 0.3,
   },
   sectionTitle: {
     color: ColorTokens.text.primary,
@@ -251,14 +251,13 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     marginTop: 2,
   },
-  groups: { gap: Spacing.lg, marginTop: 6 },
-  wide: { flexDirection: "row", gap: 42, alignItems: "flex-start" },
+  groups: { gap: Spacing.lg, marginTop: Spacing.xs },
+  wide: { flexDirection: "row", gap: Spacing.lg, alignItems: "flex-start" },
   column: { flex: 1, minWidth: 0 },
-  games: { gap: 10 },
+  games: { gap: Spacing.sm },
   caption: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 4 },
   played: { color: ColorTokens.text.secondary, fontSize: 13, lineHeight: 18 },
-  topic: { fontSize: 23, lineHeight: 28, color: ColorTokens.text.primary, fontWeight: "600", marginBottom: 5 },
-  statusCard: { marginTop: Spacing.md },
+  topic: { fontSize: Typography.sizes.cardTitle, lineHeight: Typography.lineHeights.cardTitle, color: ColorTokens.text.primary, fontWeight: Typography.weights.semibold },
   leaderboardHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -276,7 +275,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     borderBottomColor: "transparent",
   },
-  tabActive: { borderBottomColor: ColorTokens.accent.muted },
+  tabActive: { borderBottomColor: ColorTokens.accent.focus },
   tabText: { color: ColorTokens.text.secondary, fontWeight: Typography.weights.semibold },
   tabTextActive: { color: ColorTokens.text.primary },
   rankRow: {
@@ -293,7 +292,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
   },
   rankName: { flex: 1, minWidth: 0, color: ColorTokens.text.primary, fontWeight: Typography.weights.semibold },
-  rankScore: { color: ColorTokens.accent.muted, fontWeight: Typography.weights.bold },
+  rankScore: { color: ColorTokens.accent.focus, fontWeight: Typography.weights.bold, fontVariant: ["tabular-nums"] },
   currentRankRow: { backgroundColor: ColorTokens.surface.subtle },
   personalRank: {
     marginTop: Spacing.sm,

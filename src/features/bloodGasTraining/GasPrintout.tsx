@@ -8,10 +8,11 @@ type Props = {
   selected?: string;
   onSelect?: (id: string) => void;
   correct?: string;
+  spoken?: readonly string[];
 };
 
 /** Original training slip. Concealed observations are absent from the accessibility tree too. */
-export function GasPrintout({ chart, selected, onSelect, correct }: Props) {
+export function GasPrintout({ chart, selected, onSelect, correct, spoken }: Props) {
   const interactive = !!onSelect || !!correct;
   return (
     <View testID="gas-printout" style={s.slip}>
@@ -26,7 +27,7 @@ export function GasPrintout({ chart, selected, onSelect, correct }: Props) {
       </View>
       {chart.rows.map((row, index) => {
         const hidden = correct !== row.id && index >= (chart.reveal ?? chart.rows.length);
-        const focus = chart.focus?.includes(row.id);
+        const focus = !interactive && !hidden && spoken !== undefined ? spoken.includes("row:"+row.id) : chart.focus?.includes(row.id);
         const chosen = selected === row.id;
         const right = correct === row.id;
         const wrong = chosen && !!correct && !right;

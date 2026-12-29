@@ -14,10 +14,11 @@ import { assertTheoryScenarioBrowser } from "./testTheoryScenarioBrowser.mjs";
 import { assertTheoryDepthBrowser } from "./testTheoryDepthBrowser.mjs";
 import { assertTheoryLibraryBrowser } from "./testTheoryLibraryBrowser.mjs";
 import { assertLearningSearchBrowser } from "./testLearningSearchBrowser.mjs";
+import { assertTheoryDiscoveryBrowser } from "./testTheoryDiscoveryBrowser.mjs";
 import { assertTheoryMotionBrowser } from "./testTheoryMotionBrowser.mjs";
 import { assertTheoryBrowser } from "./testTheoryBrowser.mjs";
 import { assertTheoryProgressBrowser } from "./testTheoryProgressBrowser.mjs";
-import { assertDesktopBrowser } from "./testDesktopBrowser.mjs";
+import { assertDesktopBrowser, assertHomeRows } from "./testDesktopBrowser.mjs";
 import { assertProfileBootstrapBrowser } from "./testProfileBootstrapBrowser.mjs";
 import { assertNarrationBrowser } from "./testNarrationBrowser.mjs";
 import { assertTheoryMechanismsBrowser } from "./testTheoryMechanismsBrowser.mjs";
@@ -331,6 +332,7 @@ async function run() {
       await assertTheoryMotionBrowser(browser, origin, "chromium");
       await assertTheoryLibraryBrowser(browser, origin, "chromium");
       await assertLearningSearchBrowser(browser, origin);
+      await assertTheoryDiscoveryBrowser(browser, origin);
       if (narrationPreview) await assertNarrationBrowser(browser, origin);
       await assertTheoryBrowser(browser, origin);
       await assertTheoryProgressBrowser(browser, origin);
@@ -346,10 +348,12 @@ async function run() {
       await assertTheoryLearningOffline(browser, origin);
     }
     await assertClinicalPharmacologyBrowser(browser, origin);
+    await assertHomeRows(browser, origin);
     await assertDesktopBrowser(browser, origin);
     if (theoryEnabled) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertHomeRows(safariEngine, origin);
         await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
         await assertAdminBrowser(safariEngine);
         await assertWeeklySeasonBrowser(safariEngine, origin);
@@ -359,6 +363,7 @@ async function run() {
         await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryEnabled);
         await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
         await assertLearningSearchBrowser(safariEngine, origin);
+        await assertTheoryDiscoveryBrowser(safariEngine, origin, "webkit");
         if (narrationPreview) await assertNarrationBrowser(safariEngine, origin, "webkit");
         await assertSupportBrowser(safariEngine, origin, "webkit");
         await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");

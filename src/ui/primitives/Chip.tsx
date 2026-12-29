@@ -68,6 +68,7 @@ export function Chip({
 
 const styles = StyleSheet.create({
   base: {
+    maxWidth: "100%",
     minHeight: Interaction.minimumTouchTarget,
     justifyContent: "center",
     borderRadius: Radii.control,
@@ -99,6 +100,8 @@ const styles = StyleSheet.create({
     opacity: Interaction.disabledOpacity,
   },
   label: {
+    minWidth: 0,
+    flexShrink: 1,
     color: ColorTokens.text.primary,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.label,

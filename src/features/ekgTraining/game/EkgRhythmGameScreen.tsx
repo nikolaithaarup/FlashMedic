@@ -11,7 +11,7 @@ import {
 } from "react-native";
 
 import { ColorTokens, Spacing, Typography } from "../../../../constants/theme";
-import { Screen, SetupDialog, ToolPageHeader } from "../../../ui/primitives";
+import { MenuGroup, PrimaryButton, Screen, SetupDialog, ToolPageHeader } from "../../../ui/primitives";
 import { EkgLiveMonitor } from "./EkgLiveMonitor";
 import { createAnswerOptions, type RhythmGameDifficulty } from "./ekgRhythmGameLogic";
 import { RHYTHMS, getRhythm, type RhythmId } from "./rhythmModel";
@@ -31,25 +31,6 @@ function shuffle<T>(source: readonly T[]): T[] {
     [items[i], items[j]] = [items[j], items[i]];
   }
   return items;
-}
-
-function ModeButton({ title, subtitle, equal, primary, onPress, testID }: {
-  title: string; subtitle: string; equal?: boolean; primary?: boolean; onPress: () => void; testID?: string;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      testID={testID}
-      style={({ pressed }) => [styles.modeButton, equal && styles.modeButtonEqual, primary ? styles.modePrimary : styles.modeSecondary, pressed && styles.pressed]}
-    >
-      <View style={styles.modeText}>
-        <Text style={styles.modeTitle}>{title}</Text>
-        <Text style={styles.modeSubtitle}>{subtitle}</Text>
-      </View>
-      <Text style={styles.modeArrow} accessibilityElementsHidden>›</Text>
-    </Pressable>
-  );
 }
 
 export function EkgRhythmGameScreen({ onBack }: Props) {
@@ -184,21 +165,21 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   const progress = mode === "rounds" ? (round - (selected ? 0 : 1)) / ROUND_LIMIT : (DURATION - remaining) / DURATION;
 
   return (
-    <Screen backgroundVariant="quiet" focusNavigation={phase === "playing"} contentContainerStyle={styles.page} width="wide" testID="ekg-rhythm-game-screen">
+    <Screen backgroundVariant="quiet" focusNavigation={phase === "playing"} contentContainerStyle={styles.page} width={phase === "playing" ? "wide" : "reading"} testID="ekg-rhythm-game-screen">
       <StatusBar style="light" />
       <ToolPageHeader compact backLabel="Tilbage til EKG-træning" onBack={onBack} title="Rytmespil" />
 
       {phase === "intro" ? (
         <View style={styles.startWrap}>
-          <View style={styles.heroText}>
+          <View style={styles.scoreBar}>
             <Text style={styles.overline}>EKG · RYTMEGENKENDELSE</Text>
-            <Text style={styles.heroTitle}>Klar til start?</Text>
+            <Text style={styles.helper}>Klar til start?</Text>
           </View>
           <EkgLiveMonitor rhythmId="sinus" seed={10} paused={false} />
-          <View style={[styles.modeGrid, compactSetup && styles.modeGridCompact]}>
-            <ModeButton title="10 rytmer" subtitle="Uden tidspres" equal onPress={() => chooseMode("rounds")} testID="rhythm-mode-rounds" />
-            <ModeButton title="60 sekunder" subtitle="Flest mulige rigtige" equal onPress={() => chooseMode("timed")} testID="rhythm-mode-timed" />
-          </View>
+          <MenuGroup items={[
+            { id: "rounds", title: "10 rytmer", description: "Uden tidspres", onPress: () => chooseMode("rounds"), testID: "rhythm-mode-rounds" },
+            { id: "timed", title: "60 sekunder", description: "Flest mulige rigtige", onPress: () => chooseMode("timed"), testID: "rhythm-mode-timed" },
+          ]} />
           <Text style={styles.disclaimer}>Kurverne er skematiske og ikke klinisk validerede.</Text>
         </View>
       ) : null}
@@ -246,42 +227,38 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
           <Text style={styles.heroTitle}>Resultat</Text>
           <Text style={styles.bigScore}>{correct} <Text style={styles.bigScoreUnit}>/ {answered}</Text></Text>
           <Text style={styles.helper}>{difficulty === "behandler" ? "Behandler" : "Paramediciner"} · {scorePercent}% korrekte</Text>
-          <View style={styles.modeStack}>
-            <ModeButton title="Spil igen" subtitle={mode === "rounds" ? "Ny runde med 10 rytmer" : "Ny runde på 60 sekunder"} primary onPress={() => start(mode, difficulty ?? "behandler")} />
-            <ModeButton title="Skift niveau eller spiltype" subtitle="Tilbage til start" onPress={() => setPhase("intro")} />
-          </View>
+          <MenuGroup items={[
+            { id: "retry", title: "Spil igen", description: mode === "rounds" ? "Ny runde med 10 rytmer" : "Ny runde på 60 sekunder",
+              onPress: () => start(mode, difficulty ?? "behandler") },
+            { id: "change", title: "Skift niveau eller spiltype", description: "Tilbage til start", onPress: () => setPhase("intro") },
+          ]} />
         </View>
       ) : null}
-      <SetupDialog visible={phase==="intro"&&setupVisible} title="Vælg sværhedsgrad" subtitle={setupMode==="timed"?"60 sekunder":"10 rytmer"} onClose={closeSetup} testID="difficulty-modal" backdropTestID="difficulty-modal-backdrop" footer={<Pressable
+      <SetupDialog visible={phase === "intro" && setupVisible} title="Vælg sværhedsgrad"
+        subtitle={setupMode === "timed" ? "60 sekunder" : "10 rytmer"} onClose={closeSetup}
+        testID="difficulty-modal" backdropTestID="difficulty-modal-backdrop"
+        footer={<PrimaryButton label="Start spil" disabled={difficulty === null} onPress={startSelectedGame} testID="difficulty-start" />}>
+        <View style={[styles.levelBar, compactSetup && styles.levelStack]}>
+          {(["behandler", "paramediciner"] as const).map((value) => (
+            <Pressable
+              key={value}
               accessibilityRole="button"
-              accessibilityState={{ disabled: difficulty === null }}
-              disabled={difficulty === null}
-              onPress={startSelectedGame}
-              style={({ pressed }) => [styles.startButton, difficulty === null && styles.startButtonDisabled, pressed && styles.pressed]}
-              testID="difficulty-start"
+              accessibilityLabel={`${value === "behandler" ? "Behandler" : "Paramediciner"}, ${value === "behandler" ? "4" : RHYTHMS.length} svarmuligheder`}
+              accessibilityState={{ selected: difficulty === value }}
+              onPress={() => setDifficulty(value)}
+              style={({ pressed }) => [styles.levelButton, !compactSetup && styles.levelColumn,
+                difficulty === value && styles.levelSelected, pressed && styles.pressed]}
+              testID={`difficulty-${value}`}
             >
-              <Text style={[styles.startButtonText, difficulty === null && styles.startButtonTextDisabled]}>Start spil</Text>
-            </Pressable>}>
-            <View style={styles.levelBar}>
-              {(["behandler", "paramediciner"] as const).map((value) => (
-                <Pressable
-                  key={value}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${value === "behandler" ? "Behandler" : "Paramediciner"}, ${value === "behandler" ? "4" : RHYTHMS.length} svarmuligheder`}
-                  accessibilityState={{ selected: difficulty === value }}
-                  onPress={() => setDifficulty(value)}
-                  style={[styles.levelButton, difficulty === value && styles.levelSelected]}
-                  testID={`difficulty-${value}`}
-                >
-                  <Text style={[styles.levelText, difficulty === value && styles.levelSelectedText]}>
-                    {value === "behandler" ? "Behandler" : "Paramediciner"}
-                  </Text>
-                  <Text style={styles.levelHint}>
-                    {value === "behandler" ? "4 svarmuligheder" : `Alle ${RHYTHMS.length} rytmer`}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+              <Text style={[styles.levelText, difficulty === value && styles.levelSelectedText]}>
+                {value === "behandler" ? "Behandler" : "Paramediciner"}
+              </Text>
+              <Text style={styles.levelHint}>
+                {value === "behandler" ? "4 svarmuligheder" : `Alle ${RHYTHMS.length} rytmer`}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </SetupDialog>
       <Modal
         visible={phase === "playing" && selected !== null}
@@ -300,11 +277,7 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
               </Text>
               <Text style={styles.resultClue}>{correctRhythm.clue}</Text>
               <Text style={styles.resultScore}>{correct} / {answered} rigtige i alt</Text>
-              <Pressable accessibilityRole="button" onPress={next} style={styles.nextButton}>
-                <Text style={styles.nextText}>
-                  {mode === "rounds" && round >= ROUND_LIMIT ? "Se resultat" : "Næste rytme"}
-                </Text>
-              </Pressable>
+              <PrimaryButton label={mode === "rounds" && round >= ROUND_LIMIT ? "Se resultat" : "Næste rytme"} onPress={next} />
             </ScrollView>
           </View>
         </View>
@@ -315,32 +288,23 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
 
 const font = Typography.families.sans;
 const styles = StyleSheet.create({
-  page: { paddingBottom: Spacing.xl, gap: 12 },
-  startWrap: { width: "100%", gap: 13 },
-  gameWrap: { width: "100%", gap: 12 },
-  heroText: { flex: 1, minWidth: 0, gap: 3 },
-  overline: { fontFamily: font, fontWeight: "800", color: "#67efd4", fontSize: 11, letterSpacing: 1.0 },
-  heroTitle: { fontFamily: font, color: "#f8f9fa", fontSize: 29, fontWeight: "800" },
-  helper: { fontFamily: font, fontSize: 14, color: "#dae7e9", lineHeight: 20 },
-  modeGrid: { flexDirection: "row", alignItems: "stretch", gap: 10, width: "100%" },
-  modeGridCompact: { flexDirection: "column" },
-  levelBar: { flexDirection: "row", gap: 10 },
-  levelButton: { flex: 1, minWidth: 0, minHeight: 64, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 5, borderWidth: 1, borderColor: ColorTokens.border.default, borderRadius: 12, backgroundColor: "rgba(5,31,39,0.45)" },
-  levelSelected: { borderColor: "#67efd4", backgroundColor: "rgba(35,147,151,0.25)" },
-  levelText: { fontFamily: font, color: "#d0e2e4", fontSize: 15, fontWeight: "700" },
-  levelSelectedText: { color: "#f7ffff" },
-  levelHint: { fontFamily: font, color: "#b9d8da", fontSize: 11, textAlign: "center" },
-  modeStack: { gap: 10, marginTop: 3 },
-  modeButton: { minWidth: 0, minHeight: 68, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 11, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, borderWidth: 1 },
-  modeButtonEqual: { flex: 1 },
-  modePrimary: { backgroundColor: "#0f9cae", borderColor: "#6af3dd" },
-  modeSecondary: { backgroundColor: "rgba(5,31,39,0.68)", borderColor: ColorTokens.border.strong },
-  modeText: { flex: 1, minWidth: 0, gap: 2 },
-  modeTitle: { fontFamily: font, color: "#fff", fontWeight: "800", fontSize: 16 },
-  modeSubtitle: { fontFamily: font, color: "#e2f2f2", fontSize: 12 },
-  modeArrow: { fontFamily: font, color: "#fff", fontSize: 28 },
+  page: { paddingTop: Spacing.xs, paddingBottom: Spacing.xl },
+  startWrap: { width: "100%", gap: Spacing.sm },
+  gameWrap: { width: "100%", gap: Spacing.sm },
+  overline: { fontFamily: font, fontWeight: "600", color: ColorTokens.accent.focus, fontSize: Typography.sizes.caption, letterSpacing: 0.3 },
+  heroTitle: { fontFamily: font, color: ColorTokens.text.primary, fontSize: Typography.sizes.sectionTitle, fontWeight: "600" },
+  helper: { fontFamily: font, fontSize: 14, color: ColorTokens.text.secondary, lineHeight: 20 },
+  levelBar: { flexDirection: "row", gap: Spacing.sm },
+  levelStack: { flexDirection: "column" },
+  levelColumn: { flex: 1 },
+  levelButton: { minWidth: 0, minHeight: 60, alignItems: "center", justifyContent: "center", gap: 3, padding: Spacing.xs,
+    borderWidth: 1, borderColor: ColorTokens.border.default, borderRadius: 12, backgroundColor: ColorTokens.surface.tool },
+  levelSelected: { borderColor: ColorTokens.accent.selectedBorder, backgroundColor: ColorTokens.accent.selected },
+  levelText: { fontFamily: font, color: ColorTokens.text.primary, fontSize: 15, fontWeight: "600" },
+  levelSelectedText: { color: ColorTokens.accent.focus },
+  levelHint: { fontFamily: font, color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption, textAlign: "center" },
   pressed: { opacity: 0.78 },
-  disclaimer: { fontFamily: font, color: "#b9c9cd", fontSize: 11, lineHeight: 16 },
+  disclaimer: { fontFamily: font, color: ColorTokens.text.secondary, fontSize: Typography.sizes.caption, lineHeight: 16 },
   scoreBar: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", alignItems: "center", gap: 8 },
   scorePrimary: { fontFamily: font, fontSize: 15, fontWeight: "800", color: "#eaf9f8" },
   scoreSecondary: { fontFamily: font, fontSize: 13, fontWeight: "700", color: "#67efd4" },
@@ -360,10 +324,6 @@ const styles = StyleSheet.create({
   answerCorrect: { backgroundColor: "rgba(41,169,119,0.30)", borderColor: "#67efd4" },
   answerWrong: { backgroundColor: "rgba(184,58,55,0.3)", borderColor: "#ff9c90" },
   answerText: { fontFamily: font, fontSize: 14, lineHeight: 18, fontWeight: "600", color: "#fff" },
-  startButton: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: "#1099a9" },
-  startButtonDisabled: { backgroundColor: "rgba(159,200,202,0.15)" },
-  startButtonText: { fontFamily: font, color: "#fff", fontSize: 15, fontWeight: "800" },
-  startButtonTextDisabled: { color: "#86a2a5" },
   resultOverlay: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0, 13, 20, 0.80)", paddingHorizontal: 14, paddingVertical: 20 },
   resultDialog: { width: "100%", maxWidth: 460, maxHeight: "90%", overflow: "hidden", borderRadius: 18, borderWidth: 1, borderColor: "rgba(119,225,214,0.52)", backgroundColor: "#092c35" },
   resultBody: { padding: 20, gap: 12 },
@@ -371,9 +331,7 @@ const styles = StyleSheet.create({
   resultRhythm: { fontFamily: font, fontSize: 18, fontWeight: "800", color: "#fff" },
   resultClue: { fontFamily: font, fontSize: 14, lineHeight: 21, color: "#dae7e9" },
   resultScore: { fontFamily: font, fontSize: 17, fontWeight: "800", color: "#67efd4", marginTop: 4 },
-  nextButton: { backgroundColor: "#1099a9", minHeight: 48, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  nextText: { fontFamily: font, color: "#fff", fontSize: 15, fontWeight: "800" },
-  summary: { borderRadius: 16, borderWidth: 1, borderColor: ColorTokens.border.default, backgroundColor: ColorTokens.surface.tool, padding: 18, gap: 11 },
+  summary: { width: "100%", maxWidth: 580, alignSelf: "center", gap: Spacing.sm },
   bigScore: { fontFamily: font, fontWeight: "800", color: "#67efd4", fontSize: 46 },
   bigScoreUnit: { fontFamily: font, color: "#dcebec", fontSize: 24 },
 });

@@ -14,7 +14,7 @@ const expectedTopics = {
   pharmacology: [
     "pharm-fentanyl-naloxone", "pharm-ketorolac-paracetamol", "pharm-benzodiazepines", "pharm-ondansetron",
     "pharm-adrenaline", "pharm-inhalers", "pharm-methylprednisolone", "pharm-platelet-therapy",
-    "pharm-nitrates", "pharm-glucose-glucagon", "pharm-thiamin",
+    "pharm-nitrates", "pharm-glucose-glucagon", "pharm-thiamin", "pharm-crystalloids",
     "pharm-adrenergic", "pharm-cardiac-effects", "pharm-beta-blockers", "pharm-ace-arb", "pharm-calcium-blockers",
     "pharm-airway-inflammation", "pharm-kidney-perfusion", "pharm-antithrombotics", "pharm-diabetes-medicines", "pharm-psychotropics",
   ],
@@ -161,7 +161,7 @@ export async function assertTheoryDepthBrowser(browser, origin, engine = "chromi
       ({ subject, topics: topics.slice(index * 5, index * 5 + 5) }));
   });
   const topicCount = new Set(batches.flatMap(batch => batch.topics.map(topic => topic.id))).size;
-  assert.equal(topicCount, 49);
+  assert.equal(topicCount, 50);
   const allSteps = batches.flatMap(({ subject, topics }) => topics.flatMap(topic => topic.steps.map(step => ({ subject, topic, step }))));
   const distribution = allSteps.find(entry => entry.step.id === "research-centre-model");
   const peritoneum = allSteps.find(entry => entry.step.id === "digest-appendix-peritoneum");

@@ -18,6 +18,7 @@ import { type QuizAnswer } from "../../services/weeklyEvidence";
 import { useWeeklySubmission } from "./useWeeklySubmission";
 import {
   EmptyState,
+  GroupedRows,
   ErrorState,
   LoadingState,
   NoticeCard,
@@ -482,7 +483,6 @@ export function WeeklyMcqScreen({
         {packLoaded && loadStatus === "ready" && !started && !finished ? (
           <WeeklyGameIntro
             description="Svar så hurtigt og korrekt som muligt på ugens spørgsmål."
-            eyebrow="UGENS UDFORDRING"
             locked={isLocked}
             onStart={handleStart}
             rules={[
@@ -494,7 +494,6 @@ export function WeeklyMcqScreen({
               "Forkert svar eller timeout giver 0 point",
               "Spillet kan kun gennemføres én gang pr. uge",
             ]}
-            title="Ugens quiz"
             topic={weeklyTopicBullet}
             topicLabel={
               devWeekKey ? `FORHÅNDSVISNING · ${devWeekKey}` : "UGENS EMNE"
@@ -515,15 +514,16 @@ export function WeeklyMcqScreen({
                 <Text style={styles.eyebrow}>{topicTitle}</Text>
                 <Text style={styles.title}>{currentQuestion.text}</Text>
               </Surface>
-              <View style={styles.quizChoices}>
+              <GroupedRows>
                 {(shuffledOptions.length > 0
                   ? shuffledOptions
                   : currentQuestion.options
-                ).map((opt) => {
+                ).map((opt, position) => {
                   const isSelected = selectedId === opt.id;
                   return (
                     <SelectableChoice
                       variant="row"
+                      indicator={String.fromCharCode(65 + position)}
                       dimWhenDisabled={false}
                       disabled={showFeedback}
                       key={opt.id}
@@ -543,7 +543,7 @@ export function WeeklyMcqScreen({
                     />
                   );
                 })}
-              </View>
+              </GroupedRows>
 
               {showFeedback ? (
                 <View style={styles.feedback}>

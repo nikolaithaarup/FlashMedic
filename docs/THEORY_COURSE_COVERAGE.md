@@ -12,15 +12,15 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 - [ ] Independent anatomy, ambulance-educator and clinical review.
 - [x] Owner reviewed the two pilots and approved continued development on 14 December 2026; requested more visual variety and clearer matching interactions.
 - [ ] Wider learner evaluation of the expanded courses on phone and desktop.
-- [ ] Explicit owner approval before any public theory release.
+- [ ] Owner approval for the new review changes before merging into the released library.
 
 ## Implemented guided material
 
-27 subjects, 201 topics (174 Elev, 24 Behandler, 3 Paramediciner), 1099 learning steps, 976 distinct questions, 599 source URLs. Counts describe authored material, not proof of educational or clinical approval.
+27 subjects, 202 topics (174 Elev, 25 Behandler, 3 Paramediciner), 1104 learning steps, 981 distinct questions, 610 source URLs. Counts describe authored material, not proof of educational or clinical approval.
 
-304 accessible mechanism/comparison diagrams and 13 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
+305 accessible mechanism/comparison diagrams and 13 branching teaching cases including 2 with selectable monitor trends. Case exploration is separate from graded questions. Interactive model families: absoluteRisk, cardiac, diagnosticTest, distribution, fluidBalance, halfLife, oxygenTransport, pressureFlow, ventilation. Anatomical images, clinical photographs and original graph assets are listed separately in the illustration registers.
 
-34 source-backed interactive mechanism explorers (including one calculated graph); 201/201 topics contain licensed imagery and 201/201 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
+35 source-backed interactive mechanism explorers (including one calculated graph); 202/202 topics contain licensed imagery and 202/202 contain imagery, a drawn/interactive model, ECG trace or scenario. 0 rely on text-based diagrams rather than those richer visuals. See [visual mechanism scope and sources](THEORY_PHARMACOLOGY_MECHANISMS.md).
 
 | Subject / topic | Steps | Final tasks | Formats, including formative checks | Visuals | Review |
 | --- | ---: | ---: | --- | --- | --- |
@@ -134,7 +134,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Farmakologi / Hjertemedicin: bremsen, knuden og kanalerne | 7 | 4 | anatomy, choice, match, multi, oral | heart-conduction, heart-internal, interactive: atropine, pdb-atropine, interactive: metoprolol, pdb-beta1-agonist, pdb-beta1-antagonist, 4 diagrams | Independent review required |
 | Farmakologi / Fibrin: dannelse, nedbrydning og tranexamsyre | 6 | 4 | choice, match, multi, oral, order | pharm-clot-sem, renal-nephron, interactive: tranexamic, pdb-fibrin, 3 diagrams | Independent review required |
 | Farmakologi / Smerte, sedation og dissociation | 6 | 4 | choice, classify, match, multi, oral | skin-servier, neuro-neuron, interactive: cns-targets, pdb-fentanyl, pdb-gaba, 3 diagrams | Independent review required |
-| Farmakologi / Fentanyl og naloxon | 6 | 4 | anatomy, choice, oral, order | locomotor-bone, clinical-pulseox, resp-airways, resp-lungs, neuro-brain, interactive: opioid-ventilation, neuro-brain-sagittal, resp-alveoli, 1 diagrams | Independent review required |
+| Farmakologi / Fentanyl og naloxon | 6 | 4 | anatomy, choice, oral, order | locomotor-bone, clinical-pulseox, resp-airways, skin-servier, neuro-brain, interactive: opioid-ventilation, neuro-brain-sagittal, resp-alveoli, 1 diagrams | Independent review required |
 | Farmakologi / Ketorolac, andre NSAID og paracetamol | 6 | 4 | anatomy, choice, classify, multi, oral | locomotor-joint, gi-digestive, gi-liver, interactive: nsaid-sites, pharm-platelet-aggregation, renal-nephron, 1 diagrams | Independent review required |
 | Farmakologi / Midazolam og diazepam ved kramper | 5 | 4 | anatomy, choice, match, multi, oral | resp-airways, gi-digestive, clinical-pulseox, neuro-brain, interactive: benzodiazepine-response, pharm-synapse, 1 diagrams | Independent review required |
 | Farmakologi / Ondansetron mod kvalme | 6 | 4 | choice, match, multi, oral | trace: sinus-components, transport-monitor, interactive: ondansetron-sites, gi-digestive, neuro-brain-sagittal, 1 diagrams | Independent review required |
@@ -150,6 +150,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 | Farmakologi / Glukose og glukagon i ambulancen | 5 | 4 | anatomy, choice, multi, oral | resp-airways, gi-digestive, interactive: glucose-rescue, gi-liver, 1 diagrams | Independent review required |
 | Farmakologi / Thiamin og Wernickes encefalopati | 6 | 4 | choice, match, multi, oral | gi-digestive, neuro-brain, interactive: thiamin-energy, neuro-neuron, neuro-brain-sagittal, 1 diagrams | Independent review required |
 | Farmakologi / Psykofarmaka og akut ændret adfærd | 6 | 4 | choice, classify, match, multi, oral | neuro-neuron, interactive: sert, pharm-synapse, pdb-sertraline, 4 diagrams | Independent review required |
+| Farmakologi / Væskebehandling med krystalloider | 5 | 4 | choice, match, multi, number, oral | interactive: fluid-spaces, skin-servier, 1 diagrams | Independent review required |
 | Forgiftninger / Patient først, eksponering præcist | 6 | 4 | choice, classify, multi, oral | resp-alveolar-wall, skin-epidermis, resp-airways | Independent review required |
 | Forgiftninger / Opioider: når ventilationen svigter | 6 | 4 | anatomy, choice, multi, number, oral | neuro-brain-sagittal, resp-alveoli, model: ventilation, resp-alveolar-wall | Independent review required |
 | Forgiftninger / Kulilte: når SpO₂ kan vildlede | 6 | 4 | choice, multi, oral, short | resp-lungs, resp-alveolar-wall, neuro-brain, 1 diagrams | Independent review required |
@@ -228,7 +229,7 @@ Generated from the actual course data by `npm run report:theory-learning`. See t
 
 ## Separate narrated teaching pilot
 
-[Fra impuls til hjerteslag](THEORY_NARRATED_HEART_SCRIPT.md) adds eight transient visual stages and one unscored location check. It reuses the heart objective and does not add course topics, scored questions or saved progress. The licensed Servier anatomy with cue-based overlays, script, source ledger and provider-neutral playback implementation remain in protected review. The approved MP3 and measured cue alignment are still outstanding; no voice is published. See [pilot integration](THEORY_NARRATION_PILOT.md).
+[Fra impuls til hjerteslag](THEORY_NARRATED_HEART_SCRIPT.md) adds eight transient visual stages and one unscored location check. It reuses the heart objective and does not add course topics, scored questions or saved progress. The licensed Servier anatomy with cue-based overlays, script, source ledger and provider-neutral playback implementation remain in protected review. The public cardiac-cycle lesson uses a separate, verified owner recording for the conduction sequence. The stand-alone pilot remains isolated. See [pilot integration](THEORY_NARRATION_PILOT.md).
 
 ## Remaining curriculum
 

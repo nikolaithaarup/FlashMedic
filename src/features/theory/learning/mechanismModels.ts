@@ -2,6 +2,7 @@ import { painModels } from "./painMedicines";
 import { neuroModels } from "./neuroMedicines";
 import { airwayModels } from "./airwayMedicines";
 import { vascularModels } from "./vascularMedicines";
+import { fluidModels } from "./infusionFluids";
 import { metabolicModels } from "./metabolicMedicines";
 import type { IllustrationId } from "./types";
 
@@ -104,6 +105,7 @@ export const mechanisms = {
   ...airwayModels,
   ...vascularModels,
   ...metabolicModels,
+  ...fluidModels,
 
   "adrenergic-sites": {
     title: "Beta i tre organer",

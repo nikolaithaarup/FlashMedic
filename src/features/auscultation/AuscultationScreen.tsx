@@ -14,7 +14,7 @@ import { Examples, volumeTip } from "./SoundPlayer";
 import { Practice } from "./Practice";
 import { Caveat, Credits, Reference } from "./Reference";
 import { clips, examples, keyForOwner } from "./clips";
-import { QuietAction } from "./Controls";
+import { QuietAction } from "../../ui/TrainingControls";
 import { s } from "./styles";
 
 type Route = "auscultation" | "auscultationLearn" | "auscultationLibrary" | "auscultationScope" | "auscultationPractice" | "auscultationCredits";

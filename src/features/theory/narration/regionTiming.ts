@@ -1,8 +1,7 @@
 import type { LessonCue, LessonTimeline } from "./batchTimeline";
 import { pointFocus } from "./regionFocus";
 import { reviewedNarrationEdit } from "./reviewedPlayback";
-import type { TeachingPoint } from "./reviewedPoints";
-import teachingPoints from "./teachingPoints.json";
+import { reviewedPointTrack } from "./reviewedPoints";
 
 /** IDs in exactly the coordinate system of the displayed plate or diagram. */
 export type VisualTargets = Readonly<Record<string, readonly { id: string; label: string }[]>>;
@@ -15,8 +14,6 @@ export const additionalFocus: Readonly<Record<string, readonly string[]>> = {
   "blood-flow-body": ["mitral", "aortic"],
 };
 
-type PointTrack = { sha256: string; steps: Readonly<Record<string, readonly TeachingPoint[]>> };
-const tracks = teachingPoints as unknown as Readonly<Record<string, PointTrack>>;
 
 /**
  * Attach visual changes to the existing reviewed sentence boundaries on the source
@@ -30,9 +27,9 @@ export function withRegionTiming(
   timeline: LessonTimeline | undefined,
   visualTargets?: VisualTargets,
 ): LessonTimeline | undefined {
-  if (!timeline || !visualTargets || !Object.prototype.hasOwnProperty.call(tracks, topicId)) return timeline;
-  const track = tracks[topicId];
-  if (track.sha256 !== timeline.sha256) return timeline;
+  if (!timeline || !visualTargets) return timeline;
+  const track = reviewedPointTrack(topicId, timeline.sha256);
+  if (!track || track.sha256 !== timeline.sha256) return timeline;
   const edit = reviewedNarrationEdit(topicId, timeline.sha256, timeline.duration);
   const seen = new Set<string>();
   const preserve = new Set<string>();

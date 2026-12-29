@@ -1,36 +1,27 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useMemo, useState, useEffect } from "react";
-import {shortTopicNames} from "./drugCalcMenu";
+import React, { useEffect, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import CaseScale from '../patientCases/CaseScale';
-import SyringeExercise from './SyringeExercise';
-import { practiceErrorHint } from "./drugCheckModel";
-import {evaluateDrugResponse,readDrugResponse,parseDrugNumber} from './drugCalcVariants';
-
-import {
-  ColorTokens,
-  Radii,
-  Spacing,
-  Typography,
-} from "../../../constants/theme";
+import { ColorTokens, Spacing, Typography } from "../../../constants/theme";
 import {
   Accordion,
-  Chip,
+  GroupedRows,
+  MenuGroup,
   NumberInput,
   PrimaryButton,
   ResultRow,
-  ResultSummary,
   Screen,
-  SecondaryButton,
   SelectableChoice,
-  Surface,
+  SetupDialog,
   ToolPageHeader,
 } from "../../ui/primitives";
-import {
-  formatDrugAnswer,
-  type DrugCalcQuestion,
-  type DrugCalcTopic,
-} from "./drugCalcContent";
+import { QuietAction, TrainingFooter } from "../../ui/TrainingControls";
+import CaseScale from "../patientCases/CaseScale";
+import { formatDrugAnswer, type DrugCalcQuestion, type DrugCalcTopic } from "./drugCalcContent";
+import { shortTopicNames } from "./drugCalcMenu";
+import { evaluateDrugResponse, parseDrugNumber, readDrugResponse } from "./drugCalcVariants";
+import { practiceErrorHint } from "./drugCheckModel";
+import { DrugTopicPicker } from "./DrugTopicPicker";
+import SyringeExercise from "./SyringeExercise";
 
 type TopicMeta = { id: DrugCalcTopic; title: string; desc: string };
 
@@ -54,16 +45,40 @@ type Props = {
 };
 
 function DetailBlock({ label, children }: { label: string; children: string }) {
-  return (
-    <View style={styles.detailBlock}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.bodyText}>{children}</Text>
-    </View>
-  );
+  return <View style={styles.detailBlock}>
+    <Text style={styles.detailLabel}>{label}</Text>
+    <Text style={styles.bodyText}>{children}</Text>
+  </View>;
+}
+
+function taskLabel({ syringe, exercise }: DrugCalcQuestion) {
+  if (syringe) return "Aflæs sprøjten";
+  if (exercise?.kind === "fields") return "Flere trin";
+  if (exercise?.kind === "audit") return "Find fejlen";
+  if (exercise?.kind !== "dial") return "Beregn";
+  switch (exercise.device) {
+    case "syringe": return "Indstil sprøjten";
+    case "tablets": return "Vælg tabletter";
+    case "bags": return "Vælg poser";
+    case "wheel": return "Indstil drejehjulet";
+    default: return "Indstil hastighed";
+  }
+}
+
+function numberError(raw: string) {
+  return raw.trim() && parseDrugNumber(raw) === null && !/^\d*[.,]$/.test(raw.trim())
+    ? "Skriv et tal med komma eller punktum." : undefined;
+}
+
+function topicLabel(topics: DrugCalcTopic[], available: TopicMeta[]) {
+  if (topics.length === 0) return "Alle emner";
+  if (topics.length === 1) return available.find(item => item.id === topics[0])?.title ?? "1 emne valgt";
+  if (topics.length > 4) return topics.length + " emner valgt";
+  return topics.map(topic => shortTopicNames[topic]).join(" · ");
 }
 
 export function DrugCalcPracticeScreen({
-  currentDrugQuestion,
+  currentDrugQuestion: question,
   questionNumber,
   drugAnswer,
   setDrugAnswer,
@@ -77,155 +92,147 @@ export function DrugCalcPracticeScreen({
   setSelectedTopics,
   onStartWithTopics,
 }: Props) {
-  const hasStarted = currentDrugQuestion !== null;
-  const feedbackVisible = drugAnswerStatus !== "neutral" && currentDrugQuestion;
-  const [topicsExpanded, setTopicsExpanded] = useState(false);
+  const submitted = drugAnswerStatus !== "neutral";
+  const correct = drugAnswerStatus === "correct";
+  const [dialog, setDialog] = useState<"topics" | "hint" | null>(null);
+  const [draft, setDraft] = useState<DrugCalcTopic[]>([]);
+  const [topicsChanged, setTopicsChanged] = useState(false);
   const [feedbackExpanded, setFeedbackExpanded] = useState(false);
-  const [hintVisible,setHintVisible]=useState(false);
-  useEffect(()=>{setHintVisible(false);setFeedbackExpanded(false);},[currentDrugQuestion?.id]);
-  const exercise=currentDrugQuestion?.exercise;
-  const fields=exercise?.kind==='fields'?exercise.fields:null;
-  const response=readDrugResponse(drugAnswer,exercise?.kind==='audit'?0:fields?.length??0);
-  const changeField=(i:number,value:string)=>setDrugAnswer(JSON.stringify({...response,values:response.values.map((v,j)=>i===j?value:v)}));
-  const canSubmit=currentDrugQuestion!==null&&evaluateDrugResponse(currentDrugQuestion,drugAnswer)!==null;
-  const selectionSummary = useMemo(() => {
-    if (selectedTopics.length === 0) return "Alle emner";
-    if (selectedTopics.length === 1) {
-      return (
-        availableTopics.find((topic) => topic.id === selectedTopics[0])?.title ??
-        "1 emne valgt"
-      );
-    }
-    return selectedTopics.map(topic => shortTopicNames[topic]).join(" · ");
-  }, [availableTopics, selectedTopics]);
+  useEffect(() => {
+    setDialog(null);
+    setFeedbackExpanded(false);
+    setTopicsChanged(false);
+  }, [question?.id, questionNumber]);
 
-  const toggleTopic = (id: DrugCalcTopic) => {
-    setSelectedTopics((current) =>
-      current.includes(id)
-        ? current.filter((topic) => topic !== id)
-        : [...current, id],
-    );
+  const exercise = question?.exercise;
+  const fields = exercise?.kind === "fields" ? exercise.fields : null;
+  const response = readDrugResponse(drugAnswer, fields?.length ?? 0);
+  const changeField = (index: number, value: string) =>
+    setDrugAnswer(JSON.stringify({ ...response, values: response.values.map((v, i) => i === index ? value : v) }));
+  const canSubmit = question !== null && evaluateDrugResponse(question, drugAnswer) !== null;
+  const selection = topicLabel(selectedTopics, availableTopics);
+
+  function chooseTopics() {
+    Keyboard.dismiss();
+    setDraft(selectedTopics);
+    setDialog("topics");
+  }
+
+  function applyTopics() {
+    setDialog(null);
+    if (!question) return onStartWithTopics(draft);
+    if (draft !== selectedTopics) {
+      setSelectedTopics(draft);
+      setTopicsChanged(true);
+    }
+  }
+
+  function check() {
+    if (submitted || !canSubmit) return;
+    Keyboard.dismiss();
+    onCheckAnswer();
+  }
+
+  const inputProps = {
+    placeholder: "Indtast tal", inputMode: "decimal" as const, returnKeyType: "done" as const,
+    onSubmitEditing: check,
   };
+  const submitTopics = question
+    ? draft.length ? "Brug valgte emner" : "Brug alle emner"
+    : draft.length ? "Træn valgte emner" : "Start blandet træning";
+  const help = !submitted && question?.hint ? <QuietAction icon="help-circle" label="Vis hjælp"
+    testID="drug-help" onPress={() => { Keyboard.dismiss(); setDialog("hint"); }} /> : null;
+  const action = question && <View style={styles.frame}>
+    <TrainingFooter label={submitted ? "Næste opgave" : "Tjek svar"} testID="drug-confirm"
+      disabled={!submitted && !canSubmit} onPress={submitted ? onNextQuestion : check} secondary={help} />
+  </View>;
 
   return (
-    <Screen backgroundVariant="quiet"
-      contentContainerStyle={styles.content}
-      keyboardAware
-      scrollViewProps={{ keyboardShouldPersistTaps: "handled" }}
-      scrollToTopKey={currentDrugQuestion?.id}
-      testID="drug-calc-practice-screen"
-    >
+    <Screen backgroundVariant="quiet" contentContainerStyle={styles.content} keyboardAware
+      scrollToTopKey={questionNumber + ":" + drugAnswerStatus} testID="drug-calc-practice-screen"
+      footer={action} footerPlacement="bottom">
       <StatusBar style="light" />
-      <ToolPageHeader compact
-        backLabel={backLabel}
-        onBack={onBack}
-          title="Træn beregninger"
-      />
+      <View style={[styles.frame, styles.stack]}>
+        <ToolPageHeader compact backLabel={backLabel} onBack={onBack} title="Træn beregninger"
+          subtitle={question ? (topicsChanged ? "Fra næste opgave · " + selection : selection) : undefined}
+          action={question && <QuietAction icon="sliders" iconOnly label="Skift emner" onPress={chooseTopics} />} />
+        {!question ? <MenuGroup items={[{
+          id: "choose", title: "Du træner", description: selection, onPress: chooseTopics,
+        }]} /> : <>
+          <Text style={styles.eyebrow}>{shortTopicNames[question.topic]} · {taskLabel(question)}</Text>
+          <Text accessibilityRole="header" style={styles.questionText}>{question.text}</Text>
+          {question.labelData && <View style={styles.vialLabel}>
+            <Text style={styles.vialName}>{question.labelData.title}</Text>
+            <Text style={styles.vialStrength}>{question.labelData.strength}</Text>
+            <Text style={styles.vialDetail}>{question.labelData.detail}</Text>
+          </View>}
 
-      <Accordion
-        expanded={topicsExpanded}
-        onToggle={() => setTopicsExpanded((current) => !current)}
-        style={styles.section}
-        subtitle={selectionSummary}
-        title="Du træner"
-      >
-          <>
-            <View style={styles.topicGrid}>
-              {availableTopics.map((topic) => (
-                <Chip
-                  key={topic.id}
-                  label={shortTopicNames[topic.id]}
-                  onPress={() => toggleTopic(topic.id)}
-                  selected={selectedTopics.includes(topic.id)}
-                />
-              ))}
-            </View>
-            {hasStarted ? (
-              <Text style={styles.changeHint}>Ændringer gælder næste opgave.</Text>
-            ) : (
-              <SecondaryButton
-                label={selectedTopics.length === 0 ? "Start blandet træning" : "Træn valgte emner"}
-                onPress={() => onStartWithTopics(selectedTopics)}
-              />
-            )}
-          </>
-      </Accordion>
+          {submitted && <View accessibilityLiveRegion="polite" style={styles.feedback} testID="drug-feedback">
+            <Text accessibilityRole="header" style={[styles.verdict, correct ? styles.success : styles.retry]}>
+              {correct ? "Korrekt beregnet" : "Gennemgå beregningen"}
+            </Text>
+            {!correct && <Text style={styles.bodyText}>{practiceErrorHint(question, drugAnswer)}</Text>}
+            {fields ? fields.map((field, i) => <ResultRow key={i} label={field.label}
+              value={field.answer.toLocaleString("da-DK", { maximumFractionDigits: field.decimals }) + " " + field.unit} />)
+              : <Text style={styles.answer}>Facit · {formatDrugAnswer(question)} {question.unit}</Text>}
+          </View>}
 
-      {hasStarted ? <Text testID="drug-question-number" style={styles.changeHint}>Opgave {questionNumber} · Fiktivt eksempel. Følg lokale instrukser i praksis.</Text> : null}
-      {currentDrugQuestion ? (
-        <>
-          <Surface presentation="flat" style={styles.section}>
-            <Text style={styles.eyebrow}>{shortTopicNames[currentDrugQuestion.topic]} · {currentDrugQuestion.syringe?"Aflæs sprøjten":exercise?.kind==='fields'?"Flere trin":exercise?.kind==='audit'?"Find fejlen":exercise?.kind==='dial'?exercise.device==='syringe'?"Indstil sprøjten":exercise.device==='tablets'?"Vælg tabletter":exercise.device==='bags'?"Vælg poser":exercise.device==='wheel'?"Indstil drejehjulet":"Indstil hastighed":"Beregn"}</Text>
-            <Text style={styles.questionText}>{currentDrugQuestion.text}</Text>
-            {currentDrugQuestion.labelData&&<View style={styles.vialLabel}><Text style={styles.vialName}>{currentDrugQuestion.labelData.title}</Text><Text style={styles.vialStrength}>{currentDrugQuestion.labelData.strength}</Text><Text style={styles.vialDetail}>{currentDrugQuestion.labelData.detail}</Text></View>}
-
-            {currentDrugQuestion.syringe&&<SyringeExercise spec={currentDrugQuestion.syringe} value={currentDrugQuestion.syringe.volume} disabled readOnly/>}
-            {exercise?.kind==='audit'&&<View style={styles.compactStack}>{exercise.options.map((option,i)=><SelectableChoice key={i} label={option} state={feedbackVisible?(i===exercise.correctIndex?'correct':response.choice===i?'incorrect':'default'):response.choice===i?'selected':'default'} disabled={!!feedbackVisible} dimWhenDisabled={false} onPress={()=>setDrugAnswer(JSON.stringify({...response,choice:i}))}/>)}</View>}
-            {exercise?.kind==='audit'?null:fields?fields.map((f,i)=><NumberInput key={i} label={f.label} unit={f.unit} value={response.values[i]} onChangeText={v=>changeField(i,v)} readOnly={!!feedbackVisible} inputProps={{placeholder:'Indtast tal',inputMode:'decimal'}} helperText={f.decimals===0?'Angiv helt tal.':'Afrund til '+f.decimals+' decimal'+(f.decimals===1?'':'er')+'.'}/>):exercise?.kind==='dial'&&exercise.device==='syringe'?<SyringeExercise spec={{capacity:exercise.max,increment:exercise.increment}} value={parseDrugNumber(drugAnswer)??exercise.initial} onChange={v=>setDrugAnswer(String(v))} disabled={!!feedbackVisible}/>:exercise?.kind==='dial'?<View style={styles.compactStack}>
+          {question.syringe && <SyringeExercise spec={question.syringe} value={question.syringe.volume} disabled readOnly />}
+          {exercise?.kind === "audit" && <GroupedRows>
+            {exercise.options.map((option, i) => <SelectableChoice key={i} variant="row" indicator={String.fromCharCode(65 + i)}
+              label={option} disabled={submitted} dimWhenDisabled={false}
+              state={submitted ? (i === exercise.correctIndex ? "correct" : response.choice === i ? "incorrect" : "default")
+                : response.choice === i ? "selected" : "default"}
+              onPress={() => setDrugAnswer(JSON.stringify({ ...response, choice: i }))} />)}
+          </GroupedRows>}
+          {exercise?.kind==='audit'?null:fields? fields.map((field, i) =>
+            <NumberInput key={i} label={field.label} unit={field.unit} value={response.values[i]} clearable
+              readOnly={submitted} onChangeText={value => changeField(i, value)} inputProps={inputProps}
+              error={numberError(response.values[i])}
+              helperText={submitted ? undefined : field.decimals === 0 ? "Angiv helt tal."
+                : "Afrund til " + field.decimals + " decimal" + (field.decimals === 1 ? "" : "er") + "."} />)
+            : exercise?.kind === "dial" && exercise.device === "syringe" ?
+              <SyringeExercise spec={{ capacity: exercise.max, increment: exercise.increment }}
+                value={parseDrugNumber(drugAnswer) ?? exercise.initial} onChange={v => setDrugAnswer(String(v))} disabled={submitted} />
+            : exercise?.kind === "dial" ? <View style={styles.stack}>
               <Text style={styles.detailLabel}>{exercise.label}</Text>
-              {exercise.device==='tablets'||exercise.device==='bags'?<ObjectTray key={currentDrugQuestion.id} exercise={exercise} disabled={!!feedbackVisible} onChange={v=>setDrugAnswer(String(v))}/>:<>
-                {exercise.device==='wheel'&&<DialFace exercise={exercise} value={parseDrugNumber(drugAnswer)??exercise.initial}/>}
-                <CaseScale min={exercise.min} max={exercise.max} step={exercise.increment} value={parseDrugNumber(drugAnswer)??exercise.initial} onChange={v=>setDrugAnswer(String(v))} unit={currentDrugQuestion.unit} disabled={!!feedbackVisible}/>
+              {exercise.device === "tablets" || exercise.device==='bags'?<ObjectTray
+                key={question.id} exercise={exercise} disabled={submitted} onChange={v => setDrugAnswer(String(v))} /> : <>
+                {exercise.device === "wheel" && <DialFace exercise={exercise} value={parseDrugNumber(drugAnswer) ?? exercise.initial} />}
+                <CaseScale min={exercise.min} max={exercise.max} step={exercise.increment}
+                  value={parseDrugNumber(drugAnswer) ?? exercise.initial} onChange={v => setDrugAnswer(String(v))}
+                  unit={question.unit} disabled={submitted} />
               </>}
-            </View>:<NumberInput clearable readOnly={!!feedbackVisible} helperText={currentDrugQuestion.roundingNote} inputProps={{placeholder:'Indtast tal',inputMode:'decimal'}} label="Dit svar" unit={currentDrugQuestion.unit} onChangeText={setDrugAnswer} value={drugAnswer}/>}
-            {!feedbackVisible&&currentDrugQuestion.hint&&<><SecondaryButton label={hintVisible?'Skjul hjælp':'Vis hjælp'} onPress={()=>setHintVisible(v=>!v)}/>{hintVisible&&<Text style={styles.bodyText}>{currentDrugQuestion.hint}</Text>}</>}
-            {!feedbackVisible&&<PrimaryButton disabled={!canSubmit} label="Tjek svar" onPress={()=>{Keyboard.dismiss();onCheckAnswer();}}/>}
-          </Surface>
-          {feedbackVisible ? (
-            <ResultSummary
-              style={styles.section}
-              title={
-                drugAnswerStatus === "correct"
-                  ? "Korrekt beregnet"
-                  : "Gennemgå beregningen"
-              }
-              tone={drugAnswerStatus === "correct" ? "success" : "danger"}
-              message={drugAnswerStatus === "incorrect" ? practiceErrorHint(currentDrugQuestion, drugAnswer) : undefined}
-              value={`${formatDrugAnswer(currentDrugQuestion)} ${currentDrugQuestion.unit}`}
-            >
-              {fields?.map((f,i)=><ResultRow key={i} label={f.label} value={f.answer.toLocaleString('da-DK',{maximumFractionDigits:f.decimals})+' '+f.unit}/>)}
-              <View style={styles.worked}>{currentDrugQuestion.calculationSteps.map((step,i)=><Text key={i} style={styles.bodyText}>{step}</Text>)}</View>
-              {exercise?.kind==='audit'&&<ResultRow label="Første fejl" value={exercise.options[exercise.correctIndex]}/>}
-              <ResultRow label="Formel" value={currentDrugQuestion.formula} />
-              <Accordion
-                expanded={feedbackExpanded}
-                onToggle={() => setFeedbackExpanded((current) => !current)}
-                style={styles.feedbackDetails}
-                subtitle="Typiske fejl og kontrol"
-                title="Mere om beregningen"
-              >
-                <View style={styles.feedbackContent}>
-                  <DetailBlock label="Typisk faldgrube">
-                    {currentDrugQuestion.commonPitfall}
-                  </DetailBlock>
-                  <DetailBlock label="Kontrol af svaret">
-                    {currentDrugQuestion.plausibilityCheck}
-                  </DetailBlock>
-                </View>
-              </Accordion>
-            </ResultSummary>
-          ) : null}
-
-
-          {feedbackVisible ? (
-            <View style={styles.buttonStack}>
-              <PrimaryButton
-                label="Næste opgave"
-                onPress={() => {
-                  setFeedbackExpanded(false);
-                  setHintVisible(false);
-                  onNextQuestion();
-                }}
-              />
-              <SecondaryButton label={backLabel} onPress={onBack} />
+            </View> : <NumberInput label="Dit svar" unit={question.unit} clearable readOnly={submitted}
+              helperText={submitted ? undefined : question.roundingNote} inputProps={inputProps}
+              error={numberError(drugAnswer)} onChangeText={setDrugAnswer} value={drugAnswer} />}
+          {submitted && <>
+            <View style={styles.feedback}>
+              {exercise?.kind === "audit" && <DetailBlock label="Første fejl">{exercise.options[exercise.correctIndex]}</DetailBlock>}
+              <DetailBlock label="Formel">{question.formula}</DetailBlock>
+              {question.calculationSteps.map((step, i) => <Text key={i} style={styles.bodyText}>{step}</Text>)}
             </View>
-          ) : null}
-        </>
-      ) : (
-        <Surface presentation="flat" style={styles.section}>
-          <Text style={styles.bodyText}>Vælg emner, og start træningen.</Text>
-        </Surface>
-      )}
+            <Accordion expanded={feedbackExpanded} onToggle={() => setFeedbackExpanded(value => !value)}
+              title="Mere om beregningen">
+              <View style={styles.stack}>
+                <DetailBlock label="Typisk faldgrube">{question.commonPitfall}</DetailBlock>
+                <DetailBlock label="Kontrol af svaret">{question.plausibilityCheck}</DetailBlock>
+              </View>
+            </Accordion>
+          </>}
+          <Text testID="drug-question-number" style={styles.note}>
+            Opgave {questionNumber} · Fiktivt eksempel. Følg lokale instrukser i praksis.
+          </Text>
+        </>}
+      </View>
+      <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
+        title={dialog === "hint" ? "Hjælp til beregningen" : question ? "Skift emner" : "Vælg selv emner"}
+        testID={dialog === "hint" ? "drug-help-dialog" : "drug-practice-topics"}
+        subtitle={dialog === "topics" && question ? "Ændringer gælder fra næste opgave." : undefined}
+        footer={dialog === "topics" && <PrimaryButton label={submitTopics} onPress={applyTopics} />}>
+        {dialog === "hint" ? <Text style={styles.bodyText}>{question?.hint}</Text>
+          : <DrugTopicPicker selected={draft} onChange={setDraft} />}
+      </SetupDialog>
     </Screen>
   );
 }
@@ -241,8 +248,8 @@ function ObjectTray({exercise,disabled,onChange}:{exercise:VisualDialSpec;disabl
  {!tablets&&exercise.caption&&<Text style={visual.caption}>{exercise.caption}</Text>}
  <Text style={visual.caption}>{tablets?'Tryk på begge halvdele for en hel tablet.':'Tryk på de poser, du vil have med.'}</Text>
  <View style={visual.objects}>{Array.from({length:Math.ceil(exercise.max)},(_,i)=>tablets?
- <View key={i} style={visual.tabletPair}>{[0,1].map(half=><Pressable key={half} disabled={disabled} accessibilityRole="checkbox" accessibilityLabel={'Tablet '+(i+1)+', '+(half===0?'venstre':'højre')+' halvdel'} accessibilityState={{checked:selected[i*2+half],disabled}} onPress={()=>toggle(i*2+half)} style={[visual.halfTarget,half===0?visual.leftHalf:visual.rightHalf,selected[i*2+half]&&visual.pillOn]}/>)}</View>:
- <Pressable key={i} disabled={disabled} accessibilityRole="checkbox" accessibilityLabel={'Pose '+(i+1)} accessibilityState={{checked:selected[i],disabled}} onPress={()=>toggle(i)} style={visual.objectButton}><View style={visual.bagWrap}><View style={[visual.bag,selected[i]&&visual.bagOn]}><Text style={[visual.bagText,selected[i]&&visual.bagTextOn]}>500</Text><Text style={[visual.bagText,selected[i]&&visual.bagTextOn]}>mL</Text></View><View style={visual.bagStem}/></View></Pressable>)}</View>
+ <View key={i} style={visual.tabletPair}>{[0,1].map(half=><Pressable key={half} disabled={disabled} accessibilityRole="checkbox" accessibilityLabel={'Tablet '+(i+1)+', '+(half===0?'venstre':'højre')+' halvdel'} accessibilityState={{checked:selected[i*2+half],disabled}} aria-checked={selected[i*2+half]} onPress={()=>toggle(i*2+half)} style={[visual.halfTarget,half===0?visual.leftHalf:visual.rightHalf,selected[i*2+half]&&visual.pillOn]}/>)}</View>:
+ <Pressable key={i} disabled={disabled} accessibilityRole="checkbox" accessibilityLabel={'Pose '+(i+1)} accessibilityState={{checked:selected[i],disabled}} aria-checked={selected[i]} onPress={()=>toggle(i)} style={visual.objectButton}><View style={visual.bagWrap}><View style={[visual.bag,selected[i]&&visual.bagOn]}><Text style={[visual.bagText,selected[i]&&visual.bagTextOn]}>500</Text><Text style={[visual.bagText,selected[i]&&visual.bagTextOn]}>mL</Text></View><View style={visual.bagStem}/></View></Pressable>)}</View>
  <Text style={visual.value}>{total.toLocaleString('da-DK')} {tablets?(total===1?'tablet':'tabletter'):(total===1?'pose':'poser')}</Text>
  </View>;
 }
@@ -260,80 +267,22 @@ const visual=StyleSheet.create({
 export default DrugCalcPracticeScreen;
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: Spacing.xxl },
-  worked:{gap:4,paddingVertical:6},
-  vialLabel:{alignSelf:"stretch",padding:12,borderRadius:8,backgroundColor:"#f8f9fa",borderLeftWidth:6,borderLeftColor:"#169b96",gap:3},vialName:{color:"#344851",fontSize:12,fontWeight:"700"},vialStrength:{color:"#172b33",fontSize:22,fontWeight:"700"},vialDetail:{color:"#344851",fontSize:14},
-  section: { gap: Spacing.sm, marginBottom: Spacing.sm },
-  compactStack:{gap:Spacing.sm},dialValue:{fontSize:Typography.sizes.sectionTitle,color:ColorTokens.accent.primary,fontWeight:'700',textAlign:'center'},dialTrack:{height:12,borderRadius:6,backgroundColor:ColorTokens.surface.default,overflow:'hidden'},dialFill:{height:'100%',backgroundColor:ColorTokens.accent.primary},
-  eyebrow: {
-    color: ColorTokens.accent.muted,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-  },
-  sectionTitle: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.bold,
-  },
-  questionText: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.sectionTitle,
-    lineHeight: Typography.lineHeights.sectionTitle,
-    fontWeight: Typography.weights.semibold,
-  },
-  bodyText: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.body,
-    lineHeight: Typography.lineHeights.body,
-  },
-  topicGrid: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.xs },
-  changeHint: {
-    color: ColorTokens.text.secondary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-  },
-  unitCallout: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderRadius: Radii.sm,
-    borderWidth: 0,
-    borderLeftWidth: 2,
-    borderColor: ColorTokens.accent.focus,
-    backgroundColor: ColorTokens.surface.inverse,
-    padding: Spacing.md,
-    gap: Spacing.md,
-  },
-  unitLabel: {
-    color: ColorTokens.accent.muted,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.caption,
-    lineHeight: Typography.lineHeights.caption,
-    fontWeight: Typography.weights.heavy,
-  },
-  unitValue: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.cardTitle,
-    lineHeight: Typography.lineHeights.cardTitle,
-    fontWeight: Typography.weights.bold,
-  },
+  content: { paddingTop: Spacing.xs, paddingBottom: Spacing.lg },
+  frame: { alignSelf: "center", width: "100%", maxWidth: 560 },
+  stack: { gap: Spacing.sm },
+  vialLabel: { alignSelf: "stretch", padding: 12, borderRadius: 8, backgroundColor: "#f8f9fa", borderLeftWidth: 6, borderLeftColor: "#169b96", gap: 3 },
+  vialName: { color: "#344851", fontSize: 12, fontWeight: "700" },
+  vialStrength: { color: "#172b33", fontSize: 22, fontWeight: "700" },
+  vialDetail: { color: "#344851", fontSize: 14 },
+  eyebrow: { color: ColorTokens.accent.focus, fontSize: Typography.sizes.label, lineHeight: 20, fontWeight: "600" },
+  questionText: { color: ColorTokens.text.primary, fontSize: Typography.sizes.cardTitle, lineHeight: 25, fontWeight: "600" },
+  bodyText: { color: ColorTokens.text.secondary, fontSize: Typography.sizes.body, lineHeight: Typography.lineHeights.body },
+  note: { color: ColorTokens.text.disabled, fontSize: Typography.sizes.caption, lineHeight: Typography.lineHeights.caption },
   detailBlock: { gap: Spacing.xs },
-  detailLabel: {
-    color: ColorTokens.text.primary,
-    fontFamily: Typography.families.sans,
-    fontSize: Typography.sizes.label,
-    lineHeight: Typography.lineHeights.label,
-    fontWeight: Typography.weights.bold,
-  },
-  feedbackContent: { gap: Spacing.md },
-  feedbackDetails: { marginTop: Spacing.md },
-  buttonStack: { gap: Spacing.sm },
+  detailLabel: { color: ColorTokens.text.primary, fontSize: Typography.sizes.label, lineHeight: 20, fontWeight: "600" },
+  feedback: { borderTopWidth: 1, borderColor: ColorTokens.border.divider, paddingTop: Spacing.sm, gap: Spacing.xs },
+  verdict: { fontSize: 16, lineHeight: 22, fontWeight: "600" },
+  success: { color: "#66D6A3" },
+  retry: { color: "#E7B567" },
+  answer: { color: ColorTokens.text.primary, fontSize: Typography.sizes.cardTitle, lineHeight: 25, fontWeight: "600" },
 });

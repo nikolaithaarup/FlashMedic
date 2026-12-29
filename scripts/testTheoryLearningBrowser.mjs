@@ -12,14 +12,26 @@ const desktop = { width: 1280, height: 800 };
 
 // The UI is exercised through the exported app. The answer fixture comes from
 // its real content, so changing a question cannot silently leave a stale key.
-export async function loadSubjects() {
+let fixture;
+async function loadLearningFixture() {
+  if (fixture) return fixture;
   const result = await build({
-    stdin: { contents: 'export {learningSubjects} from "./src/features/theory/learning/catalogue";', resolveDir: resolve("."), loader: "ts" },
+    stdin: { contents: `
+      export { learningSubjects } from "./src/features/theory/learning/catalogue";
+      export { illustrations } from "./src/features/theory/learning/illustrations";
+    `, resolveDir: resolve("."), loader: "ts" },
+    // Load only the registry metadata. The browser decodes the deployed bytes.
+    loader: { ".png": "empty", ".jpg": "empty", ".jpeg": "empty" },
     bundle: true, write: false, format: "iife", globalName: "LearningBrowserData", platform: "node",
   });
   const scope = {};
   runInNewContext(result.outputFiles[0].text, scope);
-  return JSON.parse(JSON.stringify(scope.LearningBrowserData.learningSubjects));
+  fixture = scope.LearningBrowserData;
+  return fixture;
+}
+
+export async function loadSubjects() {
+  return JSON.parse(JSON.stringify((await loadLearningFixture()).learningSubjects));
 }
 
 async function inViewport(page, locator, label) {
@@ -61,13 +73,18 @@ async function noRoutineScroll(page, label) {
   await inViewport(page, page.getByTestId("learning-next"), `${label}: next action`);
 }
 
-async function imageLoaded(page, id) {
-  await page.getByTestId("theory-art-" + id).first().waitFor({ state: "visible" });
-  await page.waitForFunction(testId => {
-    const root = document.querySelector(`[data-testid="${testId}"]`);
-    const image = root instanceof HTMLImageElement ? root : root?.querySelector("img");
-    return image?.complete && image.naturalWidth > 100 && image.naturalHeight > 100;
-  }, "theory-art-" + id);
+export async function imageLoaded(page, id) {
+  const { width, height } = (await loadLearningFixture()).illustrations[id];
+  const art = page.getByTestId("theory-art-" + id).first();
+  await art.waitFor({ state: "visible" });
+  // React Native Web can mount the visible wrapper one render before its img.
+  // Resolve a live image locator so both a direct img and a nested img must attach.
+  const image = art.and(page.locator("img")).or(art.locator("img")).first();
+  const actual = await image.evaluate(async image => {
+    await image.decode();
+    return { connected: image.isConnected, complete: image.complete, width: image.naturalWidth, height: image.naturalHeight };
+  });
+  assert.deepEqual(actual, { connected: true, complete: true, width, height }, id + " must decode at its registered dimensions");
 }
 
 async function progress(page) {

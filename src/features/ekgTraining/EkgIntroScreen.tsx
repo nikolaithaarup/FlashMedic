@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../constants/theme";
-import { PrimaryButton, SecondaryButton, Screen, SelectableChoice, SetupDialog } from "../../ui/primitives";
+import { GroupedRows, PrimaryButton, SecondaryButton, Screen, SelectableChoice, SetupDialog } from "../../ui/primitives";
 import { ConductionDiagram } from "../theory/narration/ConductionDiagram";
 import { heartNarrationStages } from "../theory/narration/content";
 import { EcgTeachingTrace } from "../theory/learning/EcgTeachingTrace";
@@ -173,14 +173,16 @@ function Check({ step, selected, setAnswer }: { step: (typeof ekgIntroSteps)[num
   const option = selected === undefined ? undefined : check.options[selected];
   return <View style={s.check} testID="ekg-intro-check">
     <Text style={s.prompt}>{check.prompt}</Text>
-    {check.options.map((answer, i) => <SelectableChoice key={i} variant="row" label={answer.label} state={selected === i ? answer.correct ? "correct" : "incorrect" : "default"}
-      onPress={() => setAnswer(i)} testID={"ekg-intro-answer-" + i} style={s.choice} />)}
+    <GroupedRows flat>
+      {check.options.map((answer, i) => <SelectableChoice key={i} variant="row" label={answer.label} state={selected === i ? answer.correct ? "correct" : "incorrect" : "default"}
+        onPress={() => setAnswer(i)} testID={"ekg-intro-answer-" + i} style={s.choice} />)}
+    </GroupedRows>
     {option && <Text accessibilityLiveRegion="polite" testID="ekg-intro-feedback" style={[s.feedback, !option.correct && s.retry]}>{option.correct ? "Korrekt. " : "Prøv igen. "}{option.feedback}</Text>}
   </View>;
 }
 
 const s = StyleSheet.create({
-  content: { flex: 1, minHeight: 0, gap: 0 },
+  content: { flex: 1, minHeight: 0, paddingVertical: 0 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 48 },
   back: { flexDirection: "row", alignItems: "center", minHeight: 44, gap: 4, flexShrink: 1 },
   backText: { color: "#C2D3DB", fontSize: 17, flexShrink: 1 },
@@ -226,9 +228,9 @@ const s = StyleSheet.create({
   iconButton: { width: 44, height: 48, alignItems: "center", justifyContent: "center" },
   inactive: { opacity: .35 },
   audioButton: { flexDirection: "row", minWidth: 48, minHeight: 48, paddingHorizontal: 10, gap: 8, alignItems: "center", justifyContent: "center", backgroundColor: "#14262E", borderColor: "#304B54", borderWidth: 1, borderRadius: 12 },
-  footer: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.border.divider },
-  next: { flex: 1, minHeight: 48 },
-  nextIcon: { alignItems: "center", justifyContent: "center", backgroundColor: C.accent.focus, borderRadius: 13 },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.border.divider },
+  next: { flex: 1, maxWidth: 520, minHeight: 48 },
+  nextIcon: { alignItems: "center", justifyContent: "center", backgroundColor: C.accent.primary, borderRadius: 13 },
   summary: { gap: 12, paddingVertical: 12, maxWidth: 580, alignSelf: "center", width: "100%" },
   summaryRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   number: { color: C.accent.focus, fontSize: 18, fontWeight: "700", minWidth: 20 },

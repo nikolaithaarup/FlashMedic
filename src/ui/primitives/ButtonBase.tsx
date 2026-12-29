@@ -116,6 +116,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   label: {
+    minWidth: 0,
+    flexShrink: 1,
     fontFamily: Typography.families.sans,
     fontSize: Typography.sizes.body,
     lineHeight: Typography.lineHeights.body,

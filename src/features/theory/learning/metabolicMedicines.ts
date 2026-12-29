@@ -20,6 +20,8 @@ const S = {
   energy: source("energy", "Wernickes encefalopati · Thiamin og nervecellernes energistofskifte", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7780320/", "physiology"),
   injection: source("injection", "DLI Medicin · Thiamin, vitamin B₁", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5731"),
   urgency: source("urgency", "Schabelman og Kuo · Glukose og thiamin ved akut hypoglykæmi, litteraturgennemgang", "https://pubmed.ncbi.nlm.nih.gov/22104258/"),
+  nnbv: {...source("nnbv", "National Neurologisk Behandlingsvejledning · Bevidstløshed, modtagelse og primær udredning", "https://nnbv.dk/bevisdtloshed-modtagelse-og-prim%C3%A6r-udredning/"), checked:"2026-12-29"},
+  consciousness: {...source("consciousness", "Lægehåndbogen · Bevidsthedspåvirkning", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/symptomer-og-tegn/bevidsthedspaavirkning/"), checked:"2026-12-29"},
 };
 
 export const metabolicModels = {
@@ -186,9 +188,8 @@ const thiamin: LearningTopic = {
     },
     {
       id: "pharm-thiamin-urgent", title: "Hvad hvis blodsukkeret også er lavt?",
-      body: ["Ved svær hypoglykæmi må ventetid på thiamin ikke forsinke akut behandling af det lave blodsukker. Thiamin kan ikke i sig selv rette hypoglykæmien.",
-        "Meld samtidig mistanken om Wernickes encefalopati. Der er også brug for hurtig thiaminbehandling. Følg lokal instruks for rækkefølgen og søg straks lægelig støtte ved tvivl. Revurdér ABCDE og mål blodsukkeret igen."],
-      sourceIds: [S.acute.id, S.wernicke.id, S.urgency.id, S.energy.id, S.abcde.id],
+      body: ["Svær hypoglykæmi kræver akut behandling. Thiamin kan ikke i sig selv rette det lave blodsukker. Ved mistanke om Wernickes encefalopati er både glukosebehandling og hurtig thiaminbehandling vigtige.", "Danske instrukser kan angive thiamin før glukose. Afklar rækkefølgen efter lokal instruks og kontakt straks lægen ved tvivl, så livreddende behandling ikke forsinkes. Revurdér patienten systematisk og mål blodsukkeret igen."],
+      sourceIds: [S.acute.id, S.wernicke.id, S.urgency.id, S.energy.id, S.abcde.id,S.nnbv.id,S.consciousness.id],
     },
   ],
   assessment: [
@@ -214,11 +215,11 @@ const thiamin: LearningTopic = {
     {
       id: "theory-pharm-thiamin-oral", kind: "oral", prompt: "Efter flere ugers opkast er en patient konfus og går usikkert. Blodsukkeret er meget lavt. Hvad melder du til lægen?",
       points: ["Det meget lave blodsukker kræver akut behandling efter instruks.", "Langvarig opkast, konfusion og usikker gang giver også mistanke om Wernickes encefalopati.", "Der er behov for hurtig thiaminbehandling og akut indlæggelse. Revurdér ABCDE og blodsukker."],
-      explanation: "Begge tilstande kan være til stede og kræver hurtig behandling. Glukose erstatter ikke det manglende vitamin, og thiamin erstatter ikke glukose. Følg lokal instruks for rækkefølgen.",
-      concept: "To samtidige akutte problemer", revisitStepId: "pharm-thiamin-urgent", sourceIds: [S.acute.id, S.abcde.id, S.wernicke.id, S.urgency.id],
+      explanation: "Begge tilstande kan være til stede og kræver hurtig behandling. Glukose erstatter ikke det manglende vitamin, og thiamin erstatter ikke glukose. Danske instrukser kan angive thiamin før glukose. Afklar rækkefølgen efter lokal instruks og søg straks lægelig støtte ved tvivl, så livreddende behandling ikke forsinkes.",
+      concept: "To samtidige akutte problemer", revisitStepId: "pharm-thiamin-urgent", sourceIds: [S.acute.id, S.abcde.id, S.wernicke.id, S.urgency.id,S.nnbv.id,S.consciousness.id],
     },
   ],
-  sources: [S.wernicke, S.triad, S.vitamin, S.energy, S.injection, S.acute, S.abcde, S.urgency, S.rescue],
+  sources: [S.wernicke, S.triad, S.vitamin, S.energy, S.injection, S.acute, S.abcde, S.urgency, S.rescue,S.nnbv,S.consciousness],
   review: { status: "independent-review-required", notes: [
     "Lægehåndbogen anbefaler thiamin først ved Wernicke. Schabelman og Kuo fraråder at forsinke glukose ved hypoglykæmi på det begrænsede evidensgrundlag. Afstem med gældende lokal instruks før udgivelse. Eleven bedømmes på, at begge tilstande haster, uden et universelt facit om rækkefølgen.",
   ] },

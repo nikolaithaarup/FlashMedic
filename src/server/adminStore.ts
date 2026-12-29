@@ -1,6 +1,7 @@
 import { AggregateField, type Firestore, type Query } from "@google-cloud/firestore";
 import type { Auth, UserRecord } from "firebase-admin/auth";
 import type { AdminHistory, AdminOverview, AdminUser, AdminUsers, AdminWeek } from "../features/admin/contract";
+import { calendar2027 } from "../features/weekly/calendar2027";
 import { getCurrentIsoWeekInfo, recentWeekKeys } from "../utils/week";
 
 // listUsers includes anonymous Auth records. It has no client-style isAnonymous
@@ -137,21 +138,38 @@ export async function readAdminOverview(auth: AuthDirectory, db: Firestore, now 
   return { generatedAt: now.toISOString(), accounts, activity: { ...totals, flashcards }, weeks, supportNew };
 }
 
-// Only completed ISO weeks. A yearless key (e.g. week_06) could refer to a
-// different season. Never combine legacy and modern counts for the same week.
-export async function readAdminHistory(db: Firestore, page = 1, now = new Date()): Promise<AdminHistory> {
+// Dec 28 is always in the last ISO week of its year (52 or 53). Count
+// completed weeks since the first archive season but only build one page.
+function archivePage(page: number, now: Date) {
   const { isoYear, isoWeek } = getCurrentIsoWeekInfo(now);
-  const total = isoYear > 2026 ? 53 : isoYear === 2026 ? isoWeek - 1 : 0;
-  const first = total - (page - 1) * PAGE_SIZE;
-  const keys = Array.from({ length: Math.min(PAGE_SIZE, Math.max(first, 0)) },
-    (_, index) => "2026-W" + String(first - index).padStart(2, "0"));
+  const offset = (page - 1) * PAGE_SIZE;
+  const keys: string[] = [];
+  let total = 0;
+  for (let year = isoYear; year >= 2026; year--) {
+    const completed = year === isoYear ? isoWeek - 1 : getCurrentIsoWeekInfo(new Date(Date.UTC(year, 11, 28))).isoWeek;
+    const first = completed - Math.max(0, offset - total);
+    for (let week = first; week > 0 && keys.length < PAGE_SIZE; week--) {
+      keys.push(year + "-W" + String(week).padStart(2, "0"));
+    }
+    total += completed;
+  }
+  return { total, keys };
+}
+
+// A yearless key (e.g. week_06) could refer to a different season.
+// Never combine legacy and modern counts for the same week.
+export async function readAdminHistory(db: Firestore, page = 1, now = new Date()): Promise<AdminHistory> {
+  const { total, keys } = archivePage(page, now);
   const titles = keys.length ? await optional(() => db.getAll(
     ...keys.map(key => db.doc("weekly_index/" + key)), { fieldMask: ["title"] },
   )) : [];
   const weeks = await Promise.all(keys.map(async (weekKey): Promise<AdminWeek> => {
     const index = titles?.find(doc => doc.id === weekKey);
     const raw = index?.get("title");
-    const title = typeof raw === "string" ? safeText(raw, 120) : null;
+    // Built-in weeks can be played without seeding weekly_index. Never
+    // infer a schedule from the week number or mask a failed database read.
+    const scheduledTitle = calendar2027[weekKey]?.[0];
+    const title = (typeof raw === "string" ? safeText(raw, 120) : null) ?? scheduledTitle ?? null;
     const [{ participants, submissions }, legacy] = await Promise.all([
       weeklyTotals(db, weekKey),
       count(db.collection("weekly_results/" + weekKey + "/users")),
@@ -162,7 +180,7 @@ export async function readAdminHistory(db: Firestore, page = 1, now = new Date()
     }
     if (!participants && !submissions) {
       if (legacy > 0) return { ...absent, state: "legacy" };
-      if (!index.exists) return { ...absent, state: "missing", legacy: null };
+      if (!index.exists && !scheduledTitle) return { ...absent, state: "missing", legacy: null };
       return { weekKey, title, participants, submissions, legacy, state: "none" };
     }
     // A user can submit one score per game. Inconsistent stores should not

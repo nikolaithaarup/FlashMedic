@@ -6,9 +6,9 @@ import { settledMetrics } from "./testTheoryCurriculumBrowser.mjs";
 export async function assertTheoryMechanismsBrowser(browser, origin, engine = "chromium") {
   const subject = (await loadSubjects()).find(subject => subject.id === "pharmacology");
   const entries = subject.topics.flatMap(topic => topic.steps.filter(step => step.diagram?.mechanism).map(step => ({topic,step})));
-  assert.equal(entries.length, 34);
+  assert.equal(entries.length, 35);
   // The new lessons revisit β₁ blockade and RAAS in different clinical contexts.
-  assert.equal(new Set(entries.map(({step}) => step.diagram.mechanism)).size, 32);
+  assert.equal(new Set(entries.map(({step}) => step.diagram.mechanism)).size, 33);
   const sizes = [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:430,height:932},{width:768,height:1024},{width:1280,height:800},{width:1440,height:900},{width:1280,height:540}];
   const errors = [];
   for (const viewport of sizes) {
@@ -25,7 +25,7 @@ export async function assertTheoryMechanismsBrowser(browser, origin, engine = "c
       const testEntries = viewport.width===390 || viewport.width===1280 && viewport.height===800 ? entries :
         entries.filter(({step}) => ["agonism","airway","raas","glp1","adrenergic-sites","cardiac-sites","calcium-sites",
           "adrenaline-abc","inhaled-combination","steroid-cell","nitrate-preload","platelet-fibrin",
-          "opioid-ventilation","nsaid-sites","benzodiazepine-response","ondansetron-sites","glucose-rescue","thiamin-energy"].includes(step.diagram.mechanism));
+          "opioid-ventilation","nsaid-sites","benzodiazepine-response","ondansetron-sites","glucose-rescue","thiamin-energy","fluid-spaces"].includes(step.diagram.mechanism));
       for (const {topic,step} of testEntries) {
         const name = step.diagram.mechanism;
         await page.goto(`${origin}/#/theory?subject=pharmacology&topic=${topic.id}&step=${step.id}`);

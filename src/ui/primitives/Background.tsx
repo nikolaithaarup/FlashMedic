@@ -50,13 +50,12 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: ColorTokens.background.base,
-    // Adapt on fold/unfold and keyboard/viewport changes without extending
-    // the gradient beyond the available safe-area content height.
+    // The router already excludes the safe area and any PWA notice below it.
     ...(Platform.OS === "web"
       ? ({
           width: "100%",
           minWidth: 0,
-          minHeight: "calc(100dvh - max(env(safe-area-inset-top, 0px), env(titlebar-area-height, 0px)) - env(safe-area-inset-bottom, 0px))",
+          minHeight: "100%",
         } as any)
       : null),
   },

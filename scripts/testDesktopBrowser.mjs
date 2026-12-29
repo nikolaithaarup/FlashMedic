@@ -74,15 +74,21 @@ export async function assertDesktopBrowser(browser, origin) {
       const body = isDesktop ? await page.getByTestId("desktop-shell-body").boundingBox() : { x: 0, width: page.viewportSize().width };
       const lockup = page.getByTestId(isDesktop ? "desktop-home-brand" : "mobile-home-brand");
       const brand = await lockup.boundingBox();
-      // ResizeObserver switches the mobile artwork after the rail disappears.
+      // Resizing switches the mobile artwork after the rail disappears.
       // Measure both boxes in one frame, never across that layout change.
       const [mark, wordmark] = await lockup.evaluate(element =>
         ["home-brand-icon", "home-brand-wordmark"].map(id =>
           element.querySelector('[data-testid="' + id + '"]')?.getBoundingClientRect().toJSON()));
       const tagline = await page.getByTestId("flash-home-tagline").boundingBox();
       const footer = page.getByTestId("home-synapsestudio-footer");
-      const part = await footer.getByText("Part of", { exact: true }).boundingBox();
-      const logo = await footer.getByRole("link", { name: "Besøg SynapseStudio" }).boundingBox();
+      const label = footer.getByText("Part of", { exact: true });
+      const link = footer.getByRole("link", { name: "Besøg SynapseStudio" });
+      // The menu reflows above the footer at the responsive breakpoint.
+      // Read both positions in one frame so they share the same origin.
+      await Promise.all([label.waitFor({ state: "visible" }), link.waitFor({ state: "visible" })]);
+      const [part, logo] = await page.evaluate(nodes =>
+        nodes.map(node => node.isConnected && node.getBoundingClientRect().toJSON()),
+        await Promise.all([label.elementHandle(), link.elementHandle()]));
       assert.ok(body && brand && mark && wordmark && tagline && part && logo);
       const center = body.x + body.width / 2;
       for (const [label, box] of Object.entries({ brand, mark, wordmark, tagline, part, logo })) {
@@ -271,4 +277,43 @@ export async function assertDesktopBrowser(browser, origin) {
   } finally {
     await context.close();
   }
+}
+
+// Exercise the actual grouped destinations on both sides of the rail breakpoint.
+export async function assertHomeRows(browser, origin) {
+  const context = await browser.newContext({ viewport: desktop, serviceWorkers: "block", reducedMotion: "reduce" });
+  await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).click();
+    const menu = page.getByTestId("flash-home-menu");
+    const rows = menu.getByRole("button");
+    for (const viewport of [desktop, { width: 320, height: 640 }, { width: 390, height: 844 }, mobile]) {
+      await page.setViewportSize(viewport);
+      await page.getByTestId(viewport.width === 1280 ? "desktop-home-brand" : "mobile-home-brand").waitFor();
+      await menu.getByTestId("home-nav-icon-weekly").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await rows.count(), theoryPreview ? 9 : 8);
+      const issues = await rows.evaluateAll(nodes => nodes.flatMap(row => {
+        const bounds = row.getBoundingClientRect();
+        const icon = row.querySelector('[data-testid^="home-nav-icon-"]');
+        const stripe = [...row.children].some(child => {
+          const box = child.getBoundingClientRect();
+          return getComputedStyle(child).position === "absolute" && box.width <= 5 && box.height > 8;
+        });
+        return stripe || !icon || getComputedStyle(icon).color !== "rgb(168, 185, 196)" ||
+          getComputedStyle(row).borderLeftWidth !== "0px" || bounds.height < 44 ||
+          bounds.left < -1 || bounds.right > innerWidth + 1 || row.scrollWidth > row.clientWidth + 1
+          ? [row.getAttribute("aria-label")] : [];
+      }));
+      assert.deepEqual(issues, [], "Grouped, unstriped destinations at " + viewport.width);
+    }
+    const ekg = menu.getByRole("button", { name: "EKG-træning", exact: true });
+    await ekg.focus();
+    await page.keyboard.press("Enter");
+    await page.getByTestId("ekg-training-menu").waitFor();
+    await page.goBack();
+    await menu.waitFor();
+  } finally { await context.close(); }
 }

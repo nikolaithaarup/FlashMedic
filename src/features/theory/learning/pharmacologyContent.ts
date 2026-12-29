@@ -2,6 +2,7 @@ import { painTopics } from "./painMedicines";
 import { neuroTopics } from "./neuroMedicines";
 import { airwayTopics } from "./airwayMedicines";
 import { vascularTopics } from "./vascularMedicines";
+import { infusionTopic } from "./infusionFluids";
 import { metabolicTopics } from "./metabolicMedicines";
 import { cardiovascularPharmacologyTopics } from "./cardiovascularPharmacology";
 import type { LearningSubject, Source } from "./types";
@@ -53,7 +54,7 @@ export const pharmacologySubject: LearningSubject = {
   id: "pharmacology", title: "Farmakologi",
   description: "Følg lægemidlet gennem kroppen, forstå dets mål, og forbind virkning med sikker observation.",
   area: "Undersøgelse og behandling", illustration: "gi-liver",
-  curriculum: { subject: "Farmakologi 1–4", pages: [29, 33, 37, 40, 41], note: "Grundforløb for Elev med særskilt Paramediciner-fordybelse. Supplerer lægemiddelregning; ingen regional dosisoversigt, rammedelegation eller ordinationsret." },
+  curriculum: { subject: "Farmakologi 1–4", pages: [29, 33, 37, 40, 41], note: "Elev lærer grundprincipperne. Behandler arbejder med væskebehandling og Paramediciner med clearance. Emnerne supplerer lægemiddelregning og giver ingen behandlingsbeføjelse." },
   topics: [
     {
       id: "pharm-drug-journey", title: "Lægemidlets vej gennem kroppen",
@@ -764,5 +765,6 @@ export const pharmacologySubject: LearningSubject = {
       if (topic.id === "pharm-diabetes-medicines") return [topic, ...metabolicTopics];
       return [topic];
     }),
+    infusionTopic,
   ],
 };
