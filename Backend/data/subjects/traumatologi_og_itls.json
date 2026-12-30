@@ -4,7 +4,7 @@
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvad adskiller traumatisk hjertestop fra medicinsk hjertestop?",
-    "answer": "Traumatisk hjertestop følger oftere hurtigt blodtab, hypoksi eller obstruktiv årsag, men en medicinsk årsag kan udløse traumet eller sameksistere. Mekanismen må vurderes aktivt.",
+    "answer": "Blodtab, iltmangel og mekanisk hindring af kredsløbet er hyppige årsager efter et traume. En akut medicinsk tilstand kan dog også have udløst ulykken eller være til stede samtidig.",
     "difficulty": "medium",
     "tags": [
       "shock",
@@ -14,27 +14,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En bilist kan have mistet bevidstheden før sammenstødet. Hvis hjertestoppet kom først, kan en ensidig jagt på traumatiske årsager forsinke relevant genoplivning.",
+    "prehospitalRelevance": "Spørg et vidne, om patienten reagerede umiddelbart før ulykken. Giv tidsforløbet videre til holdet.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances in resuscitation 2025, traumatic cardiac arrest, s. 30–32",
+        "publisher": "ERC",
+        "url": "https://erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=31",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_002",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvilke reversible årsager prioriteres ved traumatisk hjertestop?",
-    "answer": "Katastrofal blødning/hypovolæmi, utilstrækkelig iltning eller luftvej, trykpneumothorax og tamponade er centrale. Andre årsager og lokale algoritmer kan ændre prioriteringen.",
+    "answer": "Søg især efter stort blodtab med hypovolæmi, hypoksi, trykpneumothorax og hjertetamponade. Prioritér indsatsen efter patientens fund og gældende algoritme.",
     "difficulty": "medium",
     "tags": [
       "årsag",
@@ -44,27 +49,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et blodtab og et overtryk i brystkassen kan begge reducere hjertets fyldning. En blokeret luftvej kan samtidig afskære ilttilførslen.",
+    "prehospitalRelevance": "Fordel eftersøgningen af blødning, iltningssvigt og mulige hindringer for blodets tilbageløb mellem hjælperne.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_003",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvorfor er traditionel HLR ofte ineffektiv ved traumatisk hjertestop?",
-    "answer": "Kompressioner kan have begrænset effekt ved tomt kredsløb eller mekanisk obstruktion, men må ikke afvises generelt. Reversible årsager behandles straks og parallelt efter algoritmen.",
+    "question": "Hvorfor kan hjertemassage alene have begrænset effekt ved traumatisk hjertestop?",
+    "answer": "Ved stort blodtab eller hindret fyldning af hjertet kan kompressioner alene give ringe blodflow. HLR indgår i indsatsen, mens holdet straks håndterer de reversible årsager efter algoritmen.",
     "difficulty": "hard",
     "tags": [
       "HLR",
@@ -74,27 +78,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et underfyldt hjerte har kun lidt blod at pumpe videre ved hver kompression. Ved tamponade hindrer trykket omkring hjertet, at det fyldes igen mellem kompressionerne.",
+    "prehospitalRelevance": "Koordinér HLR og behandling af de reversible årsager, så kompressioner ikke forsinker den tidskritiske årsagsbehandling.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Pre-hospital management of traumatic cardiac arrest, 2024 position statement",
+        "publisher": "Faculty of Prehospital Care, RCSEd",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11686978/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_004",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvordan genkendes traumatisk hjertestop klinisk?",
-    "answer": "Manglende respons og normal vejrtrækning/livstegn efter traume udløser hurtig vurdering og algoritme. Puls kan være vanskelig at mærke ved svært shock og må ikke skabe lang forsinkelse.",
+    "answer": "Mistænk straks hjertestop ved bevidstløshed uden normal vejrtrækning efter et traume. Gisp tæller ikke som normal vejrtrækning. Følg den relevante genoplivningsalgoritme.",
     "difficulty": "easy",
     "tags": [
       "hjertestop"
@@ -103,27 +112,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Gisp kan forekomme efter et hjertestop. De kan ligne enkelte vejrtrækninger uden at sikre tilstrækkelig ventilation. Svær kredsløbspåvirkning kan samtidig gøre pulsen svær at føle.",
+    "prehospitalRelevance": "Beskriv bevidsthed, vejrtrækning og øvrige livstegn tydeligt. Undgå at bruge lang tid på en usikker pulsvurdering.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/2-ALS-Algorithm_A_DA_V1.0-2.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_005",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvad er primær behandling ved traumestop?",
-    "answer": "Kontrollér katastrofal blødning, optimér iltning/ventilation og behandl trykpneumothorax og tamponade efter kompetence og algoritme, samtidig med de relevante genoplivningstiltag.",
+    "question": "Hvad prioriterer holdet ved traumatisk hjertestop hos en voksen?",
+    "answer": "Tidskritiske reversible årsager prioriteres efter de kliniske fund. Holdet arbejder parallelt med blødningskontrol, luftvej og iltning samt vurdering af trykpneumothorax og tamponade efter kompetence og gældende algoritme.",
     "difficulty": "medium",
     "tags": [
       "behandling",
@@ -133,27 +147,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Blødning, iltmangel og mekanisk hindring af kredsløbet kræver forskellige indsatser. Venter alle på, at ét trin bliver afsluttet, kan en anden årsag stå ubehandlet.",
+    "prehospitalRelevance": "Meld den mest akutte trussel, fordel holdets opgaver og tilkald de nødvendige kompetencer tidligt.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances in resuscitation 2025, traumatic cardiac arrest, s. 30–32",
+        "publisher": "ERC",
+        "url": "https://erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=31",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_006",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvornår skal du overveje at afstå fra HLR ved traumatisk hjertestop?",
-    "answer": "Afståelse eller ophør følger sikre dødstegn, skader uforenelige med liv, hændelsesforløb, fysiologi, ressourcer og gældende lov og instruks. Fravær af spontane tegn alene er utilstrækkeligt.",
+    "question": "Hvordan håndteres tvivl om at starte genoplivning efter et traume i Danmark?",
+    "answer": "Udgangspunktet er at starte genoplivning. En undtagelse kræver et gyldigt grundlag efter den danske vejledning, fx at døden åbenbart er indtrådt. Skademekanismen alene er utilstrækkelig.",
     "difficulty": "medium",
     "tags": [
       "termination",
@@ -163,27 +182,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Manglende puls og vejrtrækning kan være tegn på et genoplivningskrævende hjertestop. De udgør ikke i sig selv dokumentation for, at døden er uafvendelig.",
+    "prehospitalRelevance": "Ved tvivl påbegyndes genoplivning, mens holdet afklarer omstændighederne og søger lægefaglig bistand.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Vejledning nr. 9921 om genoplivning og fravalg af genoplivningsforsøg, afsnit 2–3",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://www.retsinformation.dk/eli/retsinfo/2024/9921/pdf#page=5",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Fravalg af genoplivning, de seks undtagelser",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/aktuelle-indsatser/fravalg-af-genoplivning",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_007",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvad er tegn på inkompatible skader ved traume?",
-    "answer": "Dekapitation, forrådnelse, rigor mortis eller destruktion uforenelig med liv er eksempler. Formulering og beslutning følger lov og lokal instruks; synlig hjernesubstans er ikke alene en universel regel.",
+    "question": "Hvad menes med en skade, der åbenlyst er uforenelig med fortsat liv?",
+    "answer": "Det er en skade, hvor det er åbenbart, at døden er indtrådt. Den danske vejledning nævner fx knusning af kraniet. Et alvorligt hovedtraume eller fravær af reaktion er ikke i sig selv tilstrækkeligt.",
     "difficulty": "easy",
     "tags": [
       "termination"
@@ -192,27 +216,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Vejledningen skelner mellem åbenlyst dødelige skader og andre tegn på død. Omfattende forrådnelse er et andet eksempel på åbenbar død, men er ingen traumatisk skade.",
+    "prehospitalRelevance": "Skeln mellem det observerede fund og beslutningen om genoplivning. Ved tvivl startes genoplivning og læge inddrages.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Vejledning nr. 9921 om genoplivning og fravalg af genoplivningsforsøg, afsnit 2–3",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://www.retsinformation.dk/eli/retsinfo/2024/9921/pdf#page=5",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_008",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvordan adskiller beslutning om termination sig fra medicinsk hjertestop?",
-    "answer": "Traumatisk hjertestop kræver hurtig årsagsbehandling, og prognosen afhænger af mekanisme, tidsforløb og tilgængelige interventioner. En fast 30-minuttersregel gælder ikke, men ophør er stadig en formel beslutning.",
+    "question": "Hvorfor kan et fast antal minutter ikke alene afgøre, om genoplivning efter et traume skal indstilles?",
+    "answer": "En beslutning om ophør kræver vurdering af blandt andet forløb, reversible årsager og respons. Følg dansk vejledning om genoplivning og den lokale instruks. Der gælder ingen universel 30-minuttersgrænse.",
     "difficulty": "hard",
     "tags": [
       "termination",
@@ -222,27 +245,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Samme varighed af HLR kan dække over vidt forskellige forløb. En reversibel årsag kan lige være erkendt hos den ene patient og allerede håndteret hos den anden.",
+    "prehospitalRelevance": "Videregiv tidslinjen, første rytme, tegn på liv, mulige årsager og respons til den læge, der tager stilling.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Vejledning nr. 9921 om genoplivning og fravalg af genoplivningsforsøg, afsnit 2–3",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://www.retsinformation.dk/eli/retsinfo/2024/9921/pdf#page=5",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_009",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvad samler HOTT-princippet ved traumatisk hjertestop?",
-    "answer": "Hypovolæmi, oxygenation, tension pneumothorax og tamponade er en huskestruktur for tidskritiske reversible årsager; akronym og rækkefølge skal følge den lokale algoritme.",
+    "answer": "HOTT er en engelsk huskeregel for hypovolæmi, utilstrækkelig iltning (oxygenation), trykpneumothorax (tension pneumothorax) og tamponade. Prioriteten afgøres af situationen.",
     "difficulty": "medium",
     "tags": [
       "HOT-H",
@@ -252,27 +280,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved trykpneumothorax ligger det skadelige tryk i pleurahulen. Ved tamponade ligger det i hjertesækken. Begge kan hæmme fyldningen af hjertet.",
+    "prehospitalRelevance": "Brug HOTT til at kontrollere, om holdet har overvejet alle fire årsager, også når én årsag er tydelig.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Pre-hospital management of traumatic cardiac arrest, 2024 position statement",
+        "publisher": "Faculty of Prehospital Care, RCSEd",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11686978/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_010",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvorfor gives adrenalin ikke rutinemæssigt ved traumatisk hjertestop?",
-    "answer": "Evidensen og fysiologien adskiller sig fra medicinsk hjertestop, især ved hypovolæmi. Adrenalin og timing anvendes kun efter gældende traumatisk-hjertestop-algoritme; årsagsbehandling må ikke forsinkes.",
+    "question": "Hvilken rolle har adrenalin ved traumatisk hjertestop?",
+    "answer": "Årsagen til hjertestoppet har afgørende betydning. Dokumentationen for adrenalin ved traumatisk hjertestop er usikker. Medicin følger gældende algoritme og ordination og må ikke forsinke årsagsbehandlingen.",
     "difficulty": "hard",
     "tags": [
       "adrenalin",
@@ -282,27 +315,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En karkontraktion kan ikke erstatte tabt blod eller fjerne et tryk, der hindrer hjertets fyldning. ERC 2025 beskriver fortsat usikkerhed om effekten af vasopressorer ved traumatisk hjertestop.",
+    "prehospitalRelevance": "Afklar med den genoplivningsansvarlige, om et primært medicinsk hjertestop kan være gået forud for traumet.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Special circumstances in resuscitation 2025, traumatic cardiac arrest, s. 30–32",
+        "publisher": "ERC",
+        "url": "https://erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=31",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_011",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvilke invasive thoraxprocedurer kan være relevante ved traumatisk hjertestop?",
-    "answer": "Bilateral thoraxdekompression og i udvalgte penetrerende tilfælde resuscitativ thorakotomi kan være relevante for særligt kompetent team. 'Thoraxlempning' er ikke en fagterm.",
+    "answer": "Ved traumatisk hjertestop kan bilateral thoraxdekompression indgå i algoritmen. Ved udvalgte skader kan et specialiseret hold overveje genoplivende thorakotomi. Begge indgreb kræver særlige kompetencer og rammer.",
     "difficulty": "hard",
     "tags": [
       "thorakotomi",
@@ -312,27 +350,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Thoraxdekompression retter sig mod overtryk i pleurahulen. Ved en blødning i hjertesækken kan aflastning af pleurahulen alene ikke frigøre hjertet.",
+    "prehospitalRelevance": "Meld, om traumet var stumpt eller penetrerende, hvor skaden sidder, og hvornår livstegn sidst blev observeret.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances in resuscitation 2025, traumatic cardiac arrest, s. 30–32",
+        "publisher": "ERC",
+        "url": "https://erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=31",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_012",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvad betyder “treat first what kills first” ved traumatisk hjertestop?",
-    "answer": "Den umiddelbart dødelige mekanisme behandles uden at vente på en fuld undersøgelse. Det betyder parallel prioritering, ikke at HLR eller sikkerhed automatisk udskydes.",
+    "answer": "Håndtér den mest akutte livstrussel uden at vente på en fuldstændig undersøgelse. Koordinér parallelle indsatser, herunder HLR, og sørg for sikkerheden på stedet.",
     "difficulty": "medium",
     "tags": [
       "prioritet"
@@ -341,27 +384,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et lår kan bløde livstruende, selv om patienten også har en iøjnefaldende ansigtsskade. Den synligste skade er ikke nødvendigvis den, der hurtigst truer livet.",
+    "prehospitalRelevance": "Sig højt, hvad der kræver handling med det samme, og hvilke opgaver en makker kan løse samtidig.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_013",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvilke rytmer ses hyppigst ved traumatisk hjertestop?",
-    "answer": "PEA og asystoli er almindelige, men VF/VT kan forekomme ved samtidig medicinsk årsag, elektrisk skade eller tidlig hypoksi. Rytmen ændrer ikke behovet for årsagsvurdering.",
+    "answer": "Ikke-stødbare rytmer som pulsløs elektrisk aktivitet (PEA) og asystoli er almindelige. Ventrikelflimren og pulsløs ventrikulær takykardi kan også forekomme.",
     "difficulty": "medium",
     "tags": [
       "rytme",
@@ -371,27 +419,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved pulsløs elektrisk aktivitet kan monitoren vise organiserede komplekser, selv om hjertet er for dårligt fyldt til at skabe mærkbar puls. Danske registerdata beskriver også patienter med stødbar første rytme.",
+    "prehospitalRelevance": "Overlevér både den registrerede rytme og fundene hos patienten. En stødbar rytme kan give anledning til at genoverveje det udløsende forløb.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatic cardiac arrest – a nationwide Danish study, 2016–2021",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/37340347/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Pre-hospital management of traumatic cardiac arrest, 2024 position statement",
+        "publisher": "Faculty of Prehospital Care, RCSEd",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11686978/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumatic cardiac arrest, a narrative review",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10816125/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_014",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvornår skal der udføres bilateral thoraxdekompression ved traumestop?",
-    "answer": "Bilateral dekompression kan indgå tidligt ved traumatisk hjertestop med mulig thoraxårsag efter den aktuelle algoritme, kompetence og teknik. 'Enhver mistanke' er for uspecifikt som selvstændig indikation.",
+    "question": "Hvilken plads har bilateral thoraxdekompression i algoritmen for traumatisk hjertestop hos voksne?",
+    "answer": "Dansk Råd for Genoplivning medtager bilateral thoraxdekompression blandt de akutte indsatser mod reversible årsager. Den kliniske prioritet, tilgængelige ekspertise og gældende instruks er afgørende.",
     "difficulty": "hard",
     "tags": [
       "thoraxlempning",
@@ -401,27 +460,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Overtryk i pleurahulen kan hurtigt hindre blodets tilbageløb til hjertet. Ved hjertestop er det vanskeligt at afgøre, hvilken side der er ramt, og begge sider kan være påvirket.",
+    "prehospitalRelevance": "Skeln mellem algoritmen ved traumestop og vurderingen af en patient med bevaret kredsløb. Indgrebet kræver det rette team.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances in resuscitation 2025, traumatic cardiac arrest, s. 30–32",
+        "publisher": "ERC",
+        "url": "https://erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=31",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_015",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvorfor er massiv ekstern blødning første prioritet ved traumestop?",
-    "answer": "Ukontrolleret blødning fjerner cirkulerende volumen og skal standses straks. Effektiv perfusion kræver både volumen, flow og afhjælpning af andre reversible årsager.",
+    "question": "Hvorfor kræver massiv ydre blødning øjeblikkelig kontrol ved traumatisk hjertestop?",
+    "answer": "Ukontrolleret blødning reducerer hurtigt det cirkulerende blodvolumen. Kredsløbet kan ikke genoprettes effektivt, hvis blodet fortsat strømmer ud.",
     "difficulty": "medium",
     "tags": [
       "blødning",
@@ -431,27 +495,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved fortsat blødning falder både fyldningen af hjertet og blodets evne til at transportere ilt. Tilført volumen kan også gå tabt, mens blødningskilden står åben.",
+    "prehospitalRelevance": "Kontrollér ved hver flytning, om blødningen igen er tiltaget, og videregiv tidspunkt og effekt af indsatsen.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_016",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Kan pupilstørrelse afgøre prognosen ved traumatisk hjertestop?",
-    "answer": "Nej. Pupiller påvirkes af hypoksi, lægemidler, lys, øjenskade og neurologisk skade og må ikke alene bruges til at afstå eller ophøre.",
+    "answer": "Nej. Pupilfund kan være påvirket af blandt andet øjenskade, lægemidler og hjerneskade. De kan ikke alene afgøre, om genoplivning skal startes eller indstilles.",
     "difficulty": "easy",
     "tags": [
       "pupil",
@@ -461,27 +530,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En skade på selve øjet kan ændre pupillens udseende og reaktion. En enkelt måling siger heller ikke, om kredsløbssvigt og iltmangel kan vendes.",
+    "prehospitalRelevance": "Beskriv størrelse, sideforskel, lysreaktion og tegn på øjenskade hver for sig. Ved tvivl om genoplivning følges den danske vejledning.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Vejledning nr. 9921 om genoplivning og fravalg af genoplivningsforsøg, afsnit 2–3",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://www.retsinformation.dk/eli/retsinfo/2024/9921/pdf#page=5",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_017",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvad betyder REBOA, og hvornår bruges det?",
-    "answer": "Resuscitative Endovascular Balloon Occlusion of the Aorta: midlertidig aortaokklusion ved udvalgt ikke-komprimerbar blødning. Det er en specialprocedure med zone-, iskæmi- og kompetencerisici, ikke en generel lægeholdsprocedure.",
+    "question": "Hvad betyder REBOA, og hvorfor er anvendelsen ved traumatisk hjertestop omdiskuteret?",
+    "answer": "Resuscitative Endovascular Balloon Occlusion of the Aorta er midlertidig lukning af aorta med en ballon. Metoden er undersøgt ved ukontrollabel blødning under mellemgulvet. ERC 2025 anbefaler ikke brug af REBOA uden for kliniske forsøg.",
     "difficulty": "hard",
     "tags": [
       "REBOA",
@@ -491,27 +565,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En ballon i aorta kan midlertidigt begrænse blodtabet neden for ballonen. Samtidig falder blodforsyningen til vævet neden for aflukningen. En eventuel gevinst afhænger derfor af hurtig adgang til endelig blødningskontrol.",
+    "prehospitalRelevance": "Skeln mellem en midlertidig bro til kirurgi og selve standsningen af blødningen. REBOA indgår ikke som almindelig præhospital indsats.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Special circumstances in resuscitation 2025, traumatic cardiac arrest, s. 30–32",
+        "publisher": "ERC",
+        "url": "https://erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf#page=31",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_018",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
     "question": "Hvorfor er det vigtigt at beskytte mod hypotermi ved traumestop?",
-    "answer": "Nedkøling hæmmer koagulation og kan forværre blødning og fysiologisk svigt. Aktiv forebyggelse starter tidligt, men hypotermi er også et miljø- og eksponeringsproblem.",
+    "answer": "Nedkøling hæmmer koagulationen, hvilket kan øge blodtabet og forværre kredsløbssvigtet. Begræns derfor varmetab tidligt i forløbet.",
     "difficulty": "medium",
     "tags": [
       "hypotermi",
@@ -521,27 +594,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Afkøling reducerer blodpladernes funktion og hæmmer de enzymreaktioner, som får blodet til at størkne. Patienten kan dermed miste mere blod, selv efter at en blødningskilde er fundet.",
+    "prehospitalRelevance": "Dæk patienten til igen efter inspektion, og vær opmærksom på varmetab til et koldt underlag under de øvrige indsatser.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_019",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvad indgår i 'traumetriaden’ (lethal triad)?",
-    "answer": "Hypotermi, acidose og koagulopati kaldes den klassiske 'dødelige triade'. Moderne traumepleje beskriver også hypocalcæmi som en vigtig del af den onde cirkel.",
+    "question": "Hvilke tre tilstande indgår i den klassiske dødelige triade ved traume?",
+    "answer": "Hypotermi, acidose og koagulopati. Hypokalcæmi kan forværre forløbet, men indgår ikke blandt de tre klassiske led.",
     "difficulty": "medium",
     "tags": [
       "triade",
@@ -551,27 +629,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Blodtab kan mindske blodforsyningen til vævene og bidrage til acidose. Acidose og kulde hæmmer koagulationen, så blodtabet tiltager. Ioniseret calcium har også betydning for koagulationen.",
+    "prehospitalRelevance": "Forklar, hvorfor kontrol af blødning, beskyttelse mod afkøling og vurdering af perfusion hænger sammen hos den samme patient.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_020",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjertestop",
-    "question": "Hvad er paramedicinerens primære mål ved traumatisk hjertestop?",
-    "answer": "Identificere og behandle reversible årsager (HOT-H), stabilisere ABC og prioritere hurtig læge/traumecenter.",
+    "question": "Hvad skal ambulanceholdet koordinere ved traumatisk hjertestop?",
+    "answer": "Identificér og håndtér reversible årsager efter kompetence og instruks. Tilkald relevant hjælp tidligt, og afklar transport til et behandlingssted med de nødvendige muligheder.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -581,20 +658,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjertestop.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Tempoet på skadestedet har kun værdi, hvis de tidskritiske indsatser bliver udført, og patienten kan nå frem til den nødvendige behandling. En indre blødning kan fx kræve kirurgi.",
+    "prehospitalRelevance": "Overlevér hvilke HOTT-årsager der er mistænkt, hvilke tiltag der er i gang, og hvilken hjælp der mangler.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Traumatisk hjertestop hos voksne, algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning og ERC",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/11/8-Traumatic-cardiac-arrest_A_DA_V1.0.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "tbi_001",
@@ -790,8 +872,8 @@
     "id": "tbi_007",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjerneskade og neurologi",
-    "question": "Hvorfor skal man undgå hyperventilation hos TBI-patienter, medmindre der er tegn på herniering?",
-    "answer": "Lav PaCO₂ giver cerebral vasokonstriktion og kan reducere blodflow. Ventilation målrettes efter gældende TBI-instruks; kortvarig ændring kan være en nødløsning ved klinisk herniering, ikke rutine.",
+    "question": "Hvorfor undgås rutinemæssig hyperventilation ved traumatisk hjerneskade (TBI)?",
+    "answer": "Lav PaCO₂ kan nedsætte hjernens blodforsyning. Kun i særlige situationer med tegn på truende herniering kan en kortvarig ændring komme på tale efter gældende instruks.",
     "difficulty": "hard",
     "tags": [
       "hyperventilation",
@@ -801,20 +883,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjerneskade-og-neurologi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved lavt CO₂-tryk trækker hjernens kar sig sammen. Det kan sænke trykket i kraniet, men også mindske ilttilførslen til allerede truet hjernevæv.",
+    "prehospitalRelevance": "Følg kapnografien ved assisteret ventilation. Faldende bevidsthed og ny pupilforskel kræver hurtig revurdering efter hovedtraumeinstruksen.",
     "references": [
       {
-        "title": "Head injury: assessment and early management (NG232)",
-        "publisher": "NICE",
-        "editionOrDate": "2023",
-        "url": "https://www.nice.org.uk/guidance/ng232",
-        "accessedAt": "2026-07-13"
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hovedtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/hovedtraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "tbi_008",
@@ -1021,7 +1108,7 @@
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjerneskade og neurologi",
     "question": "Hvad er hovedformålet med præhospital behandling af TBI?",
-    "answer": "At reducere sekundær skade ved at forebygge hypoksi, hypotension, unødig hypo-/hyperventilation og temperaturproblemer samt sikre korrekt visitation.",
+    "answer": "At begrænse sekundær hjerneskade ved at forebygge iltmangel og hypotension, sikre hensigtsmæssig ventilation, undgå store temperaturafvigelser og prioritere korrekt visitation.",
     "difficulty": "medium",
     "tags": [
       "behandling",
@@ -1031,20 +1118,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjerneskade-og-neurologi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Den primære vævsskade sker ved slaget. Efterfølgende kan iltmangel eller faldende blodtryk skade hjernevæv, som ellers kunne have overlevet.",
+    "prehospitalRelevance": "Sammenlign iltmætning og blodtryk før og efter flytning. Giv også korte episoder med lave værdier videre.",
     "references": [
       {
-        "title": "Head injury: assessment and early management (NG232)",
-        "publisher": "NICE",
-        "editionOrDate": "2023",
-        "url": "https://www.nice.org.uk/guidance/ng232",
-        "accessedAt": "2026-07-13"
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hovedtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/hovedtraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "tbi_015",
@@ -1150,8 +1242,8 @@
     "id": "tbi_018",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjerneskade og neurologi",
-    "question": "Hvorfor skal TBI-patienter holdes normoventilerede?",
-    "answer": "Både hypo- og hyperkapni kan skade cerebral fysiologi. Ventilation styres med relevant monitorering og mål efter gældende hovedtraumeinstruks, ikke ud fra respirationsfrekvens alene.",
+    "question": "Hvorfor tilstræbes normalt CO₂-niveau ved traumatisk hjerneskade?",
+    "answer": "Både for højt og for lavt CO₂-tryk kan forværre hjernens tilstand. Ventilationen styres med relevant monitorering efter gældende hovedtraumeinstruks.",
     "difficulty": "hard",
     "tags": [
       "TBI",
@@ -1161,20 +1253,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjerneskade-og-neurologi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "For lidt ventilation kan øge PaCO₂, udvide hjernens kar og hæve det intrakranielle tryk. For kraftig ventilation kan omvendt mindske hjernens gennemblødning.",
+    "prehospitalRelevance": "To patienter kan have samme respirationsfrekvens og meget forskellig respirationsdybde. Vurdér begge dele sammen med EtCO₂, når det er tilgængeligt.",
     "references": [
       {
-        "title": "Head injury: assessment and early management (NG232)",
-        "publisher": "NICE",
-        "editionOrDate": "2023",
-        "url": "https://www.nice.org.uk/guidance/ng232",
-        "accessedAt": "2026-07-13"
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "tbi_019",
@@ -1210,8 +1301,8 @@
     "id": "tbi_020",
     "subject": "Traumatologi og ITLS",
     "topic": "Traumatisk hjerneskade og neurologi",
-    "question": "Hvad er paramedicinerens primære mål ved TBI?",
-    "answer": "Forebyg hypoksi og hypotension, følg neurologiske delscorer og pupiller, undgå unødig forsinkelse og visitér efter gældende traume-/neurokirurgisk instruks.",
+    "question": "Hvad skal ambulanceholdet prioritere under transport af en patient med traumatisk hjerneskade?",
+    "answer": "Forebyg hypoksi og hypotension, følg neurologiske delscorer og pupiller, undgå unødig forsinkelse og følg gældende visitationskriterier for hovedtraumer.",
     "difficulty": "easy",
     "tags": [
       "TBI",
@@ -1221,27 +1312,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.traumatisk-hjerneskade-og-neurologi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et fald i den motoriske del af GCS kan overses, hvis en anden delscore samtidig stiger. Pupiller og delscorer med klokkeslæt gør udviklingen tydeligere.",
+    "prehospitalRelevance": "Overlevér øjenåbning, verbalt og motorisk svar samt eventuelle forhold, der begrænser undersøgelsen, fx intubation.",
     "references": [
       {
-        "title": "Head injury: assessment and early management (NG232)",
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2023",
-        "url": "https://www.nice.org.uk/guidance/ng232",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_001",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvad er hovedformålet med ITLS Primary Survey?",
-    "answer": "At finde og behandle umiddelbart livstruende problemer i en prioriteret rækkefølge, ofte <C>ABCDE, og hurtigt afgøre transportbehov. Den præcise ITLS-version og lokale algoritme skal angives.",
+    "answer": "At opdage og håndtere umiddelbare livstrusler og hurtigt vurdere transportbehovet. I første udgave af ITLS Course Manual for Emergency Care Providers bruges CABC med livstruende blødning først.",
     "difficulty": "easy",
     "tags": [
       "ITLS",
@@ -1251,27 +1347,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et komplet overblik over alle skader kan vente. En stor ydre blødning eller blokeret luftvej kan på få minutter gøre en ellers behandlingsbar skade dødelig.",
+    "prehospitalRelevance": "Fortæl efter den første gennemgang, hvad der truer patienten, hvad holdet har gjort, og om noget hindrer afgang.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_002",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvad betyder 'Life before limb' i traumevurdering?",
-    "answer": "Livstruende tilstande skal behandles før større men ikke-dødelige skader som frakturer.",
+    "answer": "Prioritér det, der truer livet, før det, der alene truer en arm eller et ben. En katastrofal blødning fra en ekstremitet kræver straks handling.",
     "difficulty": "medium",
     "tags": [
       "prioritering",
@@ -1281,27 +1382,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et åbent benbrud tiltrækker opmærksomhed, mens en tiltagende luftvejsobstruktion kan være mindre synlig. En ekstremitetsskade med massiv blødning er dog selv en livstrussel.",
+    "prehospitalRelevance": "Skeln mellem akut blødningskontrol og den efterfølgende behandling af selve bruddet.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Stort traume, akutbehandling på sygehus",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/stort-traume-akutbeh-paa-sygehus/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_003",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvornår begrænses spinal bevægelse efter traume?",
-    "answer": "Efter en klinisk risikovurdering af mekanisme, smerte, neurologi, pålidelighed og øvrige skader. Rutinemæssig fuld immobilisering alene på baggrund af 'høj energi' er ikke tilstrækkelig.",
+    "question": "Hvad afgør behovet for spinal stabilisering hos voksne efter stumpt traume?",
+    "answer": "Vurdér først ABC og bevidsthed, dernæst relevante kliniske fund efter gældende instruks. Høj energi alene afgør ikke behovet for fuld immobilisering.",
     "difficulty": "easy",
     "tags": [
       "C-spine",
@@ -1311,27 +1417,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Hos en stabil, vågen voksen med GCS 15 efter et stumpt traume er knogleømhed i rygsøjlens midtlinje og neurologiske udfald centrale fund i den danske retningslinje.",
+    "prehospitalRelevance": "Beskriv undersøgelsens pålidelighed, ømhed og eventuelle udfald. Ved ustabil ABC må stabilisering af rygsøjlen ikke forsinke livreddende indsatser.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Spinal stabilisering af voksne traumepatienter, national klinisk retningslinje, afsnit 7",
+        "publisher": "Nationalt akutkirurgisk tværfagligt forum",
+        "url": "https://www.sst.dk/media/anldheui/p2-puljenkr-for-spinal-stabilisering-af-voksne-traumepatienter.pdf?hash=F6E0FFAD5C25C5B9535C1B6B24DB0ACA&sc_lang=da#page=25",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_004",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvad er tegn på truet luftvej (Airway A)?",
-    "answer": "Snorkende vejrtrækning, gurgling, stridor, hæshed eller manglende tale.",
+    "answer": "Snorken, gurglende lyde, stridor, hæshed eller manglende evne til at tale kan være advarselstegn.",
     "difficulty": "medium",
     "tags": [
       "airway",
@@ -1341,27 +1446,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Snorken kan skyldes blødt væv, som spærrer svælget. En gurglende lyd tyder på væske, mens stridor tyder på en forsnævring i de øvre luftveje.",
+    "prehospitalRelevance": "Lyt igen efter en luftvejsindsats. Bliver det stille, skal du kontrollere, at der faktisk passerer luft.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Stort traume, akutbehandling på sygehus",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/stort-traume-akutbeh-paa-sygehus/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_005",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvorfor må head tilt-chin lift ikke bruges ved traume?",
-    "answer": "Ved mulig cervikal skade bruges initialt kæbeløft og manuel stabilisering, men en truet luftvej har prioritet. Head tilt kan blive nødvendigt, hvis luftvejen ellers ikke kan åbnes.",
+    "question": "Hvordan åbnes luftvejen hos en bevidstløs voksen med mulig nakkeskade?",
+    "answer": "Trænet personale forsøger først kæbeløft uden at bøje hovedet bagover. Hvis luftvejen fortsat er lukket trods relevante tiltag, har åbning af luftvejen prioritet, også hvis hovedkip med hageløft bliver nødvendigt.",
     "difficulty": "hard",
     "tags": [
       "airway",
@@ -1371,27 +1481,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Kæbeløft kan føre tungen frem med mindre bevægelse i nakken. Hvis der stadig ikke kommer luft igennem, er iltmangel en umiddelbar trussel.",
+    "prehospitalRelevance": "Vurdér luftpassage og brystkassens bevægelse efter hvert forsøg. Få om muligt en makker til at støtte hovedet.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Adult Basic Life Support 2025, opening the airway in adults with head and neck trauma",
+        "publisher": "American Heart Association",
+        "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001369",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Spinal stabilisering af voksne traumepatienter, national klinisk retningslinje, afsnit 7",
+        "publisher": "Nationalt akutkirurgisk tværfagligt forum",
+        "url": "https://www.sst.dk/media/anldheui/p2-puljenkr-for-spinal-stabilisering-af-voksne-traumepatienter.pdf?hash=F6E0FFAD5C25C5B9535C1B6B24DB0ACA&sc_lang=da#page=25",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_006",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvilke umiddelbart livstruende thoraxproblemer søges i primary survey?",
-    "answer": "Trykpneumothorax, åben pneumothorax, massiv hæmothorax, tamponade og alvorlig ventilationssvigt fra thoraxskade; terminologi og liste varierer mellem traumesystemer.",
+    "answer": "Blandt de vigtigste er trykpneumothorax, åben pneumothorax, massiv hæmothorax, hjertetamponade og alvorligt ventilationssvigt efter skade på brystvæg eller lunger.",
     "difficulty": "medium",
     "tags": [
       "thorax",
@@ -1401,27 +1516,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En thoraxskade kan hindre både lungens udfoldelse og hjertets fyldning. En stor hæmothorax kan samtidig give betydeligt blodtab.",
+    "prehospitalRelevance": "Sammenhold brystkassens bevægelse og respirationslyde med tegn på shock. En vurdering af B alene kan overse kredsløbssvigt.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoracic trauma WSES-AAST guidelines, 2025",
+        "publisher": "World Journal of Emergency Surgery",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12522690/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_007",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvordan kan tension pneumothorax erkendes præhospitalt?",
-    "answer": "Akut respirations- og kredsløbspåvirkning med ensidigt reducerede respirationslyde kan støtte mistanken. Halsvenestase og tracheadeviation kan mangle, især ved blødning eller sen fase.",
+    "question": "Hvilke fund efter et thoraxtraume giver mistanke om trykpneumothorax?",
+    "answer": "Tiltagende respirationsbesvær eller kredsløbspåvirkning sammen med ensidigt svækkede respirationslyde. Halsvenestase og trakealforskydning kan mangle.",
     "difficulty": "hard",
     "tags": [
       "tension ptx",
@@ -1431,27 +1551,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Stigende tryk i pleurahulen kan sammenpresse lungen og mindske det venøse tilbageløb. Samtidigt blodtab kan gøre halsvenestase mindre tydelig.",
+    "prehospitalRelevance": "Meld straks en kombination af asymmetriske respirationslyde og tiltagende kredsløbssvigt. Vent ikke på synlig forskydning af luftrøret.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Trykpneumothorax",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/tilstande-og-sygdomme/traumatologi/trykpneumothorax/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoracic trauma WSES-AAST guidelines, 2025",
+        "publisher": "World Journal of Emergency Surgery",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12522690/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_008",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvad kendetegner flail chest (thoraxinstabilitet)?",
-    "answer": "Et ustabilt brystvægssegment efter flere ribbensbrud kan bevæge paradoksalt, men tydelig paradoksbevægelse kan mangle. Den underliggende lungekontusion er ofte vigtigere for gasudvekslingen.",
+    "question": "Hvad kendetegner et ustabilt brystvægssegment (flail chest)?",
+    "answer": "Et segment af brystvæggen kan efter flere ribbensbrud bevæge sig modsat resten af brystkassen. Bevægelsen kan være svær at se, og en underliggende lungekontusion kan bidrage væsentligt til iltmangel.",
     "difficulty": "hard",
     "tags": [
       "flail chest",
@@ -1461,27 +1586,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved spontan indånding kan det løse segment trækkes indad, mens resten af brystkassen udvides. Smerter og overfladisk respiration kan sløre bevægelsen.",
+    "prehospitalRelevance": "Vurdér også respirationsarbejde og iltmætning over tid. En lungekontusion kan forringe iltningen uden tydelig paradoksbevægelse.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Flail chest",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/flail-chest",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_009",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvordan ser en åben pneumothorax ud præhospitalt?",
-    "answer": "Et penetrerende brystvægssår kan kommunikere med pleura og give luftbevægelse, blod eller bobler, men den klassiske sugende lyd kan mangle.",
+    "answer": "Et sår gennem brystvæggen ind til pleurahulen kan give synlig luftbevægelse eller bobler i blodet. Den klassiske sugende lyd kan mangle.",
     "difficulty": "hard",
     "tags": [
       "åben ptx",
@@ -1491,27 +1621,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Når brystvæggen er åben ind til pleurahulen, kan luft trækkes gennem såret under indånding. Sårets størrelse har betydning for, hvor meget ventilationen forstyrres.",
+    "prehospitalRelevance": "Undersøg også brystkassens bagside, når det er forsvarligt. Følg respiration og kredsløb for tegn på ny trykpåvirkning.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Open pneumothorax",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/open-pneumothorax?media=print",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_010",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvorfor er massiv ekstern blødning rangeret som C-0 i ITLS?",
-    "answer": "Katastrofal ydre blødning kan kræve kontrol før luftvej, fordi den kan være umiddelbart fatal. Om betegnelsen er <C>, X eller C0 afhænger af den anvendte algoritme.",
+    "question": "Hvad betyder det første C i ITLS-kursusmanualens CABC, og hvorfor kommer det først?",
+    "answer": "Det står for kontrol af livstruende blødning. Uden hurtig kontrol kan patienten forbløde, mens resten af undersøgelsen pågår.",
     "difficulty": "medium",
     "tags": [
       "blødning",
@@ -1521,27 +1656,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Blodtab reducerer både det volumen, hjertet kan pumpe videre, og mængden af hæmoglobin, der kan bære ilt. Fri luftvej alene kan derfor ikke sikre vævenes iltforsyning.",
+    "prehospitalRelevance": "Skeln i øvelsen mellem livstruende ydre blødning og et mindre sår, som kan vente til senere.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_011",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvad betyder tidskritisk transport i traume?",
-    "answer": "At undersøgelser og interventioner på stedet begrænses til det, der er nødvendigt for sikker transport og umiddelbar overlevelse, mens behandling fortsætter undervejs.",
+    "question": "Hvad betyder tidskritisk transport ved traume?",
+    "answer": "Begræns indsatsen på stedet til det nødvendige for patientens overlevelse og sikker transport. Fortsæt behandling og observation undervejs.",
     "difficulty": "easy",
     "tags": [
       "transport",
@@ -1551,27 +1691,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En indre blødning kan kræve kirurgi. En ekstra undersøgelse på stedet koster tid uden nødvendigvis at ændre den umiddelbare indsats.",
+    "prehospitalRelevance": "Aftal med makkeren, hvad der skal være gjort før flytning, og hvad der kan gennemføres sikkert i ambulancen.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
+        "publisher": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_012",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvad er Becks triade, og hvad indikerer den?",
-    "answer": "Hypotension, halsvenestase og dæmpede hjertelyde er den klassiske Beck-triade. Den er ofte ufuldstændig og vanskelig at vurdere præhospitalt og må ikke kræves for tamponademistanke.",
+    "answer": "Hypotension, halsvenestase og dæmpede hjertelyde kan ses ved hjertetamponade. Ofte er kun nogle af tegnene til stede, og de kan være vanskelige at vurdere præhospitalt.",
     "difficulty": "hard",
     "tags": [
       "tamponade",
@@ -1581,27 +1726,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Væske i hjertesækken hæmmer fyldningen af hjertet. Lavt slagvolumen kan sænke blodtrykket, mens venetrykket stiger. Samtidigt blodtab kan skjule venestase.",
+    "prehospitalRelevance": "Ved penetrerende thoraxtraume og shock bør mulig tamponade meldes, selv når hjertelydene er svære at høre i ambulancen.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Cardiac Tamponade, kliniske fund ved traume",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/cardiac-tamponade?media=print",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_013",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvilke fund kan støtte neurogent shock?",
-    "answer": "Hypotension med utilstrækkelig vasokonstriktion og relativ bradykardi efter høj rygmarvsskade kan støtte mistanke. Blødning skal stadig udelukkes, og huden er ikke altid varm.",
+    "answer": "Hypotension med relativt langsom puls og utilstrækkelig karkontraktion efter høj rygmarvsskade kan støtte mistanken. Samtidig blødning skal fortsat overvejes.",
     "difficulty": "hard",
     "tags": [
       "neurogent shock",
@@ -1611,27 +1755,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En høj rygmarvsskade kan afbryde sympatisk påvirkning af kar og hjerte. Karrene udvides, og pulsen stiger måske ikke som forventet ved faldende blodtryk.",
+    "prehospitalRelevance": "Sammenhold puls og blodtryk med kraft og følesans. Søg samtidig aktivt efter blødning, også ved en langsom puls.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Spinal trauma, neurogenic shock",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/spinal-trauma/spinal-trauma",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Rygmarvsskade",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/tilstande-og-sygdomme/rygmarv/rygmarvsskade/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_014",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvilken enkel klinisk observation kan afsløre kompromitteret Cirkulation (C)?",
-    "answer": "Kapillærrespons, hud, puls, mental status og blødning vurderes samlet. En CRT over 2 sekunder er påvirket af temperatur og teknik og kan ikke alene definere kompromitteret cirkulation.",
+    "question": "Hvordan indgår kapillærresponsen i den samlede vurdering af kredsløbet?",
+    "answer": "Langsom kapillærrespons kan være tegn på dårlig perifer perfusion. Temperatur og måleteknik kan påvirke resultatet. Sammenhold det med hud, puls, bevidsthed og eventuel blødning.",
     "difficulty": "easy",
     "tags": [
       "CRT",
@@ -1641,27 +1796,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Kulde kan få hudens kar til at trække sig sammen og forlænge kapillærresponsen. Omvendt kan tidligt kredsløbssvigt være til stede med bevaret blodtryk.",
+    "prehospitalRelevance": "Gentag målingen under sammenlignelige forhold, og meld hvis patienten samtidig bliver konfus eller får svagere puls.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_015",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvad indgår i Disability (D) ved ITLS?",
-    "answer": "GCS, pupilforhold og grov neurologisk motorisk respons.",
+    "question": "Hvilke neurologiske fund vurderer du under D i traumepatientens ABCDE?",
+    "answer": "Vurdér bevidsthedsniveau, fx med GCS, pupilstørrelse og lysreaktion samt bevægelse og eventuel sideforskel.",
     "difficulty": "medium",
     "tags": [
       "D",
@@ -1671,27 +1831,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Neurologiske ændringer kan være første tegn på forværring efter hovedtraume. Iltmangel og utilstrækkelig perfusion kan også sænke bevidsthedsniveauet.",
+    "prehospitalRelevance": "Ved faldende bevidsthed gentages ABC. Notér derefter ændringer i pupiller og motorik i forhold til første undersøgelse.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_016",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvorfor er hypotermi farlig i traume (Exposure E)?",
-    "answer": "Nedkøling forringer koagulation og kan bidrage til acidose og dårligere fysiologi. Eksponering begrænses, og aktiv varmebevarelse indgår tidligt.",
+    "question": "Hvorfor er det vigtigt at forebygge hypotermi, når en traumepatient undersøges under E?",
+    "answer": "Afkøling kan øge blødningstendensen og forværre kredsløbssvigtet. Begræns eksponeringen og forebyg varmetab fra starten.",
     "difficulty": "hard",
     "tags": [
       "hypotermi",
@@ -1701,27 +1866,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Afkøling svækker blodplader og koagulationsenzymer. Ved fortsat blødning bliver det samtidig sværere for patienten at bevare kropsvarmen.",
+    "prehospitalRelevance": "Frilæg ét område ad gangen, når forholdene tillader det. Husk også varmetab under ventetid og transport.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_017",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
     "question": "Hvordan bruges begrebet 'golden hour' i moderne traumepleje?",
-    "answer": "Som påmindelse om at minimere unødig forsinkelse ved tidskritiske skader, ikke som en biologisk præcis 60-minuttersgrænse for alle patienter.",
+    "answer": "Begrebet minder om at undgå unødig forsinkelse ved tidskritiske skader. Der er ikke dokumentation for én præcis 60-minuttersgrænse, der gælder alle traumepatienter.",
     "difficulty": "easy",
     "tags": [
       "golden hour"
@@ -1730,27 +1900,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En patient med ukontrolleret blødning kan forværres på få minutter. En fælles tidsgrænse siger for lidt om den enkelte skade og patientens resterende reserve.",
+    "prehospitalRelevance": "Brug tiden på skadestedet til nødvendige livreddende tiltag, og afklar transportmålet tidligt. Et ur alene afgør ikke hastegrad.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "The golden hour, scientific fact or medical urban legend?",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/11435197/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_018",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvorfor skal nogle patienter i ‘load and go’, også selvom de virker stabile?",
-    "answer": "Nogle skader og risikofaktorer kan give høj risiko før vitalparametre ændres. Mekanisme alene afgør dog ikke altid destination; lokale fysiologiske, anatomiske og mekanistiske kriterier anvendes.",
+    "question": "Hvorfor kan en tilsyneladende stabil traumepatient kræve hurtig transport?",
+    "answer": "En alvorlig indre skade kan være til stede, før vitalparametrene ændres. Brug lokale visitationskriterier for kliniske fund, skademekanisme og særlige risikofaktorer.",
     "difficulty": "medium",
     "tags": [
       "MOI",
@@ -1760,27 +1935,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Kroppen kan i en periode opretholde blodtrykket trods betydeligt blodtab. Både skadens placering og patientens risikofaktorer kan derfor kræve tidlig visitation.",
+    "prehospitalRelevance": "Videregiv de konkrete fund og skademekanismen. Rigshospitalets kriterier er et regionalt eksempel. Brug de kriterier, der gælder lokalt.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_019",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvad betyder 'treat as you go' i ITLS?",
-    "answer": "Livstruende problemer behandles straks under ABCDE, ikke kun efter vurdering.",
+    "question": "Hvad betyder »treat as you go« under den primære traumevurdering?",
+    "answer": "Håndtér umiddelbare livstrusler, når du opdager dem, og kontrollér effekten undervejs.",
     "difficulty": "easy",
     "tags": [
       "ABCDE",
@@ -1790,27 +1970,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En uafhjulpet luftvejsobstruktion vil påvirke både respiration, kredsløb og bevidsthed. Det kan derfor være misvisende at fortsætte hele undersøgelsen, før luftvejen håndteres.",
+    "prehospitalRelevance": "Kontrollér effekten af det akutte tiltag, og vend tilbage til den systematiske gennemgang bagefter.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "itls_020",
     "subject": "Traumatologi og ITLS",
     "topic": "ITLS Primary Survey",
-    "question": "Hvad er paramedicinerens primære formål i ITLS Primary Survey?",
-    "answer": "At opdage og stabilisere livstruende tilstande hurtigt og prioritere transport.",
+    "question": "Hvordan bruger holdet fundene fra ITLS Primary Survey til at planlægge det videre forløb?",
+    "answer": "Prioritér de nødvendige livreddende tiltag, afgør hvor hastende transporten er, og afklar det relevante modtagested efter lokal instruks.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -1820,20 +2005,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.itls-primary-survey.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Den primære gennemgang skal føre til en beslutning. En patient med mulig indre blødning kan have brug for en behandling, som holdet ikke kan levere på skadestedet.",
+    "prehospitalRelevance": "Afslut gennemgangen med en fælles plan for afgang, destination og de fund, der kræver tæt observation under transport.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_001",
@@ -1959,8 +2149,8 @@
     "id": "sektraume_005",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvad betyder ‘load and go’ i ITLS?",
-    "answer": "Tidskritisk transport med kun nødvendige interventioner på stedet og fortsat behandling undervejs. Begrebet må ikke betyde transport uden forsvarlig luftvej eller blødningskontrol.",
+    "question": "Hvad betyder »load and go« ved en tidskritisk traumeskade?",
+    "answer": "Gennemfør nødvendige livreddende tiltag på stedet, og fortsæt undersøgelse og behandling under hurtig, forsvarlig transport.",
     "difficulty": "easy",
     "tags": [
       "transport",
@@ -1970,27 +2160,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved indre blødning kan patienten have behov for akut kirurgi. En uafklaret luftvej kan omvendt gøre selve flytningen farlig. Begge forhold påvirker tidspunktet for afgang.",
+    "prehospitalRelevance": "Fordel opgaverne, så én kan gøre klar til afgang, mens en anden håndterer den umiddelbare trussel.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_006",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvad er karakteristisk for en transportindikation baseret på mekanisme alene?",
-    "answer": "Mekanisme kan øge mistanken om skjult skade, men skal kombineres med alder, fysiologi, anatomi, komorbiditet og lokale triagekriterier.",
+    "question": "Hvorfor kan skademekanismen indgå som et selvstændigt visitationskriterium?",
+    "answer": "Visse hændelser øger risikoen for alvorlige skader trods normale første målinger. Følg aktuelle regionale kriterier, og inddrag samtidig alder, øvrig sygdom, kliniske fund og udvikling.",
     "difficulty": "medium",
     "tags": [
       "MOI",
@@ -2000,27 +2195,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Nogle regionale visitationskriterier kan være opfyldt alene på baggrund af hændelsen. Det er en måde at opspore mulige skjulte skader på, mens undersøgelsen fortsætter.",
+    "prehospitalRelevance": "Angiv det relevante kriterium og kilden til oplysningerne, fx redningsmandskabets observationer af kabinen.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_007",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvad indikerer en 'time-critical' patient i traume?",
-    "answer": "Pt. med livstruende ABC-problem, aktiv blødning, shock eller faldende GCS.",
+    "question": "Hvilke kliniske fund tyder på, at en traumepatient er tidskritisk?",
+    "answer": "Eksempler er en truet luftvej, svigtende ventilation, ukontrolleret større blødning, tegn på shock eller faldende bevidsthedsniveau.",
     "difficulty": "medium",
     "tags": [
       "prioritet",
@@ -2030,27 +2230,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En faldende GCS kan være udtryk for både tiltagende hjerneskade og utilstrækkelig iltning eller perfusion. Forværringen kræver handling, også før årsagen er afklaret.",
+    "prehospitalRelevance": "Giv første og nyeste fund med tidspunkter, når du melder ændringen i hastegrad.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_008",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvorfor laver man top-to-toe undersøgelse kun efter Primary Survey?",
-    "answer": "Umiddelbare trusler prioriteres først. Hvis team og situation tillader det, kan undersøgelser foregå parallelt, men må ikke forsinke kritiske interventioner eller transport.",
+    "question": "Hvordan prioriteres en undersøgelse fra hoved til tå i forhold til den primære traumevurdering?",
+    "answer": "Umiddelbare trusler har forrang. En mere detaljeret undersøgelse kan foregå parallelt, hvis der er ressourcer til det, og den ikke forsinker kritiske indsatser eller transport.",
     "difficulty": "easy",
     "tags": [
       "prioritet",
@@ -2060,27 +2271,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En grundig undersøgelse af en smertefuld ankel kan tage opmærksomheden fra en begyndende respirationsforværring. Den primære gennemgang afgør, hvad der haster mest.",
+    "prehospitalRelevance": "Afbryd den systematiske undersøgelse fra hoved til tå, hvis patienten forværres, og gentag den primære vurdering.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Stort traume, akutbehandling på sygehus",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/stort-traume-akutbeh-paa-sygehus/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_009",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
     "question": "Hvad skal man være særligt opmærksom på ved bækkenundersøgelse?",
-    "answer": "Undgå gentagen eller kraftig kompression af et mistænkt ustabilt bækken. Vurder mekanisme, smerte og stabilitet efter lokal metode og dokumentér, hvad der allerede er undersøgt.",
+    "answer": "Vurdér hændelsen, smerter, synlige fund og kredsløb. Undgå at rokke eller presse bækkenet sammen for at teste stabiliteten ved mistanke om skade. Følg lokal traumeinstruks.",
     "difficulty": "hard",
     "tags": [
       "bækken",
@@ -2090,27 +2306,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et bækken kan være brækket uden påviselig løshed. Provokation af bevægelse kan øge smerterne og risikerer at forstyrre en begyndende blødningskontrol.",
+    "prehospitalRelevance": "Fortæl holdet, hvilke fund der ligger til grund for mistanken, så næste behandler ikke gentager en mekanisk test.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "An assessment of pelvic binder placement at a UK major trauma centre, om klinisk undersøgelse",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5838689/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_010",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvad afgør, om patient skal til Traumecenter og ikke almindeligt sygehus?",
-    "answer": "Aktuelle regionale triagekriterier kombinerer fysiologi, anatomiske skader, mekanisme, alder og særlige forhold samt transporttid og behov for tidskritisk intervention.",
+    "question": "Hvad afgør, om en traumepatient skal direkte til et traumecenter?",
+    "answer": "Destinationen afgøres efter gældende regional instruks med udgangspunkt i patientens fund, hændelsen, særlige risikoforhold, transporttid og behov for tidskritisk behandling.",
     "difficulty": "medium",
     "tags": [
       "traumecenter",
@@ -2120,27 +2341,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Det nærmeste hospital har ikke nødvendigvis den nødvendige kirurgiske kapacitet. Omvendt kan en akut trussel kræve behandling, før patienten kan tåle længere transport.",
+    "prehospitalRelevance": "Meld transporttid, nødvendige akutte indsatser og patientens respons ved aftale om destination.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_011",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvordan kan man genkende multitraume præhospitalt?",
-    "answer": "Ved skader i flere kropsregioner eller potentielt livstruende belastning af ABC.",
+    "question": "Hvornår bør du mistænke alvorlige skader i flere kropsregioner efter traume?",
+    "answer": "Se efter fund fra flere regioner, og overvej skjulte skader, hvis patientens påvirkning er større end forventet ud fra den synlige skade.",
     "difficulty": "medium",
     "tags": [
       "multitraume"
@@ -2149,27 +2375,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En kombination af nedsatte respirationslyde og ømhed i maven efter en kollision kan pege på samtidige skader i brystkasse og bughule. Én skade forklarer ikke nødvendigvis alle fund.",
+    "prehospitalRelevance": "Overlevér mistænkte skader i hver kropsregion særskilt, også når én skade fylder mest i den første behandling.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Stort traume, akutbehandling på sygehus",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/stort-traume-akutbeh-paa-sygehus/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Abdominaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/abdominaltraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_012",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvad er vigtigste formål med triage i traume?",
-    "answer": "At prioritere ressourcer og transport efter alvorlighedsgrad og tidskritikalitet.",
+    "question": "Hvad er det vigtigste formål med triage ved traume?",
+    "answer": "At prioritere hjælp, transport og modtagested ud fra skadernes alvor og hvor hurtigt patienten behøver behandling.",
     "difficulty": "easy",
     "tags": [
       "triage",
@@ -2179,27 +2416,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "To patienter med tilsyneladende ens brud kan have meget forskelligt behov for hjælp, hvis kun den ene har tegn på shock. Triage kobler fundene til behovet for ressourcer.",
+    "prehospitalRelevance": "Revurdér prioriteringen, hvis tilstanden ændrer sig efter den første melding.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_013",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
     "question": "Hvorfor er 'stay and play' et upræcist traumebegreb?",
-    "answer": "Det kan skjule forskellen mellem nødvendige tidskritiske interventioner og unødig scenetid. Hver handling skal have et klart mål og afvejes mod transport til definitiv behandling.",
+    "answer": "Udtrykket siger intet om formålet med at blive på skadestedet. Vurdér den umiddelbare gevinst ved hvert tiltag op imod risikoen ved at forsinke transport.",
     "difficulty": "medium",
     "tags": [
       "stay and play",
@@ -2209,27 +2451,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Blødningskontrol kan være en god grund til at bruge tid på stedet. En fuldstændig sygehistorie kan ofte indhentes undervejs. Et enkelt slagord skelner ikke mellem de to.",
+    "prehospitalRelevance": "Spørg før et tidskrævende tiltag, om det øger sikkerheden nu, og om det kan gennemføres forsvarligt under transport.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_014",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvorfor kan en tilsyneladende stabil traume pt. stadig være kritisk?",
-    "answer": "Der kan være skjult indre blødning, lungekontusion eller forsinket ICP-stigning.",
+    "question": "Hvorfor kan en traumepatient med normale første målinger stadig have en kritisk skade?",
+    "answer": "Indre blødning, lungekontusion og stigende tryk i kraniet efter hovedtraume kan give tiltagende symptomer over tid.",
     "difficulty": "hard",
     "tags": [
       "skjult skade",
@@ -2239,27 +2486,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Blødning i bughulen kan være skjult, og en beskadiget lunge kan gradvist blive dårligere til at ilte blodet. Den første måling er derfor kun et øjebliksbillede.",
+    "prehospitalRelevance": "Følg især ændringer i respirationsarbejde, puls, perfusion og bevidsthed under transporten.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Abdominaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/abdominaltraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_015",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvordan vurderer man mentalt status hurtigt i sekundær undersøgelse?",
-    "answer": "Med AVPU eller GCS — især hvis der er ændring over tid.",
+    "question": "Hvordan følger du hurtigt bevidsthedsniveauet fra den primære til den sekundære undersøgelse?",
+    "answer": "Brug fx AVPU til en hurtig vurdering og GCS med delscorer til en mere detaljeret beskrivelse. Gentag vurderingen og sammenlign med udgangspunktet.",
     "difficulty": "easy",
     "tags": [
       "GCS",
@@ -2269,27 +2527,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "AVPU giver en hurtig beskrivelse af patientens reaktion. GCS opdeler responsen i øjenåbning, tale og motorik, så en ændring kan beskrives mere præcist.",
+    "prehospitalRelevance": "Notér hvad patienten faktisk gjorde ved første kontakt. Et nyt behov for stimulation for at få svar er i sig selv vigtigt.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_016",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvad er paramedicinerens vigtigste opgave ved klinisk beslutning i traume?",
-    "answer": "At identificere kritiske skader, prioritere ABC og visitere til korrekt behandlingssted.",
+    "question": "Hvordan omsætter ambulanceholdet traumefund til en klinisk beslutning?",
+    "answer": "Udpeg aktuelle livstrusler, håndtér dem efter kompetence og brug fund og respons til at prioritere hjælp og transport.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -2299,27 +2562,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En patient kan både have en åbenlys skade og en skjult trussel. Vedvarende shock efter kontrol af den synlige blødning ændrer mistanken og kan ændre transportplanen.",
+    "prehospitalRelevance": "Sammenfat det farligste fund, effekten af hidtidige tiltag og det behandlingsbehov, der fortsat er uafklaret.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_017",
     "subject": "Traumatologi og ITLS",
     "topic": "Sekundær vurdering og kliniske beslutninger",
-    "question": "Hvordan kan du bruge mekanisme til at forudsige behov for traumecenter?",
-    "answer": "Brug gældende regionale triagekriterier. Faldhøjde og kollisionshastighed alene er usikre estimater og bør ikke omsættes til universelle grænser uden den aktuelle instruks.",
+    "question": "Hvordan kan du bruge skademekanismen til at vurdere behovet for et traumecenter?",
+    "answer": "Brug gældende regionale visitationskriterier. Faldhøjde og kollisionshastighed kan være usikre skøn, og konkrete grænser afhænger af den aktuelle regionale instruks.",
     "difficulty": "medium",
     "tags": [
       "MOI",
@@ -2329,20 +2597,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.sekund-r-vurdering-og-kliniske-beslutninger.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En oplyst hastighed fortæller ikke, hvor meget føreren blev bremset op, eller om kabinen blev trykket ind ved sædet. Usikre tal kan derfor give falsk præcision.",
+    "prehospitalRelevance": "Adskil målte, observerede og skønnede oplysninger i meldingen. Rigshospitalets manual viser et regionalt eksempel på visitation.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "sektraume_018",
@@ -2949,8 +3222,8 @@
     "id": "shocktraume_018",
     "subject": "Traumatologi og ITLS",
     "topic": "Shock og cirkulation i traume",
-    "question": "Hvorfor kan for aggressiv væskebehandling være farlig ved traume?",
-    "answer": "Store mængder krystalloid kan fortynde koagulationsfaktorer, sænke temperatur og øge tryk før blødningskontrol. Resuscitation målrettes årsag, blodprodukter, TBI og lokal instruks.",
+    "question": "Hvorfor kan store mængder krystalloid være problematiske ved ukontrolleret traumatisk blødning?",
+    "answer": "Fortynding, afkøling og trykstigning før blødningskontrol kan forværre blødningen. Væskestrategien afhænger blandt andet af samtidig hjerneskade og gældende instruks.",
     "difficulty": "hard",
     "tags": [
       "væske",
@@ -2960,27 +3233,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.shock-og-cirkulation-i-traume.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Krystalloid erstatter hverken blodplader eller koagulationsfaktorer. Store mængder kan derfor fortynde blodets bestanddele. Kolde væsker bidrager desuden til nedkøling.",
+    "prehospitalRelevance": "Giv den samlede væskemængde og patientens respons videre. Angiv særligt, hvis der samtidig er mistanke om alvorlig hjerneskade.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "shocktraume_019",
     "subject": "Traumatologi og ITLS",
     "topic": "Shock og cirkulation i traume",
-    "question": "Hvad betyder permissiv hypotension i traume?",
-    "answer": "En kontrolleret lavere blodtryksstrategi før blødningskontrol hos udvalgte patienter. Den er ikke et mål i sig selv og kan være uegnet ved TBI, graviditet eller andre forhold; konkrete mål følger instruks.",
+    "question": "Hvad betyder permissiv hypotension ved traumatisk blødning?",
+    "answer": "Hos udvalgte patienter accepteres et lavere blodtryk midlertidigt frem til blødningskontrol. Strategien kan ikke uden videre anvendes ved fx alvorlig hjerneskade. Følg gældende instruks.",
     "difficulty": "hard",
     "tags": [
       "væske",
@@ -2990,27 +3268,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.shock-og-cirkulation-i-traume.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Før blødningen er standset, kan en kraftig trykstigning øge blodtabet. Ved alvorlig hjerneskade kan lavt arterietryk omvendt bringe hjernens blodforsyning i fare.",
+    "prehospitalRelevance": "Meld straks mistanke om samtidig hjerneskade, når holdet afklarer mål for kredsløbsstøtte.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Guidelines for Prehospital Management of Traumatic Brain Injury, 3. udgave",
+        "publisher": "Brain Trauma Foundation",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10627685/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "shocktraume_020",
     "subject": "Traumatologi og ITLS",
     "topic": "Shock og cirkulation i traume",
-    "question": "Hvad er paramedicinerens vigtigste opgave ved shock i traume?",
-    "answer": "Kontrollér katastrofal blødning, støt ventilation og perfusion, forebyg hypotermi, identificér mulig mekanisme og prioritér definitiv blødningskontrol efter gældende traumeinstruks.",
+    "question": "Hvilke opgaver har ambulanceholdet ved shock efter traume?",
+    "answer": "Kontrollér livstruende blødning, støt luftvej, ventilation og kredsløb, begræns varmetab og søg efter årsagen. Prioritér hurtig adgang til den nødvendige behandling.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -3020,20 +3303,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.shock-og-cirkulation-i-traume.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Blod kan gå tabt i fx brystkasse, bughule eller bækken. Efter et thoraxtraume kan shock desuden skyldes overtryk i pleurahulen, som hæmmer hjertets fyldning.",
+    "prehospitalRelevance": "Gentag vurderingen af B og C, hvis kredsløbet fortsat er påvirket efter kontrol af synlig blødning.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_001",
@@ -3159,8 +3453,8 @@
     "id": "moi_005",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvilke tre ‘force pathways’ mistænkes ved frontal kollision?",
-    "answer": "'Down-and-under' og 'up-and-over' er undervisningsmønstre ved frontal kollision. Faktisk bevægelse afhænger af sele, airbag, kabinedeformation og siddeposition, og 'whiplash' er ikke en separat sikker kraftvej.",
+    "question": "Hvordan kan kræfterne overføres til kroppen ved en frontalkollision?",
+    "answer": "Kroppen kan fx glide frem med knæene mod instrumentbrættet eller ramme rattet med brystkassen. Bevægelsen afhænger af blandt andet sele, airbag, siddeposition og kabinens deformation.",
     "difficulty": "hard",
     "tags": [
       "force pathways",
@@ -3170,27 +3464,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et knæ mod instrumentbrættet kan overføre kraft til lår og hofte. Rammer brystkassen rattet, er andre strukturer udsat. Samme kollisionsretning kan dermed give forskellige skader.",
+    "prehospitalRelevance": "Spørg, hvor personen sad, om selen var spændt, og hvad kroppen ramte. Brug svarene til at vælge områder, der kræver særlig opmærksomhed.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Lower limb and associated injuries in frontal-impact road traffic collisions",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4915424/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Risk of thoracic injury from direct steering wheel impact in frontal crashes",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24854313/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The Documentation of Injuries Caused by Traffic Accidents",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10916764/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_006",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvilke organer kan skades ved stumpt abdominaltraume?",
-    "answer": "Milt, lever, nyrer, tarm, mesenterium, pancreas og kar kan skades. Hyppighed afhænger af mekanisme og population; en top-to-liste må ikke begrænse undersøgelsen.",
+    "answer": "Blandt andet milt, lever, nyrer, tarm, tarmkrøs, bugspytkirtel og blodkar. Skadens art afhænger af kraften og hvor den rammer.",
     "difficulty": "medium",
     "tags": [
       "abdomen",
@@ -3200,27 +3505,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En direkte påvirkning kan beskadige et kompakt organ som leveren. Pludselig opbremsning kan i stedet trække i tarmens krøs og skade dets kar.",
+    "prehospitalRelevance": "Beskriv både slagets placering og udviklingen i smerter og kredsløb. Et beskedent mærke på huden kan dække over indre skade.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Abdominaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/abdominaltraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Overview of abdominal trauma, penetrating abdominal trauma",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/abdominal-trauma/overview-of-abdominal-trauma",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_007",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvorfor kan et lille, præcist penetrerende traume være farligere end et stort stumpt?",
-    "answer": "Fordi energi koncentreres på et lille område og kan penetrere vitale strukturer.",
+    "question": "Hvorfor kan et lille stiksår i maven skjule en livstruende skade?",
+    "answer": "Et smalt sår kan gå dybt og ramme indre organer eller store blodkar. Sårets størrelse siger derfor for lidt om skadens alvor.",
     "difficulty": "medium",
     "tags": [
       "penetrerende",
@@ -3230,27 +3540,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Hudåbningen viser hverken dybden eller retningen af en stikkanal. Et kar kan være overskåret, selv om kun lidt blod trænger ud gennem såret.",
+    "prehospitalRelevance": "Beskriv indstikssted og synlig blødning uden at sondere såret. Følg samtidig tegn på skjult blodtab.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Overview of abdominal trauma, penetrating abdominal trauma",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/abdominal-trauma/overview-of-abdominal-trauma",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Abdominaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/abdominaltraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_008",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvordan vurderes faldhøjde som risikofaktor?",
-    "answer": "Sammen med landingsflade, kropsposition, alder, hovedpåvirkning, symptomer og fysiologi. En universel grænse på 3 meter er ikke i sig selv diagnostisk eller et ufravigeligt visitationskriterium.",
+    "answer": "Vurdér højden sammen med landingsflade, kropsposition, alder, hovedpåvirkning, symptomer og fysiologi. Regionale grænser for visitation kan variere, og højden alene kan ikke fastslå skaden.",
     "difficulty": "hard",
     "tags": [
       "fald",
@@ -3260,27 +3575,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "To personer kan falde lige langt og ramme forskelligt. Et hovedslag hos en skrøbelig ældre patient kan være alvorligt selv ved et fald fra stående stilling.",
+    "prehospitalRelevance": "Overlevér anslået faldhøjde, underlag, første kontaktpunkt og eventuel blodfortyndende behandling. Afklar regionale kriterier for fald.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The 2023 WSES guidelines on the management of trauma in elderly and frail patients",
+        "publisher": "World Journal of Emergency Surgery",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11140935/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_009",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvilke skader skal man mistænke ved styrt over cykelstyr eller motorcykel?",
-    "answer": "Thorax- og abdominalskader, milt/leverruptur, ribbensfrakturer og lungekontusion.",
+    "question": "Hvilke skader bør overvejes efter et styrt med slag mod brystkasse eller øvre del af maven?",
+    "answer": "Blandt andet ribbensbrud, lungekontusion og skader på lever eller milt. Fundene afhænger af slagets placering og kraft.",
     "difficulty": "medium",
     "tags": [
       "cykel",
@@ -3290,27 +3616,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et styr kan koncentrere kraften på et lille område ved ribbenskanten. Brystkassen kan blive skadet, og under de nederste ribben ligger blandt andet lever og milt.",
+    "prehospitalRelevance": "Spørg om slaget mod styret og den efterfølgende landing hver for sig. Undersøg også andre relevante kropsregioner.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Bicycle handlebar injuries, a systematic review of pediatric chest and abdominal injuries",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34649007/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Abdominaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/abdominaltraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_010",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvilke skader kan knækontakt ved frontal kollision give mistanke om?",
-    "answer": "Knæ-, femur-, hofte- og bækkenskade kan forekomme, men moderne kabine, sele og airbag ændrer mønstret. Undersøg ud fra fund, ikke et antaget fast forløb.",
+    "answer": "Undersøg for skader på knæ, lårben, hofte og bækken. Bilens indretning og sikkerhedsudstyr påvirker mønstret, og de kliniske fund er afgørende.",
     "difficulty": "hard",
     "tags": [
       "bilulykke",
@@ -3320,27 +3657,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En kraft mod et bøjet knæ kan forplante sig langs lårbenet mod hofteleddet. Smerterne behøver derfor ikke være stærkest dér, hvor kroppen ramte instrumentbrættet.",
+    "prehospitalRelevance": "Efter knækontakt undersøges også lår og hofte for relevante fund. Beskriv smertens placering og benets stilling.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Lower limb and associated injuries in frontal-impact road traffic collisions",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4915424/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_011",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvad betyder deformering af rat eller kabine for risikovurderingen?",
-    "answer": "Det viser betydelig energioverførsel og kan øge mistanke om thorax- og abdominalskade. Det siger ikke, hvilke specifikke skader der 'altid' er til stede.",
+    "answer": "Et deformeret rat kan øge mistanken om alvorlig thoraxskade hos føreren. Kabinens deformation giver oplysninger om mulige kontaktpunkter, men fastslår ingen diagnose.",
     "difficulty": "hard",
     "tags": [
       "høj energi",
@@ -3350,27 +3686,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "I kollisionsstudier er et deformeret rat forbundet med øget risiko for alvorlig brystskade hos føreren. Fundet viser hverken præcist, hvilket væv der er skadet, eller hvor påvirket patienten er.",
+    "prehospitalRelevance": "Notér hvor kabinen er trykket ind i forhold til patientens plads. Sammenhold det med smerter, vejrtrækning og kredsløb.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Risk of thoracic injury from direct steering wheel impact in frontal crashes",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24854313/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The Documentation of Injuries Caused by Traffic Accidents",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10916764/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_012",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvordan kan man præhospitalt mistænke aortaruptur?",
-    "answer": "Højenergitraume + smerter i ryg eller thorax, hypotension, tegn på shock uden ydre skade.",
+    "question": "Hvornår bør du mistænke traumatisk skade på aorta i brystkassen?",
+    "answer": "Især efter voldsom opbremsning, fx ved en kollision, med thorax- eller rygsmerter eller uforklaret shock. Fravær af smerter eller hypotension udelukker ikke skaden.",
     "difficulty": "hard",
     "tags": [
       "aortaruptur",
@@ -3380,27 +3721,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved brat opbremsning kan forskellig bevægelse i aortas mere mobile og fikserede dele give en rift i karvæggen. En delvist afgrænset skade kan i starten give få symptomer.",
+    "prehospitalRelevance": "Videregiv den bratte opbremsning og udviklingen i thorax- eller rygsmerter og kredsløb. Diagnosen kræver videre udredning.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Aortic Disruption (Traumatic)",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/injuries-poisoning/thoracic-trauma/aortic-disruption-traumatic?media=print",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_013",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvornår overvejes cervikal rygskade?",
-    "answer": "Ved relevant mekanisme, nakkesmerte, neurologiske symptomer, ændret bevidsthed, distraherende skade eller upålidelig undersøgelse efter validerede og lokale kriterier.",
+    "question": "Hvad giver mistanke om skade på halshvirvelsøjlen efter et stumpt traume hos en voksen?",
+    "answer": "Nakkesmerter, knogleømhed i midtlinjen eller neurologiske udfald er vigtige fund. Vurdér også hændelsen og om bevidsthedsniveauet tillader en pålidelig undersøgelse. Følg den lokale instruks.",
     "difficulty": "medium",
     "tags": [
       "column",
@@ -3410,27 +3750,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En patient med nedsat bevidsthed kan have svært ved at angive nakkesmerter. Hos en vågen og stabil voksen kan en målrettet undersøgelse derimod give brugbare oplysninger trods en anden smertefuld skade.",
+    "prehospitalRelevance": "Beskriv bevidsthed, ømhed over midtlinjen samt ændringer i kraft eller følesans. Skeln mellem fund og beslutningen om stabilisering.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Spinal stabilisering af voksne traumepatienter, national klinisk retningslinje, afsnit 7",
+        "publisher": "Nationalt akutkirurgisk tværfagligt forum",
+        "url": "https://www.sst.dk/media/anldheui/p2-puljenkr-for-spinal-stabilisering-af-voksne-traumepatienter.pdf?hash=F6E0FFAD5C25C5B9535C1B6B24DB0ACA&sc_lang=da#page=25",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Spinaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/spinaltraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_014",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvorfor er sidekollisioner ofte mere skadelige end frontale?",
-    "answer": "Sidekollision kan give kortere deformationszone og direkte energioverførsel, men skadegraden afhænger af fart, intrusion, sideairbag, placering og mange andre forhold; den er ikke altid værre end frontal kollision.",
+    "question": "Hvilke forhold gør en sidekollision bekymrende?",
+    "answer": "Der kan være kort afstand fra døren til kroppen. Risikoen afhænger blandt andet af hastighedsændring, indtrængning i kabinen, siddeplads og sideairbag. En sidekollision er ikke nødvendigvis værre end en frontalkollision.",
     "difficulty": "hard",
     "tags": [
       "trafik",
@@ -3440,27 +3785,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Ved et slag mod døren tæt på den tilskadekomne kan afstanden mellem kroppen og den indtrængende dør være lille. En passager i modsatte side udsættes for en anden bevægelse.",
+    "prehospitalRelevance": "Beskriv passagerens placering i forhold til den ramte side, og hvor langt døren eller stolpen er trængt ind.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Occupant injury severity from lateral collisions, a literature review",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/19945555/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The Documentation of Injuries Caused by Traffic Accidents",
+        "publisher": "PubMed Central",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10916764/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_015",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvorfor kan et 'lavenergi-traume' (f.eks. fald hjemme) være alvorligt hos ældre?",
-    "answer": "Skrøbelige kar, osteoporose og tyndt væv → høj risiko for intracerebral blødning og frakturer.",
+    "question": "Hvorfor kan et fald fra stående højde være alvorligt hos en ældre patient?",
+    "answer": "Skrøbelighed, knogleskørhed og eventuel blodfortyndende behandling kan øge risikoen for alvorlige følger som brud og intrakraniel blødning.",
     "difficulty": "medium",
     "tags": [
       "geriatrisk",
@@ -3470,27 +3820,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Osteoporose gør knoglerne mere sårbare over for brud. Efter et hovedslag kan blodfortyndende behandling øge risikoen for blødning inde i kraniet, også uden et stort ydre sår.",
+    "prehospitalRelevance": "Spørg til vanligt funktionsniveau, eventuel hovedkontakt og medicin. Meld ændringer i bevidsthed eller adfærd i forhold til det sædvanlige.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "The 2023 WSES guidelines on the management of trauma in elderly and frail patients",
+        "publisher": "World Journal of Emergency Surgery",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11140935/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hovedtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/traumatologi/hovedtraume/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_016",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvilke skader er typiske ved cykelstyrt med styret mod abdomen?",
-    "answer": "Fokalt styrtryk kan skade bugvæg, tarm, pancreas, lever, milt eller kar afhængigt af stedet. Fravær af tidlige fund udelukker ikke skade.",
+    "answer": "Et direkte slag med styret kan skade bugvæg, tarm, bugspytkirtel, lever eller milt. Beskedne tidlige fund udelukker ikke en alvorlig skade.",
     "difficulty": "hard",
     "tags": [
       "abdomen",
@@ -3500,27 +3855,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Styrets ende kan presse bugspytkirtel eller tarm mod rygsøjlen. Hos børn er der beskrevet alvorlige skader, som først gav tydelige symptomer flere timer efter styrtet.",
+    "prehospitalRelevance": "Spørg konkret om styret ramte maven. Beskriv et eventuelt aftryk og udviklingen i mavesmerter eller opkastninger.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Delayed presentation of handlebar injuries in children",
+        "publisher": "BMJ",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1120385/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Bicycle handlebar injuries, a systematic review of pediatric chest and abdominal injuries",
+        "publisher": "PubMed",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/34649007/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_017",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvordan kan du bruge skademekanisme til at prioritere transport?",
-    "answer": "Mekanismen indgår i regional traumevisitation sammen med fysiologi, anatomiske fund og særlige patientforhold. 'Høj energi' alene betyder ikke altid hurtigste transport til samme destination.",
+    "answer": "Sammenhold mekanismen med kliniske fund, særlige risikoforhold og regionale visitationskriterier. Betegnelsen »høj energi« alene er for upræcis til at afgøre destination og hastegrad.",
     "difficulty": "medium",
     "tags": [
       "triage",
@@ -3530,27 +3890,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Oplysninger fra redningsmandskabet kan pege på en alvorlig skade, før patientens blodtryk falder. Om hændelsen udløser en bestemt visitation, afhænger af de regionale kriterier.",
+    "prehospitalRelevance": "Oplys både hvilken hændelse der giver bekymring, og om de gentagne kliniske vurderinger viser forværring.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Traumemanual 2025, regional visitation, s. 12",
+        "publisher": "Rigshospitalet",
+        "url": "https://vip.regionh.dk/VIP/Redaktoer/1301JE.nsf/vLookupUpload/ATTACH-RHAP-DB8H43/%24FILE/Traumemanual%202025.pdf#page=12",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_018",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvorfor må skademekanisme ikke overskygge ABCDE?",
-    "answer": "Mekanisme er en sandsynlighedsoplysning, mens konkrete livstruende fund kræver handling. Samtidig kan en bekymrende mekanisme begrunde gentagen undersøgelse trods normale første fund.",
+    "answer": "Mekanismen giver oplysninger om mulige skader. Aktuelle livstrusler kræver straks handling, og en bekymrende hændelse kan begrunde gentagne undersøgelser trods normale første fund.",
     "difficulty": "medium",
     "tags": [
       "ABC",
@@ -3560,27 +3925,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En dramatisk kollision kan lede tanken hen på indre blødning. Hvis patienten samtidig har en blokeret luftvej, gør en detaljeret rekonstruktion intet for den aktuelle iltmangel.",
+    "prehospitalRelevance": "Lad om muligt en makker indhente oplysninger om ulykken, mens den primære undersøgelse foregår.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_019",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
     "question": "Hvad betyder 'index of suspicion'?",
-    "answer": "Din mistanke om skjulte skader baseret på energi og mekanisme – før symptomerne ses.",
+    "answer": "Det er graden af klinisk mistanke om en skade ud fra hændelsen, patientens risikoforhold og de foreløbige fund.",
     "difficulty": "hard",
     "tags": [
       "mistanke",
@@ -3590,27 +3960,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Et styrmærke på maven kan øge mistanken om tarmskade, selv om barnet endnu kun har lette smerter. Nye symptomer kan siden styrke eller svække den oprindelige mistanke.",
+    "prehospitalRelevance": "Angiv både hvad du er bekymret for, og hvilke oplysninger der taler for det. Hold den mulige skade adskilt fra en bekræftet diagnose.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
-        "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "title": "Abdominaltraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/abdominaltraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Delayed presentation of handlebar injuries in children",
+        "publisher": "BMJ",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1120385/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "moi_020",
     "subject": "Traumatologi og ITLS",
     "topic": "Skademekanisme & energi",
-    "question": "Hvad er paramedicinerens vigtigste opgave ifølge ITLS i forhold til skademekanisme?",
-    "answer": "Brug en præcis hændelsesbeskrivelse til at lede undersøgelse og risikovurdering og anvend aktuelle triagekriterier uden at gøre mekanismen til en diagnose.",
+    "question": "Hvordan bruger ambulanceholdet skademekanismen i traumevurderingen?",
+    "answer": "Brug en præcis hændelsesbeskrivelse til at målrette undersøgelsen og vurdere risikoen. Anvend aktuelle visitationskriterier. Mekanismen kan ikke i sig selv fastslå en bestemt skade.",
     "difficulty": "easy",
     "tags": [
       "ITLS",
@@ -3620,20 +3995,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.skademekanisme-energi.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "En præcis beskrivelse af hvem der sad hvor og hvad kroppen ramte giver mere brugbar information end betegnelsen »høj energi«. Den gør det muligt at sammenholde hændelsen med de faktiske fund.",
+    "prehospitalRelevance": "Skeln ved overlevering mellem egne observationer, vidneoplysninger og ubekræftede antagelser.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "ITLS Course Manual for Emergency Care Providers, 1. udgave, Primary Survey",
+        "publisher": "International Trauma Life Support",
+        "url": "https://www.itrauma.org/education/compare-itls/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG40, 1.1–1.2 om triage, tid på skadestedet og transport",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/NG40/chapter/Recommendations",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thorax_001",
@@ -4202,8 +4582,8 @@
     "id": "thorax_020",
     "subject": "Traumatologi og ITLS",
     "topic": "Thoraxtraumer",
-    "question": "Hvad er paramedicinerens primære fokus ved thoraxtraume?",
-    "answer": "Find og behandl umiddelbare ventilations- og kredsløbstrusler efter kompetence, giv målrettet støtte og transportér efter gældende traumekriterier.",
+    "question": "Hvad skal ambulanceholdet især holde øje med efter et thoraxtraume?",
+    "answer": "Opspor og håndtér akutte trusler mod ventilation, iltning og kredsløb efter kompetence. Følg udviklingen tæt, og vælg destination efter gældende traumekriterier.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -4213,20 +4593,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.traumatologi-itls.thoraxtraumer.grundlag",
-    "rationale": "Traumevurdering prioriterer konkrete fysiologiske trusler og gentagen undersøgelse; skademekanisme og klassiske triader er støtte, ikke diagnose.",
-    "prehospitalRelevance": "Katastrofal blødning, luftvej, ventilation, perfusion, neurologisk udvikling, temperatur og tidskritisk destination håndteres parallelt efter kompetence og lokal traumeinstruks.",
+    "rationale": "Tryk i pleurahulen og stort blodtab kan begge føre til shock. Samtidig kan skade på selve lungevævet forringe iltningen. Hver af disse mekanismer kan ændre sig under transport.",
+    "prehospitalRelevance": "Gentag vurderingen af respirationslyde, respirationsarbejde, iltning og kredsløb efter en intervention eller pludselig ændring.",
     "references": [
       {
-        "title": "Major trauma: assessment and initial management (NG39)",
+        "title": "Thoraxtraume",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/kirurgi/symptomer-og-tegn/traumatologi/thoraxtraume/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Thoracic trauma WSES-AAST guidelines, 2025",
+        "publisher": "World Journal of Emergency Surgery",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12522690/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2016; current status checked 2026",
-        "url": "https://www.nice.org.uk/guidance/ng39",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "thj_021",

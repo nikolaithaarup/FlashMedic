@@ -392,8 +392,8 @@
     "id": "cirk_acid_014",
     "subject": "Kliniske parametre",
     "topic": "Cirkulation, perfusion & acidose/alkalose",
-    "question": "Hvornår kan væske forbedre acidose?",
-    "answer": "Når utilstrækkelig cirkulerende volumen og perfusion bidrager, kan målrettet væskebehandling forbedre flow. Væske behandler ikke alle årsager til acidose og kan skade ved blandt andet væskeoverbelastning.",
+    "question": "Hvornår kan væskebehandling bidrage til at bedre en metabolisk acidose?",
+    "answer": "Når væskemangel og utilstrækkelig vævsperfusion bidrager til acidosen. Behandlingen afhænger af årsagen og kan være skadelig ved væskeoverbelastning.",
     "difficulty": "medium",
     "tags": [
       "væske",
@@ -403,20 +403,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.cirkulation-perfusion-acidose-alkalose.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Når for lidt blod når frem til vævene, kan laktat ophobes. Bedre fyldning af kredsløbet kan øge gennemblødningen ved væskemangel, mens ekstra væske ved pumpesvigt kan øge stasen.",
+    "prehospitalRelevance": "Skeln mellem tegn på væsketab og tegn på lungestase. Revurdér både perfusion og vejrtrækning ved kredsløbsstøtte.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Metabolisk acidose",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/syrebase-forstyrrelser/metabolisk-acidose/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Kardiogent shock",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/hjertesvigt/kardiogent-shock/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "cirk_acid_015",
@@ -571,8 +582,8 @@
     "id": "cirk_acid_020",
     "subject": "Kliniske parametre",
     "topic": "Cirkulation, perfusion & acidose/alkalose",
-    "question": "Hvad er paramedicinerens vigtigste rolle ved mistanke om perfusionssvigt og acidose?",
-    "answer": "Genkende hypoperfusion, behandle konkrete ABC-problemer, identificere sandsynlig årsag, følge trends og sikre relevant visitation. Ilt og væske gives kun ved indikation og efter gældende instruks.",
+    "question": "Hvad skal ambulanceholdet prioritere ved mistanke om perfusionssvigt og acidose?",
+    "answer": "Genkend tegn på utilstrækkelig perfusion, håndtér aktuelle ABC-problemer, søg efter årsagen og følg udviklingen. Ilt og væske kræver konkret indikation efter gældende instruks.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -582,20 +593,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.cirkulation-perfusion-acidose-alkalose.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Hurtig, dyb vejrtrækning kan være kroppens forsøg på at sænke CO₂ ved metabolisk acidose. Den kan derfor forekomme, selv om iltmætningen er normal.",
+    "prehospitalRelevance": "Meld ændringer i respirationsmønster, bevidsthed og perifer perfusion sammen med mulige årsager, fx væsketab. En blodgas kan afklare syre-base-forstyrrelsen.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Metabolisk acidose",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/syrebase-forstyrrelser/metabolisk-acidose/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Iltbehandling til den akut syge voksne patient, centrale budskaber",
+        "publisher": "Sundhedsstyrelsen",
+        "url": "https://www.sst.dk/media/t0ydpjhj/nkr-om-iltbehandling-til-den-akut-syge-voksne-patient.pdf#page=4",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "diff_001",
@@ -2020,7 +2042,7 @@
     "subject": "Kliniske parametre",
     "topic": "Infektion & neurologi",
     "question": "Hvad er ambulancepersonalets vigtigste rolle ved mistanke om CNS-infektion?",
-    "answer": "Identificere symptomer, sikre ABC, isolere ved mistanke og transportere hurtigt.",
+    "answer": "Genkend faresignaler, støt ABC og sørg for akut vurdering og transport. Følg relevante smitteforholdsregler, herunder supplerende forholdsregler ved mistanke om meningokoksygdom.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -2030,20 +2052,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.infektion-neurologi.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Feber, hovedpine, nakkestivhed, ændret bevidsthed eller petekkier kan give mistanke om meningitis eller meningokoksygdom. Smitteforholdsreglerne afhænger af den mistænkte årsag.",
+    "prehospitalRelevance": "Varsl straks modtagestedet om mistanke om meningokoksygdom og beskriv eventuelle hudblødninger. Fravær af udslæt udelukker ikke meningitis.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Meningitis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/meningitis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR for generelle og supplerende forholdsregler 2026, meningokoksygdom",
+        "publisher": "Statens Serum Institut",
+        "url": "https://www.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne-final.pdf#page=109",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_klinisk_001",
@@ -2256,8 +2283,8 @@
     "id": "mikro_klinisk_008",
     "subject": "Kliniske parametre",
     "topic": "Klinisk integration",
-    "question": "Hvilke ABC-prioriteter gælder ved mistanke om sepsis?",
-    "answer": "Sikre luftvej, ilt ved hypoxi, iv-adgang, væske, overvågning og hurtig transport.",
+    "question": "Hvordan prioriteres ABC ved mistanke om sepsis hos en voksen?",
+    "answer": "Vurdér luftvej, ventilation, iltning og kredsløb. Støt svigtende funktioner efter indikation og lokal instruks. Følg udviklingen tæt, og prioritér hurtig transport.",
     "difficulty": "easy",
     "tags": [
       "ABC",
@@ -2267,20 +2294,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.klinisk-integration.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "En patient med lungebetændelse kan have både lav iltmætning og kredsløbspåvirkning. Den ene tilstand kan fortsætte, selv om den anden bedres.",
+    "prehospitalRelevance": "Kontrollér både respirationsarbejdet og tegn på organperfusion efter et tiltag. Lad ikke en bedre saturation stå alene i overleveringen.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Iltbehandling til den akut syge voksne patient, centrale budskaber",
+        "publisher": "Sundhedsstyrelsen",
+        "url": "https://www.sst.dk/media/t0ydpjhj/nkr-om-iltbehandling-til-den-akut-syge-voksne-patient.pdf#page=4",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_klinisc_009",
@@ -2580,8 +2618,8 @@
     "id": "mikro_klinisc_019",
     "subject": "Kliniske parametre",
     "topic": "Klinisk integration",
-    "question": "Hvad gør du ved febril patient med hypotension og tachykardi?",
-    "answer": "Udfør ABCDE, identificér og behandl konkrete trusler, mål og følg vitale parametre, varsle relevant modtagested og følg gældende sepsis-, væske- og transportinstruks.",
+    "question": "Hvordan håndterer du en voksen med feber, hypotension og takykardi?",
+    "answer": "Gennemgå ABCDE, håndtér aktuelle trusler, og følg de vitale værdier. Overvej sepsis, varsl modtagestedet og følg gældende instrukser for kredsløbsstøtte og transport.",
     "difficulty": "easy",
     "tags": [
       "handling",
@@ -2591,27 +2629,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.klinisk-integration.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Feber kan øge pulsen, men samtidig hypotension og ny konfusion giver mistanke om utilstrækkelig organperfusion. Blødning eller andre årsager til shock kan også forekomme.",
+    "prehospitalRelevance": "Giv temperatur, blodtryksudvikling, respirationsfrekvens, bevidsthedsniveau og muligt infektionsfokus videre ved varsling.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_klinisc_020",
     "subject": "Kliniske parametre",
     "topic": "Klinisk integration",
-    "question": "Hvad er paramedicinerens vigtigste funktion ved sepsis?",
-    "answer": "Tidlig identifikation, understøttende behandling (ilt, væske, ABC), og hurtig transport.",
+    "question": "Hvad kan ambulanceholdet bidrage med ved tidlig mistanke om sepsis?",
+    "answer": "Opspor ny organpåvirkning hos en patient med mulig infektion, håndtér umiddelbare trusler og varsl modtagestedet tidligt. Følg gældende instruks for behandling og transport.",
     "difficulty": "easy",
     "tags": [
       "rolle"
@@ -2620,27 +2669,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.klinisk-integration.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Ny forvirring eller en markant ændring i vejrtrækningen kan være tegn på organpåvirkning ved infektion. Sepsis kan forekomme uden høj feber.",
+    "prehospitalRelevance": "Spørg patient eller pårørende, hvad der er ændret siden i går. Dokumentér tidspunktet for forværringen og patientens sædvanlige tilstand.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_001",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvornår gives ilt ved mistænkt sepsis?",
-    "answer": "Ved hypoksæmi eller anden konkret indikation med mål efter gældende instruks. Sepsis i sig selv er ikke automatisk indikation for supplerende ilt ved normal iltning.",
+    "question": "Hvornår er supplerende ilt relevant hos en voksen med mistænkt sepsis?",
+    "answer": "Ved hypoksæmi eller anden konkret indikation med mål efter gældende instruks. Ved normal iltning er mistanke om sepsis i sig selv ikke en grund til rutinemæssigt at give ilt.",
     "difficulty": "easy",
     "tags": [
       "ilt",
@@ -2650,27 +2704,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "SpO₂ beskriver, hvor stor en andel af hæmoglobinet der bærer ilt. Målingen siger ikke, hvor meget blod der når organerne. En patient kan derfor have shock trods normal SpO₂.",
+    "prehospitalRelevance": "Kontrollér målingens kvalitet, især ved dårlig perifer perfusion. Vurdér vejrtrækning og kredsløb særskilt.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Iltbehandling til den akut syge voksne patient, centrale budskaber",
+        "publisher": "Sundhedsstyrelsen",
+        "url": "https://www.sst.dk/media/t0ydpjhj/nkr-om-iltbehandling-til-den-akut-syge-voksne-patient.pdf#page=4",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_002",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvad er formålet med iv-væske ved sepsis?",
-    "answer": "At øge effektiv cirkulerende volumen og perfusion, når hypovolæmi eller vasodilatation bidrager. Effekt og tegn på overbelastning skal revurderes efter bolus; ikke alle sepsispatienter har gavn af samme mængde.",
+    "question": "Hvad er formålet med intravenøs væske ved sepsis med hypoperfusion hos voksne?",
+    "answer": "At øge hjertets fyldning og forbedre vævenes blodforsyning, når det er relevant. Effekt og tegn på overbelastning vurderes efter hver bolus efter gældende instruks.",
     "difficulty": "medium",
     "tags": [
       "væske",
@@ -2680,27 +2739,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Udvidede blodkar og udsivning af væske fra karbanen kan reducere hjertets fyldning. En væskebolus hjælper især, når den ekstra fyldning øger slagvolumen.",
+    "prehospitalRelevance": "Sammenlign kapillærrespons og bevidsthed før og efter væske. Læg samtidig mærke til ny eller tiltagende åndenød.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, kredsløbsstøtte hos voksne",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf#page=1",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_003",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
     "question": "Hvorfor kan vasopressorer være nødvendige ved septisk shock?",
-    "answer": "Fordi kraftig vasodilatation gør, at væske alene ikke kan opretholde blodtryk.",
+    "answer": "Udtalt vasodilatation kan gøre det svært at opretholde tilstrækkeligt blodtryk med væske alene. Behovet vurderes ud fra patientens kredsløb og den kliniske situation.",
     "difficulty": "hard",
     "tags": [
       "vasopressor",
@@ -2710,27 +2774,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Når modstanden i blodkarrene falder kraftigt, kan blodtrykket forblive lavt trods bedre fyldning af kredsløbet. En vasopressor kan øge karspændingen og dermed arterietrykket.",
+    "prehospitalRelevance": "Meld vedvarende hypotension sammen med perfusionsfund og respons på hidtidige tiltag. Vurdering af behov for yderligere støtte kræver relevante kompetencer.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Noradrenalin, særlige advarsler og bivirkninger",
+        "publisher": "DLI medicin, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5513",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_004",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvorfor gives iv-glukose ved lavt blodsukker i sepsis?",
-    "answer": "Dokumenteret hypoglykæmi behandles for at sikre cerebral energitilførsel. Hypoglykæmi ved alvorlig infektion kan skyldes flere mekanismer og kræver samtidig behandling af grundtilstanden.",
+    "question": "Hvorfor er det vigtigt at opdage og korrigere hypoglykæmi ved mistanke om sepsis?",
+    "answer": "Hjernen har brug for glukose. Dokumenteret hypoglykæmi kræver behandling efter gældende instruks, mens en mulig alvorlig infektion stadig skal håndteres.",
     "difficulty": "medium",
     "tags": [
       "glukose",
@@ -2740,27 +2809,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Lavt blodsukker kan medføre forvirring, kramper eller bevidstløshed. De samme symptomer kan fejlagtigt tilskrives infektionen alene.",
+    "prehospitalRelevance": "Kontrollér blodsukker og bevidsthed igen efter relevant behandling. Fortsat påvirkning kræver en ny vurdering af andre årsager.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Hypoglykæmi, akut behandling",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_005",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvad afgør, om antibiotika gives præhospitalt ved sepsismistanke?",
-    "answer": "Kompetence, ordination og gældende regional instruks. Dyrkninger er ønskelige, men må ikke skabe skadelig forsinkelse af indiceret antibiotika.",
+    "question": "Hvad afgør, om antibiotika kan gives præhospitalt til en voksen med mistænkt sepsis?",
+    "answer": "Patientens tilstand, gældende regional instruks, ordination og kompetence er afgørende. Bloddyrkning tages om muligt før antibiotika uden at forsinke nødvendig behandling.",
     "difficulty": "medium",
     "tags": [
       "antibiotika",
@@ -2770,20 +2850,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Ved sandsynlig eller sikker sepsis med hypotension hos voksne foreslår SSC 2026 kun betinget antibiotika under transport ved over 60 minutter til forventet lægevurdering på hospitalet. Evidensen er meget usikker, og struktureret screening er en forudsætning.",
+    "prehospitalRelevance": "Afklar den aktuelle regionale instruks og ordination. Tidsangivelsen i den internationale anbefaling er hverken en dansk kompetenceregel eller en grund til at vente med behandling.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Delegation af sundhedsfaglige opgaver",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/nyheder/2024/feb/det-skal-du-vide-om-delegation-af-sundhedsfaglige-opgaver",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_006",
@@ -2819,8 +2904,8 @@
     "id": "farmasepsis_007",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvordan kan du vurdere om væsketerapi virker præhospitalt?",
-    "answer": "Gentag mental status, kapillærrespons, hud, puls, blodtryk, respiration og eventuelt dynamiske mål efter hvert tiltag. En enkelt blodtryksstigning beviser ikke tilstrækkelig perfusion.",
+    "question": "Hvordan vurderer du effekten af væske ved mistænkt sepsis?",
+    "answer": "Sammenlign bevidsthed, kapillærrespons, hud, puls, blodtryk og respiration før og efter indsatsen. Vurdér også tegn på væskeoverbelastning.",
     "difficulty": "hard",
     "tags": [
       "væskeeffekt"
@@ -2829,27 +2914,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Blodtrykket kan stige, selv om den perifere perfusion stadig er ringe. Hurtigere kapillærrespons og bedre kontakt med patienten kan støtte vurderingen af, om vævene får mere blod.",
+    "prehospitalRelevance": "Angiv ændringerne fra før til efter hver bolus sammen med mængde og tidspunkt. Meld også eventuelt øget respirationsarbejde.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, kredsløbsstøtte hos voksne",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_008",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
     "question": "Hvorfor skal man være forsigtig med store væskemængder ved kardiogent shock?",
-    "answer": "Øger risiko for lungeødem pga. hjertets nedsatte pumpeevne.",
+    "answer": "Ved nedsat pumpefunktion kan ekstra volumen forværre lungestase og lungeødem. Behovet for væske afhænger blandt andet af hjertets fyldning.",
     "difficulty": "hard",
     "tags": [
       "væske",
@@ -2859,27 +2955,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Hvis venstre ventrikel ikke kan pumpe det ekstra blod videre, kan trykket stige bagud i lungekredsløbet. Væske kan så trænge ud i lungevævet og forringe gasudvekslingen.",
+    "prehospitalRelevance": "Vær opmærksom på ny åndenød, krepitation og faldende iltmætning ved kredsløbsstøtte. Beskriv udviklingen ved kontakt med læge.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Kardiogent shock",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/hjertesvigt/kardiogent-shock/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Lungeødem",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/lunger/tilstande-og-sygdomme/hjertekar/lungeoedem/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_009",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
     "question": "Hvilken farmakologisk effekt har adrenalin ved anafylaktisk shock?",
-    "answer": "Adrenalin stimulerer alfa- og beta-receptorer og giver blandt andet vasokonstriktion, øget hjertestimulation, bronkodilatation og reduceret mediatorfrigivelse. Nettoeffekten afhænger af dosis og administrationsvej.",
+    "answer": "Adrenalin stimulerer alfa- og betareceptorer. Det kan trække karrene sammen, mindske hævelse, styrke hjertets kontraktion og udvide bronkierne ved anafylaksi.",
     "difficulty": "hard",
     "tags": [
       "anafylaksi",
@@ -2889,20 +2990,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Alfaeffekten modvirker karudvidelse og hævelse af slimhinder. Betaeffekter kan støtte hjertets pumpekraft og få bronkiernes glatte muskulatur til at slappe af.",
+    "prehospitalRelevance": "Følg både stemme, respirationsarbejde og kredsløb efter behandling. Bedre blodtryk alene fortæller ikke, om luftvejen er fri.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Anafylaksi",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/anafylaksi/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Emergency treatment of anaphylaxis, 5.1 om adrenalin",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf#page=28",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_010",
@@ -3057,8 +3163,8 @@
     "id": "farmasepsis_015",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvilke risici kræver opmærksomhed ved præhospital vasopressor?",
-    "answer": "Fejldosering, ekstravasation, arytmi og overdreven vasokonstriktion. Behandlingen kræver præcis pumpe, adgang, monitorering, kompetence og gældende instruks; den er ikke generelt begrænset til hospital.",
+    "question": "Hvilke risici kræver opmærksomhed ved en igangværende noradrenalininfusion?",
+    "answer": "Blandt andet fejldosering, ekstravasation, arytmi og for kraftig karkontraktion. Behandlingen kræver egnet adgang, kontrolleret infusion, monitorering, relevant kompetence og gældende instruks.",
     "difficulty": "hard",
     "tags": [
       "vasopressor",
@@ -3068,27 +3174,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Hvis noradrenalin løber ud i vævet, kan kraftig lokal karkontraktion begrænse blodforsyningen. En ændring i infusionshastigheden kan samtidig påvirke blodtryk og rytme betydeligt.",
+    "prehospitalRelevance": "Ved overlevering af en igangværende infusion angives præparat, koncentration, hastighed, adgangsforhold og kredsløbsrespons. Meld straks mistanke om udsivning.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Noradrenalin, særlige advarsler og bivirkninger",
+        "publisher": "DLI medicin, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5513",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Delegation af sundhedsfaglige opgaver",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/nyheder/2024/feb/det-skal-du-vide-om-delegation-af-sundhedsfaglige-opgaver",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_016",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
     "question": "Hvad er ambulancepersonalets rolle i forhold til antibiotika ved sepsis?",
-    "answer": "At genkende høj risiko, undgå unødig forsinkelse, videregive allergi- og fokusoplysninger og administrere antibiotika, hvis kompetence og gældende instruks foreskriver det.",
+    "answer": "Genkend høj risiko og videregiv muligt infektionsfokus, relevante allergier og tidligere behandling uden unødig forsinkelse. Administration kræver ordination, kompetence og gældende instruks.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -3098,27 +3209,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Et sandsynligt infektionsfokus, nylig antibiotikabehandling og tidligere alvorlige allergiske reaktioner kan påvirke lægens valg af antibiotika. Disse oplysninger kan være svære at indhente senere ved forværring.",
+    "prehospitalRelevance": "Spørg hvad patienten reagerede på, og hvad der skete ved reaktionen. Oplys præparat og tidspunkt, hvis behandling allerede er givet.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Delegation af sundhedsfaglige opgaver",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/nyheder/2024/feb/det-skal-du-vide-om-delegation-af-sundhedsfaglige-opgaver",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_017",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvorfor gives væske hurtigt ved sepsis, men langsomt ved hjertesvigt?",
-    "answer": "Væske gives som individualiserede bolus med revurdering. Både sepsis og hjertesvigt kan have lav perfusion, men risikoen for lungestase og den dominerende shockmekanisme påvirker strategi og hastighed.",
+    "question": "Hvorfor kan man ikke fastsætte væskehastigheden ud fra diagnosen sepsis eller hjertesvigt alene?",
+    "answer": "Vurder både årsagen til lav perfusion, tegn på stase og effekten af tidligere tiltag. Mængde og hastighed tilpasses den konkrete situation efter instruks.",
     "difficulty": "medium",
     "tags": [
       "væske",
@@ -3128,27 +3250,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "En patient med hjertesvigt kan også få sepsis. Nedsat karspænding kan tale for kredsløbsstøtte, mens forhøjet fyldningstryk i hjertet øger risikoen for lungestase.",
+    "prehospitalRelevance": "Ved kendt hjertesvigt bør ændringer i åndenød og lungelyde indgå sammen med perfusionsfund, når responsen vurderes.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Kardiogent shock",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/hjertesvigt/kardiogent-shock/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Lungeødem",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/lunger/tilstande-og-sygdomme/hjertekar/lungeoedem/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_018",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvad er tegn på at væsketerapi ikke virker?",
-    "answer": "BT stiget minimalt, fortsat tachykardi, kold hud og mental påvirkning.",
+    "question": "Hvilke fund kan tyde på utilstrækkelig effekt af væske ved shock?",
+    "answer": "Vedvarende hypotension, forlænget kapillærrespons og fortsat bevidsthedspåvirkning kan tyde på utilstrækkelig perfusion. Fundene vurderes samlet og over tid.",
     "difficulty": "hard",
     "tags": [
       "væsketerapi",
@@ -3158,20 +3291,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "Vedvarende påvirket bevidsthed og langsom kapillærrespons kan afspejle fortsat hypoperfusion. Takykardi alene er uspecifik og kan fx skyldes feber eller smerter.",
+    "prehospitalRelevance": "Meld manglende bedring eller forværret respiration. Revurdér shockårsag og behov for yderligere hjælp, før mere væske overvejes.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, kredsløbsstøtte hos voksne",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "farmasepsis_019",
@@ -3207,8 +3351,8 @@
     "id": "farmasepsis_020",
     "subject": "Kliniske parametre",
     "topic": "Farmakologi & sepsis",
-    "question": "Hvad er paramedicinerens hovedmål ved sepsisbehandling?",
-    "answer": "Optimere perfusion (ilt, væske), understøtte ABC og sikre hurtig transport.",
+    "question": "Hvad er det overordnede mål for den præhospitale indsats ved sepsis?",
+    "answer": "Understøt truede organfunktioner og sørg for hurtig adgang til vurdering og behandling af infektionen. Behandl konkrete problemer med iltning og perfusion efter instruks.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -3218,20 +3362,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.farmakologi-sepsis.grundlag",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler.",
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
+    "rationale": "En kortvarig bedring i blodtrykket fjerner ikke infektionskilden. Patienten kan fortsat have brug for akut antibiotikabehandling og i nogle tilfælde et indgreb for at fjerne fokus.",
+    "prehospitalRelevance": "Meld både mistænkt fokus, graden af organpåvirkning og responsen på støtte. Lad en forbigående bedring indgå i det samlede forløb.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "shock_001",
@@ -3887,7 +4036,7 @@
     "subject": "Kliniske parametre",
     "topic": "Shock",
     "question": "Hvad er de overordnede præhospitale prioriteter ved mistænkt hypovolæmisk shock?",
-    "answer": "Kontrollér ydre blødning, støt ABCDE, forebyg varmetab, revurdér hyppigt og følg gældende behandlingsinstruks.",
+    "answer": "Identificér årsagen, kontrollér eventuel livstruende ydre blødning og støt ABC. Forebyg varmetab, revurdér hyppigt og prioritér relevant behandling og transport efter instruks.",
     "difficulty": "medium",
     "tags": [
       "hypovolæmi",
@@ -3900,34 +4049,45 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.shock.grundlag",
-    "explanation": "Kontrollér ydre blødning, støt ABCDE, forebyg varmetab, revurdér hyppigt og følg gældende behandlingsinstruks. Kompensation kan holde blodtrykket normalt tidligt. Hud, mental status, puls, RF, kapillærrespons og udvikling skal vurderes samlet.",
+    "explanation": "Patienten kan have mistet meget blod, selv om blodtrykket fortsat er normalt. Tiltagende puls, klam hud og ændret bevidsthed gør skjult blodtab mere bekymrende.",
     "commonMistakes": [
-      "At vente på hypotension før shock mistænkes",
-      "At bruge ét hudfund til at fastslå shocktypen"
+      "At afvise et større blodtab på grund af et normalt førstetryk",
+      "At overse anden væskemangel, når der ikke ses blod"
     ],
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
-    "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
+    "prehospitalRelevance": "Afklar om der er synligt blodtab, tegn på skjult blødning eller andet væsketab. Beskriv udviklingen i puls, blodtryk og bevidsthed.",
+    "examTip": "Forklar, hvorfor kontrol af en synlig blødning skal følges af en ny vurdering af kredsløbet.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NG39, 1.4–1.5 om thoraxtraume og blødning",
         "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285#page=8",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "redFlag": "Faldende mental status, svagere perifer puls eller ny hypotension kan markere dekompensation.",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler."
+    "contentRevision": 3,
+    "redFlag": "Vedvarende tegn på shock efter kontrol af ydre blødning kan skyldes fortsat indre blødning.",
+    "rationale": "Tab af cirkulerende volumen mindsker det venøse tilbageløb og dermed hjertets fyldning. Væsketab kan fx skyldes opkastninger, mens blodtab også reducerer blodets iltbærende kapacitet."
   },
   {
     "id": "shock_017",
     "subject": "Kliniske parametre",
     "topic": "Shock",
     "question": "Hvad er hovedprincippet ved mistænkt anafylaktisk shock?",
-    "answer": "Tilstanden er tidskritisk: håndtér luftvej og kredsløb og følg gældende instruks for adrenalin og øvrig støtte.",
+    "answer": "Anafylaksi er tidskritisk. Intramuskulært adrenalin er førstevalg ved anafylaksi med bevaret kredsløb. Tilkald hjælp, støt ABC og følg gældende instruks og kompetence.",
     "difficulty": "medium",
     "tags": [
       "anafylaksi",
@@ -3940,34 +4100,39 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.shock.grundlag",
-    "explanation": "Tilstanden er tidskritisk: håndtér luftvej og kredsløb og følg gældende instruks for adrenalin og øvrig støtte. Kompensation kan holde blodtrykket normalt tidligt. Hud, mental status, puls, RF, kapillærrespons og udvikling skal vurderes samlet.",
+    "explanation": "En patient kan udvikle anafylaksi uden udslæt. Hurtigt tiltagende respirationsbesvær eller kollaps efter fx et insektstik kræver umiddelbar reaktion.",
     "commonMistakes": [
-      "At vente på hypotension før shock mistænkes",
-      "At bruge ét hudfund til at fastslå shocktypen"
+      "At vente på nældefeber før anafylaksi overvejes",
+      "At lade antihistamin forsinke indiceret adrenalin"
     ],
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
-    "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
+    "prehospitalRelevance": "Reagér på pludselig luftvejs-, respirations- eller kredsløbspåvirkning efter mulig allergeneksponering. Hududslæt kan mangle.",
+    "examTip": "Knyt adrenalinets virkninger til både hævelse i luftvejen, bronkospasme og vasodilatation.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Anafylaksi",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/anafylaksi/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Emergency treatment of anaphylaxis, 5.1 om adrenalin",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf#page=28",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "redFlag": "Faldende mental status, svagere perifer puls eller ny hypotension kan markere dekompensation.",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler."
+    "contentRevision": 3,
+    "redFlag": "Ny hæshed, stridor eller kredsløbspåvirkning efter mulig allergeneksponering kan varsle et alvorligt forløb.",
+    "rationale": "Anafylaksi kan samtidig give hævelse i luftvejen, bronkospasme og kredsløbssvigt. Adrenalin påvirker alle tre mekanismer, mens antihistamin ikke kan erstatte adrenalin ved disse livstrusler."
   },
   {
     "id": "shock_018",
     "subject": "Kliniske parametre",
     "topic": "Shock",
     "question": "Hvad er de præhospitale prioriteter ved mistænkt septisk shock?",
-    "answer": "Genkend infektion med organpåvirkning, støt ABCDE, monitorér trends og varsle/transportér rettidigt efter lokal instruks.",
+    "answer": "Genkend mulig infektion med kredsløbssvigt og organpåvirkning. Støt ABC, følg udviklingen tæt og prioritér hurtig varsling og transport efter lokal instruks.",
     "difficulty": "medium",
     "tags": [
       "sepsis",
@@ -3980,34 +4145,39 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.shock.grundlag",
-    "explanation": "Genkend infektion med organpåvirkning, støt ABCDE, monitorér trends og varsle/transportér rettidigt efter lokal instruks. Kompensation kan holde blodtrykket normalt tidligt. Hud, mental status, puls, RF, kapillærrespons og udvikling skal vurderes samlet.",
+    "explanation": "Det er kombinationen af mulig infektion og svigtende organfunktion, der gør sepsis tidskritisk. Lavt blodtryk med ny konfusion øger bekymringen for kredsløbssvigt.",
     "commonMistakes": [
-      "At vente på hypotension før shock mistænkes",
-      "At bruge ét hudfund til at fastslå shocktypen"
+      "At udelukke sepsis, fordi temperaturen er normal",
+      "At afvente laboratorietal før alvorlig forværring meldes"
     ],
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
-    "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
+    "prehospitalRelevance": "Beskriv mistænkt infektion, tidsforløb, gentagne kredsløbsmålinger og patientens respons, når modtagestedet varsles.",
+    "examTip": "Nævn både et muligt infektionsfokus og et konkret tegn på organpåvirkning hos patienten.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "redFlag": "Faldende mental status, svagere perifer puls eller ny hypotension kan markere dekompensation.",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler."
+    "contentRevision": 3,
+    "redFlag": "Vedvarende hypotension eller faldende bevidsthed ved mistænkt infektion kræver akut revurdering.",
+    "rationale": "Ved infektion kan vasodilatation og væskeforskydning føre til kredsløbssvigt. Ny konfusion, hurtig respiration og lavt blodtryk kan varsle et alvorligt forløb, før alle prøvesvar foreligger."
   },
   {
     "id": "shock_019",
     "subject": "Kliniske parametre",
     "topic": "Shock",
     "question": "Hvad afgør, om vasopressorbehandling er relevant præhospitalt?",
-    "answer": "Patientens fysiologi, shockårsag, kompetenceniveau, monitoreringsmuligheder og gældende lokale instruks.",
+    "answer": "Årsagen til shock, patientens tilstand og responsen på hidtidig behandling indgår i vurderingen. Præhospital anvendelse kræver relevant ordination, kompetence, monitorering og lokal instruks.",
     "difficulty": "hard",
     "tags": [
       "vasopressor",
@@ -4019,34 +4189,45 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.kliniske-parametre.shock.grundlag",
-    "explanation": "Patientens fysiologi, shockårsag, kompetenceniveau, monitoreringsmuligheder og gældende lokale instruks. Kompensation kan holde blodtrykket normalt tidligt. Hud, mental status, puls, RF, kapillærrespons og udvikling skal vurderes samlet.",
+    "explanation": "Et højere blodtryk er ikke tilstrækkeligt bevis for bedre vævsperfusion. Under vasopressorbehandling skal holdet fortsat vurdere patienten og søge efter den udløsende årsag.",
     "commonMistakes": [
-      "At vente på hypotension før shock mistænkes",
-      "At bruge ét hudfund til at fastslå shocktypen"
+      "At bruge blodtrykket alene til at vælge behandling",
+      "At overse ændret rytme eller tegn på lokal udsivning under infusion"
     ],
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
-    "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
+    "prehospitalRelevance": "Overlevér den mistænkte shockmekanisme og responsen på de første tiltag, når du tilkalder relevant hjælp til kredsløbsstøtte.",
+    "examTip": "Forklar, hvordan tab af blod og tab af karspænding kan give samme blodtryk, men kræve forskellig behandling.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Surviving Sepsis Campaign 2026, voksne med sepsis og septisk shock",
+        "publisher": "SCCM og ESICM",
+        "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Major bleeding and coagulopathy following trauma, 6. udgave",
+        "publisher": "Critical Care",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9977110/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Noradrenalin, særlige advarsler og bivirkninger",
+        "publisher": "DLI medicin, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/dli-medicin/?id=5513",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "redFlag": "Faldende mental status, svagere perifer puls eller ny hypotension kan markere dekompensation.",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler."
+    "contentRevision": 3,
+    "redFlag": "Ny arytmi eller lokal bleghed ved en noradrenalininfusion kan være tegn på en komplikation.",
+    "rationale": "Vasodilatation ved septisk shock og stort blodtab efter traume kan begge sænke blodtrykket. Karkontraktion alene erstatter hverken tabt blod eller kontrol af en fortsat blødning."
   },
   {
     "id": "shock_020",
     "subject": "Kliniske parametre",
     "topic": "Shock",
-    "question": "Hvad er paramedicinerens vigtigste rolle ved shock?",
-    "answer": "Tidlig identifikation, understøttende ABC-behandling og hurtig transport til endelig behandling.",
+    "question": "Hvad er ambulanceholdets vigtigste opgaver ved shock?",
+    "answer": "Genkend utilstrækkelig vævsperfusion tidligt, håndtér umiddelbare trusler og søg efter årsagen. Revurdér responsen og prioritér transport til relevant behandling.",
     "difficulty": "easy",
     "tags": [
       "rolle",
@@ -4059,27 +4240,32 @@
     "schemaVersion": 2,
     "kind": "applied",
     "learningObjectiveId": "lo.kliniske-parametre.shock.grundlag",
-    "explanation": "Tidlig identifikation, understøttende ABC-behandling og hurtig transport til endelig behandling. Kompensation kan holde blodtrykket normalt tidligt. Hud, mental status, puls, RF, kapillærrespons og udvikling skal vurderes samlet.",
+    "explanation": "Shock kan blandt andet skyldes volumenmangel, pumpesvigt eller udvidede blodkar. En tidlig arbejdshypotese hjælper holdet med at lede efter den konkrete årsag, mens ABC stabiliseres.",
     "commonMistakes": [
-      "At vente på hypotension før shock mistænkes",
-      "At bruge ét hudfund til at fastslå shocktypen"
+      "At forveksle en kortvarig bedring med en fjernet årsag",
+      "At bestemme shocktypen ud fra hudtemperaturen alene"
     ],
-    "prehospitalRelevance": "ABCDE, gentagne målinger og respons på målrettede tiltag bruges til at opdage forværring og begrunde visitation uden at gøre enkeltfund diagnostiske.",
-    "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
+    "prehospitalRelevance": "Sammenlign de første fund med de seneste ved hver overlevering, og angiv hvilken årsag du mistænker, og hvad der har ændret sig.",
+    "examTip": "Brug to observationer fra forskellige tidspunkter til at vise, hvordan patienten reagerer på den første indsats.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over: recognition, assessment and early management",
-        "publisher": "NICE",
-        "editionOrDate": "2025",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Shock",
+        "publisher": "Lægehåndbogen på sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/shock/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE approach, løbende vurdering og behandling",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "redFlag": "Faldende mental status, svagere perifer puls eller ny hypotension kan markere dekompensation.",
-    "rationale": "Kliniske parametre er støttepunkter i en samlet vurdering; trends og kombinationer er vigtigere end isolerede tærskler."
+    "contentRevision": 3,
+    "redFlag": "En patient, der bliver sværere at vække og samtidig får svagere perifer puls, kan være ved at miste evnen til at kompensere.",
+    "rationale": "Organernes blodforsyning kan være utilstrækkelig, før blodtrykket falder tydeligt. Ændringer i hud, bevidsthed og puls kan derfor være afgørende tidlige spor."
   },
   {
     "id": "vgascrp_001",
