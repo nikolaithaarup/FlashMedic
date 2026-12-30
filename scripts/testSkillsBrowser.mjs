@@ -1,6 +1,7 @@
 // Run with node --import tsx, against the actual static web export. Network is
 // restricted to the test server. Browser profiles and all accounts are synthetic.
 import assert from "node:assert/strict";
+import { assertEncounters } from "./testEncounterBrowser.mjs";
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
@@ -361,6 +362,7 @@ try {
   const browser = await (process.env.WEBKIT ? webkit : chromium).launch(process.env.WEBKIT ? {} : { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
     await check(browser, 320, 640, !process.env.WEBKIT);
+    if (!production) await assertEncounters(browser,origin);
     if (!production) await check(browser, 1366, 800, false);
   } finally {
     await browser.close();

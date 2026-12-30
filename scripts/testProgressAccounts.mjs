@@ -66,6 +66,7 @@ const bundle = await build({
       import { loadStoredProfile, saveStoredProfile } from "./src/services/userService.ts";
       import { createProgressBackup, restoreProgressBackup } from "./src/storage/progressTransfer.ts";
       import { recordModuleResult, loadSyncedModuleProgress } from "./src/features/stats/moduleProgress.ts";
+      import { saveCompletion } from "./src/features/patientCases/caseProgress.ts";
       import { claimWeeklyAttempt } from "./src/features/weekly/weeklyLockModel.ts";
       const identity = user => ({ uid: user?.uid ?? "local-guest", guest: !user || user.isAnonymous });
       const sync = createProgressSync(auth, db, appStorage);
@@ -84,6 +85,8 @@ const bundle = await build({
         },
         result: (correct, total) => recordModuleResult(auth.currentUser.uid, "drug", correct, total),
         totals: () => loadSyncedModuleProgress(auth.currentUser.uid),
+        finishCase: (caseId,attemptId) => saveCompletion(appStorage,auth.currentUser.uid,
+          {id:caseId,edition:"2026-11",steps:[{id:"survey"},{id:"reassess"}]},[true,false],attemptId),
         claim: key => claimWeeklyAttempt(appStorage, key, () => true),
         raw: appStorage.getItem,
         view: sync.view,
@@ -202,6 +205,15 @@ try {
   assert.equal((await view(a)).progress.stats["shared-private-baseline"], undefined);
   assert.equal(await a.evaluate(uid => window.progressTest.raw("flashmedic_sync_queue_v1:" + uid), alice), legacyQueue);
   assert.equal((await view(a)).progress.stats["guest-card"], undefined);
+  const finish = (page,id,attempt) => page.evaluate(([caseId,attemptId]) =>
+    window.progressTest.finishCase(caseId,attemptId), [id,attempt]);
+  const outcomes=await Promise.all([
+    finish(a,"trauma-01","run-first"), finish(tab,"peds-01","run-second"), finish(tab,"trauma-01","run-first")
+  ]);
+  assert.equal(outcomes.filter(result=>result.inserted).length,2);
+  const twoCases=JSON.parse(await tab.evaluate(uid=>window.progressTest.raw("flashmedic:patientcases:v1:"+uid),alice));
+  assert.equal(twoCases["trauma-01"].attempts,1);
+  assert.deepEqual(twoCases["peds-01"].missedStepIds,["reassess"]);
   await a.evaluate(() => window.progressTest.saveProfile("Alice private nickname"));
   const at = "2026-12-30T12:00:00.000Z";
   const score = { correct: 1, total: 2 };

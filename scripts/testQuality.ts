@@ -19,7 +19,7 @@ for(const patch of [{index:10},{mode:"exam"},{version:2},{options:[-1]},{deck:[{
 }
 for(const id of Object.keys(caseTopics))assert.ok(patientCases.some(c=>c.id===id),id);
 for(const id of Object.keys(moduleTopics))assert.ok([...courses.drug,...courses.vgas,...auscultationLessons].some(l=>l.id===id),id);
-for(const id of Object.values({...caseTopics,...moduleTopics,...stationTopics}))assert.ok(objectiveRoute(id),id);
+for(const id of [...Object.values(caseTopics),...Object.values(moduleTopics),...Object.values(stationTopics)])assert.ok(objectiveRoute(id),id);
 const now="2026-12-01T10:00:00Z";
 const result={questionId:"a",revisitStepId:"b",concept:"c",correct:false,selfAssessed:false};
 const attempts=[{id:"1",startedAt:now,results:[result,{...result,questionId:"oral",selfAssessed:true}]},
