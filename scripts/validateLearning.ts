@@ -22,7 +22,7 @@ import type { StatsMap } from "../src/types/Stats";
 
 import { selectPersonalDailyTenCards } from "../src/features/daily/dailyTen";
 
-import { parseTrainingCheckpoint, restoreTrainingCheckpoint } from "../src/features/flashcards/trainingCheckpoint";
+import { parseTrainingCheckpoint, requestTrainingStart, restoreTrainingCheckpoint, visibleExamSummary } from "../src/features/flashcards/trainingCheckpoint";
 
 import { deviceCounters, dominates, sumDeviceCounters } from "../src/features/stats/moduleCounters";
 
@@ -184,6 +184,40 @@ const parsedCheckpoint = parseTrainingCheckpoint(JSON.stringify(checkpointFixtur
 if (!parsedCheckpoint || restoreTrainingCheckpoint(parsedCheckpoint, cards)?.upcoming.map(item => item.id).join(",") !== "a,c") throw new Error("Checkpoint must preserve repetition order.");
 if (restoreTrainingCheckpoint(checkpointFixture, cards.filter(item => item.id !== "a")) !== null) throw new Error("Missing current card must not restore.");
 try { parseTrainingCheckpoint(JSON.stringify({...checkpointFixture, mode:"exam"})); throw new Error("Exam checkpoint accepted"); } catch (error) { if (String(error).includes("Exam checkpoint accepted")) throw error; }
+
+const privateExam = { owner: "account-a", summary: examSummary };
+assert.equal(visibleExamSummary("account-a", privateExam), examSummary);
+for (const other of [null, "local-guest", "account-b"]) {
+  assert.equal(visibleExamSummary(other, privateExam), null, "Browser history must not reveal a previous owner's results");
+}
+async function checkTrainingStarts() {
+  let starts = 0;
+  let active = true;
+  const start = () => { starts++; };
+  const signedIn = () => active;
+  const paused = async () => true;
+  const confirmations: (() => void)[] = [];
+  const confirm = (_message: string, proceed: () => void) => { confirmations.push(proceed); };
+  await requestTrainingStart("normal", paused, signedIn, confirm, start);
+  assert.equal(starts, 0, "A cancelled replacement must retain the saved deck");
+  assert.equal(confirmations.length, 1);
+  active = false;
+  confirmations[0]();
+  assert.equal(starts, 0, "A stale dialog must not start another owner's training");
+  active = true;
+  await requestTrainingStart("mistakes", paused, signedIn, (_, proceed) => proceed(), start);
+  assert.equal(starts, 1);
+  await requestTrainingStart("exam", async () => { throw Error("Exam read a practice checkpoint"); }, signedIn,
+    () => assert.fail("Exam tried to replace saved practice"), start);
+  assert.equal(starts, 2);
+  await requestTrainingStart("weak-topics", async () => { throw Error("unavailable"); }, signedIn, confirm, start);
+  assert.equal(starts, 2, "A storage error is not permission to discard a saved session");
+  await requestTrainingStart("daily-10", async () => false, signedIn, () => assert.fail("No paused deck"), start);
+  assert.equal(starts, 3);
+  console.log("Owner-bound exam summaries and paused flashcard replacement guards passed.");
+}
+void checkTrainingStarts().catch(error => { console.error(error); process.exitCode = 1; });
+
 const d1 = deviceCounters("device-1", { drug: { correct: 3, total: 4 } });
 const d2 = deviceCounters("device-2", { drug: { correct: 4, total: 5 }, ekg: { correct: 1, total: 2 } });
 const oldD1 = deviceCounters("device-1", { drug: { correct: 2, total: 3 } });

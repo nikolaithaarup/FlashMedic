@@ -31,6 +31,23 @@ export async function assertProgressSettings(browser, origin, width = 375) {
     await click("Kunne ikke");
     await click("Sæt træning på pause");
     await page.getByRole("button", { name: /Fortsæt træning/ }).waitFor();
+    await click("Flashcards");
+    const replacement = page.waitForEvent("dialog").then(async dialog => {
+      const message = dialog.message();
+      await dialog.dismiss();
+      return message;
+    });
+    await click(/Blandede kort/);
+    assert.match(await replacement, /erstatte træningen på pause/);
+    await click(/Mundtlig prøve/);
+    const leaveExam = page.waitForEvent("dialog").then(async dialog => {
+      const message = dialog.message();
+      await dialog.accept();
+      return message;
+    });
+    await click("Afslut træningen");
+    assert.match(await leaveExam, /Prøven er ikke afsluttet/);
+    await page.getByRole("button", { name: /Fortsæt træning/ }).waitFor();
     await click("Log ind med e-mail og synkroniser din fremgang");
     await page.getByTestId("flash-settings").waitFor();
     await click(/^Hvad bliver gemt/);

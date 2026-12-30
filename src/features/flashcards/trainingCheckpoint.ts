@@ -1,5 +1,5 @@
 import type { Flashcard } from "../../types/Flashcard";
-import type { FlashcardTrainingMode } from "../../types/Learning";
+import type { ExamSummary, FlashcardTrainingMode } from "../../types/Learning";
 type ResumeMode = Exclude<FlashcardTrainingMode, "exam">;
 export type TrainingCheckpoint = { version: 1; mode: ResumeMode; currentId: string; historyIds: string[]; upcomingIds: string[]; showAnswer: boolean; savedAt: string };
 const modes: ResumeMode[] = ["normal", "mistakes", "weak-topics", "daily-10"];
@@ -17,4 +17,31 @@ export function restoreTrainingCheckpoint(saved: TrainingCheckpoint, cards: read
   const history = saved.historyIds.map(id => byId.get(id)).filter((card): card is Flashcard => !!card);
   const upcoming = saved.upcomingIds.map(id => byId.get(id)).filter((card): card is Flashcard => !!card);
   return { current, history, upcoming, showAnswer: saved.showAnswer, mode: saved.mode };
+}
+
+export type OwnedExamResult = { owner: string; summary: ExamSummary };
+export function visibleExamSummary(owner: string | null, result: OwnedExamResult | null) {
+  return result && owner && result.owner === owner ? result.summary : null;
+}
+
+// Oral exams have no resumable checkpoint. They must never displace practice.
+// Recheck the session after storage and again after a deferred native dialog.
+export async function requestTrainingStart(
+  mode: FlashcardTrainingMode,
+  hasPause: () => Promise<boolean>,
+  current: () => boolean,
+  confirm: (message: string, proceed: () => void) => void,
+  start: () => void,
+) {
+  const proceed = () => { if (current()) start(); };
+  if (mode === "exam") return proceed();
+  let message: string | undefined;
+  try {
+    if (await hasPause()) message = "Vil du erstatte træningen på pause? Dine gemte svar bliver bevaret.";
+  } catch {
+    message = "Din gemte træning kunne ikke kontrolleres. Vil du starte forfra og erstatte en eventuel pause?";
+  }
+  if (!current()) return;
+  if (message) confirm(message, proceed);
+  else proceed();
 }

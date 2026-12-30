@@ -100,6 +100,13 @@ async function check(browser, width, height, all) {
       userId,
     );
     await p.reload();
+    // Changing only IndexedDB can never authenticate a station owner.
+    await btn("Fortsæt som gæst").waitFor();
+    await p.waitForURL(/#\/welcome$/);
+    assert.equal(await stage.count(), 0);
+    await btn("Fortsæt som gæst").click();
+    await p.getByTestId("flash-home-menu").waitFor();
+    await p.goto(origin + "/#/skills");
     await stage.locator(".station").first().waitFor();
   }
   async function checkPilot() {
@@ -283,16 +290,13 @@ async function check(browser, width, height, all) {
     await stage.getByText("Du kom hele vejen rundt", { exact: true }).waitFor();
     await back();
     if (all) {
-      for (const uid of ["synthetic/A", "synthetic%2FA", null]) {
+      for (const uid of ["synthetic/A", "synthetic%2FA"]) {
         await profile(uid);
-        assert.equal(await stage.locator(".resume").count(), uid ? 0 : 1);
-        assert(
-          (await stage.locator(".draw").innerText()).includes(uid ? "Træk 4 stationer" : "Se din runde"),
-        );
+        assert.equal(await stage.locator(".resume").count(), 1);
+        assert((await stage.locator(".draw").innerText()).includes("Se din runde"));
         await visit(1);
         await btn("Praktik").click();
-        assert.equal(await stage.locator("input").first().isChecked(), !uid);
-        if (uid) await stage.locator("input").first().check();
+        assert.equal(await stage.locator("input").first().isChecked(), true);
         await back();
       }
     }

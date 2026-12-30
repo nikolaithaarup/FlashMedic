@@ -4,6 +4,7 @@ import { Alert, BackHandler, Platform, useWindowDimensions } from "react-native"
 
 import {
   loadStoredProfile,
+  profileForSession,
   saveStoredProfile,
   type StoredUserProfile,
 } from "../src/services/userService";
@@ -88,7 +89,6 @@ import {
 import type {
   ExamAnswerResult,
   ExamSessionAnswer,
-  ExamSummary,
   FlashcardTrainingMode,
 } from "../src/types/Learning";
 import { HomeBottomBar } from "../src/ui/HomeNavigation";
@@ -97,7 +97,8 @@ import PatientCasesScreen from "../src/features/patientCases/PatientCasesScreen"
 import StartupSplash from "../src/ui/StartupSplash";
 import QuizScreen from "../src/features/quiz/QuizScreen";
 import { useTrainingCheckpoint } from "../src/features/flashcards/useTrainingCheckpoint";
-import { restoreTrainingCheckpoint } from "../src/features/flashcards/trainingCheckpoint";
+import { requestTrainingStart, restoreTrainingCheckpoint, visibleExamSummary, type OwnedExamResult } from "../src/features/flashcards/trainingCheckpoint";
+import { confirmReplacement } from "../src/ui/useExerciseExit";
 import { recordModuleResult, type TrainingModule } from "../src/features/stats/moduleProgress";
 
 // ---------- Types ----------
@@ -340,7 +341,8 @@ export default function Index() {
   const screenRef = useRef(screen);
   screenRef.current = screen;
   const [, refreshBrowserRoute] = useState(0);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [storedProfile, setProfile] = useState<UserProfile | null>(null);
+  const profile = profileForSession(storedProfile, auth.currentUser);
   // A new guest can press play while Firebase is still assigning their first
   // anonymous UID. Keep only the presentation mounted through that handoff.
   // Storage, sync and writes always use the real owner (trainingOwner).
@@ -587,19 +589,35 @@ export default function Index() {
     if (!trainingOwner) return;
     void recordModuleResult(trainingOwner, module, correct, total).catch(error => console.warn("Module progress could not be saved", error));
   };
+  const [examSessionCards, setExamSessionCards] = useState<Flashcard[]>([]);
+  const [examAnswers, setExamAnswers] = useState<ExamSessionAnswer[]>([]);
+  const [examResult, setExamResult] = useState<OwnedExamResult | null>(null);
+  const examSummary = visibleExamSummary(trainingOwner, examResult);
+  const examSubmittedRef = useRef(false);
+
+  const startRequest = useRef(0);
+  // Invalidate a pending start or confirmation after navigation or logout.
+  const invalidateStart = useCallback(() => { startRequest.current++; }, []);
+  useLayoutEffect(() => invalidateStart, [trainingOwner, screen, invalidateStart]);
   const checkpoint = useTrainingCheckpoint(trainingOwner);
+  const { save: saveTraining, clear: clearTraining } = checkpoint;
   useEffect(() => {
     if (quizOwner.current !== trainingOwner) {
       quizOwner.current = null;
       setCurrentCard(null); setHistory([]); setUpcoming([]); setShowAnswer(false); setQuizCompleted(false);
-      if (screen === "quiz") setScreen("home");
+      setExamSessionCards([]); setExamAnswers([]); setExamResult(null);
+      examSubmittedRef.current = false;
+      quizCompletedRef.current = false;
+      setTrainingMode("normal");
+      if (screen === "quiz" || screen === "examSummary") setScreen("home");
     }
   }, [trainingOwner, screen]);
   useEffect(() => {
     if (screen !== "quiz" || !currentCard || !trainingOwner || quizOwner.current !== trainingOwner) return;
-    if (quizCompleted || trainingMode === "exam") { checkpoint.clear(); return; }
-    checkpoint.save({ version: 1, mode: trainingMode, currentId: currentCard.id, historyIds: history.map(card => card.id), upcomingIds: upcoming.map(card => card.id), showAnswer, savedAt: new Date().toISOString() });
-  }, [screen, currentCard, trainingOwner, history, upcoming, showAnswer, quizCompleted, trainingMode, checkpoint.save, checkpoint.clear]);
+    if (trainingMode === "exam") return;
+    if (quizCompleted) { clearTraining(); return; }
+    saveTraining({ version: 1, mode: trainingMode, currentId: currentCard.id, historyIds: history.map(card => card.id), upcomingIds: upcoming.map(card => card.id), showAnswer, savedAt: new Date().toISOString() });
+  }, [screen, currentCard, trainingOwner, history, upcoming, showAnswer, quizCompleted, trainingMode, saveTraining, clearTraining]);
   const resumeSavedTraining = () => {
     if (!trainingOwner || !checkpoint.value) return;
     const restored = restoreTrainingCheckpoint(checkpoint.value, cards);
@@ -609,11 +627,6 @@ export default function Index() {
     setShowAnswer(restored.showAnswer); setTrainingMode(restored.mode);
     setQuizCompleted(false); quizCompletedRef.current = false; setScreen("quiz");
   };
-  const [examSessionCards, setExamSessionCards] = useState<Flashcard[]>([]);
-  const [examAnswers, setExamAnswers] = useState<ExamSessionAnswer[]>([]);
-  const [examSummary, setExamSummary] = useState<ExamSummary | null>(null);
-  const examSubmittedRef = useRef(false);
-
   // -------- Drug calc state --------
   const [selectedDrugTopics, setSelectedDrugTopics] = useState<DrugCalcTopic[]>(
     [],
@@ -698,7 +711,7 @@ export default function Index() {
             handleBackToFlashcards();
             return true;
           case "quiz":
-            handleHome();
+            guards.request(handleHome);
             return true;
           case "weeklyMcq":
           case "weeklyMatch":
@@ -719,7 +732,7 @@ export default function Index() {
     );
 
     return () => subscription.remove();
-  }, [screen,returnFromQuestionBank,moduleLesson]);
+  }, [screen,returnFromQuestionBank,moduleLesson,guards]);
 
   // -------- Responsive typography --------
   const { width: screenWidth } = useWindowDimensions();
@@ -734,18 +747,18 @@ export default function Index() {
   const questionFont = 22 * scale;
   const answerFont = 17 * scale;
 
-  // The local UI is usable while Firebase restores its network identity.
-  // Never wipe the cached profile or learning progress while offline.
+  // Wait for Firebase's persisted identity before choosing the local guest
+  // fallback. A signed-in offline user follows the normal UID-bound path below.
   useEffect(() => {
     if (Platform.OS !== "web") return;
     let active = true;
     const fallbackTimer = window.setTimeout(() => {
-      if (active) setProfileBootstrapReady(true);
+      if (active && !auth.currentUser) setProfileBootstrapReady(true);
     }, 2500);
-    const user = auth.currentUser;
-    void loadStoredProfile(user)
+    void auth.authStateReady()
+      .then(() => !active || auth.currentUser ? null : loadStoredProfile(null))
       .then((stored) => {
-        if (!active || !stored || auth.currentUser !== user) return;
+        if (!active || !stored?.isAnonymous || auth.currentUser) return;
         setProfile((current) => current ?? {
           userId: stored.userId,
           nickname: stored.nickname,
@@ -760,7 +773,7 @@ export default function Index() {
       .finally(() => {
         if (!active) return;
         window.clearTimeout(fallbackTimer);
-        setProfileBootstrapReady(true);
+        if (!auth.currentUser) setProfileBootstrapReady(true);
       });
     return () => {
       active = false;
@@ -1023,22 +1036,28 @@ export default function Index() {
       options?.shuffleCards === false ? sessionCards : shuffle(sessionCards);
     const [first, ...rest] = deck;
     if (!first) return false;
-    quizOwner.current = trainingOwner;
-    checkpoint.clear();
-    setHistory([]);
-    setUpcoming(rest);
-    setCurrentCard(first);
-    setShowAnswer(false);
-    setQuizCompleted(false);
-    quizCompletedRef.current = false;
-    setTrainingMode(mode);
-    if (mode !== "exam") {
-      setExamSessionCards([]);
-      setExamAnswers([]);
-      setExamSummary(null);
-      examSubmittedRef.current = false;
-    }
-    setScreen("quiz");
+    const request = ++startRequest.current;
+    const user = auth.currentUser;
+    void requestTrainingStart(mode, checkpoint.hasPause,
+      () => request === startRequest.current && auth.currentUser === user && !!trainingOwner,
+      confirmReplacement, () => {
+        startRequest.current++;
+        quizOwner.current = trainingOwner;
+        // The first successful checkpoint save replaces the old deck. Do not
+        // clear it beforehand or touch it during an oral exam.
+        setHistory([]);
+        setUpcoming(rest);
+        setCurrentCard(first);
+        setShowAnswer(false);
+        setQuizCompleted(false);
+        quizCompletedRef.current = false;
+        setTrainingMode(mode);
+        setExamSessionCards(mode === "exam" ? deck : []);
+        setExamAnswers([]);
+        setExamResult(null);
+        examSubmittedRef.current = false;
+        setScreen("quiz");
+      });
     return true;
   };
 
@@ -1070,10 +1089,6 @@ export default function Index() {
       return;
     }
 
-    setExamSessionCards(examCandidateCards);
-    setExamAnswers([]);
-    setExamSummary(null);
-    examSubmittedRef.current = false;
     beginQuizSession(examCandidateCards, "exam", { shuffleCards: false });
   };
 
@@ -1101,19 +1116,7 @@ export default function Index() {
 
     scored.sort((a, b) => a.score - b.score);
     const orderedCards = scored.map((x) => x.card);
-    const deck = shuffle(orderedCards);
-    const [first, ...rest] = deck;
-
-    quizOwner.current = trainingOwner;
-    checkpoint.clear();
-    setHistory([]);
-    setUpcoming(rest);
-    setCurrentCard(first);
-    setShowAnswer(false);
-    setQuizCompleted(false);
-    quizCompletedRef.current = false;
-    setTrainingMode("normal");
-    setScreen("quiz");
+    beginQuizSession(orderedCards, "normal");
   };
 
   const handleStartAllSubjectsQuiz = () => {
@@ -1132,21 +1135,7 @@ export default function Index() {
 
     scored.sort((a, b) => a.score - b.score);
     const orderedCards = scored.map((x) => x.card);
-    const deck = shuffle(orderedCards);
-    const [first, ...rest] = deck;
-
-    quizOwner.current = trainingOwner;
-    checkpoint.clear();
-    setSelectedSubject(null);
-    setSelectedKeys([]);
-    setHistory([]);
-    setUpcoming(rest);
-    setCurrentCard(first);
-    setShowAnswer(false);
-    setQuizCompleted(false);
-    quizCompletedRef.current = false;
-    setTrainingMode("normal");
-    setScreen("quiz");
+    beginQuizSession(orderedCards, "normal");
   };
 
   const handleStartMistakeReview = () => {
@@ -1194,7 +1183,6 @@ export default function Index() {
   };
 
   const handleHome = () => {
-    checkpoint.clear();
     quizOwner.current = null;
     setScreen("home");
     setCurrentCard(null);
@@ -1206,7 +1194,7 @@ export default function Index() {
     setTrainingMode("normal");
     setExamSessionCards([]);
     setExamAnswers([]);
-    setExamSummary(null);
+    setExamResult(null);
     examSubmittedRef.current = false;
   };
 
@@ -1220,7 +1208,7 @@ export default function Index() {
 
   // ---------- Spaced repetition actions ----------
   const submitExamAnswers = (answers: ExamSessionAnswer[]) => {
-    if (examSubmittedRef.current) return;
+    if (examSubmittedRef.current || !trainingOwner || quizOwner.current !== trainingOwner) return;
     examSubmittedRef.current = true;
 
     const uniqueAnswers = [
@@ -1236,7 +1224,7 @@ export default function Index() {
     }
 
     setExamAnswers(uniqueAnswers);
-    setExamSummary(summarizeExamAnswers(uniqueAnswers));
+    setExamResult({ owner: trainingOwner, summary: summarizeExamAnswers(uniqueAnswers) });
     setCurrentCard(null);
     setShowAnswer(false);
     setHistory([]);
@@ -1397,7 +1385,6 @@ export default function Index() {
   };
 
   const handleBackToFlashcards = () => {
-    checkpoint.clear();
     quizOwner.current = null;
     setCurrentCard(null);
     setShowAnswer(false);
@@ -1507,7 +1494,7 @@ export default function Index() {
     );
   }
 
-  if (screen === "examSummary" && examSummary) {
+  if (screen === "examSummary" && examSummary && quizOwner.current === trainingOwner) {
     const incorrectCards = examSummary.incorrectCardIds
       .map((cardId) => examSessionCards.find((card) => card.id === cardId))
       .filter(Boolean) as Flashcard[];

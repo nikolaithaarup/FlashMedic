@@ -184,6 +184,7 @@ try {
   ]);
 
   await waitOwner(a, null);
+  assert.equal(await a.evaluate(() => window.progressTest.profile()), null, "A marker alone cannot authorize an account");
   await checkEmpty(a);
   assert.equal(await a.evaluate(() => window.progressTest.signInGuest()), true);
   await waitOwner(a, null);
@@ -349,6 +350,8 @@ try {
   assert.equal(await device.evaluate(uid => window.progressTest.snapshot(uid), alice), 1);
 
   await primary.setOffline(true);
+  assert.equal((await a.evaluate(() => window.progressTest.profile())).nickname, "Alice private nickname",
+    "A genuine offline owner must retain access to their own profile");
   await Promise.all([
     a.evaluate(async uid => {
       await Promise.all(Array.from({ length: 10 }, () => window.progressTest.attempt(uid, "offline-card", true)));
@@ -371,6 +374,7 @@ try {
   assert.equal(await device.evaluate(uid => window.progressTest.snapshot(uid), alice), 21);
   await a.evaluate(() => window.progressTest.signOut());
   await Promise.all([waitOwner(a, null), waitOwner(tab, null)]);
+  assert.equal(await a.evaluate(() => window.progressTest.profile()), null, "Sign-out cannot fall back to the last account");
   await waitCard(a, null, "guest-card", 1);
   assert.equal((await view(a)).progress.stats["offline-card"], undefined);
   assert.equal((await view(a)).sync.pendingCount, 0);

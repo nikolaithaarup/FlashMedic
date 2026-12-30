@@ -26,22 +26,30 @@ function parseProfile(raw: string | null): StoredUserProfile | null {
   }
 }
 
+// A nickname in IndexedDB is not proof of an account session. A persisted
+// Firebase user is available even when the network is down.
+export function profileForSession<T extends Pick<StoredUserProfile, "userId" | "isAnonymous">>(
+  profile: T | null,
+  user: ProfileIdentity,
+): T | null {
+  if (!profile) return null;
+  if (!user || user.isAnonymous) return profile.isAnonymous ? profile : null;
+  return !profile.isAnonymous && profile.userId === user.uid ? profile : null;
+}
+
 export async function loadStoredProfile(user: ProfileIdentity): Promise<StoredUserProfile | null> {
-  // The last explicitly selected profile supports a cold offline launch.
-  // Never reuse it for a different Firebase identity or as authority to export.
-  if (!user) return parseProfile(await appStorage.getItem(PROFILE_KEY));
+  if (!user) return profileForSession(parseProfile(await appStorage.getItem(PROFILE_KEY)), null);
   const owner = user.isAnonymous ? null : user.uid;
   const key = profileKey(owner);
-  const local = parseProfile(await appStorage.getItem(key));
-  if (local && (owner === null ? local.isAnonymous : !local.isAnonymous && local.userId === owner)) return local;
+  const local = profileForSession(parseProfile(await appStorage.getItem(key)), user);
+  if (local) return local;
   const legacy = parseProfile(await appStorage.getItem(PROFILE_KEY));
   const owned = legacy && (owner === null
     ? legacy.isAnonymous && (legacy.userId === null || legacy.userId === user?.uid)
     : !legacy.isAnonymous && legacy.userId === owner);
   if (!owned) return null;
   const migrated = parseProfile(await appStorage.updateItem(key, existing => existing ?? JSON.stringify(legacy)));
-  return migrated && (owner === null ? migrated.isAnonymous : !migrated.isAnonymous && migrated.userId === owner)
-    ? migrated : null;
+  return profileForSession(migrated, user);
 }
 
 export async function saveStoredProfile(p: StoredUserProfile): Promise<void> {
