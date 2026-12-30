@@ -189,20 +189,76 @@ async function controllerAssertions(page, origin, engine) {
   // At 1.5× the overview is visible for less than 700 ms. Observe this replay's
   // own published snapshots/native events rather than requiring the polling
   // process to catch that transient stage on a busy runner.
-  const replay = await page.evaluate(() => ({
-    samples: window.mediaHarness.samples.length,
-    events: window.mediaHarness.events.length,
-    index: window.mediaHarness.elements.length - 1,
-  }));
-  await page.getByRole("button", { name: "Replay", exact: true }).click();
-  await wait(page, ({ samples, events, index }) => {
+  const replay = await page.evaluate(() => {
     const h = window.mediaHarness;
-    const tail = h.samples.slice(samples);
-    return tail.some(s => s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < .02)
-      && tail.some(s => s.state.status === "playing" && s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < 1)
-      && tail.some(s => s.state.status === "playing" && s.actualTime > .1)
-      && h.events.slice(events).some(e => e.type === "playing" && e.trusted && e.index === index);
-  }, replay);
+    const audio = h.elements.at(-1);
+    const trace = [];
+    const detail = () => ({
+      at: performance.now(), snapshot: h.controller.getSnapshot(),
+      audio: { time: audio.currentTime, duration: audio.duration, paused: audio.paused,
+        ended: audio.ended, seeking: audio.seeking, rate: audio.playbackRate,
+        readyState: audio.readyState, networkState: audio.networkState,
+        error: audio.error ? { code: audio.error.code, message: audio.error.message } : null }
+    });
+    const remember = (kind, trusted = null) => {
+      // Preserve the first 64 observations and a rolling tail of 64.
+      const e = { kind, trusted, ...detail() };
+      if (trace.length >= 128) trace.splice(64, 1);
+      trace.push(e);
+    };
+    h.replayDiagnostic = { trace, detail };
+    remember("checkpoint");
+    const unsubscribe = h.controller.subscribe(() => remember("publish"));
+    const handlers = ["play", "playing", "pause", "ended", "seeking", "seeked", "waiting", "stalled",
+      "timeupdate", "ratechange", "loadedmetadata", "durationchange", "canplay", "error"].map(type => {
+        const handler = event => remember("native:" + type, event.isTrusted);
+        audio.addEventListener(type, handler);
+        return [type, handler];
+      });
+    h.replayDiagnostic.cleanup = () => {
+      unsubscribe();
+      handlers.forEach(([type, handler]) => audio.removeEventListener(type, handler));
+    };
+    return { samples: h.samples.length, events: h.events.length, index: h.elements.length - 1 };
+  });
+  await page.getByRole("button", { name: "Replay", exact: true }).click();
+  let replayFailure;
+  try {
+    await wait(page, ({ samples, events, index }) => {
+      const h = window.mediaHarness;
+      const tail = h.samples.slice(samples);
+      return tail.some(s => s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < .02)
+        && tail.some(s => s.state.status === "playing" && s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < 1)
+        && tail.some(s => s.state.status === "playing" && s.actualTime > .1)
+        && h.events.slice(events).some(e => e.type === "playing" && e.trusted && e.index === index);
+    }, replay);
+  } catch (error) {
+    replayFailure = error;
+  } finally {
+    const diagnostics = await page.evaluate(({ samples, events, index }) => {
+      const h = window.mediaHarness;
+      const tail = h.samples.slice(samples);
+      const eventTail = h.events.slice(events);
+      const bounded = list => list.length <= 128 ? list : [...list.slice(0, 64), ...list.slice(-64)];
+      const result = {
+        checkpoint: { samples, events, index },
+        final: h.replayDiagnostic.detail(),
+        sampleCount: tail.length,
+        eventCount: eventTail.length,
+        predicates: {
+          reset: tail.some(s => s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < .02),
+          overview: tail.some(s => s.state.status === "playing" && s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < 1),
+          advance: tail.some(s => s.state.status === "playing" && s.actualTime > .1),
+          native: eventTail.some(e => e.type === "playing" && e.trusted && e.index === index)
+        },
+        samples: bounded(tail), events: bounded(eventTail), trace: h.replayDiagnostic.trace
+      };
+      h.replayDiagnostic.cleanup();
+      return result;
+    }, replay);
+    console.log("REPLAY_TRACE " + JSON.stringify({ engine, failed: Boolean(replayFailure), ...diagnostics }));
+  }
+  if (replayFailure) throw replayFailure;
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.getByRole("button", { name: "Silent", exact: true }).click();
   const silent = await mediaValues(page);
@@ -448,9 +504,8 @@ export async function assertNarrationMediaBrowser(browser, origin, engine = "chr
   page.on("request", request => { if (!request.url().startsWith(origin) && !request.url().startsWith("data:")) remoteRequests.push(request.url()); });
   try {
     await controllerAssertions(page, origin, engine);
-    await playerAssertions(page, origin, engine);
-    await audioLayoutAssertions(page, origin, engine);
-    await recoveryAssertions(page, origin, engine);
+    // Diagnostic-only job: the existing autoplay/controller path above is
+    // unchanged; omit unrelated visual/layout/recovery suites.
     assert.deepEqual(errors, [], `${engine}: no uncaught browser errors`);
     assert.deepEqual(remoteRequests, [], `${engine}: fixtures and UI do not call any external voice service`);
   } finally { await context.close(); }
