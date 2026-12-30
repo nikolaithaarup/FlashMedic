@@ -313,7 +313,12 @@ try{
     // ECG audio uses a separate renderer but the same continuous controller.
     for (const [route, current, boundary, next, testTimes] of [["intro","conduction",29.54,"waves",[19,23.5,28.5]],["rhythm","rate",23.85,"regularity",[11,15,20]]]) {
       await page.goto(origin+"/#/ekg/"+route);
-      await el("ekg-open-narration").click(); await page.getByRole("button",{name:"Afspil med lyd",exact:true}).click(); await playing();
+      await el("lesson-start-menu").waitFor();
+      await el("lesson-start-silent").click();
+      await el(route === "intro" ? "ekg-intro-screen" : "ekg-rhythm-trainer-screen").waitFor();
+      assert.equal(await el("lesson-audio").count(), 0);
+      await el("ekg-open-narration").click();
+      await el("lesson-start-audio").click(); await playing();
       await el("lesson-play-pause").click(); await paused();
       while(!(await el("lesson-text-mode").getAttribute("aria-label"))?.includes("Punkter"))await el("lesson-text-mode").click();
       const testSamples=[];

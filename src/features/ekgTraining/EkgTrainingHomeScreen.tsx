@@ -1,3 +1,5 @@
+import { Feather } from "@expo/vector-icons";
+import { NAVIGATION_ICON_COLOR } from "../../ui/navigationIcons";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
 import { Image, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
@@ -190,6 +192,10 @@ function InfoBlock({ title, text }: { title: string; text: string }) {
   );
 }
 
+function icon(name: React.ComponentProps<typeof Feather>["name"]) {
+  return <Feather name={name} size={19} color={NAVIGATION_ICON_COLOR} />;
+}
+
 export function EkgTrainingHomeScreen({
   onBack,
   onStartImageDrill,
@@ -242,17 +248,27 @@ export function EkgTrainingHomeScreen({
 
         {view === "landing" ? (
           <View style={[styles.secondaryList, desktop && styles.landingColumns]}>
+            {onStartIntro && <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
+              <SectionHeader compact label="TEORI" style={styles.heading} />
+              <MenuGroup items={[
+                { id: "intro", title: "Grundlæggende EKG", description: "Ledningssystem, sinusrytme og rytmeanalyse",
+                  leadingIcon: icon("book-open"), onPress: onStartIntro, testID: "start-ekg-intro" },
+                { id: "guided", title: "Guidet rytmeanalyse", description: "Undersøg EKG trin for trin",
+                  leadingIcon: icon("list"), onPress: onStartRhythmTrainer, testID: "start-ekg-guided" },
+              ]} />
+            </View>}
             <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
               <SectionHeader compact label="TRÆNING" style={styles.heading} />
               <MenuGroup testID="ekg-training-menu" items={[
-                ...(onStartIntro ? [{ id:"intro", title:"Grundlæggende EKG", description:"Ledningssystem, sinusrytme og rytmeanalyse", onPress:onStartIntro, testID:"start-ekg-intro" }, { id:"guided", title:"Guidet rytmeanalyse", description:"Undersøg EKG trin for trin", onPress:onStartRhythmTrainer, testID:"start-ekg-guided" }] : []),
-                {id:"rhythm",title:"Rytmespil",description:"Genkend rytmer",onPress:()=>setView("game")},
-                {id:"analysis",title:"EKG-analyse",disabled:imageDrillLoading||imageDrillCount===0,onPress:onStartImageDrill,testID:"start-ekg-image-drill-button"},
-              ]}/>
-            </View>
-            <View style={[styles.landingGroup, desktop && styles.landingColumn]}>
-              <SectionHeader compact label="TEORI" style={styles.heading} />
-              <MenuGroup testID="ekg-theory-menu" items={[{id:"reference",title:"Opslagsværk",description:"Rytmer og ledningsfund",onPress:()=>setView("reference")}]}/>
+                { id: "rhythm", title: "Rytmespil", description: "Genkend rytmer", leadingIcon: icon("activity"), onPress: () => setView("game") },
+                { id: "analysis", title: "EKG-analyse", disabled: imageDrillLoading || imageDrillCount === 0,
+                  leadingIcon: icon("image"), onPress: onStartImageDrill, testID: "start-ekg-image-drill-button" },
+              ]} />
+              <SectionHeader compact label="SLÅ OP" style={styles.referenceHeading} />
+              <MenuGroup testID="ekg-theory-menu" items={[
+                { id: "reference", title: "Opslagsværk", description: "Rytmer og ledningsfund",
+                  leadingIcon: icon("search"), onPress: () => setView("reference") },
+              ]} />
             </View>
           </View>
         ) : null}
@@ -340,6 +356,7 @@ export default EkgTrainingHomeScreen;
 const styles = StyleSheet.create({
   content: { paddingTop: Spacing.xs, paddingBottom: Spacing.xl, gap: Spacing.sm },
   heading: { marginTop: 0, marginBottom: 0 },
+  referenceHeading: { marginTop: Spacing.md, marginBottom: 0 },
   introCard: {
     marginBottom: Spacing.md,
     gap: Spacing.xs,
