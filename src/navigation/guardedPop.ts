@@ -32,7 +32,7 @@ export function createGuardedPop(registry:Registry, go:(delta:number)=>void, res
         if(sync){approved=true;return;}
         if(returning){returning.approved=true;return;}
         if(delta){replay=to.href;go(delta);}
-        else restore(to);
+        else {replay=to.href;restore(to);}
       });
       sync=false;
       if(approved)return false;

@@ -114,3 +114,23 @@ function guardedTraversal(){
  console.log("Back, Forward, deferred consent, cancellation and stale guard passed.");
 }
 guardedTraversal();
+
+// A hash pasted in a new tab has no depth. A deferred exit must not prompt
+// twice when the synthetic popstate is dispatched for that same depth.
+{
+  const registry = createNavigationGuardRegistry();
+  const from = {href:"/#/weekly/mcq",depth:0};
+  const to = {href:"/#/weekly",depth:0};
+  let allow: NavigationProceed | undefined;
+  let requests = 0;
+  registry.register(proceed=>{ requests++; allow=proceed; });
+  const restored:string[] = [];
+  const pop=createGuardedPop(registry,()=>assert.fail("Unexpected traversal"),entry=>{
+    restored.push(entry.href);
+    if(entry.href===to.href)assert.equal(pop.consume(from,to),false);
+  });
+  assert.equal(pop.consume(from,to),true);
+  allow!();
+  assert.equal(requests,1);
+  assert.deepEqual(restored,[from.href,to.href]);
+}

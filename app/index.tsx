@@ -432,8 +432,9 @@ export default function Index() {
       window.history.back();
       return;
     }
-    setScreen(fallback);
-  }, [guardedPop]);
+    if (approved) setScreen(fallback);
+    else guards.request(() => setScreen(fallback));
+  }, [guardedPop, guards]);
 
   // Browser Back must never skip first-launch guest/account selection.
   useEffect(() => {
@@ -517,7 +518,7 @@ export default function Index() {
   // Back on the parent from reopening the screen the learner just exited.
   const leaveModule = (fallback: Screen) => {
     if (Platform.OS === "web" && (window.history.state?.depth ?? historyDepthRef.current) === 0) {
-      return openModuleRoute(fallback, undefined, true);
+      return guards.request(() => openModuleRoute(fallback, undefined, true));
     }
     navigateBack(fallback);
   };
@@ -525,7 +526,7 @@ export default function Index() {
     if (!moduleLesson) return leaveModule(fallback);
     const target = moduleLesson.practice.mode === "drug" ? "drugCalcLearn" : "bloodGasLearn";
     if (Platform.OS === "web" && window.history.state?.depth > 0) return navigateBack(target);
-    openModuleRoute(target, moduleLesson, true);
+    guards.request(() => openModuleRoute(target, moduleLesson, true));
   };
   const explicitBankRoute = screen === "questionBank" && theoryBrowserHash.split("?")[0] === "#/question-bank";
   const activeTheoryLesson = THEORY_ENABLED ? (explicitBankRoute ? questionBankLessonFromHash(theoryBrowserHash) : lessonPractice?.owner===trainingOwner ? lessonById(lessonPractice?.lessonId) : undefined) : undefined;
@@ -1687,7 +1688,7 @@ export default function Index() {
     };
     return <GuidedModule key={trainingOwner + (drug ? ":drug" : ":vgas")} owner={trainingOwner}
       signedIn={!!signedInOwner} mode={mode} lesson={moduleLesson}
-      onBack={() => mode === "round" && moduleLesson ? openModuleRoute(learn, moduleLesson, true) : leaveModule(landing ? "home" : home)}
+      onBack={() => mode === "round" && moduleLesson ? guards.request(() => openModuleRoute(learn, moduleLesson, true)) : leaveModule(landing ? "home" : home)}
       onLearn={lesson => openModuleRoute(learn, lesson, !landing)}
       onRound={lesson => openModuleRoute(drug ? "drugCalcRound" : "bloodGasRound", lesson, !landing)}
       onSimulation={() => openModuleRoute(drug ? "drugCalcFinal" : "bloodGasFinal", undefined, !landing)}
@@ -1775,11 +1776,11 @@ export default function Index() {
   }
 
   if (screen === "ekgIntro" && THEORY_ENABLED) {
-    return <EkgIntroScreen onBack={() => navigateBack("ekgTrainingHome")} onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")} />;
+    return <EkgIntroScreen onBack={() => navigateBack("ekgTrainingHome", true)} onStartRhythmTrainer={() => setScreen("ekgRhythmTrainer")} />;
   }
 
   if (screen === "ekgRhythmTrainer") {
-    return <EkgRhythmTrainerScreen onBack={() => navigateBack("ekgTrainingHome")} />;
+    return <EkgRhythmTrainerScreen onBack={() => navigateBack("ekgTrainingHome", true)} />;
   }
 
   if (screen === "ekgImageDrill") {
@@ -1788,7 +1789,7 @@ export default function Index() {
         onResult={(correct, total) => recordModule("ekg", correct, total)}
         cards={cards}
         loadingCards={loadingCards}
-        onBack={() => navigateBack("ekgTrainingHome")}
+        onBack={() => navigateBack("ekgTrainingHome", true)}
       />
     );
   }

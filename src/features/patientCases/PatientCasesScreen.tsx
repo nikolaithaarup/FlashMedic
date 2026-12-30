@@ -1,4 +1,5 @@
 import { EncounterReview } from "../skills/entry";
+import { useDesktopShell } from "../../ui/DesktopShell";
 import { useExerciseExit } from "../../ui/useExerciseExit";
 import {useCaseProgress} from './useCaseProgress';
 import {useCaseCheckpoint} from './useCaseCheckpoint';
@@ -114,6 +115,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  const start=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId();const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[],attemptId.current));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
  const recovered=checkpoint.value?restoreCaseCheckpoint(checkpoint.value,patientCases):null;
  const resume=()=>{if(!recovered||status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId(checkpoint.value!);setDifficulty(recovered.case.difficulty);setSelected(recovered.case);setPrevious(recovered.case.id);setIndex(recovered.results.length);setResults(recovered.results);setShowContext(false);setShowReview(false);setOnlyMissed(true);setAttempt(a=>a+1);};
+ const {requestNavigation}=useDesktopShell();
  const back=()=>{setOpenMonitor(null);if(selected){setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
  React.useEffect(()=>{setVisibleCount(12);},[category,difficulty,subject,query,progressFilter]);
  const done=!!selected&&index>=selected.steps.length;
@@ -124,7 +126,7 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
   const c=patientCases.find(c=>c.id===id);
   if(c){setEncounter(false);setDifficulty(c.difficulty);start(c);}
  }}/>;
- return <Screen backgroundVariant="quiet" focusNavigation={!!selected} key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader compact title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={back}/>
+ return <Screen backgroundVariant="quiet" focusNavigation={!!selected} key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader compact title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={()=>selected?requestNavigation(back):back()}/>
  {!selected&&checkpoint.value?<View style={s.stack}>{recovered?<><Button primary label={`Fortsæt case: ${recovered.case.title} (${recovered.results.length+1}/${recovered.case.steps.length})`} onPress={resume} disabled={status==='loading'||checkpoint.loading}/><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>:<><Text style={s.meta}>Den gemte case er ændret siden sidste forsøg. Start en ny case.</Text><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>}</View>:null}
   {checkpoint.error?<View style={s.stack}><Text style={s.meta} accessibilityLiveRegion="polite">Den gemte case kunne ikke indlæses eller gemmes.</Text>{!selected&&<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/>}</View>:null}
   {!difficulty?<View style={s.library}>

@@ -33,6 +33,9 @@ import { assertWeeklySeasonBrowser } from "./testWeeklySeasonBrowser.mjs";
 import { assertGuidedModulesBrowser } from "./testGuidedModulesBrowser.mjs";
 import { assertSupportBrowser } from "./testSupportBrowser.mjs";
 
+import { assertGuardBrowser } from "./testGuardBrowser.mjs";
+import { assertProgressSettings } from "./testProgressSettings.mjs";
+
 const narrationPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const theoryEnabled = narrationPreview || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true";
 const root = resolve("dist");
@@ -65,6 +68,10 @@ async function run() {
       await assertWeeklySeasonBrowser(browser, origin);
       return;
     }
+    await assertGuardBrowser(browser, origin);
+    await assertProgressSettings(browser, origin);
+    await assertProgressSettings(browser, origin, 1280);
+    if(process.argv.includes("--quality")) return;
     await assertGuidedModulesBrowser(browser, origin, theoryEnabled);
     if (process.argv.includes("--guided-modules")) return;
     await assertAdminBrowser(browser);
@@ -353,6 +360,8 @@ async function run() {
     if (theoryEnabled) {
       const safariEngine = await webkit.launch({ headless: true });
       try {
+        await assertGuardBrowser(safariEngine, origin);
+        await assertProgressSettings(safariEngine, origin);
         await assertHomeRows(safariEngine, origin);
         await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
         await assertAdminBrowser(safariEngine);

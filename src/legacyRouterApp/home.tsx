@@ -9,7 +9,7 @@ import { useFlashcards } from "../features/flashcards/useFlashcards"; // <-- weâ
 import { useProfile } from "../features/profile/useProfile"; // <-- weâ€™ll create
 import { styles } from "../ui/flashmedicStyles";
 
-const APP_LOGO = require("../assets/her-icon.png");
+const APP_LOGO = require("../../assets/her-icon.png");
 
 export default function HomeScreen() {
   const router = useRouter();

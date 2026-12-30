@@ -36,6 +36,7 @@ type ShellContext = {
   isActive: boolean;
   compact: boolean;
   registerTrainingFocus: () => () => void;
+  requestNavigation: NavigationGuard;
   registerNavigationGuard: (guard: NavigationGuard) => () => void;
 };
 
@@ -44,6 +45,7 @@ const DesktopShellContext = React.createContext<ShellContext>({
   isActive: false,
   compact: false,
   registerTrainingFocus: () => noop,
+  requestNavigation: proceed => proceed(),
   registerNavigationGuard: () => noop,
 });
 
@@ -209,7 +211,8 @@ export function DesktopShell({ guards, skillsEnabled = false, children, enabled,
     compact: isActive && compact,
     registerTrainingFocus,
     registerNavigationGuard,
-  }), [isActive, compact, registerTrainingFocus, registerNavigationGuard]);
+    requestNavigation: guards.request,
+  }), [isActive, compact, registerTrainingFocus, registerNavigationGuard, guards]);
   const toggleLabel = compact ? "Udvid sidemenu" : "Komprimér sidemenu";
   const navigationItem = (item: DestinationItem) => (
     <NavigationButton key={item.id} item={item} compact={compact} selected={active === item.id}
