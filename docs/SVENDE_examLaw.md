@@ -1,0 +1,30 @@
+# Station 6 og 8 · Faglig kontrol
+
+18. december 2026. De to elevark er brugt til at vælge emner og finde modstridende svar. Øvelserne er nyskrevne. De angiver hverken en officiel prøveform eller en regional instruks. Hvert spørgsmål henviser direkte til sine kilder i [examLaw.ts](../src/features/skills/examLaw.ts). Numrene nedenfor gælder inden for hver station.
+
+## 6 · Skadestedslære
+
+| Emne | Kontrol og ændring | Kilder |
+| --- | --- | --- |
+| Områder, sikkerhed og tegning | Fareområdet kan ligge inde på skadestedet. Den indre afspærring afgrænser skadestedet, den ydre hele indsatsområdet. De generelle afstande på 5 og 10 m fra det første ark har jeg ikke fundet belæg for. Placering af depoter, opsamlingssted og eventuel landingsplads skal passe til opgaven. | 1, s. 9 og 75–81 |
+| OSATTT og melding | Begge ark bruger huskereglen. Akronymet er ikke fundet i REFIL. De faglige opgaver kan underbygges hver for sig, men bogstavrækken er ikke en national handlingsrækkefølge. Tilbagemelding og alarmering kan begynde tidligt. Ingen point for ordlyd eller rækkefølge. | 1, 3 § 4, 8 |
+| Ledelse, veste og AMK | Det første ark gør politiets rolle for bred. REFIL skelner mellem politiets koordination, den tekniske ledelse og den sundhedsfaglige ledelse. Det reviderede ark gør alle veste til et lokalt spørgsmål. REFIL viser faktisk nationale funktionsmarkeringer, også for ambulanceleder og behandlingspladsleder. Øvelsen træner funktionerne uden at kræve farvegenkendelse. AMK og AMK-vagtcentralen har forskellige opgaver. Den konkrete visitation i PPJ afhænger af regional plan. | 1, s. 58, 68, 75, 77 og 84, 2 s. 10, 6 afsnit 1 |
+| Egen sikkerhed og transport | Den enkeltes agtpågivenhed står sammen med ledelsens sikkerhedsansvar. Reflekstøj alene sikrer ikke arbejdsstedet. Der gives ingen fast regel om hjulstilling eller ambulance som afskærmning. WHO's tjekliste gælder overflytning mellem behandlingssteder. Her bruges kun almindelige principper for fastgørelse, kontrol og overvågning. | 1, s. 48–50 og 77, 3, 4, 5, 8 |
+| Triage og behandlingsplads | REFIL beskriver triage, nødbehandling og kategorierne 1 rød, 2 gul og 3 grøn. Der antages ingen universel markering 0/sort og ingen lighed mellem død og manglende mulighed for redning. Lokale kort, algoritmer og en bestemt transportrækkefølge bedømmes ikke. | 1, s. 68 og 81, 6, 8 |
+| Rømning og radio | Det aftalte sted for mandskabet ved akut rømning kaldes **alarmeringspunkt** i REFIL. Elevarkenes ord evakueringspunkt skal afklares lokalt. Vi antager ingen særlig alarmlyd. NATO-stavning er en selvstændig øvelse uden brug af driftsradio. | 1, s. 75, 7 |
+
+Kontrollér lokalt med en underviser i større hændelser og den præhospitale beredskabsansvarlige. Brug et planspil med realistisk adgang, skift i sikkerheden og ændrede patientfund. Bekræft lokale roller før ISL SUND ankommer, melding til vagtcentralen, radio, triagekort og køretøjernes placering.
+
+## 8 · Lovgivning og samtykke
+
+| Emne | Kontrol og ændring | Kilder |
+| --- | --- | --- |
+| Nødværge og nødret | Der findes ingen simpel regel om samme kraft som angriberen. Ved nødværge vurderes angreb, nødvendighed og grænsen for forsvarligt forsvar. Nødret kræver både nødvendighed og et forholdsvis underordnet lovbrud. Ingen generel ret til at forcere døre, læse papirer eller fastholde en person. | 1 §§ 13–14 |
+| Frihed, bolig og samtykke | Grundlovens beskyttelse af frihed og bolig holdes adskilt fra samtykke til behandling. Sundhedslovens § 19 kræver både rette persongruppe og øjeblikkeligt behandlingsbehov. Bestemmelsen giver ikke i sig selv en generel adgang til magt. Opgaven om den 16-årige inddrager § 17 og skelner mellem den unges stillingtagen og forældrenes inddragelse. | 2, 3, 4 §§ 15–20 |
+| Delegation og ordination | Behandlingsbeslutning og udførelse er adskilt. Rammedelegation kan gælde én patient eller en defineret gruppe. Kun et abstrakt eksempel, ingen konkret lægemiddelkompetence udledes. | 5, 6 |
+| Fortrolighed og underretning | Tilknytning som kollega eller observatør er ikke i sig selv tilstrækkelig. For studerende skal betingelserne i § 41, stk. 2, nr. 7 og stk. 3 være opfyldt, hvis den bestemmelse bruges. Ved underretning efter barnets lov § 133 er det reviderede arks krav om alvorlig bekymring for snævert. I offentlig tjeneste kan grund til at antage et muligt behov for særlig støtte være nok. Den konkrete kommunale arbejdsgang kræver lokal afklaring. | 4 §§ 40–43, 7 § 133 |
+| Tvangsindlæggelse | Begge indikationer kræver, at grundbetingelsen er opfyldt. Farlighed alene er utilstrækkelig. Den indlæggende læge undersøger og udfærdiger erklæring. Politiet afgør iværksættelsen og bistår. Ved modtagelsen vurderer overlægen betingelserne. Se § 4 a om lægens stedfortræder ved fravær. Opgaven angiver, at overlægen er til stede. Ingen automatisk vurdering af, om en konkret patient kan tvangsindlægges. | 8 §§ 4–9, 9 |
+| Hjertestop | Familien kan give relevante oplysninger, men en ubekræftet familieoplysning kan ikke alene afgøre fravalget. En lægeunderskrift på et testamente er ikke kriteriet. Afgørende er bl.a. lægens vurdering af varig inhabilitet, om testamentet gælder for situationen og eventuelle betingelser. Der skelnes mellem de seks undtagelser og den selvstændige registerordning fra 60 år. Ved tvivl påbegyndes HLR straks, mens afklaring fortsætter. Særlige regler om forventet død i et igangværende plejeforløb overføres ikke til ankommende elever. | 10, 11 afsnit 2–3 |
+| Udrykningskørsel | Det første arks ubetingede hornkrav er for bredt. I ambulancen kræves blå blink, og horn skal bruges, medmindre blinkene efter omstændighederne advarer tilstrækkeligt. Regler om særlige anvisninger, kryds og konkret nødvendighed trænes særskilt. Intet automatisk ansvar ved uheld kan udledes af disse bestemmelser. | 12 §§ 7–8 |
+
+Før frigivelse bør en juridisk fagperson og en præhospital uddannelsesansvarlig kontrollere gældende lovtekst med senere ændringer, regionale delegationer, lægekontakt, underretning og opslag ved fravalg. En kørelærer med udrykningskompetence bør kontrollere lokale krav til signaler og fremkørsel.
