@@ -397,7 +397,9 @@ export default function Index() {
       const ownedState = state?.flashMedic && state.screen && Object.prototype.hasOwnProperty.call(SCREEN_PATHS, state.screen);
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
-      const ownedRoute = appPath && (ownedState || knownHash);
+      // Even a malformed in-document link must pass the active exit guard.
+      const guardedLink = !ownedState && guards.active();
+      const ownedRoute = appPath && (ownedState || knownHash || guardedLink || window.location.hash.startsWith("#/"));
       const requestedScreen = ownedState && (SKILLS_ENABLED || state.screen !== "skills") && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
       const nextScreen = validLessonScreen(requestedScreen, window.location.hash);
       // These hash entries belong to this screen router. Letting Expo Router
@@ -405,16 +407,18 @@ export default function Index() {
       // Keep pathname navigation with Expo, and notify our nested hash router.
       if (ownedRoute) {
         event.stopImmediatePropagation();
-        const to={href:window.location.href,depth:state?.depth??0};
-        if(guardedPop.consume(previousEntry.current,to))return;
-        previousEntry.current=to;
-        // A pasted/in-page hash link has no app history marker. Adopt that
-        // known route without pretending it has an app-owned Back destination.
-        const safeHash = requestedScreen === nextScreen ? publicLearningHash(window.location.hash) : SCREEN_PATHS[nextScreen].slice(1);
-        if (safeHash !== window.location.hash) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: state?.depth ?? 0 }, "", window.location.pathname + safeHash);
-        else if (!ownedState) window.history.replaceState({ flashMedic: true, screen: nextScreen, depth: 0 }, "", window.location.href);
+        // A newly followed hash has no history marker. While an exercise
+        // is guarded it is one forward entry, so cancellation must go back
+        // one step, not forward by the depth of the entire exercise.
+        const depth = guardedLink ? previousEntry.current.depth + 1 : state?.depth ?? 0;
+        if(guardedPop.consume(previousEntry.current,{href:window.location.href,depth}))return;
+        const safeHash = knownHash && requestedScreen === nextScreen ? publicLearningHash(window.location.hash) : SCREEN_PATHS[nextScreen].slice(1);
+        if (!ownedState || safeHash !== window.location.hash) {
+          window.history.replaceState({ flashMedic: true, screen: nextScreen, depth }, "", window.location.pathname + safeHash);
+        }
+        previousEntry.current={href:window.location.href,depth};
       }
-      historyDepthRef.current = state?.depth ?? 0;
+      historyDepthRef.current = window.history.state?.depth ?? 0;
       suppressHistoryPushRef.current = screenRef.current !== nextScreen;
       refreshBrowserRoute(value => value + 1);
       setScreen(nextScreen);
@@ -422,7 +426,7 @@ export default function Index() {
     };
     const stopListening = listenToHashHistory(handlePopState);
     return () => { stopListening(); restoreHistory(); };
-  }, [guardedPop]);
+  }, [guardedPop, guards]);
 
   const navigateBack = useCallback((fallback: Screen, approved=false) => {
     if (
@@ -442,6 +446,8 @@ export default function Index() {
   useEffect(() => {
     if (profileBootstrapReady && !profile && screen !== "auth") {
       setScreen("auth");
+    } else if (profileBootstrapReady && profile && screen === "auth") {
+      setScreen("home");
     }
   }, [profileBootstrapReady, profile, screen]);
 
@@ -573,7 +579,7 @@ export default function Index() {
       : activeTheoryLesson && screen === "theory" ? activePracticeReturn ? learningPath(activePracticeReturn) : theoryPath({ course: activeTheoryLesson.course, lesson: activeTheoryLesson.id }) : basePath;
     historyDepthRef.current = window.history.state?.depth ?? historyDepthRef.current;
     // The welcome screen is a gate, not an additional Back destination.
-    if (screen === "auth") {
+    if (screen === "auth" || window.history.state?.screen === "auth") {
       window.history.replaceState({ flashMedic: true, screen, depth: historyDepthRef.current }, "", nextPath);
       return;
     }

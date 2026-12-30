@@ -7,7 +7,7 @@ Denne udgave er til beskyttet afprøvning. Udgangspunktet er main ved `0cea6746`
 | Område | Dækning | Sådan læses resultaterne |
 | --- | --- | --- |
 | Faglig teori | 202 emner med 1.104 trin og 981 opgaver. 160 emner har målrettet træning i banken. 42 henviser åbent til et beslægtet grundlag. | Gennemgang, bedømte svar og mundtlig selvvurdering står hver for sig. |
-| Spørgsmålsbank | 561 oprindelige spørgsmål, heraf 104 revideret, og fem nye. 514 har et fagligt valgt teorimål. | Fejllisten følger seneste svar. En afbrudt træningsrunde kan genoptages i samme fane. Et uafsluttet eksamenssæt giver ingen point. |
+| Spørgsmålsbank | 561 oprindelige spørgsmål, heraf 122 revideret, og fem nye. 514 har et fagligt valgt teorimål. | Fejllisten følger seneste svar. En afbrudt træningsrunde kan genoptages i samme fane. Et uafsluttet eksamenssæt giver ingen point. |
 | Flashcards | 1.994 kort. 829 kan pege på en bestemt lektion. [Prøvefordelingen](EXAM_BLUEPRINT.md) udelukker alle 543 kladder. | Selvrapporteret genkaldelse. Et åbent kort er ikke en vurdering af praktisk udførelse. |
 | Patientcases | Alle 128 cases har en beslægtet lektion. 53 har en mere specifik indgang til faglig læsning. Seks særskilte forløb træner revurdering. | Seneste fejlede trin følger med over månedsskiftet. Ældre resultater uden trin-id bevares som samlede scorer. De seks nye scenarier er uden point. |
 | EKG, VGAS, lægemiddelregning og auskultation | To guidede EKG-indgange, 13 regnelektioner, syv VGAS-lektioner og seks auskultationslektioner. Se [EKG](FLASHCARD_MANUAL_REVIEW_EKG.md) og [lydkilder](auscultation-audio-review.md). | Rytmespil og øvelsessvar vises særskilt fra gennemgang. De 32 interaktive billedanalyser med foreløbig fortolkning er uden karakter. |
@@ -34,7 +34,7 @@ De seks [forløb med kilder](../src/features/patientCases/encounters.ts) ligger 
 
 ## Før eventuel frigivelse
 
-- Gennemgå [redaktionelle signaler pr. id](LEARNING_EDITORIAL_REVIEW.md). 166 af 231 oprindeligt markerede spørgsmål har fortsat mindst ét af de to sproglige signaler. 104 kladdekort mangler et direkte link, og 477 har en gentaget begrundelse. Et signal kræver læsning i sammenhæng.
+- Gennemgå [redaktionelle signaler pr. id](LEARNING_EDITORIAL_REVIEW.md). 148 af 231 oprindeligt markerede spørgsmål har fortsat mindst ét af de to sproglige signaler. 104 kladdekort mangler et direkte link, og 477 har en gentaget begrundelse. Et signal kræver læsning i sammenhæng.
 - Få særskilt klinisk vurdering af billedfacit, medicin, børne- og voksenalgoritmer, traume, cases og de lokale procedurer. De to elevark støtter emnevalget. U/NORD eller klinisk ansvarlig skal vurdere stationsform, facit og demonstration. Ingen automatisk godkendelse af en procedure følger af et internationalt læremiddel.
 - Afklar brugsvilkårene for LITFL-sporet før kommerciel anvendelse. Bevar kladdestatus for de 67 EKG-billedkort indtil faglig vurdering.
 - Ingen synkroniserede manuskripter eller lydfiler er ændret. Korrektion af den indtalte hjerteforklaring følger særskilt [PR 45](https://github.com/nikolaithaarup/FlashMedic/pull/45). [PR 46](https://github.com/nikolaithaarup/FlashMedic/pull/46) om rangliste og privatliv er også separat.

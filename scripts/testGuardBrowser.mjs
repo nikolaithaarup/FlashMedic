@@ -36,6 +36,16 @@ export async function assertGuardBrowser(browser, origin) {
     const question = page.getByText(scheduledPacks("2027-W02").mcq.questions[0].text, { exact:true });
     await question.waitFor();
     const weekly = page.url();
+    for (const hash of ["#/not-a-screen", "#/welcome"]) {
+      const prompted = page.waitForEvent("dialog").then(async dialog => {
+        await dialog.dismiss();
+        return dialog.message();
+      });
+      await page.evaluate(value => { location.hash = value; }, hash);
+      assert.match(await prompted, /Afslut spil/);
+      await page.waitForURL(weekly);
+      await question.waitFor();
+    }
     await back(page,false,/Afslut spil/);
     await page.waitForURL(weekly);
     await question.waitFor();

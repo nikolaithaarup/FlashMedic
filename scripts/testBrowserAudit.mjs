@@ -139,7 +139,12 @@ async function run() {
       await page.screenshot({ path: "artifacts/contact-" + viewport.width + ".png" });
       await navigation("Statistik").click();
       await assertVisibleInViewport(page.getByTestId("flash-statistics").getByRole("heading", { name: "Statistik", exact: true }), viewport);
-      await assertVisibleInViewport(page.getByText("Besvarede spørgsmål", { exact: true }), viewport);
+      const overview = page.getByTestId("learning-overview");
+      await assertVisibleInViewport(overview.getByText("Spørgsmålsbank", { exact:true }), viewport);
+      for (const label of ["Patientcases","Auskultation","VGAS & CRP","Lægemiddelregning","Ugens udfordringer",...(theoryEnabled ? ["Faglig teori"] : [])]) {
+        await overview.getByText(label,{exact:true}).waitFor();
+      }
+      await page.getByTestId("flash-statistics").getByText("Andel »kunne«",{exact:true}).waitFor();
       await assertVisibleInViewport(nav, viewport);
       await navigation("Kontakt").click();
       assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
