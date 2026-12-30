@@ -1,6 +1,8 @@
 import { confirmReplacement, useExerciseExit } from "../../ui/useExerciseExit";
 import { questionLesson } from "../theory/learning/topicPractice";
-import { decodeSession, encodeSession, sessionKey, type Session } from "./session";
+import { recoverPractice, savePractice } from "./practiceReceipt";
+import type { appStorage as WebStore } from "../../storage/appStorage.web";
+import { encodeSession, sessionKey, type Session } from "./session";
 import React, { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Borders, ColorTokens, Radii, Spacing, Typography } from "../../../constants/theme";
@@ -45,17 +47,22 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
     try{if(typeof sessionStorage!=="undefined")sessionStorage.removeItem(scratch);}catch{setResumeError(true);}
   }
   useEffect(()=>{
-    if(!ready||!deck.length||mode==="exam"||typeof window==="undefined")return;
+    if(!ready||busy||!deck.length||mode==="exam"||typeof window==="undefined")return;
     try{
       if(done)window.sessionStorage.removeItem(scratch);
       else window.sessionStorage.setItem(scratch,encodeSession({mode,deck,index,selected:selectedAnswer,answers,confirmed}));
     }catch{setResumeError(true);}
-  },[scratch,mode,deck,index,selectedAnswer,answers,confirmed,done,ready]);
+  },[scratch,mode,deck,index,selectedAnswer,answers,confirmed,done,ready,busy]);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   useEffect(()=>{let mounted=true;setReady(false);setError(false);
-    appStorage.getItem(keyFor(owner)).then(raw=>{if(mounted){const saved=decodeProgress(raw);setProgress(saved);
+    appStorage.getItem(keyFor(owner)).then(async raw=>{if(mounted){const saved=decodeProgress(raw);setProgress(saved);
     let interrupted:Session|null=null;
-    try{if(typeof window!=="undefined")interrupted=decodeSession(window.sessionStorage.getItem(scratch),lessonFocus?.questionIds);}catch{setResumeError(true);}
+    if(typeof window!=="undefined"){
+      let journal:Storage|undefined;
+      try{journal=window.sessionStorage;}catch{setResumeError(true);}
+      if(journal)interrupted=await recoverPractice(appStorage as typeof WebStore,journal,owner,scratch,lessonFocus?.questionIds);
+    }
+    if(!mounted)return;
     if(interrupted&&lessonFocus)resume(interrupted);
     else if(interrupted)setPaused(interrupted);
     else if(lessonFocus){const scoped=questions.filter(q=>lessonFocus.questionIds.includes(q.id));setMode("training");setDeck(makeSession(scoped,scoped.length,"training",saved));}setReady(true);}}).catch(()=>{if(mounted)setError(true);});
@@ -88,7 +95,11 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
     const item={id:current.id,correct:selectedAnswer===current.correct,option:selectedAnswer};
     const next=[...answers,item];
     try{
-      if(mode!=="exam")await persist([item]);
+      if(mode!=="exam" && typeof window!=="undefined" && !resumeError && "updateItems" in appStorage){
+        const saved=await savePractice(appStorage as typeof WebStore,window.sessionStorage,owner,scratch,keyFor(owner),
+          {mode,deck,index,selected:selectedAnswer,confirmed:false,answers});
+        if(active.current)setProgress(saved);
+      }else if(mode!=="exam")await persist([item]);
       else if(index===deck.length-1)await persist(next);
       if(!active.current)return;
       setAnswers(next);

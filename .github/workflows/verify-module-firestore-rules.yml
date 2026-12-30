@@ -64,6 +64,7 @@ jobs:
           npm install --no-save --package-lock=false fake-indexeddb@6.2.4 playwright@1.58.2
           npx tsx scripts/testAtomicStorage.ts
           npx tsx scripts/testCaseAtomic.ts
+          npx tsx scripts/testPracticeReceipt.ts
       - name: Test only against isolated Firestore emulator
         run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testAdminStore.ts && npx tsx scripts/testFirestoreRules.ts && npx tsx scripts/testSupportStore.ts"
       # Rules tests seed some of the same users. Start a fresh demo database.
