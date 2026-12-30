@@ -17,7 +17,7 @@ import {
 import {evaluateDrugResponse} from "../src/features/drugCalc/drugCalcVariants";
 
 import { ekgImageLookup } from "../src/data/ekg/imageLookup";
-import { bundledFlashcards } from "../src/data/bundledFlashcards";
+import { bundledFlashcards, mergeCatalogue } from "../src/data/bundledFlashcards";
 import { validateFlashcardDocuments } from "../src/services/flashcardValidation";
 import type { Flashcard } from "../src/types/Flashcard";
 
@@ -36,7 +36,8 @@ import { lessonById } from "../src/features/theory/lessons";
 import { questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
 import { useLearningProgress } from "../src/features/theory/learning/useLearningProgress";
 import { learningConnector } from "../src/features/theory/learning/learningSync";
-import { learningPath } from "../src/features/theory/learning/catalogue";
+import { resolvePracticeFocus } from "../src/features/theory/learning/topicPractice";
+import { learningPath, type LearningRoute } from "../src/features/theory/learning/catalogue";
 import { ownedPracticeReturn, practiceReturnFromHash, theoryPracticePath, validatedPracticeReturn, type TheoryPracticeContext } from "../src/features/theory/learning/practiceNavigation";
 import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
 import { createGuardedPop } from "../src/navigation/guardedPop";
@@ -532,6 +533,17 @@ export default function Index() {
     if (!THEORY_ENABLED || !activeTheoryLesson) return undefined;
     return explicitBankRoute ? practiceReturnFromHash(theoryBrowserHash) : ownedPracticeReturn(lessonPractice, trainingOwner);
   }, [activeTheoryLesson, explicitBankRoute, theoryBrowserHash, lessonPractice, trainingOwner]);
+  const bankFocus = useMemo(()=>resolvePracticeFocus(activeTheoryLesson,activePracticeReturn),[activeTheoryLesson,activePracticeReturn]);
+  const openLesson = (route:LearningRoute)=>{
+    if(!THEORY_ENABLED)return;
+    setLessonPractice(null);
+    if(Platform.OS==="web"){
+      const depth=(window.history.state?.depth??0)+1;
+      historyDepthRef.current=depth;
+      window.history.pushState({flashMedic:true,screen:"theory",depth},"",learningPath(route));
+    }
+    setScreen("theory");
+  };
   const returnFromQuestionBank = useCallback(() => {
     if (activeTheoryLesson && trainingOwner) {
       setLessonPractice({ owner: trainingOwner, lessonId: activeTheoryLesson.id, returnTo: activePracticeReturn });
@@ -906,9 +918,9 @@ export default function Index() {
         const hydrated = hydrateCardImages(validatedCards);
 
         if (!cancelled) {
-          const merged = new Map(offlineFlashcards.map((card) => [card.id, card]));
-          for (const card of hydrated) merged.set(card.id, card);
-          setCards([...merged.values()]);
+          setCards(mergeCatalogue(offlineFlashcards, hydrated, snap.docs
+            .filter(document=>document.get("reviewStatus")==="retired")
+            .map(document=>document.get("id")||document.id)));
           setLoadError(null);
         }
       } catch (err: any) {
@@ -1453,6 +1465,7 @@ export default function Index() {
     return (
       <StatsScreen
         key={trainingOwner}
+        onLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined}
         progressOwner={signedInOwner}
         moduleOwner={trainingOwner}
         footer={<HomeBottomBar active="stats" onSelect={setScreen}/>}
@@ -1504,7 +1517,7 @@ export default function Index() {
         incorrectCards={incorrectCards}
         onBackToFlashcards={handleBackToFlashcards}
         onRetry={handleRetryExamMode}
-        onTrainMistakes={handleStartMistakeReview}
+        onTrainMistakes={()=>beginQuizSession(incorrectCards,"mistakes")}
       />
     );
   }
@@ -1651,7 +1664,9 @@ export default function Index() {
     return <TheoryScreen learning={learning} key={session} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
-    return <QuestionBankScreen key={trainingOwner+":"+(activeTheoryLesson?.id??"all")} owner={trainingOwner} lessonFocus={activeTheoryLesson} onBack={returnFromQuestionBank} onOpenTraining={activeTheoryLesson?undefined:module=>setScreen(module==="ekg"?"ekgTrainingHome":module==="vgas"?"bloodGasTrainingHome":"flashcardsHome")} />;
+    return <QuestionBankScreen key={JSON.stringify([trainingOwner,activeTheoryLesson?.id,activePracticeReturn?.topic])}
+      owner={trainingOwner} lessonFocus={bankFocus} onBack={returnFromQuestionBank}
+      onOpenLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} />;
   }
 
   if (screen === "patientCases") {
@@ -1736,7 +1751,7 @@ export default function Index() {
 
   if (screen === "ekgTrainingHome") {
     return (
-      <EkgTrainingHomeScreen
+      <EkgTrainingHomeScreen key={trainingOwner} onRhythmResult={correct=>recordModule("ekg",Number(correct),1)}
         imageDrillCount={ekgImageDrillCount}
         imageDrillLoading={loadingCards}
         onBack={() => navigateBack("home")}

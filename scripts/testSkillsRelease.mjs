@@ -33,6 +33,7 @@ if (process.argv[2]) {
     .join("");
   assert.equal(js.includes("flashmedic:skills:v2:"), enabled);
   assert.equal(js.includes("Dine 4 stationer"), enabled);
+  assert.equal(js.includes("encounter-review"),enabled);
   assert.equal(js.includes("Vælg en station. Øv dig på telefonen"), false);
   assert.equal(
     files.some((f) => f.includes("assets/skills/")),

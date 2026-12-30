@@ -21,6 +21,7 @@ export function NarratedLessonStart({section,title,objective,resume,onStart,chil
       <ButtonBase label="Start uden lyd" testID="lesson-start-silent" onPress={()=>onStart(false)}
         containerStyle={s.startSilent} pressedStyle={s.startSilentPressed} indicatorColor={C.accent.focus}
         labelStyle={s.startSilentLabel} />
+      <Text style={s.note}>Oplæsning kræver internet, hvis lyden ikke er gemt på enheden.</Text>
       {children}
     </View>
   </View>;

@@ -27,6 +27,7 @@ import {
 
 type Props = {
   onBack: () => void;
+  onRhythmResult:(correct:boolean)=>void;
   onStartRhythmTrainer: () => void;
   onStartIntro?: () => void;
   onStartImageDrill: () => void;
@@ -197,7 +198,7 @@ function icon(name: React.ComponentProps<typeof Feather>["name"]) {
 }
 
 export function EkgTrainingHomeScreen({
-  onBack,
+  onBack,onRhythmResult,
   onStartImageDrill,
   onStartRhythmTrainer,
   onStartIntro,
@@ -229,7 +230,7 @@ export function EkgTrainingHomeScreen({
   };
 
   if (view === "game") {
-    return <EkgRhythmGameScreen onBack={() => setView("landing")} />;
+    return <EkgRhythmGameScreen onResult={onRhythmResult} onBack={() => setView("landing")} />;
   }
 
   return (
