@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Image, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Animated, Easing, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { useReducedMotionPreference } from "../../../ui/motion";
 import { accumulation, mechanismCanvas, mechanisms, mechanismView, palette, type FrameVisual, type MechanismFrame, type MechanismId, type Shape } from "./mechanismModels";
 
@@ -84,8 +84,8 @@ function ShapeLayer({ shape, scale, reduced }: { shape: Shape; scale: number; re
 }
 
 /** User-controlled comparison of published source figures; only the mathematical curve is generated locally. */
-export function MechanismExplorer({ id, expanded, onToggle, spoken }: {
-  id: MechanismId; expanded: boolean; onToggle: () => void; spoken?: readonly string[];
+export function MechanismExplorer({ id, expanded, onToggle, spoken, compactDetails = false }: {
+  id: MechanismId; expanded: boolean; onToggle: () => void; spoken?: readonly string[]; compactDetails?: boolean;
 }) {
   const model = mechanisms[id];
   const cue = model.frames.findIndex((_, i) => spoken?.includes("frame:" + i));
@@ -103,7 +103,7 @@ export function MechanismExplorer({ id, expanded, onToggle, spoken }: {
   const [showSource, setShowSource] = useState(false);
   const [dialogWidth, setDialogWidth] = useState(0);
   const [linkError, setLinkError] = useState(false);
-  const { height, width: windowWidth } = useWindowDimensions();
+  const { height, width: windowWidth, fontScale } = useWindowDimensions();
   const maxHeight = windowWidth >= 1000 && height >= 720 ? 260 : height < 700 ? 128 : 138;
   const scale = width / mechanismCanvas.width;
   return <View style={s.wrap} testID="learning-mechanism">
@@ -126,22 +126,40 @@ export function MechanismExplorer({ id, expanded, onToggle, spoken }: {
           style={[s.controlText, i === selected && s.selectedText]}>{frame.label}</Text>
       </Pressable>)}
     </View>
-    <Text testID="mechanism-takeaway" accessibilityLiveRegion="polite" style={s.takeaway}>{current.takeaway}</Text>
-    <Text style={s.note}>{visual.kind === "art" && visual.focus?.label &&
-      <Text style={s.focusLabel}>{visual.focus.label} · </Text>}{visual.kind === "art" ? visual.caption : "Tænkt regneeksempel · ingen bestemt medicin"}</Text>
-    <View style={s.footer}>
-      {asset && <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>}
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onToggle} style={s.toggle}>
-        <Text style={s.toggleText}>{expanded ? "Skjul faglig oversigt" : "Vis faglig oversigt"}</Text>
-      </Pressable>
-      {asset && <Pressable accessibilityRole="button" accessibilityLabel="Forstør og vis kilde" testID="mechanism-source" onPress={() => setShowSource(true)} style={s.sourceButton}>
-        <Feather name="maximize-2" size={17} color="#AFECE2" /></Pressable>}
-      {visual.kind === "art" && danishImageTerms[visual.id] && <Pressable accessibilityRole="button" onPress={() => setShowSource(true)} style={s.toggle}><Text style={s.toggleText}>Danske betegnelser</Text></Pressable>}
-    </View>
+    {compactDetails ? <>
+      <View style={s.compactFooter}>
+        <ScrollView style={{flex:1,height:Math.ceil(66*Math.max(1,fontScale)),flexGrow:1}} nestedScrollEnabled
+          keyboardShouldPersistTaps="handled" accessibilityLabel="Forklaring">
+          <Text testID="mechanism-takeaway" accessibilityLiveRegion="polite" style={s.takeaway}>{current.takeaway}</Text>
+        </ScrollView>
+        <Pressable accessibilityRole="button" accessibilityLabel={expanded?"Skjul faglig oversigt":"Vis faglig oversigt"}
+          accessibilityState={{expanded}} testID="mechanism-overview" onPress={onToggle} style={s.sourceButton}>
+          <Feather name="list" size={18} color="#AFECE2"/>
+        </Pressable>
+        {asset && <Pressable accessibilityRole="button" accessibilityLabel="Forstør og vis kilde"
+          accessibilityHint="Forklaring, illustration, danske betegnelser og licens" testID="mechanism-source"
+          onPress={()=>setShowSource(true)} style={s.sourceButton}><Feather name="info" size={18} color="#AFECE2"/></Pressable>}
+      </View>
+      {visual.kind!=="art" && <Text style={s.note}>Tænkt regneeksempel · ingen bestemt medicin</Text>}
+    </> : <>
+      <Text testID="mechanism-takeaway" accessibilityLiveRegion="polite" style={s.takeaway}>{current.takeaway}</Text>
+      <Text style={s.note}>{visual.kind === "art" && visual.focus?.label &&
+        <Text style={s.focusLabel}>{visual.focus.label} · </Text>}{visual.kind === "art" ? visual.caption : "Tænkt regneeksempel · ingen bestemt medicin"}</Text>
+      <View style={s.footer}>
+        {asset && <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>}
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onToggle} style={s.toggle}>
+          <Text style={s.toggleText}>{expanded ? "Skjul faglig oversigt" : "Vis faglig oversigt"}</Text>
+        </Pressable>
+        {asset && <Pressable accessibilityRole="button" accessibilityLabel="Forstør og vis kilde" testID="mechanism-source" onPress={() => setShowSource(true)} style={s.sourceButton}>
+          <Feather name="maximize-2" size={17} color="#AFECE2" /></Pressable>}
+        {visual.kind === "art" && danishImageTerms[visual.id] && <Pressable accessibilityRole="button" onPress={() => setShowSource(true)} style={s.toggle}><Text style={s.toggleText}>Danske betegnelser</Text></Pressable>}
+      </View>
+    </>}
     {asset && visual.kind === "art" && <SetupDialog visible={showSource} title={asset.title} onClose={() => setShowSource(false)} maxWidth={850} testID="mechanism-source-dialog">
       <View onLayout={e => setDialogWidth(e.nativeEvent.layout.width)} style={{ alignItems: "center" }}>
         <SourcePicture visual={visual} width={dialogWidth || 280} maxHeight={Math.max(180, Math.min(520, height - 250))} reduced={reduced} large />
       </View>
+      {visual.focus?.label && <Text style={s.focusLabel}>{visual.focus.label}</Text>}
       <Text style={s.note}>{visual.caption}</Text>
       <DanishImageTerms id={visual.id} />
       {visual.sourceNote && <Text style={s.note}>{visual.sourceNote}</Text>}
@@ -166,6 +184,7 @@ const s = StyleSheet.create({
   controlText: { color: "#D6E8EE", fontSize: 13, lineHeight: 18, fontWeight: "600", textAlign: "center" },
   selectedText: { color: "#FFD260", textDecorationLine: "underline" },
   takeaway: { borderLeftWidth: 2, borderLeftColor: palette.signal, paddingLeft: 9, fontSize: 15, lineHeight: 21, color: "#E5F6F1", fontWeight: "600" },
+  compactFooter: {flexDirection:"row",alignItems:"flex-start",gap:4},
   sourceButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   credit: { flex: 1, minWidth: 60, color: "#A9BCC4", fontSize: 10, lineHeight: 14 },
   footer: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", columnGap: 4 },

@@ -11,7 +11,7 @@ import type { IllustrationId } from "./types";
 type Props = {
   id: IllustrationId; focus?: readonly string[]; maxHeight?: number; assessment?: boolean;
   selected?: string; revealed?: boolean; correct?: string; onSelect?: (region: string) => void; onClear?: () => void;
-  caption?: string; teachingStepId?: string; narrationFocus?: readonly string[];
+  caption?: string; teachingStepId?: string; narrationFocus?: readonly string[]; compactDetails?:boolean;
   /** A preferred teaching magnification. We keep all indicated points in view. */
   initialZoom?: number;
 };
@@ -102,7 +102,7 @@ export function MarkerLayer({ box, frame, regions, onSelect, selected, revealed,
 
 /** All crops and markers are reversible overlays on the original licensed image. */
 export function Illustration({ id, focus, maxHeight = 280, assessment = false, selected, revealed, correct,
-  onSelect, onClear, caption, teachingStepId, narrationFocus, initialZoom }: Props) {
+  onSelect, onClear, caption, teachingStepId, narrationFocus, initialZoom, compactDetails = false }: Props) {
   const asset = illustrations[id];
   const { height: viewportHeight } = useWindowDimensions();
   const [dialog, setDialog] = useState<"image" | "credit" | null>(null);
@@ -205,7 +205,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
         accessibilityState={{ selected: chosen, disabled: !canAnswer }} {...pressedState(chosen)}
         disabled={!canAnswer} onPress={() => choose(region.id, large)}
         style={[s.label, focusLabel && s.activeLabel, talking && s.spokenLabel]}>
-        <Text style={[s.labelText, focusLabel && s.bold, talking && s.dark]}>
+        <Text style={[s.labelText, compactDetails&&s.steadyLabel, focusLabel && s.bold, talking && s.dark]}>
           {letter(index)}{!testing ? " · " + region.label : ""}
         </Text>
       </Pressable>;
@@ -242,10 +242,10 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
   return <View style={s.wrap} onLayout={event => setAvailableWidth(event.nativeEvent.layout.width)}>
     {testing && <Text style={s.instruction}>Vælg et bogstav i figuren eller nedenunder. Du kan ændre dit valg, før du tjekker svaret.</Text>}
     {picture()}
-    <View style={s.tools}>
-      <Text style={s.caption}>{testing ? "Vælg et område" : caption ?? asset.title}</Text>
-      {teachingView.zoom > 1 && <Pressable testID="art-toggle-overview" accessibilityRole="button"
-        accessibilityLabel={overview ? "Vis udsnit" : "Vis hele illustrationen"} onPress={() => setOverview(!overview)} style={s.icon}>
+    <View style={[s.tools,compactDetails&&s.compactTools]}>
+      {(!compactDetails||testing)&&<Text style={s.caption}>{testing ? "Vælg et område" : caption ?? asset.title}</Text>}
+      {(teachingView.zoom > 1 || compactDetails) && <Pressable testID="art-toggle-overview" accessibilityRole="button" disabled={teachingView.zoom<=1}
+        accessibilityLabel={overview ? "Vis udsnit" : "Vis hele illustrationen"} onPress={() => setOverview(!overview)} style={[s.icon,teachingView.zoom<=1&&s.disabled]}>
         <Text style={s.scale}>{overview ? "1×" : view.zoom.toFixed(1).replace(".", ",") + "×"}</Text>
       </Pressable>}
       <Pressable accessibilityRole="button" accessibilityLabel={hasTerms ? "Danske betegnelser" : "Forstør illustration"}
@@ -263,7 +263,7 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
     </View>}
     {!assessment && detail && <Text style={s.detail} testID="illustration-detail">{detail.detail}</Text>}
     {assessment && revealed && correct && <Text style={s.detail}>{selectedRegion && selected !== correct ? "Du valgte " + letter(selectedIndex) + " · " + selectedRegion.label + ". " : ""}Korrekt: {asset.regions.find(region => region.id === correct)?.label}.</Text>}
-    <Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>
+    {!compactDetails&&<Text style={s.credit}>{asset.attribution.creator} · {asset.attribution.license}</Text>}
     <SetupDialog visible={dialog !== null} title={dialog === "image" ? testing ? "Vælg et område" : asset.title : "Illustration og licens"} onClose={() => setDialog(null)} testID="theory-art-dialog" maxWidth={dialog === "image" ? 960 : 520}>
       {dialog === "image" ? <>
         {testing && <Text style={s.instruction}>Vælg et bogstav for at vende tilbage til spørgsmålet.</Text>}
@@ -271,8 +271,10 @@ export function Illustration({ id, focus, maxHeight = 280, assessment = false, s
         {inspectionControls()}
         {labels(true)}
         <Text style={s.detail}>{imageDescription}</Text>
+        {compactDetails&&caption&&<Text style={s.detail}>{caption}</Text>}
         {!testing && <><DanishImageTerms id={id} />{regions.map(region => <Text key={region.id} style={s.detail}>{region.label}: {region.detail}</Text>)}</>}
       </> : <>
+        {compactDetails&&caption&&<Text style={s.detail}>{caption}</Text>}
         <Text style={s.detail}>{asset.attribution.title} · {asset.attribution.creator}</Text>
         <Text style={s.detail}>{asset.attribution.license}</Text><Text style={s.detail}>{asset.attribution.changes}</Text>
         <Pressable accessibilityRole="link" onPress={() => { setLinkError(false); void Linking.openURL(asset.attribution.sourceUrl).catch(() => setLinkError(true)); }} style={s.link}><Text style={s.linkText}>Original illustration ↗</Text></Pressable>
@@ -307,7 +309,7 @@ const s = StyleSheet.create({
   incorrect: { backgroundColor: "#714E1E", borderColor: "#F8D398" },
   markerText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   dark: { color: "#102631" }, bold: { color: "#FFFFFF", fontWeight: "600" },
-  tools: { flexDirection: "row", alignItems: "center" },
+  tools: { flexDirection: "row", alignItems: "center" }, compactTools:{justifyContent:"flex-end"}, steadyLabel:{fontWeight:"600"},
   centered: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap" },
   caption: { flex: 1, minWidth: 0, color: "#ACBDC8", fontSize: 12, lineHeight: 17 },
   icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },

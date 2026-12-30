@@ -1,16 +1,24 @@
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useRef } from "react";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
-// Points remain visible until the section changes. Decorative marks are
-// separate from the text, and the heading is rendered by the caller.
-export function TeachingPointList({ points }: { points: readonly string[] }) {
-  if (!points.length) return null;
-  return <View accessibilityRole="list" style={s.list}>
-    {points.map(text => <View role="listitem" key={text} testID="narration-teaching-point" style={s.row}>
+// Reveal the original teaching points progressively, but give narration a
+// stable, scrollable reading area. Earlier points remain accessible.
+export function TeachingPointList({ points, stable = false }: { points: readonly string[]; stable?: boolean }) {
+  const { fontScale } = useWindowDimensions();
+  const scroller = useRef<ScrollView>(null);
+  const lastPointY = useRef(0);
+  const list = <View accessibilityRole="list" style={s.list}>
+    {points.map((text, index) => <View role="listitem" key={text} testID="narration-teaching-point"
+      onLayout={stable && index === points.length - 1 ? event => {lastPointY.current=event.nativeEvent.layout.y;} : undefined} style={s.row}>
       <View importantForAccessibility="no" style={s.dot} />
       <Text style={s.text}>{text}</Text>
     </View>)}
   </View>;
+  return stable ? <ScrollView ref={scroller} testID="narration-point-area" accessibilityLabel="Punkter undervejs"
+    style={{height:Math.ceil(110*Math.max(1,fontScale)),flexGrow:0}}
+    keyboardShouldPersistTaps="handled" nestedScrollEnabled
+    onContentSizeChange={()=>scroller.current?.scrollTo({y:points.length?lastPointY.current:0,animated:false})}>{list}</ScrollView>
+    : points.length ? list : null;
 }
 const s = StyleSheet.create({
   list: { gap: 7 }, row: { flexDirection: "row", alignItems: "flex-start", gap: 9 },

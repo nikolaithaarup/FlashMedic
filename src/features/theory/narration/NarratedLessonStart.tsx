@@ -4,9 +4,9 @@ import {Feather} from "@expo/vector-icons";
 import {ColorTokens as C} from "../../../../constants/theme";
 import {ButtonBase} from "../../../ui/primitives/ButtonBase";
 
-export function NarratedLessonStart({section,title,objective,resume,onStart,children}: {
+export function NarratedLessonStart({section,title,objective,resume,onStart,children,audioReady=true,audioError}: {
   section:string; title:string; objective:string; resume?:string;
-  onStart:(withAudio:boolean)=>void; children?:React.ReactNode;
+  onStart:(withAudio:boolean)=>void; children?:React.ReactNode; audioReady?:boolean; audioError?:string;
 }) {
   return <View style={s.startCard} testID="lesson-start-menu">
     <Text style={s.eyebrow}>{section}</Text>
@@ -14,9 +14,10 @@ export function NarratedLessonStart({section,title,objective,resume,onStart,chil
     <Text style={s.startSubtitle}>{objective}</Text>
     {resume ? <Text style={s.note}>{resume}</Text> : null}
     <View style={s.startActions}>
-      <ButtonBase label="Afspil med lyd" testID="lesson-start-audio" onPress={()=>onStart(true)}
+      <ButtonBase label="Afspil med lyd" testID="lesson-start-audio" disabled={!audioReady} onPress={()=>onStart(true)}
         containerStyle={s.startPlay} pressedStyle={s.startPlayPressed} indicatorColor={C.text.onAccent}
         labelStyle={s.startPlayLabel} icon={<Feather name="play" size={18} color={C.text.onAccent} />} />
+      {!audioReady && <Text accessibilityLiveRegion="polite" style={s.note}>{audioError ?? "Gør oplæsningen klar…"}</Text>}
       <ButtonBase label="Start uden lyd" testID="lesson-start-silent" onPress={()=>onStart(false)}
         containerStyle={s.startSilent} pressedStyle={s.startSilentPressed} indicatorColor={C.accent.focus}
         labelStyle={s.startSilentLabel} />

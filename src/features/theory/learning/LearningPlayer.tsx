@@ -36,7 +36,7 @@ import { ScenarioExplorer } from "./ScenarioExplorer";
 import { ProgressCircle, progressLabels } from "./ProgressCircle";
 import { latestFinished, revisionSteps, topicFraction, topicState, unfinishedAttempt } from "./progress";
 import type { LearningRoute } from "./catalogue";
-import type { LearningSubject, LearningTopic, QuestionResult, Source } from "./types";
+import type { LearningStep, LearningSubject, LearningTopic, QuestionResult, Source } from "./types";
 import type { useLearningProgress } from "./useLearningProgress";
 
 const sourceScopeLabels: Record<Source["scope"], string> = { anatomy: "Almen anatomi", physiology: "Almen fysiologi", clinical: "Kliniske principper", national: "National vejledning", regional: "Regional instruks", methodology: "Metode og evidens", law: "Dansk lovgivning", professional: "Professionel praksis" };
@@ -73,7 +73,9 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const [showStart, setShowStart] = useState(hasNarration && !route.step && !assessmentMode);
   const privateControls = useRef<PrivateStepAudioControls>(null);
   const [privateRate,setPrivateRate] = useState(1);
-  const [privateCaptions,setPrivateCaptions] = useState(true);
+  const [privateCaptions,setPrivateCaptions] = useState(false);
+  const [privateReady,setPrivateReady] = useState(false);
+  const [privateLoadError,setPrivateLoadError] = useState<string>();
   const [privatePanel,setPrivatePanel] = useState<"settings"|"seek"|null>(null);
   const [privatePoints,setPrivatePoints] = useState<readonly string[]>();
   const [audioFinished, setAudioFinished] = useState(false);
@@ -280,7 +282,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     if (stepIndex < topic.steps.length - 1) moveToStep(stepIndex + 1, continuePrivate);
     else if (status === "ready") await startAssessment();
   }
-  const previous = () => { if (!assessmentMode && stepIndex > 0) moveToStep(stepIndex - 1); };
+  const previous = () => { if (!assessmentMode && stepIndex > 0) moveToStep(stepIndex - 1, segmented && privateAuto); };
   const nextRef = useRef(next), previousRef = useRef(previous);
   nextRef.current = next; previousRef.current = previous;
   useEffect(() => {
@@ -341,10 +343,11 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       </>}
     </View>
   </>;
+  const privateIdentity=(item:LearningStep)=>({lessonId:topic.id,stepId:item.id,manual:!!(item.check||item.scenario),assessment:false,
+    questionKey:item.check?.id,displayPrompt:item.check?.prompt,allowedRegions:visualTargets[item.id]?.map(t=>t.id)??[]});
   const privateStep = segmented && !showingResult && !assessmentMode
-    ? <PrivateStepAudio identity={{lessonId:topic.id,stepId:step.id,manual:!!(step.check||step.scenario),assessment:false,
-        questionKey:step.check?.id,displayPrompt:step.check?.prompt,allowedRegions:visualTargets[step.id]?.map(t=>t.id)??[]}}
-        hidden={showMenu} controls={privateControls}
+    ? <PrivateStepAudio identity={privateIdentity(step)} nextIdentity={topic.steps[stepIndex+1]?privateIdentity(topic.steps[stepIndex+1]):undefined}
+        hidden={showMenu} controls={privateControls} onReady={(ready,error)=>{setPrivateReady(ready);setPrivateLoadError(error);}}
         theory={{rate:privateRate,captions:privateCaptions,panel:privatePanel,textMode,onTextMode:setTextMode,
           onRate:setPrivateRate,onCaptions:setPrivateCaptions,onPanel:setPrivatePanel,
           onRead:()=>{setPrivateAuto(false);setPrivateRegions(undefined);setPrivatePoints(undefined);},renderFooter}}
@@ -387,13 +390,13 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     <Animated.View style={[s.stageFrame, { opacity }]}><ScrollView ref={scroller} onLayout={event => {
       const { width, height } = event.nativeEvent.layout;
       if (width > 0 && height > 0) setStageSize(previous => previous?.width === width && previous.height === height ? previous : { width, height });
-    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage]} showsVerticalScrollIndicator>
+    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage, audioVisible && !mediaOnly && s.topStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {audioVisible && audioError ? <Text accessibilityLiveRegion="polite" style={s.note}>{audioError}</Text> : null}
       {showMenu ? <NarratedLessonStart section={subject.title.toLocaleUpperCase("da-DK")+" · "+topic.level}
         title={topic.title} objective={topic.objective}
         resume={segmented && stepIndex > 0 ? `Fortsæt fra trin ${stepIndex+1} af ${topic.steps.length}: ${step.title}` : undefined}
-        onStart={startLesson}>{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
+        onStart={startLesson} audioReady={!segmented||privateReady} audioError={privateLoadError}>{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
         {handoffFailed || status === "error" ? <>
           <Text style={s.note}>Opgaverne kunne ikke åbnes.</Text>
           <SecondaryButton label="Gå til opgaverne" onPress={() => void startAssessment()} disabled={status !== "ready" || busy} />
@@ -407,7 +410,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
             {!heartStage && guidedStep.clinical && <View style={s.clinical}><Text style={s.eyebrow}>HOS PATIENTEN</Text><Text style={s.body}>{guidedStep.clinical}</Text></View>}
           </SlidePanel> : textMode === "points" ? <View testID="audio-guide-points" style={[s.pointArea, wide && hasGuidedVisual && s.copyColumn]}>
             <Text accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{guidedTitle}</Text>
-            <TeachingPointList points={audioPoints} />
+            <TeachingPointList points={audioPoints} stable />
             {pointsAvailable === false &&
               <Text style={s.note}>Der er endnu ingen synkroniserede punkter på dette trin.</Text>}
           </View> : <View>
@@ -419,13 +422,13 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
               compact={!wide && !expandedVisual} expanded={expandedVisual} maxWidth={expandedVisual ? Math.max(130, Math.min(375, ((stageSize?.height ?? height - 220) - 114) * 383 / 460)) : undefined} reducedMotion={reduce} />
               : guidedStep.illustration && <SlidePanel testID="audio-guide-visual" identity={guidedStep.illustration.id} order={guidedIndex} scope={topic.id + ":audio"}>
                 <TopicFigure key={guidedStep.illustration.id} step={guidedStep} expanded={expandedVisual}
-                  spoken={highlight?.regions ?? []}
+                  spoken={highlight?.regions ?? []} narratedLayout
                   maxHeight={expandedVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118)) : wide ? 300 : compactIllustration ? 155 : 200} />
               </SlidePanel>}
             {!highlight?.heartDiagram && !guidedStep.illustration && !guidedStep.diagram && guidedFigure &&
               <SceneFigure key={guidedStep.id} scene={guidedFigure} question={!!guidedStep.check} spoken={highlight?.regions}
                 maxHeight={expandedVisual ? 400 : wide ? 260 : compactIllustration ? 135 : 182} />}
-            {guidedStep.diagram && <TeachingDiagram key={guidedStep.id} diagram={guidedStep.diagram} scene={guidedFigure} spoken={highlight?.regions} expandedView={expandedVisual} />}
+            {guidedStep.diagram && <TeachingDiagram key={guidedStep.id} diagram={guidedStep.diagram} scene={guidedFigure} spoken={highlight?.regions} expandedView={expandedVisual} narratedLayout />}
             {guidedStep.scenario && <ScenarioExplorer key={guidedStep.id} scenario={guidedStep.scenario} onComplete={scenarioCompleted} />}
             {guidedStep.model && <PhysiologyModel kind={guidedStep.model.kind} task={guidedStep.model.task} />}
             {guidedStep.trace && <EcgTeachingTrace />}
@@ -471,7 +474,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
           style={wide && (teachingVisual || step.scenario) ? s.copyColumn : undefined}
           contentStyle={[s.copy, !wide && shortStage && s.compactCopy]}>
           <Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
-          {silentPoints && segmented ? <TeachingPointList points={privateAuto ? privatePoints ?? [] : [...step.body,...(step.clinical?[step.clinical]:[])]} /> :
+          {silentPoints && segmented ? <TeachingPointList stable={privateAuto||privatePoints!==undefined} points={privateAuto||privatePoints!==undefined ? privatePoints ?? [] : [...step.body,...(step.clinical?[step.clinical]:[])]} /> :
           silentPoints ? untimedPointsFor(topic.id, step.id).length
             ? <TeachingPointList points={untimedPointsFor(topic.id, step.id)} />
             : <Text style={s.note}>Der er endnu ingen punkter på dette trin. Skift til fuld tekst for at læse videre.</Text> : <>
@@ -481,7 +484,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         </SlidePanel>}
         {step.illustration && <SlidePanel testID="learning-visual-motion" identity={step.illustration.id} order={stepIndex} scope={topic.id}
           style={[s.visual, wide && !silentVisual && s.visualColumn, silentVisual && s.expandedVisual]}>
-          <TopicFigure key={step.illustration.id} step={step} expanded={silentVisual} spoken={privateRegions}
+          <TopicFigure key={step.illustration.id} step={step} expanded={silentVisual} spoken={privateAuto||privatePoints!==undefined?privateRegions??[]:undefined} narratedLayout={segmented}
             maxHeight={silentVisual ? Math.max(150, Math.min(520, (stageSize?.height ?? height - 220) - 118))
               : wide ? Math.max(120, Math.min(390, height - 250, (stageSize?.height ?? height - 160) - 100)) : compactIllustration ? 155 : 200} />
         </SlidePanel>}
@@ -489,7 +492,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
           <SceneFigure scene={topicFigure} key={step.id} spoken={privateRegions} maxHeight={silentVisual ? 400 : wide ? 260 : compactIllustration ? 145 : 180} />
         </View>}
         {step.model && <View style={[s.visual, wide && s.visualColumn]}><PhysiologyModel key={step.id} kind={step.model.kind} task={step.model.task} /></View>}
-        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram key={step.id} diagram={step.diagram} scene={supplement} spoken={privateRegions} expandedView={silentVisual} smallFigure={smallFigure} /></View>}
+        {step.diagram && <View style={[s.visual, wide && s.visualColumn]}><TeachingDiagram key={step.id} diagram={step.diagram} scene={supplement} spoken={privateRegions} expandedView={silentVisual} smallFigure={smallFigure} narratedLayout={segmented} /></View>}
         {step.trace && <View style={[s.visual, wide && s.visualColumn]}><EcgTeachingTrace key={step.id} /></View>}
         {step.scenario && <View style={[s.visual, wide && s.visualColumn]}><ScenarioExplorer key={step.id} scenario={step.scenario} onComplete={scenarioCompleted} /></View>}
         {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} scene={supplement} inline={!wide} smallFigure={smallFigure} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}
@@ -499,7 +502,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       <VisualPractice topicId={topic.id} onClose={() => setDialog(null)} />
     </SetupDialog>}
     <SetupDialog visible={dialog !== null && dialog !== "practice"} onClose={() => setDialog(null)} title={dialog === "outline" ? topic.title : dialog === "terms" ? "Begreber" : "Kilder og faglig afgrænsning"} testID="learning-details-dialog">
-      {dialog === "outline" ? <><Text style={s.body}>{topic.objective}</Text>{practiceButton}{topic.steps.map((item, index) => <Pressable key={item.id} accessibilityRole="button" onPress={() => { moveToStep(index); setDialog(null); }} style={s.outlineRow}><Feather name={saved?.completedStepIds.includes(item.id) ? "check-circle" : "circle"} size={18} color={saved?.completedStepIds.includes(item.id) ? C.accent.focus : "#8DA4B2"} /><Text style={s.outlineText}>{index + 1}. {item.title}</Text></Pressable>)}
+      {dialog === "outline" ? <><Text style={s.body}>{topic.objective}</Text>{practiceButton}{topic.steps.map((item, index) => <Pressable key={item.id} accessibilityRole="button" onPress={() => { moveToStep(index, segmented&&privateAuto); setDialog(null); }} style={s.outlineRow}><Feather name={saved?.completedStepIds.includes(item.id) ? "check-circle" : "circle"} size={18} color={saved?.completedStepIds.includes(item.id) ? C.accent.focus : "#8DA4B2"} /><Text style={s.outlineText}>{index + 1}. {item.title}</Text></Pressable>)}
         <SecondaryButton label="Åbn emnetesten" onPress={() => { navigate({ view: "topic", subject: subject.id, topic: topic.id, assessment: true }, true); setDialog(null); }} />
         {termList.length > 0 && <SecondaryButton label="Emnets begreber" onPress={() => setDialog("terms")} />}
         <Text style={s.note}>{Platform.OS === "web" ? "Brug piletasterne mellem trin, når et felt eller en knap ikke er valgt. " : ""}Fremgangen gemmes på denne enhed.</Text></>
@@ -518,7 +521,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
 const s = StyleSheet.create({
   promptAudio: { alignSelf: "flex-start", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   stageFrame: { flex: 1, minHeight: 0 },
-  centerStage: { justifyContent: "center", paddingVertical: 20 },
+  centerStage: { justifyContent: "center", paddingVertical: 20 }, topStage: {justifyContent:"flex-start"},
   nextLesson: { gap: 8, paddingTop: 12, marginTop: 4, borderTopWidth: 1, borderColor: "#31545C" },
   nextTitle: { color: "#E6F1F4", fontSize: 17, lineHeight: 23, fontWeight: "600" },
   studioLogo: { width: 140, height: 36, alignSelf: "flex-start" },

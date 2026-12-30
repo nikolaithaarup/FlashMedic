@@ -23,14 +23,14 @@ function concept(label: string): Icon | undefined {
 }
 
 /** All branches stay visible when following a narrated comparison or sequence. */
-export function TeachingDiagram({ diagram, scene, expandedView, smallFigure, spoken }: {
-  diagram: TeachingDiagramData; scene?: Scene; expandedView?: boolean; smallFigure?: boolean; spoken?: readonly string[];
+export function TeachingDiagram({ diagram, scene, expandedView, smallFigure, spoken, narratedLayout = false }: {
+  diagram: TeachingDiagramData; scene?: Scene; expandedView?: boolean; smallFigure?: boolean; spoken?: readonly string[]; narratedLayout?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [marked, mark] = useState<number>();
   const { width, height, fontScale } = useWindowDimensions();
   const sequence = diagram.kind === "sequence";
-  const preview = !expandedView && !spoken && (smallFigure || height < 770 || width < 360);
+  const preview = !expandedView && !narratedLayout && !spoken && (smallFigure || height < 770 || width < 360);
   const paired = !sequence && diagram.items.length === 2 && width / fontScale >= 375 &&
     diagram.items.every(i => i.label.length <= 18 && i.detail.length < 82);
   return <View style={s.wrap} testID="learning-diagram">
@@ -39,7 +39,7 @@ export function TeachingDiagram({ diagram, scene, expandedView, smallFigure, spo
       {scene && preview && <SceneFigure scene={scene} spoken={spoken} maxHeight={48} preview />}
     </View>}
     {scene && !preview && <SceneFigure scene={scene} spoken={spoken} maxHeight={expandedView ? 200 : width > 900 ? 155 : 125} />}
-    {diagram.mechanism && <MechanismExplorer key={diagram.mechanism} id={diagram.mechanism} spoken={spoken} expanded={expanded} onToggle={() => setExpanded(value => !value)} />}
+    {diagram.mechanism && <MechanismExplorer key={diagram.mechanism} id={diagram.mechanism} spoken={spoken} compactDetails={narratedLayout} expanded={expanded} onToggle={() => setExpanded(value => !value)} />}
     {(!diagram.mechanism || expanded) && <>
       {diagram.mechanism && <Text style={s.caption}>{mechanisms[diagram.mechanism].note}</Text>}
       <View style={[s.items, paired && s.pair]}>

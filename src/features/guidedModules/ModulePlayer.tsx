@@ -79,7 +79,7 @@ function LessonStep({ lesson, step, wide, answer, submitted, onChange, visualFor
       {step.example && <Text style={s.eyebrow}>EKSEMPEL</Text>}
       <Text ref={heading} testID={visualOnly?"visual-step-title":undefined} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header"
         style={[s.title, !wide && s.phoneTitle]}>{step.title}</Text>
-      {!q && textMode === "points" ? <TeachingPointList points={points??step.body} /> :
+      {!q && textMode === "points" ? <TeachingPointList points={points??step.body} stable={points!==undefined} /> :
         !visualOnly && step.body.map((paragraph, i) => <Text style={s.body} key={i}>{paragraph}</Text>)}
       {!wide && visual && !printout && visual}
       {question}
@@ -103,7 +103,9 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
   const privateControls=useRef<PrivateStepAudioControls>(null);
   const [privateAuto,setPrivateAuto]=useState(false);
   const [privateRate,setPrivateRate]=useState(1);
-  const [privateCaptions,setPrivateCaptions]=useState(true);
+  const [privateCaptions,setPrivateCaptions]=useState(false);
+  const [privateReady,setPrivateReady]=useState(false);
+  const [privateLoadError,setPrivateLoadError]=useState<string>();
   const [privatePanel,setPrivatePanel]=useState<"settings"|"seek"|null>(null);
   const [privatePoints,setPrivatePoints]=useState<readonly string[]>();
   const [textMode,setTextMode]=useLessonTextMode();
@@ -183,7 +185,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
     {!showStart && <View style={[s.footer,narrated&&step&&s.guidedFooter]}>
       {step ? <>
         {!round && <Pressable accessibilityRole="button" accessibilityLabel="Forrige trin" testID="module-previous"
-          disabled={index === 0 || busy} style={[s.icon, (index === 0 || busy) && s.disabled]} onPress={() => move(index - 1)}>
+          disabled={index === 0 || busy} style={[s.icon, (index === 0 || busy) && s.disabled]} onPress={() => move(index - 1,privateAuto)}>
           <Feather name="arrow-left" size={21} color={C.text.primary} />
         </Pressable>}
         {audioButtons}
@@ -196,12 +198,13 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
       </> : finishActions ?? <SecondaryButton label={round ? backLabel : "Tilbage til oversigten"} onPress={onBack} style={s.action} />}
     </View>}
   </>;
+  const privateIdentity=(item:GuidedStep)=>({lessonId:lesson.id,stepId:item.id,manual:!!item.check,assessment:false,
+    questionKey:item.check ? (("id" in item.check ? item.check.id : undefined) ?? item.id) : undefined,displayPrompt:item.check?.prompt,
+    allowedRegions: item.check ? [] : [...(item.gas?.rows.slice(0,item.gas.reveal).map(r=>"row:"+r.id) ?? []),
+      ...(item.drug?.kind==="calculation"?["field:goal","field:units","field:math","field:check"]:[])]});
   const privateClip = narrated && step ? <PrivateStepAudio
-    identity={{lessonId:lesson.id,stepId:step.id,manual:!!check,assessment:false,
-      questionKey:check ? (("id" in check ? check.id : undefined) ?? step.id) : undefined,displayPrompt:check?.prompt,
-      allowedRegions: check ? [] : [...(step.gas?.rows.slice(0,step.gas.reveal).map(r=>"row:"+r.id) ?? []),
-        ...(step.drug?.kind==="calculation"?["field:goal","field:units","field:math","field:check"]:[])]}}
-    hidden={showStart} controls={privateControls}
+    identity={privateIdentity(step)} nextIdentity={steps[index+1]?privateIdentity(steps[index+1]):undefined}
+    hidden={showStart} controls={privateControls} onReady={(ready,error)=>{setPrivateReady(ready);setPrivateLoadError(error);}}
     theory={{rate:privateRate,captions:privateCaptions,panel:privatePanel,textMode,onTextMode:setTextMode,
       onRate:setPrivateRate,onCaptions:setPrivateCaptions,onPanel:setPrivatePanel,renderFooter:actions,
       onRead:()=>{setPrivateAuto(false);setPrivateRegions(undefined);setPrivatePoints(undefined);}}}
@@ -230,13 +233,13 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
     </View></>}
     <ScrollView ref={scroller} style={s.scroller} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
       onLayout={event => setAvailableWidth(event.nativeEvent.layout.width)}
-      contentContainerStyle={[s.stage, (wide || showStart) && s.desktop]}>
+      contentContainerStyle={[s.stage, (wide || showStart) && s.desktop, narrated&&!showStart&&s.topStage]}>
       {notice}
       {showStart && step ? <NarratedLessonStart section={moduleTitle.toLocaleUpperCase("da-DK")}
         title={lesson.title} objective={lesson.objective}
         resume={index>0?`Fortsæt fra trin ${index+1} af ${total}: ${step.title}`:undefined}
-        onStart={startLesson}/> : step ? <SlidePanel identity={step.id} order={index} scope={lesson.id} testID="module-slide">
-        <LessonStep textMode={narrated?textMode:undefined} points={privateAuto?privatePoints??[]:undefined} spoken={privateRegions} visualForStep={visualForStep} key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
+        onStart={startLesson} audioReady={privateReady} audioError={privateLoadError}/> : step ? <SlidePanel identity={step.id} order={index} scope={lesson.id} testID="module-slide">
+        <LessonStep textMode={narrated?textMode:undefined} points={privateAuto||privatePoints!==undefined?privatePoints??[]:undefined} spoken={privateRegions} visualForStep={visualForStep} key={step.id} step={step} wide={wide} answer={answer} submitted={submitted} onChange={setAnswer} lesson={lesson} />
       </SlidePanel> : round ? <RoundSummary round={round} results={results} lesson={lesson} nextLesson={nextLesson}
         onLearn={onLearn} onPractice={onPractice} onRetry={onRetry} onSimulation={onSimulation} /> : <View style={[s.result, finishActions ? s.compactResult : undefined]} testID="module-finish" accessibilityLiveRegion="polite">
         <View style={s.finished}>
@@ -295,7 +298,7 @@ const s = StyleSheet.create({
   done: { backgroundColor: "#56BCA9" }, current: { backgroundColor: "#97E6D8" },
   scroller: { flex: 1, minHeight: 0 },
   stage: { flexGrow: 1, paddingTop: 10, paddingBottom: 18, gap: 14 },
-  desktop: { justifyContent: "center", paddingVertical: 22 },
+  desktop: { justifyContent: "center", paddingVertical: 22 }, topStage:{justifyContent:"flex-start"},
   step: { gap: 12, width: "100%", maxWidth: 720, alignSelf: "center" },
   split: { flexDirection: "row", alignItems: "center", gap: 40, maxWidth: 1100 },
   column: { flex: 1, minWidth: 0 },
