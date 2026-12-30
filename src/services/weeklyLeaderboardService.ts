@@ -1,49 +1,26 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import {
-  collection,
-  doc,
-  getCountFromServer,
-  limit,
-  onSnapshot,
-  orderBy,
-  query,
-  where,
-} from "firebase/firestore";
-
-import { auth, db } from "../firebase/firebase";
+import { AppState, Platform } from "react-native";
+import { auth } from "../firebase/firebase";
 
 export type LeaderboardScope = "week" | "all-time";
 export type LeaderboardRow = {
-  uid: string;
-  nickname: string;
-  totalPoints: number;
-  rankKey: string;
   rank: number;
+  label: string;
+  totalPoints: number;
+  isMe: boolean;
 };
 
+const url = Platform.OS === "web" ? "/api/weekly-score" : "https://flashmedic.synapsestudio.dk/api/weekly-score";
 const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
-
 type LeaderboardState = {
   top: LeaderboardRow[];
   current: LeaderboardRow | null;
   loading: boolean;
   error: boolean;
 };
-
-function toRow(
-  uid: string,
-  data: Record<string, unknown>,
-  rank = 0,
-): LeaderboardRow {
-  return {
-    uid,
-    nickname: typeof data.nickname === "string" ? data.nickname : "Spiller",
-    totalPoints: Number(data.totalPoints ?? 0),
-    rankKey: typeof data.rankKey === "string" ? data.rankKey : "",
-    rank,
-  };
-}
+const empty = (loading = true): LeaderboardState => ({ top: [], current: null, loading, error: false });
+const currentUid = () => auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : null;
 
 export function useWeeklyLeaderboard(
   scope: LeaderboardScope,
@@ -60,79 +37,69 @@ export function useWeeklyLeaderboard(
       window.removeEventListener("offline", update);
     };
   }, []);
-  const [uid, setUid] = useState<string | null>(() => {
-    const user = auth.currentUser;
-    return user && !user.isAnonymous ? user.uid : null;
-  });
-  const [state, setState] = useState<LeaderboardState>({
-    top: [],
-    current: null,
-    loading: true,
-    error: false,
-  });
-
-  useEffect(() => onAuthStateChanged(auth, (user) => {
-    setUid(user && !user.isAnonymous ? user.uid : null);
-  }), []);
+  const [uid, setUid] = useState(currentUid);
+  useEffect(() => onAuthStateChanged(auth, () => setUid(currentUid())), []);
+  const key = JSON.stringify([scope, weekKey, uid, offline]);
+  const [entry, setEntry] = useState<{ key: string; state: LeaderboardState }>({ key, state: empty() });
 
   useEffect(() => {
-    // Clear the previous week, scope and account before reading a new board.
-    setState({ top: [], current: null, loading: !offline, error: false });
+    setEntry({ key, state: empty(!offline) });
     if (offline || (scope === "week" && !weekKey)) return;
-    const users = scope === "week"
-      ? collection(db, "weekly_leaderboards", weekKey!, "users")
-      : collection(db, "weekly_all_time");
-    const meta = scope === "week"
-      ? doc(db, "weekly_leaderboards", weekKey!, "meta", "state")
-      : doc(db, "weekly_all_time_meta", "state");
-    let currentRow: LeaderboardRow | null = null;
     let cancelled = false;
-
-    const updateRank = async () => {
-      if (!currentRow?.rankKey) return;
+    let request: AbortController | null = null;
+    const params = new URLSearchParams({ scope });
+    if (scope === "week") params.set("weekKey", weekKey!);
+    const refresh = async () => {
+      if (cancelled || request || currentUid() !== uid) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (Platform.OS !== "web" && AppState.currentState !== "active") return;
+      const controller = new AbortController();
+      request = controller;
+      const timeout = setTimeout(() => controller.abort(), 20_000);
       try {
-        const count = await getCountFromServer(
-          query(users, where("rankKey", "<", currentRow.rankKey)),
-        );
-        if (!cancelled && currentRow) {
-          currentRow = { ...currentRow, rank: count.data().count + 1 };
-          setState((previous) => ({ ...previous, current: currentRow }));
+        const user = auth.currentUser;
+        const fetchBoard = async (force = false) => {
+          const token = uid ? await user?.getIdToken(force) : undefined;
+          if (controller.signal.aborted || currentUid() !== uid || (uid && !token)) return null;
+          return fetch(url + "?" + params, {
+            method: "POST",
+            headers: token ? { Authorization: "Bearer " + token } : {},
+            signal: controller.signal,
+          });
+        };
+        let response = await fetchBoard();
+        if (response?.status === 401 && uid) response = await fetchBoard(true);
+        if (!response?.ok) throw new Error("ranking_unavailable");
+        const result = await response.json() as Pick<LeaderboardState, "top" | "current">;
+        if (!cancelled && currentUid() === uid) {
+          setEntry({ key, state: { top: result.top, current: result.current, loading: false, error: false } });
         }
       } catch {
-        // Keep the last visible ranking; the next snapshot retries.
+        // Clear all previous rows if a session has expired or the server cannot
+        // establish its identity. Never fall back to a direct database query.
+        if (!cancelled && currentUid() === uid) setEntry({ key, state: { ...empty(false), error: true } });
+      } finally {
+        clearTimeout(timeout);
+        if (request === controller) request = null;
       }
     };
-
-    const unsubscribeTop = onSnapshot(
-      query(users, orderBy("rankKey"), limit(10)),
-      (snapshot) => setState((previous) => ({
-        ...previous,
-        top: snapshot.docs.map((item, index) =>
-          toRow(item.id, item.data(), index + 1),
-        ),
-        loading: false,
-        error: false,
-      })),
-      () => setState((previous) => ({ ...previous, loading: false, error: true })),
-    );
-    const unsubscribeCurrent = uid
-      ? onSnapshot(doc(users, uid), (snapshot) => {
-          currentRow = snapshot.exists()
-            ? toRow(snapshot.id, snapshot.data())
-            : null;
-          setState((previous) => ({ ...previous, current: currentRow }));
-          void updateRank();
-        })
-      : () => undefined;
-    const unsubscribeMeta = onSnapshot(meta, () => void updateRank());
-
+    void refresh();
+    const timer = setInterval(refresh, 60_000);
+    const focus = () => void refresh();
+    if (typeof window !== "undefined") window.addEventListener("focus", focus);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", focus);
+    const app = AppState.addEventListener("change", state => { if (state === "active") focus(); });
     return () => {
       cancelled = true;
-      unsubscribeTop();
-      unsubscribeCurrent();
-      unsubscribeMeta();
+      request?.abort();
+      clearInterval(timer);
+      if (typeof window !== "undefined") window.removeEventListener("focus", focus);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", focus);
+      app.remove();
     };
-  }, [scope, uid, weekKey, offline]);
+  }, [scope, weekKey, uid, offline, key]);
 
-  return { ...state, offline };
+  // A render between an account/scope change and effect cleanup must never
+  // reveal the previous learner's private row.
+  return { ...(entry.key === key && currentUid() === uid ? entry.state : empty(!offline)), offline };
 }

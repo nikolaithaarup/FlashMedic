@@ -181,8 +181,17 @@ try {
     uid: "alice",
     totalScore: 999999999,
   }));
-  await assertSucceeds(getDoc(doc(guest, "weekly_leaderboards/2026-W45/users/alice")));
-  await assertSucceeds(getDoc(doc(guest, "weekly_all_time/alice")));
+  for (const client of [guest, anonymousUser, alice, bob]) {
+    const paths = [
+      "weekly_results/2026-W45/users/alice", "weekly_leaderboards/2026-W45/users/alice",
+      "weekly_leaderboards/2026-W45/meta/state", "weekly_all_time/alice", "weekly_all_time_meta/state",
+    ];
+    for (const path of paths) {
+      await assertFails(getDoc(doc(client, path)));
+      await assertFails(getDocs(collection(client, path.slice(0, path.lastIndexOf("/")))));
+    }
+    await assertFails(getDocs(collectionGroup(client, "users")));
+  }
   await assertFails(setDoc(doc(alice, "weekly_leaderboards/2026-W45/users/alice"), {
     uid: "alice",
     nickname: "Alice",

@@ -59,7 +59,7 @@ function RankRow({ item, current }: { item: LeaderboardRow; current: boolean }) 
   return (
     <View style={[styles.rankRow, current && styles.currentRankRow]}>
       <View style={styles.rankMarker}><RankMarker rank={item.rank} /></View>
-      <Text numberOfLines={1} style={styles.rankName}>{item.nickname}</Text>
+      <Text numberOfLines={1} style={styles.rankName}>{item.label}</Text>
       <Text style={styles.rankScore}>{item.totalPoints.toLocaleString("da-DK")}</Text>
     </View>
   );
@@ -128,10 +128,7 @@ export function WeeklyHomeScreen({
   const available = games.filter(g => !!week?.counts[g.id]);
   const played = available.filter(g => g.lock.locked).length;
   const leaderboard = useWeeklyLeaderboard(scope, weekId);
-  const currentUid = leaderboard.current?.uid ?? null;
-  const currentInTop = currentUid
-    ? leaderboard.top.some((row) => row.uid === currentUid)
-    : false;
+  const currentInTop = leaderboard.top.some((row) => row.isMe);
 
   return (
     <Screen backgroundVariant="quiet" testID="weekly-home" width={wide ? "wide" : "reading"}>
@@ -220,7 +217,7 @@ export function WeeklyHomeScreen({
           ) : (
             <View>
               {leaderboard.top.map((row) => (
-                <RankRow current={row.uid === currentUid} item={row} key={row.uid} />
+                <RankRow current={row.isMe} item={row} key={row.rank} />
               ))}
               {leaderboard.current && !currentInTop && leaderboard.current.rank > 0 ? (
                 <View style={styles.personalRank}>
