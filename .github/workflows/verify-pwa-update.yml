@@ -61,8 +61,18 @@ jobs:
           npm run validate:weekly-safety
           npm run validate:patient-cases
           npm run validate:learning
+          npm run validate:ekg-image-drills
+          npm run validate:flashcards
+          npm run validate:content-quality
+          npm run validate:blood-gas
+          npm run test:auscultation
+          npx tsx scripts/testQuality.ts
+          npx tsx scripts/validateSkills.ts
       - name: Export web build for browser smoke tests
-        run: npm run build:web
+        run: |
+          npm run build:web
+          node scripts/testSkillsRelease.mjs dist
+          node scripts/testStaticLearningAssets.mjs dist
       - name: Install isolated browser test dependency
         run: |
           # WebKit bundled with 1.56.1 crashes on Linux when reloading a guided lesson.
@@ -74,6 +84,9 @@ jobs:
           else
             node "$RUNNER_TEMP/flashmedic-browser/node_modules/playwright/cli.js" install --with-deps chromium
           fi
+      - name: Check delayed, decoded and broken images in both engines
+        if: matrix.theory-enabled == 'true'
+        run: node scripts/testLessonImage.mjs
       - name: Browser navigation and recovery smoke tests
         run: node scripts/testBrowserAudit.mjs
       - name: Narration media clock and recovery
@@ -92,3 +105,13 @@ jobs:
           npm run build:web
           node --import tsx scripts/testHostedNarrationCoverage.cjs
           node scripts/testHostedNarrationOpeningBrowser.mjs
+          node scripts/testEkgNarrationBrowser.mjs
+          WEBKIT=1 node scripts/testEkgNarrationBrowser.mjs
+      - name: Verify ordinary and isolated rehearsal exports
+        if: matrix.theory-release == 'true'
+        run: |
+          node --import tsx scripts/testSkillsBrowser.mjs --production
+          FLASHMEDIC_SKILLS_LOCAL=1 npm run build:web
+          node scripts/testSkillsRelease.mjs dist --review
+          node --import tsx scripts/testSkillsBrowser.mjs
+          WEBKIT=1 node --import tsx scripts/testSkillsBrowser.mjs
