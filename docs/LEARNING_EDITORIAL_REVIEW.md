@@ -10,7 +10,7 @@ Ordene absolute, dose-threshold og protocol følger [den eksisterende indholdsko
 
 ## Spørgsmålsbank
 
-Alle 566 spørgsmål er med, herunder de 561 oprindelige. I den oprindelige gruppe på 452 direkte spørgsmål er L ændret fra 201 til 144 og A fra 85 til 56. Af 231 oprindelige id’er med mindst ét af de to signaler har 166 fortsat L eller A. Alle supplerende spørgsmål er kontrolleret med samme kriterier og vises i tabellen. Selvstændig klinisk og instruktørfaglig godkendelse udestår.
+Alle 566 spørgsmål er med, herunder de 561 oprindelige. I den oprindelige gruppe på 452 direkte spørgsmål er L ændret fra 201 til 128 og A fra 85 til 44. Af 231 oprindelige id’er med mindst ét af de to signaler har 148 fortsat L eller A. Alle supplerende spørgsmål er kontrolleret med samme kriterier og vises i tabellen. Selvstændig klinisk og instruktørfaglig godkendelse udestår.
 
 | Fag | Signaler | Antal | Id'er |
 | --- | --- | ---: | --- |
@@ -39,55 +39,54 @@ Alle 566 spørgsmål er med, herunder de 561 oprindelige. I den oprindelige grup
 | Fysiologi | – | 45 | `fys-01`, `fys-02`, `fys-03`, `fys-04`, `fys-05`, `fys-06`, `fys-08`, `fys-09`, `fys-10`, `fys-12`, `fys-13`, `fys-14`, `fys-15`, `fys-18`, `fys-20`, `fys-21`, `fys-22`, `fys-25`, `fys-26`, `fys-27`, `fys-29`, `fys-30`, `fys-31`, `fys-32`, `fys-33`, `fys-34`, `fys-36`, `th-clin-cold-exposure`, `th-found-afferent`, `th-found-atp`, `th-found-autonomic-targets`, `th-found-bile-role`, `th-found-cortisol`, `th-found-diffusion`, `th-found-feedback`, `th-found-hormone-feedback`, `th-found-hormone-target`, `th-found-isometric`, `th-found-motor-unit`, `th-found-osmosis`, `th-found-raas-trigger`, `th-found-reabsorption`, `th-found-sympathetic`, `th-found-thyroid`, `th-found-water-budget` |
 | Geriatri og komplekse patienter | A | 5 | `ger-03`, `ger-04`, `ger-09`, `ger-13`, `ger-14` |
 | Geriatri og komplekse patienter | L | 5 | `ger-02`, `ger-06`, `ger-10`, `ger-15`, `th-prof-delir-new-change` |
-| Geriatri og komplekse patienter | L A | 5 | `ger-05`, `ger-07`, `ger-11`, `ger-12`, `th-prof-palliative-orders` |
-| Geriatri og komplekse patienter | – | 5 | `ger-01`, `ger-08`, `ger-16`, `th-prof-fall-anticoag`, `th-prof-palliation-goals` |
+| Geriatri og komplekse patienter | L A | 2 | `ger-12`, `th-prof-palliative-orders` |
+| Geriatri og komplekse patienter | – | 8 | `ger-01`, `ger-05`, `ger-07`, `ger-08`, `ger-11`, `ger-16`, `th-prof-fall-anticoag`, `th-prof-palliation-goals` |
 | Hjertestop og genoplivning | A | 1 | `th-clin-drowning-ventilation` |
 | Hjertestop og genoplivning | L | 3 | `hlr-01`, `hlr-09`, `hlr-15` |
 | Hjertestop og genoplivning | – | 13 | `hlr-02`, `hlr-03`, `hlr-04`, `hlr-05`, `hlr-06`, `hlr-07`, `hlr-08`, `hlr-10`, `hlr-11`, `hlr-12`, `hlr-13`, `hlr-14`, `hlr-16` |
 | Hygiejne og smitteforebyggelse | A K | 1 | `hyg-07` |
 | Hygiejne og smitteforebyggelse | K | 2 | `hyg-01`, `hyg-08` |
-| Hygiejne og smitteforebyggelse | L A K | 2 | `hyg-03`, `hyg-06` |
+| Hygiejne og smitteforebyggelse | L A K | 1 | `hyg-06` |
 | Hygiejne og smitteforebyggelse | L K | 5 | `hyg-02`, `hyg-04`, `hyg-05`, `hyg-09`, `hyg-10` |
+| Hygiejne og smitteforebyggelse | – | 1 | `hyg-03` |
 | Kommunikation og teamsamarbejde | A | 3 | `kom-06`, `kom-08`, `kom-09` |
-| Kommunikation og teamsamarbejde | L | 9 | `kom-01`, `kom-04`, `kom-07`, `kom-10`, `kom-12`, `kom-13`, `kom-15`, `th-prof-colleague-support`, `th-prof-stress-attention` |
-| Kommunikation og teamsamarbejde | – | 10 | `kom-02`, `kom-03`, `kom-05`, `kom-11`, `kom-14`, `th-prof-autism-support`, `th-prof-chart`, `th-prof-development-choice`, `th-prof-grief-silence`, `th-prof-interpreter` |
+| Kommunikation og teamsamarbejde | L | 8 | `kom-01`, `kom-04`, `kom-07`, `kom-10`, `kom-12`, `kom-15`, `th-prof-colleague-support`, `th-prof-stress-attention` |
+| Kommunikation og teamsamarbejde | – | 11 | `kom-02`, `kom-03`, `kom-05`, `kom-11`, `kom-13`, `kom-14`, `th-prof-autism-support`, `th-prof-chart`, `th-prof-development-choice`, `th-prof-grief-silence`, `th-prof-interpreter` |
 | Mikrobiologi | A M | 1 | `mik-12` |
 | Mikrobiologi | L | 5 | `mik-04`, `mik-06`, `mik-10`, `mik-13`, `mik-15` |
-| Mikrobiologi | L A | 2 | `mik-05`, `mik-09` |
-| Mikrobiologi | L K | 1 | `mik-19` |
+| Mikrobiologi | L A | 1 | `mik-05` |
 | Mikrobiologi | L M | 2 | `mik-03`, `mik-17` |
 | Mikrobiologi | M | 3 | `mik-07`, `mik-08`, `mik-18` |
-| Mikrobiologi | – | 7 | `mik-01`, `mik-02`, `mik-11`, `mik-14`, `mik-16`, `mik-20`, `mik-21` |
-| Patientsikkerhed og lovgivning | A | 2 | `sik-07`, `sik-14` |
-| Patientsikkerhed og lovgivning | L | 13 | `sik-01`, `sik-04`, `sik-05`, `sik-06`, `sik-08`, `sik-09`, `sik-10`, `th-clin-drug-unclear-order`, `th-prof-consent-withdrawal`, `th-prof-precision`, `th-prof-randomization`, `th-prof-source-pico`, `th-prof-source-version` |
-| Patientsikkerhed og lovgivning | L A | 6 | `sik-02`, `sik-11`, `sik-13`, `sik-15`, `sik-16`, `sik-17` |
+| Mikrobiologi | – | 9 | `mik-01`, `mik-02`, `mik-09`, `mik-11`, `mik-14`, `mik-16`, `mik-19`, `mik-20`, `mik-21` |
+| Patientsikkerhed og lovgivning | A | 1 | `sik-14` |
+| Patientsikkerhed og lovgivning | L | 12 | `sik-01`, `sik-04`, `sik-05`, `sik-06`, `sik-08`, `sik-09`, `th-clin-drug-unclear-order`, `th-prof-consent-withdrawal`, `th-prof-precision`, `th-prof-randomization`, `th-prof-source-pico`, `th-prof-source-version` |
+| Patientsikkerhed og lovgivning | L A | 4 | `sik-13`, `sik-15`, `sik-16`, `sik-17` |
 | Patientsikkerhed og lovgivning | L M | 1 | `th-prof-study-retrieval` |
-| Patientsikkerhed og lovgivning | – | 13 | `sik-03`, `sik-12`, `th-prof-age16`, `th-prof-coercion-documents`, `th-prof-delegation-limit`, `th-prof-median`, `th-prof-observation`, `th-prof-pdsa-small`, `th-prof-ppv`, `th-prof-range`, `th-prof-relative-risk`, `th-prof-safeguarding-uncertainty`, `th-prof-uth-clinical` |
+| Patientsikkerhed og lovgivning | – | 17 | `sik-02`, `sik-03`, `sik-07`, `sik-10`, `sik-11`, `sik-12`, `th-prof-age16`, `th-prof-coercion-documents`, `th-prof-delegation-limit`, `th-prof-median`, `th-prof-observation`, `th-prof-pdsa-small`, `th-prof-ppv`, `th-prof-range`, `th-prof-relative-risk`, `th-prof-safeguarding-uncertainty`, `th-prof-uth-clinical` |
 | Patofysiologi | A | 3 | `pat-12`, `pat-20`, `pat-24` |
-| Patofysiologi | L | 9 | `pat-01`, `pat-02`, `pat-03`, `pat-06`, `pat-13`, `pat-14`, `pat-15`, `pat-19`, `pat-25` |
-| Patofysiologi | L A | 1 | `pat-26` |
+| Patofysiologi | L | 8 | `pat-01`, `pat-02`, `pat-06`, `pat-13`, `pat-14`, `pat-15`, `pat-19`, `pat-25` |
 | Patofysiologi | M | 2 | `pat-18`, `pat-22` |
-| Patofysiologi | – | 14 | `pat-04`, `pat-05`, `pat-07`, `pat-08`, `pat-09`, `pat-10`, `pat-11`, `pat-16`, `pat-17`, `pat-21`, `pat-23`, `pat-27`, `th-found-aki-obstruction`, `th-found-euglycaemic-ketoacidosis` |
-| Præhospital vurdering | A | 4 | `pra-02`, `pra-10`, `pra-18`, `pra-26` |
+| Patofysiologi | – | 16 | `pat-03`, `pat-04`, `pat-05`, `pat-07`, `pat-08`, `pat-09`, `pat-10`, `pat-11`, `pat-16`, `pat-17`, `pat-21`, `pat-23`, `pat-26`, `pat-27`, `th-found-aki-obstruction`, `th-found-euglycaemic-ketoacidosis` |
+| Præhospital vurdering | A | 3 | `pra-02`, `pra-18`, `pra-26` |
 | Præhospital vurdering | L | 15 | `pra-01`, `pra-03`, `pra-05`, `pra-06`, `pra-15`, `pra-17`, `pra-20`, `pra-21`, `pra-25`, `pra-29`, `pra-30`, `pra-32`, `pra-33`, `th-clin-history-timeline`, `th-found-abdo-history` |
 | Præhospital vurdering | L A | 4 | `pra-07`, `pra-14`, `pra-19`, `pra-24` |
 | Præhospital vurdering | O | 1 | `pra-34` |
-| Præhospital vurdering | – | 17 | `pra-04`, `pra-08`, `pra-09`, `pra-11`, `pra-12`, `pra-13`, `pra-16`, `pra-22`, `pra-23`, `pra-27`, `pra-28`, `pra-31`, `th-clin-airway-secretions`, `th-clin-co-measurement`, `th-clin-measurement-context`, `th-clin-poison-priority`, `th-found-abdo-redflag` |
+| Præhospital vurdering | – | 18 | `pra-04`, `pra-08`, `pra-09`, `pra-10`, `pra-11`, `pra-12`, `pra-13`, `pra-16`, `pra-22`, `pra-23`, `pra-27`, `pra-28`, `pra-31`, `th-clin-airway-secretions`, `th-clin-co-measurement`, `th-clin-measurement-context`, `th-clin-poison-priority`, `th-found-abdo-redflag` |
 | Psykiatri og psykologi | L | 7 | `psy-06`, `psy-11`, `psy-12`, `psy-13`, `psy-15`, `psy-16`, `th-prof-suicide-transfer` |
 | Psykiatri og psykologi | L A | 1 | `psy-04` |
 | Psykiatri og psykologi | – | 9 | `psy-01`, `psy-02`, `psy-03`, `psy-05`, `psy-07`, `psy-08`, `psy-09`, `psy-10`, `psy-14` |
 | Pædiatri og obstetrik | L | 8 | `pob-16`, `pob-25`, `pob-26`, `th-prof-child-overview`, `th-prof-child-parent`, `th-prof-dehydration-child`, `th-prof-fever-contact`, `th-prof-seizure-record` |
 | Pædiatri og obstetrik | M | 1 | `pob-12` |
 | Pædiatri og obstetrik | – | 30 | `pob-01`, `pob-02`, `pob-03`, `pob-04`, `pob-05`, `pob-06`, `pob-07`, `pob-08`, `pob-09`, `pob-10`, `pob-11`, `pob-13`, `pob-14`, `pob-15`, `pob-17`, `pob-18`, `pob-19`, `pob-20`, `pob-21`, `pob-22`, `pob-23`, `pob-24`, `pob-27`, `pob-28`, `pob-29`, `th-prof-birth-stages`, `th-prof-child-perfusion`, `th-prof-ectopic-hidden`, `th-prof-newborn-effect`, `th-prof-preeclampsia` |
-| Traumatologi | L | 3 | `th-clin-chest-compartments`, `tra-13`, `tra-19` |
-| Traumatologi | – | 34 | `th-clin-burn-circumferential`, `th-clin-burn-depth`, `th-clin-chest-reassessment`, `th-clin-electric-history`, `th-clin-hidden-bleeding`, `th-clin-spine-priority`, `th-clin-trauma-mechanism`, `tra-01`, `tra-02`, `tra-03`, `tra-04`, `tra-05`, `tra-06`, `tra-07`, `tra-08`, `tra-09`, `tra-10`, `tra-11`, `tra-12`, `tra-14`, `tra-15`, `tra-16`, `tra-17`, `tra-18`, `tra-20`, `tra-21`, `tra-22`, `tra-23`, `tra-24`, `tra-25`, `tra-26`, `tra-27`, `tra-28`, `tra-29` |
+| Traumatologi | L | 2 | `th-clin-chest-compartments`, `tra-19` |
+| Traumatologi | – | 35 | `th-clin-burn-circumferential`, `th-clin-burn-depth`, `th-clin-chest-reassessment`, `th-clin-electric-history`, `th-clin-hidden-bleeding`, `th-clin-spine-priority`, `th-clin-trauma-mechanism`, `tra-01`, `tra-02`, `tra-03`, `tra-04`, `tra-05`, `tra-06`, `tra-07`, `tra-08`, `tra-09`, `tra-10`, `tra-11`, `tra-12`, `tra-13`, `tra-14`, `tra-15`, `tra-16`, `tra-17`, `tra-18`, `tra-20`, `tra-21`, `tra-22`, `tra-23`, `tra-24`, `tra-25`, `tra-26`, `tra-27`, `tra-28`, `tra-29` |
 | Udstyr og patienttransport | L | 6 | `uds-03`, `uds-05`, `uds-06`, `uds-07`, `uds-08`, `uds-09` |
-| Udstyr og patienttransport | L A | 3 | `uds-01`, `uds-02`, `uds-04` |
-| Udstyr og patienttransport | – | 1 | `th-prof-oxygen-reserve` |
+| Udstyr og patienttransport | L A | 1 | `uds-04` |
+| Udstyr og patienttransport | – | 3 | `th-prof-oxygen-reserve`, `uds-01`, `uds-02` |
 | VGAS og biokemi | L | 2 | `vga-06`, `vga-25` |
 | VGAS og biokemi | L A M | 2 | `vga-14`, `vga-20` |
-| VGAS og biokemi | L M | 5 | `vga-01`, `vga-07`, `vga-13`, `vga-15`, `vga-17` |
-| VGAS og biokemi | M | 11 | `vga-02`, `vga-04`, `vga-05`, `vga-08`, `vga-09`, `vga-10`, `vga-16`, `vga-18`, `vga-21`, `vga-23`, `vga-26` |
+| VGAS og biokemi | L M | 4 | `vga-01`, `vga-07`, `vga-15`, `vga-17` |
+| VGAS og biokemi | M | 12 | `vga-02`, `vga-04`, `vga-05`, `vga-08`, `vga-09`, `vga-10`, `vga-13`, `vga-16`, `vga-18`, `vga-21`, `vga-23`, `vga-26` |
 | VGAS og biokemi | – | 6 | `vga-03`, `vga-11`, `vga-12`, `vga-19`, `vga-22`, `vga-24` |
 
 ## Kladder i det medfølgende kortsæt
