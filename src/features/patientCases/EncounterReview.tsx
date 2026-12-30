@@ -3,7 +3,7 @@ import {Linking,Pressable,StyleSheet,Text,TextInput,View} from "react-native";
 import {ColorTokens as C} from "../../../constants/theme";
 import {MenuGroup,PrimaryButton,SecondaryButton,SectionHeader,Screen,ToolPageHeader} from "../../ui/primitives";
 import {useExerciseExit} from "../../ui/useExerciseExit";
-import {encounters,isbar,labels,nextPhase,type Encounter} from "./encounters";
+import {encounters,firstAction,isbar,labels,nextPhase,type Encounter} from "./encounters";
 import {parseNumber} from "./caseEngine";
 
 type Phase="arrival"|"survey"|"decision"|"recover"|"reassess"|"check"|"compare"|"handover"|"reflect";
@@ -12,12 +12,14 @@ export function EncounterReview({onBack,onCase}:{onBack:()=>void;onCase:(id:stri
  const [item,setItem]=useState<Encounter>();
  const [phase,setPhase]=useState<Phase>("arrival");
  const [seen,setSeen]=useState(0);
+ const [actionTaken,setActionTaken]=useState<boolean>();
  const [volume,setVolume]=useState("");
  const [explain,setExplain]=useState(false);
  const requestExit=useExerciseExit(!!item&&phase!=="reflect","Vil du forlade forløbet? Denne mundtlige øvelse gemmes ikke.");
- const back=()=>item?requestExit(()=>{setItem(undefined);setPhase("arrival");setSeen(0);setVolume("");setExplain(false);}):onBack();
+ const back=()=>item?requestExit(()=>{setItem(undefined);setPhase("arrival");setSeen(0);setActionTaken(undefined);setVolume("");setExplain(false);}):onBack();
  const reached=(p:Phase)=>order.indexOf(phase)>=order.indexOf(p);
  const i=item;
+ const early=i&&phase==="survey"?firstAction(i,seen):undefined;
  const action=(label:string,to:Phase)=><PrimaryButton label={label} onPress={()=>setPhase(to)}/>;
  return <Screen testID="encounter-review" keyboardAware backgroundVariant="quiet" focusNavigation={!!item} scrollToTopKey={item?.id??"list"}>
   <ToolPageHeader compact title={i?.title??"Patientforløb"} onBack={back} backLabel={i?"Vælg forløb":"Patientcases"}/>
@@ -31,8 +33,15 @@ export function EncounterReview({onBack,onCase}:{onBack:()=>void;onCase:(id:stri
       <Text style={s.body}>{i.arrival}</Text>
       {i.survey.slice(0,seen).map((text,n)=><View key={n} style={s.line}><Text style={s.letter}>{"ABCDE"[n]}</Text><Text style={s.finding}>{text}</Text></View>)}
     </>}
-    {phase==="survey"&&<PrimaryButton label={"Undersøg "+"ABCDE"[seen]+" · "+["Luftvej","Vejrtrækning","Kredsløb","Bevidsthed","Eksponering"][seen]}
-      onPress={()=>{if(seen===4)setPhase("decision");setSeen(seen+1);}}/>}
+    {early&&<>
+      {actionTaken!==true&&<>
+        <Text style={s.title}>Hvad skal du gøre inden næste trin?</Text>
+        <MenuGroup items={early.actions.map((title,n)=>({id:String(n),title,onPress:()=>setActionTaken(n===early.immediate)}))}/>
+      </>}
+      {actionTaken!==undefined&&<Text accessibilityLiveRegion="polite" style={s.feedback}>{actionTaken?"Indsatsen er i gang. ":"Stop og vælg igen. "}{early.feedback}</Text>}
+    </>}
+    {phase==="survey"&&(!early||actionTaken===true)&&<PrimaryButton label={"Undersøg "+"ABCDE"[seen]+" · "+["Luftvej","Vejrtrækning","Kredsløb","Bevidsthed","Eksponering"][seen]}
+      onPress={()=>{if(seen===4)setPhase("decision");setActionTaken(undefined);setSeen(seen+1);}}/>}
     {phase==="decision"&&<><Text style={s.title}>Hvad prioriterer du nu?</Text>
       <MenuGroup items={i.decision.map((title,n)=>({id:String(n),title,onPress:()=>setPhase(nextPhase(i,"decision",n))}))}/></>}
     {phase==="recover"&&<><Text style={s.title}>Stands op</Text><Text style={s.body}>{i.recovery}</Text>{action("Vælg prioritet igen","decision")}</>}

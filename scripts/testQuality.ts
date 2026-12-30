@@ -1,4 +1,4 @@
-import { encounters, nextPhase } from "../src/features/patientCases/encounters";
+import { encounters, nextPhase, firstAction } from "../src/features/patientCases/encounters";
 import assert from "node:assert/strict";
 import {questions} from "../src/features/questionBank/questions";
 import {makeSession} from "../src/features/questionBank/model";
@@ -41,6 +41,9 @@ for(const e of encounters){
  assert.ok(patientCases.some(c=>c.id===e.caseId),e.caseId);
  assert.ok(objectiveRoute(e.topic),e.topic);
  assert.equal(e.survey.length,5);
+ if(e.id==="mixed")assert.ok(firstAction(e,1)&&firstAction(e,2));
+ if(e.id==="child")assert.ok(firstAction(e,2));
+ if(e.id==="collision")assert.ok(firstAction(e,2)&&firstAction(e,3));
  assert.equal(e.handover.length,5);
  assert.equal(nextPhase(e,"decision",e.priority),"reassess");
  assert.equal(nextPhase(e,"decision",1-e.priority),"recover");

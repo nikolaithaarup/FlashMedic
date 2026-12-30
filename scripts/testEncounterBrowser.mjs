@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { require as load } from "tsx/cjs/api";
-const { encounters } = load("../src/features/patientCases/encounters.ts",import.meta.url);
+const { encounters, firstAction } = load("../src/features/patientCases/encounters.ts",import.meta.url);
 
 export async function assertEncounters(browser,origin) {
   const context=await browser.newContext({ viewport:{width:390,height:720}, serviceWorkers:"block", reducedMotion:"reduce" });
@@ -28,6 +28,16 @@ export async function assertEncounters(browser,origin) {
         assert.equal(await label(observation).count(),0);
         await page.getByRole("button",{name:new RegExp("^Undersøg "+"ABCDE"[index])}).click();
         await label(observation).waitFor();
+        const danger=firstAction(e,index+1);
+        if(danger){
+          const next=page.getByRole("button",{name:new RegExp("^Undersøg "+"ABCDE"[index+1])});
+          assert.equal(await next.count(),0);
+          await tap(danger.actions[1-danger.immediate]);
+          await label("Stop og vælg igen. "+danger.feedback).waitFor();
+          assert.equal(await next.count(),0);
+          await tap(danger.actions[danger.immediate]);
+          await next.waitFor();
+        }
       }
       await tap(e.decision[1-e.priority]);
       await label(e.recovery).waitFor();

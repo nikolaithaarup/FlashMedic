@@ -1,6 +1,11 @@
 import type { ExamStation } from "./model";
 
 type Source = [string, string];
+const shockSafety: Source = [
+  "RCUK · Adult advanced life support 2025, placering af pads og ilt ved stød",
+  "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+];
+const oxygenSafety = "Jeg fjerner iltbrille eller maske, også maske med ventilationsballon, og lægger udstyret mindst én meter fra brystet. En ballon eller et respiratorkredsløb tilsluttet en supraglottisk luftvej eller tube skal blive siddende. Jeg leder udstrømmende ilt væk fra brystet.";
 const als: Source = [
   "ERC 2025 · Adult Advanced Life Support",
   "https://www.erc.edu/media/vedoa2ga/gl2025-05-als-e.pdf",
@@ -62,10 +67,7 @@ export const examHeart: ExamStation[] = [
       ],
       pea,
       ["NHLBI · Årsager til hjertestop", "https://www.nhlbi.nih.gov/health/cardiac-arrest/causes"],
-      [
-        "RCUK · Adult advanced life support 2025, placering af pads",
-        "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
-      ],
+      shockSafety,
     ],
     oral: [
       [
@@ -135,7 +137,7 @@ export const examHeart: ExamStation[] = [
       [
         "Sikkert stød",
         "I ventilerer på maske med ilt. Hvad skal være på plads, før I støder?",
-        "Jeg sikrer god kontakt mellem pads og hud. Ved pacemaker eller ICD sætter jeg padden mere end 8 cm fra enheden eller bruger en alternativ placering. En løs maske med ilt flyttes mindst én meter fra brystet på grund af brandfare. Jeg siger tydeligt ‘alle væk’, ser efter, at ingen rører patienten, og følger AED’ens besked under analyse og stød. Så starter vi straks trykkene igen.",
+        "Jeg sikrer god kontakt mellem pads og hud. Ved pacemaker eller ICD sætter jeg padden mere end 8 cm fra enheden eller bruger en alternativ placering. " + oxygenSafety + " Jeg siger tydeligt ‘alle væk’, ser efter, at ingen rører patienten, og følger AED’ens besked under analyse og stød. Så starter vi straks trykkene igen.",
         ["Padkontakt", "Ilt og brandfare", "Meld ud og se efter", "Straks tilbage til HLR"],
         [1, 5, 10],
       ],
@@ -299,6 +301,7 @@ export const examHeart: ExamStation[] = [
         "Lægehåndbogen · EKG, optagelse",
         "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-optagelse/",
       ],
+      shockSafety,
     ],
     oral: [
       [
@@ -335,14 +338,14 @@ export const examHeart: ExamStation[] = [
       [
         "Klar til stød",
         "Du er stødeansvarlig i en øvelse. Hvad ser du efter, og hvad siger du til holdet?",
-        "Jeg sætter én pad under højre kraveben og én i venstre midtaksillærlinje under armhulen. Jeg tjekker hudkontakten. Jeg flytter en løs iltmaske mindst én meter fra brystet. Jeg siger ‘alle væk’, ser hele vejen rundt og sikrer, at ingen rører patienten ved stød. Efter et enkelt stød beder jeg straks om nye tryk.",
+        "Jeg sætter én pad under højre kraveben og én i venstre midtaksillærlinje under armhulen. Jeg tjekker hudkontakten. " + oxygenSafety + " Jeg siger ‘alle væk’, ser hele vejen rundt og sikrer, at ingen rører patienten ved stød. Efter et enkelt stød beder jeg straks om nye tryk.",
         [
           "Placering og hudkontakt",
           "Ilt væk fra brystet",
           "Melding og visuel kontrol",
           "HLR straks efter stød",
         ],
-        [4],
+        [4, 14],
       ],
       [
         "Vægt før energi",
