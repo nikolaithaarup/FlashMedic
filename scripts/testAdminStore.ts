@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { Firestore } from "@google-cloud/firestore";
 import { readAdminHistory, readAdminOverview } from "../src/server/adminStore";
+import { testPortalAggregates } from "./testPortalAggregates";
 
 async function main() {
   if (!["127.0.0.1:8087", "localhost:8087"].includes(process.env.FIRESTORE_EMULATOR_HOST ?? "")) {
     throw new Error("Isolated Firestore emulator required");
   }
+  await testPortalAggregates();
   const db = new Firestore({ projectId: "demo-flashmedic" });
   const auth = { listUsers: async () => ({ users: [] }) };
   const time = new Date("2027-01-03T23:15:00Z");
