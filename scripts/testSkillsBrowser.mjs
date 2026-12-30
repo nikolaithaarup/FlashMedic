@@ -108,7 +108,9 @@ async function check(browser, width, height, all) {
     try {
       await probe.goto(origin + "/#/theory?pilot=heart-impulse");
       await probe.getByText("Hjertets anatomi", { exact: true }).first().waitFor({ timeout: 20000 });
-      assert(!probe.url().includes("pilot"), probe.url());
+      assert.equal(new URL(probe.url()).hash, "#/theory?subject=heart");
+      assert.deepEqual(await probe.evaluate(() => [history.state.flashMedic, history.state.depth, history.state.screen]),
+        [true, 0, "theory"]);
       for (const id of ["learning-open-narration", "narration-controls", "narration-scroll"])
         assert.equal(await probe.getByTestId(id).count(), 0);
       assert.equal(await probe.locator("audio").count(), 0);
@@ -156,6 +158,7 @@ async function check(browser, width, height, all) {
       await p.reload();
       await p.getByText("Flashcards", { exact: true }).last().waitFor();
       assert.equal(await stage.count(), 0);
+      assert.equal(new URL(p.url()).hash, "");
       await checkPilot();
       console.log("Public export hides skills and strips narration pilot");
       return;

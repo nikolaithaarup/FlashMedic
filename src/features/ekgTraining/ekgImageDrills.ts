@@ -51,6 +51,10 @@ export type EkgInteractiveImageDrillCard = EkgImageDrillCard & {
   interactiveAssessment: EkgInteractiveAssessment;
 };
 
+export function canScoreImageDrill(card: EkgInteractiveImageDrillCard | null) {
+  return card?.reviewStatus === "reviewed" && card.interactiveAssessment.reviewed === true;
+}
+
 export type EkgImageAssessment = {
   source: "structured" | "flashcard-fallback";
   rateDescription: string;

@@ -19,6 +19,7 @@ function parseProfile(raw: string | null): StoredUserProfile | null {
   try {
     const profile = JSON.parse(raw) as StoredUserProfile;
     return profile && typeof profile.nickname === "string" && typeof profile.isAnonymous === "boolean"
+      && ((profile.isAnonymous && profile.userId === null) || (typeof profile.userId === "string" && profile.userId.length > 0))
       ? profile : null;
   } catch {
     return null;
@@ -38,7 +39,9 @@ export async function loadStoredProfile(user: ProfileIdentity): Promise<StoredUs
     ? legacy.isAnonymous && (legacy.userId === null || legacy.userId === user?.uid)
     : !legacy.isAnonymous && legacy.userId === owner);
   if (!owned) return null;
-  return parseProfile(await appStorage.updateItem(key, existing => existing ?? JSON.stringify(legacy)));
+  const migrated = parseProfile(await appStorage.updateItem(key, existing => existing ?? JSON.stringify(legacy)));
+  return migrated && (owner === null ? migrated.isAnonymous : !migrated.isAnonymous && migrated.userId === owner)
+    ? migrated : null;
 }
 
 export async function saveStoredProfile(p: StoredUserProfile): Promise<void> {

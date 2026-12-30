@@ -82,6 +82,7 @@ function syncStatusMessage(state: ProgressSyncState) {
     return `Opdateret ${formatActivityDate(state.lastSyncedAt)}`;
   }
   if (state.status === "syncing") return "Opdaterer din fremgang…";
+  if (state.status === "pending" && !state.pendingCount) return "Afventer bekræftelse fra serveren.";
   if (state.status === "pending") return `${state.pendingCount} ændring${state.pendingCount === 1 ? "" : "er"} afventer.`;
   if (state.status === "offline") return "Fremgangen gemmes på enheden.";
   if (state.status === "error") return "Kontrollér forbindelsen, og prøv igen.";
@@ -269,6 +270,7 @@ export default function ProfileScreen({
       const json = JSON.stringify(backup);
       if (Platform.OS === "web") {
         const blob = new Blob([json], { type: "application/json" });
+        if (blob.size > 32 * 1024 * 1024) throw Error("Backupfilen er for stor.");
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
@@ -423,7 +425,7 @@ export default function ProfileScreen({
               <Accordion title="Hvad bliver gemt?" expanded={details} onToggle={() => setDetails(value => !value)}>
                 {signedInEmail ? <Text style={styles.topicMeta}>Status under Konto gælder flashcards og deres fejlliste. Se status for øvelsesresultater i Statistik. Ugens spil sender kun færdige resultater til ranglisten.</Text> : null}
                 <Text style={styles.topicMeta}>Spørgsmålsbank, patientforløb, lytteøvelser og gemte pauser ligger på enheden. Teori, VGAS og lægemiddelregning gemmes lokalt, medmindre det enkelte forløb viser bekræftet synkronisering.</Text>
-                <Text style={styles.topicMeta}>Import bevarer igangværende forløb og eksisterende svar. Lyd følger ikke med. Lyd, som ikke er hentet på enheden, kræver internet.</Text>
+                <Text style={styles.topicMeta}>Gem filen privat. Den er ikke krypteret. Import bevarer dine gemte pauser. Lyd følger ikke med. Lyd, som ikke er hentet på enheden, kræver internet.</Text>
               </Accordion>
               {!!transferError && <Text accessibilityLiveRegion="polite" style={styles.topicMeta}>{transferError}</Text>}
               <View style={styles.actions}>

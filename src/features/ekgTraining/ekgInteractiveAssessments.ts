@@ -21,6 +21,8 @@ export type EkgStepAssessment = {
 };
 
 export type EkgInteractiveAssessment = {
+  // A reviewed flashcard alone cannot certify these seven separate answers.
+  reviewed?: true;
   cardId: string;
   imageKey?: string;
   title: string;
@@ -134,7 +136,7 @@ export const ekgStepOptions: Record<EkgAssessmentStep, EkgStepOption[]> = {
 };
 
 const sourceNote =
-  "Lokal EKG-4C metadata baseret på eksisterende billedkorttitel og konservativ rytmefortolkning.";
+  "Foreløbigt forslag baseret på billedkortets titel. Gennemgå kurven og målingerne med din underviser.";
 
 function step(
   stepName: EkgAssessmentStep,

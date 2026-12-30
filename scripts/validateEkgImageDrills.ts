@@ -4,6 +4,7 @@ import path from "path";
 
 import {
   buildEkgImageAssessment,
+  canScoreImageDrill,
   buildEkgImageDrillPool,
   buildEkgInteractiveImageDrillPool,
   isPercentageAnnotation,
@@ -62,11 +63,15 @@ const imageHashes = new Map(
     key, createHash("sha256").update(fs.readFileSync(path.resolve("src/data/ekg", file))).digest("hex"),
   ]),
 );
+const verifiedLbbb = "f736f44dbde41d1e46f7a6f222e069999ffe826f33fceb9515ce0e6933f64bdd";
 function validateMediaKeys(name: string, records: { id: string; imageKey: string; answer: string }[]) {
   const keys = new Map<string, { id: string; answer: string }>();
   for (const { id, imageKey, answer } of records) {
     const hash = imageHashes.get(imageKey);
     if (!hash || !answer?.trim()) throw new Error(`${name}: missing EKG asset/answer for ${id} (${imageKey})`);
+    if (hash === verifiedLbbb && name !== "interactive" && answer !== "Venstresidigt grenblok med atrieflimren") {
+      throw new Error(`${name}: recheck LITFL example 2 rhythm and conduction finding for ${id}`);
+    }
     const previous = keys.get(hash);
     if (previous && previous.answer !== answer.trim()) {
       throw new Error(`${name}: identical media ${hash} has conflicting answers: ${previous.id} and ${id}`);
@@ -86,10 +91,12 @@ validateMediaKeys("billeder.ts", localImages.map(([, id, answer, file]) => {
   if (hash !== imageHashes.get(id)) throw new Error(`EKG image does not match lookup: ${id}`);
   return { id, imageKey: id, answer };
 }));
-const verifiedLbbb = "f736f44dbde41d1e46f7a6f222e069999ffe826f33fceb9515ce0e6933f64bdd";
-for (const [, id, answer] of localImages) {
-  if (imageHashes.get(id) === verifiedLbbb && answer !== "Venstresidigt grenblok med atrieflimren") {
-    throw new Error(`Recheck LITFL example 2 rhythm and conduction finding: ${id}`);
+for (const { cardId, imageKey, steps } of ekgInteractiveAssessments) {
+  if (imageHashes.get(imageKey ?? cardId) === verifiedLbbb &&
+    (steps.rhythm.correctOptionId !== "atrial-fibrillation-with-lbbb" ||
+      steps.regularity.correctOptionId !== "irregularly-irregular" ||
+      steps.qrsWidth.correctOptionId !== "wide" || steps.pWaves.correctOptionId !== "none-clear")) {
+    throw new Error(`Recheck LITFL example 2 interactive findings: ${cardId}`);
   }
 }
 validateMediaKeys("interactive", ekgInteractiveAssessments.map(({ cardId, imageKey, steps }) => ({
@@ -359,6 +366,14 @@ if (interactivePool.length !== ekgInteractiveAssessments.length) {
 }
 if (new Set(interactivePool.map((card) => card.id)).size !== interactivePool.length) {
   throw new Error("Interactive EKG image drill pool returned duplicate IDs.");
+}
+for (const card of interactivePool) {
+  const validated = { ...card, interactiveAssessment: { ...card.interactiveAssessment, reviewed: true as const } };
+  if (canScoreImageDrill(card) || canScoreImageDrill({ ...validated, reviewStatus: "draft" }) ||
+      canScoreImageDrill({ ...card, reviewStatus: "reviewed", interactiveAssessment: { ...card.interactiveAssessment, reviewed: undefined } }) ||
+      !canScoreImageDrill({ ...validated, reviewStatus: "reviewed" })) {
+    throw new Error(`Only separately reviewed EKG image and step keys may generate marks: ${card.id}`);
+  }
 }
 if (interactivePool.some((card) => !card.interactiveAssessment)) {
   throw new Error("Interactive EKG image drill pool returned a card without metadata.");

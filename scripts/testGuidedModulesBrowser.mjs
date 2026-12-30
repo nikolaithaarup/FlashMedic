@@ -358,10 +358,15 @@ async function checkEkgRoutes(page, enabled) {
   if (enabled) routes.push(["start-ekg-intro", "ekg-intro-screen", "intro"], ["start-ekg-guided", "ekg-rhythm-trainer-screen", "rhythm"]);
   for (const [entry, destination, path] of routes) {
     await page.getByTestId(entry).click();
+    const silent = page.getByTestId("lesson-start-silent");
+    await page.getByTestId(destination).or(silent).waitFor();
+    if (await silent.isVisible()) await silent.click();
     await page.getByTestId(destination).waitFor();
     assert.equal(new URL(page.url()).hash, "#/ekg/" + path);
     if (path === "images") {
-      await button(page, "Tjek svar").click();
+      await page.getByTestId("ekg-image-ungraded").waitFor();
+      await button(page, "Sammenlign observationer").click();
+      await page.getByText("FORSLAG TIL DRØFTELSE", { exact: true }).waitFor();
       await button(page, "Næste billede").click();
       await page.getByText(/^EKG 2 \/ /).waitFor();
       // The next image is above the viewport if the previous result's scroll position survives.

@@ -94,6 +94,20 @@ async function run(browser, width, height) {
         assert.equal(await el("ekg-step-action-button").isDisabled(), true);
       }
     }
+    await page.goto(origin + "/#/ekg/images");
+    await el("ekg-image-ungraded").waitFor();
+    await page.getByText("Vælg observation", { exact: true }).first().click();
+    await page.getByText("Normal frekvens", { exact: true }).click();
+    for (const button of ["Bland igen", "Tilbage til EKG-træning"]) {
+      let prompt = "";
+      page.once("dialog", async dialog => { prompt = dialog.message(); await dialog.dismiss(); });
+      await page.getByRole("button", { name: button, exact: true }).last().click();
+      assert.match(prompt, /forlade øvelsen/);
+      await page.getByText("Normal frekvens", { exact: true }).waitFor();
+    }
+    await page.getByRole("button", { name: "Sammenlign observationer", exact: true }).click();
+    await page.getByText("FORSLAG TIL DRØFTELSE", { exact: true }).waitFor();
+    assert.equal(await page.getByText("Korrekt observation", { exact: true }).count(), 0);
     offline = true;
     await go("intro");
     await page.getByText("Lyd er ikke tilgængelig lige nu.", { exact: true }).waitFor();

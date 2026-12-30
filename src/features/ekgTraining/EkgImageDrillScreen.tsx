@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import { StatusBar } from "expo-status-bar";
 import React, { useMemo, useState } from "react";
 import {
@@ -43,7 +44,7 @@ import {
   type EkgAssessmentStep,
   type EkgInteractiveAssessment,
 } from "./ekgInteractiveAssessments";
-import { selectEkgInteractiveImageDrillCards } from "./ekgImageDrills";
+import { canScoreImageDrill, selectEkgInteractiveImageDrillCards } from "./ekgImageDrills";
 
 type Props = {
   cards: Flashcard[];
@@ -59,6 +60,7 @@ type StepCardProps = {
   assessment: EkgInteractiveAssessment;
   selectedOptionId?: string;
   checked: boolean;
+  graded: boolean;
   expanded: boolean;
   onSelect: (stepName: EkgAssessmentStep, optionId: string) => void;
   onToggle: (stepName: EkgAssessmentStep) => void;
@@ -73,6 +75,7 @@ function StepCard({
   assessment,
   selectedOptionId,
   checked,
+  graded,
   expanded,
   onSelect,
   onToggle,
@@ -80,7 +83,7 @@ function StepCard({
   const stepAssessment = assessment.steps[stepName];
   const correct = selectedOptionId === stepAssessment.correctOptionId;
   const missing = !selectedOptionId;
-  const statusLabel = checked
+  const statusLabel = checked && !graded ? "Se" : checked
     ? correct
       ? "Rigtig"
       : "Tjek"
@@ -103,7 +106,7 @@ function StepCard({
         <View
           style={[
             styles.feedbackBadge,
-            checked
+            checked && graded
               ? correct
                 ? styles.correctBadge
                 : styles.incorrectBadge
@@ -121,8 +124,8 @@ function StepCard({
             {ekgStepOptions[stepName].map((option) => {
               const selected = selectedOptionId === option.id;
               const isCorrectOption =
-                checked && option.id === stepAssessment.correctOptionId;
-              const isWrongSelected = checked && selected && !isCorrectOption;
+                checked && graded && option.id === stepAssessment.correctOptionId;
+              const isWrongSelected = checked && graded && selected && !isCorrectOption;
               return (
                 <SelectableChoice
                   variant="row"
@@ -150,18 +153,18 @@ function StepCard({
             <View
               style={[
                 styles.feedbackBox,
-                correct ? styles.feedbackBoxCorrect : styles.feedbackBoxIncorrect,
+                !graded ? styles.selectedBadge : correct ? styles.feedbackBoxCorrect : styles.feedbackBoxIncorrect,
               ]}
             >
               <Text style={styles.feedbackTitle}>
-                {correct
+                {!graded ? "Gennemgå med din underviser" : correct
                   ? "Korrekt observation"
                   : missing
                     ? "Intet valg angivet"
                     : "Andet svar end vurderingen"}
               </Text>
               <Text style={styles.feedbackText}>
-                Korrekt svar:{" "}
+                {graded ? "Korrekt svar" : "Forslag"}{" · "}
                 {getEkgStepOptionLabel(stepName, stepAssessment.correctOptionId)}
               </Text>
               <Text style={styles.feedbackText}>{stepAssessment.explanation}</Text>
@@ -187,6 +190,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [checked, setChecked] = useState(false);
+  const requestExit = useExerciseExit(!checked && Object.keys(answers).length > 0);
   const recorded = React.useRef(false);
   const [expandedStep, setExpandedStep] = useState<EkgAssessmentStep | null>(
     null,
@@ -204,13 +208,14 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
 
   const currentCard = currentIndex < deck.length ? deck[currentIndex] : null;
   const assessment = currentCard?.interactiveAssessment ?? null;
+  const graded = canScoreImageDrill(currentCard);
   const imageHeight = Math.min(280, Math.max(170, width * 0.52));
   const isComplete = deck.length > 0 && currentIndex >= deck.length;
   const answeredCount = ekgAssessmentStepOrder.filter((stepName) =>
     Boolean(answers[stepName]),
   ).length;
   const correctCount =
-    assessment && checked
+    assessment && checked && graded
       ? ekgAssessmentStepOrder.filter(
           (stepName) =>
             answers[stepName] === assessment.steps[stepName].correctOptionId,
@@ -261,7 +266,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
         <StatusBar style="light" />
         <ToolPageHeader compact
           backLabel="Tilbage til EKG-træning"
-          onBack={onBack}
+          onBack={() => requestExit(onBack)}
           title="EKG-analyse"
         />
 
@@ -282,7 +287,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
               message="Der er ingen EKG-billeder tilgængelige i billedtræningen lige nu."
               title="Ingen EKG-billeder klar"
             />
-            <SecondaryButton label="Tilbage til EKG-træning" onPress={onBack} />
+            <SecondaryButton label="Tilbage til EKG-træning" onPress={() => requestExit(onBack)} />
           </Card>
         ) : isComplete ? (
           <Card variant="flat" style={styles.sectionCard}>
@@ -291,12 +296,15 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
               Du har været gennem alle {deck.length} interaktive EKG-billeder i
               denne blanding.
             </Text>
-            <PrimaryButton label="Bland igen" onPress={reshuffle} />
+            <PrimaryButton label="Bland igen" onPress={() => requestExit(reshuffle)} />
             <SecondaryButton label="Start forfra" onPress={restartSameOrder} />
-            <SecondaryButton label="Tilbage til EKG-træning" onPress={onBack} />
+            <SecondaryButton label="Tilbage til EKG-træning" onPress={() => requestExit(onBack)} />
           </Card>
         ) : currentCard && assessment ? (
           <>
+            {!graded && <Text testID="ekg-image-ungraded" style={styles.noticeText}>
+              Øvelse uden point. Sammenlign dine observationer med et foreløbigt svar, og drøft forskelle med en underviser.
+            </Text>}
             <Surface
               presentation="flat"
               tone="elevated"
@@ -339,6 +347,7 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
                   <StepCard
                     assessment={assessment}
                     checked={checked}
+                    graded={graded}
                     expanded={expandedStep === stepName}
                     key={stepName}
                     onSelect={updateAnswer}
@@ -354,8 +363,9 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
               <ResultSummary
                 presentation="flat"
                 style={styles.summaryCard}
-                title={`Rytmen passer bedst med ${assessment.rhythmName}`}
-                value={`${correctCount} / ${ekgAssessmentStepOrder.length}`}
+                label={graded ? "RESULTAT" : "FORSLAG TIL DRØFTELSE"}
+                title={graded ? `Rytmen passer bedst med ${assessment.rhythmName}` : assessment.rhythmName}
+                value={graded ? `${correctCount} / ${ekgAssessmentStepOrder.length}` : undefined}
               >
 
                 <View style={styles.summaryBlock}>
@@ -391,10 +401,18 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
               {checked ? (
                 <PrimaryButton label="Næste billede" onPress={goNext} />
               ) : (
-                <PrimaryButton label="Tjek svar" onPress={() => { if (!assessment || recorded.current) return; recorded.current = true; onResult?.(ekgAssessmentStepOrder.filter(step => answers[step] === assessment.steps[step].correctOptionId).length, ekgAssessmentStepOrder.length); setChecked(true); }} />
+                <PrimaryButton label={graded ? "Tjek svar" : "Sammenlign observationer"} onPress={() => {
+                  if (recorded.current) return;
+                  recorded.current = true;
+                  if (graded) onResult?.(
+                    ekgAssessmentStepOrder.filter(step => answers[step] === assessment.steps[step].correctOptionId).length,
+                    ekgAssessmentStepOrder.length,
+                  );
+                  setChecked(true);
+                }} />
               )}
-              <SecondaryButton label="Bland igen" onPress={reshuffle} />
-              <SecondaryButton label="Tilbage til EKG-træning" onPress={onBack} />
+              <SecondaryButton label="Bland igen" onPress={() => requestExit(reshuffle)} />
+              <SecondaryButton label="Tilbage til EKG-træning" onPress={() => requestExit(onBack)} />
             </View>
           </>
         ) : null}
