@@ -14,6 +14,7 @@ import { privateRuntimeLesson } from "../narration/privateRuntime";
 import type { LessonHighlight } from "../narration/batchTimeline";
 import { LessonAudio, type LessonAudioControls } from "../narration/LessonAudio";
 import { TeachingPointList } from "../narration/TeachingPointList";
+import { StableCaption } from "../narration/StableCaption";
 import { untimedPointsFor } from "../narration/reviewedPoints";
 import { useLessonTextMode } from "../narration/useLessonTextMode";
 import { LessonOpening } from "../narration/LessonOpening";
@@ -88,6 +89,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const [pointsAvailable, setPointsAvailable] = useState<boolean | null>(null);
   const [audioActive, setAudioActive] = useState(false);
   const [audioCaption, setAudioCaption] = useState("");
+  const [legacyCaptionVisible, setLegacyCaptionVisible] = useState(false);
   const [audioError, setAudioError] = useState("");
   const audioControls = useRef<LessonAudioControls>(null);
   const reduce = useReducedMotionPreference();
@@ -284,7 +286,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   }
   const previous = () => { if (!assessmentMode && stepIndex > 0) moveToStep(stepIndex - 1, segmented && privateAuto); };
   const nextRef = useRef(next), previousRef = useRef(previous);
-  nextRef.current = next; previousRef.current = previous;
+  nextRef.current = () => next(segmented && privateAuto); previousRef.current = previous;
   useEffect(() => {
     if (Platform.OS !== "web") return;
     const keyboard = (event: KeyboardEvent) => {
@@ -360,7 +362,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         auto={false} suspended={!!dialog||busy} onMode={()=>{}} onRegions={()=>{}} onAdvance={()=>{}}/>
     : null;
   const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps} visualTargets={visualTargets}
-    currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
+    currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onCaptionVisibility={setLegacyCaptionVisible} onError={setAudioError}
     onPromptPlaying={setPromptPlaying}
     onEnded={() => {
       setOpening(false); transitioning.current = false; setShowStart(false);
@@ -434,7 +436,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
             {guidedStep.trace && <EcgTeachingTrace />}
           </View>}
         </View>
-        {audioCaption ? <Text testID="timed-lesson-caption" style={s.audioCaption}>{audioCaption}</Text> : null}
+        <StableCaption visible={legacyCaptionVisible} caption={audioCaption} />
       </View> : assessmentMode ? <SlidePanel testID="learning-assessment-motion" identity={showingResult ? "result" : currentQuestion?.id ?? "intro"} order={cursor ?? -1} scope={topic.id + ":" + (assessmentAttemptId ?? "intro")}>
         {showingResult ? <View style={s.result} testID="learning-result">
         <View style={s.resultHeading}><ProgressCircle fraction={topicFraction(topic, saved)} state={savedState} label={topic.title} size={60} /><View style={s.flex}><Text ref={heading} {...(Platform.OS === "web" ? { tabIndex: -1 } : {})} accessibilityRole="header" style={s.title}>{progressLabels[savedState]}</Text><Text style={s.body}>{topic.title}</Text></View></View>
@@ -540,7 +542,6 @@ const s = StyleSheet.create({
   guidedContent: { width: "100%", gap: 12 },
   pointArea: { gap: 10 },
   expandedVisual: { alignSelf: "center", maxWidth: 850 },
-  audioCaption: { alignSelf: "center", maxWidth: 680, color: C.text.primary, backgroundColor: "#14262E", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 9, fontSize: 15, lineHeight: 21, textAlign: "center" },
   guidedFooter: { gap: 5, flexWrap: "wrap" },
   nextIcon: { minWidth: 44, height: 46, flexGrow: 1, maxWidth: 140, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: C.accent.focus },
   nextIconPressed: { opacity: 0.75 },

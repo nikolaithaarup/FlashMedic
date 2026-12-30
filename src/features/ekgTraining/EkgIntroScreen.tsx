@@ -42,6 +42,7 @@ const guideRegions: Record<string, { from: number; to: number; y: number; label:
 function PublishedVisual({ kind, compact, stepId, narrated = false }: { kind: Exclude<IntroVisual, "conduction" | "waves">; compact: boolean; stepId: string; narrated?: boolean }) {
   const asset = ekgIntroVisuals[kind];
   const [enlarged, setEnlarged] = useState(false);
+  const [details, setDetails] = useState(false);
   const [guide, setGuide] = useState(narrated);
   const regions = guideRegions[stepId];
   const count = stepId === "rate";
@@ -61,11 +62,16 @@ function PublishedVisual({ kind, compact, stepId, narrated = false }: { kind: Ex
     </Pressable>
     <View style={s.creditRow}>
       <Text style={s.caption}>{kind === "twelve" || kind === "leadII" ? "Optaget EKG · 25 mm/s · 10 mm/mV" : kind === "strip" ? "Illustreret strimmel · 6 sek. · 25 mm/s" : "Nærbillede · 25 mm/s"}</Text>
+      {narrated ? <Pressable accessibilityRole="button" accessibilityLabel="Billedkilde og licens" onPress={() => setDetails(true)} style={s.creditLink}><Feather name="info" size={18} color={C.accent.focus} /></Pressable> : <>
       <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.url).catch(() => undefined)} style={s.creditLink}><Text style={s.credit}>{asset.credit} ↗</Text></Pressable>
-      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.licenseUrl).catch(() => undefined)} style={s.creditLink}><Text style={s.credit}>Licens ↗</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.licenseUrl).catch(() => undefined)} style={s.creditLink}><Text style={s.credit}>Licens ↗</Text></Pressable></>}
     </View>
     {(regions || count) && <Pressable accessibilityRole="button" accessibilityState={{ selected: guide }} onPress={() => setGuide(v => !v)} style={s.guideAction} testID="ekg-intro-measure-guide"><Feather name={guide ? "eye-off" : "eye"} size={16} color={C.accent.focus} /><Text style={s.link}>{guide ? "Skjul markeringer" : count ? "Vis QRS-markeringer" : "Vis målepunkter"}</Text></Pressable>}
     {guide && (regions || count) && <Text accessibilityLiveRegion="polite" style={s.caption}>{count ? "Otte R-takker er markeret." : stepId === "grid" ? "Ét stort tern spænder over fem små." : stepId === "regularity" ? "RR: fra R-tak til næste R-tak." : stepId === "p-wave" ? "P-takken ligger før QRS." : stepId === "pr" ? "PR: fra P-takkens start til QRS-start." : "QRS: fra kompleksets start til slut."} Markeringerne er skematiske.</Text>}
+    {details && <SetupDialog visible testID="ekg-picture-source-dialog" title="Billedkilde og licens" onClose={() => setDetails(false)}>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.url).catch(() => undefined)} style={s.creditLink}><Text style={s.link}>{asset.credit} ↗</Text></Pressable>
+      <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(asset.licenseUrl).catch(() => undefined)} style={s.creditLink}><Text style={s.link}>Licens ↗</Text></Pressable>
+    </SetupDialog>}
     {enlarged && <FullscreenEkgImageModal visible imageSource={asset.source} rotate={false} onClose={() => setEnlarged(false)} />}
   </View>;
 }
@@ -95,13 +101,13 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
       if (!current) return <View style={s.lesson}>
         <Text accessibilityRole="header" style={s.title}>{id === "outro" ? "Prøv selv" : "Introduktion"}</Text>
         {mode === "visual" ? <Text style={s.caption}>Ingen illustration på dette trin</Text>
-          : mode === "points" ? <TeachingPointList points={points} />
+          : mode === "points" ? <TeachingPointList points={points} stable />
           : <Text style={s.body}>{id === "outro" ? "Klar til at prøve selv? Gå tilbage til spørgsmålene." : "Følg gennemgangen af EKG trin for trin."}</Text>}
       </View>;
       return <View style={[s.lesson, wide && mode !== "visual" && s.wideLesson]}>
         {mode !== "visual" && <View style={[s.copy, wide && s.column]}>
           {mode === "full" ? <><Text accessibilityRole="header" style={s.title}>{current.title}</Text><Text style={s.body}>{current.body}</Text></>
-            : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.title}>{current.title}</Text><TeachingPointList points={points} /></View>}
+            : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.title}>{current.title}</Text><TeachingPointList points={points} stable /></View>}
         </View>}
         {mode === "visual" && <Text testID="visual-step-title" accessibilityRole="header" style={s.title}>{current.title}</Text>}
         <View style={[s.picture, wide && mode !== "visual" && s.column]}>

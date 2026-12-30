@@ -22,6 +22,7 @@ export type LessonAudioProps = {
   onRead: () => void;
   onEnded: () => void;
   onCaption: (value: string) => void;
+  onCaptionVisibility?: (visible: boolean) => void;
   onError: (value: string) => void;
   visible: boolean;
   textMode: LessonTextMode;

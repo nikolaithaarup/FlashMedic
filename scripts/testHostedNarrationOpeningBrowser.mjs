@@ -26,7 +26,7 @@ try{
  for(const engine of engines){
   const browser=await ({chromium,webkit})[engine].launch({headless:true,...(engine==="chromium"&&process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}: {})});
   try{
-   for(const width of [320,390]){
+   for(const width of process.env.FLASHMEDIC_OPENING_WIDTH?[Number(process.env.FLASHMEDIC_OPENING_WIDTH)]:[320,390]){
     const context=await browser.newContext({viewport:{width,height:width===320?568:844},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});
     await context.route("**/*",route=>{
       const url=new URL(route.request().url());
@@ -253,6 +253,16 @@ try{
     await page.setViewportSize({width,height:width===320?568:844});
     await page.goto(origin+"/#/theory?subject=heart&topic=cardiac-cycle");
     await el("lesson-start-menu").waitFor();await el("lesson-start-audio").click();await playing();
+    await el("lesson-settings-toggle").click();await el("lesson-cc").click();await el("lesson-settings-toggle").click();
+    await el("lesson-play-pause").click();await paused();
+    const legacyCaptionSamples=[];
+    for(const t of [6.5,10,16]){
+      await audio.evaluate((a,t)=>a.currentTime=t,t);await page.waitForTimeout(150);
+      legacyCaptionSamples.push({height:(await el("timed-caption-area").boundingBox()).height,footer:(await el("guided-audio-next").boundingBox()).y});
+    }
+    assert.ok(Math.max(...legacyCaptionSamples.map(x=>x.height))-Math.min(...legacyCaptionSamples.map(x=>x.height))<=2,JSON.stringify(legacyCaptionSamples));
+    assert.ok(Math.max(...legacyCaptionSamples.map(x=>x.footer))-Math.min(...legacyCaptionSamples.map(x=>x.footer))<=2,JSON.stringify(legacyCaptionSamples));
+    await el("lesson-play-pause").click();await playing();
     await audio.evaluate(a=>{window.__heartAudio=a;a.currentTime=19;});
     await page.waitForFunction(()=>document.querySelector('[data-testid="lesson-audio"]')?.paused);
     await page.getByRole("heading",{name:"Et elektrisk startsignal",exact:true}).waitFor();
@@ -261,6 +271,75 @@ try{
     await page.getByRole("heading",{name:"Sinusknuden",exact:true}).waitFor();
     await playing();assert.ok(Date.now()-heartPauseAt>=1700);
     assert.ok(await audio.evaluate(a=>a===window.__heartAudio));
+    // Separate plate-to-mechanism and text-to-diagram paths, rather than
+    // assuming the Fentanyl example exercises all displayed page kinds.
+    if(width===390)for(const [topic,next,plate] of [["pharm-adrenergic","pharm-adr-alpha",true],["pharm-crystalloids","pharm-fluid-distribution",false]]){
+      await page.goto(origin+"/#/theory?subject=pharmacology&topic="+topic);await el("lesson-start-menu").waitFor();await ready();
+      await el("lesson-start-audio").click();await playing();await el("lesson-play-pause").click();await paused();
+      while(!(await el("lesson-text-mode").getAttribute("aria-label"))?.includes("Punkter"))await el("lesson-text-mode").click();
+      const sample=[];
+      for(const ratio of [.1,.45,.8]){
+        await audio.evaluate((a,r)=>a.currentTime=a.duration*r,ratio);await page.waitForTimeout(150);
+        sample.push({points:await el("narration-teaching-point").count(),area:(await el("narration-point-area").boundingBox()).height,
+          visual:plate?(await el("art-viewport").boundingBox()).y:null,footer:(await el("guided-audio-next").boundingBox()).y});
+      }
+      assert.ok(Math.max(...sample.map(x=>x.area))-Math.min(...sample.map(x=>x.area))<=2,JSON.stringify(sample));
+      assert.ok(Math.max(...sample.map(x=>x.footer))-Math.min(...sample.map(x=>x.footer))<=2,JSON.stringify(sample));
+      if(plate)assert.ok(Math.max(...sample.map(x=>x.visual))-Math.min(...sample.map(x=>x.visual))<=2,JSON.stringify(sample));
+      await el("lesson-play-pause").click();await playing();const sourceBefore=await audio.evaluate(a=>{window.__representativeAudio=a;window.__representativeEnd=0;a.addEventListener("ended",()=>{window.__representativeEnd=performance.now();},{once:true});a.currentTime=a.duration-.1;return a.src;});
+      await page.waitForFunction(()=>window.__representativeEnd>0);const before=Date.now();
+      await page.waitForTimeout(1000);assert.doesNotMatch(page.url(),new RegExp("step="+next));
+      await page.waitForURL(new RegExp("step="+next));
+      await nextReady(sourceBefore);await playing();assert.ok(Date.now()-before>=1750);assert.ok(await audio.evaluate(a=>a===window.__representativeAudio));
+      // Arrow navigation outside controls must preserve the same audio intent.
+      const forwardSource=await audio.evaluate(a=>a.src);
+      await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("ArrowLeft");
+      await nextReady(forwardSource);await playing();
+      const backwardSource=await audio.evaluate(a=>a.src);
+      await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("ArrowRight");
+      await page.waitForURL(new RegExp("step="+next));await nextReady(backwardSource);await playing();
+      assert.ok(await audio.evaluate(a=>a===window.__representativeAudio));
+      console.log("Shared theory path",topic,sample);
+    }
+    // Check an older ordinary theory track (continuous audio) and both
+    // separately rendered ECG walkthroughs against real released media.
+    await page.goto(origin+"/#/theory?subject=heart&topic=heart-anatomy");
+    await el("lesson-start-menu").waitFor(); await el("lesson-start-audio").click(); await playing();
+    await audio.evaluate(a=>{window.__legacyAudio=a;a.currentTime=34.8;});
+    await paused(); const legacyPause=Date.now();
+    await page.waitForTimeout(1000); assert.ok(await audio.evaluate(a=>a.paused));
+    await page.getByRole("heading",{name:"Hvorfor er venstre væg tykkere?",exact:true}).waitFor();
+    await playing(); assert.ok(Date.now()-legacyPause>=1700); assert.ok(await audio.evaluate(a=>a===window.__legacyAudio));
+    // ECG audio uses a separate renderer but the same continuous controller.
+    for (const [route, current, boundary, next, testTimes] of [["intro","conduction",29.54,"waves",[19,23.5,28.5]],["rhythm","rate",23.85,"regularity",[11,15,20]]]) {
+      await page.goto(origin+"/#/ekg/"+route);
+      await el("ekg-open-narration").click(); await page.getByRole("button",{name:"Afspil med lyd",exact:true}).click(); await playing();
+      await el("lesson-play-pause").click(); await paused();
+      while(!(await el("lesson-text-mode").getAttribute("aria-label"))?.includes("Punkter"))await el("lesson-text-mode").click();
+      const testSamples=[];
+      for(const t of testTimes){
+        await audio.evaluate((a,t)=>a.currentTime=t,t); await el("ekg-narration-cue-"+current).waitFor(); await page.waitForTimeout(180);
+        testSamples.push({points:await el("narration-teaching-point").count(),area:(await el("narration-point-area").boundingBox())?.height,
+          footer:(await el("ekg-audio-next").boundingBox()).y});
+      }
+      assert.ok(testSamples.at(-1).points>testSamples[0].points,JSON.stringify(testSamples));
+      assert.ok(Math.max(...testSamples.map(x=>x.area))-Math.min(...testSamples.map(x=>x.area))<=2,JSON.stringify(testSamples));
+      assert.ok(Math.max(...testSamples.map(x=>x.footer))-Math.min(...testSamples.map(x=>x.footer))<=2,JSON.stringify(testSamples));
+      await audio.evaluate((a,t)=>{window.__ekgAudio=a;a.currentTime=t-.3;},boundary);
+      await el("lesson-play-pause").click();await paused();const gapAt=Date.now();
+      await page.waitForTimeout(1000); assert.equal(await el("ekg-narration-cue-"+next).count(),0);
+      await el("ekg-narration-cue-"+next).waitFor();await playing();
+      assert.ok(Date.now()-gapAt>=1700);assert.ok(await audio.evaluate(a=>a===window.__ekgAudio));
+      if(route==="intro"){
+        await audio.evaluate(a=>a.currentTime=44);await el("ekg-narration-cue-leads").waitFor();
+      }
+      await el("lesson-play-pause").click();await paused();
+      await page.getByRole("button",{name:"Billedkilde og licens",exact:true}).click();
+      await el("ekg-picture-source-dialog").waitFor();
+      assert.ok(await el("ekg-picture-source-dialog").getByRole("link").count()>=2);
+      await page.keyboard.press("Escape"); await el("ekg-picture-source-dialog").waitFor({state:"detached"});
+      console.log("Older ECG player",route,testSamples);
+    }
     assert.equal(await page.evaluate(()=>window.__deniedMediaElements??0),0);
     console.log("Fentanyl cue layout",JSON.stringify(snapshots),"caption footer Y",captionYs);
     assert.deepEqual(errors,[]);

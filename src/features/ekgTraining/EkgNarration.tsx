@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { ColorTokens as C } from "../../../constants/theme";
 import { PrimaryButton, Screen, ToolPageHeader } from "../../ui/primitives";
 import { LessonAudio, type LessonAudioControls } from "../theory/narration/LessonAudio";
+import { StableCaption } from "../theory/narration/StableCaption";
 import { useLessonTextMode } from "../theory/narration/useLessonTextMode";
 import type { LessonTextMode } from "../theory/narration/presentation";
 import { LessonOpening } from "../theory/narration/LessonOpening";
@@ -51,6 +52,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
   const [points, setPoints] = useState<readonly string[]>([]);
   const [pointsAvailable, setPointsAvailable] = useState<boolean | null>(null);
   const [caption, setCaption] = useState("");
+  const [captionVisible, setCaptionVisible] = useState(false);
   const [error, setError] = useState("");
   const [opening, setOpening] = useState(false);
   const [covered, setCovered] = useState(false);
@@ -75,7 +77,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
   return <Screen width="wide" backgroundVariant="quiet" testID="ekg-narration-screen"
     scrollToTopKey={step} footerPlacement="bottom"
     footer={<LessonAudio controls={controls} topicId={id} playbackUrl={mediaBase + "/" + id + ".mp3"}
-      reviewedTimeline={timeline} steps={steps} currentStepId={step} onHighlight={setCue} onCaption={setCaption} onRead={close}
+      reviewedTimeline={timeline} steps={steps} currentStepId={step} onHighlight={setCue} onCaption={setCaption} onCaptionVisibility={setCaptionVisible} onRead={close}
       onEnded={() => { setEnded(true); setOpening(false); }} onError={value => { setError(value); if (value) setOpening(false); }}
       textMode={textMode} onTextMode={setTextMode} onPoints={setPoints} onPointsAvailable={setPointsAvailable} visible={started && !ended && !opening}
       renderFooter={(buttons, seekPanel) => <View style={s.footer}>
@@ -99,7 +101,7 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
       {!started || !cue && !ended
         ? <Text style={s.text}>{introduction}</Text>
         : <View testID={"ekg-narration-cue-" + (ended ? "outro" : step)}>{renderStep(ended ? "outro" : step, cue?.regions, ended ? "full" : textMode, points)}{!ended && textMode === "points" && pointsAvailable === false && <Text style={s.text}>Der er endnu ingen synkroniserede punkter på dette trin.</Text>}</View>}
-      {caption ? <Text style={s.caption}>{caption}</Text> : null}
+      <StableCaption visible={captionVisible && started && !ended} caption={caption} />
     </View> : null}
     {opening && <LessonOpening readClock={() => controls.current?.clock() ?? 0}
       onCovered={() => setCovered(true)} onDone={() => setOpening(false)} />}
@@ -109,7 +111,6 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
 const s = StyleSheet.create({
   body: { paddingHorizontal: 16, paddingVertical: 12, gap: 12 },
   text: { color: C.text.primary, fontSize: 16, lineHeight: 24 },
-  caption: { color: C.text.primary, fontSize: 15, paddingVertical: 12 },
   footer: { width: "100%", gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 5 },
   iconButton: { width: 44, height: 46, justifyContent: "center", alignItems: "center", borderRadius: 13 },
