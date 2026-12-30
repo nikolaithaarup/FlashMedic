@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
@@ -93,6 +94,7 @@ export function DrugCalcPracticeScreen({
   onStartWithTopics,
 }: Props) {
   const submitted = drugAnswerStatus !== "neutral";
+  useExerciseExit(!submitted && Boolean(drugAnswer.trim()));
   const correct = drugAnswerStatus === "correct";
   const [dialog, setDialog] = useState<"topics" | "hint" | null>(null);
   const [draft, setDraft] = useState<DrugCalcTopic[]>([]);

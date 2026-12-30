@@ -28,6 +28,7 @@ import { auth, db } from "../src/firebase/firebase";
 import { useStats } from "../src/features/stats/StatsContext";
 import StatsScreen from "../src/features/stats/StatsScreen";
 
+import { SKILLS_ENABLED, SkillsScreen } from "../src/features/skills/entry";
 import QuestionBankScreen from "../src/features/questionBank/QuestionBankScreen";
 import TheoryScreen from "../src/features/theory/TheoryScreen";
 import { THEORY_ENABLED, NARRATION_PREVIEW_ENABLED, publicLearningHash } from "../src/features/theory/availability";
@@ -38,6 +39,8 @@ import { learningConnector } from "../src/features/theory/learning/learningSync"
 import { learningPath } from "../src/features/theory/learning/catalogue";
 import { ownedPracticeReturn, practiceReturnFromHash, theoryPracticePath, validatedPracticeReturn, type TheoryPracticeContext } from "../src/features/theory/learning/practiceNavigation";
 import { HASH_ROUTE_EVENT, listenToHashHistory, preserveHashHistoryMetadata } from "../src/navigation/browserHistory";
+import { createGuardedPop } from "../src/navigation/guardedPop";
+import { createNavigationGuardRegistry } from "../src/ui/navigationGuards";
 import { DesktopShell, type DesktopDestination } from "../src/ui/DesktopShell";
 import ExamSummaryScreen from "../src/features/flashcards/ExamSummaryScreen";
 import {
@@ -143,6 +146,7 @@ type Screen =
   | "drugCalcTraining"
   | "drugCalcPractice"
   | "drugCalcTheory"
+  | "skills"
   | "questionBank"
   | "theory"
   | "patientCases";
@@ -187,12 +191,13 @@ const SCREEN_PATHS: Record<Screen, string> = {
   drugCalcPractice: "/#/drug-calculation/practice",
   drugCalcTheory: "/#/drug-calculation/theory",
   patientCases: "/#/patient-cases",
+  skills: "/#/skills",
   questionBank: "/#/question-bank",
   theory: "/#/theory",
 };
 
 const DESKTOP_ROUTES: Record<DesktopDestination, Screen> = {
-  home: "home", theory: "theory", flashcards: "flashcardsHome", qbank: "questionBank",
+  home: "home", skills: "skills", theory: "theory", flashcards: "flashcardsHome", qbank: "questionBank",
   auscultation: "auscultation", cases: "patientCases", ekg: "ekgTrainingHome", drug: "drugCalcHome", vgas: "bloodGasTrainingHome",
   challenges: "weeklyHome", stats: "stats", settings: "profile", contact: "contact",
 };
@@ -203,7 +208,7 @@ function desktopDestination(screen: Screen): DesktopDestination {
   if (screen.startsWith("bloodGas")) return "vgas";
   if (screen.startsWith("drugCalc")) return "drug";
   if (screen.startsWith("weekly")) return "challenges";
-  return ({ admin: "settings", theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
+  return ({ skills: "skills", admin: "settings", theory: "theory", questionBank: "qbank", patientCases: "cases", stats: "stats", profile: "settings", contact: "contact" } as Partial<Record<Screen, DesktopDestination>>)[screen] ?? "home";
 }
 const FOCUSED_DESKTOP_SCREENS = new Set<Screen>(["drugCalcRound", "drugCalcFinal", "bloodGasRound", "bloodGasFinal", "quiz", "examSummary", "drugCalcLearn", "bloodGasLearn", "drugCalcPractice", "drugCalcTheory", "ekgIntro", "ekgRhythmTrainer", "ekgImageDrill", "bloodGasValueTrainer", "bloodGasPatternTrainer"]);
 
@@ -221,6 +226,7 @@ function screenForBrowserLocation(): Screen {
   if (typeof window === "undefined") return "home";
   const route = window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/";
   const exact = PATH_SCREENS.get(route);
+  if (!SKILLS_ENABLED && exact === "skills") return "home";
   if (!THEORY_ENABLED && exact === "theory") return "home";
   if (!THEORY_ENABLED && exact === "ekgIntro") return "ekgTrainingHome";
   if (exact === "quiz" || exact === "examSummary") return "flashcardsHome";
@@ -354,6 +360,14 @@ export default function Index() {
     }
   }, [profileBootstrapReady, minimumSplashElapsed]);
 
+  const guards = useRef(createNavigationGuardRegistry()).current;
+  const previousEntry = useRef({href:"",depth:0});
+  const guardedPop = useMemo(()=>createGuardedPop(guards,
+    delta=>window.history.go(delta),
+    entry=>{
+      window.history.replaceState({flashMedic:true,depth:entry.depth}, "",entry.href);
+      if(entry.href!==previousEntry.current.href)window.dispatchEvent(new PopStateEvent("popstate",{state:window.history.state}));
+    }),[guards]);
   const historyReadyRef = useRef(false);
   const suppressHistoryPushRef = useRef(false);
   const historyDepthRef = useRef(0);
@@ -381,13 +395,16 @@ export default function Index() {
       const knownHash = PATH_SCREENS.has(window.location.hash ? `/${window.location.hash.split("?")[0]}` : "/");
       const appPath = window.location.pathname === "/" || window.location.pathname === "/index.html";
       const ownedRoute = appPath && (ownedState || knownHash);
-      const requestedScreen = ownedState && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
+      const requestedScreen = ownedState && (SKILLS_ENABLED || state.screen !== "skills") && (THEORY_ENABLED || (state.screen !== "theory" && state.screen !== "ekgIntro")) ? state.screen! : screenForBrowserLocation();
       const nextScreen = validLessonScreen(requestedScreen, window.location.hash);
       // These hash entries belong to this screen router. Letting Expo Router
       // reset the root for them would remount Index and erase route/filter state.
       // Keep pathname navigation with Expo, and notify our nested hash router.
       if (ownedRoute) {
         event.stopImmediatePropagation();
+        const to={href:window.location.href,depth:state?.depth??0};
+        if(guardedPop.consume(previousEntry.current,to))return;
+        previousEntry.current=to;
         // A pasted/in-page hash link has no app history marker. Adopt that
         // known route without pretending it has an app-owned Back destination.
         const safeHash = requestedScreen === nextScreen ? publicLearningHash(window.location.hash) : SCREEN_PATHS[nextScreen].slice(1);
@@ -402,19 +419,20 @@ export default function Index() {
     };
     const stopListening = listenToHashHistory(handlePopState);
     return () => { stopListening(); restoreHistory(); };
-  }, []);
+  }, [guardedPop]);
 
-  const navigateBack = useCallback((fallback: Screen) => {
+  const navigateBack = useCallback((fallback: Screen, approved=false) => {
     if (
       Platform.OS === "web" &&
       historyReadyRef.current &&
       (window.history.state?.depth ?? historyDepthRef.current) > 0
     ) {
+      if(approved)guardedPop.allowOnce();
       window.history.back();
       return;
     }
     setScreen(fallback);
-  }, []);
+  }, [guardedPop]);
 
   // Browser Back must never skip first-launch guest/account selection.
   useEffect(() => {
@@ -428,7 +446,9 @@ export default function Index() {
     return `Behandler ${profile.classId}`;
   }, [profile]);
 
-  const { personalStats, markCard, mistakes, recordMistakeAttempt } = useStats();
+  const { personalStats, mistakes, recordMistakeAttempt } = useStats(
+    profile?.isAnonymous === false ? profile.userId : null,
+  );
 
   // -------- Subject selection --------
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
@@ -462,6 +482,7 @@ export default function Index() {
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [desktopNavigationKey, setDesktopNavigationKey] = useState(0);
   const navigateDesktop = (destination: DesktopDestination) => {
+    if (!SKILLS_ENABLED && destination === "skills") return;
     if (!THEORY_ENABLED && destination === "theory") return;
     const target = DESKTOP_ROUTES[destination];
     if (target === screen && ["home", "stats", "profile", "contact"].includes(target)) return;
@@ -544,6 +565,11 @@ export default function Index() {
     historyDepthRef.current += 1;
     window.history.pushState({ flashMedic: true, screen, depth: historyDepthRef.current }, "", nextPath);
   }, [screen, activeTheoryLesson, activePracticeReturn]);
+  useLayoutEffect(()=>{
+    if(Platform.OS==="web"&&historyReadyRef.current){
+      previousEntry.current={href:window.location.href,depth:window.history.state?.depth??0};
+    }
+  },[screen,desktopNavigationKey]);
   const recordModule = (module: TrainingModule, correct: number, total: number) => {
     if (!trainingOwner) return;
     void recordModuleResult(trainingOwner, module, correct, total).catch(error => console.warn("Module progress could not be saved", error));
@@ -703,9 +729,10 @@ export default function Index() {
     const fallbackTimer = window.setTimeout(() => {
       if (active) setProfileBootstrapReady(true);
     }, 2500);
-    void loadStoredProfile()
+    const user = auth.currentUser;
+    void loadStoredProfile(user)
       .then((stored) => {
-        if (!active || !stored) return;
+        if (!active || !stored || auth.currentUser !== user) return;
         setProfile((current) => current ?? {
           userId: stored.userId,
           nickname: stored.nickname,
@@ -734,7 +761,15 @@ export default function Index() {
     let active = true;
     setAuthError(null);
 
+    let account: string | null | undefined;
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active || auth.currentUser !== user) return;
+      const next = user && !user.isAnonymous ? user.uid : null;
+      if (account !== undefined && account !== next) {
+        setProfile(null);
+        setScreen("home");
+      }
+      account = next;
       if (!user) {
         setAuthReady(false);
         if (active && Platform.OS !== "web") setProfileBootstrapReady(false);
@@ -759,7 +794,8 @@ export default function Index() {
       setAuthReady(true);
       if (active && Platform.OS !== "web") setProfileBootstrapReady(false);
       try {
-        const stored = await loadStoredProfile();
+        const stored = await loadStoredProfile(user);
+        if (!active || auth.currentUser !== user) return;
         if (stored) {
           // A lost signed-in session must not masquerade as an authenticated account.
           if (user.isAnonymous && !stored.isAnonymous) {
@@ -778,6 +814,7 @@ export default function Index() {
           ) {
             await saveStoredProfile(patched);
           }
+          if (!active || auth.currentUser !== user) return;
           if (stored.isAnonymous && user.isAnonymous && !stored.userId) setInitialGuestUid(user.uid);
           setProfile({
             userId: user.uid,
@@ -801,6 +838,7 @@ export default function Index() {
             isAnonymous: false,
           };
           await saveStoredProfile(accountProfile);
+          if (!active || auth.currentUser !== user) return;
           setProfile({
             userId: user.uid,
             nickname,
@@ -817,11 +855,12 @@ export default function Index() {
         setProfile(null);
         setScreen("auth");
       } catch (e) {
+        if (!active || auth.currentUser !== user) return;
         console.warn("Failed to bootstrap stored profile", e);
         setProfile(null);
         setScreen("auth");
       } finally {
-        if (active) setProfileBootstrapReady(true);
+        if (active && auth.currentUser === user) setProfileBootstrapReady(true);
       }
     });
 
@@ -992,16 +1031,6 @@ export default function Index() {
 
   // ---------- Quiz control ----------
 
-  const examCandidateCards = useMemo(
-    () =>
-      selectExamCards({
-        cards,
-        stats: personalStats ?? {},
-        mistakes,
-        topicStats,
-      }),
-    [cards, personalStats, mistakes, topicStats],
-  );
   const ekgImageDrillCount = useMemo(
     () =>
       buildEkgInteractiveImageDrillPool(cards, {
@@ -1019,6 +1048,7 @@ export default function Index() {
       return;
     }
 
+    const examCandidateCards = selectExamCards({ cards, stats: personalStats ?? {}, mistakes, topicStats });
     if (examCandidateCards.length === 0) {
       Alert.alert(
         "Ingen kort",
@@ -1189,7 +1219,6 @@ export default function Index() {
       const card = cardById.get(answer.cardId);
       if (!card) continue;
       const known = answer.result === "correct";
-      markCard(card.id, known);
       recordMistakeAttempt(card, known, "exam");
     }
 
@@ -1233,12 +1262,10 @@ export default function Index() {
 
     if (nextCards.length === 0) {
       quizCompletedRef.current = true;
-      markCard(currentCard.id, true);
       recordMistakeAttempt(currentCard, true, trainingMode);
       setQuizCompleted(true);
       return;
     }
-    markCard(currentCard.id, true);
     recordMistakeAttempt(currentCard, true, trainingMode);
     advanceToNextCard(nextCards);
   };
@@ -1249,7 +1276,6 @@ export default function Index() {
       return;
     }
     if (!currentCard || quizCompletedRef.current) return;
-    markCard(currentCard.id, false);
     recordMistakeAttempt(currentCard, false, trainingMode);
 
     // Unknown cards stay in the current session and are shown again.
@@ -1322,7 +1348,9 @@ export default function Index() {
 
   // ---------- AuthScreen actions ----------
   const persistAndEnterApp = async (nickname: string, isAnonymous: boolean) => {
-    const uid = auth.currentUser?.uid ?? null;
+    const user = auth.currentUser;
+    const uid = user?.uid ?? null;
+    if (isAnonymous ? user && !user.isAnonymous : !user || user.isAnonymous) return;
 
     const newProfile: UserProfile = {
       userId: uid,
@@ -1343,6 +1371,7 @@ export default function Index() {
 
     try {
       await saveStoredProfile(toStore);
+      if (isAnonymous ? auth.currentUser && !auth.currentUser.isAnonymous : auth.currentUser !== user) return;
       setProfile(newProfile);
       setScreen("home");
     } catch (error) {
@@ -1423,6 +1452,8 @@ export default function Index() {
   if (screen === "stats") {
     return (
       <StatsScreen
+        key={trainingOwner}
+        progressOwner={signedInOwner}
         moduleOwner={trainingOwner}
         footer={<HomeBottomBar active="stats" onSelect={setScreen}/>}
         headingFont={headingFont}
@@ -1481,6 +1512,7 @@ export default function Index() {
   if (screen === "flashcardsHome") {
     return (
       <FlashcardsHomeScreen
+        onStartExam={handleStartExamMode}
         headingFont={headingFont}
         buttonFont={buttonFont}
         metaFont={metaFont}
@@ -1508,6 +1540,7 @@ export default function Index() {
   if (screen === "weeklyHome") {
     return (
       <WeeklyHomeScreen
+        key={trainingOwner}
         headingFont={headingFont}
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
@@ -1523,11 +1556,12 @@ export default function Index() {
   if (screen === "weeklyMcq") {
     return (
       <WeeklyMcqScreen
+        key={trainingOwner}
         headingFont={headingFont}
         buttonFont={buttonFont}
         profileNickname={profile?.nickname}
         onAttemptLocked={notifyWeeklyLockChanged}
-        onBack={() => navigateBack("weeklyHome")}
+        onBack={() => navigateBack("weeklyHome",true)}
         devWeekKey={
           weeklyDevOverride.enabled && weeklyDevOverride.kind === "mcq"
             ? weeklyDevOverride.weekKey
@@ -1540,11 +1574,12 @@ export default function Index() {
   if (screen === "weeklyMatch") {
     return (
       <WeeklyMatchScreen
+        key={trainingOwner}
         headingFont={headingFont}
         buttonFont={buttonFont}
         profileNickname={profile?.nickname}
         onAttemptLocked={notifyWeeklyLockChanged}
-        onBack={() => navigateBack("weeklyHome")}
+        onBack={() => navigateBack("weeklyHome",true)}
         devWeekKey={
           weeklyDevOverride.enabled && weeklyDevOverride.kind === "match"
             ? weeklyDevOverride.weekKey
@@ -1557,11 +1592,12 @@ export default function Index() {
   if (screen === "weeklyWord") {
     return (
       <WeeklyWordScreen
+        key={trainingOwner}
         headingFont={headingFont}
         buttonFont={buttonFont}
         profileNickname={profile?.nickname}
         onAttemptLocked={notifyWeeklyLockChanged}
-        onBack={() => navigateBack("weeklyHome")}
+        onBack={() => navigateBack("weeklyHome",true)}
         devWeekKey={
           weeklyDevOverride.enabled && weeklyDevOverride.kind === "word"
             ? weeklyDevOverride.weekKey
@@ -1592,6 +1628,7 @@ export default function Index() {
   if (screen === "profile") {
     return (
       <ProfileScreen
+        key={trainingOwner}
         onOpenAdmin={openAdmin}
         footer={<HomeBottomBar active="profile" onSelect={setScreen}/>}
         headingFont={headingFont}
@@ -1605,6 +1642,10 @@ export default function Index() {
     );
   }
 
+  if (SKILLS_ENABLED && screen === "skills" && profile && trainingOwner) {
+    const owner = (profile.isAnonymous ? "guest:" : "account:") + trainingOwner;
+    return <SkillsScreen key={owner} owner={owner} onBack={() => navigateDesktop("home")} />;
+  }
   if (THEORY_ENABLED && screen === "theory" && trainingOwner) {
     const session = profile?.isAnonymous && trainingOwner === initialGuestUid ? "local-guest" : trainingOwner;
     return <TheoryScreen learning={learning} key={session} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={activePracticeReturn} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
@@ -1762,6 +1803,7 @@ export default function Index() {
       onOpenAdmin={openAdmin}
       onOpenWeeklyHome={() => setScreen("weeklyHome")}
       onOpenWeeklyDev={__DEV__ ? () => setScreen("weeklyDev") : undefined}
+      onOpenSkills={SKILLS_ENABLED ? () => setScreen("skills") : undefined}
       onOpenTheory={THEORY_ENABLED?()=>{setLessonPractice(null);setScreen("theory");}:undefined}
       onOpenQuestionBank={() => {setLessonPractice(null);setScreen("questionBank");}}
       onOpenFlashcardsHome={() => setScreen("flashcardsHome")}
@@ -1773,7 +1815,7 @@ export default function Index() {
     />
   );
   };
-  return <DesktopShell enabled={profileBootstrapReady && minimumSplashElapsed && Boolean(profile) && screen !== "auth"} active={desktopDestination(screen)} focused={FOCUSED_DESKTOP_SCREENS.has(screen)} onNavigate={navigateDesktop}>
+  return <DesktopShell guards={guards} skillsEnabled={SKILLS_ENABLED} enabled={profileBootstrapReady && minimumSplashElapsed && Boolean(profile) && screen !== "auth"} active={desktopDestination(screen)} focused={FOCUSED_DESKTOP_SCREENS.has(screen)} onNavigate={navigateDesktop}>
     <React.Fragment key={desktopNavigationKey}>{renderScreen()}</React.Fragment>
   </DesktopShell>;
 }

@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import { Asset } from "expo-asset";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useMemo, useState } from "react";
@@ -105,6 +106,7 @@ export default function QuizScreen({
   const totalQuestions = historyCount + 1 + upcomingCount;
   const currentIndex = historyCount + 1;
   const isExamMode = trainingMode === "exam";
+  const requestExit=useExerciseExit(isExamMode && !completed,"Prøven er ikke afsluttet. Vil du forlade den uden at gemme svarene?");
   const isDailyTen = trainingMode === "daily-10";
   const detailKey = `${currentCard.id}:${currentIndex}`;
   const hasDetails = Boolean(currentCard.explanation || currentCard.rationale ||
@@ -160,7 +162,7 @@ export default function QuizScreen({
             ) : undefined
           }
           backLabel="Afslut træningen"
-          onBack={onHome}
+          onBack={()=>requestExit(onHome)}
           title={sessionTitle}
         />
 

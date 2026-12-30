@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { useUnloadWarning } from "../../ui/useExerciseExit";
 import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
   type ResolvedWeeklyBundle,
@@ -285,6 +286,7 @@ export function WeeklyMcqScreen({
 
   const handleBack = () => requestExit(onBack);
   useDesktopNavigationGuard(requestExit);
+  useUnloadWarning(activeRun);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;

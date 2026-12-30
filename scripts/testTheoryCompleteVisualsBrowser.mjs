@@ -37,9 +37,12 @@ export async function assertTheoryCompleteVisualsBrowser(browser, origin, engine
       for (const {subject,topic,step} of scenes.filter(entry=>standard || representative.has(entry.topic.id))) {
         const id=step.illustration.id;
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
-        const art=page.getByTestId("theory-art-"+id);
-        await art.waitFor();
-        await art.evaluate(el=>(el.tagName==="IMG"?el:el.querySelector("img")).decode());
+        try {
+          await page.getByTestId("learning-step").getByRole("heading",{name:step.title,exact:true}).waitFor();
+          await waitForLessonImage(page,id);
+        } catch (error) {
+          throw new Error(`${engine} ${viewport.width}×${viewport.height} ${subject.id}/${topic.id}/${step.id} "${step.title}", illustration ${id}: ${error.message}`,{cause:error});
+        }
         const m=await settledMetrics(page);
         assert.ok(m.horizontal<=1 && m.actionTop>=0 && m.actionBottom<=viewport.height+1, JSON.stringify({topic:topic.id,viewport,m}));
         if (standard) assert.ok(m.content<=m.client+2, JSON.stringify({topic:topic.id,viewport,m}));
@@ -58,4 +61,33 @@ export async function assertTheoryCompleteVisualsBrowser(browser, origin, engine
     } finally { await context.close(); }
   }
   console.log(`${engine} complete-coverage visuals passed: ${count} topic/viewport combinations and representative enlarged diagrams.`);
+}
+
+// The React Native wrapper can mount before its child image. WebKit may also
+// replace that child while resolving its source. Verify the currently mounted
+// image, never a separate probe that might succeed while the lesson is blank.
+export async function waitForLessonImage(page,id,timeout=10000) {
+  const deadline=Date.now()+timeout;
+  do {
+    const handle=await page.waitForFunction(id=>{
+      const art=document.querySelector('[data-testid="theory-art-'+CSS.escape(id)+'"]');
+      const img=art instanceof HTMLImageElement?art:art?.querySelector("img");
+      return img?.complete && img.currentSrc ? img : false;
+    },id,{timeout:Math.max(1,deadline-Date.now())});
+    try{
+      const decoded=await handle.evaluate(async img=>{
+        const url=img.currentSrc;
+        try{await img.decode();}
+        catch{
+          if(!img.isConnected || url!==img.currentSrc)return false;
+          throw new Error("Cannot decode "+url);
+        }
+        if(!img.isConnected || url!==img.currentSrc)return false;
+        if(!(img.naturalWidth>0 && img.naturalHeight>0))throw new Error("Empty image "+url);
+        return true;
+      });
+      if(decoded)return;
+    }finally{await handle.dispose();}
+  }while(Date.now()<deadline);
+  throw new Error("Unstable image "+id);
 }

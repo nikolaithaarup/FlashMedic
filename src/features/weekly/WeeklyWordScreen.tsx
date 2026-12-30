@@ -29,6 +29,7 @@ import {
   weeklyGameStyles as styles,
 } from "./WeeklyGameUI";
 
+import { useUnloadWarning } from "../../ui/useExerciseExit";
 import { useDesktopNavigationGuard } from "../../ui/DesktopShell";
 import {
   type ResolvedWeeklyBundle,
@@ -269,6 +270,7 @@ export function WeeklyWordScreen({
 
   const handleBack = () => requestExit(onBack);
   useDesktopNavigationGuard(requestExit);
+  useUnloadWarning(activeRun);
 
   useEffect(() => {
     if (Platform.OS !== "android") return;

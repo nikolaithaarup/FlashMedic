@@ -93,7 +93,7 @@ for (const [, id, answer] of localImages) {
   }
 }
 validateMediaKeys("interactive", ekgInteractiveAssessments.map(({ cardId, imageKey, steps }) => ({
-  id: cardId, imageKey, answer: ekgAssessmentStepOrder.map(key => steps[key].correctOptionId).join("|"),
+  id: cardId, imageKey: imageKey ?? cardId, answer: ekgAssessmentStepOrder.map(key => steps[key].correctOptionId).join("|"),
 })));
 
 const fixtureCards: Flashcard[] = [

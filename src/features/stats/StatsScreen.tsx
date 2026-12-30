@@ -17,6 +17,7 @@ import { getPersonalTotals } from "./statsSelectors";
 import { loadSyncedModuleProgress, type ModuleProgress, type TrainingModule } from "./moduleProgress";
 
 type Props = {
+  progressOwner?: string|null;
   moduleOwner?: string | null;
   headingFont: number;
   buttonFont: number;
@@ -33,8 +34,8 @@ function asStatsMap(value: unknown): StatsMap {
   return value as StatsMap;
 }
 
-export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics, footer, moduleOwner }: Props) {
-  const { personalStats, mistakes } = useStats();
+export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics, footer, moduleOwner, progressOwner }: Props) {
+  const { personalStats, mistakes } = useStats(progressOwner);
   const statsMap = useMemo(() => asStatsMap(personalStats), [personalStats]);
   const { totalSeen, totalCorrect, totalIncorrect, accuracy } = useMemo(
     () => getPersonalTotals(statsMap),
