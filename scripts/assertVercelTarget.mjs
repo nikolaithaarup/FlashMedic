@@ -1,3 +1,4 @@
+import review from "./skillsReview.cjs";
 import { existsSync } from "node:fs";
 const requiredTarget = process.env.FLASHMEDIC_REQUIRE_VERCEL_TARGET;
 if (process.env.VERCEL_ENV && (process.env.EXPO_PUBLIC_NARRATION_RUNTIME === "true" || process.env.EXPO_PUBLIC_NARRATION_RUNTIME_SHA256)) {
@@ -27,11 +28,14 @@ if (runtimeBase || runtimeSha || runtimePreview || thiaminApproved || cardiacCor
 
 // Preview media and its local files must never be published through this route.
 const publicMedia = process.env.EXPO_PUBLIC_NARRATION_PUBLIC_BASE;
-if (publicMedia && (process.env.VERCEL_ENV !== "production"
+const approvedRecordingReview = process.env.VERCEL_ENV === "preview"
+  && review.skillsReview(process.env) && publicMedia === review.releasedMedia
+  && process.env.EXPO_PUBLIC_THEORY_PREVIEW === "false";
+if (publicMedia && ((process.env.VERCEL_ENV !== "production" && !approvedRecordingReview)
   || process.env.EXPO_PUBLIC_THEORY_RELEASE !== "true"
   || process.env.EXPO_PUBLIC_NARRATION_BATCH === "true"
   || !/^https:\/\/[a-z0-9.-]+\/releases\/[a-z0-9-]+$/.test(publicMedia))) {
-  throw new Error("Public narration needs an explicit production release and versioned HTTPS media base.");
+  throw new Error("Public narration requires the release or its isolated review branch and versioned HTTPS media base.");
 }
 if (process.env.VERCEL_ENV === "production" && process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true") {
   throw new Error("Refusing public release of the protected narration pilot: the theory preview flag must remain off in production.");
