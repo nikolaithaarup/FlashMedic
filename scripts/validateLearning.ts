@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { bundledFlashcards } from "../src/data/bundledFlashcards";
+import { bundledFlashcards, mergeCatalogue } from "../src/data/bundledFlashcards";
 import {
   parseStoredMistakes,
   serializeMistakes,
@@ -190,3 +190,23 @@ const oldD1 = deviceCounters("device-1", { drug: { correct: 2, total: 3 } });
 if (!dominates(d1, oldD1) || dominates(oldD1, d1)) throw new Error("Module counter monotonicity failed");
 const aggregate = sumDeviceCounters([d1, d2, oldD1, d1]);
 if (aggregate.drug?.correct !== 7 || aggregate.drug.total !== 9 || aggregate.ekg?.total !== 2) throw new Error("Module device aggregation must be idempotent");
+
+const corrected = { ...cards[0], contentRevision: 3, answer: "Ny forklaring" };
+for (const contentRevision of [undefined, 1, 2, 3]) {
+  const stale = { ...cards[0], contentRevision };
+  assert.deepEqual(mergeCatalogue([corrected], [stale, cards[1]]), [corrected, cards[1]]);
+}
+const newer = { ...cards[0], contentRevision: 4 };
+assert.deepEqual(mergeCatalogue([corrected], [newer]), [newer]);
+assert.deepEqual(mergeCatalogue([corrected], [{ ...cards[0], reviewStatus: "retired" }]), []);
+assert.deepEqual(mergeCatalogue([corrected], [], [corrected.id]), []);
+assert.deepEqual(mergeCatalogue([{ ...corrected, reviewStatus: "retired" }], [newer]), []);
+const medicationDrafts = bundledFlashcards.filter((item) =>
+  item.subject === "Farmakologi" && item.reviewStatus === "draft");
+for (const item of medicationDrafts) {
+  assert.ok(item.references?.some((ref) => ref.url?.startsWith("https://")), item.id);
+  assert.ok(item.rationale && item.rationale !== item.answer, item.id);
+  assert.ok(item.prehospitalRelevance, item.id);
+}
+assert.equal(new Set(medicationDrafts.map((item) => item.rationale)).size, medicationDrafts.length);
+assert.equal(new Set(medicationDrafts.map((item) => item.prehospitalRelevance)).size, medicationDrafts.length);

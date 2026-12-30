@@ -54,3 +54,9 @@ Scope: `Backend/data/subjects/farmakologi.json` only.
 - Medication-safety principles: World Health Organization, *Medication Without Harm*.
 - EU/Danish additional-monitoring symbol: Lægemiddelstyrelsen.
 - Operational treatment, exact dose, contraindication and route decisions: not approved by these general references; these remain `draft` pending current product information and relevant Danish/regional instruction.
+
+## 2026-12-30 follow-up on the 22 draft IDs above
+
+Each now has at least one linked source, a distinct rationale, a prehospital learning point and a higher content revision. The references support the bounded conceptual claims on the cards. In particular, the Danish Patient Safety Authority material explains general medication checks. It does not specify ambulance staff permissions. Product descriptions and foreign clinical references are for mechanism and safety context only. No administration permission, patient dose or regional sequence is inferred.
+
+All 22 retain their original IDs and draft status pending the specialist and instruction checks listed above. They remain available for self-directed revision, clearly marked in the answer view, and are excluded from the oral exam. The source checks in `scripts/validateLearning.ts` test attribution and distinct explanations. They cannot establish clinical approval.

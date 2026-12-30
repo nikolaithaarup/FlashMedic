@@ -3,6 +3,13 @@ import type { WeeklyGameKind } from "../services/weeklyKeyResolution";
 import { parseWeeklyPack } from "../services/weeklyPackParsing";
 import { calendarGame, selectWeeklyGame, weeklyPackVersion } from "../services/weeklySelection";
 
+import calendarMcq2027 from "./calendarMcq2027.json";
+
+// Frozen output of calendarGame(key, "mcq").packVersion for each season key
+// at 0cea6746. Offline clients could start that edition without preparation.
+// Never replace these fingerprints when changing an explanation or reference.
+const originalMcqVersions: Readonly<Record<string, string>> = calendarMcq2027;
+
 type Game = { weekKey: string; game: WeeklyGameKind };
 type VersionedGame = Game & { packVersion: string };
 
@@ -48,6 +55,15 @@ export async function loadScorePack(
     // different pack is now published. Score exactly the edition they played.
     const calendar = await calendarGame(weekKey, game);
     if (calendar?.packVersion === packVersion) return calendar.pack;
+    // The full version includes editorial text. Reuse the server calendar
+    // only when *every* field used by recomputeWeeklyScore/getRawScoreLimit
+    // matches the original six rounds. Keep the requested version on the receipt.
+    if (game === "mcq" && originalMcqVersions[weekKey] === packVersion &&
+        calendar && "questions" in calendar.pack && calendar.pack.timeLimitSec === 30 &&
+        calendar.pack.questions.length === 6 && calendar.pack.questions.every(({ options }) =>
+          options.length === 4 && options.every((option, i) => !!option.isCorrect === (i === 0)))) {
+      return calendar.pack;
+    }
     const saved = (await ref.get()).data();
     if (saved) {
       const pack = parseWeeklyPack(game, JSON.parse(saved.pack), saved.contentKey);

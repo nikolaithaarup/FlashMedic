@@ -40,3 +40,28 @@ export const bundledFlashcards: Flashcard[] = validateFlashcardDocuments(
 );
 
 export const BUNDLED_FLASHCARD_COUNT = bundledFlashcards.length;
+
+/**
+ * A cached Firestore snapshot may predate a bundled correction. Only a higher
+ * explicit revision can supersede an existing answer. A withdrawal wins even
+ * for a minimal document without the question and answer required by validation.
+ * Suppressing a card here does not delete the learner's historical attempts.
+ */
+export function mergeCatalogue(
+  bundled: readonly Flashcard[],
+  remote: readonly Flashcard[],
+  retiredIds: readonly string[] = [],
+): Flashcard[] {
+  const active = new Map(bundled.map((card) => [card.id, card]));
+  const retired = new Set(retiredIds);
+  for (const card of remote) {
+    const current = active.get(card.id);
+    if (card.reviewStatus === "retired") retired.add(card.id);
+    if (!current || (current.reviewStatus !== "retired" &&
+        (card.contentRevision ?? 0) > (current.contentRevision ?? 0))) {
+      active.set(card.id, card);
+    }
+  }
+  return [...active.values()].filter((card) =>
+    card.reviewStatus !== "retired" && !retired.has(card.id));
+}
