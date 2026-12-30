@@ -111,7 +111,6 @@ export function EkgNarration({ id, title, steps, timeline, introduction, renderS
     {!opening || !covered ? <View style={s.body}>
       {error ? <Text style={s.text} accessibilityLiveRegion="polite">{error}</Text> : null}
       {!started ? <NarratedLessonStart section="EKG" title={title} objective={introduction}
-        resume="Oplæsningen kræver internet. Du kan altid øve uden lyd."
         audioReady={Boolean(timeline)}
         audioError={unavailable ? "Lyd er ikke tilgængelig lige nu." : undefined}
         onStart={withAudio => withAudio ? play() : close()} /> : !cue && !ended

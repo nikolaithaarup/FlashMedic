@@ -62,6 +62,7 @@ async function run(browser, width, height) {
   const go = async route => {
     await page.goto(origin + "/#/ekg/" + route);
     await el("lesson-start-menu").waitFor();
+    assert.equal(await el("lesson-start-menu").getByText(/kræver internet/i).count(),1);
   };
   try {
     await page.goto(origin);

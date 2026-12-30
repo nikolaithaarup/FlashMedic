@@ -1,3 +1,4 @@
+import { Feather } from "@expo/vector-icons";
 import { confirmReplacement, useExerciseExit } from "../../ui/useExerciseExit";
 import { questionLesson } from "../theory/learning/topicPractice";
 import { recoverPractice, savePractice } from "./practiceReceipt";
@@ -111,7 +112,14 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
     finally{lock.current=false;if(active.current)setBusy(false);}
   }
   function next(){if(!confirmed||lock.current)return;if(index===deck.length-1){setDone(true);return;}setIndex(index+1);setSelectedAnswer(null);setConfirmed(false);}
-  const source=(q:SessionQuestion)=><Pressable accessibilityRole="button" accessibilityLabel="Åbn faglig kilde" onPress={()=>{void Linking.openURL(q.reference).catch(()=>undefined);}} style={({pressed})=>[styles.textAction,pressed&&styles.textPressed]}><Text style={styles.sourceLink}>Faglig kilde ↗</Text></Pressable>;
+  const source=(q:SessionQuestion)=>(
+    <Pressable accessibilityRole="link" accessibilityLabel="Åbn faglig kilde"
+      onPress={()=>{void Linking.openURL(q.reference).catch(()=>undefined);}}
+      style={({pressed})=>[styles.textAction,styles.sourceRow,pressed&&styles.textPressed]}>
+      <Text style={styles.sourceLink}>Faglig kilde</Text>
+      <Feather name="external-link" size={14} color={ColorTokens.accent.focus} />
+    </Pressable>
+  );
   const support=(q:SessionQuestion)=>{
     const route=onOpenLesson&&questionLesson(q.id);
     return route?<SecondaryButton label={"Læs om "+route.title} onPress={()=>onOpenLesson?.(route)}/>:
@@ -210,6 +218,7 @@ question:{color:ColorTokens.text.primary,fontSize:22,lineHeight:29,fontWeight:Ty
 sessionFooter:{paddingTop:Spacing.sm,paddingBottom:Spacing.md,gap:Spacing.xs,backgroundColor:ColorTokens.background.bottom,borderTopWidth:Borders.hairline,borderTopColor:ColorTokens.border.divider},
 textAction:{minHeight:44,justifyContent:"center",alignSelf:"flex-start",paddingHorizontal:Spacing.xs},
 textPressed:{opacity:0.65},
+sourceRow:{flexDirection:"row",alignItems:"center",gap:Spacing.xs},
 sourceLink:{color:ColorTokens.accent.focus,fontSize:Typography.sizes.label,fontWeight:Typography.weights.medium},
 feedback:{borderLeftWidth:3,paddingLeft:Spacing.md,paddingVertical:Spacing.xs,gap:Spacing.xs},
 feedbackTitle:{fontSize:Typography.sizes.body,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.body},

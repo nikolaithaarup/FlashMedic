@@ -1,3 +1,4 @@
+import { assertFocusedFeedback } from "./testFocusedFeedback.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, stat, mkdir } from "node:fs/promises";
@@ -63,6 +64,7 @@ async function runWebKit() {
   const safariEngine = await webkit.launch({ headless: true });
   try {
     await assertGuardBrowser(safariEngine, origin);
+    await assertFocusedFeedback(safariEngine, origin);
     await assertProgressSettings(safariEngine, origin);
     await assertHomeRows(safariEngine, origin);
     await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
@@ -102,6 +104,7 @@ async function run() {
       return;
     }
     await assertGuardBrowser(browser, origin);
+    if(theoryEnabled) await assertFocusedFeedback(browser, origin);
     await assertProgressSettings(browser, origin);
     await assertProgressSettings(browser, origin, 1280);
     if(process.argv.includes("--quality")) return;
