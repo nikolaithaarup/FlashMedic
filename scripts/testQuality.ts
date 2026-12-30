@@ -1,5 +1,6 @@
 import { encounters, nextPhase, firstAction } from "../src/features/patientCases/encounters";
 import assert from "node:assert/strict";
+import { bundledFlashcards } from "../src/data/bundledFlashcards";
 import {questions} from "../src/features/questionBank/questions";
 import {makeSession} from "../src/features/questionBank/model";
 import {decodeSession,encodeSession,sessionKey} from "../src/features/questionBank/session";
@@ -51,3 +52,22 @@ for(const e of encounters){
  assert.equal(nextPhase(e,"check",1-e.repeat),"compare");
 }
 console.log(encounters.length,"review encounters and all decision paths verified.");
+
+// Keep meaningful explanations and source links on the provisional set.
+// These are editorial checks only and grant no change of review status.
+const allCards = new Map(bundledFlashcards.map(c => [c.id, c]));
+const draftReasons = new Set<string>();
+for (const card of bundledFlashcards.filter(c => c.reviewStatus === "draft")) {
+  const reason = card.rationale?.trim().toLocaleLowerCase("da").replace(/\s+/g," ");
+  assert.ok(reason && !draftReasons.has(reason), card.id);
+  draftReasons.add(reason);
+  assert.ok(card.references?.some(ref => ref.url && new URL(ref.url).protocol === "https:"), card.id);
+}
+assert.match(allCards.get("koerekort_lastbil_017")!.answer, /1,6 mm/);
+assert.match(allCards.get("koerekort_lastbil_007")!.answer, /1\. januar 2027.*4,20 m/);
+assert.match(allCards.get("koerekort_lastbil_047")!.answer, /10 m/);
+assert.match(allCards.get("udrykning_008")!.answer, /straks kan standse/);
+for (const card of bundledFlashcards.filter(c => c.topic === "Udrykningskørsel")) {
+  assert.ok(card.references?.some(r => r.url?.endsWith("/2024/588")), card.id);
+}
+console.log("Draft explanations, source links and 2027 road rules checked.",draftReasons.size);

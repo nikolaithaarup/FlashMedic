@@ -32,9 +32,19 @@ Denne udgave er til beskyttet afprøvning. Udgangspunktet er main ved `0cea6746`
 
 De seks [forløb med kilder](../src/features/patientCases/encounters.ts) ligger under **Patientcases → Patientforløb**. En handling styrer næste observation eller den faglige tilbagemelding. Tallene er konstrueret til undervisning. De forudsiger ikke et behandlingsresultat. De hidtidige cases og deres fysiologiøvelser er bevaret.
 
+## Kilder og afgrænsning
+
+Alle 543 kladdekort har en individuel begrundelse og mindst ét HTTPS-link. De henviser til 252 forskellige adresser. Linkkontrollen viser, at en reference er anført. Den dokumenterer ikke, at alle eksterne sider er tilgængelige, eller at der foreligger en klinisk godkendelse. Nogle myndighedskilder er gennemgået via deres indekserede tekst.
+
+- De 22 tidligere kildefattige [farmakologikort](FLASHCARD_MANUAL_REVIEW_FARMAKOLOGI.md) og de 104 resterende kladder i akutte tilstande har fået konkrete kilder. 11 af de 104 bygger alene på internationale kilder. Lokale kompetencer, visitation, lægemidler og værnemidler skal vurderes særskilt.
+- For EKG er en kilde om et mønster ikke en attest for det konkrete billede. [Billedkontrollen](FLASHCARD_MANUAL_REVIEW_EKG.md) beskriver den dobbelte optagelse og de åbne brugsrettigheder. De 32 interaktive billedøvelser giver ikke point for en foreløbig tolkning.
+- I kørekortsdelen er undervisningsplanen for [kategori C og D](https://www.fstyr.dk/publikationer/undervisningsplan-for-kategori-c-og-d), [færdselsloven](https://www.retsinformation.dk/eli/lta/2026/118), [udrykningsbekendtgørelsen](https://www.retsinformation.dk/eli/lta/2024/588) og [reglerne fra nytår](https://www.retsinformation.dk/eli/lta/2026/1168) adskilt fra eksempler til drøftelse med en kørelærer.
+- Den automatiske kontrol af alle 1.994 kort finder 368 signaler på 339 kort. De vedrører kategoriske formuleringer (206), doser eller grænser (59) og procedurer (103). Gennemgå påstandene med en fagansvarlig, også på de tidligere godkendte kort.
+- Mediekontrollen omfatter 435 statiske henvisninger til 361 filer i appen og alle 50 lydfiler i auskultation. Indtaling fra nettet kræver forbindelse, hvis optagelsen ikke allerede findes på enheden. Kun den frigivne mediesamling er aktiveret i forhåndsvisningen. Særskilt beskyttede optagelser afprøves i den isolerede test.
+
 ## Før eventuel frigivelse
 
-- Gennemgå [redaktionelle signaler pr. id](LEARNING_EDITORIAL_REVIEW.md). 148 af 231 oprindeligt markerede spørgsmål har fortsat mindst ét af de to sproglige signaler. 104 kladdekort mangler et direkte link, og 477 har en gentaget begrundelse. Et signal kræver læsning i sammenhæng.
+- Gennemgå [redaktionelle signaler pr. id](LEARNING_EDITORIAL_REVIEW.md). 148 af 231 oprindeligt markerede spørgsmål har fortsat mindst ét af de to sproglige signaler. Et signal kræver læsning i sammenhæng. De fem nye spørgsmål indgår ikke i før- og eftertallene.
 - Få særskilt klinisk vurdering af billedfacit, medicin, børne- og voksenalgoritmer, traume, cases og de lokale procedurer. De to elevark støtter emnevalget. U/NORD eller klinisk ansvarlig skal vurdere stationsform, facit og demonstration. Ingen automatisk godkendelse af en procedure følger af et internationalt læremiddel.
 - Afklar brugsvilkårene for LITFL-sporet før kommerciel anvendelse. Bevar kladdestatus for de 67 EKG-billedkort indtil faglig vurdering.
 - Ingen synkroniserede manuskripter eller lydfiler er ændret. Korrektion af den indtalte hjerteforklaring følger særskilt [PR 45](https://github.com/nikolaithaarup/FlashMedic/pull/45). [PR 46](https://github.com/nikolaithaarup/FlashMedic/pull/46) om rangliste og privatliv er også separat.
