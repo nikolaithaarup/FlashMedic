@@ -12,7 +12,7 @@ import {
 } from "../../../constants/theme";
 import { PrimaryButton } from "../../ui/primitives";
 import { describeSynapseAuthError, requestSynapseCode, verifySynapseCode } from "../../services/synapseAuth";
-import { synchronizeProgress } from "../../sync/progressSync";
+import { progressSync } from "../../sync/progressSync";
 
 type Props = {
   onAuthenticated: (result: { email: string; syncConfirmed: boolean }) => void | Promise<void>;
@@ -69,8 +69,8 @@ export function SynapseEmailLogin({ onAuthenticated }: Props) {
 
     let syncConfirmed = false;
     try {
-      await synchronizeProgress();
-      syncConfirmed = true;
+      await progressSync.synchronize();
+      syncConfirmed = progressSync.view().sync.status === "synced";
     } catch {
       // Authentication succeeded. The shared sync indicator owns retry/error state.
     }

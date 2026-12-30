@@ -129,8 +129,8 @@ try {
   appStorage.raw = JSON.stringify([anotherOwner, newer]);
   const incoming = backup([...both, api.createPendingWeeklyResult(input("a", "match"))]);
   const own = api.rebindProgressBackupUser(incoming, "b");
-  await api.restoreProgressBackup(own);
-  await api.restoreProgressBackup(own);
+  await api.restoreProgressBackup(own, { uid: "b", guest: false }, () => auth.currentUser.uid === "b");
+  await api.restoreProgressBackup(own, { uid: "b", guest: false }, () => auth.currentUser.uid === "b");
   assert.deepEqual(await api.loadPendingWeeklyResults(), [anotherOwner, newer, both[0]]);
   assert.throws(() => backup([{ ...both[0], score: -1 }]));
   assert.throws(() => backup([{ ...both[0], evidence: { ...evidence, game: "word" } }]));

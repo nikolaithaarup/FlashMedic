@@ -28,6 +28,7 @@ import {
   Typography,
 } from "../../../constants/theme";
 import {
+  Accordion,
   PrimaryButton,
   Screen,
   SecondaryButton,
@@ -41,18 +42,14 @@ import type { UserProfile } from "./useProfile";
 import { useStats } from "../stats/StatsContext";
 import { updatePendingWeeklyNickname } from "../../storage/weeklyPendingResults";
 import {
-  createProgressBackupImportIdentity,
+  type BackupOwner,
   createProgressBackup,
   parseProgressBackup,
-  rebindProgressBackupUser,
   restoreProgressBackup,
 } from "../../storage/progressTransfer";
 import { auth } from "../../firebase/firebase";
 import { signOutSynapseAccount } from "../../services/synapseAuth";
-import {
-  prepareImportedProgressForSync,
-  type ProgressSyncState,
-} from "../../sync/progressSync";
+import { type ProgressSyncState } from "../../sync/progressSync";
 import { SynapseEmailLogin } from "./SynapseEmailLogin";
 
 function makeRandomAnonName() {
@@ -87,7 +84,7 @@ function syncStatusMessage(state: ProgressSyncState) {
   if (state.status === "syncing") return "Opdaterer din fremgang…";
   if (state.status === "pending") return `${state.pendingCount} ændring${state.pendingCount === 1 ? "" : "er"} afventer.`;
   if (state.status === "offline") return "Fremgangen gemmes på enheden.";
-  if (state.status === "error") return "Fremgangen er gemt. Prøv igen senere.";
+  if (state.status === "error") return "Kontrollér forbindelsen, og prøv igen.";
   return "";
 }
 
@@ -122,11 +119,25 @@ export default function ProfileScreen({
   );
   const {
     resetPersonalStats,
+    progressOwner,
     progressSyncState,
     retryProgressSync,
-  } = useStats();
+  } = useStats(profile?.isAnonymous === false ? profile.userId : null);
 
-  const syncNeedsAttention = Boolean(signedInEmail);
+  const [details, setDetails] = useState(false);
+  const [transferBusy, setTransferBusy] = useState(false);
+  const [transferError, setTransferError] = useState("");
+  const session = useCallback(() => {
+    const user = auth.currentUser;
+    if (!profile || !profile.isAnonymous && !user) throw Error("Log ind på den rigtige konto først.");
+    const owner: BackupOwner = { uid: profile.userId ?? "local-guest", guest: profile.isAnonymous };
+    const current = () => auth.currentUser === user &&
+      (user ? user.uid === owner.uid && user.isAnonymous === owner.guest : owner.guest && !profile.userId)
+      && progressOwner === (owner.guest ? null : owner.uid);
+    return { owner, current };
+  }, [profile, progressOwner]);
+
+  const syncNeedsAttention = Boolean(signedInEmail && progressOwner && progressOwner === profile?.userId);
 
   useEffect(() => {
     setNickname(profile?.nickname ?? "");
@@ -184,7 +195,9 @@ export default function ProfileScreen({
       isAnonymous,
     };
     try {
+      if (auth.currentUser?.uid !== firebaseUid) return;
       await saveStoredProfile(toStore);
+      if (auth.currentUser?.uid !== firebaseUid) return;
       setProfile(updated);
       Alert.alert("Kaldenavn gemt", "Dit kaldenavn er opdateret.");
     } catch (error) {
@@ -194,7 +207,7 @@ export default function ProfileScreen({
         "Din eksisterende profil er bevaret. Prøv igen.",
       );
     }
-  }, [firebaseUid, nickname, onBack, profile, setProfile]);
+  }, [firebaseUid, nickname, profile, setProfile]);
 
   const resetLocalProfile = useCallback(() => {
     Alert.alert(
@@ -223,10 +236,13 @@ export default function ProfileScreen({
                 nickname: newNick,
                 isAnonymous,
               };
+              if (!firebaseUid || auth.currentUser?.uid !== firebaseUid) return;
               if (firebaseUid) {
                 await updatePendingWeeklyNickname(firebaseUid, newNick);
               }
+              if (auth.currentUser?.uid !== firebaseUid) return;
               await saveStoredProfile(toStore);
+              if (auth.currentUser?.uid !== firebaseUid) return;
               setProfile(next);
               setNickname(newNick);
               Alert.alert("Kaldenavn fjernet", `Du fortsætter som ${newNick}.`);
@@ -244,9 +260,13 @@ export default function ProfileScreen({
   }, [firebaseUid, profile, setProfile]);
 
   const exportProgress = useCallback(async () => {
+    setTransferError("");
+    setTransferBusy(true);
     try {
-      const backup = await createProgressBackup();
-      const json = JSON.stringify(backup, null, 2);
+      const { owner, current } = session();
+      const backup = await createProgressBackup(owner, current);
+      if (!current()) throw Error("Kontoen er skiftet.");
+      const json = JSON.stringify(backup);
       if (Platform.OS === "web") {
         const blob = new Blob([json], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -263,37 +283,42 @@ export default function ProfileScreen({
       });
     } catch (error) {
       console.warn("Failed to export FlashMedic progress", error);
-      Alert.alert("Backup mislykkedes", "Dine data er ikke blevet ændret. Prøv igen.");
+      setTransferError("Backup mislykkedes. Tjek din profil og pladsen på enheden.");
+    } finally {
+      setTransferBusy(false);
     }
-  }, []);
+  }, [session]);
 
   const importProgress = useCallback(async () => {
     if (Platform.OS !== "web") return;
+    setTransferError("");
     try {
+      const { owner, current } = session();
       const input = document.createElement("input");
       input.type = "file";
       input.accept = "application/json,.json";
       const file = await new Promise<File | null>((resolve) => {
+        input.oncancel = () => resolve(null);
         input.onchange = () => resolve(input.files?.[0] ?? null);
         input.click();
       });
       if (!file) return;
-      if (!firebaseUid) {
-        throw new Error("Firebase-profilen er ikke klar endnu. Prøv igen om et øjeblik.");
-      }
+      setTransferBusy(true);
+      if (file.size > 32 * 1024 * 1024) throw Error("Backupfilen er for stor.");
       const backup = parseProgressBackup(await file.text());
-      const rebound = rebindProgressBackupUser(backup, firebaseUid);
-      await restoreProgressBackup(rebound);
-      await prepareImportedProgressForSync(createProgressBackupImportIdentity(rebound));
-      window.location.reload();
+      if (backup.schemaVersion === 1 && !window.confirm(
+        "Den gamle backup kan kun gendanne ugentlige forsøg med dit konto-id. Ejeren af den øvrige fremgang kan ikke bekræftes. Fortsæt?",
+      )) return;
+      await restoreProgressBackup(backup, owner, current);
+      if (current()) window.location.reload();
     } catch (error) {
-      console.warn("Failed to import FlashMedic progress", error);
-      Alert.alert(
-        "Backup kunne ikke importeres",
-        error instanceof Error ? error.message : "Filen er ugyldig.",
-      );
+      const reason = error instanceof Error && /^(Backupfilen|Kontoen|Denne |Den gamle |Log ind )/.test(error.message)
+        ? error.message : "Kontrollér, at filen er en gyldig backup fra denne profil.";
+      setTransferError("Import mislykkedes. " + reason);
+    } finally {
+      setTransferBusy(false);
     }
-  }, [firebaseUid]);
+  }, [session]);
 
   return (
     <Screen backgroundVariant="quiet" width="wide" footer={footer} keyboardAware testID="flash-settings" contentContainerStyle={styles.content}>
@@ -319,7 +344,7 @@ export default function ProfileScreen({
               ) : (
                 <>
                   <Text style={styles.cardTitle}>Log ind med e-mail</Text>
-                  <Text style={styles.topicMeta}>Gem din fremgang, og fortsæt på andre enheder.</Text>
+                  <Text style={styles.topicMeta}>Fortsæt med dine flashcards på andre enheder. Gæstens fremgang bliver her.</Text>
                   <View style={styles.loginForm}>
                     <SynapseEmailLogin
                       onAuthenticated={({ email, syncConfirmed }) => {
@@ -340,7 +365,7 @@ export default function ProfileScreen({
                     progressSyncState.status === "error" && styles.statusDotError,
                   ]} />
                   <View style={styles.statusCopy}>
-                    <Text style={styles.syncTitle}>{syncStatusTitle(progressSyncState.status)}</Text>
+                    <Text style={styles.syncTitle}>Flashcards · {syncStatusTitle(progressSyncState.status)}</Text>
                     <Text style={styles.topicMeta}>{syncStatusMessage(progressSyncState)}</Text>
                   </View>
                   {progressSyncState.status === "error" || progressSyncState.status === "offline" ? (
@@ -392,10 +417,18 @@ export default function ProfileScreen({
           <View style={styles.section} testID="flash-settings-data">
             <Text style={styles.sectionLabel}>DATA & BACKUP</Text>
             <View style={styles.sectionBody}>
-              <Text style={styles.topicMeta}>Gem eller flyt din læringsfremgang.</Text>
+              <Text style={styles.topicMeta}>{profile?.isAnonymous
+                ? "Gæstens fremgang og backup hører til denne gæsteprofil på enheden."
+                : "En backup samler din fremgang og kan kun indlæses på samme konto."}</Text>
+              <Accordion title="Hvad bliver gemt?" expanded={details} onToggle={() => setDetails(value => !value)}>
+                {signedInEmail ? <Text style={styles.topicMeta}>Status under Konto gælder flashcards og deres fejlliste. Se status for øvelsesresultater i Statistik. Ugens spil sender kun færdige resultater til ranglisten.</Text> : null}
+                <Text style={styles.topicMeta}>Spørgsmålsbank, patientforløb, lytteøvelser og gemte pauser ligger på enheden. Teori, VGAS og lægemiddelregning gemmes lokalt, medmindre det enkelte forløb viser bekræftet synkronisering.</Text>
+                <Text style={styles.topicMeta}>Import bevarer igangværende forløb og eksisterende svar. Lyd følger ikke med. Lyd, som ikke er hentet på enheden, kræver internet.</Text>
+              </Accordion>
+              {!!transferError && <Text accessibilityLiveRegion="polite" style={styles.topicMeta}>{transferError}</Text>}
               <View style={styles.actions}>
-                <SecondaryButton label="Eksportér backup" onPress={exportProgress} style={styles.compactButton} />
-                {Platform.OS === "web" ? <SecondaryButton label="Importér backup" onPress={importProgress} style={styles.compactButton} /> : null}
+                <SecondaryButton label="Eksportér backup" disabled={transferBusy || authBusy} onPress={exportProgress} style={styles.compactButton} />
+                {Platform.OS === "web" ? <SecondaryButton label="Importér backup" disabled={transferBusy || authBusy} onPress={importProgress} style={styles.compactButton} /> : null}
               </View>
             </View>
           </View>
@@ -405,7 +438,7 @@ export default function ProfileScreen({
             <View style={styles.sectionBody}>
               {confirmReset ? (
                 <>
-                  <Text style={styles.inputLabel}>Nulstil din personlige svarstatistik?</Text>
+                  <Text style={styles.inputLabel}>Nulstil din statistik for flashcards?</Text>
                   <Text style={styles.topicMeta}>Dette kan ikke fortrydes. Dine øvrige indstillinger ændres ikke.</Text>
                   <View style={styles.actions}>
                     <SecondaryButton label="Bekræft nulstilling" onPress={()=>{resetPersonalStats();setConfirmReset(false);}} style={[styles.compactButton, styles.resetButton]} />
