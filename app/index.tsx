@@ -1671,7 +1671,7 @@ export default function Index() {
   }
 
   if (screen === "patientCases") {
-    return <PatientCasesScreen key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
+    return <PatientCasesScreen onLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
   }
 
   if (trainingOwner && (screen === "drugCalcHome" || screen === "drugCalcLearn" || screen === "drugCalcRound" ||

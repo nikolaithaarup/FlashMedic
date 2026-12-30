@@ -54,6 +54,14 @@ export async function assertGuardBrowser(browser, origin) {
     await back(page,true,/øvelse/);
     await id("flash-home-menu").waitFor();
     await button("Spørgsmålsbank").click();
+    await button(/Fortsæt runde/).waitFor();
+    const replace=page.waitForEvent("dialog").then(async dialog=>{
+      const message=dialog.message();
+      await dialog.dismiss();
+      return message;
+    });
+    await button(/Hurtig træning/).click();
+    assert.match(await replace,/erstatte runden/);
     await button(/Fortsæt runde/).click();
     assert.equal(await id("question-bank-prompt").innerText(),prompt);
     await button("Tjek svar").click();

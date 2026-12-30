@@ -1,4 +1,4 @@
-import { useExerciseExit } from "../../ui/useExerciseExit";
+import { confirmReplacement, useExerciseExit } from "../../ui/useExerciseExit";
 import { questionLesson } from "../theory/learning/topicPractice";
 import { decodeSession, encodeSession, sessionKey, type Session } from "./session";
 import React, { useEffect, useRef, useState } from "react";
@@ -66,13 +66,17 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
   const total=Object.values(progress).reduce((sum,p)=>sum+p.attempts,0);
   const correct=Object.values(progress).reduce((sum,p)=>sum+p.correct,0);
   const reset=()=>{forget();setDeck([]);setIndex(0);setAnswers([]);setSelectedAnswer(null);setConfirmed(false);setDone(false);setReviewIndex(null);setShowReview(false);setSaveError(false);};
+  function replacePaused(begin:()=>void){
+    if(paused)confirmReplacement("Vil du erstatte runden på pause? Allerede gemte svar bliver bevaret.",begin);
+    else begin();
+  }
   const start=(quick=false)=>{
     if(!ready||lock.current)return;
     const nextMode=quick||lessonFocus?"training":mode;
     const scoped=lessonFocus?questions.filter(q=>lessonFocus.questionIds.includes(q.id)):null;
     const list=makeSession(scoped??(quick?eligible([...categories],"Alle",nextMode,progress):pool),scoped?scoped.length:quick?10:count,nextMode,progress);
     if(!list.length)return;
-    reset();setDialog(null);setMode(nextMode);setDeck(list);
+    replacePaused(()=>{reset();setDialog(null);setMode(nextMode);setDeck(list);});
   };
   async function persist(items:Answer[]){
     const raw=await appStorage.updateItem(keyFor(owner),old=>JSON.stringify(applyAnswers(decodeProgress(old),items)));
@@ -151,11 +155,12 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
       <Text style={styles.heading}>{questions.length} faglige spørgsmål</Text>
       <Text style={styles.body}>{total?Math.round(100*correct/total)+" % korrekte":"Ingen besvarelser endnu"}</Text>
     </View>
+    {paused&&<Text style={styles.meta}>Den afbrudte runde ligger i denne fane.</Text>}
     {paused&&<SecondaryButton label={"Fortsæt runde · "+(paused.index+1)+" af "+paused.deck.length} onPress={()=>resume(paused)}/>}
-    {Object.values(progress).some(p=>!p.lastCorrect)&&<SecondaryButton label="Gentag seneste fejl" onPress={()=>{
+    {Object.values(progress).some(p=>!p.lastCorrect)&&<SecondaryButton label="Gentag seneste fejl" onPress={()=>replacePaused(()=>{
       const missed=eligible([...categories],"Alle","review",progress);
       reset();setMode("review");setDeck(makeSession(missed,10,"review",progress));
-    }}/>}
+    })}/>}
     <PrimaryButton label="Hurtig træning · 10 spørgsmål" onPress={()=>start(true)}/>
     <MenuGroup items={[
       {id:"setup",title:"Tilpas træning",onPress:()=>setDialog("setup")},

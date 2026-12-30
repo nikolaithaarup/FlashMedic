@@ -1,6 +1,8 @@
+import { relatedTheory } from "./relatedTheory";
+import type { LearningRoute } from "../theory/learning/catalogue";
 import { EncounterReview } from "../skills/entry";
 import { useDesktopShell } from "../../ui/DesktopShell";
-import { useExerciseExit } from "../../ui/useExerciseExit";
+import { confirmReplacement, useExerciseExit } from "../../ui/useExerciseExit";
 import {useCaseProgress} from './useCaseProgress';
 import {useCaseCheckpoint} from './useCaseCheckpoint';
 import {caseAttemptId,createCaseCheckpoint,restoreCaseCheckpoint} from './caseCheckpoint';
@@ -84,7 +86,7 @@ function Question({step,caseId,edition,onNext,last}:{step:Step;caseId:string;edi
 function Chip({label,onPress,selected=false,disabled=false,done=false}:{label:string;onPress:()=>void;selected?:boolean;disabled?:boolean;done?:boolean}){
  return <Pressable accessibilityRole="button" accessibilityState={{selected,disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.selected,disabled&&s.disabled,pressed&&s.pressed]}><Text style={[s.chipText,selected&&s.activeText]}>{label}</Text>{done&&<Feather name="check" color={C.semantic.success} size={14}/>}</Pressable>;
 }
-export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack:()=>void;userId?:string|null;onResult?:(correct:number,total:number)=>void}){
+export default function PatientCasesScreen({onBack,userId=null,onResult,onLesson}:{onLesson?:(route:LearningRoute)=>void;onBack:()=>void;userId?:string|null;onResult?:(correct:number,total:number)=>void}){
  const [encounter,setEncounter]=useState(false);
  const owner=userId??'local-guest';
  const {progress,status,saveError,complete}=useCaseProgress(owner);
@@ -112,13 +114,20 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
  const filteredPool=levelPool.filter(c=>(category==='Alle'||c.category===category)&&(subject==='Alle'||c.subjects.some(t=>t===subject))&&(!query.trim()||`${c.title} ${c.category} ${c.subjects.join(' ')}`.toLocaleLowerCase('da-DK').includes(query.trim().toLocaleLowerCase('da-DK'))));
  const pool=casePool(filteredPool,progress,month,progressFilter);
 
- const start=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId();const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[],attemptId.current));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
+ const begin=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId();const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[],attemptId.current));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
+ const start=(c:PatientCase,keepEdition=false)=>{
+  if(!selected&&checkpoint.value){
+   confirmReplacement("Vil du erstatte den gemte case med et nyt forsøg? Tidligere resultater bliver bevaret.",()=>begin(c,keepEdition));
+  }else begin(c,keepEdition);
+ };
  const recovered=checkpoint.value?restoreCaseCheckpoint(checkpoint.value,patientCases):null;
  const resume=()=>{if(!recovered||status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId(checkpoint.value!);setDifficulty(recovered.case.difficulty);setSelected(recovered.case);setPrevious(recovered.case.id);setIndex(recovered.results.length);setResults(recovered.results);setShowContext(false);setShowReview(false);setOnlyMissed(true);setAttempt(a=>a+1);};
  const {requestNavigation}=useDesktopShell();
  const back=()=>{setOpenMonitor(null);if(selected){setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
  React.useEffect(()=>{setVisibleCount(12);},[category,difficulty,subject,query,progressFilter]);
  const done=!!selected&&index>=selected.steps.length;
+ const revision=done&&selected?relatedTheory(selected):null;
+ const route=revision?.route;
  const revealed=selected?.steps.slice(0,index+1).filter(step=>step.update)??[];
  const vitals=selected?currentVitals(selected,index):{};
  const otherObservations=otherCaseObservations(vitals);
@@ -174,9 +183,10 @@ export default function PatientCasesScreen({onBack,userId=null,onResult}:{onBack
   {!pool.length&&<Text style={s.meta}>Ingen cases matcher filtrene.</Text>}
   <Text style={s.educationNote}>Fiktive undervisningscases. Ikke fagligt godkendte kliniske instrukser.</Text>
  </View>:done?<View style={s.stack}>
-  <Text style={s.accent}>CASE AFSLUTTET</Text><Text style={s.title}>{selected.title}</Text><Text style={s.score}>{results.filter(Boolean).length} / {selected.steps.length}</Text><Text style={s.meta}>Korrekte svar</Text>{(saveError||status==='unavailable')&&<Text style={s.meta}>Fremgang kunne ikke gemmes på enheden.</Text>}<Text style={s.question}>Husk</Text><Text style={s.body}>{selected.takeaway}</Text>
+  <Text style={s.accent}>CASE AFSLUTTET</Text><Text style={s.title}>{selected.title}</Text><Text style={s.score}>{results.filter(Boolean).length} / {selected.steps.length}</Text><Text style={s.meta}>Øvelsessvar i en fiktiv case · afventer faglig gennemgang</Text>{(saveError||status==='unavailable')&&<Text style={s.meta}>Fremgang kunne ikke gemmes på enheden.</Text>}<Text style={s.question}>Husk</Text><Text style={s.body}>{selected.takeaway}</Text>
+  {onLesson&&route&&results.some(r=>!r)&&<Button label={"Beslægtet teori · "+route.title} onPress={()=>onLesson(route)}/>}
   <Button label={showReview?"Skjul gennemgang":results.some(r=>!r)?`Gennemgå fejl (${results.filter(r=>!r).length})`:"Gennemgang"} onPress={()=>{setOnlyMissed(results.some(r=>!r));setShowReview(v=>!v);}}/>{showReview&&<><Text style={s.accent}>LÆRINGSMÅL</Text>{selected.objectives.map(objective=><Text key={objective} style={s.body}>• {objective}</Text>)}<View style={s.summaryRow}><Text style={s.accent}>GENNEMGANG</Text>{results.some(r=>!r)&&<Chip label={onlyMissed?"Vis alle":"Kun fejl"} onPress={()=>setOnlyMissed(v=>!v)}/>}</View>{selected.steps.map((step,i)=>onlyMissed&&results[i]?null:<View key={step.id} style={s.review}><Text style={{color:results[i]?C.semantic.success:C.semantic.warning,fontWeight:'700'}}>{results[i]?'✓ Korrekt':'✕ Forkert'}</Text><Text style={s.question}>{step.prompt}</Text><Text style={s.body}>{correctText(step)}</Text><Text style={s.meta}>{step.explanation}</Text></View>)}
-  {curriculumMap[selected.id]&&<><Text style={s.accent}>LUP · EMNETILKNYTNING</Text><Text style={s.meta}>U/NORD, august 2024 · {curriculumMap[selected.id].topic}, s. {curriculumMap[selected.id].page}. </Text></>}<Text style={s.accent}>KILDER OG LÆSEFORSLAG</Text>{selected.sources.map(source=><Pressable key={source.url} accessibilityRole="link" onPress={()=>{void Linking.openURL(source.url).catch(()=>{});}}><Text style={s.link}>{source.title} ↗</Text></Pressable>)}
+  {curriculumMap[selected.id]&&<><Text style={s.accent}>LUP · EMNETILKNYTNING</Text><Text style={s.meta}>U/NORD, august 2024 · {curriculumMap[selected.id].topic}, s. {curriculumMap[selected.id].page}. </Text></>}<Text style={s.accent}>FAGLIG BAGGRUND</Text><Text style={s.meta}>Kilderne uddyber emnet. Målinger og forløb er konstrueret til øvelsen.</Text>{(revision?.reading??selected.sources).map(source=><Pressable key={source.url} accessibilityRole="link" onPress={()=>{void Linking.openURL(source.url).catch(()=>{});}}><Text style={s.link}>{source.title} ↗</Text></Pressable>)}
   </>}<Button primary label="Næste tilfældige case" onPress={()=>{const c=pickCase(pool,selected.id);if(c)start(c);}} disabled={!pool.length}/><Button label="Prøv igen" onPress={()=>start(selected,true)}/><Button label="Alle cases" onPress={back}/>
  </View>:<View style={s.stack}>
   <View style={s.progressLabel}><Text style={[s.accent,s.grow]}>{selected.category.toUpperCase()}</Text><Text style={s.meta}>{index+1} / {selected.steps.length}</Text></View><View accessibilityRole="progressbar" accessibilityValue={{min:0,max:selected.steps.length,now:index+1}} style={s.track}><View style={[s.fill,{width:`${(index+1)/selected.steps.length*100}%`}]}/></View>

@@ -11,6 +11,16 @@ export function useUnloadWarning(enabled:boolean) {
   },[enabled]);
 }
 
+export function confirmReplacement(message:string,proceed:()=>void){
+  if(Platform.OS==="web"){
+    if(window.confirm(message))proceed();
+    return;
+  }
+  Alert.alert("Erstat gemt øvelse?",message,[
+    {text:"Behold",style:"cancel"},{text:"Erstat",style:"destructive",onPress:proceed}
+  ]);
+}
+
 // Completed answers are already durable. Only prompt for work at risk.
 export function useExerciseExit(dirty:boolean, message="Dit aktuelle svar er ikke gemt. Vil du forlade øvelsen?"){
   useUnloadWarning(dirty);
