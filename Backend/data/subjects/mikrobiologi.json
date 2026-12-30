@@ -1162,8 +1162,8 @@
     "id": "mikro_svamp_020",
     "subject": "Mikrobiologi",
     "topic": "Svampe og parasitter",
-    "question": "Hvad er den vigtigste præhospitale rolle ved mistanke om parasit- eller svampeinfektion?",
-    "answer": "Identificere sværhedsgrad, vurdere ABC, behandle symptomer (væske, ilt) og sikre hurtig transport.",
+    "question": "Hvad prioriteres præhospitalt ved mistanke om en alvorlig parasit- eller svampeinfektion?",
+    "answer": "Vurdér ABCDE og sygdomsgrad. Afklar rejser og immunsvækkelse. Mulig malaria med feber eller tegn på alvorlig infektion kræver akut vurdering. Støtte, varsling og transport følger tilstand og instruks.",
     "difficulty": "easy",
     "tags": [
       "ambulance",
@@ -1173,20 +1173,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.svampe-og-parasitter.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Feber efter ophold i et malariaområde kan kræve akut malariaudredning. Hos en immunsvækket patient kan en invasiv svampeinfektion ligne anden sepsis. De to muligheder kræver forskellig diagnostik på hospitalet.",
+    "prehospitalRelevance": "Spørg om rejsemål, hjemkomstdato og immundæmpende behandling. Formidl oplysningerne sammen med aktuelle vitalparametre og udviklingen undervejs.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
-        "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "title": "Malaria · feber efter rejse og akut udredning",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/importsygdomme/malaria/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Systemiske svampeinfektioner · risikofaktorer og tegn",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/svampeinfektioner/systemiske-svampeinfektioner/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE Approach · revurdering, respiration og kredsløb",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_sepsis_001",
@@ -1697,8 +1708,8 @@
     "id": "mikro_sepsis_018",
     "subject": "Mikrobiologi",
     "topic": "Sepsis og immunrespons",
-    "question": "Hvorfor hjælper væske intravenøst ofte kun midlertidigt ved septisk shock?",
-    "answer": "Væske kan kortvarigt øge cirkulerende volumen, men ved vedvarende vasodilatation eller hjertedysfunktion er effekten begrænset. Kapillærlækage er én mekanisme, og gentagne bolus kræver revurdering.",
+    "question": "Hvorfor kan effekten af intravenøs væske ved septisk shock være kortvarig?",
+    "answer": "Ved septisk shock kan karudvidelse, væskeudsivning fra kapillærer og påvirket hjertefunktion bestå, selv om væske kortvarigt bedrer kredsløbet. Yderligere væske kræver revurdering efter instruks.",
     "difficulty": "hard",
     "tags": [
       "væske",
@@ -1708,20 +1719,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.sepsis-og-immunrespons.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Væske kan øge hjertets fyldning og slagvolumen, hvis hjertet reagerer på den ekstra fyldning. Ved fortsat karudvidelse eller svækket pumpefunktion kan blodtrykket falde igen, og mere væske kan give overbelastning.",
+    "prehospitalRelevance": "Sammenlign blodtryk, perifer perfusion, bevidsthed og respiration før og efter et eventuelt væsketiltag. Videregiv også, hvor længe en bedring holdt.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
-        "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis and Septic Shock · patofysiologi",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/critical-care-medicine/sepsis-and-septic-shock/sepsis-and-septic-shock",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Voksne med sepsis og septisk shock · kredsløbsstøtte og væskerespons (2026)",
+        "publisher": "Surviving Sepsis Campaign",
+        "url": "https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_sepsis_019",
@@ -1758,7 +1774,7 @@
     "subject": "Mikrobiologi",
     "topic": "Sepsis og immunrespons",
     "question": "Hvad er paramedicinerens primære rolle ved mistanke om sepsis?",
-    "answer": "Identificere infektion med mulig organpåvirkning, behandle konkrete ABC-problemer, følge trends, varsle og transportere efter gældende instruks. IV-adgang, væske og ilt er ikke automatisk nødvendige hos alle.",
+    "answer": "Genkend mulig infektion med organpåvirkning. Håndtér konkrete ABC-problemer, revurdér og sørg for varsling og transport efter instruks. Væske og ilt kræver individuel vurdering.",
     "difficulty": "easy",
     "tags": [
       "ambulance",
@@ -1768,20 +1784,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.sepsis-og-immunrespons.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "En patient med mulig lungebetændelse, der bliver konfus og mere forpustet, kan have begyndende organsvigt. Ændringerne kan være afgørende, selv om mikroorganismen endnu er ukendt.",
+    "prehospitalRelevance": "Varsl om mistænkt sepsis med muligt infektionsfokus, ændring fra vanlig tilstand og målte værdier over tid. Angiv også, hvordan patienten reagerede på støtte.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
-        "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis · tegn på organpåvirkning og henvisning",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Voksne med sepsis og septisk shock · kredsløbsstøtte og væskerespons (2026)",
+        "publisher": "Surviving Sepsis Campaign",
+        "url": "https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_001",
@@ -1997,8 +2018,8 @@
     "id": "mikro_smitte_008",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvad er vigtige værnemidler ved håndtering af Norovirus?",
-    "answer": "Værnemidler, håndhygiejne og rengøring vælges efter SSI's og den lokale risikovurdering. Sæbe og vand er vigtigt ved synligt snavs og kan være relevant ved norovirus, mens dokumenteret virucid effekt af produkt og korrekt metode afgør desinfektion.",
+    "question": "Hvilke værnemidler og hvilken håndhygiejne er relevante ved mistanke om norovirus?",
+    "answer": "Brug handsker og engangsovertrækskittel ved kontakt og tillige maske og øjenbeskyttelse ved risiko for stænk fra fx opkast. Efter kontakt udføres håndvask, grundig tørring og hånddesinfektion efter gældende hygiejneinstruks.",
     "difficulty": "medium",
     "tags": [
       "norovirus",
@@ -2008,27 +2029,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Opkast kan sprede norovirus til hænder, ansigt og flader i et stort område. Virus tåler alkohol relativt godt, så hånddesinfektion alene kan efterlade smitsomt materiale.",
+    "prehospitalRelevance": "Ved oprydning efter opkast skal også nærliggende berøringspunkter som håndtag og betjeningsknapper indgå i vurderingen. Følg ambulancens lokale rengøringsprocedure.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR om præhospital infektionshygiejne · håndhygiejne",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=11",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · supplerende forholdsregler, tabel 2",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=29",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR 1.1 (2026) · Norovirus, tabel 9",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=87",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_009",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvorfor kan man ikke stole på håndsprit ved Clostridium difficile?",
-    "answer": "C. difficile danner sporer, som er mindre følsomme for alkohol. Håndvask ved relevant eksponering og sporicid rengøring/desinfektion anvendes efter gældende infektionshygiejnisk instruks.",
+    "question": "Hvorfor er håndsprit alene utilstrækkelig ved mistanke om Clostridioides difficile?",
+    "answer": "Clostridioides difficile danner sporer, som alkohol ikke dræber pålideligt. Efter relevant kontakt udføres håndvask, grundig tørring og hånddesinfektion. Rengøring og eventuel sporedræbende desinfektion af flader følger lokal instruks.",
     "difficulty": "hard",
     "tags": [
       "sporer",
@@ -2038,27 +2070,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Sporer fra C. difficile kan overleve alkohol og føres videre fra hænder til fx båregreb. Ved håndvask løsnes og skylles sporer væk. Den efterfølgende hånddesinfektion har effekt på andre mikroorganismer.",
+    "prehospitalRelevance": "Skeln mellem hygiejne på huden og behandling af udstyr. Et middel med sporedræbende effekt til flader er ikke håndsprit.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR om præhospital infektionshygiejne · håndhygiejne",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=11",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR 1.1 (2026) · Clostridioides difficile",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=86",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om desinfektion · kontakttid ved overfladedesinfektion",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-desinfektion-udgave-22-final-ny.pdf#page=17",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_010",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvordan kan ambulancepersonale bryde smitteveje effektivt?",
-    "answer": "Håndhygiejne, værnemidler, rengøring af udstyr og korrekt patientisolering.",
+    "question": "Hvordan kan ambulancepersonale forebygge kontaktsmitte mellem opgaver?",
+    "answer": "Afbryd smittevejen med håndhygiejne, korrekt brug og skift af værnemidler samt rengøring af kontaktflader og udstyr. Adskil rene og urene opgaver.",
     "difficulty": "medium",
     "tags": [
       "smitteforebyggelse"
@@ -2067,27 +2110,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Et par handsker kan beskytte hænderne og alligevel overføre mikroorganismer fra patienten til en radio eller en ren udstyrstaske. Skift mellem urene og rene opgaver er derfor et kritisk punkt.",
+    "prehospitalRelevance": "Aftal, hvem der håndterer rent udstyr. Tag brugte handsker af, udfør håndhygiejne og rengør flergangsudstyr efter gældende procedure.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR om præhospital infektionshygiejne · håndhygiejne",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=11",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · værnemidler",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=16",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · rengøring af materiel",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=20",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_011",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvad betyder 'airborne precautions'?",
-    "answer": "Supplerende forholdsregler mod smitte gennem luft vælges efter risikovurdering og kan omfatte egnet åndedrætsværn, ventilation og begrænsning af eksponering. 'FFP3 og isolation' er ikke en universel præhospital opskrift.",
+    "question": "Hvad betyder det engelske udtryk “airborne precautions”?",
+    "answer": "Det er supplerende forholdsregler mod smitte via indånding af luftbårne partikler. De kan omfatte egnet åndedrætsværn, luftskifte og færre eksponerede personer efter konkret risikovurdering.",
     "difficulty": "hard",
     "tags": [
       "FFP3",
@@ -2097,27 +2151,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Små smitteførende partikler kan blive i luften og ophobes i et lille, dårligt ventileret rum. Eksponeringen påvirkes af tid, luftskifte og hvor tæt man arbejder ved patientens luftveje.",
+    "prehospitalRelevance": "Afklar den konkrete smitterisiko og den lokale transportprocedure før tæt kontakt, når situationen tillader det. Planlæg også, hvem der behøver at være i kabinen.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR 1.1 (2026) · masker og åndedrætsværn",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=31",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Virale luftvejsinfektioner · smitte gennem luft og ventilation",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/smitte-gennem-luft/virale_luftvejsinfektioner.pdf#page=5",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR 1.1 (2026) · transport ved smitsom sygdom",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=65",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_012",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
     "question": "Hvordan begrænses smitte før og under præhospital transport?",
-    "answer": "Med kildekontrol, håndhygiejne, relevante værnemidler, ventilation, planlagt patientplacering og information til modtagested efter gældende national og lokal instruks. Hospitalets isolationsbegreb bruges ikke ukritisk i primærsektoren.",
+    "answer": "Vurdér smittevejen, begræns spredning fra kilden og brug relevant håndhygiejne, værnemidler og ventilation. Koordinér transport og modtagelse efter lokale retningslinjer.",
     "difficulty": "medium",
     "tags": [
       "isolation",
@@ -2127,20 +2192,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Kildekontrol begrænser den mængde smitstof, der forlader patienten. Ventilation kan mindske koncentrationen i luften, men fjerner ikke forurening på hænder eller udstyr.",
+    "prehospitalRelevance": "Overvej fx at dække et væskende sår og planlægge modtagelsen. Følg lokale procedurer for patientplacering, værnemidler og udluftning i ambulancen.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR 1.1 (2026) · transport ved smitsom sygdom",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=65",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Virale luftvejsinfektioner · smitte gennem luft og ventilation",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/smitte-gennem-luft/virale_luftvejsinfektioner.pdf#page=5",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · supplerende forholdsregler, tabel 2",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=29",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_013",
@@ -2205,7 +2281,7 @@
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
     "question": "Hvordan rengøres og desinficeres ambulanceflader efter smitterisiko?",
-    "answer": "Efter materiale, synlig forurening, mikroorganisme og produktets dokumenterede virkningsspektrum og kontakttid. Alkohol er ikke korrekt til alle organismer eller forurenede flader.",
+    "answer": "Fjern forurening og rengør efter lokal procedure. Ved behov for desinfektion vælges et egnet middel med dokumenteret effekt på den relevante mikroorganisme. Overhold anvendelsesmetode og kontakttid.",
     "difficulty": "easy",
     "tags": [
       "ambulance",
@@ -2215,27 +2291,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Organisk materiale som blod kan mindske effekten af visse desinfektionsmidler. Selv et middel med det rette virkningsspektrum kan svigte, hvis det ikke får den nødvendige kontakttid.",
+    "prehospitalRelevance": "Tænk både på synligt spild og hyppigt berørte flader som båresider og monitorens knapper. Kontrollér produktets brugsanvisning og udstyrets materialekrav.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR om præhospital infektionshygiejne · rengøring af materiel",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=20",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om desinfektion · kontakttid ved overfladedesinfektion",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-desinfektion-udgave-22-final-ny.pdf#page=17",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_016",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvad skal man især være opmærksom på ved MRSA i ambulancen?",
-    "answer": "Undgå spredning via udstyr, uniform og hudkontakt; anvend handsker og kittel.",
+    "question": "Hvilke forholdsregler er særligt relevante ved ambulancetransport af en patient med MRSA?",
+    "answer": "Forebyg kontaktsmitte med håndhygiejne og rene arbejdsgange. SST angiver engangshandsker og engangsovertrækskittel ved forflytning eller behandling. Ved almindelig bæretransport er overtrækskittel ifølge SST ikke nødvendig.",
     "difficulty": "medium",
     "tags": [
       "MRSA",
@@ -2245,27 +2326,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "MRSA kan overføres fra hud eller sår via hænder, uniform og udstyr. Tæt kontakt under behandling giver en anden risiko for forurening af uniformen end almindelig bæretransport.",
+    "prehospitalRelevance": "Afklar om opgaven omfatter tæt forflytning eller behandling. Følg den lokale procedure for afdækning af sår, håndhygiejne og rengøring af udstyr.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "Forebyggelse af spredning af MRSA · afsnit 11.8 om transport",
+        "publisher": "Sundhedsstyrelsen",
+        "url": "https://www.sst.dk/media/l4zb1xb5/vejledning-om-forebyggelse-af-spredning-af-mrsa-3-d-udgave.pdf#page=42",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · supplerende forholdsregler, tabel 2",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=29",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_017",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
     "question": "Hvornår anvendes medicinsk maske eller åndedrætsværn?",
-    "answer": "Efter eksponeringstype og konkret infektionshygiejnisk risikovurdering. Patientens kildekontrol, nærkontakt, ventilation og aerosolgenererende procedure indgår; diagnoseetiketten alene afgør det ikke.",
+    "answer": "Vælg efter smittevej, arbejdsopgave, afstand, ventilation og risiko for stænk eller aerosoler. Den konkrete brug af medicinsk maske eller åndedrætsværn følger SSI’s anbefalinger og lokal instruks.",
     "difficulty": "easy",
     "tags": [
       "maske",
@@ -2275,27 +2361,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "En medicinsk maske på patienten kan begrænse spredning fra mund og næse. Et tætsluttende åndedrætsværn på behandleren skal mindske indånding af smitteførende partikler. Placering og formål er derfor afgørende.",
+    "prehospitalRelevance": "Skeln mellem behov for kildekontrol hos patienten, beskyttelse mod stænk i ansigtet og beskyttelse af behandlerens luftveje. Vurdér også behov for øjenbeskyttelse.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR 1.1 (2026) · masker og åndedrætsværn",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=31",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Virale luftvejsinfektioner · smitte gennem luft og ventilation",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/smitte-gennem-luft/virale_luftvejsinfektioner.pdf#page=5",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · værnemidler",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=16",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_018",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvordan vælges FFP2/FFP3 frem for medicinsk maske?",
-    "answer": "Efter SSI's og lokal instruks for luftbåren risiko, procedure, pasform og eksponeringsniveau. Åndedrætsværn skal være korrekt tilpasset og bruges sammen med øvrige relevante forholdsregler.",
+    "question": "Hvad afgør valg og beskyttelse ved filtrerende åndedrætsværn som FFP2 og FFP3?",
+    "answer": "Når risikovurderingen kræver åndedrætsværn, afgør gældende instruks, hvilken type der anvendes. SSI beskriver især FFP3 i dansk sundhedsvæsen. Korrekt pasform og tæthed er nødvendige for beskyttelsen.",
     "difficulty": "hard",
     "tags": [
       "FFP3",
@@ -2305,20 +2402,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "Ved utæthed langs næse eller kinder kan indåndingsluften løbe uden om filteret. Selv et effektivt filter beskytter derfor dårligere ved forkert tilpasning. Skæg langs maskens kant kan hindre tæt kontakt.",
+    "prehospitalRelevance": "Brug en model, der passer til ansigtet. Kontrollér tilpasning efter producentens anvisning, og følg lokal procedure, hvis masken ikke slutter tæt.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR 1.1 (2026) · masker og åndedrætsværn",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=31",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR om præhospital infektionshygiejne · værnemidler",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=16",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_smitte_019",
@@ -2354,8 +2456,8 @@
     "id": "mikro_smitte_020",
     "subject": "Mikrobiologi",
     "topic": "Smitteveje og isolation",
-    "question": "Hvad er paramedicinerens vigtigste handling ved potentielt smitsom patient?",
-    "answer": "Beskyt dig selv, begræns smitte, identificer alarmsymptomer og informer modtagende afdeling.",
+    "question": "Hvordan prioriterer man ved en akut syg patient med mulig smitterisiko?",
+    "answer": "Beskyt patient og personale, begræns spredning og prioritér samtidig akutte ABCDE-problemer. Giv relevante oplysninger til modtagestedet efter gældende instruks.",
     "difficulty": "easy",
     "tags": [
       "beredskab",
@@ -2365,20 +2467,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.mikrobiologi.smitteveje-og-isolation.grundlag",
-    "rationale": "Mikroorganisme, værtsrespons og smittevej skal holdes adskilt; kliniske fund kan sjældent identificere agens alene.",
-    "prehospitalRelevance": "Præhospitalt prioriteres sygdomsgrad, infektionshygiejnisk risikovurdering, konkrete ABC-problemer og korrekt information til modtagested.",
+    "rationale": "En patient med mulig smitsom sygdom kan samtidig have truet luftvej eller kredsløb. Tidlig information om den konkrete eksponering hjælper modtagestedet med at forberede sikker modtagelse, mens den akutte vurdering fortsætter.",
+    "prehospitalRelevance": "Ved overlevering beskrives relevante symptomer, fx hoste eller opkast, anvendte forholdsregler og udvikling i ABCDE. Skeln tydeligt mellem mistanke og bekræftet diagnose.",
     "references": [
       {
-        "title": "Nationale Infektionshygiejniske Retningslinjer",
+        "title": "NIR om præhospital infektionshygiejne · supplerende forholdsregler, tabel 2",
         "publisher": "Statens Serum Institut",
-        "editionOrDate": "Senest redigeret 29. juni 2026",
-        "url": "https://hygiejne.ssi.dk/retningslinjer/nir",
-        "accessedAt": "2026-07-13"
+        "url": "https://hygiejne.ssi.dk/NIRpraehospital#page=29",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "NIR 1.1 (2026) · transport ved smitsom sygdom",
+        "publisher": "Statens Serum Institut",
+        "url": "https://hygiejne.ssi.dk/-/media/arkiv/subsites/infektionshygiejne/retningslinjer/nir/nir-for-generelle-og-supplerende-forholdsregler-herunder-hndhygiejne_1-1_2026final.pdf#page=65",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE Approach · revurdering, respiration og kredsløb",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "mikro_virus_001",
