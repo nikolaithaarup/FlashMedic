@@ -46,13 +46,14 @@ export function LessonAudio(props: LessonAudioProps) {
   return url ? <AudioControls {...props} reviewedTimeline={reviewedTimeline} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
-function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visualTargets, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
+function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visualTargets, currentStepId, onRead, onHighlight, onEnded, onCaption, onCaptionVisibility, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);
   const [requested, setRequested] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [clock, setClock] = useState({ time: 0, duration: 0 });
   const [captions, setCaptions] = useState(false);
+  useEffect(() => { onCaptionVisibility?.(captions); }, [captions, onCaptionVisibility]);
   const [panel, setPanel] = useState<"seek" | "settings" | null>(null);
   const [rateIndex, setRateIndex] = useState(1);
   const rate = playbackRates[rateIndex];

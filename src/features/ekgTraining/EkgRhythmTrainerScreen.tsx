@@ -29,6 +29,7 @@ function RhythmPicture({ example, step, compact, short, narrated = false }: { ex
   const [detailChoice, setDetailChoice] = useState<boolean | undefined>(undefined);
   const showingDetail = detailChoice ?? preferDetail;
   const [enlarged, setEnlarged] = useState(false);
+  const [details, setDetails] = useState(false);
   const [guides, setGuides] = useState(narrated);
   const raster = showingDetail && visual.detail ? visual.detail : visual;
   const rr = !showingDetail && step === "regularity" && visual.peaks && visual.peaks.length >= 3;
@@ -68,7 +69,12 @@ function RhythmPicture({ example, step, compact, short, narrated = false }: { ex
       </View>
     </View>
     {guides && hasGuides && <Text style={s.caption} accessibilityLiveRegion="polite" testID="ekg-guided-guide-caption">{count ? "Numrene viser de ventrikulære slag (QRS)." : rr ? "Sammenlign de markerede RR-intervaller." : "Markering viser den omtrentlige afgrænsning; brug gitteret."}</Text>}
-    <Text style={s.credit}>{visual.credit}</Text>
+    {narrated ? <Pressable accessibilityRole="button" accessibilityLabel="Billedkilde og licens" style={s.textButton} onPress={() => setDetails(true)}><Feather name="info" color={C.accent.focus} size={18}/></Pressable> : <Text style={s.credit}>{visual.credit}</Text>}
+    {details && <SetupDialog visible testID="ekg-picture-source-dialog" title="Billedkilde og licens" onClose={() => setDetails(false)}>
+      <Text style={s.body}>{visual.credit}</Text>
+      <Pressable accessibilityRole="link" style={s.textButton} onPress={() => void Linking.openURL(visual.sourceUrl).catch(()=>undefined)}><Text style={s.link}>Originalt EKG / illustration ↗</Text></Pressable>
+      <Pressable accessibilityRole="link" style={s.textButton} onPress={() => void Linking.openURL(visual.licenseUrl).catch(()=>undefined)}><Text style={s.link}>Billedlicens ↗</Text></Pressable>
+    </SetupDialog>}
     {enlarged && <FullscreenEkgImageModal visible imageSource={raster.source} rotate={false} onClose={() => setEnlarged(false)}/>}
   </View>;
 }
@@ -123,7 +129,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
         {mode !== "visual" && <View style={[s.copy, wide && s.copyColumn]}>
           {mode === "full" ? <><Text accessibilityRole="header" style={s.heading}>{heading}</Text>
             <Text style={s.body}>{current ? example.checks[current.key].explanation : id === "outro" ? example.commonPitfall : "Følg hvordan frekvens, regelmæssighed og kurvens form bruges i gennemgangen."}</Text></>
-            : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.heading}>{heading}</Text><TeachingPointList points={points} /></View>}
+            : <View testID="ekg-audio-points"><Text accessibilityRole="header" style={s.heading}>{heading}</Text><TeachingPointList points={points} stable /></View>}
         </View>}
       </View>;
     }} />;

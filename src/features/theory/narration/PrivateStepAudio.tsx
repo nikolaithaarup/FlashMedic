@@ -10,11 +10,12 @@ export type PrivateTheorySettings = {
   renderFooter: (buttons?: ReactNode, panel?: ReactNode) => ReactNode;
 };
 export type PrivateStepAudioProps = {
-  identity: RuntimeIdentity; auto: boolean; suspended?: boolean;
+  identity: RuntimeIdentity; nextIdentity?:RuntimeIdentity; auto: boolean; suspended?: boolean;
   onMode: (active: boolean) => void; onRegions: (regions: readonly string[] | undefined) => void;
   onAdvance: () => void;
   hidden?: boolean; theory?: PrivateTheorySettings;
   controls?: RefObject<PrivateStepAudioControls | null>;
   onPoints?: (points: readonly string[] | undefined) => void;
+  onReady?: (ready: boolean, error?: string) => void;
 };
 export function PrivateStepAudio(_props: PrivateStepAudioProps) { return null; }
