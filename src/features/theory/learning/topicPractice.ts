@@ -58,6 +58,17 @@ const cardTopics = new Map(Object.entries({
   "lo.traumatologi-itls.traumatisk-hjerneskade-og-neurologi.grundlag": "trauma-head",
 }));
 const specificCards = new Map(Object.entries({
+  hjst_001: "resuscitation-recognition",
+  hjst_002: "resuscitation-recognition",
+  hjst_003: "resuscitation-cpr-quality",
+  hjst_004: "resuscitation-cpr-quality",
+  hjst_010: "resuscitation-rhythms",
+  hjst_011: "resuscitation-rhythms",
+  hjst_015: "resuscitation-rhythms",
+  hjst_018: "resuscitation-rosc",
+  hjst_020: "resuscitation-recognition",
+  hjst_021: "resuscitation-rhythms",
+  hjst_022: "resuscitation-rhythms",
   bivirkning_006: "tox-opioid-breathing",
   bivirkning_007: "pharm-ace-arb",
   bivirkning_009: "pharm-inhalers",

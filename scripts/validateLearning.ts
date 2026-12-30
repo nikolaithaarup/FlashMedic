@@ -210,3 +210,15 @@ for (const item of medicationDrafts) {
 }
 assert.equal(new Set(medicationDrafts.map((item) => item.rationale)).size, medicationDrafts.length);
 assert.equal(new Set(medicationDrafts.map((item) => item.prehospitalRelevance)).size, medicationDrafts.length);
+
+const arrest = bundledFlashcards.filter((item) => /^hjst_0(?:0[1-9]|1\d|20)$/.test(item.id));
+assert.equal(arrest.length, 20);
+assert.equal(new Set(arrest.map((item) => item.rationale)).size, arrest.length);
+for (const item of arrest) {
+  assert.ok(item.references?.some((ref) => ref.url?.startsWith("https://")), item.id);
+  assert.ok(item.contentRevision && item.contentRevision >= 2, item.id);
+}
+const childCpr = arrest.find((item) => item.id === "hjst_012")!;
+assert.match(childCpr.answer, /aldersafhængig/);
+assert.doesNotMatch(childCpr.question + childCpr.answer, /Region H|10\s*\/\s*min/);
+assert.doesNotMatch(arrest.find((item) => item.id === "hjst_006")!.answer, /standard 200 J/);

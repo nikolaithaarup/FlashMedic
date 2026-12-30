@@ -6312,8 +6312,8 @@
     "id": "hjst_001",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan defineres klinisk hjertestop præhospitalt?",
-    "answer": "Patienten er bevidstløs, uden normal vejrtrækning (eller har agonal gasping), og der er ingen tegn på liv.",
+    "question": "Hvilke to observationer bør få dig til at mistænke hjertestop hos en voksen?",
+    "answer": "Personen reagerer ikke og trækker ikke vejret normalt.",
     "difficulty": "easy",
     "tags": [
       "definition",
@@ -6323,26 +6323,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Enkelte gisp kan forekomme efter kredsløbsstop. De kan forveksles med livstegn og forsinke hjælpen.",
+    "prehospitalRelevance": "I en øvelse skal du sætte ord på både reaktion og vejrtrækning, så holdet deler vurderingen.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "ERC Guidelines 2025 · Adult Basic Life Support",
+        "publisher": "European Resuscitation Council",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/10/ERC-BLS-Guideline-2025-final-2.pdf",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_002",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvad er agonal vejrtrækning?",
-    "answer": "Langsom, gispende eller støjende vejrtrækning, som kan forekomme de første minutter efter hjertestop. Ikke normal respiration.",
+    "question": "Hvordan kan agonal vejrtrækning se ud?",
+    "answer": "Der kan være enkelte dybe, langsomme eller støjende gisp med pauser imellem. Det er unormal vejrtrækning.",
     "difficulty": "easy",
     "tags": [
       "respiration",
@@ -6352,26 +6357,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Selv synlige bevægelser af brystkassen kan skyldes gisp ved hjertestop. Se efter et normalt åndedrætsmønster.",
+    "prehospitalRelevance": "Beskriv det observerede mønster. Ordet »trækker vejret« alene kan give en falsk tryghed.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "ERC Guidelines 2025 · Adult Basic Life Support",
+        "publisher": "European Resuscitation Council",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/10/ERC-BLS-Guideline-2025-final-2.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_003",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan prioriteres BLS og ALS i præhospital behandling?",
-    "answer": "BLS 'ejer' HLR. ALS foregår parallelt uden afbrydelse af igangværende basale HLR.",
+    "question": "Hvordan hænger basal og avanceret genoplivning sammen hos en voksen?",
+    "answer": "HLR af høj kvalitet er grundlaget. Holdet koordinerer avancerede tiltag, så pauser i kompressionerne bliver så korte som muligt.",
     "difficulty": "medium",
     "tags": [
       "BLS",
@@ -6381,26 +6385,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "En pause mindsker blodgennemstrømningen til hjerte og hjerne. Forberedelse af udstyr kan foregå samtidig med HLR.",
+    "prehospitalRelevance": "Aftal under simulationen, hvem der fortsætter kompressionerne, mens andre gør defibrillatoren klar.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_004",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Nævn de vigtigste principper for højkvalitets-HLR.",
-    "answer": "Frekvens 100–120/min, dybde 5–6 cm, fuld recoil, skift hver 2. minut, ventilation efter intubation 10/min, minimale pauser (<3–5 sek).",
+    "question": "Hvad kendetegner gode brystkompressioner hos en voksen?",
+    "answer": "100–120 kompressioner i minuttet, 5–6 cm dybe, fuld aflastning mellem trykkene og så få afbrydelser som muligt.",
     "difficulty": "medium",
     "tags": [
       "HLR",
@@ -6410,26 +6419,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Tempo, dybde og aflastning vurderes hver for sig. Et korrekt tempo kan godt ledsages af for overfladiske kompressioner.",
+    "prehospitalRelevance": "Få en instruktør til at vurdere dine kompressioner på en dukke med feedback.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "ERC Guidelines 2025 · Adult Basic Life Support",
+        "publisher": "European Resuscitation Council",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/10/ERC-BLS-Guideline-2025-final-2.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_005",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvornår anvendes 3 'stacked shocks'?",
-    "answer": "Ved overvågede hjertestop med stødbare rytmer (VF/pVT) og monitor på fra starten. Tre stød uden HLR imellem.",
+    "question": "Hvornår beskriver de britiske ALS-retningslinjer fra 2025 muligheden for flere hurtige stød i træk hos voksne?",
+    "answer": "I særlige tilfælde ved et bevidnet, monitoreret hjertestop med initial VF eller pulsløs VT og en defibrillator straks tilgængelig.",
     "difficulty": "hard",
     "tags": [
       "defibrillering",
@@ -6439,26 +6447,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Der kan da overvejes op til tre stød i hurtig rækkefølge. Det er en undtagelse fra den almindelige strategi med enkeltstød og efterfølgende HLR.",
+    "prehospitalRelevance": "Kilden er britisk. Den giver ikke beføjelse til at fravige den lokale danske algoritme.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_006",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvilken defibrilleringsenergi bruges hos voksne?",
-    "answer": "Bifasisk defibrillator: standard 200 J (kan variere efter model). Ved fortsat VF/pVT: samme eller stigende energi efter producentens anbefaling.",
+    "question": "Hvorfor kan man ikke angive én universel energi for første bifasiske stød hos en voksen?",
+    "answer": "Den anbefalede energi afhænger blandt andet af apparatets bølgeform og producentens anvisning.",
     "difficulty": "medium",
     "tags": [
       "defibrillering",
@@ -6468,26 +6481,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "To apparater kan begge være bifasiske uden at have samme energiindstilling for første stød.",
+    "prehospitalRelevance": "Gennemgå det konkrete øvelsesapparat og den tilhørende instruks med en vejleder.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · tabel 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_007",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvornår gives første dosis adrenalin ved stødbare rytmer?",
-    "answer": "Efter tredje stød, samtidig med genoptagning af HLR.",
+    "question": "Hvornår er første adrenalin placeret ved vedvarende VF eller pulsløs VT i den danske standardalgoritme for voksne?",
+    "answer": "Efter tredje stød, når HLR er genoptaget.",
     "difficulty": "medium",
     "tags": [
       "adrenalin",
@@ -6497,26 +6515,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Klargøring og administration er to forskellige trin. Tidspunktet i den stødbare gren kan ikke overføres til den ikke-stødbare.",
+    "prehospitalRelevance": "Markér rytme og antal stød på øvelsesarket. Følg i praksis den gældende lokale instruks.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_008",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan doseres adrenalin hos voksne i hjertestop?",
-    "answer": "1 mg IV/IO hvert 3.–5. minut (hver anden cyklus).",
+    "question": "Hvilken dosis og hvilket interval angiver den danske ALS-oversigt fra 2025 for adrenalin ved almindeligt hjertestop hos voksne?",
+    "answer": "Oversigten angiver 1 mg med 3–5 minutters interval. Tidspunktet for første dosis afhænger af rytmen.",
     "difficulty": "easy",
     "tags": [
       "medicin",
@@ -6526,26 +6543,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Intervallet beskriver tid mellem doser. Antallet af stød og tiden siden sidste dosis er forskellige oplysninger.",
+    "prehospitalRelevance": "Voksenalgoritmen kan ikke bruges til en børneberegning. Kontrollér altid den konkrete instruks og kompetenceramme.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · tabel 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=1",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_009",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvornår gives amiodaron ved ventrikelflimren/pVT?",
-    "answer": "Første dosis (300 mg IV/IO) gives efter tredje stød. Evt. ekstra 150 mg efter femte stød.",
+    "question": "Hvornår er amiodaron placeret i den danske voksenalgoritme ved vedvarende VF eller pulsløs VT?",
+    "answer": "Efter tredje og femte stød ved fortsat stødbar rytme.",
     "difficulty": "hard",
     "tags": [
       "amiodaron",
@@ -6555,26 +6577,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Algoritmen knytter disse tidspunkter til stødtallet, mens adrenalin gentages med et tidsinterval.",
+    "prehospitalRelevance": "Øv at melde rytme og stødtal tydeligt før en simuleret lægemiddelkontrol. Lokal instruks gælder.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_010",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvad er de 4 H'er (reversible hjertestopårsager)?",
-    "answer": "Hypoksi, hypovolæmi, hypo-/hyperkaliæmi & metabolisk forstyrrelse, hypotermi.",
+    "question": "Hvilke fire grupper af reversible årsager huskes som de fire H’er ved hjertestop hos voksne?",
+    "answer": "Hypoksi, hypovolæmi, hypo- eller hyperkaliæmi og andre metaboliske forstyrrelser samt hypo- eller hypertermi.",
     "difficulty": "medium",
     "tags": [
       "reversible årsager"
@@ -6583,26 +6604,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Temperaturgruppen dækker både kulde og varme. Kaliumgruppen dækker begge retninger af en forstyrrelse.",
+    "prehospitalRelevance": "Knyt mulige årsager til konkrete oplysninger om fx blødning, sygdom eller omgivelser.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_011",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvad er de 4 T'er (reversible hjertestopårsager)?",
-    "answer": "Trykpneumothorax, Tamponade (hjerte), Trombo-emboli, Toxicitet.",
+    "question": "Hvilke fire grupper af reversible årsager huskes som de fire T’er ved hjertestop hos voksne?",
+    "answer": "Toksiner, hjertetamponade, trykpneumothorax og trombose i koronar- eller lungekredsløbet.",
     "difficulty": "medium",
     "tags": [
       "reversible årsager"
@@ -6611,26 +6631,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "To af grupperne handler om mekanisk tryk. Ved tamponade er det tryk omkring hjertet, ved trykpneumothorax er det tryk i pleurahulen.",
+    "prehospitalRelevance": "Øv at skelne mellem en mulig årsag og et fund, som faktisk støtter den.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_012",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan håndteres hjertestop hos børn ifølge Region H?",
-    "answer": "Start med 5 ventilationer, derefter 15:2 ved to reddere. Ved intubation: kontinuerlige kompressioner 100–120/min og ventilation 10/min.",
+    "question": "Hvordan indledes HLR i Dansk Råd for Genoplivnings avancerede børnealgoritme fra 2025, og hvad ændres ved endotrakealt rør?",
+    "answer": "Fem indblæsninger efterfulgt af HLR 15:2. Ved endotrakealt rør beskrives kontinuerlige kompressioner og aldersafhængig ventilation.",
     "difficulty": "medium",
     "tags": [
       "børn",
@@ -6640,26 +6665,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Samme ventilationsfrekvens kan ikke bruges til alle aldre. Find barnets aldersgruppe og den aktuelle luftvej i børnealgoritmen.",
+    "prehospitalRelevance": "Dette er en algoritmeøvelse for uddannede hold. Kontrollér lokal børneinstruks. Nyfødte ved fødslen har et særskilt forløb.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af børn · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_013",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvad er første defibrillering i pædiatrisk hjertestop?",
-    "answer": "4 J/kg legemsvægt, maks. 200 J.",
+    "question": "Hvilken energifaktor angiver den danske børnealgoritme fra 2025 for første manuelle stød ved VF eller pulsløs VT?",
+    "answer": "Den angiver 4 J/kg. Den beregnede energi i joule afhænger af barnets vægt.",
     "difficulty": "medium",
     "tags": [
       "børn",
@@ -6669,26 +6693,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Faktoren har enheden joule pr. kilo. Ganges den med vægten i kilo, bliver resultatet en energi i joule.",
+    "prehospitalRelevance": "Øv enhedskontrol sammen med en vejleder. Tjek grænser og indstilling efter gældende instruks og apparat.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af børn · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_014",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan doseres adrenalin til børn ved hjertestop?",
-    "answer": "0,01 mg/kg IV/IO (0,1 ml/kg af 0,1 mg/ml), gentages hvert 3.–5. minut.",
+    "question": "Hvordan udtrykkes adrenalin til børn ved hjertestop i den danske algoritme fra 2025?",
+    "answer": "Algoritmen angiver 10 mikrogram/kg med en maksimal enkeltdosis på 1 mg.",
     "difficulty": "hard",
     "tags": [
       "børn",
@@ -6698,26 +6721,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "10 mikrogram er 0,01 mg. Det er en stofmængde. Volumen i ml kan først beregnes, når opløsningens styrke kendes.",
+    "prehospitalRelevance": "Skeln mellem vægt, styrke og maksimal dosis i øvelsen. Tidspunkt og administration skal kontrolleres i den aktuelle instruks.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af børn · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_015",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan kan kapnografi bruges under HLR?",
-    "answer": "Kurven bekræfter ventilation og kan understøtte vurdering af kompressionskvalitet og udvikling. En pludselig vedvarende stigning i ETCO₂ kan være tegn på ROSC og skal føre til rytme- og pulsvurdering efter algoritmen.",
+    "question": "Hvad kan kurvekapnografi vise under HLR hos en intuberet voksen?",
+    "answer": "Kurven bruges til at kontrollere tubens placering og følge ventilationen. Ved uændret ventilation kan en pludselig stigning i EtCO₂ pege på genoprettet cirkulation.",
     "difficulty": "hard",
     "tags": [
       "kapnografi",
@@ -6727,26 +6749,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Øget blodgennemstrømning gennem lungerne kan føre mere CO₂ frem til udånding. Også ændringer i ventilationen kan påvirke værdien.",
+    "prehospitalRelevance": "En stigning alene begrunder ikke en pause i kompressionerne. Sammenhold kurven med øvrige tegn og algoritmen.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_016",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvornår bør intubation under HLR overvejes?",
-    "answer": "Avanceret luftvej overvejes, når kompetent personale kan etablere den med minimal afbrydelse af kompressionerne. Ventilation med maske eller supraglottisk luftvej fortsættes, hvis intubation vil forstyrre HLR.",
+    "question": "Hvilke hensyn gælder ved overvejelse om intubation under HLR hos voksne?",
+    "answer": "Operatøren skal have høj succesrate. Afbrydelse af kompressioner skal begrænses, og placeringen kontrolleres med kontinuerlig kurvekapnografi.",
     "difficulty": "medium",
     "tags": [
       "intubation",
@@ -6756,26 +6777,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Et rør er ikke i sig selv bevis for effektiv ventilation. En vedvarende CO₂-kurve er central ved vurdering af placeringen.",
+    "prehospitalRelevance": "I en holdøvelse bør du kunne forklare, hvordan ventilation opretholdes under forberedelsen. Kompetence og lokal instruks er afgørende.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_017",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvad prioriteres særligt ved traumatisk hjertestop?",
-    "answer": "Reversible traumatiske årsager behandles straks og parallelt med genoplivning: blødningskontrol og volumenstrategi, iltning, aflastning af trykpneumothorax og håndtering af tamponade efter gældende algoritme.",
+    "question": "Hvilke reversible årsager prioriteres ved et traumatisk hjertestop?",
+    "answer": "Større blødning med hypovolæmi, hypoksi, trykpneumothorax og hjertetamponade.",
     "difficulty": "hard",
     "tags": [
       "traumatisk",
@@ -6785,26 +6805,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Blodtab og mekaniske hindringer for fyldning af hjertet kan begrænse virkningen af brystkompressioner. Årsagerne kan være til stede samtidig.",
+    "prehospitalRelevance": "Fordel i simulationen opgaver efter mistanke og ressourcer. Procedurer kræver praktisk træning og relevant kompetence.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Special circumstances · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_018",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvordan håndteres ROSC præhospitalt?",
-    "answer": "Sikring af luftvej, iltning (SpO₂ 94–98%), mål-MAP ≥ 65 mmHg, 12-aflednings-EKG, temperaturkontrol og hurtig transport.",
+    "question": "Hvad omfatter den første revurdering efter ROSC hos voksne?",
+    "answer": "En ny ABCDE-vurdering med fokus på iltning, ventilation, kredsløb, temperatur og årsag. Et 12-aflednings-EKG indgår.",
     "difficulty": "medium",
     "tags": [
       "ROSC"
@@ -6813,26 +6832,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "En genvundet puls er et øjebliksbillede. Luftvej, gasudveksling og perfusion kan fortsat være truet.",
+    "prehospitalRelevance": "Overlever tidspunkt for ROSC, udvikling i værdierne og de problemer, der fortsat kræver opmærksomhed.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Post-resuscitation care · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/post-resuscitation-care-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_019",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvornår afsluttes genoplivningsforsøg normalt?",
-    "answer": "Ved vedvarende asystoli uden reversible årsager og ingen respons på HLR/ALS efter langvarig indsats.",
+    "question": "Kan ét fund som vedvarende asystoli eller en lav EtCO₂-værdi i sig selv afgøre, om et genoplivningsforsøg skal afsluttes?",
+    "answer": "Nej. Der kræves en samlet faglig vurdering af blandt andet forløbet, responsen og mulige reversible årsager.",
     "difficulty": "medium",
     "tags": [
       "ophør",
@@ -6842,26 +6866,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "En enkelt måling siger fx ikke, om en reversibel årsag er blevet erkendt og behandlet.",
+    "prehospitalRelevance": "Dette kort beskriver ingen dansk beslutningskompetence eller tidsgrænse. Afklar den gældende instruks og ansvarslinje med vejlederen.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ethics · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/ethics-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjst_020",
     "subject": "Akutte tilstande",
     "topic": "Hjertestop",
-    "question": "Hvad er paramedicinerens vigtigste rolle ved hjertestop?",
-    "answer": "Levere højkvalitets-HLR, teamledelse, ALS-interventioner, sikre kommunikation, identificere reversible årsager og forberede ROSC eller ophør.",
+    "question": "Hvordan kan en paramediciner bidrage til samarbejdet ved hjertestop?",
+    "answer": "Afklar roller, koordinér HLR og rytmevurdering, og del fund og mistanke om reversible årsager med holdet.",
     "difficulty": "easy",
     "tags": [
       "paramediciner",
@@ -6871,19 +6900,24 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.akutte-tilstande.hjertestop.grundlag",
-    "rationale": "Højkvalitets-HLR, tidlig defibrillering ved stødbar rytme og behandling af reversible årsager er centrale principper.",
-    "prehospitalRelevance": "Algoritmer, energiniveauer, lægemiddeldoser og beslutning om ophør skal følge aktuelt kompetenceniveau og gældende instruks.",
+    "rationale": "Når roller og tidspunkter er tydelige, kan flere opgaver foregå parallelt med færre pauser i kompressionerne.",
+    "prehospitalRelevance": "Øv en kort status med rytme, seneste handling og næste kontrol. Den konkrete rolle følger holdets aftale og lokale rammer.",
     "references": [
       {
-        "title": "Hjertestopbehandling af voksne.pdf",
-        "publisher": "FlashMedic repository source",
-        "editionOrDate": "Repository copy reviewed 2026-07-13",
-        "note": "Educational source basis. Current regional instructions govern operational treatment, dosing and visitation."
+        "title": "Adult advanced life support · guidelines 2025",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af voksne · algoritme 2025",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "htraume_001",

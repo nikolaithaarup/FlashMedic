@@ -33,7 +33,7 @@ Efter faglig kategorigennemgang er 64 eksisterende spørgsmål om grundlæggende
 
 ## 30. december 2026 · Øvelser efter fagligt mål
 
-Den guidede teori bruger [en eksplicit tabel](../src/features/theory/learning/topicExercises.ts) med 160 direkte emner og 42 emner med relateret grundviden. Sidstnævnte er mærket særskilt og udløser ikke links i modsat retning. Arkivets id bruges stadig til at validere en returrute. 514 spørgsmål har et primært guidet emne. De øvrige kan repeteres uden en fejlagtig faglig henvisning. De 818 kort med en kobling bruger eksisterende objektiv- eller kort-id'er. Et link viser en relevant indgang til læsning og udgør ikke en faglig godkendelse af kort eller spørgsmål.
+Den guidede teori bruger [en eksplicit tabel](../src/features/theory/learning/topicExercises.ts) med 160 direkte emner og 42 emner med relateret grundviden. Sidstnævnte er mærket særskilt og udløser ikke links i modsat retning. Arkivets id bruges stadig til at validere en returrute. 514 spørgsmål har et primært guidet emne. De øvrige kan repeteres uden en fejlagtig faglig henvisning. De 829 kort med en kobling bruger eksisterende objektiv- eller kort-id'er. Et link viser en relevant indgang til læsning og udgør ikke en faglig godkendelse af kort eller spørgsmål.
 
 En rettelse af de tidligere generelle øvelser bevarer det testede begreb og id, herunder den korrekte svarposition før tilfældig visning. De fire eksempler er farmakologisk teori. Kilderne beskriver virkning og risiko og fastlægger hverken en dansk indikation, dosis eller præhospital beføjelse.
 

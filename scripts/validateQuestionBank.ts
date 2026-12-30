@@ -1,3 +1,4 @@
+import { checkEditorialCoverage } from "./lib/editorialCoverage";
 import assert from "node:assert/strict";
 import { categories, questions } from "../src/features/questionBank/questions";
 import { lupSubjects } from "../src/features/questionBank/lupSubjects";
@@ -33,4 +34,5 @@ for (let seed = 1; seed <= 30; seed++) {
 }
 assert.equal(makeSession([all[0], all[0]], 20, "exam", {}).length, 1);
 assert.ok(makeSession(eligible(["EKG"], "Elev", "exam", {}), 10, "exam", {}).every(q => q.category === "EKG" && q.level === "Elev"));
+checkEditorialCoverage(process.argv.includes("--update-review"));
 console.log("Question bank validated:",questions.length,"questions");
