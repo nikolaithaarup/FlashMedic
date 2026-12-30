@@ -59,8 +59,41 @@ async function assertVisibleInViewport(locator, viewport) {
   const box = await locator.boundingBox();
   assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, JSON.stringify({ box, viewport }));
 }
+async function runWebKit() {
+  const safariEngine = await webkit.launch({ headless: true });
+  try {
+    await assertGuardBrowser(safariEngine, origin);
+    await assertProgressSettings(safariEngine, origin);
+    await assertHomeRows(safariEngine, origin);
+    await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
+    await assertAdminBrowser(safariEngine);
+    await assertWeeklySeasonBrowser(safariEngine, origin);
+    await assertEkgIntroBrowser(safariEngine, origin, "webkit");
+    await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
+    await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
+    await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryEnabled);
+    await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
+    await assertLearningSearchBrowser(safariEngine, origin);
+    await assertTheoryDiscoveryBrowser(safariEngine, origin, "webkit");
+    if (narrationPreview) await assertNarrationBrowser(safariEngine, origin, "webkit");
+    await assertSupportBrowser(safariEngine, origin, "webkit");
+    await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
+    await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
+    await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
+    await assertTheoryMechanismsBrowser(safariEngine, origin, "webkit");
+    await assertTheoryDanishVisualsBrowser(safariEngine, origin, "webkit");
+    await assertTheoryCompleteVisualsBrowser(safariEngine, origin, "webkit");
+  }
+  finally { await safariEngine.close(); }
+}
 async function run() {
   await new Promise((ok, reject) => { server.once("error", reject); server.listen(port, "127.0.0.1", ok); });
+  const engine=process.env.FLASHMEDIC_AUDIT_ENGINE ?? "both";
+  assert.ok(["both","chromium","webkit"].includes(engine));
+  if(engine==="webkit"){
+    assert.ok(theoryEnabled);
+    return runWebKit();
+  }
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
     if (process.argv.includes("--admin-weekly")) {
@@ -357,33 +390,7 @@ async function run() {
     await assertClinicalPharmacologyBrowser(browser, origin);
     await assertHomeRows(browser, origin);
     await assertDesktopBrowser(browser, origin);
-    if (theoryEnabled) {
-      const safariEngine = await webkit.launch({ headless: true });
-      try {
-        await assertGuardBrowser(safariEngine, origin);
-        await assertProgressSettings(safariEngine, origin);
-        await assertHomeRows(safariEngine, origin);
-        await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
-        await assertAdminBrowser(safariEngine);
-        await assertWeeklySeasonBrowser(safariEngine, origin);
-        await assertEkgIntroBrowser(safariEngine, origin, "webkit");
-        await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
-        await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
-        await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryEnabled);
-        await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
-        await assertLearningSearchBrowser(safariEngine, origin);
-        await assertTheoryDiscoveryBrowser(safariEngine, origin, "webkit");
-        if (narrationPreview) await assertNarrationBrowser(safariEngine, origin, "webkit");
-        await assertSupportBrowser(safariEngine, origin, "webkit");
-        await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
-        await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
-        await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
-        await assertTheoryMechanismsBrowser(safariEngine, origin, "webkit");
-        await assertTheoryDanishVisualsBrowser(safariEngine, origin, "webkit");
-        await assertTheoryCompleteVisualsBrowser(safariEngine, origin, "webkit");
-      }
-      finally { await safariEngine.close(); }
-    }
+    if (theoryEnabled && engine !== "chromium") await runWebKit();
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
 }

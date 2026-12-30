@@ -14,6 +14,9 @@ permissions:
 
 jobs:
   validate:
+    # Preserve the three existing required check names. WebKit has its own runner
+    # so a late asset failure does not hide any Chromium or rollback evidence.
+    name: validate (${{ matrix.theory-preview }}, ${{ matrix.theory-release }}, ${{ matrix.theory-enabled }})${{ matrix.engine == 'webkit' && ' WebKit' || matrix.engine == 'rehearsal' && ' Rehearsal' || '' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -22,12 +25,27 @@ jobs:
           - theory-preview: "false"
             theory-release: "false"
             theory-enabled: "false"
+            engine: chromium
           - theory-preview: "true"
             theory-release: "false"
             theory-enabled: "true"
+            engine: chromium
           - theory-preview: "false"
             theory-release: "true"
             theory-enabled: "true"
+            engine: chromium
+          - theory-preview: "true"
+            theory-release: "false"
+            theory-enabled: "true"
+            engine: webkit
+          - theory-preview: "false"
+            theory-release: "true"
+            theory-enabled: "true"
+            engine: webkit
+          - theory-preview: "false"
+            theory-release: "true"
+            theory-enabled: "true"
+            engine: rehearsal
     env:
       EXPO_PUBLIC_THEORY_PREVIEW: ${{ matrix.theory-preview }}
       EXPO_PUBLIC_THEORY_RELEASE: ${{ matrix.theory-release }}
@@ -88,12 +106,15 @@ jobs:
         if: matrix.theory-enabled == 'true'
         run: node scripts/testLessonImage.mjs
       - name: Browser navigation and recovery smoke tests
+        if: matrix.engine != 'rehearsal'
+        env:
+          FLASHMEDIC_AUDIT_ENGINE: ${{ matrix.engine }}
         run: node scripts/testBrowserAudit.mjs
       - name: Narration media clock and recovery
-        if: matrix.theory-preview == 'true'
+        if: matrix.theory-preview == 'true' && matrix.engine == 'chromium'
         run: node scripts/testNarrationMediaBrowser.mjs
       - name: Hosted narration opening and controls
-        if: matrix.theory-release == 'true'
+        if: matrix.theory-release == 'true' && matrix.engine == 'chromium'
         env:
           VERCEL_ENV: production
           EXPO_PUBLIC_NARRATION_EKG: "true"
@@ -108,10 +129,13 @@ jobs:
           node scripts/testEkgNarrationBrowser.mjs
           WEBKIT=1 node scripts/testEkgNarrationBrowser.mjs
       - name: Verify ordinary and isolated rehearsal exports
-        if: matrix.theory-release == 'true'
+        if: matrix.engine == 'rehearsal'
         run: |
           node --import tsx scripts/testSkillsBrowser.mjs --production
           FLASHMEDIC_SKILLS_LOCAL=1 npm run build:web
           node scripts/testSkillsRelease.mjs dist --review
           node --import tsx scripts/testSkillsBrowser.mjs
           WEBKIT=1 node --import tsx scripts/testSkillsBrowser.mjs
+      - name: Check audible clips, delayed responses, keyboard and missing files
+        if: matrix.engine == 'rehearsal' && !cancelled()
+        run: npm run test:auscultation-browser
