@@ -11,6 +11,9 @@ on:
       - 'src/services/weeklyPending*'
       - 'src/sync/**'
       - 'scripts/testProgressAccounts.mjs'
+      - 'scripts/testAccountScreens.mjs'
+      - 'scripts/testPracticeReceipt.ts'
+      - 'src/features/questionBank/**'
       - 'scripts/testCaseAtomic.ts'
       - 'firestore.rules'
       - 'src/server/supportStore.ts'
@@ -45,7 +48,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -74,3 +77,5 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only auth,firestore --project demo-flashmedic "node scripts/testProgressAccounts.mjs"
+      - name: Test the exported app on phone and desktop with synthetic Firebase users
+        run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only auth,firestore --project demo-flashmedic "node scripts/testAccountScreens.mjs"
