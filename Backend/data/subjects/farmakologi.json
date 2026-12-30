@@ -1122,18 +1122,18 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
     "explanation": "Tilstanden er en klinisk vurdering; enkeltfund er ikke diagnostiske alene.",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "Sved og uro er uspecifikke fund. Klonus eller udtalt hyperrefleksi sammen med nylig serotonerg eksponering gør mistanken mere målrettet.",
+    "prehospitalRelevance": "Spørg til ny medicin, dosisændring og kombinationer. Videregiv tidsforløb, temperatur og de konkrete neuromuskulære fund.",
     "references": [
       {
-        "title": "Serotonin Syndrome",
-        "publisher": "NCBI Bookshelf (StatPearls)",
-        "url": "https://www.ncbi.nlm.nih.gov/books/NBK482377/",
-        "accessedAt": "2026-07-13"
+        "title": "Serotonergt syndrom · symptomer og diagnose",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/psykiatri/tilstande-og-sygdomme/medikamentrelaterede/serotonergt-syndrom/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3
   },
   {
     "id": "farmakodynamik_001",
