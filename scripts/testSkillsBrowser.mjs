@@ -178,6 +178,29 @@ async function check(browser, width, height, all) {
     await stage.getByText(mask.oral[0][1], { exact: true }).waitFor();
     await fit();
     await shot("theory");
+    if (width === 320) {
+      // Retain the same question through a fold, rotation and a larger reading size.
+      const style = await p.addStyleTag({ content: `
+        :root { --fm-safe-right:84px; --fm-safe-bottom:20px; }
+        .fmSkills .stage p, .fmSkills .stage h2 { font-size:22px; line-height:1.45 }
+      ` });
+      for (const [w, h] of [[466, 800], [844, 390]]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForFunction(([w, h]) => {
+          const content = document.querySelector(".fmSkills");
+          const footer = document.querySelector(".fmActions");
+          if (!content || !footer) return false;
+          const box = footer.getBoundingClientRect();
+          return content.scrollWidth <= content.clientWidth + 1 &&
+            content.getBoundingClientRect().right <= w - 83 &&
+            box.right <= w - 83 && box.bottom <= h - 19 && box.top >= 0;
+        }, [w, h]);
+        await stage.getByText(mask.oral[0][1], { exact: true }).waitFor();
+        await shot("inset-" + w);
+      }
+      await style.evaluate(el => el.remove());
+      await p.setViewportSize({ width, height });
+    }
     await next();
     await stage.getByText(mask.oral[1][1], { exact: true }).waitFor();
     await fit();

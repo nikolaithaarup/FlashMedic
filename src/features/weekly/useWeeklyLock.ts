@@ -20,11 +20,14 @@ export function useWeeklyLock(
   storageKey: string,
   { allowDevOverride = false, refreshToken = 0 }: WeeklyLockOptions = {},
 ) {
-  const owner = currentOwner();
+  // Like useWeeklySubmission, bind this run at mount. The parent keys the
+  // screen by profile. A timer may render once between an Auth change and
+  // unmount and must never acquire a lock for the next account.
+  const [owner] = useState(() => currentOwner());
   const scopedKey = scopedWeeklyLockKey(storageKey, owner);
   const [result, setResult] = useState<Result>();
   const [ignoreLocks, setIgnoreLocks] = useState(false);
-  const loaded = result?.key === scopedKey;
+  const loaded = owner === currentOwner() && result?.key === scopedKey;
   const rawLocked = loaded && result.locked;
 
   useEffect(() => {
