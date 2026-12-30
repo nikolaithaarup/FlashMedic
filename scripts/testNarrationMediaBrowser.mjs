@@ -186,8 +186,23 @@ async function controllerAssertions(page, origin, engine) {
   assert.equal(ended.state.caption, "To testlinjer.");
   assert.equal(ended.state.currentTime, ended.time);
 
+  // At 1.5× the overview is visible for less than 700 ms. Observe this replay's
+  // own published snapshots/native events rather than requiring the polling
+  // process to catch that transient stage on a busy runner.
+  const replay = await page.evaluate(() => ({
+    samples: window.mediaHarness.samples.length,
+    events: window.mediaHarness.events.length,
+    index: window.mediaHarness.elements.length - 1,
+  }));
   await page.getByRole("button", { name: "Replay", exact: true }).click();
-  await wait(page, () => window.mediaHarness.controller.getSnapshot().status === "playing" && window.mediaHarness.controller.getSnapshot().stage === "overview");
+  await wait(page, ({ samples, events, index }) => {
+    const h = window.mediaHarness;
+    const tail = h.samples.slice(samples);
+    return tail.some(s => s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < .02)
+      && tail.some(s => s.state.status === "playing" && s.state.stage === "overview" && s.actualTime >= 0 && s.actualTime < 1)
+      && tail.some(s => s.state.status === "playing" && s.actualTime > .1)
+      && h.events.slice(events).some(e => e.type === "playing" && e.trusted && e.index === index);
+  }, replay);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.getByRole("button", { name: "Silent", exact: true }).click();
   const silent = await mediaValues(page);

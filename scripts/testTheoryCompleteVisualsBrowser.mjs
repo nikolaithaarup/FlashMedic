@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { loadSubjects } from "./testTheoryLearningBrowser.mjs";
+import { imageLoaded, loadSubjects } from "./testTheoryLearningBrowser.mjs";
 import { settledMetrics } from "./testTheoryCurriculumBrowser.mjs";
 
 // The last visual-coverage pass includes source extracts, device photos, and
@@ -37,9 +37,15 @@ export async function assertTheoryCompleteVisualsBrowser(browser, origin, engine
       for (const {subject,topic,step} of scenes.filter(entry=>standard || representative.has(entry.topic.id))) {
         const id=step.illustration.id;
         await page.goto(`${origin}/#/theory?subject=${subject.id}&topic=${topic.id}&step=${step.id}`);
-        const art=page.getByTestId("theory-art-"+id);
-        await art.waitFor();
-        await art.evaluate(el=>(el.tagName==="IMG"?el:el.querySelector("img")).decode());
+        // The visible React Native Web wrapper may mount before its img.
+        // Confirm this step and the actual decoded, registered source image.
+        const label = `${engine} ${viewport.width}×${viewport.height} ${topic.id}/${step.id} (${id})`;
+        try {
+          await page.getByTestId("learning-step").getByRole("heading",{name:step.title,exact:true}).waitFor();
+          await imageLoaded(page,id);
+        } catch (error) {
+          throw new Error(label + ": illustration did not decode at registered dimensions", {cause:error});
+        }
         const m=await settledMetrics(page);
         assert.ok(m.horizontal<=1 && m.actionTop>=0 && m.actionBottom<=viewport.height+1, JSON.stringify({topic:topic.id,viewport,m}));
         if (standard) assert.ok(m.content<=m.client+2, JSON.stringify({topic:topic.id,viewport,m}));

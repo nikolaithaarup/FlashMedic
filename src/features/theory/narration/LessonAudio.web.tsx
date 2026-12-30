@@ -1,4 +1,4 @@
-import { cardiacCorrectionUrl, cardiacCorrectionTimeline } from "./cardiacOutputCorrection";
+import { cardiacCorrectionUrl, cardiacCorrectionTimeline, fetchVerifiedCardiacCorrection } from "./cardiacOutputCorrection";
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
@@ -10,7 +10,7 @@ import { lessonTextLabels, nextLessonTextMode } from "./presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
 import { hasReviewedPoints, reviewedPointsAt } from "./reviewedPoints";
 import { validQuestionPrompt, type QuestionPromptClip } from "./reviewedQuestionPrompts";
-import type { LessonAudioProps } from "./LessonAudio";
+import type { CardiacMediaPreparation, LessonAudioProps } from "./LessonAudio";
 
 // Only this guided route uses the padded copy. The standalone heart pilot
 // still plays its original MP3 against its original map.
@@ -42,10 +42,89 @@ export function LessonAudio(props: LessonAudioProps) {
   const reviewedUrl = mediaBase && /^ekg-[a-z0-9-]+$/.test(props.topicId) && props.reviewedTimeline
     && props.playbackUrl === mediaBase + "/" + props.topicId + ".mp3" ? props.playbackUrl : undefined;
   const url = reviewedUrl ?? lessonPlaybackUrl(props.topicId);
-  const reviewedTimeline = url && url === cardiacCorrectionUrl(props.topicId) ? withRegionTiming(props.topicId, cardiacCorrectionTimeline, props.visualTargets) : props.reviewedTimeline;
+  if (url && url === cardiacCorrectionUrl(props.topicId)) return <VerifiedCardiacAudio key={url} {...props} source={url} />;
+  const reviewedTimeline = props.reviewedTimeline;
   return url ? <AudioControls {...props} reviewedTimeline={reviewedTimeline} url={props.topicId === guidedHeartId ? mediaBase + "/cardiac-cycle-opening.mp3" : url} /> : <>{props.renderFooter()}</>;
 }
 
+// Prefetch before enabling the start button to preserve the trusted user tap
+// for Safari. Probe metadata without starting playback, so even engines that
+// cannot decode MP3 from Blob URLs can use the unchanged previous recording.
+function VerifiedCardiacAudio({ source, ...props }: LessonAudioProps & {source: string}) {
+  const [media, setMedia] = useState<{state: CardiacMediaPreparation; url?: string}>({state:"loading"});
+  const notify = useRef(props.onMediaPreparation);
+  notify.current = props.onMediaPreparation;
+  useEffect(() => {
+    const abort = new AbortController();
+    let mounted = true;
+    let objectUrl: string | undefined;
+    let probe: HTMLAudioElement | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    let probeTicker: ReturnType<typeof setInterval> | undefined;
+    const clearProbe = () => {
+      if (probeTicker !== undefined) clearInterval(probeTicker);
+      probeTicker = undefined;
+      if (!probe) return;
+      probe.onloadedmetadata = null;
+      probe.ondurationchange = null;
+      probe.onerror = null;
+      probe.oncanplay = null;
+      probe.onprogress = null;
+      probe.removeAttribute("src");
+      probe.load();
+      probe = undefined;
+    };
+    const cleanupUrl = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = undefined;
+    };
+    const fallback = () => {
+      clearTimeout(timer);
+      clearProbe();
+      cleanupUrl();
+      if (!mounted) return;
+      // Do not run corrected timings against an original track. The ordinary
+      // AudioControls branch fetches its own original SHA-bound timeline.
+      setMedia(mediaBase ? {state:"fallback",url:mediaBase+"/cardiac-output.mp3"} : {state:"failed"});
+    };
+    timer = setTimeout(() => { abort.abort(); fallback(); }, 25000);
+    fetchVerifiedCardiacCorrection(source, abort.signal).then(blob => {
+      if (!mounted || abort.signal.aborted) return;
+      objectUrl = URL.createObjectURL(blob);
+      probe = document.createElement("audio");
+      probe.preload = "auto";
+      const finishProbe = () => {
+        if (!mounted || abort.signal.aborted || !objectUrl || !probe) return;
+        // Some WebKit engines report duration=0 at loadedmetadata and only
+        // expose the actual media duration/seekability on a later update.
+        if (!Number.isFinite(probe.duration) || probe.duration <= 0) return;
+        if (Math.abs(probe.duration-cardiacCorrectionTimeline.duration) > .2) {
+          fallback();
+          return;
+        }
+        if (!probe.seekable.length || probe.seekable.end(probe.seekable.length-1) < probe.duration-.25) return;
+        clearTimeout(timer);
+        clearProbe();
+        setMedia({state:"ready",url:objectUrl});
+      };
+      probe.onloadedmetadata = finishProbe;
+      probe.ondurationchange = finishProbe;
+      probe.oncanplay = finishProbe;
+      probe.onprogress = finishProbe;
+      probe.onerror = fallback;
+      probe.src = objectUrl;
+      probe.load();
+      // Observe the real native clock even in ports that do not dispatch a
+      // durationchange when the final demuxed duration becomes available.
+      probeTicker=setInterval(finishProbe,100);
+    }).catch(() => { if (!abort.signal.aborted) fallback(); });
+    return () => { mounted=false; abort.abort(); clearTimeout(timer); clearProbe(); cleanupUrl(); };
+  }, [source]);
+  useEffect(() => { notify.current?.(media.state); }, [media.state]);
+  if (!media.url) return <>{props.renderFooter()}</>;
+  const timeline = media.state === "ready" ? withRegionTiming(props.topicId, cardiacCorrectionTimeline, props.visualTargets) : undefined;
+  return <AudioControls key={media.url} {...props} reviewedTimeline={timeline} url={media.url}/>;
+}
 function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visualTargets, currentStepId, onRead, onHighlight, onEnded, onCaption, onError, visible, textMode, onTextMode, onPoints, onPointsAvailable, onPromptPlaying, onPlaybackActive, renderFooter }: LessonAudioProps & { url: string }) {
   const heart = topicId === guidedHeartId;
   const [timeline, setTimeline] = useState<LessonTimeline | undefined>(heart ? heartTimeline : reviewedTimeline);

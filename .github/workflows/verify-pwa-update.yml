@@ -87,6 +87,9 @@ jobs:
           EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_BASE: https://flashmedic-lesson-media.pages.dev/releases/20261229-narration-v1
           EXPO_PUBLIC_NARRATION_RUNTIME_PUBLIC_SHA256: 5b9d10fe4398965d8eb90b01a5c7181d1d7bc75e7448cb886781e6407c72ca6a
           EXPO_PUBLIC_NARRATION_RUNTIME_THIAMIN_EDUCATIONAL_APPROVED: "true"
+          # Only this isolated CI export enables the optional corrected track.
+          EXPO_PUBLIC_NARRATION_CARDIAC_CORRECTION: "true"
         run: |
           npm run build:web
           node scripts/testHostedNarrationOpeningBrowser.mjs
+          node scripts/testCardiacOutputCorrectionBrowser.mjs

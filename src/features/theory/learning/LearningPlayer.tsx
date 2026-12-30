@@ -12,7 +12,8 @@ import { answerReady, assessAnswer } from "./assessment";
 import { PrivateStepAudio, type PrivateStepAudioControls } from "../narration/PrivateStepAudio";
 import { privateRuntimeLesson } from "../narration/privateRuntime";
 import type { LessonHighlight } from "../narration/batchTimeline";
-import { LessonAudio, type LessonAudioControls } from "../narration/LessonAudio";
+import { LessonAudio, type CardiacMediaPreparation, type LessonAudioControls } from "../narration/LessonAudio";
+import { cardiacCorrectionUrl } from "../narration/cardiacOutputCorrection";
 import { TeachingPointList } from "../narration/TeachingPointList";
 import { untimedPointsFor } from "../narration/reviewedPoints";
 import { useLessonTextMode } from "../narration/useLessonTextMode";
@@ -68,6 +69,9 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const [privateRegions, setPrivateRegions] = useState<readonly string[]>();
   const [highlight, setHighlight] = useState<LessonHighlight | null>(null);
   const narrated = Platform.OS === "web" && Boolean(lessonPlaybackUrl(topic.id));
+  const hasCardiacCorrection = Platform.OS === "web" && Boolean(cardiacCorrectionUrl(topic.id));
+  const [cardiacPreparation, setCardiacPreparation] = useState<CardiacMediaPreparation>("loading");
+  const cardiacReady = !hasCardiacCorrection || cardiacPreparation === "ready" || cardiacPreparation === "fallback";
   const segmented = Platform.OS === "web" && !narrated && privateRuntimeLesson(topic.id);
   const hasNarration = narrated || segmented;
   const [showStart, setShowStart] = useState(hasNarration && !route.step && !assessmentMode);
@@ -96,7 +100,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const showMenu = showStart && !assessmentMode;
   const showAudioFinish = audioFinished && !assessmentMode;
   function startLesson(withAudio: boolean) {
-    if (transitioning.current) return;
+    if (transitioning.current || (withAudio && !cardiacReady)) return;
     if (segmented) {
       // The verified segment is prepared while the choice is visible. Start
       // directly from the trusted tap when possible, and never autoplay on entry.
@@ -358,7 +362,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     : null;
   const footer = narrated ? <LessonAudio controls={audioControls} topicId={topic.id} steps={guideSteps} visualTargets={visualTargets}
     currentStepId={step.id} onRead={() => moveToStep(guidedIndex >= 0 ? guidedIndex : stepIndex)} onHighlight={setHighlight} onPoints={setAudioPoints} onPointsAvailable={setPointsAvailable} onPlaybackActive={setAudioActive} visible={audioVisible} onCaption={setAudioCaption} onError={setAudioError}
-    onPromptPlaying={setPromptPlaying}
+    onPromptPlaying={setPromptPlaying} onMediaPreparation={setCardiacPreparation}
     onEnded={() => {
       setOpening(false); transitioning.current = false; setShowStart(false);
       handoffAttempted.current = false; setHandoffFailed(false);
@@ -390,10 +394,15 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {audioVisible && audioError ? <Text accessibilityLiveRegion="polite" style={s.note}>{audioError}</Text> : null}
+      {hasCardiacCorrection && cardiacPreparation !== "ready" && <Text accessibilityLiveRegion="polite" style={s.note} testID="cardiac-audio-preparation">
+        {cardiacPreparation === "loading" ? "Klargør oplæsningen…" : cardiacPreparation === "fallback"
+          ? "Den opdaterede oplæsning kunne ikke indlæses. Den tidligere optagelse er stadig tilgængelig."
+          : "Oplæsningen kunne ikke indlæses. Du kan fortsætte uden lyd."}
+      </Text>}
       {showMenu ? <NarratedLessonStart section={subject.title.toLocaleUpperCase("da-DK")+" · "+topic.level}
         title={topic.title} objective={topic.objective}
         resume={segmented && stepIndex > 0 ? `Fortsæt fra trin ${stepIndex+1} af ${topic.steps.length}: ${step.title}` : undefined}
-        onStart={startLesson}>{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
+        audioLoading={hasCardiacCorrection && cardiacPreparation === "loading"} audioDisabled={!cardiacReady} onStart={startLesson}>{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
         {handoffFailed || status === "error" ? <>
           <Text style={s.note}>Opgaverne kunne ikke åbnes.</Text>
           <SecondaryButton label="Gå til opgaverne" onPress={() => void startAssessment()} disabled={status !== "ready" || busy} />

@@ -10,6 +10,7 @@ export type LessonAudioControls = {
   stop: () => void;
   skip: (direction: 1 | -1) => boolean;
 };
+export type CardiacMediaPreparation = "loading" | "ready" | "fallback" | "failed";
 export type LessonAudioProps = {
   controls: Ref<LessonAudioControls>;
   topicId: string;
@@ -30,6 +31,7 @@ export type LessonAudioProps = {
   onPoints?: (value: readonly string[]) => void;
   onPromptPlaying?: (value: boolean) => void;
   onPlaybackActive?: (value: boolean) => void;
+  onMediaPreparation?: (value: CardiacMediaPreparation) => void;
   renderFooter: (buttons?: ReactNode, seekPanel?: ReactNode) => ReactNode;
 };
 export function LessonAudio(_props: LessonAudioProps) {
