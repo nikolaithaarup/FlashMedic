@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {appStorage} from '../../storage/appStorage';
 import {createKeyedSerialExecutor} from '../../sync/serialExecutor';
-import {parseCaseCheckpoint,type CaseCheckpoint} from './caseCheckpoint';
+import {clearMatchingCheckpoint,parseCaseCheckpoint,type CaseCheckpoint} from './caseCheckpoint';
 const serialize=createKeyedSerialExecutor();
 const keyFor=(owner:string)=>'flashmedic:case-checkpoint:v1:'+encodeURIComponent(owner);
 export function useCaseCheckpoint(owner:string){
@@ -15,11 +15,15 @@ export function useCaseCheckpoint(owner:string){
   }).catch(()=>{if(generation.current===id)setState({owner,value:null,error:true});});
   return()=>{generation.current++;};
  },[owner]);
- const write=useCallback((value:CaseCheckpoint|null)=>{
+ const write=useCallback((value:CaseCheckpoint|null,completedId?:string)=>{
   const id=++generation.current;
   setState({owner,value,error:false});
   void serialize(keyFor(owner),async()=>{
    if(value)await appStorage.setItem(keyFor(owner),JSON.stringify(value));
+   else if(completedId){
+    const raw=await appStorage.updateItem(keyFor(owner),old=>clearMatchingCheckpoint(old,completedId));
+    if(generation.current===id)setState({owner,value:parseCaseCheckpoint(raw),error:false});
+   }
    else await appStorage.removeItem(keyFor(owner));
   }).catch(()=>{if(generation.current===id)setState({owner,value,error:true});});
  },[owner]);

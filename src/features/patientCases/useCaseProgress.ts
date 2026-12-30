@@ -1,18 +1,33 @@
 import {useEffect,useRef,useState} from 'react';
 import {appStorage} from '../../storage/appStorage';
 import type {PatientCase} from './caseEngine';
-import {decodeProgress,progressKey,recordCompletion,type Progress} from './caseProgress';
-// Writes are serialized in this app session. No Firebase or cross-device sync.
-let writes:Promise<void>=Promise.resolve();
-export function useCaseProgress(uid:string|null){
- const [progress,setProgress]=useState<Progress>({});const current=useRef<Progress>({});
- const [status,setStatus]=useState<'loading'|'ready'|'unavailable'>(uid?'loading':'ready');
- const [saveError,setSaveError]=useState(false);
- useEffect(()=>{let alive=true;if(!uid)return;const key=progressKey(uid);void writes.then(()=>appStorage.getItem(key)).then(raw=>{if(!alive)return;current.current=decodeProgress(raw);setProgress(current.current);setStatus('ready');}).catch(()=>{if(alive)setStatus('unavailable');});return()=>{alive=false;};},[uid]);
- function complete(c:PatientCase,answers:boolean[]){
-  if(status!=='ready')return;
-  const next=recordCompletion(current.current,c,answers);current.current=next;setProgress(next);
-  if(uid){const key=progressKey(uid);const payload=JSON.stringify(next);setSaveError(false);writes=writes.then(()=>appStorage.setItem(key,payload)).catch(()=>{setSaveError(true);});}
+import {decodeProgress,progressKey,saveCompletion,type Progress} from './caseProgress';
+
+type Snapshot = {owner:string; progress:Progress; status:'ready'|'unavailable'; saveError:boolean};
+export function useCaseProgress(owner:string){
+ const [snapshot,setSnapshot]=useState<Snapshot>();
+ const generation=useRef(0);
+ useEffect(()=>{
+  const id=++generation.current;
+  void appStorage.getItem(progressKey(owner)).then(raw=>{
+   if(id===generation.current)setSnapshot({owner,progress:decodeProgress(raw),status:'ready',saveError:false});
+  }).catch(()=>{
+   if(id===generation.current)setSnapshot({owner,progress:{},status:'unavailable',saveError:false});
+  });
+  return ()=>{generation.current++;};
+ },[owner]);
+ const current=snapshot?.owner===owner?snapshot:undefined;
+ async function complete(c:PatientCase,answers:boolean[],attemptId:string){
+  if(current?.status!=='ready')return 'failed';
+  const id=generation.current;
+  try {
+   const result=await saveCompletion(appStorage,owner,c,answers,attemptId);
+   if(id===generation.current)setSnapshot({...current,progress:result.progress,saveError:false});
+   return result.inserted?'saved':'duplicate';
+  }catch{
+   if(id===generation.current)setSnapshot({...current,saveError:true});
+   return 'failed';
+  }
  }
- return {progress,status,saveError,complete};
+ return {progress:current?.progress??{},status:current?.status??'loading',saveError:current?.saveError??false,complete};
 }

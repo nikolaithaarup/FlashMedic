@@ -10,11 +10,12 @@ import {
 import { mergeWeeklyResult } from "../src/services/weeklyResultMerge";
 import {
   applyWeeklyAttemptEvent,
+  scopedWeeklyLockKey, ownsWeeklyAttempt, claimWeeklyAttempt,
   getWeeklyLockKey,
   persistWeeklyAttemptLock,
   readWeeklyAttemptLock,
   shouldIgnoreWeeklyLocks,
-} from "../src/features/weekly/useWeeklyLock";
+} from "../src/features/weekly/weeklyLockModel";
 import {
   createPendingWeeklyResult,
   parsePendingWeeklyResults,
@@ -67,6 +68,29 @@ const storageValidation = (async () => {
       simulatedStorageValues.set(key, value);
     },
   };
+  const alice = scopedWeeklyLockKey(lockKeys[0], "alice");
+  const bob = scopedWeeklyLockKey(lockKeys[0], "bob");
+  const guest = scopedWeeklyLockKey(lockKeys[0], null);
+  if (new Set([alice, bob, guest, lockKeys[0]]).size !== 4) throw Error("Weekly scopes collided");
+  const atomic = {
+    updateItem: async (key: string, update: (raw: string | null) => string) => {
+      const next = update(simulatedStorageValues.get(key) ?? null);
+      simulatedStorageValues.set(key, next);
+      return next;
+    },
+  };
+  const races = await Promise.all([1, 2].map(() => claimWeeklyAttempt(atomic, alice, () => true)));
+  if (races.filter(Boolean).length !== 1 || !await claimWeeklyAttempt(atomic, bob, () => true)
+      || !await claimWeeklyAttempt(atomic, guest, () => true)) throw Error("Attempt isolation failed");
+  const board = { uid: "alice", weekKey: "2026-W27", gamePoints: { mcq: 0 } };
+  if (!ownsWeeklyAttempt(lockKeys[0], "alice", [], board)
+      || ownsWeeklyAttempt(lockKeys[0], "bob", [], board)
+      || ownsWeeklyAttempt(lockKeys[1], "alice", [], board)
+      || ownsWeeklyAttempt(lockKeys[3], "alice", [], board)
+      || ownsWeeklyAttempt(lockKeys[0], null, [], board)
+      || !ownsWeeklyAttempt(lockKeys[0], "bob", [], undefined, { uid: "bob", mcqScore: 0 })) {
+    throw Error("Incorrect weekly history reconciliation");
+  }
   await persistWeeklyAttemptLock(simulatedStorage, lockKeys[0]);
   if (!(await readWeeklyAttemptLock(simulatedStorage, lockKeys[0]))) {
     throw new Error("Started attempt lock did not survive a simulated reload.");

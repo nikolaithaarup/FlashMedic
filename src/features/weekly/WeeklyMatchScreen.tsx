@@ -362,7 +362,10 @@ export function WeeklyMatchScreen({
     if (!lock.ignoreLocks) {
       setForceLocked(true);
       try {
-        await lock.lock();
+        if (!await lock.lock(true)) {
+          startingRef.current = false;
+          return;
+        }
         onAttemptLocked();
       } catch (err) {
         startingRef.current=false;
@@ -507,6 +510,8 @@ export function WeeklyMatchScreen({
           <WeeklyGameIntro
             description="Find de par, der hører sammen – fx præparat og virkning, organ og hormon, eller suffiks og lægemiddeltype."
             locked={isLocked}
+            checking={!lock.loaded}
+            failed={lock.failed}
             onStart={handleStart}
             rules={[
               "Vælg et felt i hver kolonne – du kan starte i begge sider",

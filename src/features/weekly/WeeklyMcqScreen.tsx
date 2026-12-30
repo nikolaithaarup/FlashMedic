@@ -329,7 +329,10 @@ export function WeeklyMcqScreen({
     if (!lock.ignoreLocks) {
       setForceLocked(true);
       try {
-        await lock.lock();
+        if (!await lock.lock(true)) {
+          startingRef.current = false;
+          return;
+        }
         onAttemptLocked();
       } catch (err) {
         startingRef.current=false;
@@ -484,6 +487,8 @@ export function WeeklyMcqScreen({
           <WeeklyGameIntro
             description="Svar så hurtigt og korrekt som muligt på ugens spørgsmål."
             locked={isLocked}
+            checking={!lock.loaded}
+            failed={lock.failed}
             onStart={handleStart}
             rules={[
               `${totalQuestions} spørgsmål om ugens emne`,
