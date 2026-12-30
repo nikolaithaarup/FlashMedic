@@ -27,7 +27,7 @@ import { Visual } from "./Visual.web";
 import { Checks, TaskInput, toggle } from "./Tasks.web";
 import { byNo, DrawOverview, Library, OralQuestion, OralSummary, References } from "./Exam.web";
 import { css } from "./styles";
-import { useExerciseExit } from "../../ui/useExerciseExit";
+import { useExerciseExit, useUnloadWarning } from "../../ui/useExerciseExit";
 import { PacingRehearsal } from "./PacingRehearsal.web";
 
 const nato =
@@ -104,7 +104,8 @@ const primary = (label: string, onPress: () => void, disabled = false) => (
 const secondary = (label: string, onPress: () => void) => <SecondaryButton label={label} onPress={onPress} />;
 
 export function Stations({ owner, onBack }: SkillsProps) {
-  const { data, error, save, saveDraw } = usePractice(owner);
+  const { data, error, saving, save, saveDraw } = usePractice(owner);
+  useUnloadWarning(saving || error);
   const [view, setView] = useState<"index" | "round" | number>("index");
   const [draft, setDraft] = useState(emptyDraft);
   const [marked, setMarked] = useState<number[] | null>(null);
@@ -454,6 +455,8 @@ export function Stations({ owner, onBack }: SkillsProps) {
       <style>{css}</style>
       <main
         lang="da"
+        aria-busy={saving}
+        data-save={error ? "error" : !loaded || saving ? "pending" : "saved"}
         className={"fmSkills" + (view !== "index" ? " focused" : "")}
         onKeyDown={(e) => {
           if (e.key === "Escape") back();

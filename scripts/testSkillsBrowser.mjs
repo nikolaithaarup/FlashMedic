@@ -65,6 +65,10 @@ async function check(browser, width, height, all) {
       Array.from(document.querySelectorAll(".fmSkills img")).every((x) => x.complete && x.naturalWidth > 0),
     );
   };
+  const waitSaved = async () => {
+    await p.locator('.fmSkills[data-save="saved"]').waitFor();
+    assert.equal(await stage.getAttribute("aria-busy"), "false");
+  };
   const shot = async (n) =>
     p.screenshot({
       path: "artifacts/skills-" + browser.browserType().name() + "-" + width + "-" + n + ".png",
@@ -234,6 +238,7 @@ async function check(browser, width, height, all) {
     await shot("miss");
     await next();
     await stage.getByText(wrong.recovery.prompt, { exact: true }).waitFor();
+    await waitSaved();
     await p.reload();
     await stage.locator(".resume").click();
     await stage.getByText(wrong.recovery.prompt, { exact: true }).waitFor();
@@ -267,6 +272,7 @@ async function check(browser, width, height, all) {
     const second = await stage.locator(".spoken").innerText();
     assert.notEqual(first, second);
     if (all) await c.setOffline(false);
+    await waitSaved();
     await p.reload();
     await stage.locator(".draw").click();
     assert.equal(await stage.locator(".spoken").innerText(), second);
@@ -291,6 +297,7 @@ async function check(browser, width, height, all) {
     await back();
     if (all) {
       for (const uid of ["synthetic/A", "synthetic%2FA"]) {
+        await waitSaved();
         await profile(uid);
         assert.equal(await stage.locator(".resume").count(), 1);
         assert((await stage.locator(".draw").innerText()).includes("Se din runde"));
