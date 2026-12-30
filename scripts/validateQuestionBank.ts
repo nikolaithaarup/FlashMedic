@@ -24,4 +24,13 @@ assert.deepEqual(decodeProgress(JSON.stringify(fixed)),fixed);
 assert.throws(()=>decodeProgress("[]"));
 assert.equal(makeSession([],10,"training",{}).length,0);
 assert.ok(eligible(categories,"Elev","exam",{}).every(q=>q.level==="Elev"));
+for (let seed = 1; seed <= 30; seed++) {
+  let state = seed;
+  const exam = makeSession(all,20,"exam",{},0,() => (state = (Math.imul(state,1664525) + 1013904223) >>> 0) / 2**32);
+  assert.equal(new Set(exam.map(q => q.category)).size, categories.length);
+  assert.equal(new Set(exam.map(q => q.id)).size, 20);
+  assert.deepEqual(["Elev", "Behandler", "Paramediciner"].map(level => exam.filter(q => q.level === level).length), [12,6,2]);
+}
+assert.equal(makeSession([all[0], all[0]], 20, "exam", {}).length, 1);
+assert.ok(makeSession(eligible(["EKG"], "Elev", "exam", {}), 10, "exam", {}).every(q => q.category === "EKG" && q.level === "Elev"));
 console.log("Question bank validated:",questions.length,"questions");

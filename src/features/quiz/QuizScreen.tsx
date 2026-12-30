@@ -131,7 +131,7 @@ export default function QuizScreen({
   const sessionTitle = isDailyTen
     ? "Daily10"
     : isExamMode
-      ? "Eksamensmode"
+      ? "Mundtlig prøve"
       : "Flashcards";
   const imageUri = useMemo(
     () => toImageUri((currentCard as any).image),
@@ -226,6 +226,7 @@ export default function QuizScreen({
         )} back={(
             <Surface tone="default" padding="lg" style={[styles.questionCard,styles.answerCard]}>
             <Text style={styles.semanticLabel}>SVAR</Text>
+            {currentCard.reviewStatus !== "reviewed" && <Text style={styles.sourceMeta}>Under faglig gennemgang · kun til øvelse</Text>}
             <Text style={[styles.backQuestion,{fontSize:metaFont}]}>{currentCard.question}</Text>
             <Text
               style={[
@@ -267,7 +268,7 @@ export default function QuizScreen({
             <Text style={styles.assessmentTitle}>Vurdér dit svar</Text>
             {isExamMode ? (
               <Text style={styles.assessmentHelp}>
-                Dit valg gemmes til den samlede gennemgang. Statistik opdateres først, når eksamen afsluttes.
+                Din selvvurdering gemmes først, når du har gennemført prøven.
               </Text>
             ) : null}
             <View style={[styles.assessmentActions, width < 380 && styles.assessmentActionsNarrow]}>
@@ -323,7 +324,6 @@ export default function QuizScreen({
             })}
             {sourceError ? <Text accessibilityLiveRegion="polite" style={styles.detailText}>Kilden kunne ikke åbnes. Prøv igen senere.</Text> : null}
           </> : null}
-          {currentCard.reviewStatus === "draft" ? <Text style={styles.sourceMeta}>Indhold under faglig gennemgang.</Text> : null}
         </SetupDialog>
       ) : null}
       {currentCard.image ? (

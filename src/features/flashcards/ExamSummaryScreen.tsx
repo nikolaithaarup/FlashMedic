@@ -30,7 +30,7 @@ type ExamSummaryScreenProps = {
 };
 
 function formatAccuracy(value: number): string {
-  return Number.isFinite(value) ? `${value.toFixed(1)}%` : "0.0%";
+  return Number.isFinite(value) ? `${value.toLocaleString("da-DK", {maximumFractionDigits: 1})}%` : "0.0%";
 }
 
 export default function ExamSummaryScreen({
@@ -46,12 +46,12 @@ export default function ExamSummaryScreen({
       <ToolPageHeader compact
         backLabel="Tilbage til flashcards"
         onBack={onBackToFlashcards}
-        subtitle="Feedback vises samlet efter din besvarelse"
-        title="Eksamensmode gennemført"
+        subtitle="Du har selv vurderet, hvilke svar du kunne huske."
+        title="Mundtlig prøve gennemført"
       />
 
       <Card variant="flat">
-        <Text style={styles.summaryLabel}>Samlet resultat</Text>
+        <Text style={styles.summaryLabel}>Andel kort, du kunne</Text>
         <Text style={styles.summaryValue}>{formatAccuracy(summary.accuracy)}</Text>
         <View style={styles.metricRow}>
           <View style={styles.metric}>
@@ -59,11 +59,11 @@ export default function ExamSummaryScreen({
             <Text style={styles.metricValue}>{summary.totalAnswered}</Text>
           </View>
           <View style={styles.metric}>
-            <Text style={styles.metricLabel}>Korrekte</Text>
+            <Text style={styles.metricLabel}>Kunne</Text>
             <Text style={[styles.metricValue, styles.success]}>{summary.correct}</Text>
           </View>
           <View style={styles.metric}>
-            <Text style={styles.metricLabel}>Forkerte</Text>
+            <Text style={styles.metricLabel}>Kunne ikke</Text>
             <Text style={[styles.metricValue, styles.danger]}>{summary.incorrect}</Text>
           </View>
         </View>
@@ -72,7 +72,7 @@ export default function ExamSummaryScreen({
       <View style={styles.actions}>
         <PrimaryButton
           disabled={summary.incorrect === 0}
-          label="Træn forkerte svar"
+          label="Gentag de svære kort"
           onPress={onTrainMistakes}
           style={styles.actionButton}
         />
@@ -90,7 +90,7 @@ export default function ExamSummaryScreen({
 
       <SectionHeader compact label="FORDELING" />
       <Card variant="flat">
-        {summary.bySubject.slice(0, 6).map((row) => (
+        {summary.bySubject.map((row) => (
           <View key={row.key} style={styles.breakdownRow}>
             <View style={styles.breakdownCopy}>
               <Text style={styles.breakdownTitle}>{row.label}</Text>
@@ -103,11 +103,11 @@ export default function ExamSummaryScreen({
         ))}
       </Card>
 
-      <SectionHeader compact label="FORKERTE SVAR" />
+      <SectionHeader compact label="TIL REPETITION" />
       <Card variant="flat" style={styles.incorrectCard}>
         {incorrectCards.length === 0 ? (
           <EmptyState
-            message="Der er ingen forkerte svar i denne eksamen."
+            message="Du har markeret alle kort som kendte."
             title="Flot runde"
           />
         ) : (

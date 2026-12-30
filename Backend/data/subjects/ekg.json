@@ -2166,7 +2166,7 @@
     "topic": "Billeder",
     "subtopic": "Blokke og ledning",
     "question": "Hvilken rytme/tilstand ses på dette EKG?",
-    "answer": "Venstresidigt grenblok",
+    "answer": "Venstresidigt grenblok med atrieflimren",
     "difficulty": "medium",
     "tags": [
       "ekg",
@@ -2178,20 +2178,26 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
+    "rationale": "Se på den lange II-afledning. R-R-intervallerne varierer uden fast mønster, og der ses ingen sikre, ensartede P-takker. Det taler for atrieflimren. De brede QRS-komplekser med dominerende negativt udslag i V1 og brede R-takker lateralt taler samtidig for venstresidigt grenblok.",
     "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Left Bundle Branch Block (LBBB) · Example 2",
+        "publisher": "litfl.com · Ed Burns og Robert Buttner · CC BY-NC-SA 4.0",
+        "editionOrDate": "2021-01-03",
+        "url": "https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflimren og -flagren · EKG",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "reviewedAt": "2026-12-30",
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_lbbb_3",
@@ -2244,20 +2250,26 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
+    "rationale": "Se på den lange II-afledning. R-R-intervallerne varierer uden fast mønster, og der ses ingen sikre, ensartede P-takker. Det taler for atrieflimren. De brede QRS-komplekser med dominerende negativt udslag i V1 og brede R-takker lateralt taler samtidig for venstresidigt grenblok.",
     "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Left Bundle Branch Block (LBBB) · Example 2",
+        "publisher": "litfl.com · Ed Burns og Robert Buttner · CC BY-NC-SA 4.0",
+        "editionOrDate": "2021-01-03",
+        "url": "https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflimren og -flagren · EKG",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "reviewedAt": "2026-12-30",
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_rbbb",

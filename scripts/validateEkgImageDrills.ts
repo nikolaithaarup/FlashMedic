@@ -1,4 +1,5 @@
 import fs from "fs";
+import { createHash } from "node:crypto";
 import path from "path";
 
 import {
@@ -53,6 +54,47 @@ const missingLookupKeys = localImageIds.filter((id) => !lookupKeys.has(id));
 if (missingLookupKeys.length > 0) {
   throw new Error(`Missing EKG image lookup keys: ${missingLookupKeys.join(", ")}`);
 }
+
+// Group by the bytes actually displayed through the RN image lookup, not by
+// filenames or card IDs. Older decks use English answers, so compare like with like.
+const imageHashes = new Map(
+  [...lookupSource.matchAll(/\b(ekg_img_\w+)\s*:\s*require\(["']([^"']+)["']\)/g)].map(([, key, file]) => [
+    key, createHash("sha256").update(fs.readFileSync(path.resolve("src/data/ekg", file))).digest("hex"),
+  ]),
+);
+function validateMediaKeys(name: string, records: { id: string; imageKey: string; answer: string }[]) {
+  const keys = new Map<string, { id: string; answer: string }>();
+  for (const { id, imageKey, answer } of records) {
+    const hash = imageHashes.get(imageKey);
+    if (!hash || !answer?.trim()) throw new Error(`${name}: missing EKG asset/answer for ${id} (${imageKey})`);
+    const previous = keys.get(hash);
+    if (previous && previous.answer !== answer.trim()) {
+      throw new Error(`${name}: identical media ${hash} has conflicting answers: ${previous.id} and ${id}`);
+    }
+    keys.set(hash, { id, answer: answer.trim() });
+  }
+}
+for (const name of ["Backend/data/subjects/ekg.json", "data/subjects/ekg.json"]) {
+  const media = JSON.parse(fs.readFileSync(name, "utf8")).filter((c: Flashcard) => c.topic === "Billeder");
+  if (media.length !== localImageIds.length) throw new Error(`Incomplete EKG deck: ${name}`);
+  validateMediaKeys(name, media);
+}
+const localImages = [...billederSource.matchAll(/id:\s*"([^"]+)",\s*answer:\s*"([^"]+)",[^}]*?image:\s*require\("([^"]+)"\)/g)];
+if (localImages.length !== localImageIds.length) throw new Error("Missing local EKG definitions");
+validateMediaKeys("billeder.ts", localImages.map(([, id, answer, file]) => {
+  const hash = createHash("sha256").update(fs.readFileSync(path.resolve("src/data/ekg", file))).digest("hex");
+  if (hash !== imageHashes.get(id)) throw new Error(`EKG image does not match lookup: ${id}`);
+  return { id, imageKey: id, answer };
+}));
+const verifiedLbbb = "f736f44dbde41d1e46f7a6f222e069999ffe826f33fceb9515ce0e6933f64bdd";
+for (const [, id, answer] of localImages) {
+  if (imageHashes.get(id) === verifiedLbbb && answer !== "Venstresidigt grenblok med atrieflimren") {
+    throw new Error(`Recheck LITFL example 2 rhythm and conduction finding: ${id}`);
+  }
+}
+validateMediaKeys("interactive", ekgInteractiveAssessments.map(({ cardId, imageKey, steps }) => ({
+  id: cardId, imageKey, answer: ekgAssessmentStepOrder.map(key => steps[key].correctOptionId).join("|"),
+})));
 
 const fixtureCards: Flashcard[] = [
   ...localImageIds.map((id, index) => ({
@@ -260,7 +302,7 @@ for (const cardId of [...expectedLbbbCaseIds, ...expectedRbbbCaseIds]) {
 }
 if (interactiveIds.has("ekg_img_lbbb_2")) {
   throw new Error(
-    "ekg_img_lbbb_2 must stay out of scored training while it is byte-identical to the differently labelled LBBB-with-AF asset.",
+    "ekg_img_lbbb_2 must stay out of scored training because its identical trace is already scored as ekg_img_lbbb_af.",
   );
 }
 for (const rhythmId of ["lbbb", "rbbb"]) {

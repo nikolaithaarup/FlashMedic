@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { bundledFlashcards } from "../src/data/bundledFlashcards";
 import {
   parseStoredMistakes,
   serializeMistakes,
@@ -17,6 +19,12 @@ import {
 } from "../src/features/flashcards/examMode";
 import type { Flashcard } from "../src/types/Flashcard";
 import type { StatsMap } from "../src/types/Stats";
+
+import { selectPersonalDailyTenCards } from "../src/features/daily/dailyTen";
+
+import { parseTrainingCheckpoint, restoreTrainingCheckpoint } from "../src/features/flashcards/trainingCheckpoint";
+
+import { deviceCounters, dominates, sumDeviceCounters } from "../src/features/stats/moduleCounters";
 
 const card = (id: string, topic: string): Flashcard => ({
   id,
@@ -59,13 +67,16 @@ if (weakCards.length !== 2 || weakCards.some(({ topic }) => topic !== "Svagt")) 
 
 const examCards: Flashcard[] = Array.from({ length: 30 }, (_, index) => ({
   id: `exam-${String(index + 1).padStart(2, "0")}`,
-  subject: index % 2 === 0 ? "Akutte tilstande" : "Anatomi",
+  subject: index % 2 === 0 ? "Akutte tilstande" : "Anatomi og fysiologi",
   topic: index % 3 === 0 ? "Svagt" : index % 3 === 1 ? "Fejl" : "Blandet",
   question: `Exam question ${index + 1}`,
   answer: `Exam answer ${index + 1}`,
   difficulty: "medium",
-  schemaVersion: index % 4 === 0 ? 2 : 1,
-  reviewStatus: index % 4 === 0 ? "reviewed" : "draft",
+  schemaVersion: 2,
+  learningObjectiveId: "test",
+  references: [{ title: "Test" }],
+  reviewedAt: "2026-01-02",
+  reviewStatus: index % 4 === 3 ? "draft" : "reviewed",
 }));
 const examStats: StatsMap = {
   "exam-01": { seen: 8, correct: 2, incorrect: 6, lastSeen: "2026-01-01T00:00:00.000Z" },
@@ -100,7 +111,25 @@ if (selectedExamCards.length !== EXAM_CARD_COUNT) throw new Error("Exam selector
 if (new Set(selectedIds).size !== selectedIds.length) throw new Error("Exam selector returned duplicate card IDs.");
 if (selectedIds.includes("missing-exam-card")) throw new Error("Exam selector included an orphaned mistake ID.");
 if (!selectedIds.includes("exam-05")) throw new Error("Exam selector did not include available pending mistake cards.");
-if (!selectedExamCards.some((candidate) => candidate.schemaVersion === 2 && candidate.reviewStatus === "reviewed")) throw new Error("Exam selector did not prefer reviewed V2 cards when available.");
+assert.ok(selectedExamCards.every(card => card.reviewStatus === "reviewed" && card.schemaVersion === 2));
+const draw = (cards: Flashcard[], seed: number) => selectExamCards({
+  cards, stats: {}, mistakes: [], topicStats: [],
+  rng: () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32,
+});
+assert.equal(draw(bundledFlashcards.filter(c => c.reviewStatus === "draft"), 1).length, 0);
+assert.equal(draw([{ ...examCards[0], reviewedAt: undefined }, { ...examCards[1], references: [] },
+  { ...examCards[2], schemaVersion: 1 }], 1).length, 0);
+const samples = new Set<string>();
+for (let seed = 0; seed < 30; seed++) {
+  const sample = draw(bundledFlashcards, seed);
+  assert.equal(sample.length, EXAM_CARD_COUNT);
+  assert.ok(sample.every(card => card.reviewStatus === "reviewed"));
+  assert.equal(new Set(sample.map(c => c.subject)).size, 10);
+  assert.deepEqual(["easy","medium","hard"].map(level => sample.filter(card => card.difficulty === level).length), [5,10,5]);
+  assert.equal(new Set(sample.map(c => c.id)).size, EXAM_CARD_COUNT);
+  samples.add(sample.map(c => c.id).sort().join("/"));
+}
+assert.equal(samples.size, 30, "Draw new cards, not the same cards in a different order");
 const sparseExamCards = selectExamCards({
   cards: examCards.slice(0, 3),
   stats: {},
@@ -123,8 +152,9 @@ const applied = applyExamAnswersToLearningState({
   stats: {},
   mistakes: [],
   cards: examCards,
-  answers: examAnswers,
+  answers: [...examAnswers, createExamAnswer(examCards[3], "incorrect")],
 });
+assert.equal(applied.stats["exam-04"], undefined, "Unreviewed submissions do not affect results");
 if (applied.stats["exam-01"].seen !== 1 || applied.stats["exam-03"].correct !== 1) throw new Error("Exam stats were not applied once per card.");
 if (applied.mistakes.length !== 1 || applied.mistakes[0].cardId !== "exam-02") throw new Error("Wrong exam answers did not enter mistake review correctly.");
 let submitted = false;
@@ -146,20 +176,14 @@ const nonExamQueueAfterWrong = [cards[1]];
 if (nonExamQueueAfterWrong.length !== 1) throw new Error("Normal non-exam immediate queue behavior fixture failed.");
 
 console.log("Validated mistake persistence, weak-topic selection, exam selection, exam summaries, one-shot exam scoring, and session guards.");
-
-import { selectPersonalDailyTenCards } from "../src/features/daily/dailyTen";
 const dailyPool = Array.from({ length: 20 }, (_, i) => card("daily-" + i, "Emne"));
 const personalDaily = selectPersonalDailyTenCards(dailyPool, { "daily-19": { seen: 4, correct: 0, incorrect: 4, lastSeen: null } }, new Date(2026, 0, 1));
 if (personalDaily.length !== 10 || new Set(personalDaily.map(item => item.id)).size !== 10 || !personalDaily.some(item => item.id === "daily-19")) throw new Error("Personal Daily10 failed.");
-
-import { parseTrainingCheckpoint, restoreTrainingCheckpoint } from "../src/features/flashcards/trainingCheckpoint";
 const checkpointFixture = { version: 1 as const, mode: "daily-10" as const, currentId: "a", historyIds: ["b"], upcomingIds: ["a", "c"], showAnswer: true, savedAt: "2026-01-01T00:00:00.000Z" };
 const parsedCheckpoint = parseTrainingCheckpoint(JSON.stringify(checkpointFixture));
 if (!parsedCheckpoint || restoreTrainingCheckpoint(parsedCheckpoint, cards)?.upcoming.map(item => item.id).join(",") !== "a,c") throw new Error("Checkpoint must preserve repetition order.");
 if (restoreTrainingCheckpoint(checkpointFixture, cards.filter(item => item.id !== "a")) !== null) throw new Error("Missing current card must not restore.");
 try { parseTrainingCheckpoint(JSON.stringify({...checkpointFixture, mode:"exam"})); throw new Error("Exam checkpoint accepted"); } catch (error) { if (String(error).includes("Exam checkpoint accepted")) throw error; }
-
-import { deviceCounters, dominates, sumDeviceCounters } from "../src/features/stats/moduleCounters";
 const d1 = deviceCounters("device-1", { drug: { correct: 3, total: 4 } });
 const d2 = deviceCounters("device-2", { drug: { correct: 4, total: 5 }, ekg: { correct: 1, total: 2 } });
 const oldD1 = deviceCounters("device-1", { drug: { correct: 2, total: 3 } });

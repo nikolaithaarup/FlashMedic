@@ -273,7 +273,7 @@ const ekgImageDefs: EkgImageDef[] = [
   },
   {
     id: "ekg_img_lbbb_2",
-    answer: "LBBB 2",
+    answer: "Venstresidigt grenblok med atrieflimren",
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
@@ -289,7 +289,7 @@ const ekgImageDefs: EkgImageDef[] = [
   },
   {
     id: "ekg_img_lbbb_af",
-    answer: "LBBB with AF",
+    answer: "Venstresidigt grenblok med atrieflimren",
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
