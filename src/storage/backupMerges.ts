@@ -17,9 +17,20 @@ function check(ok: unknown): asserts ok {
   if (!ok) throw Error("Backupfilen indeholder ugyldige fremskridtsdata.");
 }
 
+function onlyFields(value: object, ...allowed: string[]) {
+  check(value && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).every(key => allowed.includes(key)));
+}
+
 function mergeCases(local: string | null, incoming: string) {
   const cases = decodeCases(local);
   for (const [id, restored] of Object.entries(decodeCases(incoming))) {
+    onlyFields(restored, "attempts", "attemptIds", "missedStepIds", "first", "latest", "best", "edition", "completedAt");
+    check(Number.isSafeInteger(restored.attempts) && (restored.attemptIds?.length ?? 0) <= restored.attempts);
+    for (const score of [restored.first, restored.latest, restored.best]) {
+      onlyFields(score, "correct", "total");
+      check(Number.isSafeInteger(score.total));
+    }
     const saved = cases[id];
     if (!saved) { cases[id] = restored; continue; }
     const ids = [...new Set([...(saved.attemptIds ?? []), ...(restored.attemptIds ?? [])])];
@@ -28,6 +39,7 @@ function mergeCases(local: string | null, incoming: string) {
     const anonymous = Math.max(0, saved.attempts - (saved.attemptIds?.length ?? 0),
       restored.attempts - (restored.attemptIds?.length ?? 0));
     const latest = Date.parse(restored.completedAt) > Date.parse(saved.completedAt) ? restored : saved;
+    check(Number.isSafeInteger(anonymous + ids.length));
     cases[id] = {
       ...latest, first: saved.first, attempts: anonymous + ids.length, attemptIds: ids,
       best: saved.best.correct / saved.best.total >= restored.best.correct / restored.best.total ? saved.best : restored.best,
@@ -38,9 +50,14 @@ function mergeCases(local: string | null, incoming: string) {
 
 function mergeBank(local: string | null, incoming: string) {
   const bank = decodeBank(local);
+  // A newer client may have saved questions this version cannot validate.
+  // Never delete these as a side effect of restoring a different question.
+  if (local) check(Object.keys(bank).length === Object.keys(JSON.parse(local)).length);
   const next = decodeBank(incoming);
   check(Object.keys(next).length === Object.keys(JSON.parse(incoming)).length);
   for (const [id, row] of Object.entries(next)) {
+    onlyFields(row, "attempts", "correct", "lastCorrect", "due", "streak");
+    check(row.streak <= row.correct && Number.isSafeInteger(row.due) && row.due >= 0);
     if (!bank[id] || row.attempts > bank[id].attempts) bank[id] = row;
   }
   return JSON.stringify(bank);
@@ -56,7 +73,7 @@ function validEvent(row: ProgressEvent) {
     !date(row.occurredAt) || !date(row.lastSeen) || !date(row.mistakeAddedAt) || !date(row.mistakeLastReviewedAt) ||
     ![row.topic, row.subtopic].every(item => item === null || text(item, 200))) return false;
   if (row.type === "reset" ? [row.cardId, row.subject, row.topic, row.subtopic].some(item => item !== null)
-    : !text(row.cardId, 512) || !text(row.subject, 200)) return false;
+    : !text(row.cardId, 512) || Object.hasOwn(Object.prototype, String(row.cardId)) || !text(row.subject, 200)) return false;
   if (row.type === "attempt") {
     if (typeof row.known !== "boolean" || !["daily-10","normal","weak-topics","mistakes","exam"].includes(row.mode ?? "")) return false;
   } else if (row.known !== null || row.mode !== null) return false;
@@ -72,15 +89,29 @@ function validEvent(row: ProgressEvent) {
 
 function mergeFlashcards(local: string | null, incoming: string, guest: boolean) {
   const source = parseRecord(incoming);
+  onlyFields(source, "version", "revision", "local", "confirmed", "pending", "restoredIds");
+  if (source.restoredIds) {
+    const confirmed = new Set(source.confirmed?.map(row => row.eventId));
+    check(!guest && source.restoredIds.every(id => confirmed.has(id)));
+  }
+  onlyFields(source.local, "stats", "mistakes");
   const current: ProgressRecord = local ? parseRecord(local) : {
     version: 1, revision: 0, local: { stats: {}, mistakes: [] }, pending: [], confirmed: null,
   };
   if (guest) {
     check(source.confirmed === null && source.pending.length === 0);
     for (const [card, row] of Object.entries(source.local.stats)) {
+      onlyFields(row, "seen", "correct", "incorrect", "lastSeen");
       check(card && row && [row.seen, row.correct, row.incorrect].every(n => Number.isSafeInteger(n) && n >= 0)
-        && row.correct + row.incorrect <= row.seen && (row.lastSeen === null || Number.isFinite(Date.parse(row.lastSeen))));
+        && row.correct + row.incorrect <= row.seen && (row.lastSeen === null || typeof row.lastSeen === "string" && Number.isFinite(Date.parse(row.lastSeen))));
       if (!current.local.stats[card] || current.local.stats[card].seen < row.seen) current.local.stats[card] = row;
+    }
+    for (const mistake of source.local.mistakes) {
+      onlyFields(mistake, "cardId", "subject", "topic", "subtopic", "addedAt", "lastReviewedAt", "incorrectCount", "reviewStatus");
+      check(Number.isSafeInteger(mistake.incorrectCount) && mistake.incorrectCount > 0 &&
+        ["pending", "learning", "understood"].includes(mistake.reviewStatus) &&
+        [mistake.topic, mistake.subtopic].every(item => item === undefined || typeof item === "string" && item.trim()) &&
+        (mistake.lastReviewedAt === undefined || typeof mistake.lastReviewedAt === "string" && Number.isFinite(Date.parse(mistake.lastReviewedAt))));
     }
     const mistakes = parseStoredMistakes(source.local.mistakes);
     check(mistakes.length === source.local.mistakes.length);
@@ -100,7 +131,15 @@ function mergeFlashcards(local: string | null, incoming: string, guest: boolean)
     // Reconcile immutable IDs, never synthesize a fresh baseline from totals.
     // Already-confirmed events are cached for offline use only.
     const known = new Set([...(current.confirmed ?? []), ...current.pending].map(e => e.eventId));
-    if (source.confirmed) current.confirmed = [...(current.confirmed ?? []), ...source.confirmed.filter(e => !known.has(e.eventId))];
+    if (source.confirmed) {
+      const restored = source.confirmed.filter(e => !known.has(e.eventId));
+      current.confirmed = [...(current.confirmed ?? []), ...restored];
+      // The restore transaction always starts from a seeded local record.
+      // Export and validation normalize the file against an empty record.
+      if (local && restored.length) {
+        current.restoredIds = [...(current.restoredIds ?? []), ...restored.map(row => row.eventId)];
+      }
+    }
     current.pending.push(...source.pending.filter(e => !known.has(e.eventId)));
   }
   return JSON.stringify({ ...current, revision: current.revision + 1 });
@@ -120,11 +159,14 @@ export function backupMergers({ uid, guest }: BackupOwner) {
     ["flashmedic:training-checkpoint:v1:" + suffix, (local, raw) => {
       const incoming = parseTrainingCheckpoint(raw);
       check(incoming);
+      onlyFields(incoming, "version", "mode", "currentId", "historyIds", "upcomingIds", "showAnswer", "savedAt");
       return JSON.stringify(parseTrainingCheckpoint(local) ?? incoming);
     }],
     ["flashmedic:case-checkpoint:v1:" + suffix, (local, raw) => {
       const incoming = parseCaseCheckpoint(raw);
       check(incoming);
+      onlyFields(incoming, "version", "attemptId", "caseId", "edition", "fingerprint", "results");
+      check(/^[0-9a-f]{1,8}$/.test(incoming.fingerprint) && !!incoming.caseId);
       const current = parseCaseCheckpoint(local);
       const sameRun = current && current.attemptId && current.attemptId === incoming.attemptId &&
         current.caseId === incoming.caseId && current.fingerprint === incoming.fingerprint &&

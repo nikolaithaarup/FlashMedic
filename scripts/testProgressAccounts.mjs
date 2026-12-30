@@ -266,6 +266,44 @@ try {
   await device.evaluate(() => window.progressTest.result(1, 2));
   const restore = file => device.evaluate(data => window.progressTest.restore(data), file);
   await assert.rejects(restore({ ...backup, schemaVersion: 3 }));
+  await assert.rejects(restore({ ...backup, unknown: true }));
+  await assert.rejects(restore({ ...backup, owner: { ...backup.owner, uidOverride: bob } }));
+  const withRaw = (key, raw) => ({ ...backup, values: { ...backup.values, [key]: raw } });
+  const tampered = (key, mutate) => {
+    const value = JSON.parse(backup.values[key]);
+    mutate(value);
+    return withRaw(key, JSON.stringify(value));
+  };
+  const progressKey = "flashmedic:progress:v2:account:" + alice;
+  const countersKey = "flashmedic:module-archive:v1:" + alice;
+  const bad = [
+    withRaw(keys.cases, '{"__proto__":{"unsafe":true}}'),
+    withRaw(keys.cases, '{"constructor":{"prototype":{"unsafe":true}}}'),
+    withRaw(keys.theory, '{"version":1,"topics":{"toString":{}}}'),
+    tampered(weekly, q => { q[0].attemptId = queued(bob).attemptId; }),
+    tampered(weekly, q => { q[0].id = queued(bob).id; }),
+    tampered(weekly, q => { q[0].unknown = true; }),
+    tampered(weekly, q => { q[0].constructor = {}; }),
+    tampered(weekly, q => { q[0].packVersion = "0".repeat(64); q[0].evidence = { game: "mcq", rounds: [] }; }),
+    tampered(weekly, q => { q.push(q[0]); }),
+    tampered(keys.cases, x => { x["resp-01"].first.unknown = true; }),
+    tampered(keys.cases, x => { x["resp-01"].attemptIds.push("second"); }),
+    tampered(keys.checkpoint, x => { x.profile = "foreign"; }),
+    tampered(keys.training, x => { x.owner = bob; }),
+    tampered(keys.bank, x => { x["ana-22"].notes = "private"; }),
+    tampered(keys.theory, x => { x.topics["skin-layers"].attempts[0].results[0].text = "private"; }),
+    tampered(keys.sounds, x => { x.topics["aus-sounds"].bookmarkAt = 123456789012345; }),
+    tampered(progressKey, x => { x.local.stats = null; }),
+    tampered(progressKey, x => { x.local.owner = bob; }),
+    tampered(progressKey, x => { x.confirmed[0].extra = "private"; }),
+    tampered(progressKey, x => { x.confirmed[0].cardId = "__proto__"; }),
+    tampered(progressKey, x => { x.restoredIds = [bob]; }),
+    tampered(countersKey, x => { x[0].drug.total = -1; }),
+    tampered(countersKey, x => { x[0].drug.owner = bob; }),
+  ];
+  for (const [index, file] of bad.entries()) await assert.rejects(restore(file), "Malformed backup " + index);
+  assert.equal(await device.evaluate(() => ({}).unsafe), undefined);
+  assert.equal(await read(device, keys.bank), null, "Invalid import must leave the entire transaction untouched");
   await assert.rejects(restore({ ...backup, values: { ...backup.values, [lockKey(bob)]: "1" } }));
   await assert.rejects(restore({ ...backup, values: { ...backup.values, [weekly]: JSON.stringify([queued(bob)]) } }));
   await assert.rejects(restore({ ...backup, values: { ...backup.values, [keys.cases]: "[]" } }));
@@ -282,6 +320,20 @@ try {
   await device.evaluate(() => window.progressTest.result(1, 1));
   assert.deepEqual(await device.evaluate(() => window.progressTest.totals()), { scope: "cloud", progress: { drug: { correct: 4, total: 6 } } });
   await flush(device);
+  assert.equal(await device.evaluate(uid => window.progressTest.snapshot(uid), alice), 1);
+
+  // A well-formed file can contain a stale or invented "confirmed" event.
+  // Never publish it, and stop showing it on the next full server snapshot.
+  await secondDevice.setOffline(true);
+  await restore(tampered(progressKey, x => {
+    x.confirmed.push({ ...oldAttempt, eventId: "attempt-not-on-the-server", cardId: "unverified-card" });
+  }));
+  await flush(device);
+  await waitCard(device, alice, "unverified-card", 1);
+  assert.equal((await view(device)).sync.status, "offline");
+  await secondDevice.setOffline(false);
+  await flush(device);
+  assert.equal((await view(device)).progress.stats["unverified-card"], undefined);
   assert.equal(await device.evaluate(uid => window.progressTest.snapshot(uid), alice), 1);
 
   await primary.setOffline(true);

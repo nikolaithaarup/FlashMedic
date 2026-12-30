@@ -179,7 +179,23 @@ export function reconcileLearningProgress(raw: string | null, remote: LearningDo
 export function mergeSavedCourse(raw: string | null, incoming: string) {
   const local = decodeLearningProgress(raw);
   const other = decodeLearningProgress(incoming);
+  // The tolerant local codec must preserve future extensions. An imported
+  // document needs an exact schema before any untrusted field is persisted.
+  function fields(row: object, ...allowed: string[]) {
+    requireValid(Object.keys(row).every(key => allowed.includes(key)));
+  }
+  fields(other, "version", "topics", "lastTopicId");
+  requireValid(other.lastTopicId === undefined || Object.hasOwn(other.topics, other.lastTopicId));
   for (const [id, topic] of Object.entries(other.topics)) {
+    fields(topic, "viewedStepIds", "completedStepIds", "updatedAt", "lastStepId",
+      "bookmark", "bookmarkAt", "lastStepAt", "attempts");
+    requireValid(topic.lastStepId === undefined || topic.viewedStepIds.includes(topic.lastStepId));
+    requireValid([topic.lastStepAt, topic.bookmarkAt].every(time => time === undefined || time <= Date.parse(topic.updatedAt)));
+    for (const attempt of topic.attempts) {
+      fields(attempt, "id", "startedAt", "completedAt", "results");
+      requireValid(!attempt.completedAt || attempt.results.length);
+      for (const result of attempt.results) fields(result, "questionId", "correct", "selfAssessed", "revisitStepId", "concept");
+    }
     requireValid(id && !Object.hasOwn(Object.prototype, id));
     requireValid(topic.completedStepIds.every(step => topic.viewedStepIds.includes(step)));
     const existing = local.topics[id] ?? blankTopic(iso(0));

@@ -14,6 +14,9 @@ export type ProgressRecord = {
   revision: number;
   local: SyncedProgress;
   confirmed: ProgressEvent[] | null;
+  // Imported server history can be displayed offline. The file itself
+  // cannot establish that an event exists in the authenticated account.
+  restoredIds?: string[];
   pending: ProgressEvent[];
 };
 
@@ -30,8 +33,9 @@ const emptyProgress = (): SyncedProgress => ({ stats: {}, mistakes: [] });
 
 export function parseRecord(raw: string): ProgressRecord {
   const record = JSON.parse(raw) as ProgressRecord;
-  if (record?.version !== 1 || !Number.isSafeInteger(record.revision) ||
-    !record.local || typeof record.local.stats !== "object" || !Array.isArray(record.local.mistakes) ||
+  if (record?.version !== 1 || !Number.isSafeInteger(record.revision) || record.revision < 0 ||
+    !record.local?.stats || typeof record.local.stats !== "object" || Array.isArray(record.local.stats) || !Array.isArray(record.local.mistakes) ||
+    (record.restoredIds !== undefined && (!Array.isArray(record.restoredIds) || record.restoredIds.some(id => typeof id !== "string"))) ||
     !Array.isArray(record.pending) || (record.confirmed !== null && !Array.isArray(record.confirmed))) {
     throw new Error("Unrecognized local progress data");
   }
@@ -114,12 +118,19 @@ export function createProgressRecords(storage: ProgressStorage) {
         return { ...record, pending: unionEvents(record.pending, events.filter(event => !confirmed.has(event.eventId))) };
       });
     },
-    confirm(owner: string, events: readonly ProgressEvent[]) {
+    confirm(owner: string, events: readonly ProgressEvent[], fullSnapshot = false) {
       const ids = new Set(events.map(event => event.eventId));
-      return mutate(owner, record => ({
-        ...record, confirmed: unionEvents(record.confirmed ?? [], events),
-        pending: record.pending.filter(event => !ids.has(event.eventId)),
-      }));
+      return mutate(owner, record => {
+        const restored = new Set(record.restoredIds);
+        const previous = (record.confirmed ?? []).filter(event => !fullSnapshot || !restored.has(event.eventId));
+        const unresolved = fullSnapshot ? [] : [...restored].filter(id => !ids.has(id));
+        return {
+          ...record,
+          confirmed: unionEvents(events, previous),
+          restoredIds: unresolved.length ? unresolved : undefined,
+          pending: record.pending.filter(event => !ids.has(event.eventId)),
+        };
+      });
     },
   };
 }

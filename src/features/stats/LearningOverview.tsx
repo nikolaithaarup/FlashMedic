@@ -69,8 +69,7 @@ async function readOverview(owner:string,guest:boolean){
  if(skills)row("Skillsstationer · faglig gennemgang",async()=>{
   const value=await appStorage.getItem(skills.key(owner,guest));
   const stats=skills.summary(value);
-  const revisit=Object.entries(skills.parse(value).cards).filter(([,v])=>v.oral.revisit.length>0);
-  return {description:stats.completed+"/"+stats.total+" øvet · "+fraction(stats.correct,stats.answered)+" · "+stats.reflections+" til mundtlig repetition",review:revisit.map(([n])=>objectiveRoute(stationTopics[Number(n)])).find(Boolean)};
+  return {description:stats.completed+"/"+stats.total+" øvet · "+fraction(stats.correct,stats.answered)+" · "+stats.reflections+" til mundtlig repetition",review:stats.revisitStations.map(n=>objectiveRoute(stationTopics[n])).find(Boolean)};
  });
  return Promise.all(rows);
 }

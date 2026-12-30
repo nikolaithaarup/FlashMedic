@@ -144,9 +144,9 @@ export function createProgressSync(auth: Auth, db: Firestore, storage: ProgressS
       session.remote.confirmLive(owner, events, now);
       session.lastConfirmation = now;
       if (initial || events.length > 0) {
-        void records.confirm(owner, events).then(record => announce(session, record, {
+        void records.confirm(owner, events, initial).then(record => announce(session, record, {
           lastSyncedAt: new Date(now).toISOString(),
-          ...(record.pending.length === 0 && !session.task ? { status: "synced" as const } : {}),
+          ...(record.pending.length === 0 && !record.restoredIds?.length && !session.task ? { status: "synced" as const } : {}),
         })).catch(() => report(session, "error"));
       }
     }, () => {
@@ -168,7 +168,7 @@ export function createProgressSync(auth: Auth, db: Firestore, storage: ProgressS
 
     listen(session, owner);
     let contacted = false;
-    if (force || record.confirmed === null || session.remote.needsRefresh(owner, Date.now())) {
+    if (force || record.restoredIds?.length || record.confirmed === null || session.remote.needsRefresh(owner, Date.now())) {
       const revision = session.remote.revision();
       const snapshot = await getDocsFromServer(eventsRef(owner));
       if (!isCurrent(session)) return;
@@ -177,7 +177,7 @@ export function createProgressSync(auth: Auth, db: Firestore, storage: ProgressS
       const events = snapshot.docs.filter(item => !item.metadata.hasPendingWrites)
         .map(item => item.data() as ProgressEvent);
       if (!snapshot.metadata.hasPendingWrites) session.remote.replace(owner, events, Date.now(), revision);
-      record = await records.confirm(owner, events);
+      record = await records.confirm(owner, events, !snapshot.metadata.hasPendingWrites);
       announce(session, record);
       contacted = true;
     }
@@ -196,7 +196,7 @@ export function createProgressSync(auth: Auth, db: Firestore, storage: ProgressS
     const lastSyncedAt = contacted ? new Date().toISOString()
       : session.lastConfirmation ? new Date(session.lastConfirmation).toISOString() : view.sync.lastSyncedAt;
     publish(session, record, {
-      status: record.pending.length ? "pending" : lastSyncedAt ? "synced" : "syncing",
+      status: record.pending.length || record.restoredIds?.length ? "pending" : lastSyncedAt ? "synced" : "syncing",
       lastSyncedAt,
     });
   }

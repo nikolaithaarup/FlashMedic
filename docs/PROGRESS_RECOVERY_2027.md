@@ -1,0 +1,45 @@
+# Fremgang, kontoskift og backup
+
+## Hvad følger med?
+
+| Indhold | På enheden | På andre enheder |
+| --- | --- | --- |
+| Flashcards og fejlliste | Svar gemmes sammen med ændringen i fejllisten. Gæsten har sit eget lokale lager. | En konto med bekræftet synkronisering henter samme svarhistorik fra Firestore. |
+| Resultater fra EKG, VGAS, lægemiddelregning og patientcases | Hver enhed har sin egen tæller pr. modul. | Statistik viser, om de samlede tællere kunne hentes fra serveren. Detaljer om det enkelte patientforløb følger kun med backup. |
+| Ugens spil | Det lokale forsøg bruges ved start, også ved afbrydelse. Et færdigt resultat kan vente i kø. | Ranglisten er autoritativ for indsendte resultater. Gæster har kun et lokalt forsøg. |
+| Teori og guidede forløb | Læsestatus, bogmærker, trin, forsøg og svar indgår i backup. | Brug status i det enkelte forløb. En loginbekræftelse alene dokumenterer ingen synkronisering af disse data. |
+| Spørgsmålsbank, auskultation og gemte pauser | Findes i lokalt lager og backup. | Overfør med backup. Gemte pauser omfatter flashcards og patientcases. |
+| Skillsstationer | Den beskyttede udgave kan gemme og indlæse øvelser og lodtrækning. | Brug samme godkendte testudgave ved import. En udgave uden stationerne afviser sådanne filer. |
+
+En backup indeholder hverken loginoplysninger, profilindstillinger eller mediefiler. Ventende ugeresultater indeholder det kaldenavn, der følger med indsendelsen. Lyd, som ikke allerede er tilgængelig på enheden, kræver forbindelse.
+
+## Gendan på samme konto
+
+1. Vælg **Indstillinger → Eksportér backup**. Gem filen privat. Den er læsbar JSON og indeholder dit konto-id og din læringshistorik.
+2. Åbn webappen med samme konto, og vælg **Importér backup**. En gæstefil er knyttet til samme lokale gæsteprofil og samme browserlager. Rydning af browserdata fjerner denne tilknytning.
+3. Efter genindlæsning kan du fortsætte fra din gemte pause. Kontrollér status under **Konto** og i **Statistik**, når forbindelsen er tilbage.
+
+En tidligere fil (version 1) kan have blandet data fra flere personer. Kun forsøg i resultatkøen med det rigtige konto-id og forsøgs-id kan indlæses. Ældre fælles summer, fejllister og låse uden sikker ejer overføres ikke. Den oprindelige fil og de gamle lagerværdier bevares.
+
+## Kontrol ved gendannelse
+
+- Version 2 kontrollerer filens ejer, gæstestatus, tilladte nøgler, felter og datatyper. Importen afviser ukendte versioner og beskadigede data. De validerede ændringer skrives i én IndexedDB-transaktion. Skift af konto før skrivning afbryder importen.
+- En fil er hverken krypteret eller signeret. Indlæs kun egne filer. Kontrol af felter og konto-id beskytter mod fejl og forveksling, men kan ikke fastslå, hvem der har redigeret en fil uden for appen.
+- Et flashcardsvar har ét uforanderligt hændelses-id. Ventende svar bevarer deres id ved genforsøg. Historik fra en tidligere serverforbindelse kan læses offline og kontrolleres mod serveren ved næste fulde synkronisering. Historiske summer sendes aldrig som nye svar.
+- Tællere for øvelser beholder deres oprindelige enheds-id. En nyere tæller erstatter den tidligere, hvis både rigtige og forkerte svar er bevaret. Modstridende tællere fra samme enhed afvises.
+- Forskellige svar på samme guidede forsøg bevares som separate forløb. Patientcases samles efter forsøgs-id. En gammel samlet tæller uden forsøgs-id kan kun sammenlignes med en anden samlet tæller. For spørgebanken og gæstens kort beholdes den højeste dokumenterede forsøgstæller pr. spørgsmål. To uafhængige historikker uden id kan derfor ikke altid summeres sikkert.
+- Gamle låse uden ejer kan ikke bevise et forsøg. Appen bruger egen resultatkø og egen historik fra den relevante uge, også ved nul point. To faner i samme browser kan ikke begge reservere forsøget. To frakoblede enheder kan starte før de kender hinandens historik. Serveren håndhæver én accepteret indsendelse pr. konto, uge og spil.
+
+## Isoleret test
+
+Kør i projektmappen med installerede projektafhængigheder, Playwright Chromium, Firebase CLI og Java. Testen accepterer kun lokale emulatoradresser. Den bruger to syntetiske konti, anonyme gæster, flere faner og uafhængige browserkontekster. Der ændres ingen regler i produktion.
+
+```sh
+firebase emulators:exec --project demo-flashmedic --only auth,firestore "node scripts/testProgressAccounts.mjs"
+node scripts/testWeeklyPending.mjs
+node --import tsx scripts/validateWeeklySafety.ts
+node --import tsx scripts/testAtomicStorage.ts
+node --import tsx scripts/validateProgressSync.ts
+```
+
+`assertProgressSettings` i `scripts/testProgressSettings.mjs` tester webappens filvælger, gendannelse og fortsættelse på et lokalt eksportbuild. Den blokerer alle eksterne forespørgsler. En fysisk mobilprøve skal fortsat kontrollere systemets filvælger, afbrydelse, rydning af browserlager og genoptagelse i en installeret PWA.

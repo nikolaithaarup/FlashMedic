@@ -1,5 +1,5 @@
 import { stations } from "./catalogue";
-import { decode, progressKey, type Progress } from "./engine";
+import { decode, progressKey, type Progress, type OralRun } from "./engine";
 
 // Loaded through the review entry only. Production has no station catalogue and
 // cannot validate these positional codes. Never use a guest key for an account.
@@ -28,16 +28,31 @@ export const skillsProgress = {
   },
   summary(raw: string | null) {
     const { cards, draw } = decode(raw, stations);
-    const summary = { completed: 0, total: stations.length, answered: 0, correct: 0, reflections: draw?.run.revisit.length ?? 0 };
+    const summary = { completed: 0, total: stations.length, answered: 0, correct: 0 };
+    // revisit has one entry for every prompt answered, including empty lists
+    // for complete recall. Count each missed oral prompt once across both modes.
+    const missed = new Map<number, Set<number>>();
+    function collect(run: OralRun, retry = false) {
+      run.prompts.forEach(({ no, index }, i) => {
+        if (index < 0 || !(run.revisit[i]?.length ?? retry)) return;
+        const indices = missed.get(no) ?? new Set<number>();
+        indices.add(index);
+        missed.set(no, indices);
+      });
+    }
+    if (draw) collect(draw.run, draw.retry);
     for (const card of Object.values(cards)) {
       if (card.rounds) summary.completed++;
-      summary.reflections += card.oral.revisit.length;
+      collect(card.oral);
       for (const r of card.results) {
         if (r.kind !== "decision") continue;
         summary.answered++;
         if (r.correct) summary.correct++;
       }
     }
-    return summary;
+    return {
+      ...summary, revisitStations: Array.from(missed.keys()),
+      reflections: Array.from(missed.values()).reduce((sum, indices) => sum + indices.size, 0),
+    };
   },
 };

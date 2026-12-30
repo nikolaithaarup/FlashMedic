@@ -118,7 +118,7 @@ function isValidPendingResults(value: unknown) {
 }
 
 function isValidStoredValue(key: string, rawValue: string) {
-  const value: unknown = JSON.parse(rawValue);
+  const value: unknown = safeParse(rawValue);
   if (key.startsWith("weekly_lock_")) return value === 1;
   if (key === "flashmedic_profile" || key === "flashmedic:userProfile:v2") {
     return isValidProfile(value);
@@ -141,7 +141,7 @@ function guestScope() {
 }
 
 function validQueue(raw: string | null) {
-  const values = JSON.parse(raw ?? "[]");
+  const values = safeParse(raw ?? "[]");
   const rows = parsePendingWeeklyResults(values);
   if (!Array.isArray(values) || values.length !== rows.length) throw Error("Ugyldig resultatkø.");
   return rows;
@@ -150,12 +150,21 @@ function validQueue(raw: string | null) {
 function safeParse(raw: string) {
   if (raw.length > maximumLength) throw Error("Backupfilen er for stor.");
   return JSON.parse(raw, (key, value) => {
-    if (key === "__proto__" || key === "constructor" || key === "prototype") throw Error("Ugyldigt felt i backupfilen.");
+    if (key === "prototype" || Object.hasOwn(Object.prototype, key)) throw Error("Ugyldigt felt i backupfilen.");
     return value;
   });
 }
 
+function ownsAttempt(row: ReturnType<typeof validQueue>[number], uid: string) {
+  return row.uid === uid && Number.isFinite(Date.parse(row.completedAt))
+    && !!parseWeeklyLockKey("weekly_lock_" + row.game + "_" + row.canonicalWeekKey)
+    && [row.canonicalWeekKey, row.resultKey].some(week => row.attemptId === [week, uid, row.game].join(":"));
+}
+
 function validateV2(backup: ProgressBackup): asserts backup is ProgressBackup & { owner: BackupOwner } {
+  if (Object.keys(backup).some(key => !["app", "schemaVersion", "owner", "guestScope", "exportedAt", "values"].includes(key))) {
+    throw Error("Ukendt felt i backupfilen.");
+  }
   const owner = backup.owner;
   if (!owner || typeof owner.uid !== "string" || !owner.uid || owner.uid.length > 128 ||
     typeof owner.guest !== "boolean" || Object.keys(owner).length !== 2 ||
@@ -168,9 +177,10 @@ function validateV2(backup: ProgressBackup): asserts backup is ProgressBackup & 
     if (typeof raw !== "string") throw Error("Ugyldig backupværdi.");
     if (key === WEEKLY) {
       const rows = validQueue(raw);
-      if (owner.guest || rows.some(row => row.uid !== owner.uid || !Number.isFinite(Date.parse(row.completedAt))
-        || !parseWeeklyLockKey("weekly_lock_" + row.game + "_" + row.canonicalWeekKey)
-        || ![row.canonicalWeekKey, row.resultKey].some(week => row.attemptId === [week, owner.uid, row.game].join(":")))) {
+      const original = safeParse(raw);
+      if (owner.guest || new Set(rows.map(row => row.id)).size !== rows.length ||
+        rows.some((row, i) => !ownsAttempt(row, owner.uid) || row.id !== original[i].id ||
+          Object.keys(original[i]).some(field => !Object.hasOwn(row, field)))) {
         throw Error("Ugyldigt forsøg eller forkert ejer i resultatkøen.");
       }
       continue;
@@ -240,7 +250,7 @@ export function parseProgressBackup(raw: string): ProgressBackup {
 // an old aggregate, mistake list or lock. Recover only UID-bearing queue rows.
 export function rebindProgressBackupUser(backup: ProgressBackup, uid: string): ProgressBackup {
   if (backup.schemaVersion !== 1) throw Error("Denne backup kan ikke flyttes mellem konti.");
-  const rows = validQueue(backup.values[WEEKLY] ?? null).filter(row => row.uid === uid);
+  const rows = validQueue(backup.values[WEEKLY] ?? null).filter(row => ownsAttempt(row, uid));
   return {
     app: "FlashMedic", schemaVersion: 1, exportedAt: backup.exportedAt,
     values: { [WEEKLY]: JSON.stringify(rows) },

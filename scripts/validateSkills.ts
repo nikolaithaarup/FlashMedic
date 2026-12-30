@@ -233,8 +233,25 @@ assert.equal(joined.last, 1);
 assert.deepEqual(joined.cards[1].read, [0, 1]);
 assert.equal(joined.cards[1].rounds, 3);
 assert.deepEqual(skillsProgress.summary(JSON.stringify(joined)), {
-  completed: 1, total: 16, answered: 2, correct: 1, reflections: 1,
+  completed: 1, total: 16, answered: 2, correct: 1, reflections: 1, revisitStations: [1],
 });
+// A draw and the solo guide may both revisit one prompt. Practical checklists
+// and questions with every criterion ticked never become oral recommendations.
+const repeated = drawFour(stations, true, [1, 2, 3, 4]);
+repeated.started = true;
+for (const prompt of repeated.run.prompts) {
+  const station = stations[prompt.no - 1];
+  const missed = prompt.index < 0 || (prompt.index === 0 && prompt.no <= 2);
+  repeated.run = assess(repeated.run, station, missed ? [] : criteria(station, prompt.index).map((_, i) => i));
+}
+const combined = skillsProgress.summary(JSON.stringify({ ...joined, draw: repeated }));
+assert.equal(combined.reflections, 2);
+assert.deepEqual(combined.revisitStations, [1, 2]);
+assert.equal(combined.answered, 2);
+const complete = assess(solo(stations[0]), stations[0], criteria(stations[0], 0).map((_, i) => i));
+const satisfied = skillsProgress.summary(JSON.stringify({ cards: { 1: { ...blankCard(), oral: complete } } }));
+assert.equal(satisfied.reflections, 0);
+assert.deepEqual(satisfied.revisitStations, []);
 assert.notEqual(skillsProgress.key("student", false), skillsProgress.key("student", true));
 assert.notEqual(skillsProgress.key("student/1", false), skillsProgress.key("student%2F1", false));
 for (const malformed of [
