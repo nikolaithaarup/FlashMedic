@@ -20,6 +20,7 @@ import {
   Typography,
 } from "../../../constants/theme";
 import { ekgImageLookup } from "../../data/ekg/imageLookup";
+import { replacementImageLookup } from "../../data/ekg/replacementImageLookup";
 import type { Flashcard } from "../../types/Flashcard";
 import {
   Accordion,
@@ -201,6 +202,7 @@ export function EkgImageDrillScreen({ cards, onBack, onResult }: Props) {
     () =>
       selectEkgInteractiveImageDrillCards(cards, {
         imageLookup: ekgImageLookup,
+        replacementLookup: replacementImageLookup,
         seed: deckSeed,
       }),
     [cards, deckSeed],
@@ -324,6 +326,7 @@ export function EkgImageDrillScreen({ cards, onBack, onResult }: Props) {
                   style={[styles.ekgImage, { height: imageHeight }]}
                 />
                 <Text style={styles.imageHint}>Tryk for at åbne billedet</Text>
+                {currentCard.imageCaption ? <Text style={styles.sourceNote}>{currentCard.imageCaption}</Text> : null}
               </Pressable>
             </Surface>
 

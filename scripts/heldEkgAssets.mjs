@@ -11,6 +11,10 @@ export function isHeldEkgAssetPath(urlPath) {
 }
 const digest = data => createHash("sha256").update(data).digest("hex");
 export async function assertNoHeldEkgAssets(outputDirectory, sourceDirectory = "assets/ekg") {
+  if (process.env.FLASHMEDIC_COMMERCIAL_RELEASE === "true") {
+    const replacements = await readdir(path.join(sourceDirectory, "replacements"));
+    if (replacements.some(name => name.startsWith("litfl_"))) throw Error("NC ECG assets cannot be exported for commercial release");
+  }
   const sources = (await readdir(sourceDirectory, { withFileTypes: true }))
     .filter(entry => entry.isFile() && /\.(?:jpe?g|png)$/i.test(entry.name));
   const sourceBytes = await Promise.all(sources.map(entry => readFile(path.join(sourceDirectory, entry.name))));

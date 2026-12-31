@@ -362,7 +362,7 @@ async function directDrug(page) {
 
 async function checkEkgRoutes(page, enabled) {
   await moduleEntry(page, /^EKG-træning/).click();
-  assert.equal(await page.getByTestId("start-ekg-image-drill-button").isDisabled(), true);
+  assert.equal(await page.getByTestId("start-ekg-image-drill-button").isDisabled(), false);
   const routes = [];
   if (enabled) routes.push(["start-ekg-intro", "ekg-intro-screen", "intro"], ["start-ekg-guided", "ekg-rhythm-trainer-screen", "rhythm"]);
   for (const [entry, destination, path] of routes) {

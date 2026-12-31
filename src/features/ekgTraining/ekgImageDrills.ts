@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from "react-native";
 
+import { replacementDrills } from "./replacementAssessments";
 import type { Flashcard } from "../../types/Flashcard";
 import { isHeldEkgRecordingCard } from "../../data/ekg/recordingHold";
 import {
@@ -73,6 +74,7 @@ export type EkgImageAssessment = {
 type SelectOptions = {
   imageLookup?: Record<string, ImageSourcePropType>;
   seed?: string | number;
+  replacementLookup?: Record<string, ImageSourcePropType>;
 };
 
 const missingStructuredField = "Ikke angivet i nuværende kortmetadata.";
@@ -170,9 +172,9 @@ export function selectEkgImageDrillCards(
 
 export function buildEkgInteractiveImageDrillPool(
   cards: Flashcard[],
-  options: Pick<SelectOptions, "imageLookup"> = {},
+  options: Pick<SelectOptions, "imageLookup" | "replacementLookup"> = {},
 ) {
-  return buildEkgImageDrillPool(cards, options).flatMap((card) => {
+  return [...buildEkgImageDrillPool(cards, options).flatMap((card) => {
     const interactiveAssessment = getEkgInteractiveAssessment(card.id);
     if (!interactiveAssessment) return [];
     if (
@@ -182,7 +184,7 @@ export function buildEkgInteractiveImageDrillPool(
       return [];
     }
     return [{ ...card, interactiveAssessment }];
-  });
+  }), ...replacementDrills(options.replacementLookup)];
 }
 
 export function selectEkgInteractiveImageDrillCards(
