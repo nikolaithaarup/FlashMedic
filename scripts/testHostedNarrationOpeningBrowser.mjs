@@ -341,7 +341,12 @@ try{
     // separately rendered ECG walkthroughs against real released media.
     await page.goto(origin+"/#/theory?subject=heart&topic=heart-anatomy");
     await el("lesson-start-menu").waitFor(); await el("lesson-start-audio").click(); await playing();
-    await audio.evaluate(a=>{window.__legacyAudio=a;a.currentTime=34.8;});
+    // The released chamber page runs from 11.69 to 35.074 s. Seeking only
+    // 0.274 s before its end could finish after the boundary on a slower
+    // WebKit runner, testing an explicit seek instead of automatic advance.
+    // Start well inside the preceding page and confirm the seek has settled.
+    await audio.evaluate(a=>{window.__legacyAudio=a;a.currentTime=29;});
+    await page.waitForFunction(()=>{const a=document.querySelector('[data-testid="lesson-audio"]');return a&&!a.seeking&&!a.paused&&a.currentTime>=28.9&&a.currentTime<34.5;});
     await paused(); const legacyPause=Date.now();
     await page.waitForTimeout(1000); assert.ok(await audio.evaluate(a=>a.paused));
     await page.getByRole("heading",{name:"Hvorfor er venstre væg tykkere?",exact:true}).waitFor();

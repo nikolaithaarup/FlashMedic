@@ -24,7 +24,7 @@ export function replacementDrills(lookup: Record<string, ImageSourcePropType> = 
         rate: { step: "rate", correctOptionId: record.rateOption ?? (record.bpm == null ? "uncertain" : record.bpm > 100 ? "fast" : record.bpm < 60 ? "slow" : "normal"), explanation: record.license === "CC BY 4.0" ? `Omtrent ${record.bpm} ventrikelkomplekser/minut, talt på 10 sekunders rytmestribe.` : record.observation },
         regularity: { step: "regularity", correctOptionId: record.regularity, explanation: record.observation },
         pWaves: { step: "pWaves", correctOptionId: record.pWaves, explanation: record.observation },
-        prInterval: { step: "prInterval", correctOptionId: record.pr ?? "not-assessable", explanation: record.pr === "prolonged" ? record.observation : "Et almindeligt PR-interval kan ikke bestemmes sikkert her." },
+        prInterval: { step: "prInterval", correctOptionId: record.pr ?? "not-assessable", explanation: record.prObservation ?? (record.pr === "prolonged" ? record.observation : "Et almindeligt PR-interval kan ikke bestemmes sikkert her.") },
         qrsWidth: { step: "qrsWidth", correctOptionId: record.qrs, explanation: record.observation },
         rhythm: { step: "rhythm", correctOptionId: record.rhythmOption, explanation: `Kildens angivne rytme: ${record.rhythm}.` },
         clinicalMeaning: { step: "clinicalMeaning", correctOptionId: "clinical-context", explanation: "Klinisk betydning kan ikke afgøres ud fra optagelsen alene." },
