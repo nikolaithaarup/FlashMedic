@@ -40,7 +40,7 @@ import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImage
 import {
   ekgAssessmentStepOrder,
   ekgStepLabels,
-  ekgStepOptions,
+  getEkgStepOptions,
   getEkgStepOptionLabel,
   type EkgAssessmentStep,
   type EkgInteractiveAssessment,
@@ -100,7 +100,7 @@ function StepCard({
       grouped
       title={
         selectedOptionId
-          ? getEkgStepOptionLabel(stepName, selectedOptionId)
+          ? getEkgStepOptionLabel(stepName, selectedOptionId, !graded)
           : "Vælg observation"
       }
       trailing={
@@ -122,7 +122,7 @@ function StepCard({
     >
         <>
           <GroupedRows flat>
-            {ekgStepOptions[stepName].map((option) => {
+            {getEkgStepOptions(stepName, !graded).map((option) => {
               const selected = selectedOptionId === option.id;
               const isCorrectOption =
                 checked && graded && option.id === stepAssessment.correctOptionId;
@@ -166,7 +166,7 @@ function StepCard({
               </Text>
               <Text style={styles.feedbackText}>
                 {graded ? "Korrekt svar" : "Forslag"}{" · "}
-                {getEkgStepOptionLabel(stepName, stepAssessment.correctOptionId)}
+                {getEkgStepOptionLabel(stepName, stepAssessment.correctOptionId, !graded)}
               </Text>
               <Text style={styles.feedbackText}>{stepAssessment.explanation}</Text>
             </View>

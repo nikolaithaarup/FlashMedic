@@ -75,14 +75,18 @@ export async function assertEkgContainmentBrowser(browser, origin, width=390, wo
       assert.ok(id && !seen.has(id)); seen.add(id);
       // Exercise all seven controls on the first item; the entire deck still
       // must show ungraded comparison and leave historical scores unchanged.
-      if (i===0) {
+      if (i===0 && id !== "ekg-case-ekg_img_wpw") {
         await page.getByRole("button",{name:"Vælg observation. Vis",exact:true}).first().click();
         for (const option of ["Normal frekvens","Regelmæssig","Ingen sikre P-takker","Ikke relevant / kan ikke vurderes","Bredt QRS","Atrieflimren","Kan ikke vurderes ud fra rytmen alene"])
           await click(option);
       }
+      if (id === "ekg-case-ekg_img_wpw") {
+        await page.getByRole("button",{name:"Vælg observation. Vis",exact:true}).first().click();
+        for (const option of ["Normal frekvens","Regelmæssig","Synlige P-takker før hvert QRS","Forkortet","Bredt QRS","Ventrikulær præexcitation (WPW-mønster)","Kan ikke vurderes ud fra rytmen alene"]) await click(option);
+      }
       await page.getByRole("button",{name:"Sammenlign observationer"}).click();
       await page.getByText("FORSLAG TIL DRØFTELSE",{exact:true}).waitFor();
-      await page.getByText(/PTB-XL 1.0.3|Life in the Fast Lane/).first().waitFor();
+      await page.getByText(/PTB-XL 1.0.3|Life in the Fast Lane|Ali, Tahir|Shen, Wu/).first().waitFor();
       assert.equal(await page.getByText("RESULTAT",{exact:true}).count(),0);
       assert.deepEqual(await readStored(historyKey),history);
       await page.getByRole("button",{name:"Næste billede"}).click();
