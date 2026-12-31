@@ -359,6 +359,7 @@ for (const record of replacementRecordings) {
     throw Error("ECG replacement must retain historic ID and remain ungraded");
   if (!["CC BY 4.0", "CC BY-NC-SA 4.0"].includes(record.license) || !/^[a-f0-9]{64}$/.test(record.sourceDataSha256))
     throw Error("Missing open replacement provenance");
+  if (record.sourceHeaderSha256 && !/^[a-f0-9]{64}$/.test(record.sourceHeaderSha256)) throw Error("Invalid source header checksum");
   if (record.license === "CC BY-NC-SA 4.0" && (!record.articleUrl?.startsWith("https://litfl.com/") || !record.sourceUrl.startsWith("https://litfl.com/") || record.sourceDataSha256 !== imageHashes.get(record.id))) throw Error("NC source must match exact previously held publisher file");
   if (createHash("sha256").update(fs.readFileSync("assets/ekg/replacements/" + record.assetKey + ".png")).digest("hex") !== record.derivativeSha256)
     throw Error("Replacement bytes differ from reviewed derivative");

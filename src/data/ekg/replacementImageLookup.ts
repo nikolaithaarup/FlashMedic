@@ -12,4 +12,7 @@ export const replacementImageLookup: Record<string, ImageSourcePropType> = {
   litfl_sinus_brady_1deg_av: require("../../../assets/ekg/replacements/litfl_sinus_brady_1deg_av.png"),
   litfl_svt_avnrt_1: require("../../../assets/ekg/replacements/litfl_svt_avnrt_1.png"),
   litfl_monomorphic_vt_1: require("../../../assets/ekg/replacements/litfl_monomorphic_vt_1.png"),
+  ptbxl_12632: require("../../../assets/ekg/replacements/ptbxl_12632.png"),
+  ptbxl_10003: require("../../../assets/ekg/replacements/ptbxl_10003.png"),
+  ptbxl_10130: require("../../../assets/ekg/replacements/ptbxl_10130.png"),
 };

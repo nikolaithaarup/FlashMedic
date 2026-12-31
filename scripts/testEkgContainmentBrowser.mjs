@@ -45,7 +45,8 @@ export async function assertEkgContainmentBrowser(browser, origin, width=390, wo
     await page.goto(origin+"/#/ekg");
     await page.getByTestId("ekg-training-screen").waitFor();
     assert.equal(await page.getByTestId("start-ekg-image-drill-button").isDisabled(),false);
-    await page.getByText(/9 kildebelagte eksempler/).waitFor();
+    const manifest = JSON.parse(await readFile("src/features/ekgTraining/replacementRecordings.json", "utf8"));
+    await page.getByText(new RegExp(manifest.length + " kildebelagte eksempler")).waitFor();
     await page.getByTestId("ekg-theory-menu").getByRole("button",{name:/Opslagsværk/}).click();
     await page.getByRole("textbox",{name:"Søg i EKG-opslagsværket"}).fill("VF");
     await page.getByText("VF",{exact:true}).click();
@@ -53,11 +54,42 @@ export async function assertEkgContainmentBrowser(browser, origin, width=390, wo
     assert.equal(await page.getByRole("button",{name:"Åbn eksempel-EKG for VF"}).count(),0);
     await page.goto(origin+"/#/ekg/images");
     await page.getByTestId("ekg-image-ungraded").waitFor();
-    await page.getByRole("button",{name:"Sammenlign observationer"}).click();
-    await page.getByText("FORSLAG TIL DRØFTELSE",{exact:true}).waitFor();
-    await page.getByText(/PTB-XL 1.0.3|Life in the Fast Lane/).first().waitFor();
-    await page.getByRole("button",{name:"Næste billede"}).click();
-    await page.getByTestId("ekg-image-ungraded").waitFor();
+    const historyKey = "flashmedic:module-results:v1:local-guest";
+    const history = { ekg: { correct: 19, total: 24 }, drug: { correct: 3, total: 4 } };
+    await page.evaluate(async ({ key, value }) => {
+      const db = await new Promise((ok, fail) => {
+        const req = indexedDB.open("flashmedic", 1);
+        req.onsuccess = () => ok(req.result);
+        req.onerror = () => fail(req.error);
+      });
+      try { await new Promise((ok, fail) => {
+        const tx = db.transaction("key-value", "readwrite");
+        tx.objectStore("key-value").put(JSON.stringify(value), key);
+        tx.oncomplete = ok; tx.onerror = () => fail(tx.error);
+      }); } finally { db.close(); }
+    }, { key: historyKey, value: history });
+    const seen = new Set();
+    for (let i=0; i<manifest.length; i++) {
+      await page.getByTestId("ekg-image-ungraded").waitFor();
+      const id = await page.getByTestId(/^ekg-case-/).getAttribute("data-testid");
+      assert.ok(id && !seen.has(id)); seen.add(id);
+      // Exercise all seven controls on the first item; the entire deck still
+      // must show ungraded comparison and leave historical scores unchanged.
+      if (i===0) {
+        await page.getByRole("button",{name:"Vælg observation. Vis",exact:true}).first().click();
+        for (const option of ["Normal frekvens","Regelmæssig","Ingen sikre P-takker","Ikke relevant / kan ikke vurderes","Bredt QRS","Atrieflimren","Kan ikke vurderes ud fra rytmen alene"])
+          await click(option);
+      }
+      await page.getByRole("button",{name:"Sammenlign observationer"}).click();
+      await page.getByText("FORSLAG TIL DRØFTELSE",{exact:true}).waitFor();
+      await page.getByText(/PTB-XL 1.0.3|Life in the Fast Lane/).first().waitFor();
+      assert.equal(await page.getByText("RESULTAT",{exact:true}).count(),0);
+      assert.deepEqual(await readStored(historyKey),history);
+      await page.getByRole("button",{name:"Næste billede"}).click();
+    }
+    await page.getByText("Runden er færdig",{exact:true}).waitFor();
+    assert.deepEqual([...seen].sort(),manifest.map(r=>"ekg-case-"+r.id).sort());
+    assert.deepEqual(await readStored(historyKey),history);
     assert.ok(!requested.some(isHeldEkgAssetPath),"App requested a legacy recording");
     // Even an adversarial stale cache added after activation must not serve old paths.
     if(worker){
