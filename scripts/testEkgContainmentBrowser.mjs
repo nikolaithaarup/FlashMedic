@@ -45,7 +45,7 @@ export async function assertEkgContainmentBrowser(browser, origin, width=390, wo
     await page.goto(origin+"/#/ekg");
     await page.getByTestId("ekg-training-screen").waitFor();
     assert.equal(await page.getByTestId("start-ekg-image-drill-button").isDisabled(),false);
-    await page.getByText(/3 kildebelagte eksempler/).waitFor();
+    await page.getByText(/9 kildebelagte eksempler/).waitFor();
     await page.getByTestId("ekg-theory-menu").getByRole("button",{name:/Opslagsværk/}).click();
     await page.getByRole("textbox",{name:"Søg i EKG-opslagsværket"}).fill("VF");
     await page.getByText("VF",{exact:true}).click();
@@ -55,7 +55,7 @@ export async function assertEkgContainmentBrowser(browser, origin, width=390, wo
     await page.getByTestId("ekg-image-ungraded").waitFor();
     await page.getByRole("button",{name:"Sammenlign observationer"}).click();
     await page.getByText("FORSLAG TIL DRØFTELSE",{exact:true}).waitFor();
-    await page.getByText(/PTB-XL 1.0.3/).first().waitFor();
+    await page.getByText(/PTB-XL 1.0.3|Life in the Fast Lane/).first().waitFor();
     await page.getByRole("button",{name:"Næste billede"}).click();
     await page.getByTestId("ekg-image-ungraded").waitFor();
     assert.ok(!requested.some(isHeldEkgAssetPath),"App requested a legacy recording");

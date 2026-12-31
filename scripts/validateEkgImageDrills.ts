@@ -357,8 +357,9 @@ for (const record of replacementRecordings) {
   const item = replacements.find(r => r.id === record.id)!;
   if (!localImageIds.includes(record.id) || canScoreImageDrill(item) || item.interactiveAssessment.reviewed)
     throw Error("ECG replacement must retain historic ID and remain ungraded");
-  if (record.license !== "CC BY 4.0" || !/^[a-f0-9]{64}$/.test(record.sourceDataSha256))
+  if (!["CC BY 4.0", "CC BY-NC-SA 4.0"].includes(record.license) || !/^[a-f0-9]{64}$/.test(record.sourceDataSha256))
     throw Error("Missing open replacement provenance");
+  if (record.license === "CC BY-NC-SA 4.0" && (!record.articleUrl?.startsWith("https://litfl.com/") || !record.sourceUrl.startsWith("https://litfl.com/") || record.sourceDataSha256 !== imageHashes.get(record.id))) throw Error("NC source must match exact previously held publisher file");
   if (createHash("sha256").update(fs.readFileSync("assets/ekg/replacements/" + record.assetKey + ".png")).digest("hex") !== record.derivativeSha256)
     throw Error("Replacement bytes differ from reviewed derivative");
   for (const step of ekgAssessmentStepOrder) {
@@ -368,4 +369,5 @@ for (const record of replacementRecordings) {
 }
 if (replacementDrills().length || buildEkgImageDrillPool(replacements, {imageLookup: replacementFixture}).length)
   throw Error("Replacement escaped the isolated discussion trainer");
-console.log("Verified open ECG replacement discussions:", replacements.length);
+console.log("Verified attributed ECG replacement discussions:", replacements.length);
+if (process.env.FLASHMEDIC_COMMERCIAL_RELEASE === "true" && replacementRecordings.some(r => r.license === "CC BY-NC-SA 4.0")) throw Error("Remove NC ECG assets and replace with commercial-use licensed equivalents before commercial release");
