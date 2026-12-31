@@ -6,6 +6,71 @@ const { learningTopics } = load("../src/features/theory/learning/catalogue.ts",i
 const { topicPractice } = load("../src/features/theory/learning/topicPractice.ts",import.meta.url);
 const { theoryPracticePath } = load("../src/features/theory/learning/practiceNavigation.ts",import.meta.url);
 
+async function assertExamFeedback(page) {
+  const button = name => page.getByRole("button", { name, exact: typeof name === "string" });
+  const start = async () => {
+    await button("Tilpas træning").click();
+    const setup = page.getByTestId("question-bank-dialog");
+    await setup.getByRole("button", { name: /^Eksamen/ }).click();
+    await setup.getByRole("button", { name: /^10(?:\.|$)/ }).click();
+    await button("Start 10 spørgsmål").click();
+  };
+  await button("Spørgsmålsbank").click();
+  await start();
+  await page.getByTestId("question-bank-choice-0").click();
+  await button("Næste spørgsmål").click();
+  await page.getByRole("progressbar", { name: "Spørgsmål 2 af 10" }).waitFor();
+  const exit = page.waitForEvent("dialog").then(async dialog => {
+    await dialog.accept();
+    return dialog.message();
+  });
+  await button("Afslut træning").click();
+  assert.match(await exit, /uden at gemme svarene/);
+  await page.getByTestId("question-bank-setup").waitFor();
+  await page.reload();
+  await page.getByText("Ingen besvarelser endnu", { exact: true }).waitFor();
+
+  // Miss one deliberately. Match the displayed question and answer text
+  // because both the exam and its choices are shuffled independently.
+  await start();
+  let missed;
+  const choose = choice => page.getByTestId("question-bank-options").getByRole("button", { name: choice, exact: true }).click();
+  for (let i=1; i<=10; i++) {
+    await page.getByRole("progressbar", { name: "Spørgsmål "+i+" af 10", exact:true }).waitFor();
+    const prompt = await page.getByTestId("question-bank-prompt").innerText();
+    const q = questions.find(q => q.prompt === prompt);
+    assert.ok(q, prompt);
+    if (i===1) missed=q;
+    await choose(q.choices[i===1 ? (q.correct+1)%q.choices.length : q.correct]);
+    assert.equal(await page.getByTestId("question-bank-feedback").count(), 0);
+    await button(i===10 ? "Afslut eksamen" : "Næste spørgsmål").click();
+  }
+  await page.getByText("9 af 10 korrekte · Eksamen", { exact:true }).waitFor();
+  await button("Ny træning").click();
+  await page.reload();
+  await page.getByText("90 % korrekte", { exact:true }).waitFor();
+  await button("Gentag seneste fejl").click();
+  assert.equal(await page.getByTestId("question-bank-prompt").innerText(), missed.prompt);
+  await choose(missed.choices[missed.correct]);
+  await button("Tjek svar").click();
+  await button("Se resultat").click();
+  await page.getByText("1 af 1 korrekte · Træning", { exact:true }).waitFor();
+  await button("Ny træning").click();
+  await button("Til forsiden").click();
+  await button("Flashcards").click();
+  await button(/Mundtlig prøve/).click();
+  for (let i=0; i<20; i++) {
+    await button("Vis svar").click();
+    await page.getByText("Din selvvurdering gemmes først, når du har gennemført prøven.", { exact:true }).waitFor();
+    assert.equal(await page.getByText(/Under faglig gennemgang/).count(), 0);
+    await button(i===0 ? "Kunne ikke" : "Kunne").click();
+  }
+  await page.getByText("Mundtlig prøve gennemført", { exact:true }).waitFor();
+  await page.getByText("95%", { exact:true }).first().waitFor();
+  assert.ok(await button("Gentag de svære kort").isEnabled());
+  console.log("Discarded incomplete exam, scored exam, targeted review after reload and oral self-assessment passed.");
+}
+
 export async function assertFocusedFeedback(browser, origin) {
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});
   await context.route("**/*",route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort());
@@ -16,6 +81,7 @@ export async function assertFocusedFeedback(browser, origin) {
     await page.goto(origin);
     await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).click();
     await id("flash-home-menu").waitFor();
+    await assertExamFeedback(page);
     for(const [name,questionId] of [
       ["pharm-ondansetron","far-41"],["pharm-beta-blockers","far-16"],
       ["pharm-fentanyl-naloxone","far-21"],["pharm-benzodiazepines","far-24"],

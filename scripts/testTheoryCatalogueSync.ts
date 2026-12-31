@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { learningTopics } from "../src/features/theory/learning/catalogue";
 import { applyProgressAction, decodeLearningProgress, latestFinished, revisionSteps, topicState, unfinishedAttempt } from "../src/features/theory/learning/progress";
-import { readLearningSnapshot, reconcileLearningProgress } from "../src/features/theory/learning/learningSyncModel";
+import { mergeSavedCourse, readLearningSnapshot, reconcileLearningProgress } from "../src/features/theory/learning/learningSyncModel";
 import type { LearningProgress } from "../src/features/theory/learning/types";
 
 // Exercise the format limits against the actual IDs and complete assessment
@@ -96,3 +96,22 @@ for (const topic of learningTopics) {
   assert.deepEqual(revisionSteps(topic, updated), []);
 }
 console.log("Guided v1 revision history and unfinished retakes resumed for " + learningTopics.length + " topics.");
+
+// Concept copy and review links are presentation metadata. Preserve the
+// original server result and never fork or re-upload a finished assessment.
+const edited=decodeLearningProgress(second.raw);
+const sample=learningTopics[0].id;
+const firstResult=edited.topics[sample].attempts[0].results[0];
+firstResult.concept="Updated concept title";
+firstResult.revisitStepId="updated-review-link";
+const sameScore=reconcileLearningProgress(JSON.stringify(edited),reversed.documents);
+assert.equal(sameScore.changed.size,0,"Editorial changes duplicated an attempt");
+assert.equal(decodeLearningProgress(sameScore.raw).topics[sample].attempts.length,1);
+const backup=mergeSavedCourse(second.raw,JSON.stringify(edited));
+assert.equal(decodeLearningProgress(backup).topics[sample].attempts.length,1);
+for(const patch of [{correct:!firstResult.correct},{selfAssessed:!firstResult.selfAssessed},{questionId:"other"}]){
+ const changed=decodeLearningProgress(JSON.stringify(edited));
+ Object.assign(changed.topics[sample].attempts[0].results[0],patch);
+ const conflict=reconcileLearningProgress(JSON.stringify(changed),reversed.documents);
+ assert.equal(decodeLearningProgress(conflict.raw).topics[sample].attempts.length,2,"Divergent evidence was overwritten");
+}

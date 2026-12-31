@@ -8,6 +8,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { chromium } from "playwright";
+import { require as load } from "tsx/cjs/api";
+const {patientCases}=load("../src/features/patientCases/cases.ts",import.meta.url);
+const {createCaseCheckpoint}=load("../src/features/patientCases/caseCheckpoint.ts",import.meta.url);
+const {monthlyCase}=load("../src/features/patientCases/monthlyCase.ts",import.meta.url);
 
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 const storeHost = process.env.FIRESTORE_EMULATOR_HOST;
@@ -39,12 +43,15 @@ async function journey(browser, origin, width) {
   const a = "screen-first-" + width, b = "screen-second-" + width;
   const click = name => page.getByRole("button",{name,exact:typeof name==="string"}).first().click();
   const id = name => page.getByTestId(name);
-  const login = async uid => {
+  const customToken = uid => {
     const b64 = v => Buffer.from(JSON.stringify(v)).toString("base64url");
     // Auth emulator's documented test-token format. A real project is never contacted.
     const token = [b64({alg:"none",typ:"JWT"}), b64({uid, aud:"https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",
       claims:{synapse_email_verified:true,synapse_portal_user_id:uid}}), ""].join(".");
-    assert.equal(await page.evaluate(token => window.accountFixture(token),token),uid);
+    return token;
+  };
+  const login = async uid => {
+    assert.equal(await page.evaluate(token => window.accountFixture(token),customToken(uid)),uid);
   };
   const dump = async uid => {
     await page.goto(origin+"/?owner="+uid+"#/profile");
@@ -60,7 +67,28 @@ async function journey(browser, origin, width) {
     await page.goto(origin);
     await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).waitFor();
     await page.waitForFunction(()=>window.fixtureGuestReady?.());
-    await login(a);
+    // Only the loopback export receives this deterministic challenge. The
+    // real form and Firebase Auth emulator handle the rest of the flow.
+    const email=a+"@example.invalid";
+    const operations=[];
+    await page.route(origin+"/api/synapse-email",async route=>{
+      const body=route.request().postDataJSON();
+      operations.push(body.operation);
+      if(body.operation==="request"&&body.email===email)
+        return route.fulfill({json:{challengeToken:"synthetic-challenge-"+width}});
+      if(body.operation==="verify"&&body.challengeToken==="synthetic-challenge-"+width&&body.code==="142857")
+        return route.fulfill({json:{customToken:customToken(a)}});
+      return route.fulfill({status:400,json:{error:"OTP_INVALID"}});
+    });
+    await page.getByLabel("E-mail til login").fill(email);
+    await click("Send kode");
+    const code=page.getByLabel("Seks-cifret bekræftelseskode");
+    await code.fill("123456");await click("Bekræft");
+    await page.getByText("Koden er ugyldig eller udløbet.",{exact:true}).waitFor();
+    await code.fill("142857");await click("Bekræft");
+    await id("flash-home-menu").waitFor();
+    assert.deepEqual(operations,["request","verify","verify"]);
+    console.log("Synthetic loopback OTP form, rejected code, retry and emulator login passed",width);
     await id("flash-home-menu").waitFor();
     await click("Spørgsmålsbank");
     await click(/Hurtig træning/);
@@ -82,6 +110,51 @@ async function journey(browser, origin, width) {
     assert.equal(await id("question-bank-prompt").innerText(),prompt);
     await id("question-bank-feedback").waitFor();
     assert.equal(Object.values(await dump(a)).reduce((n,r)=>n+r.attempts,0),1);
+    const fixture=monthlyCase(patientCases.find(c=>c.id==="glucose-01"),new Date("2026-12-15T12:00:00Z"));
+    const last=fixture.steps.at(-1);
+    assert.equal(last.kind,"choice");
+    const cp=createCaseCheckpoint({...fixture,edition:"2026-12"},fixture.steps.slice(1).map(()=>true),"case-test-"+width);
+    const checkpointKey="flashmedic:case-checkpoint:v1:"+a;
+    const historyKey="flashmedic:patientcases:v1:"+a;
+    await page.evaluate(([key,cp])=>localStorage.setItem(key,JSON.stringify(cp)),[checkpointKey,cp]);
+    await page.goto(origin+"/?resume-case#/patient-cases");
+    await click(/^Fortsæt case/);
+    await page.getByText(last.options.find(o=>o.id===last.correct).text,{exact:true}).click();
+    await click("Bekræft svar");
+    const stored=key=>page.evaluate(key=>new Promise((resolve,reject)=>{
+      const req=indexedDB.open("flashmedic");
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result;
+        const read=db.transaction("key-value").objectStore("key-value").get(key);
+        read.onsuccess=()=>{db.close();resolve(JSON.parse(read.result??"null"));};
+        read.onerror=()=>reject(read.error);
+      };
+    }),key);
+    await page.evaluate(key=>{
+      const put=IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put=function(value,k){
+        if(k===key){
+          IDBObjectStore.prototype.put=put;
+          throw new DOMException("Test quota","QuotaExceededError");
+        }
+        return put.apply(this,arguments);
+      };
+    },historyKey);
+    await click("Se resultat");
+    await page.getByText("Prøv at gemme igen",{exact:true}).waitFor();
+    assert.equal(await page.getByText("CASE AFSLUTTET",{exact:true}).count(),0);
+    assert.equal((await stored(checkpointKey)).attemptId,cp.attemptId);
+    assert.equal(await stored(historyKey),null);
+    await click("Prøv at gemme igen");
+    await page.getByText("CASE AFSLUTTET",{exact:true}).waitFor();
+    assert.equal(await stored(checkpointKey),null);
+    await page.reload();
+    await id("patient-cases-screen").waitFor();
+    const saved=(await stored(historyKey))[fixture.id];
+    assert.equal(saved.attempts,1);
+    assert.deepEqual(saved.receipts,[{attemptId:cp.attemptId,correct:fixture.steps.length,total:fixture.steps.length}]);
+    console.log("Interrupted case save, visible retry, checkpoint cleanup and durable score passed",width);
     assert.deepEqual(errors,[]);
     console.log("Account switch, isolated settings exports and one restored answer passed",width);
   } catch(error) {

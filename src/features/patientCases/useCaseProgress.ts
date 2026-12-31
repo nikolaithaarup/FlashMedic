@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {appStorage} from '../../storage/appStorage';
 import type {PatientCase} from './caseEngine';
-import {decodeProgress,progressKey,saveCompletion,type Progress} from './caseProgress';
+import {syncCaseReceipt} from '../stats/moduleProgress';
+import {decodeProgress,progressKey,finishCase,type Progress} from './caseProgress';
 
 type Snapshot = {owner:string; progress:Progress; status:'ready'|'unavailable'; saveError:boolean};
 export function useCaseProgress(owner:string){
@@ -17,15 +18,18 @@ export function useCaseProgress(owner:string){
   return ()=>{generation.current++;};
  },[owner]);
  const current=snapshot?.owner===owner?snapshot:undefined;
- async function complete(c:PatientCase,answers:boolean[],attemptId:string){
-  if(current?.status!=='ready')return 'failed';
+ async function complete(c:PatientCase,answers:boolean[],attemptId:string,clear:(id:string)=>Promise<void>){
   const id=generation.current;
+  const active=()=>generation.current===id;
   try {
-   const result=await saveCompletion(appStorage,owner,c,answers,attemptId);
-   if(id===generation.current)setSnapshot({...current,progress:result.progress,saveError:false});
+   const result=await finishCase(appStorage,owner,c,answers,attemptId,active,clear);
+   if(!active())return 'inactive';
+   setSnapshot({owner,status:'ready',progress:result.progress,saveError:false});
+   if(result.receipt)syncCaseReceipt(owner,c.id,result.receipt);
    return result.inserted?'saved':'duplicate';
   }catch{
-   if(id===generation.current)setSnapshot({...current,saveError:true});
+   if(!active())return 'inactive';
+   if(current)setSnapshot({...current,saveError:true});
    return 'failed';
   }
  }

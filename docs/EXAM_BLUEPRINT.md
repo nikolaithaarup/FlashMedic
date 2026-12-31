@@ -27,3 +27,20 @@ De tre største grupper afspejler den brede vægt på sundheds- og sygdomslære 
 En prøve med 20 spørgsmål og alle fag og niveauer valgt dækker alle 19 kategorier. Den sidste plads trækkes blandt de tilbageværende spørgsmål. Niveauerne følger målet 60 % Elev, 30 % Behandler og 10 % Paramediciner i [redaktionsstandarden](QUESTION_BANK_EDITORIAL_STANDARD.md). Niveau er sværhedsgrad. Filtre, faktisk udbud og bredde har forrang ved mere snævre valg. Hver kategori får ét spørgsmål, før en anden får sit næste, så længe den har spørgsmål tilbage. Facit og gennemgang vises efter prøven.
 
 Automatiske stikprøver med 30 forskellige startværdier i `scripts/validateLearning.ts` og `scripts/validateQuestionBank.ts` kontrollerer fordeling og unikke id'er. Korte og delvise kataloger testes særskilt.
+
+## Kontrol af kladder 31. december 2026
+
+Alle 543 kladder er udelukket fra både prøveudtræk og registrering af prøvesvar. Det gælder også, hvis et nyere serverkort får status som gennemgået, eller et andet id bruger et af de foreløbige billeder. En nyere version kan stadig rette teksten til almindelig træning. Et tilbagetrukket kort skal forblive skjult. [Tre billedkort med uafklarede oplysninger](FLASHCARD_MANUAL_REVIEW_EKG.md) er også skjult i træning, så den lokale startpulje er 1.991 kort. Alle 1.994 id'er er bevaret i kildedata.
+
+| Kladder | Antal | Kræver især kontrol af |
+| --- | ---: | --- |
+| Kørekort | 140 | Ikrafttræden, køretøjstype og undtagelser ved udrykning |
+| Akutte tilstande | 124 | Aldersgrupper, algoritmer, lokale behandlingsmuligheder og visitation |
+| Traumatologi og ITLS | 77 | Udstyr, prioritering og regionale instrukser |
+| EKG | 67 | Den konkrete optagelse, billedrettigheder og hver enkelt fortolkning |
+| Sygdomslære | 51 | Fund, differentialdiagnoser og afgrænsning af sygdomsbeskrivelser |
+| Farmakologi | 47 | Præparat, indikation, dosis og delegation |
+| Kliniske parametre | 24 | Enheder, målemetode og population for grænseværdier |
+| Mikrobiologi | 13 | Gældende nationale retningslinjer og lokal hygiejnepraksis |
+
+Alle kladder har hver sin begrundelse og et HTTPS-link. Kontrollen af antal, ordlydssignaler, links og prøvestatus er gennemført på det medfølgende kortsæt. Hvert udsagn kræver stadig faglig kontrol mod en aktuel kilde. [Rapporten pr. id](LEARNING_EDITORIAL_REVIEW.md) viser, hvilke kort der omtaler grænser, procedurer eller kategoriske udsagn.

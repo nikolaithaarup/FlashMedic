@@ -72,3 +72,7 @@ node --import tsx scripts/testSkillsBrowser.mjs --production
 ```
 
 Den sidste eksport er en lokal kontrol af produktionsindstillinger. Ingen af kommandoerne udgiver noget. Browserprøverne blokerer kald uden for testserveren. De bruger gæst, to kunstige kontoidentiteter og et lokalt netudfald. De kan ikke afgøre, om kliniske greb er korrekt udført. En kliniker skal gennemgå indhold og figurer, og elever og undervisere skal afprøve stationerne i øvelseslokalet før frigivelse.
+
+### Afgrænsning ved genkontrol 31. december 2026
+
+Alle 16 stationer er afprøvet i den lokale validering af opgaver, opfølgninger, mundtlig egenvurdering, kildehenvisninger og lodtrækning. De 14 praktiske tjeklister kræver fortsat observation. Stikprøven for station 3 og 4 er sammenholdt med [RCUK 2025 om børn](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-basic-life-support-guidelines) med fokus på barnets bevidsthed og betydningen af holdets uddannelse. På station 9 ligger pacingøvelsen uden for bedømmelse. [RCUK 2025 om voksne](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines) giver faglig baggrund. Lokalt udstyr, delegation og praktisk udførelse skal afklares med vejlederen. Der er hverken givet klinisk godkendelse eller åbnet for stationerne i almindelige builds.

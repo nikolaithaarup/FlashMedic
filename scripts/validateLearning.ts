@@ -116,7 +116,38 @@ const draw = (cards: Flashcard[], seed: number) => selectExamCards({
   cards, stats: {}, mistakes: [], topicStats: [],
   rng: () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32,
 });
-assert.equal(draw(bundledFlashcards.filter(c => c.reviewStatus === "draft"), 1).length, 0);
+const drafts = bundledFlashcards.filter(c => c.reviewStatus === "draft");
+const imageDrafts = drafts.filter(c => c.imageKey);
+assert.equal(drafts.length, 543);
+assert.equal(imageDrafts.length, 67);
+assert.equal(draw(drafts, 1).length, 0);
+// A newer remote correction may update practice text. It cannot certify a
+// provisional card or a second ID pointing to the same unverified recording.
+const claimedReviewed = [...drafts, ...imageDrafts.map(c => ({ ...c, id: "alias-" + c.id }))]
+  .map(c => ({
+    ...c, answer: "Ny øvelsestekst", contentRevision: (c.contentRevision ?? 0) + 1,
+    reviewStatus: "reviewed" as const, reviewedAt: "2026-12-30", learningObjectiveId: "test",
+  }));
+const held = mergeCatalogue(drafts, claimedReviewed);
+const disputed = ["ekg_img_osborn_wave", "ekg_img_hyperacute_anteroseptal_3", "ekg_img_hyperacute_anteroseptal_4"];
+const offline = mergeCatalogue(bundledFlashcards, []);
+assert.equal(offline.length, bundledFlashcards.length - disputed.length);
+assert.equal(held.length, claimedReviewed.length - 2 * disputed.length);
+for (const id of disputed) {
+  assert.ok(drafts.some(c => c.id === id));
+  assert.ok(!offline.some(c => c.id === id));
+  assert.ok(!held.some(c => c.id === id || c.imageKey === id));
+  assert.equal(mergeCatalogue(offline, [{ ...examCards[0], id }, { ...examCards[1], imageKey: id }]).length, offline.length);
+}
+assert.ok(held.every(c => c.answer === "Ny øvelsestekst"));
+assert.equal(draw(held, 1).length, 0);
+assert.ok(held.every(c => c.reviewStatus === "draft" && !c.reviewedAt));
+assert.ok(claimedReviewed.every(c => c.reviewStatus === "reviewed"));
+assert.equal(mergeCatalogue(drafts, claimedReviewed, held.map(c => c.id)).length, 0);
+assert.equal(applyExamAnswersToLearningState({
+  stats: {}, mistakes: [], cards: held,
+  answers: held.map(c => createExamAnswer(c, "correct")),
+}).summary.totalAnswered, 0);
 assert.equal(draw([{ ...examCards[0], reviewedAt: undefined }, { ...examCards[1], references: [] },
   { ...examCards[2], schemaVersion: 1 }], 1).length, 0);
 const samples = new Set<string>();

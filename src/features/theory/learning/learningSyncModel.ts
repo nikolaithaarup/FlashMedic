@@ -101,6 +101,12 @@ function mergeActivity(topic: TopicProgress, remote: Activity): TopicProgress {
     bookmark: bookmark.bookmark, bookmarkAt: bookmark.bookmarkAt };
 }
 
+// A label or revision link can change while a second device is offline.
+// They do not turn one submitted outcome into two independent attempts.
+function sameOutcome(a: QuestionResult, b: QuestionResult) {
+  return a.questionId === b.questionId && a.correct === b.correct && a.selfAssessed === b.selfAssessed;
+}
+
 function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt, forkPrefix?: (id: string) => string) {
   const incoming: AssessmentAttempt = { id: doc.attemptId, startedAt: iso(doc.startedAt), results: doc.results,
     ...(doc.completedAt !== null ? { completedAt: iso(doc.completedAt) } : {}) };
@@ -108,15 +114,24 @@ function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt, fo
   if (!existing) { attempts.set(doc.attemptId, incoming); return; }
   const shared = Math.min(existing.results.length, incoming.results.length);
   const prefix = Date.parse(existing.startedAt) === doc.startedAt &&
-    existing.results.slice(0, shared).every((item, index) => same(resultFields(item), incoming.results[index]));
-  if (prefix && existing.results.length >= incoming.results.length && !incoming.completedAt) return;
-  if (prefix && existing.results.length === incoming.results.length && existing.completedAt && incoming.completedAt) {
-    attempts.set(doc.attemptId, { ...existing, completedAt: incoming.completedAt });
-    return;
-  }
-  if (prefix && incoming.results.length >= existing.results.length && !existing.completedAt) {
-    attempts.set(doc.attemptId, { ...existing, ...incoming, results: [...existing.results, ...incoming.results.slice(shared)] });
-    return;
+    existing.results.slice(0, shared).every((item, index) => sameOutcome(item, incoming.results[index]));
+  if (prefix) {
+    // Keep acknowledged metadata on the common prefix, including when
+    // extending an unfinished round. Preserve private local extensions.
+    const results = existing.results.map((item, index) =>
+      index < shared ? { ...item, ...incoming.results[index] } : item);
+    if (existing.results.length >= incoming.results.length && !incoming.completedAt) {
+      attempts.set(doc.attemptId, { ...existing, results });
+      return;
+    }
+    if (existing.results.length === incoming.results.length && existing.completedAt && incoming.completedAt) {
+      attempts.set(doc.attemptId, { ...existing, completedAt: incoming.completedAt, results });
+      return;
+    }
+    if (incoming.results.length >= existing.results.length && !existing.completedAt) {
+      attempts.set(doc.attemptId, { ...existing, ...incoming, results: [...results, ...incoming.results.slice(shared)] });
+      return;
+    }
   }
   // Two devices independently answered a resumed test differently. Preserve
   // both histories. Never synthesize a score by picking the "better" answers.
@@ -208,7 +223,8 @@ export function mergeSavedCourse(raw: string | null, incoming: string) {
       // Let the sync merge place the imported version on its own branch.
       const prefix = /^(?:t-|r(?:d2-)?\d{1,16}-m\d{1,3}-)/.exec(next.id)?.[0] ?? "";
       const equivalent = (attempt: AssessmentAttempt) => attempt.startedAt === next.startedAt &&
-        attempt.completedAt === next.completedAt && same(attempt.results.map(resultFields), next.results.map(resultFields));
+        attempt.completedAt === next.completedAt && attempt.results.length === next.results.length &&
+        attempt.results.every((result, index) => sameOutcome(result, next.results[index]));
       if (equivalent(saved) || [...attempts.values()].some(a => a.id.startsWith(prefix + "fork-") && equivalent(a))) continue;
       const pair = new Map([[next.id, next]]);
       mergeAttempt(pair, {

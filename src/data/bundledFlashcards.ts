@@ -41,6 +41,15 @@ export const bundledFlashcards: Flashcard[] = validateFlashcardDocuments(
 
 export const BUNDLED_FLASHCARD_COUNT = bundledFlashcards.length;
 
+// Exact source matches conflict with the temperature or phase labels.
+// Retain the IDs and history, but keep both IDs and image aliases out of
+// practice until the findings in docs/FLASHCARD_MANUAL_REVIEW_EKG.md are resolved.
+const disputedImages = new Set([
+  "ekg_img_osborn_wave",
+  "ekg_img_hyperacute_anteroseptal_3",
+  "ekg_img_hyperacute_anteroseptal_4",
+]);
+
 /**
  * A cached Firestore snapshot may predate a bundled correction. Only a higher
  * explicit revision can supersede an existing answer. A withdrawal wins even
@@ -54,14 +63,23 @@ export function mergeCatalogue(
 ): Flashcard[] {
   const active = new Map(bundled.map((card) => [card.id, card]));
   const retired = new Set(retiredIds);
+  // Content revisions update exercises. Releasing a draft for exams requires
+  // a reviewed bundle, including for a new ID reusing a provisional image.
+  const drafts = bundled.filter(card => card.reviewStatus === "draft");
+  const heldIds = new Set(drafts.map(card => card.id));
+  const heldImages = new Set(drafts.flatMap(card => card.imageKey ? [card.imageKey] : []));
   for (const card of remote) {
     const current = active.get(card.id);
     if (card.reviewStatus === "retired") retired.add(card.id);
     if (!current || (current.reviewStatus !== "retired" &&
         (card.contentRevision ?? 0) > (current.contentRevision ?? 0))) {
-      active.set(card.id, card);
+      const held = heldIds.has(card.id) || (card.imageKey && heldImages.has(card.imageKey));
+      active.set(card.id, held && card.reviewStatus !== "retired"
+        ? { ...card, reviewStatus: "draft", reviewedAt: undefined }
+        : card);
     }
   }
   return [...active.values()].filter((card) =>
-    card.reviewStatus !== "retired" && !retired.has(card.id));
+    card.reviewStatus !== "retired" && !retired.has(card.id) &&
+    !disputedImages.has(card.id) && !disputedImages.has(card.imageKey ?? ""));
 }

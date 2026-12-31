@@ -328,6 +328,11 @@ export function EkgTrainingHomeScreen({
                         </Pressable>
                       ) : null}
                       {rhythm.sourceNote ? <Text style={styles.sourceNote}>{rhythm.sourceNote}</Text> : null}
+                      {imageSource && rhythm.exampleImageKey?.startsWith("ekg_img_") ? (
+                        <Text testID="ekg-reference-provisional" style={styles.sourceNote}>
+                          Øvelsesbillede · Tolkningen afventer faglig gennemgang.
+                        </Text>
+                      ) : null}
                     </View>
                   </Accordion>
                 );

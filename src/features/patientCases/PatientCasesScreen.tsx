@@ -56,7 +56,7 @@ function Question({step,caseId,edition,onNext,last}:{step:Step;caseId:string;edi
   </Pressable>;
  };
  return <View style={s.stack}>
-  {rhythm?<View style={s.monitorStack}><EkgLiveMonitor rhythmId={rhythm} seed={caseRhythmSeed(caseId,step.id,edition)} paused={monitorPaused||submitted} compact/><View style={s.monitorControls}><Text style={[s.caption,s.grow]}>Rytmesimulation · ikke 12-aflednings-EKG</Text>{!submitted&&<Pressable accessibilityRole="button" accessibilityLabel={monitorPaused?'Afspil EKG':'Sæt EKG på pause'} onPress={()=>setMonitorPaused(v=>!v)} style={s.monitorAction}><Feather name={monitorPaused?'play':'pause'} size={16} color={C.accent.focus}/><Text style={s.caption}>{monitorPaused?'Afspil':'Pause'}</Text></Pressable>}</View></View>:step.imageKey&&(image&&!imageFailed?<><Pressable accessibilityRole="button" accessibilityLabel="Åbn EKG i fuld skærm" onPress={()=>setZoom(true)} style={s.ecgFrame}><Image source={image} resizeMode="contain" style={s.ecgImage} accessibilityLabel="EKG til fortolkning" onError={()=>setImageFailed(true)}/><Text style={s.ecgHint}>Forstør EKG ↗</Text></Pressable>{zoom&&<FullscreenEkgImageModal visible imageSource={image} rotate={false} onClose={()=>setZoom(false)}/>}</>:<View style={s.update}><Text style={s.body}>EKG kunne ikke indlæses. Gå tilbage og prøv igen.</Text></View>)}
+  {rhythm?<View style={s.monitorStack}><EkgLiveMonitor rhythmId={rhythm} seed={caseRhythmSeed(caseId,step.id,edition)} paused={monitorPaused||submitted} compact/><View style={s.monitorControls}><Text style={[s.caption,s.grow]}>Rytmesimulation · ikke 12-aflednings-EKG</Text>{!submitted&&<Pressable accessibilityRole="button" accessibilityLabel={monitorPaused?'Afspil EKG':'Sæt EKG på pause'} onPress={()=>setMonitorPaused(v=>!v)} style={s.monitorAction}><Feather name={monitorPaused?'play':'pause'} size={16} color={C.accent.focus}/><Text style={s.caption}>{monitorPaused?'Afspil':'Pause'}</Text></Pressable>}</View></View>:step.imageKey&&(image&&!imageFailed?<><Pressable accessibilityRole="button" accessibilityLabel="Åbn EKG i fuld skærm" onPress={()=>setZoom(true)} style={s.ecgFrame}><Image source={image} resizeMode="contain" style={s.ecgImage} accessibilityLabel="EKG til fortolkning" onError={()=>setImageFailed(true)}/><Text style={s.ecgHint}>Forstør EKG ↗</Text></Pressable><Text style={s.meta}>Øvelsesbillede · Tolkningen afventer faglig gennemgang.</Text>{zoom&&<FullscreenEkgImageModal visible imageSource={image} rotate={false} onClose={()=>setZoom(false)}/>}</>:<View style={s.update}><Text style={s.body}>EKG kunne ikke indlæses. Gå tilbage og prøv igen.</Text></View>)}
   <Text style={s.question}>{step.prompt}</Text>
   {(step.kind==='choice'||step.kind==='multi')&&<GroupedRows>{step.options.map(o=>{
    const chosen=step.kind==='choice'?answer===o.id:list.includes(o.id);
@@ -86,7 +86,7 @@ function Question({step,caseId,edition,onNext,last}:{step:Step;caseId:string;edi
 function Chip({label,onPress,selected=false,disabled=false,done=false}:{label:string;onPress:()=>void;selected?:boolean;disabled?:boolean;done?:boolean}){
  return <Pressable accessibilityRole="button" accessibilityState={{selected,disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.selected,disabled&&s.disabled,pressed&&s.pressed]}><Text style={[s.chipText,selected&&s.activeText]}>{label}</Text>{done&&<Feather name="check" color={C.semantic.success} size={14}/>}</Pressable>;
 }
-export default function PatientCasesScreen({onBack,userId=null,onResult,onLesson}:{onLesson?:(route:LearningRoute)=>void;onBack:()=>void;userId?:string|null;onResult?:(correct:number,total:number)=>void}){
+export default function PatientCasesScreen({onBack,userId=null,onLesson}:{onLesson?:(route:LearningRoute)=>void;onBack:()=>void;userId?:string|null}){
  const [encounter,setEncounter]=useState(false);
  const owner=userId??'local-guest';
  const {progress,status,saveError,complete}=useCaseProgress(owner);
@@ -94,6 +94,8 @@ export default function PatientCasesScreen({onBack,userId=null,onResult,onLesson
  const [progressFilter,setProgressFilter]=useState<ProgressFilter>("Alle");
  const attemptId=React.useRef("");
  const completionGuard=React.useRef(false);
+ const [saving,setSaving]=useState<'idle'|'pending'|'failed'|'duplicate'>('idle');
+ useExerciseExit(saving==='pending'||saving==='failed','Resultatet er endnu ikke bekræftet. Vil du forlade casen?');
  const [month,setMonth]=useState(()=>monthEdition().key);
  React.useEffect(()=>{const timer=setInterval(()=>setMonth(monthEdition().key),30000);return()=>clearInterval(timer);},[]);
  const monthlyProgress=progressForMonth(progress,month);
@@ -114,17 +116,34 @@ export default function PatientCasesScreen({onBack,userId=null,onResult,onLesson
  const filteredPool=levelPool.filter(c=>(category==='Alle'||c.category===category)&&(subject==='Alle'||c.subjects.some(t=>t===subject))&&(!query.trim()||`${c.title} ${c.category} ${c.subjects.join(' ')}`.toLocaleLowerCase('da-DK').includes(query.trim().toLocaleLowerCase('da-DK'))));
  const pool=casePool(filteredPool,progress,month,progressFilter);
 
- const begin=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId();const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[],attemptId.current));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
+ const begin=(c:PatientCase,keepEdition=false)=>{if(status==='loading'||checkpoint.loading)return;setSaving('idle');completionGuard.current=false;attemptId.current=caseAttemptId();const now=new Date();const edition=keepEdition&&c.edition?c.edition:monthEdition(now).key;const chosen=keepEdition?{...c,edition}:{...monthlyCase(c,now),edition};setMonth(monthEdition(now).key);setSelected(chosen);checkpoint.write(createCaseCheckpoint(chosen,[],attemptId.current));setShowContext(false);setShowReview(false);setOnlyMissed(true);setPrevious(c.id);setIndex(0);setResults([]);setAttempt(a=>a+1);};
  const start=(c:PatientCase,keepEdition=false)=>{
-  if(!selected&&checkpoint.value){
+  if(checkpoint.value){
    confirmReplacement("Vil du erstatte den gemte case med et nyt forsøg? Tidligere resultater bliver bevaret.",()=>begin(c,keepEdition));
   }else begin(c,keepEdition);
  };
  const recovered=checkpoint.value?restoreCaseCheckpoint(checkpoint.value,patientCases):null;
- const resume=()=>{if(!recovered||status==='loading'||checkpoint.loading)return;completionGuard.current=false;attemptId.current=caseAttemptId(checkpoint.value!);setDifficulty(recovered.case.difficulty);setSelected(recovered.case);setPrevious(recovered.case.id);setIndex(recovered.results.length);setResults(recovered.results);setShowContext(false);setShowReview(false);setOnlyMissed(true);setAttempt(a=>a+1);};
+ const resume=()=>{if(!recovered||status==='loading'||checkpoint.loading)return;setSaving('idle');completionGuard.current=false;attemptId.current=caseAttemptId(checkpoint.value!);setDifficulty(recovered.case.difficulty);setSelected(recovered.case);setPrevious(recovered.case.id);setIndex(recovered.results.length);setResults(recovered.results);setShowContext(false);setShowReview(false);setOnlyMissed(true);setAttempt(a=>a+1);};
  const {requestNavigation}=useDesktopShell();
- const back=()=>{setOpenMonitor(null);if(selected){setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
+ const back=()=>{setOpenMonitor(null);if(selected){attemptId.current="";setSaving("idle");setSelected(null);setIndex(0);setResults([]);}else if(difficulty){setDifficulty(null);resetFilters();setShowFilters(false);setShowLearning(false);}else onBack();};
  React.useEffect(()=>{setVisibleCount(12);},[category,difficulty,subject,query,progressFilter]);
+ const persist=(c:PatientCase,next:boolean[])=>{
+  if(completionGuard.current)return;
+  completionGuard.current=true;
+  const id=attemptId.current;
+  setResults(next);
+  setSaving('pending');
+  void complete(c,next,id,checkpoint.clearCompleted).then(outcome=>{
+   if(attemptId.current!==id||outcome==='inactive')return;
+   if(outcome==='failed'){
+    completionGuard.current=false;
+    setSaving('failed');
+    return;
+   }
+   setSaving(outcome==='duplicate'?'duplicate':'idle');
+   setIndex(c.steps.length);
+  });
+ };
  const done=!!selected&&index>=selected.steps.length;
  const revision=done&&selected?relatedTheory(selected):null;
  const route=revision?.route;
@@ -182,6 +201,15 @@ export default function PatientCasesScreen({onBack,userId=null,onResult,onLesson
   {pool.length>visibleCount&&<Button label={`Vis flere (${pool.length-visibleCount})`} onPress={()=>setVisibleCount(v=>v+12)}/>}
   {!pool.length&&<Text style={s.meta}>Ingen cases matcher filtrene.</Text>}
   <Text style={s.educationNote}>Fiktive undervisningscases. Ikke fagligt godkendte kliniske instrukser.</Text>
+ </View>:saving==='pending'||saving==='failed'?<View style={s.stack}>
+  <Text style={s.title}>{selected.title}</Text>
+  <Text style={s.meta} accessibilityLiveRegion="polite">{saving==='pending'?'Gemmer resultat på enheden…':'Vi kunne ikke bekræfte lagringen. Prøv igen med samme forsøg. Dit resultat tæller kun én gang.'}</Text>
+  {saving==='failed'&&<Button primary label="Prøv at gemme igen" onPress={()=>persist(selected,results)}/>}
+ </View>:saving==='duplicate'?<View style={s.stack}>
+  <Text style={s.title}>Forsøget er allerede gemt</Text>
+  <Text style={s.meta}>Det først gemte resultat er bevaret. Forsøget tæller kun én gang.</Text>
+  <Button primary label="Alle cases" onPress={back}/>
+  <Button label="Nyt forsøg" onPress={()=>start(selected,true)}/>
  </View>:done?<View style={s.stack}>
   <Text style={s.accent}>CASE AFSLUTTET</Text><Text style={s.title}>{selected.title}</Text><Text style={s.score}>{results.filter(Boolean).length} / {selected.steps.length}</Text><Text style={s.meta}>Øvelsessvar i en fiktiv case · afventer faglig gennemgang</Text>{(saveError||status==='unavailable')&&<Text style={s.meta}>Fremgang kunne ikke gemmes på enheden.</Text>}<Text style={s.question}>Husk</Text><Text style={s.body}>{selected.takeaway}</Text>
   {onLesson&&route&&results.some(r=>!r)&&<Button label={"Beslægtet teori · "+route.title} onPress={()=>onLesson(route)}/>}
@@ -199,11 +227,8 @@ export default function PatientCasesScreen({onBack,userId=null,onResult,onLesson
   {otherObservations.length>0&&<View testID="patient-case-other-observations" style={s.stack}><Text style={s.accent}>ØVRIGE MÅLINGER</Text><View style={s.vitals}>{otherObservations.map(([k,v])=><View key={k} style={s.vital}><Text style={s.meta}>{k}</Text><Text style={s.vitalValue}>{v}</Text></View>)}</View></View>}
   {index>0&&<Pressable accessibilityRole="button" accessibilityState={{expanded:showContext}} onPress={()=>setShowContext(v=>!v)} style={s.smallAction}><Text style={s.link}>{showContext?'Skjul historik':'Patienthistorik'}</Text></Pressable>}
   {(showContext?revealed:revealed.filter(step=>step.id===selected.steps[index]?.id)).map(step=><View key={step.id} style={s.update}><Text style={s.accent}>{step.vitalsUpdate?"REVURDERING":"NY OPLYSNING"}</Text><Text style={s.body}>{step.update}</Text></View>)}
-  </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){if(completionGuard.current)return;completionGuard.current=true;const id=attemptId.current;
- void complete(selected,next,id).then(outcome=>{
-  if(outcome==='saved')onResult?.(next.filter(Boolean).length,next.length);
-  if(outcome!=='failed'&&attemptId.current===id)checkpoint.write(null,id);
- });}else{checkpoint.write(createCaseCheckpoint(selected,next,attemptId.current));}setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
+  </View><View style={s.questionPanel}><Question key={`${selected.id}:${attempt}:${index}`} step={selected.steps[index]} caseId={selected.id} edition={selected.edition} last={index===selected.steps.length-1} onNext={correct=>{if(results.length!==index)return;const next=[...results,correct];if(index===selected.steps.length-1){persist(selected,next);return;}
+ checkpoint.write(createCaseCheckpoint(selected,next,attemptId.current));setResults(next);setIndex(index+1);setShowContext(false);}}/></View></View>
  </View>}
  </Screen>;
 }

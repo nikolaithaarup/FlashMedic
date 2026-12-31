@@ -314,7 +314,7 @@ function hydrateCardImages(cards: readonly Flashcard[]): Flashcard[] {
   );
 }
 
-const offlineFlashcards = hydrateCardImages(bundledFlashcards);
+const offlineFlashcards = hydrateCardImages(mergeCatalogue(bundledFlashcards, []));
 
 // ---------- MAIN COMPONENT ----------
 
@@ -1664,7 +1664,7 @@ export default function Index() {
   }
 
   if (screen === "patientCases") {
-    return <PatientCasesScreen onLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onResult={(correct, total) => recordModule("cases", correct, total)} onBack={() => navigateBack("home")} />;
+    return <PatientCasesScreen onLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} key={profile?.userId ?? "guest"} userId={profile?.userId ?? null} onBack={() => navigateBack("home")} />;
   }
 
   if (trainingOwner && (screen === "drugCalcHome" || screen === "drugCalcLearn" || screen === "drugCalcRound" ||

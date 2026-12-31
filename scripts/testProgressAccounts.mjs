@@ -66,7 +66,8 @@ const bundle = await build({
       import { loadStoredProfile, saveStoredProfile } from "./src/services/userService.ts";
       import { createProgressBackup, restoreProgressBackup } from "./src/storage/progressTransfer.ts";
       import { recordModuleResult, loadSyncedModuleProgress } from "./src/features/stats/moduleProgress.ts";
-      import { saveCompletion } from "./src/features/patientCases/caseProgress.ts";
+      import { saveCompletion, finishCase } from "./src/features/patientCases/caseProgress.ts";
+      import { clearMatchingCheckpoint } from "./src/features/patientCases/caseCheckpoint.ts";
       import { claimWeeklyAttempt } from "./src/features/weekly/weeklyLockModel.ts";
       const identity = user => ({ uid: user?.uid ?? "local-guest", guest: !user || user.isAnonymous });
       const sync = createProgressSync(auth, db, appStorage);
@@ -87,6 +88,19 @@ const bundle = await build({
         totals: () => loadSyncedModuleProgress(auth.currentUser.uid),
         finishCase: (caseId,attemptId) => saveCompletion(appStorage,auth.currentUser.uid,
           {id:caseId,edition:"2026-11",steps:[{id:"survey"},{id:"reassess"}]},[true,false],attemptId),
+        resumeCase: async (uid, loseAck=false) => {
+          const key="flashmedic:case-checkpoint:v1:"+uid;
+          const cp=JSON.parse(await appStorage.getItem(key));
+          const store={updateItem:async (key,update)=>{
+            const saved=await appStorage.updateItem(key,update);
+            if(loseAck)throw Error("commit acknowledgement lost");
+            return saved;
+          }};
+          return finishCase(store,uid,{id:cp.caseId,edition:cp.edition,steps:[{id:"survey"},{id:"reassess"},{id:"handover"}]},
+            [true,false,true],cp.attemptId,()=>auth.currentUser?.uid===uid,async id=>{
+              await appStorage.updateItem(key,raw=>clearMatchingCheckpoint(raw,id));
+            });
+        },
         claim: key => claimWeeklyAttempt(appStorage, key, () => true),
         raw: appStorage.getItem,
         view: sync.view,
@@ -415,6 +429,45 @@ try {
   await waitCard(a, alice, "offline-card", 20);
   await waitCard(a, alice, "reconnect-card", 1);
 
+  // Both devices hold the same restored checkpoint, while two tabs on
+  // the primary share IndexedDB. Do not retry under a different owner.
+  const resumeCase=(page,loseAck=false)=>page.evaluate(([owner,fail])=>window.progressTest.resumeCase(owner,fail),[alice,loseAck]);
+  assert.equal((await read(a,keys.checkpoint)).attemptId,checkpoint.attemptId);
+  assert.equal((await read(device,keys.checkpoint)).attemptId,checkpoint.attemptId);
+  await primary.setOffline(true);
+  await secondDevice.setOffline(true);
+  await assert.rejects(resumeCase(a,true),/acknowledgement lost/);
+  assert.deepEqual(await read(tab,keys.checkpoint),checkpoint);
+  await signIn(guest,bob);
+  await guest.evaluate(([k,cp])=>window.progressTest.seed([[k,JSON.stringify(cp)]]),[keys.checkpoint,checkpoint]);
+  await assert.rejects(resumeCase(guest),/Inactive case owner/);
+  assert.deepEqual(await read(guest,keys.checkpoint),checkpoint);
+  assert.deepEqual((await guest.evaluate(()=>window.progressTest.totals())).progress,{});
+  const [retry, independent]=await Promise.all([resumeCase(tab),resumeCase(device)]);
+  assert.equal(retry.inserted,false);
+  assert.equal(independent.inserted,true);
+  assert.equal(await read(a,keys.checkpoint),null);
+  assert.equal(await read(device,keys.checkpoint),null);
+  const caseTotals=async page=>page.evaluate(async()=>{
+    const result=await window.progressTest.totals();
+    return [result.scope,result.progress.cases];
+  });
+  const expected={correct:2,total:3};
+  assert.deepEqual(await caseTotals(a),["pending",expected]);
+  assert.deepEqual(await caseTotals(device),["pending",expected]);
+  await primary.setOffline(false);
+  await secondDevice.setOffline(false);
+  for(const totals of await Promise.all([caseTotals(a),caseTotals(tab),caseTotals(device)]))
+    assert.deepEqual(totals,["cloud",expected]);
+  const completedBackup=await a.evaluate(()=>window.progressTest.backup());
+  await restore(completedBackup);
+  await restore(completedBackup);
+  assert.equal((await read(device,keys.cases))["resp-01"].receipts.length,1);
+  assert.deepEqual(await caseTotals(device),["cloud",expected]);
+  await finish(device,"resp-01","independent-case-run");
+  assert.deepEqual(await caseTotals(device),["cloud",{correct:3,total:5}]);
+  assert.deepEqual(await caseTotals(tab),["cloud",{correct:3,total:5}]);
+  console.log("Case acknowledgement lost, offline retry in another tab, switched account, two restored devices and independent retake passed.");
   console.log("Owner-only multi-mode backups, repeated imports, device counters, malformed data and account changes passed.");
   console.log("Authenticated browser clients passed guest migration, account switching, logout, offline answers, tab concurrency, reconnection, and cross-device synchronization.");
 } finally {

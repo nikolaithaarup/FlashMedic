@@ -95,6 +95,16 @@ async function run(browser, width, height) {
         assert.equal(await el("ekg-step-action-button").isDisabled(), true);
       }
     }
+    await page.goto(origin + "/#/ekg");
+    await el("ekg-theory-menu").getByRole("button", { name: /Opslagsværk/ }).click();
+    const filter = page.getByRole("textbox", { name: "Søg i EKG-opslagsværket" });
+    await filter.fill("VF");
+    await page.getByText("VF", { exact: true }).click();
+    await el("ekg-reference-provisional").waitFor();
+    await filter.fill("Sinusrytme");
+    await page.getByText("Sinusrytme", { exact: true }).click();
+    await page.getByRole("button", { name: "Åbn eksempel-EKG for Sinusrytme" }).waitFor();
+    assert.equal(await el("ekg-reference-provisional").count(), 0);
     await page.goto(origin + "/#/ekg/images");
     await el("ekg-image-ungraded").waitFor();
     await page.getByText("Vælg observation", { exact: true }).first().click();
@@ -115,8 +125,58 @@ async function run(browser, width, height) {
     assert.equal(await el("lesson-start-audio").isDisabled(), true);
     await el("lesson-start-silent").click();
     await el("ekg-intro-screen").waitFor();
+    // Reconnect and open with normal motion. The synthetic media route
+    // deliberately withholds the video to exercise the intro's fallback.
+    offline = false;
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await go("rhythm");
+    await el("lesson-start-audio").click();
+    const splash = el("lesson-opening-splash");
+    await splash.waitFor();
+    assert.ok((await el("lesson-opening-video").getAttribute("src")).endsWith(
+      width < height ? "/FlashMedic-Surge-9x16.mp4" : "/FlashMedic-Surge-16x9.mp4"));
+    await page.waitForFunction(() => {
+      const a = document.querySelector('[data-testid="lesson-audio"]');
+      return a && !a.paused && a.currentTime > .2;
+    });
+    // Playwright does not implement tab backgrounding uniformly. Dispatch
+    // browser lifecycle signals while retaining the real native media clock.
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await splash.waitFor({ state: "detached", timeout: 2500 });
+    await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+    await page.getByRole("button", { name: "Afspil lyd", exact: true }).waitFor();
+    assert.ok(await audio.evaluate(a => a.paused));
+    await el("lesson-seek-toggle").click();
+    await el("lesson-seek-panel").getByRole("slider").fill("5.1");
+    await el("ekg-narration-cue-rate").waitFor();
+    assert.ok(await audio.evaluate(a => a.paused && Math.abs(a.currentTime - 5.1) < .1));
+    await el("lesson-seek-toggle").click();
+    await el("lesson-play-pause").press("Enter");
+    await page.waitForFunction(() => {
+      const a = document.querySelector('[data-testid="lesson-audio"]');
+      return a?.paused && a.currentTime > 6.3;
+    });
+    // This interruption arrives while the audio element is *already*
+    // paused. Hiding must freeze the two-second page transition as well.
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, value: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForTimeout(2200);
+    await page.evaluate(() => {
+      delete document.hidden;
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    assert.equal(await el("ekg-narration-cue-regularity").count(), 0);
+    assert.ok(await audio.evaluate(a => a.paused && a.currentTime < 6.75));
+    await page.getByRole("button", { name: "Afspil lyd", exact: true }).click();
+    await el("ekg-narration-cue-regularity").waitFor();
+    await page.waitForFunction(() => {
+      const a = document.querySelector('[data-testid="lesson-audio"]');
+      return a && !a.paused && a.currentTime > 6.6;
+    });
     assert.deepEqual(errors, []);
-    console.log("ECG starts, pauses, manual questions and offline fallback passed", browser.browserType().name(), width);
+    console.log("ECG starts, manual questions, missing media, reconnect, opening, seek and interrupted page delay passed", browser.browserType().name(), width);
   } catch (error) {
     console.error(errors, await page.locator("body").innerText().catch(() => ""));
     throw error;

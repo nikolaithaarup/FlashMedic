@@ -1,5 +1,6 @@
 import { parseTrainingCheckpoint } from "../features/flashcards/trainingCheckpoint";
-import { parseCaseCheckpoint } from "../features/patientCases/caseCheckpoint";
+import { caseAttemptId, parseCaseCheckpoint, restoreCaseCheckpoint } from "../features/patientCases/caseCheckpoint";
+import { patientCases } from "../features/patientCases/cases";
 import { decodeProgress as decodeCases, progressKey as caseKey } from "../features/patientCases/caseProgress";
 import { decodeProgress as decodeBank } from "../features/questionBank/model";
 import { skillsProgress } from "../features/skills/entry";
@@ -25,7 +26,7 @@ function onlyFields(value: object, ...allowed: string[]) {
 function mergeCases(local: string | null, incoming: string) {
   const cases = decodeCases(local);
   for (const [id, restored] of Object.entries(decodeCases(incoming))) {
-    onlyFields(restored, "attempts", "attemptIds", "missedStepIds", "first", "latest", "best", "edition", "completedAt");
+    onlyFields(restored, "attempts", "attemptIds", "receipts", "missedStepIds", "first", "latest", "best", "edition", "completedAt");
     check(Number.isSafeInteger(restored.attempts) && (restored.attemptIds?.length ?? 0) <= restored.attempts);
     for (const score of [restored.first, restored.latest, restored.best]) {
       onlyFields(score, "correct", "total");
@@ -38,10 +39,19 @@ function mergeCases(local: string | null, incoming: string) {
     // and add the union of identifiable attempts, never two aggregate totals.
     const anonymous = Math.max(0, saved.attempts - (saved.attemptIds?.length ?? 0),
       restored.attempts - (restored.attemptIds?.length ?? 0));
+    const receipts = new Map((saved.receipts ?? []).map(row => [row.attemptId, row]));
+    for (const row of restored.receipts ?? []) {
+      const previous = receipts.get(row.attemptId);
+      // The same checkpoint may have been finished differently offline.
+      // Abort the import without replacing either history in that case.
+      if (previous && (previous.correct !== row.correct || previous.total !== row.total))
+        throw Error("Samme caseforsøg har forskellige resultater. Begge historikker er bevaret.");
+      if (!saved.attemptIds?.includes(row.attemptId)) receipts.set(row.attemptId, row);
+    }
     const latest = Date.parse(restored.completedAt) > Date.parse(saved.completedAt) ? restored : saved;
     check(Number.isSafeInteger(anonymous + ids.length));
     cases[id] = {
-      ...latest, first: saved.first, attempts: anonymous + ids.length, attemptIds: ids,
+      ...latest, receipts: receipts.size ? [...receipts.values()] : undefined, first: saved.first, attempts: anonymous + ids.length, attemptIds: ids,
       best: saved.best.correct / saved.best.total >= restored.best.correct / restored.best.total ? saved.best : restored.best,
     };
   }
@@ -166,10 +176,14 @@ export function backupMergers({ uid, guest }: BackupOwner) {
       const incoming = parseCaseCheckpoint(raw);
       check(incoming);
       onlyFields(incoming, "version", "attemptId", "caseId", "edition", "fingerprint", "results");
-      check(/^[0-9a-f]{1,8}$/.test(incoming.fingerprint) && !!incoming.caseId);
+      check(!!incoming.caseId);
       const current = parseCaseCheckpoint(local);
-      const sameRun = current && current.attemptId && current.attemptId === incoming.attemptId &&
-        current.caseId === incoming.caseId && current.fingerprint === incoming.fingerprint &&
+      // The next answer upgrades a legacy checkpoint in place. Both formats
+      // must resolve to the same edition before extending the old prefix.
+      const sameRun = current && caseAttemptId(current) === caseAttemptId(incoming) &&
+        current.caseId === incoming.caseId && current.edition === incoming.edition &&
+        (current.fingerprint === incoming.fingerprint ||
+          (restoreCaseCheckpoint(current, patientCases) && restoreCaseCheckpoint(incoming, patientCases))) &&
         current.results.every((answer, i) => incoming.results[i] === answer);
       return JSON.stringify(sameRun ? incoming : current ?? incoming);
     }],
