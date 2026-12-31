@@ -18,6 +18,7 @@ import {
 import {evaluateDrugResponse} from "../src/features/drugCalc/drugCalcVariants";
 
 import { ekgImageLookup } from "../src/data/ekg/imageLookup";
+import { replacementImageLookup } from "../src/data/ekg/replacementImageLookup";
 import { bundledFlashcards, mergeCatalogue } from "../src/data/bundledFlashcards";
 import { validateFlashcardDocuments } from "../src/services/flashcardValidation";
 import type { Flashcard } from "../src/types/Flashcard";
@@ -1073,6 +1074,7 @@ export default function Index() {
     () =>
       buildEkgInteractiveImageDrillPool(cards, {
         imageLookup: ekgImageLookup,
+        replacementLookup: replacementImageLookup,
       }).length,
     [cards],
   );

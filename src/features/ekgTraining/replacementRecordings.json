@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ekg_img_aflutter_2_1",
+    "assetKey": "ptbxl_00023",
+    "recordId": "00023",
+    "rhythm": "Atrieflagren med 2:1-overledning",
+    "bpm": 126,
+    "regularity": "regular",
+    "pWaves": "flutter-waves",
+    "qrs": "narrow",
+    "rhythmOption": "atrial-flutter",
+    "observation": "Regelmæssig ventrikelfrekvens; flutterbølger især i de inferiore afledninger.",
+    "sourceDataSha256": "21a3ada389dfa0a439ad15cf4c8c47af17381e934cf89e12d5454130e97db171",
+    "derivativeSha256": "b9339fc634060c0046426957b2b658652e9004c4c35bd8117aa61a50ac08565f",
+    "sourceUrl": "https://physionet.org/files/ptb-xl/1.0.3/records500/00000/00023_hr.dat",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "ekg_img_lbbb_af",
+    "assetKey": "ptbxl_03835",
+    "recordId": "03835",
+    "rhythm": "Atrieflimren med LBBB",
+    "bpm": 66,
+    "regularity": "irregularly-irregular",
+    "pWaves": "none-clear",
+    "qrs": "wide",
+    "rhythmOption": "atrial-fibrillation-with-lbbb",
+    "observation": "Uregelmæssige RR-intervaller, ingen sikre P-takker, bredt QRS; negativt V1 og bredt lateralt R.",
+    "sourceDataSha256": "842abede268029a4d3acff815d9468b11b2f673427775c0f33a129e2b34ea45e",
+    "derivativeSha256": "bd62fd6898408e18707958f8e34a6122917ea85682e9b57b6df6026f48c56089",
+    "sourceUrl": "https://physionet.org/files/ptb-xl/1.0.3/records500/03000/03835_hr.dat",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "ekg_img_atrial_fib_3",
+    "assetKey": "ptbxl_08215",
+    "recordId": "08215",
+    "rhythm": "Atrieflimren",
+    "bpm": 78,
+    "regularity": "irregularly-irregular",
+    "pWaves": "none-clear",
+    "qrs": "narrow",
+    "rhythmOption": "atrial-fibrillation",
+    "observation": "Uregelmæssige RR-intervaller og ingen sikre P-takker; QRS fremstår smalt.",
+    "sourceDataSha256": "58639475a1b1c36a2c5ee3cb4ce68cc872e7e85521324f9b691b7c215d4d84f4",
+    "derivativeSha256": "26570863990cfa0796eefa1349ba4cb1bd38e62cabd6db8a1190e55d7a1da1c6",
+    "sourceUrl": "https://physionet.org/files/ptb-xl/1.0.3/records500/08000/08215_hr.dat",
+    "license": "CC BY 4.0"
+  }
+]

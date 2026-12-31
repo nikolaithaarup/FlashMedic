@@ -108,9 +108,8 @@ async function run(browser, width, height) {
     await page.getByRole("button", { name: "Åbn eksempel-EKG for Sinusrytme" }).waitFor();
     assert.equal(await el("ekg-reference-provisional").count(), 0);
     await page.goto(origin + "/#/ekg/images");
-    await page.getByText("EKG-billedbank tilbageholdt", { exact: true }).waitFor();
-    assert.equal(await el("ekg-image-ungraded").count(),0);
-    assert.equal(await page.getByRole("button", { name:"Sammenlign observationer" }).count(),0);
+    await el("ekg-image-ungraded").waitFor();
+    assert.equal(await page.getByRole("button", { name:"Sammenlign observationer" }).count(),1);
     offline = true;
     await go("intro");
     await page.getByText("Lyd er ikke tilgængelig lige nu.", { exact: true }).waitFor();
