@@ -392,7 +392,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     <Animated.View style={[s.stageFrame, { opacity }]}><ScrollView ref={scroller} onLayout={event => {
       const { width, height } = event.nativeEvent.layout;
       if (width > 0 && height > 0) setStageSize(previous => previous?.width === width && previous.height === height ? previous : { width, height });
-    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage, audioVisible && !mediaOnly && s.topStage]} showsVerticalScrollIndicator>
+    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage || (!audioVisible && !route.assessment && step.check?.kind === "anatomy")) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage, audioVisible && !mediaOnly && s.topStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {audioVisible && audioError ? <Text accessibilityLiveRegion="polite" style={s.note}>{audioError}</Text> : null}
       {showMenu ? <NarratedLessonStart section={subject.title.toLocaleUpperCase("da-DK")+" · "+topic.level}
