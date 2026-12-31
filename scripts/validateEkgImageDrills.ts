@@ -348,6 +348,7 @@ console.log(
 
 // Only explicitly bundled source-verified discussion items bypass the trainer's
 // original-image hold, never general review pools or score recording.
+import { getEkgStepOptions } from "../src/features/ekgTraining/ekgInteractiveAssessments";
 import { replacementRecordings, replacementDrills } from "../src/features/ekgTraining/replacementAssessments";
 const replacementFixture = Object.fromEntries(replacementRecordings.map(r => [r.assetKey, 1]));
 const replacements = replacementDrills(replacementFixture);
@@ -357,14 +358,16 @@ for (const record of replacementRecordings) {
   const item = replacements.find(r => r.id === record.id)!;
   if (!localImageIds.includes(record.id) || canScoreImageDrill(item) || item.interactiveAssessment.reviewed)
     throw Error("ECG replacement must retain historic ID and remain ungraded");
-  if (!["CC BY 4.0", "CC BY-NC-SA 4.0"].includes(record.license) || !/^[a-f0-9]{64}$/.test(record.sourceDataSha256))
+  if (!["CC BY 4.0", "CC BY 3.0", "CC BY-NC-SA 4.0"].includes(record.license) || !/^[a-f0-9]{64}$/.test(record.sourceDataSha256))
     throw Error("Missing open replacement provenance");
+  if (record.publicationCredit && (!record.publicationCredit.includes(record.license) || !record.articleUrl?.startsWith("https://doi.org/") || !record.rateObservation)) throw Error("Missing publication-specific attribution or rate observation");
+  if (record.sourceDocumentSha256 && !/^[a-f0-9]{64}$/.test(record.sourceDocumentSha256)) throw Error("Invalid source document checksum");
   if (record.sourceHeaderSha256 && !/^[a-f0-9]{64}$/.test(record.sourceHeaderSha256)) throw Error("Invalid source header checksum");
   if (record.license === "CC BY-NC-SA 4.0" && (!record.articleUrl?.startsWith("https://litfl.com/") || !record.sourceUrl.startsWith("https://litfl.com/") || record.sourceDataSha256 !== imageHashes.get(record.id))) throw Error("NC source must match exact previously held publisher file");
   if (createHash("sha256").update(fs.readFileSync("assets/ekg/replacements/" + record.assetKey + ".png")).digest("hex") !== record.derivativeSha256)
     throw Error("Replacement bytes differ from reviewed derivative");
   for (const step of ekgAssessmentStepOrder) {
-    if (!ekgStepOptions[step].some(o => o.id === item.interactiveAssessment.steps[step].correctOptionId))
+    if (!getEkgStepOptions(step, true).some(o => o.id === item.interactiveAssessment.steps[step].correctOptionId))
       throw Error("Unknown replacement option");
   }
 }
@@ -372,3 +375,5 @@ if (replacementDrills().length || buildEkgImageDrillPool(replacements, {imageLoo
   throw Error("Replacement escaped the isolated discussion trainer");
 console.log("Verified attributed ECG replacement discussions:", replacements.length);
 if (process.env.FLASHMEDIC_COMMERCIAL_RELEASE === "true" && replacementRecordings.some(r => r.license === "CC BY-NC-SA 4.0")) throw Error("Remove NC ECG assets and replace with commercial-use licensed equivalents before commercial release");
+
+if (getEkgStepOptions("prInterval").some(o => o.id === "short") || getEkgStepOptions("rhythm").some(o => o.id === "ventricular-preexcitation")) throw Error("Ungraded vocabulary must not alter graded options");

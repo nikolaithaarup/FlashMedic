@@ -15,4 +15,6 @@ export const replacementImageLookup: Record<string, ImageSourcePropType> = {
   ptbxl_12632: require("../../../assets/ekg/replacements/ptbxl_12632.png"),
   ptbxl_10003: require("../../../assets/ekg/replacements/ptbxl_10003.png"),
   ptbxl_10130: require("../../../assets/ekg/replacements/ptbxl_10130.png"),
+  ali_2018_fig1: require("../../../assets/ekg/replacements/ali_2018_fig1.png"),
+  shen_2024_fig1a: require("../../../assets/ekg/replacements/shen_2024_fig1a.png"),
 };

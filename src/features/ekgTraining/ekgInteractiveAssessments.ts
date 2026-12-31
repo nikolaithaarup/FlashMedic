@@ -953,12 +953,23 @@ export function getEkgInteractiveAssessment(cardId: string) {
   return ekgInteractiveAssessmentByCardId.get(cardId) ?? null;
 }
 
+// Additional vocabulary only for the ungraded image discussion trainer.
+// Preserve every prior scored option list and answer key exactly.
+export function getEkgStepOptions(stepName: EkgAssessmentStep, discussion = false): EkgStepOption[] {
+  const options = ekgStepOptions[stepName];
+  if (!discussion) return options;
+  if (stepName === "prInterval") return [...options, { id: "short", label: "Forkortet" }];
+  if (stepName === "rhythm") return [...options, { id: "ventricular-preexcitation", label: "Ventrikulær præexcitation (WPW-mønster)" }];
+  return options;
+}
+
 export function getEkgStepOptionLabel(
   stepName: EkgAssessmentStep,
   optionId: string,
+  discussion = false,
 ) {
   return (
-    ekgStepOptions[stepName].find((option) => option.id === optionId)?.label ??
+    getEkgStepOptions(stepName, discussion).find((option) => option.id === optionId)?.label ??
     optionId
   );
 }
