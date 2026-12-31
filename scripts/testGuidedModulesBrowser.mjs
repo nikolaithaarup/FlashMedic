@@ -251,8 +251,16 @@ async function completeCourse(page, lessons) {
       await page.getByTestId("module-next").click();
     }
     const field = page.getByTestId("drug-check-numeric");
-    await field.getByRole("textbox").fill("0,35");
+    // Match the existing numeric fixtures: comma on touch, point on desktop.
+    // Wait for React to reflect the typed value before selecting a unit. The
+    // wrong-unit check must exercise grading, not WebKit's fill/blur timing.
+    const input = field.getByRole("textbox", { name: "Dit svar" });
+    const decimal = page.viewportSize().width < 700 ? "0,35" : "0.35";
+    await input.fill(decimal);
+    await button(field, "Ryd Dit svar").waitFor();
+    assert.equal(await input.inputValue(), decimal);
     await button(field, "µg").click();
+    assert.equal(await input.inputValue(), decimal);
     await page.getByTestId("module-submit").click();
     await page.getByTestId("learning-feedback").getByText(/Du valgte µg.*mg/).waitFor();
   }
