@@ -12,10 +12,11 @@ import {
 } from "../../../constants/theme";
 import { PrimaryButton } from "../../ui/primitives";
 import { describeSynapseAuthError, requestSynapseCode, verifySynapseCode } from "../../services/synapseAuth";
+import { auth } from "../../firebase/firebase";
 import { progressSync } from "../../sync/progressSync";
 
 type Props = {
-  onAuthenticated: (result: { email: string; syncConfirmed: boolean }) => void | Promise<void>;
+  onAuthenticated?: (result: { email: string; syncConfirmed: boolean }) => void | Promise<void>;
 };
 
 export function SynapseEmailLogin({ onAuthenticated }: Props) {
@@ -58,8 +59,10 @@ export function SynapseEmailLogin({ onAuthenticated }: Props) {
     setBusy(true);
     setMessage(null);
     let verifiedEmail = email.trim();
+    let verifiedUser;
     try {
       const user = await verifySynapseCode(challengeToken, code);
+      verifiedUser = user;
       verifiedEmail = user.email ?? verifiedEmail;
     } catch (error) {
       setMessage(describeSynapseAuthError(error, "verify"));
@@ -75,7 +78,8 @@ export function SynapseEmailLogin({ onAuthenticated }: Props) {
       // Authentication succeeded. The shared sync indicator owns retry/error state.
     }
     setBusy(false);
-    await onAuthenticated({ email: verifiedEmail, syncConfirmed });
+    if (auth.currentUser !== verifiedUser) return;
+    await onAuthenticated?.({ email: verifiedEmail, syncConfirmed });
   }, [challengeToken, code, email, onAuthenticated]);
 
   return (

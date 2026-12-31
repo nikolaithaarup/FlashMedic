@@ -1354,10 +1354,14 @@ export default function Index() {
   };
 
   // ---------- AuthScreen actions ----------
-  const persistAndEnterApp = async (nickname: string, isAnonymous: boolean) => {
+  // Email sign-in is handled by the UID-bound auth observer. A delayed
+  // second profile write would overwrite a returning nickname and redirect
+  // the learner out of whichever exercise they just started.
+  const enterAsGuest = async (nickname: string) => {
+    const isAnonymous = true;
     const user = auth.currentUser;
     const uid = user?.uid ?? null;
-    if (isAnonymous ? user && !user.isAnonymous : !user || user.isAnonymous) return;
+    if (user && !user.isAnonymous) return;
 
     const newProfile: UserProfile = {
       userId: uid,
@@ -1378,7 +1382,7 @@ export default function Index() {
 
     try {
       await saveStoredProfile(toStore);
-      if (isAnonymous ? auth.currentUser && !auth.currentUser.isAnonymous : auth.currentUser !== user) return;
+      if (auth.currentUser && !auth.currentUser.isAnonymous) return;
       setProfile(newProfile);
       setScreen("home");
     } catch (error) {
@@ -1426,8 +1430,7 @@ export default function Index() {
         subtitleFont={subtitleFont}
         buttonFont={buttonFont}
         suggestedAnonName={makeRandomAnonName()}
-        onContinueAnonymous={(nick) => persistAndEnterApp(nick, true)}
-        onAuthenticated={(nick) => persistAndEnterApp(nick, false)}
+        onContinueAnonymous={enterAsGuest}
       />
     );
   }

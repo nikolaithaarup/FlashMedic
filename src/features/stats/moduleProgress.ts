@@ -37,26 +37,36 @@ export function syncCaseReceipt(owner: string, caseId: string, receipt: CaseRece
   if (canSync(owner)) void uploadModuleCounters(owner, [caseCounter(caseId, receipt)]).catch(() => undefined);
 }
 
-async function uploadModuleCounters(owner: string, rows?: DeviceCounters[]): Promise<void> {
+function compareCounter(local: DeviceCounters, remote: DeviceCounters) {
+  const coversLocal = dominates(remote, local);
+  const coversRemote = dominates(local, remote);
+  if (local.deviceId.startsWith("case-")) return coversLocal && coversRemote ? "same" : "conflict";
+  return coversLocal ? "same" : coversRemote ? "update" : "conflict";
+}
+
+async function uploadModuleCounters(owner: string, rows?: DeviceCounters[]) {
   if (!canSync(owner)) throw new Error("Module sync unavailable");
-  await syncSerial(owner, async () => {
+  return syncSerial(owner, async () => {
+    let conflict = false;
     if (!canSync(owner)) throw new Error("Account changed");
     for (const local of rows ?? await moduleDevices(owner)) {
       if (!canSync(owner)) throw new Error("Account changed");
       const ref = doc(db, "flashmedic_users", owner, "moduleDevices", local.deviceId);
-      await runTransaction(db, async tx => {
+      const outcome = await runTransaction(db, async tx => {
         const current = await tx.get(ref);
         if (!canSync(owner)) throw new Error("Account changed");
         if (current.exists()) {
-          const remote = current.data() as DeviceCounters;
-          if (local.deviceId.startsWith("case-") && !dominates(local, remote)) throw Error("Conflicting case result");
-          if (dominates(remote, local)) return;
-          if (local.deviceId.startsWith("case-")) throw Error("Conflicting case result");
-          if (!dominates(local, remote)) throw new Error("Divergent device counters; local results preserved");
+          const state = compareCounter(local, current.data() as DeviceCounters);
+          if (state !== "update") return state;
         }
         tx.set(ref, local);
+        return "updated";
       });
+      // A second device may have finished the same run between snapshot
+      // and transaction. Preserve its score and still flush independent rows.
+      if (outcome === "conflict") conflict = true;
     }
+    return { conflict };
   });
 }
 export async function loadSyncedModuleProgress(owner: string): Promise<{ progress: ModuleProgress; scope: "local" | "cloud" | "pending" }> {
@@ -68,17 +78,20 @@ export async function loadSyncedModuleProgress(owner: string): Promise<{ progres
     let snapshot = await getDocsFromServer(counters);
     if (!canSync(owner)) throw new Error("Account changed");
     const known = new Map(snapshot.docs.map(item => [item.id, item.data() as DeviceCounters]));
+    let conflict = false;
     const pending = rows.filter(row => {
       const remote = known.get(row.deviceId);
-      if (!remote) return Object.values(row).some(value => typeof value === "object" && value.total > 0);
-      if (row.deviceId.startsWith("case-") && !dominates(row, remote)) throw Error("Conflicting case result");
-      return !dominates(remote, row);
+      if (!remote) return modules.some(key => row[key].total > 0);
+      const state = compareCounter(row, remote);
+      if (state === "conflict") conflict = true;
+      return state === "update";
     });
     if (pending.length) {
-      await uploadModuleCounters(owner, pending);
+      const result = await uploadModuleCounters(owner, pending);
+      if (result.conflict) conflict = true;
       snapshot = await getDocsFromServer(counters);
     }
-    if (!canSync(owner)) throw new Error("Account changed");
+    if (conflict || !canSync(owner)) return {progress: local, scope: "pending"};
     return { progress: sumDeviceCounters(snapshot.docs.map(item => item.data() as DeviceCounters)), scope: "cloud" };
   } catch {
     // Never discard local progress if cloud rules or connectivity are unavailable.

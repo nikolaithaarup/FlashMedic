@@ -86,8 +86,8 @@ const bundle = await build({
         },
         result: (correct, total) => recordModuleResult(auth.currentUser.uid, "drug", correct, total),
         totals: () => loadSyncedModuleProgress(auth.currentUser.uid),
-        finishCase: (caseId,attemptId) => saveCompletion(appStorage,auth.currentUser.uid,
-          {id:caseId,edition:"2026-11",steps:[{id:"survey"},{id:"reassess"}]},[true,false],attemptId),
+        finishCase: (caseId,attemptId,answers=[true,false]) => saveCompletion(appStorage,auth.currentUser.uid,
+          {id:caseId,edition:"2026-11",steps:[{id:"survey"},{id:"reassess"}]},answers,attemptId),
         resumeCase: async (uid, loseAck=false) => {
           const key="flashmedic:case-checkpoint:v1:"+uid;
           const cp=JSON.parse(await appStorage.getItem(key));
@@ -467,6 +467,31 @@ try {
   await finish(device,"resp-01","independent-case-run");
   assert.deepEqual(await caseTotals(device),["cloud",{correct:3,total:5}]);
   assert.deepEqual(await caseTotals(tab),["cloud",{correct:3,total:5}]);
+  const stripReceipt = tamperedFile => {
+    const data=JSON.parse(tamperedFile.values[keys.cases]);
+    delete data["resp-01"].receipts;
+    return {...tamperedFile,values:{...tamperedFile.values,[keys.cases]:JSON.stringify(data)}};
+  };
+  await assert.rejects(restore(stripReceipt(completedBackup)),/dobbelttælling/);
+  const completedRows=await read(a,keys.cases);
+  const oldRows=JSON.parse(stripReceipt(completedBackup).values[keys.cases]);
+  await seed(a,{[keys.cases]:oldRows});
+  await assert.rejects(a.evaluate(file=>window.progressTest.restore(file),completedBackup),/dobbelttælling/);
+  assert.deepEqual(await read(a,keys.cases),oldRows);
+  await seed(a,{[keys.cases]:completedRows});
+  // A divergent same-ID result must not overwrite the remote attempt or
+  // block an unrelated answer during reconciliation.
+  await finish(a,"new-case","same-attempt");
+  assert.deepEqual(await caseTotals(a),["cloud",{correct:4,total:7}]);
+  await secondDevice.setOffline(true);
+  await device.evaluate(()=>window.progressTest.finishCase("new-case","same-attempt",[true,true]));
+  await finish(device,"other-case","separate-attempt");
+  await secondDevice.setOffline(false);
+  assert.equal((await caseTotals(device))[0],"pending");
+  assert.deepEqual(await caseTotals(tab),["cloud",{correct:5,total:9}]);
+  assert.equal((await caseTotals(device))[0],"pending");
+  assert.deepEqual(await caseTotals(tab),["cloud",{correct:5,total:9}]);
+  console.log("Mixed-version import refused in both directions. Conflicting scores isolated from independent attempts.");
   console.log("Case acknowledgement lost, offline retry in another tab, switched account, two restored devices and independent retake passed.");
   console.log("Owner-only multi-mode backups, repeated imports, device counters, malformed data and account changes passed.");
   console.log("Authenticated browser clients passed guest migration, account switching, logout, offline answers, tab concurrency, reconnection, and cross-device synchronization.");

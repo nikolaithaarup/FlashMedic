@@ -129,7 +129,7 @@ const claimedReviewed = [...drafts, ...imageDrafts.map(c => ({ ...c, id: "alias-
     reviewStatus: "reviewed" as const, reviewedAt: "2026-12-30", learningObjectiveId: "test",
   }));
 const held = mergeCatalogue(drafts, claimedReviewed);
-const disputed = ["ekg_img_osborn_wave", "ekg_img_hyperacute_anteroseptal_3", "ekg_img_hyperacute_anteroseptal_4"];
+const disputed = ["ekg_img_osborn_wave", "ekg_img_hyperacute_anteroseptal_3", "ekg_img_hyperacute_anteroseptal_4", "ekg_img_hyperacute_anteroseptal_5"];
 const offline = mergeCatalogue(bundledFlashcards, []);
 assert.equal(offline.length, bundledFlashcards.length - disputed.length);
 assert.equal(held.length, claimedReviewed.length - 2 * disputed.length);

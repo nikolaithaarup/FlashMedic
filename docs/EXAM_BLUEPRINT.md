@@ -30,7 +30,7 @@ Automatiske stikprøver med 30 forskellige startværdier i `scripts/validateLear
 
 ## Kontrol af kladder 31. december 2026
 
-Alle 543 kladder er udelukket fra både prøveudtræk og registrering af prøvesvar. Det gælder også, hvis et nyere serverkort får status som gennemgået, eller et andet id bruger et af de foreløbige billeder. En nyere version kan stadig rette teksten til almindelig træning. Et tilbagetrukket kort skal forblive skjult. [Tre billedkort med uafklarede oplysninger](FLASHCARD_MANUAL_REVIEW_EKG.md) er også skjult i træning, så den lokale startpulje er 1.991 kort. Alle 1.994 id'er er bevaret i kildedata.
+Alle 543 kladder er udelukket fra både prøveudtræk og registrering af prøvesvar. Det gælder også, hvis et nyere serverkort får status som gennemgået, eller et andet id bruger et af de foreløbige billeder. En nyere version kan stadig rette teksten til almindelig træning. Et tilbagetrukket kort skal forblive skjult. [Fire billedkort med uafklarede oplysninger](FLASHCARD_MANUAL_REVIEW_EKG.md) er også skjult i træning, så den lokale startpulje er 1.990 kort. Alle 1.994 id'er er bevaret i kildedata.
 
 | Kladder | Antal | Kræver især kontrol af |
 | --- | ---: | --- |

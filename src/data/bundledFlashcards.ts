@@ -41,13 +41,14 @@ export const bundledFlashcards: Flashcard[] = validateFlashcardDocuments(
 
 export const BUNDLED_FLASHCARD_COUNT = bundledFlashcards.length;
 
-// Exact source matches conflict with the temperature or phase labels.
+// Hold conflicting temperature or phase labels and a possible fourth mismatch.
 // Retain the IDs and history, but keep both IDs and image aliases out of
 // practice until the findings in docs/FLASHCARD_MANUAL_REVIEW_EKG.md are resolved.
 const disputedImages = new Set([
   "ekg_img_osborn_wave",
   "ekg_img_hyperacute_anteroseptal_3",
   "ekg_img_hyperacute_anteroseptal_4",
+  "ekg_img_hyperacute_anteroseptal_5",
 ]);
 
 /**

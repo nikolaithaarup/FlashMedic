@@ -40,13 +40,21 @@ function mergeCases(local: string | null, incoming: string) {
     const anonymous = Math.max(0, saved.attempts - (saved.attemptIds?.length ?? 0),
       restored.attempts - (restored.attemptIds?.length ?? 0));
     const receipts = new Map((saved.receipts ?? []).map(row => [row.attemptId, row]));
+    const restoredIds = new Set(restored.attemptIds);
+    const restoredReceipts = new Set(restored.receipts?.map(row => row.attemptId));
+    // Older builds counted the result in an indivisible device aggregate.
+    // Replaying the same attempt as a receipt would double it in statistics.
+    for (const attempt of saved.attemptIds ?? []) {
+      if (restoredIds.has(attempt) && receipts.has(attempt) !== restoredReceipts.has(attempt))
+        throw Error("Samme caseforsøg er talt på to forskellige måder. Importen er afbrudt for at undgå dobbelttælling.");
+    }
     for (const row of restored.receipts ?? []) {
       const previous = receipts.get(row.attemptId);
       // The same checkpoint may have been finished differently offline.
       // Abort the import without replacing either history in that case.
       if (previous && (previous.correct !== row.correct || previous.total !== row.total))
         throw Error("Samme caseforsøg har forskellige resultater. Begge historikker er bevaret.");
-      if (!saved.attemptIds?.includes(row.attemptId)) receipts.set(row.attemptId, row);
+      if (!previous) receipts.set(row.attemptId, row);
     }
     const latest = Date.parse(restored.completedAt) > Date.parse(saved.completedAt) ? restored : saved;
     check(Number.isSafeInteger(anonymous + ids.length));
