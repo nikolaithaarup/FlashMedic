@@ -1,7 +1,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {appStorage} from '../../storage/appStorage';
 import {createKeyedSerialExecutor} from '../../sync/serialExecutor';
-import {caseAttemptId,clearMatchingCheckpoint,parseCaseCheckpoint,type CaseCheckpoint} from './caseCheckpoint';
+import {caseAttemptId,caseCheckpointPrefixMatches,clearMatchingCheckpoint,parseCaseCheckpoint,type CaseCheckpoint} from './caseCheckpoint';
+import {patientCases} from './cases';
 const serialize=createKeyedSerialExecutor();
 const keyFor=(owner:string)=>'flashmedic:case-checkpoint:v1:'+encodeURIComponent(owner);
 
@@ -35,7 +36,7 @@ export function useCaseCheckpoint(owner:string){
     if(next.results.length===0){
      if(previous!==expected)return old??'null';
     }else if(previous!==caseAttemptId(next)||!saved||
-      saved.results.length>next.results.length||!saved.results.every((r,i)=>r===next.results[i])){
+      saved.results.length>next.results.length||!caseCheckpointPrefixMatches(saved,next,patientCases)){
      // A later step, replacement or completed run in a different tab wins.
      return old??'null';
     }

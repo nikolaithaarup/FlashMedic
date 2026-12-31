@@ -1,5 +1,5 @@
 import { parseTrainingCheckpoint } from "../features/flashcards/trainingCheckpoint";
-import { caseAttemptId, parseCaseCheckpoint, restoreCaseCheckpoint } from "../features/patientCases/caseCheckpoint";
+import { caseAttemptId, caseCheckpointPrefixMatches, parseCaseCheckpoint, restoreCaseCheckpoint } from "../features/patientCases/caseCheckpoint";
 import { patientCases } from "../features/patientCases/cases";
 import { decodeProgress as decodeCases, progressKey as caseKey } from "../features/patientCases/caseProgress";
 import { decodeProgress as decodeBank } from "../features/questionBank/model";
@@ -183,7 +183,7 @@ export function backupMergers({ uid, guest }: BackupOwner) {
     ["flashmedic:case-checkpoint:v1:" + suffix, (local, raw) => {
       const incoming = parseCaseCheckpoint(raw);
       check(incoming);
-      onlyFields(incoming, "version", "attemptId", "caseId", "edition", "fingerprint", "results");
+      onlyFields(incoming, "version", "attemptId", "caseId", "edition", "fingerprint", "results", "imagePolicy");
       check(!!incoming.caseId);
       const current = parseCaseCheckpoint(local);
       // The next answer upgrades a legacy checkpoint in place. Both formats
@@ -192,7 +192,7 @@ export function backupMergers({ uid, guest }: BackupOwner) {
         current.caseId === incoming.caseId && current.edition === incoming.edition &&
         (current.fingerprint === incoming.fingerprint ||
           (restoreCaseCheckpoint(current, patientCases) && restoreCaseCheckpoint(incoming, patientCases))) &&
-        current.results.every((answer, i) => incoming.results[i] === answer);
+        caseCheckpointPrefixMatches(current, incoming, patientCases);
       return JSON.stringify(sameRun ? incoming : current ?? incoming);
     }],
   ]);

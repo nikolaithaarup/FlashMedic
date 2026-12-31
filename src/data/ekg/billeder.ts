@@ -1,5 +1,5 @@
 // src/data/ekg/billeder.ts
-// EKG-billeder som flashcards: billede som spørgsmål, navn som svar
+// Legacy recording definitions: source inventory only, not a released image bank.
 
 import type { Flashcard } from "../../types/Flashcard";
 
@@ -9,7 +9,7 @@ type EkgImageDef = {
   difficulty: "easy" | "medium" | "hard";
   topic: string;
   subtopic?: string;
-  image: any;
+  sourceFile: string;
 };
 
 // Alle billeder – husk at stier og fil-endelser (.jpg/.jpeg/.png) skal matche præcis
@@ -21,7 +21,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/AF with rapid ventricular response.jpg"),
+    sourceFile: "../../../assets/ekg/AF with rapid ventricular response.jpg",
   },
   {
     id: "ekg_img_af_slow_vr",
@@ -29,7 +29,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/AF with slow ventricular response.jpg"),
+    sourceFile: "../../../assets/ekg/AF with slow ventricular response.jpg",
   },
   {
     id: "ekg_img_atrial_fib_1",
@@ -37,7 +37,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Atrial fibrillation 1.jpg"),
+    sourceFile: "../../../assets/ekg/Atrial fibrillation 1.jpg",
   },
   {
     id: "ekg_img_atrial_fib_2",
@@ -45,7 +45,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Atrial fibrillation 2.jpg"),
+    sourceFile: "../../../assets/ekg/Atrial fibrillation 2.jpg",
   },
   {
     id: "ekg_img_atrial_fib_3",
@@ -53,7 +53,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Atrial fibrillation 3.jpg"),
+    sourceFile: "../../../assets/ekg/Atrial fibrillation 3.jpg",
   },
   {
     id: "ekg_img_aflutter_2_1",
@@ -61,7 +61,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Atrial Flutter 2-1 Blok.jpg"),
+    sourceFile: "../../../assets/ekg/Atrial Flutter 2-1 Blok.jpg",
   },
   {
     id: "ekg_img_aflutter_4_1",
@@ -69,7 +69,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Atrial flutter with 4-1 block.jpg"),
+    sourceFile: "../../../assets/ekg/Atrial flutter with 4-1 block.jpg",
   },
   {
     id: "ekg_img_aflutter_variable",
@@ -77,7 +77,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Atrial flutter with variable block.jpg"),
+    sourceFile: "../../../assets/ekg/Atrial flutter with variable block.jpg",
   },
 
   // Sinus- og supraventrikulære rytmer
@@ -87,7 +87,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "easy",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Normal sinus rhythm with 1st degree AV block.jpg"),
+    sourceFile: "../../../assets/ekg/Normal sinus rhythm with 1st degree AV block.jpg",
   },
   {
     id: "ekg_img_sinus_brady_1deg_av",
@@ -95,7 +95,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Sinus bradycardia with 1st degree AV block.jpg"),
+    sourceFile: "../../../assets/ekg/Sinus bradycardia with 1st degree AV block.jpg",
   },
   {
     id: "ekg_img_sinus_tachy_1",
@@ -103,7 +103,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "easy",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Sinus tachycardia 1.jpg"),
+    sourceFile: "../../../assets/ekg/Sinus tachycardia 1.jpg",
   },
   {
     id: "ekg_img_svt_1",
@@ -111,7 +111,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Supraventricular tachycardia 1.jpg"),
+    sourceFile: "../../../assets/ekg/Supraventricular tachycardia 1.jpg",
   },
   {
     id: "ekg_img_svt_avnrt_1",
@@ -119,7 +119,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Supraventricular tachycardia AVNRT 1.jpg"),
+    sourceFile: "../../../assets/ekg/Supraventricular tachycardia AVNRT 1.jpg",
   },
   {
     id: "ekg_img_svt_avnrt_2",
@@ -127,7 +127,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Supraventricular tachycardia AVNRT 2.jpg"),
+    sourceFile: "../../../assets/ekg/Supraventricular tachycardia AVNRT 2.jpg",
   },
   {
     id: "ekg_img_svt_avnrt_adenosin",
@@ -135,7 +135,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Supraventricular tachycardia AVNRT med adenosin.jpg"),
+    sourceFile: "../../../assets/ekg/Supraventricular tachycardia AVNRT med adenosin.jpg",
   },
 
   // VT / VF / TdP / WPW
@@ -145,7 +145,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Monomorphic VT 1.jpg"),
+    sourceFile: "../../../assets/ekg/Monomorphic VT 1.jpg",
   },
   {
     id: "ekg_img_monomorphic_vt_2",
@@ -153,7 +153,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Monomorphic VT 2.jpg"),
+    sourceFile: "../../../assets/ekg/Monomorphic VT 2.jpg",
   },
   {
     id: "ekg_img_monomorphic_vt_3",
@@ -161,7 +161,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/Monomorphic VT 3.jpg"),
+    sourceFile: "../../../assets/ekg/Monomorphic VT 3.jpg",
   },
   {
     id: "ekg_img_vf_1",
@@ -169,7 +169,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/VF 1.jpg"),
+    sourceFile: "../../../assets/ekg/VF 1.jpg",
   },
   {
     id: "ekg_img_vf_2",
@@ -177,7 +177,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/VF 2.jpg"),
+    sourceFile: "../../../assets/ekg/VF 2.jpg",
   },
   {
     id: "ekg_img_vf_tdp",
@@ -186,7 +186,7 @@ const ekgImageDefs: EkgImageDef[] = [
     topic: "Billeder",
     subtopic: "Rytmer",
     // JPEG i din liste
-    image: require("../../../assets/ekg/VF TdP.jpeg"),
+    sourceFile: "../../../assets/ekg/VF TdP.jpeg",
   },
   {
     id: "ekg_img_tdp_hypokalaemia",
@@ -194,7 +194,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/TdP secondary to hypokalaemia.jpg"),
+    sourceFile: "../../../assets/ekg/TdP secondary to hypokalaemia.jpg",
   },
   {
     id: "ekg_img_wpw",
@@ -202,7 +202,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/WPW.jpg"),
+    sourceFile: "../../../assets/ekg/WPW.jpg",
   },
   {
     id: "ekg_img_wpw_2",
@@ -211,7 +211,7 @@ const ekgImageDefs: EkgImageDef[] = [
     topic: "Billeder",
     subtopic: "Rytmer",
     // JPEG i din liste
-    image: require("../../../assets/ekg/WPW 2.jpg"),
+    sourceFile: "../../../assets/ekg/WPW 2.jpg",
   },
   {
     id: "ekg_img_wpw_3",
@@ -219,7 +219,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Rytmer",
-    image: require("../../../assets/ekg/WPW 3.jpg"),
+    sourceFile: "../../../assets/ekg/WPW 3.jpg",
   },
 
   // ----- BLOKKE & LEDNING -----
@@ -229,7 +229,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Complete Heart Block 2.jpg"),
+    sourceFile: "../../../assets/ekg/Complete Heart Block 2.jpg",
   },
   {
     id: "ekg_img_chb_3",
@@ -237,7 +237,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Complete Heart Block 3.jpg"),
+    sourceFile: "../../../assets/ekg/Complete Heart Block 3.jpg",
   },
   {
     id: "ekg_img_chb_4",
@@ -245,7 +245,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Complete Heart Block 4.jpg"),
+    sourceFile: "../../../assets/ekg/Complete Heart Block 4.jpg",
   },
   {
     id: "ekg_img_chb_isorhythmic",
@@ -253,7 +253,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Complete Heart Block with Isorhythmic AV Dissociation.jpg"),
+    sourceFile: "../../../assets/ekg/Complete Heart Block with Isorhythmic AV Dissociation.jpg",
   },
   {
     id: "ekg_img_complete_heart_block",
@@ -261,7 +261,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Complete heart block.jpg"),
+    sourceFile: "../../../assets/ekg/Complete heart block.jpg",
   },
   {
     id: "ekg_img_lbbb_1",
@@ -269,7 +269,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/LBBB 1.jpg"),
+    sourceFile: "../../../assets/ekg/LBBB 1.jpg",
   },
   {
     id: "ekg_img_lbbb_2",
@@ -277,7 +277,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/LBBB 2.jpg"),
+    sourceFile: "../../../assets/ekg/LBBB 2.jpg",
   },
   {
     id: "ekg_img_lbbb_3",
@@ -285,7 +285,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/LBBB 3.jpg"),
+    sourceFile: "../../../assets/ekg/LBBB 3.jpg",
   },
   {
     id: "ekg_img_lbbb_af",
@@ -293,7 +293,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/LBBB with AF.jpg"),
+    sourceFile: "../../../assets/ekg/LBBB with AF.jpg",
   },
   {
     id: "ekg_img_rbbb",
@@ -301,7 +301,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/RBBB.jpg"),
+    sourceFile: "../../../assets/ekg/RBBB.jpg",
   },
   {
     id: "ekg_img_rbbb_2",
@@ -309,7 +309,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/RBBB 2.jpg"),
+    sourceFile: "../../../assets/ekg/RBBB 2.jpg",
   },
   {
     id: "ekg_img_rbbb_lafb",
@@ -317,7 +317,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/RBBB with LAFB.jpg"),
+    sourceFile: "../../../assets/ekg/RBBB with LAFB.jpg",
   },
   {
     id: "ekg_img_mobitz1_1",
@@ -325,7 +325,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Mobitz I AV block 1.jpg"),
+    sourceFile: "../../../assets/ekg/Mobitz I AV block 1.jpg",
   },
   {
     id: "ekg_img_mobitz1_2",
@@ -333,7 +333,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Mobitz I AV block 2.jpg"),
+    sourceFile: "../../../assets/ekg/Mobitz I AV block 2.jpg",
   },
   {
     id: "ekg_img_mobitz1_inferior_stemi_rv",
@@ -341,7 +341,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Mobitz I AV block associated with inferior STEMI and RV infarction.jpg"),
+    sourceFile: "../../../assets/ekg/Mobitz I AV block associated with inferior STEMI and RV infarction.jpg",
   },
   {
     id: "ekg_img_mobitz2_hay",
@@ -350,7 +350,7 @@ const ekgImageDefs: EkgImageDef[] = [
     topic: "Billeder",
     subtopic: "Blokke og ledning",
     // PNG i din liste
-    image: require("../../../assets/ekg/Mobitz II Hay block.png"),
+    sourceFile: "../../../assets/ekg/Mobitz II Hay block.png",
   },
   {
     id: "ekg_img_mobitz2",
@@ -358,7 +358,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Blokke og ledning",
-    image: require("../../../assets/ekg/Mobitz type II.jpg"),
+    sourceFile: "../../../assets/ekg/Mobitz type II.jpg",
   },
 
   // ----- STEMI / ISKÆMI -----
@@ -368,7 +368,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Anterolateral STEMI.jpg"),
+    sourceFile: "../../../assets/ekg/Anterolateral STEMI.jpg",
   },
   {
     id: "ekg_img_high_lateral_stemi_1",
@@ -376,7 +376,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/High Lateral STEMI 1.jpg"),
+    sourceFile: "../../../assets/ekg/High Lateral STEMI 1.jpg",
   },
   {
     id: "ekg_img_high_lateral_stemi_2",
@@ -385,7 +385,7 @@ const ekgImageDefs: EkgImageDef[] = [
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
     // PNG i din liste
-    image: require("../../../assets/ekg/High Lateral STEMI 2.png"),
+    sourceFile: "../../../assets/ekg/High Lateral STEMI 2.png",
   },
   {
     id: "ekg_img_hyperacute_anteroseptal_1",
@@ -393,7 +393,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Hyperacute Anteroseptal STEMI 1.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperacute Anteroseptal STEMI 1.jpg",
   },
   {
     id: "ekg_img_hyperacute_anteroseptal_2",
@@ -402,7 +402,7 @@ const ekgImageDefs: EkgImageDef[] = [
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
     // JPEG i din liste
-    image: require("../../../assets/ekg/Hyperacute Anteroseptal STEMI 2.jpeg"),
+    sourceFile: "../../../assets/ekg/Hyperacute Anteroseptal STEMI 2.jpeg",
   },
   {
     id: "ekg_img_hyperacute_anteroseptal_3",
@@ -410,7 +410,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Hyperacute Anteroseptal STEMI 3.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperacute Anteroseptal STEMI 3.jpg",
   },
   {
     id: "ekg_img_hyperacute_anteroseptal_4",
@@ -418,7 +418,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Hyperacute Anteroseptal STEMI 4.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperacute Anteroseptal STEMI 4.jpg",
   },
   {
     id: "ekg_img_hyperacute_anteroseptal_5",
@@ -426,7 +426,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Hyperacute Anteroseptal STEMI 5.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperacute Anteroseptal STEMI 5.jpg",
   },
   {
     id: "ekg_img_inferior_stemi_1",
@@ -434,7 +434,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferior STEMI 1.jpg"),
+    sourceFile: "../../../assets/ekg/Inferior STEMI 1.jpg",
   },
   {
     id: "ekg_img_inferior_stemi_2",
@@ -442,7 +442,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferior STEMI 2.jpg"),
+    sourceFile: "../../../assets/ekg/Inferior STEMI 2.jpg",
   },
   {
     id: "ekg_img_inferior_stemi_3",
@@ -450,7 +450,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferior STEMI 3.jpg"),
+    sourceFile: "../../../assets/ekg/Inferior STEMI 3.jpg",
   },
   {
     id: "ekg_img_inferior_stemi_4",
@@ -458,7 +458,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferior STEMI 4.jpg"),
+    sourceFile: "../../../assets/ekg/Inferior STEMI 4.jpg",
   },
   {
     id: "ekg_img_inferior_stemi_5",
@@ -466,7 +466,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferior STEMI 5.jpg"),
+    sourceFile: "../../../assets/ekg/Inferior STEMI 5.jpg",
   },
   {
     id: "ekg_img_inferolateral_stemi_1",
@@ -474,7 +474,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferolateral STEMI 1.jpg"),
+    sourceFile: "../../../assets/ekg/Inferolateral STEMI 1.jpg",
   },
   {
     id: "ekg_img_inferolateral_stemi_2",
@@ -482,7 +482,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Inferolateral STEMI 2.jpg"),
+    sourceFile: "../../../assets/ekg/Inferolateral STEMI 2.jpg",
   },
   {
     id: "ekg_img_posterior_stemi",
@@ -490,7 +490,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Posterior STEMI.jpg"),
+    sourceFile: "../../../assets/ekg/Posterior STEMI.jpg",
   },
   {
     id: "ekg_img_posterior_stemi_2",
@@ -498,7 +498,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "STEMI/iskæmi",
-    image: require("../../../assets/ekg/Posterior STEMI 2.jpg"),
+    sourceFile: "../../../assets/ekg/Posterior STEMI 2.jpg",
   },
 
   // ----- ELEKTROLYT / MEDICIN -----
@@ -508,7 +508,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Elektrolyt/medicin",
-    image: require("../../../assets/ekg/Digoxin effect 1.jpg"),
+    sourceFile: "../../../assets/ekg/Digoxin effect 1.jpg",
   },
   {
     id: "ekg_img_digoxin_2",
@@ -516,7 +516,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Elektrolyt/medicin",
-    image: require("../../../assets/ekg/Digoxin effect 2.jpg"),
+    sourceFile: "../../../assets/ekg/Digoxin effect 2.jpg",
   },
   {
     id: "ekg_img_digoxin_3",
@@ -524,7 +524,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "medium",
     topic: "Billeder",
     subtopic: "Elektrolyt/medicin",
-    image: require("../../../assets/ekg/Digoxin effect 3.jpg"),
+    sourceFile: "../../../assets/ekg/Digoxin effect 3.jpg",
   },
   {
     id: "ekg_img_hyperk_serum_7",
@@ -532,7 +532,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Elektrolyt/medicin",
-    image: require("../../../assets/ekg/Hyperkalaemia serum K+ 7.0.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperkalaemia serum K+ 7.0.jpg",
   },
   {
     id: "ekg_img_hyperk_serum_9_3",
@@ -540,7 +540,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Elektrolyt/medicin",
-    image: require("../../../assets/ekg/Hyperkalemia serum K+ 9.3.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperkalemia serum K+ 9.3.jpg",
   },
   {
     id: "ekg_img_hyperk",
@@ -548,7 +548,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Elektrolyt/medicin",
-    image: require("../../../assets/ekg/Hyperkalemia.jpg"),
+    sourceFile: "../../../assets/ekg/Hyperkalemia.jpg",
   },
 
   // ----- ANDRE -----
@@ -558,7 +558,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Andre",
-    image: require("../../../assets/ekg/Osborn-Wave hypothermia temp-30°C.jpg"),
+    sourceFile: "../../../assets/ekg/Osborn-Wave hypothermia temp-30°C.jpg",
   },
   {
     id: "ekg_img_takotsubu",
@@ -566,7 +566,7 @@ const ekgImageDefs: EkgImageDef[] = [
     difficulty: "hard",
     topic: "Billeder",
     subtopic: "Andre",
-    image: require("../../../assets/ekg/Takotsubu Cardiomyopathy.jpg"),
+    sourceFile: "../../../assets/ekg/Takotsubu Cardiomyopathy.jpg",
   },
 ];
 
@@ -581,6 +581,5 @@ export const ekgBillederCards: Flashcard[] = ekgImageDefs.map((base) => ({
   difficulty: base.difficulty,
   tags: ["ekg", "billede", base.subtopic ?? ""].filter(Boolean),
   imageKey: base.id,          // this is what we’ll store in JSON later
-  image: base.image,          // still used in the app right now
   imageCaption: base.answer,
 }));

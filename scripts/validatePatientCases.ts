@@ -152,7 +152,7 @@ console.log(`${liveSteps.length} patientcase live ECG questions validated; diagn
 
 import {rhythmFollowupKeys} from '../src/features/patientCases/rhythmFollowups';
 import {readFileSync} from 'node:fs';
-const imageLookupSource=readFileSync('src/data/ekg/imageLookup.ts','utf8');
+const imageLookupSource=readFileSync('src/data/ekg/legacyRecordings.ts','utf8');
 for(const c of patientCases)for(const step of c.steps){if(step.imageKey)check(imageLookupSource.includes(step.imageKey+':'),`Missing image lookup ${c.id}/${step.id}`);}
 for(const key of rhythmFollowupKeys){const [id,stepId]=key.split('/');const c=patientCases.find(c=>c.id===id);check(c?.steps.some(s=>s.id===stepId),`Unapplied follow-up ${key}`);}
 const arrest=patientCases.find(c=>c.id==='arrest-01')!;check(arrest.steps.findIndex(s=>s.id==='organized-after-vf')===arrest.steps.findIndex(s=>s.id==='q2')+1,'Arrest timeline out of order');
@@ -205,7 +205,7 @@ for(const original of patientCases){
   vitals:Object.fromEntries(Object.entries(original.vitals).reverse()),
   steps:original.steps.map(step=>({...step,explanation:'Ny feedback'}))};
  const resumed=restoreCaseCheckpoint(saved,[editorial]);
- check(resumed?.results.join()==='false,true'&&resumed.case.edition===savedEdition,'Editorial revision lost progress: '+original.id);
+ check(JSON.stringify(resumed?.results)===JSON.stringify(saved.results)&&resumed?.case.edition===savedEdition,'Editorial revision lost progress: '+original.id);
 }
 // Use a fixed case without a generated monthly override for independent
 // edits to the scenario, answer values, IDs, numeric units and response order.
@@ -252,3 +252,38 @@ check(displayedPressure.primary==='108'&&displayedPressure.secondary==='66'&&dis
 check(monitorReadout('co2',displayFixture['EtCO₂']).primary==='4,5'&&monitorReadout('co2',displayFixture['EtCO₂']).unit==='kPa','Capnography must retain original unit and decimal');
 check(monitorReadout('pulse','120–140/min').primary==='120–140/min'&&monitorReadout('saturation').primary==='—','Unusual values and absent readings must remain intact');
 console.log('ZOLL layout: reading format, missing measurements and monitor-only visibility checks passed.');
+
+// Keep every source step/ID. Unavailable original recordings never earn or lose points.
+import {heldCaseRecording,normalizeCaseResults,caseScore} from '../src/features/patientCases/caseRecordingHold';
+import {caseCheckpointPrefixMatches} from '../src/features/patientCases/caseCheckpoint';
+const recordingSteps=patientCases.flatMap(c=>c.steps.filter(step=>step.imageKey).map(step=>({c,step})));
+check(recordingSteps.length===23,'Original recording source steps changed');
+check(recordingSteps.filter(({c,step})=>heldCaseRecording(c.id,step)).length===8,'Web recording hold coverage');
+check(recordingSteps.every(({c,step})=>heldCaseRecording(c.id,step,false)),'Native original recording fallback escaped');
+for(const c of patientCases){
+ const all=c.steps.map(()=>true);
+ const normalized=normalizeCaseResults(c,all);
+ const expected=c.steps.filter(step=>!heldCaseRecording(c.id,step)).length;
+ check(expected>0&&caseScore(normalized).total===expected&&caseScore(normalized).correct===expected,'Held step scored: '+c.id);
+ const record=recordCompletion({},c,all)[c.id];
+ check(record.latest.correct===expected&&record.latest.total===expected&&record.missedStepIds?.length===0,'Held step altered score: '+c.id);
+}
+const originalImageCase=patientCases.find(c=>c.id==='ekg-stemi-01')!;
+const imageCase={...monthlyCase(originalImageCase,new Date(savedEdition+'-15T12:00:00Z')),edition:savedEdition};
+const firstHeld=imageCase.steps.findIndex(step=>heldCaseRecording(imageCase.id,step));
+check(firstHeld>=0&&firstHeld<imageCase.steps.length-1,'No resumable held step fixture');
+const legacyPrefix=imageCase.steps.slice(0,firstHeld+1).map(()=>true);
+const {imagePolicy: _, ...previousImagePause}=createCaseCheckpoint(imageCase,legacyPrefix,'recording-pause');
+const oldImagePause={...previousImagePause,results:legacyPrefix};
+const recoveredImagePause=restoreCaseCheckpoint(oldImagePause,patientCases)!;
+check(recoveredImagePause.results[firstHeld]===null&&recoveredImagePause.legacyImagesSkipped,'Legacy recording result reused');
+const upgradedImagePause=createCaseCheckpoint(imageCase,[...recoveredImagePause.results,true],'recording-pause');
+check(caseCheckpointPrefixMatches(oldImagePause,upgradedImagePause,patientCases),'Legacy prefix could not migrate');
+check(caseAttemptId(oldImagePause)===caseAttemptId(upgradedImagePause),'Legacy attempt ID changed');
+check(parseCaseCheckpoint(JSON.stringify(upgradedImagePause))?.results[firstHeld]===null,'Ungraded checkpoint corrupt');
+const oldScore={attempts:1,attemptIds:['old-score'],first:{correct:2,total:6},latest:{correct:2,total:6},best:{correct:2,total:6},completedAt:'2026-12-01T00:00:00Z'};
+const oldRecord=decodeProgress(JSON.stringify({[imageCase.id]:oldScore}));
+check(JSON.stringify(oldRecord[imageCase.id])===JSON.stringify(oldScore),'Historical record rewritten');
+const newRecord=recordCompletion(oldRecord,imageCase,imageCase.steps.map(()=>true),new Date(), 'contained-score')[imageCase.id];
+check(newRecord.first.total===6&&newRecord.attempts===2&&newRecord.receipts?.[0]?.attemptId==='contained-score','Historical scores/ID lost');
+console.log('ECG containment: all 23 original source steps retained, eight web and 23 native recording holds, legacy checkpoint migration, historical scores and synthetic scoring passed.');

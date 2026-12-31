@@ -53,7 +53,7 @@ Lokale data til øvelserne har egen v2-nøgle pr. gæst eller konto i IndexedDB.
 
 Et nyt forsøg erstatter svarene i det pågældende forsøg. En ny trækning påvirker ikke enkeltstationerne. Modstridende ændringer i to faner samt ugyldige data udløser en advarsel. Opsummeringen adskiller de aktuelle opgavesvar fra mundtlig egenvurdering og praktiske tjeklister. Gentagelser efter fejl giver ikke ekstra rigtige svar.
 
-Metro medtager kun stationerne i webbygget til den angivne reviewgren og i eksplicit lokal afprøvning. Den godkendte reviewgren er `review/fm-2027-learning-quality`. Forhåndsvisningsadressen skal være loginbeskyttet. Bygget ændrer ingen indstillinger for lyd, adgang eller Firestore. Brug af offentliggjorte lydfiler kræver internet, når filerne ikke er tilgængelige lokalt.
+Metro medtager kun stationerne i webbygget til den angivne reviewgren og i eksplicit lokal afprøvning. De præcist tilladte reviewgrene er `review/fm-2027-learning-quality` og `review/fm-2027-ecg-containment`. Forhåndsvisningsadressen skal være loginbeskyttet. Bygget ændrer ingen indstillinger for lyd, adgang eller Firestore. Brug af offentliggjorte lydfiler kræver internet, når filerne ikke er tilgængelige lokalt.
 
 Kør fra projektroden med Node 24, npm ci og den isolerede Playwright-installation fra projektets PWA-workflow.
 

@@ -91,6 +91,15 @@ async function main(){
  await assert.rejects(finishCase(full,owner,b,b.steps.map(()=>true),'attempt2',()=>true,clear),/disk full/);
  assert.equal((await read(owner))[b.id],undefined);
  assert.equal(await appStorage.getItem(key),checkpoint);
+ const held={id:"held-ecg",steps:[{id:"trace",imageKey:"ekg_img_example"},{id:"other"}]} as typeof a;
+ const heldOwner="held-score";
+ const firstHeld=await saveCompletion(appStorage,heldOwner,held,[null,true],"held-attempt");
+ assert.deepEqual(firstHeld.receipt,{attemptId:"held-attempt",correct:1,total:1});
+ const retriedHeld=await saveCompletion(appStorage,heldOwner,held,[true,true],"held-attempt");
+ assert.equal(retriedHeld.inserted,false);
+ assert.deepEqual(retriedHeld.receipt,firstHeld.receipt);
+ assert.deepEqual((await read(heldOwner))["held-ecg"].missedStepIds,[]);
+ assert.deepEqual(sumDeviceCounters(caseCounters(await read(heldOwner))).cases,{correct:1,total:1});
  console.log('Delayed and lost acknowledgements, retry, conditional cleanup, storage failure, owner switch, single score and legacy counters passed.');
  console.log('Case storage: concurrent completions, duplicate resume, owner change, month rollover, recovery and corrupt storage passed.');
 }

@@ -2,6 +2,7 @@ import { shuffle } from "../questionBank/model";
 import { updateMistakeForAttempt } from "../../storage/mistakes";
 import { updateStatsForCard } from "../../storage/stats";
 import type { Flashcard } from "../../types/Flashcard";
+import { isHeldEkgRecordingCard } from "../../data/ekg/recordingHold";
 import type {
   ExamAnswerResult,
   ExamBreakdownRow,
@@ -48,7 +49,7 @@ const blueprint: readonly (readonly [string, Flashcard["difficulty"]])[] = [
 ];
 
 export function isExamCard(card: Flashcard): boolean {
-  return !!card.id && card.schemaVersion === 2 && card.reviewStatus === "reviewed" &&
+  return !isHeldEkgRecordingCard(card) && !!card.id && card.schemaVersion === 2 && card.reviewStatus === "reviewed" &&
     !!card.reviewedAt && Number.isFinite(Date.parse(card.reviewedAt)) &&
     !!card.learningObjectiveId && !!card.references?.some(entry => entry.title.trim());
 }

@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {appStorage} from '../../storage/appStorage';
 import type {PatientCase} from './caseEngine';
+import type {CaseResult} from './caseRecordingHold';
 import {syncCaseReceipt} from '../stats/moduleProgress';
 import {decodeProgress,progressKey,finishCase,type Progress} from './caseProgress';
 
@@ -18,7 +19,7 @@ export function useCaseProgress(owner:string){
   return ()=>{generation.current++;};
  },[owner]);
  const current=snapshot?.owner===owner?snapshot:undefined;
- async function complete(c:PatientCase,answers:boolean[],attemptId:string,clear:(id:string)=>Promise<void>){
+ async function complete(c:PatientCase,answers:CaseResult[],attemptId:string,clear:(id:string)=>Promise<void>){
   const id=generation.current;
   const active=()=>generation.current===id;
   try {

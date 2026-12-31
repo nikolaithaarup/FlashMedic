@@ -1,5 +1,7 @@
 # Manuel gennemgang: EKG
 
+**Aktuel status:** Alle legacy EKG-optagelser er tilbageholdt fra appens udgivelser. Tidligere observationer og facit bevares til dokumentation; se afsnittet Release containment nederst.
+
 Dato: 2026-07-13
 
 | Kort | Uafklaret forhold | Nødvendig kontrol |
@@ -102,3 +104,17 @@ De 32 interaktive billedanalyser kan fortsat bruges til at beskrive og sammenlig
 | `hyperk` | `251639ad7808` | [Fil](https://litfl.com/wp-content/uploads/2018/08/ECG-Hyperkalemia-prolonged-PR-bizarre-QRS-complexes.jpg) · [Artikel](https://litfl.com/hyperkalaemia-ecg-library/) |
 | `osborn_wave` | `458511002efa` | [Fil](https://litfl.com/wp-content/uploads/2018/08/J-waves-Osborn-Wave-hypothermia-temp-30%C2%B0C.jpg) · [Artikel](https://litfl.com/osborn-wave-j-wave-ecg-library/) |
 | `takotsubu` | `0263f090e79b` | [Fil](https://litfl.com/wp-content/uploads/2018/08/ECG-Tako-Tsubo-Cardiomyopathy.jpg) · [Artikel](https://litfl.com/takotsubo-cardiomyopathy-ecg-library/) |
+
+## Release containment · 31 December 2026
+
+The [publisher's ECG library terms](https://litfl.com/ecg-library/) were independently rechecked for this release. They limit image reproduction to attributed educational use without profit, and exclude images credited to another rights holder. [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) also restricts commercial use and requires appropriate credit and applicable share-alike terms. A match to a published file establishes provenance only. Neither those terms, a protected preview nor a draft-status flag establishes permission for this product's contemplated public/commercial use. Clinical identity and permission are two separate gates.
+
+All 67 legacy recording IDs (66 unique file hashes), and their 32 provisional structured assessments, remain in the canonical source inventory. The actual runtime image lookup is intentionally empty. No legacy root `assets/ekg` recording is imported into web or native application code. The web export checks filenames and SHA-256 against every original, including renamed copies, before producing the service worker. Both direct URLs and cached aliases under the old ECG asset path are denied by an activated worker; prior installed/offline builds cannot be remotely revoked until they update. The new build does not distribute these files. Existing distinct, independently sourced introductory/guided assets and schematic rhythm simulations are unchanged.
+
+The flashcard catalogue, direct drill/graded exam selectors, and legacy helpers hold image-bearing ECG cards and recording aliases regardless of server review status; text-only ECG topics remain. A held current flashcard in a saved pause advances to the next available item without carrying over the hidden answer. The source bank and historical scores are not deleted or rewritten.
+
+All 128 original cases and their source steps remain. The 15 image-keyed steps with existing explicitly mapped schematic web simulations use those simulations as before. Eight recording-dependent web stages have an explicit continue-without-points control; native cannot use the animated schematic monitor, so all 23 recording-keyed stages are skipped there. Skipped answers are neither correct nor incorrect, do not enter the denominator or missed-step list, and show no unverified answer key in review. Other case questions and observations retain their order and content. Older incomplete checkpoint results from recording steps are excluded upon exact revision recovery (their display origin cannot be proved); remaining answers and attempt ID are preserved. Previously completed scores are not converted. New receipts/backup imports handle the ungraded marker without changing earlier totals.
+
+Re-enable only a specific recording with verified rights holder, license compatible with the intended distribution and actual attribution, plus independent trace/facit verification and case/assessment validation. A safe replacement must be independently sourced or explicitly schematic; never infer or fabricate a diagnostic trace. No new recordings or narration were produced.
+
+Separately rechecked published licenses for the [Bionerd normal ECG](https://commons.wikimedia.org/wiki/File:Ekg_normal_bionerd.jpg) (CC BY 3.0), [Mobitz II strip](https://commons.wikimedia.org/wiki/File:2ndDegreeType2-rhythem_strip.jpg), [E22](https://commons.wikimedia.org/wiki/File:E22_(CardioNetworks_ECGpedia).jpg) and [E23](https://commons.wikimedia.org/wiki/File:E23_(CardioNetworks_ECGpedia).jpg) (CC BY-SA 3.0), and [Rocuronium Bromide's normal sinus drawing](https://commons.wikimedia.org/wiki/File:Normal_Sinus_Rhythm_(6_seconds).svg) (CC0). The distinct existing guided and introductory source credits and derivative licenses remain documented in EKG_INTRODUCTION.md and EKG_GUIDED_ANALYSIS.md; this is a license-metadata recheck, not new clinical validation.

@@ -44,3 +44,5 @@ Alle 543 kladder er udelukket fra både prøveudtræk og registrering af prøves
 | Mikrobiologi | 13 | Gældende nationale retningslinjer og lokal hygiejnepraksis |
 
 Alle kladder har hver sin begrundelse og et HTTPS-link. Kontrollen af antal, ordlydssignaler, links og prøvestatus er gennemført på det medfølgende kortsæt. Hvert udsagn kræver stadig faglig kontrol mod en aktuel kilde. [Rapporten pr. id](LEARNING_EDITORIAL_REVIEW.md) viser, hvilke kort der omtaler grænser, procedurer eller kategoriske udsagn.
+
+**Release containment:** all 67 legacy ECG recording IDs are now withheld from ordinary practice and exports (1,927 active bundled cards; 1,994 canonical IDs). The 543 drafts remain excluded from exams. Direct exam scoring also refuses a held recording alias even if its server metadata claims review. The previous four-card hold is superseded by this complete legacy-recording hold.

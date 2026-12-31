@@ -262,7 +262,7 @@ export function EkgTrainingHomeScreen({
               <SectionHeader compact label="TRÆNING" style={styles.heading} />
               <MenuGroup testID="ekg-training-menu" items={[
                 { id: "rhythm", title: "Rytmespil", description: "Genkend rytmer", leadingIcon: icon("activity"), onPress: () => setView("game") },
-                { id: "analysis", title: "EKG-analyse", disabled: imageDrillLoading || imageDrillCount === 0,
+                { id: "analysis", title: "EKG-analyse", description: imageDrillCount === 0 ? "Billedbanken afventer faglig kontrol og brugsrettigheder" : undefined, disabled: imageDrillLoading || imageDrillCount === 0,
                   leadingIcon: icon("image"), onPress: onStartImageDrill, testID: "start-ekg-image-drill-button" },
               ]} />
               <SectionHeader compact label="SLÅ OP" style={styles.referenceHeading} />
@@ -328,9 +328,9 @@ export function EkgTrainingHomeScreen({
                         </Pressable>
                       ) : null}
                       {rhythm.sourceNote ? <Text style={styles.sourceNote}>{rhythm.sourceNote}</Text> : null}
-                      {imageSource && rhythm.exampleImageKey?.startsWith("ekg_img_") ? (
+                      {!imageSource && rhythm.exampleImageKey?.startsWith("ekg_img_") ? (
                         <Text testID="ekg-reference-provisional" style={styles.sourceNote}>
-                          Øvelsesbillede · Tolkningen afventer faglig gennemgang.
+                          Eksempelbillede tilbageholdt · afventer faglig kontrol og brugsrettigheder.
                         </Text>
                       ) : null}
                     </View>

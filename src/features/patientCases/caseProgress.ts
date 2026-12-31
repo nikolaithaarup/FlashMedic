@@ -1,4 +1,5 @@
 import type { PatientCase } from './caseEngine';
+import { caseScore, normalizeCaseResults, type CaseResult } from './caseRecordingHold';
 export type Score = {correct:number; total:number};
 // Only new completions have receipts. Historical attempts were already counted
 // by the device aggregate and must never be converted into new contributions.
@@ -22,13 +23,15 @@ export function decodeProgress(raw:string|null):Progress{
  }
  if(!/^[a-z0-9-]+$/.test(id)||id==='constructor')throw new Error('Invalid case ID');result[id]=r;}return result;
 }
-export function recordCompletion(progress:Progress,c:PatientCase,answers:boolean[],now=new Date(),attemptId?:string):Progress{
- if(answers.length!==c.steps.length||answers.some(a=>typeof a!=='boolean'))throw new Error('Incomplete case');
- const score={correct:answers.filter(Boolean).length,total:answers.length};const previous=progress[c.id];
+export function recordCompletion(progress:Progress,c:PatientCase,answers:CaseResult[],now=new Date(),attemptId?:string):Progress{
+ if(answers.length!==c.steps.length||answers.some(a=>typeof a!=='boolean'&&a!==null))throw new Error('Incomplete case');
+ const graded=normalizeCaseResults(c,answers);
+ const score=caseScore(graded);if(!score.total)throw Error('No graded case answers');
+ const previous=progress[c.id];
  if(attemptId&&previous?.attemptIds?.includes(attemptId))return progress;
  const attemptIds=attemptId?[...(previous?.attemptIds??[]),attemptId]:previous?.attemptIds;
  const receipts=attemptId?[...(previous?.receipts??[]),{attemptId,...score}]:previous?.receipts;
- const missedStepIds=c.steps.filter((_,index)=>!answers[index]).map(step=>step.id);
+ const missedStepIds=c.steps.filter((_,index)=>graded[index]===false).map(step=>step.id);
  const best=previous&&previous.best.correct/previous.best.total>=score.correct/score.total?previous.best:score;
  return {...progress,[c.id]:{attemptIds,receipts,missedStepIds,attempts:(previous?.attempts??0)+1,first:previous?.first??score,latest:score,best,edition:c.edition,completedAt:now.toISOString()}};
 }
@@ -66,7 +69,7 @@ export function recommendedCase(pool:PatientCase[],progress:Progress,monthly:Pro
 // IndexedDB read and write are one transaction. Duplicate tabs resuming the
 // same checkpoint share an attempt ID, including across a lost response.
 type AtomicStore={updateItem:(key:string,update:(value:string|null)=>string)=>Promise<string>};
-export async function saveCompletion(store:AtomicStore,owner:string,c:PatientCase,answers:boolean[],attemptId:string,isCurrent=()=>true){
+export async function saveCompletion(store:AtomicStore,owner:string,c:PatientCase,answers:CaseResult[],attemptId:string,isCurrent=()=>true){
  if(!owner||!attemptId||attemptId.length>180)throw Error('Missing owner or attempt');
  let inserted=false;
  const raw=await store.updateItem(progressKey(owner),value=>{
@@ -88,7 +91,7 @@ export function casePool(pool:PatientCase[],progress:Progress,month:string,filte
 // uncertain acknowledgement leaves the checkpoint in place. A retry reads
 // back the first committed result before attempting cleanup again.
 export async function finishCase(
- store:AtomicStore, owner:string, c:PatientCase, answers:boolean[], attemptId:string,
+ store:AtomicStore, owner:string, c:PatientCase, answers:CaseResult[], attemptId:string,
  isCurrent:()=>boolean, clearCompleted:(attemptId:string)=>Promise<void>,
 ){
  const saved=await saveCompletion(store,owner,c,answers,attemptId,isCurrent);

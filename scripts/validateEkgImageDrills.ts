@@ -25,6 +25,8 @@ import {
 } from "../src/features/ekgTraining/ekgImageViewerState";
 import { ekgRhythmExamples } from "../src/features/ekgTraining/ekgRhythmExamples";
 import type { Flashcard } from "../src/types/Flashcard";
+import { legacyEkgRecordingPaths } from "../src/data/ekg/legacyRecordings";
+import { ekgImageLookup } from "../src/data/ekg/imageLookup";
 
 function extractStringValues(source: string, key: string) {
   const pattern = new RegExp(`\\b${key}\\s*:\\s*["']([^"']+)["']`, "g");
@@ -35,17 +37,9 @@ const billederSource = fs.readFileSync(
   path.join(process.cwd(), "src", "data", "ekg", "billeder.ts"),
   "utf8",
 );
-const lookupSource = fs.readFileSync(
-  path.join(process.cwd(), "src", "data", "ekg", "imageLookup.ts"),
-  "utf8",
-);
-
 const localImageIds = extractStringValues(billederSource, "id");
-const lookupKeys = new Set(
-  [...lookupSource.matchAll(/\b(ekg_img_[a-zA-Z0-9_]+)\s*:/g)].map(
-    (match) => match[1],
-  ),
-);
+const lookupKeys = new Set(Object.keys(legacyEkgRecordingPaths));
+if (Object.keys(ekgImageLookup).length) throw Error("Held recordings resolved at runtime");
 
 if (localImageIds.length === 0) {
   throw new Error("No local EKG image card IDs were found.");
@@ -59,7 +53,7 @@ if (missingLookupKeys.length > 0) {
 // Group by the bytes actually displayed through the RN image lookup, not by
 // filenames or card IDs. Older decks use English answers, so compare like with like.
 const imageHashes = new Map(
-  [...lookupSource.matchAll(/\b(ekg_img_\w+)\s*:\s*require\(["']([^"']+)["']\)/g)].map(([, key, file]) => [
+  Object.entries(legacyEkgRecordingPaths).map(([key, file]) => [
     key, createHash("sha256").update(fs.readFileSync(path.resolve("src/data/ekg", file))).digest("hex"),
   ]),
 );
@@ -84,7 +78,7 @@ for (const name of ["Backend/data/subjects/ekg.json", "data/subjects/ekg.json"])
   if (media.length !== localImageIds.length) throw new Error(`Incomplete EKG deck: ${name}`);
   validateMediaKeys(name, media);
 }
-const localImages = [...billederSource.matchAll(/id:\s*"([^"]+)",\s*answer:\s*"([^"]+)",[^}]*?image:\s*require\("([^"]+)"\)/g)];
+const localImages = [...billederSource.matchAll(/id:\s*"([^"]+)",\s*answer:\s*"([^"]+)",[^}]*?sourceFile:\s*"([^"]+)"/g)];
 if (localImages.length !== localImageIds.length) throw new Error("Missing local EKG definitions");
 validateMediaKeys("billeder.ts", localImages.map(([, id, answer, file]) => {
   const hash = createHash("sha256").update(fs.readFileSync(path.resolve("src/data/ekg", file))).digest("hex");
@@ -161,57 +155,20 @@ const fakeLookup = Object.fromEntries(
 );
 
 const pool = buildEkgImageDrillPool(fixtureCards, { imageLookup: fakeLookup });
-if (pool.length !== localImageIds.length) {
-  throw new Error(
-    `Expected ${localImageIds.length} usable EKG image cards, got ${pool.length}.`,
-  );
-}
-if (new Set(pool.map((card) => card.id)).size !== pool.length) {
-  throw new Error("EKG image drill pool returned duplicate card IDs.");
-}
-if (pool.some((card) => !card.imageKey || !card.image)) {
-  throw new Error("EKG image drill pool returned a card without imageKey/image.");
-}
-if (pool.some((card) => card.subject !== "EKG" || card.topic !== "Billeder")) {
-  throw new Error("EKG image drill pool included a non-image or non-EKG card.");
-}
-
-const seededA = selectEkgImageDrillCards(fixtureCards, {
-  imageLookup: fakeLookup,
-  seed: "ekg-seed",
-}).map((card) => card.id);
-const seededB = selectEkgImageDrillCards(fixtureCards, {
-  imageLookup: fakeLookup,
-  seed: "ekg-seed",
-}).map((card) => card.id);
-const seededC = selectEkgImageDrillCards(fixtureCards, {
-  imageLookup: fakeLookup,
-  seed: "ekg-other-seed",
-}).map((card) => card.id);
-
-if (seededA.join("|") !== seededB.join("|")) {
-  throw new Error("Seeded EKG image shuffle is not deterministic.");
-}
-if (seededA.join("|") === seededC.join("|") && seededA.length > 1) {
-  throw new Error("Different EKG image shuffle seeds produced identical order.");
-}
-if (shuffleEkgImageDrillCards([], "empty").length !== 0) {
-  throw new Error("Empty EKG image shuffle was not handled safely.");
-}
-
-const fallback = buildEkgImageAssessment(pool[0]);
-if (fallback.source !== "flashcard-fallback") {
-  throw new Error("Fallback assessment did not report flashcard-fallback source.");
-}
-if (fallback.likelyRhythm !== pool[0].answer) {
-  throw new Error("Fallback assessment did not use card answer as rhythm suggestion.");
-}
-if (
+if (pool.length !== 0) throw Error("Held ECG recording escaped the drill");
+const genuineAlias = { ...fixtureCards[0], id: "new-reviewed-alias", reviewStatus: "reviewed" as const, image: fakeLookup[localImageIds[0]] };
+if (buildEkgImageDrillPool([genuineAlias], { imageLookup: fakeLookup }).length) throw Error("Held recording resurfaced by alias or supplied image");
+if (selectEkgImageDrillCards(fixtureCards,{imageLookup:fakeLookup}).length) throw Error("Held ECG in selected practice");
+const seededA = shuffleEkgImageDrillCards(fixtureCards,"ekg-seed").map(card=>card.id);
+const seededB = shuffleEkgImageDrillCards(fixtureCards,"ekg-seed").map(card=>card.id);
+const seededC = shuffleEkgImageDrillCards(fixtureCards,"ekg-other-seed").map(card=>card.id);
+if (seededA.join("|") !== seededB.join("|") || seededA.join("|") === seededC.join("|"))
+  throw Error("Seeded EKG shuffle lost deterministic behavior");
+if (shuffleEkgImageDrillCards([], "empty").length) throw Error("Empty shuffle failed");
+const fallback = buildEkgImageAssessment(fixtureCards[0]);
+if (fallback.source !== "flashcard-fallback" || fallback.likelyRhythm !== fixtureCards[0].answer ||
   fallback.rateDescription !== "Ikke angivet i nuværende kortmetadata." ||
-  fallback.regularity !== "Ikke angivet i nuværende kortmetadata."
-) {
-  throw new Error("Fallback assessment invented structured rhythm fields.");
-}
+  fallback.regularity !== "Ikke angivet i nuværende kortmetadata.") throw Error("Fallback assessment invented metadata");
 
 const validAnnotation: EkgImageAnnotation = {
   annotationId: "a1",
@@ -309,7 +266,7 @@ for (const cardId of [...expectedLbbbCaseIds, ...expectedRbbbCaseIds]) {
 }
 if (interactiveIds.has("ekg_img_lbbb_2")) {
   throw new Error(
-    "ekg_img_lbbb_2 must stay out of scored training because its identical trace is already scored as ekg_img_lbbb_af.",
+    "ekg_img_lbbb_2 must remain duplicate-free in the preserved source catalogue; identical trace is represented by ekg_img_lbbb_af.",
   );
 }
 for (const rhythmId of ["lbbb", "rbbb"]) {
@@ -359,27 +316,12 @@ if (ekgInteractiveAssessments[0].cardId !== identityBeforeViewerChanges) {
 const interactivePool = buildEkgInteractiveImageDrillPool(fixtureCards, {
   imageLookup: fakeLookup,
 });
-if (interactivePool.length !== ekgInteractiveAssessments.length) {
-  throw new Error(
-    `Expected ${ekgInteractiveAssessments.length} interactive EKG cards, got ${interactivePool.length}.`,
-  );
-}
-if (new Set(interactivePool.map((card) => card.id)).size !== interactivePool.length) {
-  throw new Error("Interactive EKG image drill pool returned duplicate IDs.");
-}
-for (const card of interactivePool) {
-  const validated = { ...card, interactiveAssessment: { ...card.interactiveAssessment, reviewed: true as const } };
-  if (canScoreImageDrill(card) || canScoreImageDrill({ ...validated, reviewStatus: "draft" }) ||
-      canScoreImageDrill({ ...card, reviewStatus: "reviewed", interactiveAssessment: { ...card.interactiveAssessment, reviewed: undefined } }) ||
-      !canScoreImageDrill({ ...validated, reviewStatus: "reviewed" })) {
-    throw new Error(`Only separately reviewed EKG image and step keys may generate marks: ${card.id}`);
-  }
-}
-if (interactivePool.some((card) => !card.interactiveAssessment)) {
-  throw new Error("Interactive EKG image drill pool returned a card without metadata.");
-}
-if (interactivePool.some((card) => !interactiveIds.has(card.id))) {
-  throw new Error("Interactive EKG image drill pool included a non-curated card.");
+if (interactivePool.length !== 0) throw Error("Held interactive recording leaked");
+for (const assessment of ekgInteractiveAssessments) {
+  const card = fixtureCards.find(item=>item.id===assessment.cardId)!;
+  if (canScoreImageDrill({ ...card, imageKey: card.imageKey!, image: fakeLookup[card.imageKey!],
+    reviewStatus: "reviewed", interactiveAssessment: { ...assessment, reviewed: true } }))
+    throw Error("Held assessment was marked gradable");
 }
 
 const interactiveSeededA = selectEkgInteractiveImageDrillCards(fixtureCards, {
@@ -400,5 +342,5 @@ if (
 }
 
 console.log(
-  `Validated ${pool.length} usable EKG image drill cards, ${interactivePool.length} interactive assessments (${expectedLbbbCaseIds.length} LBBB and ${expectedRbbbCaseIds.length} RBBB), deterministic shuffle, guided BBB examples, viewer rotation/reset state, fallback assessment, empty pool handling, and annotation coordinate guards.`,
+  `Validated ${localImageIds.length} held image card IDs, ${ekgInteractiveAssessments.length} held interactive assessments (${expectedLbbbCaseIds.length} LBBB and ${expectedRbbbCaseIds.length} RBBB), deterministic shuffle, guided BBB examples, viewer rotation/reset state, fallback assessment, empty pool handling, and annotation coordinate guards.`,
 );

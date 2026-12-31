@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
+import { assertNoHeldEkgAssets, isHeldEkgAssetPath } from "./heldEkgAssets.mjs";
 
 // Inspect literal static requires in both application roots, including the
 // protected training catalogue and old, inactive router entries.
@@ -13,11 +14,13 @@ for (const root of ["app", "src"]) {
     for(const [,asset] of readFileSync(file,"utf8").matchAll(extension)) {
       const path=resolve(dirname(file),asset);
       assert.ok(statSync(path,{throwIfNoEntry:false})?.size, file+" -> "+asset);
+      assert.equal(isHeldEkgAssetPath(path), false, "Legacy recording re-imported: "+file+" -> "+asset);
       references.push(path);
     }
   }
 }
-assert.ok(references.length>=421,"Unexpected reduction in literal asset references");
+assert.ok(references.length>=301,"Unexpected reduction in non-held literal asset references");
+for(const root of process.argv.slice(2)) await assertNoHeldEkgAssets(root);
 const inventory=JSON.parse(readFileSync("src/features/auscultation/manifest.json","utf8"));
 const paths=new Set(inventory.map(clip=>clip.id+".mp3"));
 assert.equal(paths.size,50);

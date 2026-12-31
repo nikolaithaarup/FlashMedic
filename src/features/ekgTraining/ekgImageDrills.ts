@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from "react-native";
 
 import type { Flashcard } from "../../types/Flashcard";
+import { isHeldEkgRecordingCard } from "../../data/ekg/recordingHold";
 import {
   getEkgInteractiveAssessment,
   type EkgInteractiveAssessment,
@@ -52,7 +53,7 @@ export type EkgInteractiveImageDrillCard = EkgImageDrillCard & {
 };
 
 export function canScoreImageDrill(card: EkgInteractiveImageDrillCard | null) {
-  return card?.reviewStatus === "reviewed" && card.interactiveAssessment.reviewed === true;
+  return !!card && !isHeldEkgRecordingCard(card) && card.reviewStatus === "reviewed" && card.interactiveAssessment.reviewed === true;
 }
 
 export type EkgImageAssessment = {
@@ -144,7 +145,7 @@ export function buildEkgImageDrillPool(
   const pool: EkgImageDrillCard[] = [];
 
   for (const card of cards) {
-    if (!card.id || seenIds.has(card.id)) continue;
+    if (!card.id || seenIds.has(card.id) || isHeldEkgRecordingCard(card)) continue;
     if (!isEkgImageFocusedCard(card)) continue;
     const imageKey = card.imageKey?.trim();
     if (!imageKey) continue;

@@ -1,3 +1,4 @@
+import { assertEkgContainmentBrowser } from "./testEkgContainmentBrowser.mjs";
 import { assertFocusedFeedback } from "./testFocusedFeedback.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -63,6 +64,8 @@ async function assertVisibleInViewport(locator, viewport) {
 async function runWebKit() {
   const safariEngine = await webkit.launch({ headless: true });
   try {
+    await assertEkgContainmentBrowser(safariEngine, origin, 390, false);
+    if (process.argv.includes("--ecg-containment")) return;
     await assertGuardBrowser(safariEngine, origin);
     await assertFocusedFeedback(safariEngine, origin);
     await assertProgressSettings(safariEngine, origin);
@@ -98,11 +101,17 @@ async function run() {
   }
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
+    if (process.argv.includes("--ecg-containment")) {
+      await assertEkgContainmentBrowser(browser, origin);
+      await assertEkgContainmentBrowser(browser, origin, 1280);
+      return;
+    }
     if (process.argv.includes("--admin-weekly")) {
       await assertAdminBrowser(browser);
       await assertWeeklySeasonBrowser(browser, origin);
       return;
     }
+    await assertEkgContainmentBrowser(browser, origin);
     await assertGuardBrowser(browser, origin);
     if(theoryEnabled) await assertFocusedFeedback(browser, origin);
     await assertProgressSettings(browser, origin);

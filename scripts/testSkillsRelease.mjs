@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import review from "./skillsReview.cjs";
-const { branch, skillsReview } = review;
+const { branch, containmentBranch, skillsReview } = review;
 const opt = { FLASHMEDIC_SKILLS_LOCAL: "1" };
 const preview = { VERCEL_ENV: "preview", VERCEL_GIT_COMMIT_REF: branch };
 const publicBuild = { ...preview, VERCEL_ENV: "production" };
@@ -15,10 +15,13 @@ for (const env of [
   { ...preview, VERCEL_TARGET_ENV: "production" },
   { ...preview, VERCEL_GIT_COMMIT_REF: "main" },
   { ...preview, VERCEL_GIT_COMMIT_REF: branch + "-other" },
+  { ...publicBuild, VERCEL_GIT_COMMIT_REF: containmentBranch },
+  { ...preview, VERCEL_TARGET_ENV: "production", VERCEL_GIT_COMMIT_REF: containmentBranch },
+  { ...preview, VERCEL_GIT_COMMIT_REF: containmentBranch + "-other" },
 ]) {
   assert(!skillsReview(env));
 }
-for (const env of [preview, opt]) {
+for (const env of [preview, { ...preview, VERCEL_GIT_COMMIT_REF: containmentBranch }, opt]) {
   assert(skillsReview(env));
   assert(skillsReview({ ...env, ...narration }));
 }

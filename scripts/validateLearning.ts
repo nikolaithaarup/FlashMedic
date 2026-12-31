@@ -129,7 +129,7 @@ const claimedReviewed = [...drafts, ...imageDrafts.map(c => ({ ...c, id: "alias-
     reviewStatus: "reviewed" as const, reviewedAt: "2026-12-30", learningObjectiveId: "test",
   }));
 const held = mergeCatalogue(drafts, claimedReviewed);
-const disputed = ["ekg_img_osborn_wave", "ekg_img_hyperacute_anteroseptal_3", "ekg_img_hyperacute_anteroseptal_4", "ekg_img_hyperacute_anteroseptal_5"];
+const disputed = imageDrafts.map(card => card.id);
 const offline = mergeCatalogue(bundledFlashcards, []);
 assert.equal(offline.length, bundledFlashcards.length - disputed.length);
 assert.equal(held.length, claimedReviewed.length - 2 * disputed.length);
@@ -143,6 +143,13 @@ assert.ok(held.every(c => c.answer === "Ny øvelsestekst"));
 assert.equal(draw(held, 1).length, 0);
 assert.ok(held.every(c => c.reviewStatus === "draft" && !c.reviewedAt));
 assert.ok(claimedReviewed.every(c => c.reviewStatus === "reviewed"));
+// Guard direct routes/forged metadata independent of catalogue merge.
+assert.equal(draw(claimedReviewed.filter(c => c.imageKey), 1).length, 0);
+const unknownImage = { ...examCards[0], id: "new-ecg-media", subject: "EKG", imageKey: "unknown-image" };
+assert.equal(mergeCatalogue([], [unknownImage]).length, 0);
+assert.equal(draw([unknownImage], 1).length, 0);
+assert.equal(offline.length, 1927);
+
 assert.equal(mergeCatalogue(drafts, claimedReviewed, held.map(c => c.id)).length, 0);
 assert.equal(applyExamAnswersToLearningState({
   stats: {}, mistakes: [], cards: held,
@@ -214,6 +221,12 @@ const checkpointFixture = { version: 1 as const, mode: "daily-10" as const, curr
 const parsedCheckpoint = parseTrainingCheckpoint(JSON.stringify(checkpointFixture));
 if (!parsedCheckpoint || restoreTrainingCheckpoint(parsedCheckpoint, cards)?.upcoming.map(item => item.id).join(",") !== "a,c") throw new Error("Checkpoint must preserve repetition order.");
 if (restoreTrainingCheckpoint(checkpointFixture, cards.filter(item => item.id !== "a")) !== null) throw new Error("Missing current card must not restore.");
+const heldResume = restoreTrainingCheckpoint({ ...checkpointFixture,currentId:"ekg_img_osborn_wave",
+  upcomingIds:["ekg_img_lbbb_1","a","c"] }, cards);
+assert.equal(heldResume?.current.id,"a");
+assert.equal(heldResume?.showAnswer,false);
+assert.deepEqual(heldResume?.upcoming.map(card=>card.id),["c"]);
+
 try { parseTrainingCheckpoint(JSON.stringify({...checkpointFixture, mode:"exam"})); throw new Error("Exam checkpoint accepted"); } catch (error) { if (String(error).includes("Exam checkpoint accepted")) throw error; }
 
 const privateExam = { owner: "account-a", summary: examSummary };

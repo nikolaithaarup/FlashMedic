@@ -184,7 +184,7 @@ function BulletText({ children }: { children: string }) {
   );
 }
 
-export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: Props) {
+export function EkgImageDrillScreen({ cards, onBack, onResult }: Props) {
   const { width } = useWindowDimensions();
   const [deckSeed, setDeckSeed] = useState(makeDeckSeed);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -274,18 +274,11 @@ export function EkgImageDrillScreen({ cards, loadingCards, onBack, onResult }: P
           Frekvens · regelmæssighed · P-takker · PR · QRS · rytme · klinik
         </Text>
 
-        {loadingCards ? (
+        {deck.length === 0 ? (
           <Card variant="flat" style={styles.sectionCard}>
             <EmptyState
-              message="EKG-billederne hentes."
-              title="Indlæser EKG-billeder"
-            />
-          </Card>
-        ) : deck.length === 0 ? (
-          <Card variant="flat" style={styles.sectionCard}>
-            <EmptyState
-              message="Der er ingen EKG-billeder tilgængelige i billedtræningen lige nu."
-              title="Ingen EKG-billeder klar"
+              message="Billedbanken afventer faglig kontrol og brugsrettigheder. Brug Guidet rytmeanalyse eller Rytmespil imens."
+              title="EKG-billedbank tilbageholdt"
             />
             <SecondaryButton label="Tilbage til EKG-træning" onPress={() => requestExit(onBack)} />
           </Card>

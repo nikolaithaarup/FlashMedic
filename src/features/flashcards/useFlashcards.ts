@@ -10,6 +10,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ekgImageLookup } from "../../data/ekg/imageLookup";
+import { isHeldEkgRecordingCard } from "../../data/ekg/recordingHold";
 import { auth, db } from "../../firebase/firebase";
 import { validateFlashcardDocuments } from "../../services/flashcardValidation";
 import type { Flashcard } from "../../types/Flashcard";
@@ -231,7 +232,7 @@ export function useFlashcards() {
         );
         const validCards = validateFlashcardDocuments(rawDocuments);
 
-        const hydrated: Flashcard[] = validCards.map((card) => {
+        const hydrated: Flashcard[] = validCards.filter(card => !isHeldEkgRecordingCard(card)).map((card) => {
           if (card.imageKey && ekgImageLookup[card.imageKey]) {
             return { ...card, image: ekgImageLookup[card.imageKey] };
           }
