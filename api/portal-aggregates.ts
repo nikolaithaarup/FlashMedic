@@ -1,5 +1,5 @@
 import { getAdminServices } from "../src/server/firebaseAdmin";
-import { readAdminOverview } from "../src/server/adminStore";
+import { readPortalOverview } from "../src/server/adminStore";
 import { claimWindow, servePortalAggregates } from "../src/server/portalAggregates";
 
 // Separate from /api/admin. No Firebase credentials, directory, support text,
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         tx.set(ref, { window });
         return true;
       }, { maxAttempts: 2 }),
-      overview: () => readAdminOverview(auth, db),
+      overview: () => readPortalOverview(auth, db),
     };
   });
 }

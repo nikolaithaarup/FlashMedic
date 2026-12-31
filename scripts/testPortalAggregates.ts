@@ -1,9 +1,55 @@
 import { nextFlashMedicAccessStep } from "../src/server/portalAccess";
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
-import { claimWindow, servePortalAggregates } from "../src/server/portalAggregates";
+import { claimWindow, servePortalAggregates, serveReviewAggregates } from "../src/server/portalAggregates";
+import type { Firestore } from "@google-cloud/firestore";
+import { readPortalOverview } from "../src/server/adminStore";
+
+async function testReadLimits() {
+  const reads: string[] = [];
+  let matches = 10_000;
+  const query = (path: string) => {
+    let bounded = false;
+    const result = (data: object) => ({ get: async () => {
+      reads.push(path);
+      if (!bounded) throw Error("unbounded read");
+      return { data: () => data };
+    } });
+    return {
+      where() { return this; },
+      limit(n: number) { bounded = n === 10_001; return this; },
+      count() { return result({ count: matches }); },
+      aggregate() { return result({ rows: matches, total: 0 }); },
+    };
+  };
+  const db = { collection: query, collectionGroup: query } as unknown as Firestore;
+  let pages = 0;
+  const auth = { listUsers: async (limit?: number) => {
+    assert.equal(limit, 1_000);
+    return { users: [], pageToken: String(++pages) };
+  } };
+  const time = new Date("2027-01-03T23:15:00Z");
+  const exact = await readPortalOverview(auth, db, time);
+  assert.equal(pages, 10);
+  assert.equal(exact.accounts?.partial, true);
+  assert.deepEqual(exact.weeks, [{ weekKey: "2027-W01", participants: 10_000, submissions: 10_000 }]);
+  assert.equal(exact.supportNew, 10_000);
+  assert.deepEqual(exact.activity, { drug: 0, ekg: 0, vgas: 0, cases: 0, flashcards: 10_000 });
+  assert.equal(reads.length, 9);
+  matches = 10_001;
+  const overflow = await readPortalOverview(auth, db, time);
+  assert.equal(overflow.supportNew, null);
+  assert.deepEqual(overflow.weeks, [{ weekKey: "2027-W01", participants: null, submissions: null }]);
+  assert.ok(Object.values(overflow.activity).every(value => value === null));
+  assert.equal(reads.length, 14); // No per-module queries for an oversized device group.
+  matches = 0;
+  const empty = await readPortalOverview(auth, db, time);
+  assert.equal(empty.supportNew, 0);
+  assert.equal(empty.activity.drug, null); // No device fields to sum.
+}
 
 export async function testPortalAggregates() {
+  await testReadLimits();
   const owner = { verifiedOwnerUid: "operator", platformOperator: true };
   const hold = { uid: "u", confirmed: true, expectedRevision: "r1", action: "hold-flashmedic" } as const;
   const target = { uid: "u", project: "flashmedic-edf96", verifiedOtpPortalUid: "u", emailVerified: true,
@@ -54,6 +100,13 @@ export async function testPortalAggregates() {
       };
     },
   });
+  // Neither entry point may accept the other audience/project, even with a valid MAC.
+  const review = { ...config, projectId: "demo-flashmedic", environment: "review" };
+  const demo = () => new Request("https://flashmedic.invalid/api/portal-aggregates",
+    request({ project: review.projectId, issuer: "urn:synapse:portal:review", environment: "review" }));
+  assert.equal((await servePortalAggregates(demo(), review, provider)).status, 404);
+  assert.equal((await serveReviewAggregates(request(), config, provider)).status, 404);
+  assert.equal((await serveReviewAggregates(demo(), review, provider)).status, 404);
   const run = (input: Request) => servePortalAggregates(input, config, provider);
   for (const violation of [
     { issuer: "other" }, { environment: "preview" }, { audience: "other" }, { project: "other" },
@@ -78,6 +131,20 @@ export async function testPortalAggregates() {
   assert.equal(JSON.parse(body).partialAccounts, true);
   assert.equal((await run(request())).status, 404);
   assert.equal(reads, 1);
+  const demoResponse = await serveReviewAggregates(demo(), review, () => ({
+    ...provider(), projectId: review.projectId, claim: async () => true,
+  }));
+  if (process.env.NODE_ENV === "test") {
+    assert.equal(demoResponse.status, 200);
+    const raw = await demoResponse.text();
+    assert.equal(demoResponse.headers.get("X-Product-Mac"), mac("response", raw));
+    assert.equal(JSON.parse(raw).project, review.projectId);
+    assert.equal(JSON.parse(raw).environment, "review");
+    assert.equal(reads, 2);
+  } else {
+    assert.equal(demoResponse.status, 404);
+    assert.equal(reads, 1);
+  }
   while (Object.keys(recent).length < 8) recent = claimWindow(recent, randomBytes(32).toString("hex"), 0)!;
   assert.equal(claimWindow(recent, "9".repeat(64), 100), null);
   assert.equal(Object.keys(claimWindow(recent, "9".repeat(64), 61_000)!).length, 1);

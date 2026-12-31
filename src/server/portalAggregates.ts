@@ -1,9 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { AdminOverview } from "../features/admin/contract";
 
-const portal = "https://portal.synapsestudio.dk";
 const audience = "flashmedic:aggregates:v1";
-const project = "flashmedic-edf96";
 const deadlineMs = 3_500;
 const headers = {
   "Cache-Control": "private, no-store", "Content-Type": "application/json",
@@ -81,16 +79,32 @@ export function projectOverview(overview: AdminOverview) {
   };
 }
 
-export async function servePortalAggregates(
-  request: Request,
-  config: { key?: string; ownerUid?: string; enabled?: string; environment?: string; projectId?: string },
-  services: () => Services,
+type Config = { key?: string; ownerUid?: string; enabled?: string; environment?: string; projectId?: string };
+
+export function servePortalAggregates(request: Request, config: Config, services: () => Services) {
+  return handleAggregates(request, config, services, "production");
+}
+
+// Only callable by the synthetic integration harness. The real POST route
+// never accepts a caller-selected environment, Firebase project or issuer.
+export function serveReviewAggregates(request: Request, config: Config, services: () => Services) {
+  if (process.env.NODE_ENV !== "test") return Promise.resolve(new Response(null, { status: 404, headers }));
+  return handleAggregates(request, config, services, "review");
+}
+
+async function handleAggregates(
+  request: Request, config: Config, services: () => Services, environment: "production" | "review",
 ): Promise<Response> {
+  const review = environment === "review";
+  const project = review ? "demo-flashmedic" : "flashmedic-edf96";
+  const portal = review ? "urn:synapse:portal:review" : "https://portal.synapsestudio.dk";
+  const endpoint = review ? "https://flashmedic.invalid/api/portal-aggregates"
+    : "https://flashmedic.synapsestudio.dk/api/portal-aggregates";
   const deny = () => new Response(null, { status: 404, headers });
   const { key: credential, ownerUid } = config;
-  if (config.enabled !== "enabled" || config.environment !== "production" || config.projectId !== project ||
+  if (config.enabled !== "enabled" || config.environment !== environment || config.projectId !== project ||
       !credential || !/^[0-9a-f]{64}$/.test(credential) || !ownerUid || ownerUid === "local-guest" ||
-      request.method !== "POST" || request.url !== "https://flashmedic.synapsestudio.dk/api/portal-aggregates" ||
+      request.method !== "POST" || request.url !== endpoint ||
       request.headers.has("origin") || request.headers.has("sec-fetch-site") || request.headers.has("cookie") ||
       request.headers.get("content-type") !== "application/json" || Number(request.headers.get("content-length")) > 1_024 ||
       !request.headers.has("x-portal-mac")) return deny();
@@ -102,7 +116,7 @@ export async function servePortalAggregates(
     if (!text || !verified(request.headers.get("x-portal-mac"), sign(key, "request", text))) return deny();
     const data = JSON.parse(text);
     if (!data || typeof data !== "object" || Array.isArray(data) || Object.keys(data).length !== 11 ||
-        data.v !== 1 || data.issuer !== portal || data.audience !== audience || data.environment !== "production" ||
+        data.v !== 1 || data.issuer !== portal || data.audience !== audience || data.environment !== environment ||
         data.project !== project || data.role !== "PLATFORM_OPERATOR" || data.scope !== "overview.read" ||
         !verified(data.owner, sign(key, "owner", ownerUid)) || typeof data.nonce !== "string" ||
         !/^[0-9a-f]{48}$/.test(data.nonce) || ![7, 30, 90].includes(data.days) ||
@@ -115,7 +129,7 @@ export async function servePortalAggregates(
 
     const result = projectOverview(await source.overview());
     const body = JSON.stringify({
-      v: 1, project, environment: "production", audience: portal, issuer: audience, nonce: data.nonce, ...result,
+      v: 1, project, environment, audience: portal, issuer: audience, nonce: data.nonce, ...result,
     });
     return new Response(body, {
       status: 200, headers: { ...headers, "X-Product-Mac": sign(key, "response", body) },
