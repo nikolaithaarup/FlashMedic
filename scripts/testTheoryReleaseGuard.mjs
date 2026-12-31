@@ -33,3 +33,18 @@ for(const [target,preview,release,hostedPreview,base,sha,thiamin,allowed] of [
  assert.equal(result.status===0,allowed,"Segmented release configuration must be explicit, pinned, and thiamin separately approved.");
 }
 console.log("Version-pinned segmented release and separate thiamin gate passed.");
+
+const { default: gate } = await import("./skillsReview.cjs");
+for (const [ref, base, allowed] of [
+  [gate.branch, gate.releasedMedia, true],
+  [gate.branch + "-copy", gate.releasedMedia, false],
+  ["main", gate.releasedMedia, false],
+  [gate.branch, "https://example.invalid/releases/test", false],
+]) {
+  const run = spawnSync(process.execPath, ["scripts/assertVercelTarget.mjs"], {
+    env: { ...cleanEnv, VERCEL_ENV:"preview", VERCEL_TARGET_ENV:"preview", VERCEL_GIT_COMMIT_REF:ref,
+      FLASHMEDIC_REQUIRE_VERCEL_TARGET:"preview", EXPO_PUBLIC_THEORY_PREVIEW:"false",
+      EXPO_PUBLIC_THEORY_RELEASE:"true", EXPO_PUBLIC_NARRATION_PUBLIC_BASE:base }
+  });
+  assert.equal(run.status===0,allowed);
+}

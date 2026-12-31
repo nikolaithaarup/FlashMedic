@@ -1,8 +1,8 @@
-import { signInAnonymously, signInWithCustomToken, signOut } from "firebase/auth";
+import { signInWithCustomToken, signOut } from "firebase/auth";
 import { Platform } from "react-native";
 
+import { forgetActiveProfile } from "./userService";
 import { auth } from "../firebase/firebase";
-import { prepareForAccountSwitch } from "../sync/progressSync";
 
 const PORTAL_ORIGIN = process.env.EXPO_PUBLIC_SYNAPSE_PORTAL_ORIGIN ??
   "https://portal.synapsestudio.dk";
@@ -126,7 +126,6 @@ export async function verifySynapseCode(challengeToken: string, code: string) {
 }
 
 export async function signOutSynapseAccount() {
-  await prepareForAccountSwitch();
+  await forgetActiveProfile();
   await signOut(auth);
-  await signInAnonymously(auth);
 }

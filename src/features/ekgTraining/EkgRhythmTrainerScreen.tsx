@@ -7,6 +7,7 @@ import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImage
 import { ekgRhythmExamples, ekgRhythmSteps, type EkgRhythmExample, type EkgRhythmStepKey } from "./ekgRhythmExamples";
 import { ekgRhythmVisuals } from "./ekgRhythmVisuals";
 import { TeachingPointList } from "../theory/narration/TeachingPointList";
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import { EkgNarration, ekgStepMap, useEkgNarrationTimeline } from "./EkgNarration";
 
 const rhythmNarrationSteps = ekgStepMap(["intro", ...ekgRhythmSteps.map(step => step.key), "outro"]);
@@ -86,7 +87,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   const [stepIndex,setStepIndex] = useState(0);
   const [answers,setAnswers] = useState<Partial<Record<EkgRhythmStepKey,Response>>>({});
   const [sources,setSources] = useState(false);
-  const [narrating, setNarrating] = useState(false);
+  const [narration, setNarration] = useState<"intro" | "exercise" | "replay">("intro");
   const example = ekgRhythmExamples[exampleIndex];
   const isSummary = stepIndex === ekgRhythmSteps.length;
   const step = ekgRhythmSteps[stepIndex];
@@ -101,6 +102,7 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   const last = exampleIndex === ekgRhythmExamples.length-1;
   const next = () => {
     if (isSummary) {
+      setNarration("exercise");
       setExampleIndex(i=>(i+1)%ekgRhythmExamples.length);
       setStepIndex(0);setAnswers({});
     } else if (canAdvance) setStepIndex(i=>i+1);
@@ -116,10 +118,14 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
   const reset = () => {setStepIndex(0);setAnswers({});};
   const source = ekgRhythmVisuals[example.id];
 
-  const timeline = useEkgNarrationTimeline("ekg-" + example.id, rhythmNarrationSteps);
-  if (narrating && timeline) return <EkgNarration id={"ekg-" + example.id} title="Guidet rytmeanalyse"
-    steps={rhythmNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
-    introduction="Gennemgangen afslører svarene. Vil du prøve selv først, kan du gå tilbage."
+  const requestExit = useExerciseExit(!isSummary && Object.keys(answers).length > 0,
+    "Dine svar i denne øvelse gemmes ikke, hvis du forlader den. Vil du fortsætte?");
+  const { timeline, offer, unavailable } = useEkgNarrationTimeline("ekg-" + example.id, rhythmNarrationSteps);
+  if (narration !== "exercise" && offer) return <EkgNarration
+    onBack={narration === "intro" ? onBack : undefined} unavailable={unavailable}
+    id={"ekg-" + example.id} title="Guidet rytmeanalyse"
+    steps={rhythmNarrationSteps} timeline={timeline} onClose={() => setNarration("exercise")}
+    introduction="Følg én rytmestrimmel fra frekvens til samlet vurdering. Oplæsningen forklarer svarene. Vælg uden lyd for at prøve selv først."
     renderStep={(id, _regions, mode, points) => {
       const current = ekgRhythmSteps.find(item => item.key === id);
       const heading = current?.title ?? (id === "outro" ? example.title : "Se på strimlen");
@@ -139,11 +145,11 @@ export function EkgRhythmTrainerScreen({ onBack }: { onBack: () => void }) {
       <PrimaryButton label={isSummary ? last?"Start forfra":"Næste EKG" : stepIndex === ekgRhythmSteps.length-1?"Se opsummering":"Næste trin"} disabled={!canAdvance}
         testID={isSummary?"ekg-next-rhythm-button":"ekg-step-action-button"} onPress={next} style={s.mainAction}/>
     </View>}>
-    <ToolPageHeader compact title={width<360?"Rytmeanalyse":"Guidet rytmeanalyse"} backLabel="Tilbage til EKG-træning" onBack={onBack}
+    <ToolPageHeader compact title={width<360?"Rytmeanalyse":"Guidet rytmeanalyse"} backLabel="Tilbage til EKG-træning" onBack={() => requestExit(onBack)}
       action={<Pressable accessibilityRole="button" accessibilityLabel="Kilder og faglig afgrænsning" testID="ekg-guided-sources" onPress={()=>setSources(true)} style={s.iconButton}>
         <Feather name="info" size={22} color={C.accent.focus}/>
       </Pressable>}/>
-    {timeline && <SecondaryButton label="Lyt til gennemgangen" onPress={() => setNarrating(true)} testID="ekg-open-narration" />}
+    {timeline && <SecondaryButton label="Lyt til gennemgangen" onPress={() => setNarration("replay")} testID="ekg-open-narration" />}
     <View style={s.progressRow}>
       <Text style={s.caseTitle} testID="ekg-guided-case">EKG {exampleIndex+1} af {ekgRhythmExamples.length}</Text>
       <Text style={s.caption}>{isSummary?"Opsummering":`Trin ${stepIndex+1}/${ekgRhythmSteps.length}`}</Text>

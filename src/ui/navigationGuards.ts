@@ -33,5 +33,5 @@ export function createNavigationGuardRegistry() {
     else proceed();
   };
 
-  return { register, request };
+  return { register, request, active: () => guards.size>0 };
 }

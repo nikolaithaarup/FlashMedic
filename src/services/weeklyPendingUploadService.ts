@@ -1,3 +1,5 @@
+import { appStorage } from "../storage/appStorage";
+import { getWeeklyLockKey, persistWeeklyAttemptLock, scopedWeeklyLockKey } from "../features/weekly/weeklyLockModel";
 import {
   loadPendingWeeklyResults,
   markPendingWeeklyResultFailed,
@@ -13,6 +15,14 @@ import { auth } from "../firebase/firebase";
 import { postWeeklyScore } from "./weeklyScoreRequest";
 
 export { createPendingWeeklyResult } from "../storage/weeklyPendingModel";
+
+async function acknowledge(result: PendingWeeklyResult) {
+  // A background retry may precede the first screen visit on this device.
+  // Keep the UID-bearing attempt durable before its queue row disappears.
+  const key = scopedWeeklyLockKey(getWeeklyLockKey(result.game, result.canonicalWeekKey), result.uid);
+  await persistWeeklyAttemptLock(appStorage, key);
+  await removePendingWeeklyResult(result.id);
+}
 
 async function uploadPendingResult(result: PendingWeeklyResult): Promise<boolean> {
   const response = await postWeeklyScore(result.uid, {
@@ -46,7 +56,7 @@ export async function submitWeeklyResultReliably(
   await upsertPendingWeeklyResult(pending);
   try {
     if (await uploadPendingResult(pending)) {
-      await removePendingWeeklyResult(pending.id);
+      await acknowledge(pending);
       return { status: "uploaded", result: pending };
     }
   } catch {
@@ -66,7 +76,7 @@ export async function flushPendingWeeklyResults(): Promise<{
   for (const result of pending) {
     try {
       if (await uploadPendingResult(result)) {
-        await removePendingWeeklyResult(result.id);
+        await acknowledge(result);
         uploaded += 1;
       }
     } catch {

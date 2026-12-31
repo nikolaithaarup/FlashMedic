@@ -10,6 +10,7 @@ import { lessonTextLabels, nextLessonTextMode } from "./presentation";
 import { presentedTime, reviewedNarrationEdit, sourceTime } from "./reviewedPlayback";
 import { hasReviewedPoints, reviewedPointsAt } from "./reviewedPoints";
 import { validQuestionPrompt, type QuestionPromptClip } from "./reviewedQuestionPrompts";
+import { useLessonInterruption, pausePageDelay, type PageDelay } from "./lessonInterruption";
 import type { LessonAudioProps } from "./LessonAudio";
 
 // Only this guided route uses the padded copy. The standalone heart pilot
@@ -18,7 +19,7 @@ const heartOpeningLead = 4.41;
 const heartVisualBoundaries = guidedDiagramTimes.map(t => t + heartOpeningLead);
 const endOfJingle = 4.0;
 const pagePauseMs = 2000;
-type PagePause = { start: number; remaining: number; deadline: number; timer?: ReturnType<typeof setTimeout> };
+type PagePause = PageDelay & { start: number };
 const playbackRates = [0.5, 1, 1.5, 2] as const;
 const heartTimeline: LessonTimeline = {
   sha256: RECORDING_SHA256,
@@ -131,6 +132,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
     gap.deadline = performance.now() + gap.remaining;
     gap.timer = setTimeout(() => {
       if (pagePause.current !== gap || !active.current) return;
+      if (document.hidden) { interrupt(); return; }
       // Seek back to the exact cue, even if a late animation frame overshot it.
       latestSeek.current(gap.start);
     }, gap.remaining);
@@ -144,9 +146,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
       return;
     }
     if (gap.timer !== undefined) {
-      clearTimeout(gap.timer);
-      gap.timer = undefined;
-      gap.remaining = Math.max(0, gap.deadline - performance.now());
+      pausePageDelay(gap);
       setPlaying(false);
     } else {
       runPagePause(gap);
@@ -291,7 +291,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
 
   function play(stepId?: string, withOpening = false) {
     const element = audio.current;
-    if (!element) return;
+    if (!element || document.hidden) return;
     const wasActive = active.current;
     const attempt = ++playAttempt.current;
     finish.current = false;
@@ -318,7 +318,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
 
   function playPrompt(clip: QuestionPromptClip) {
     const element = audio.current;
-    if (!element || !timeline || element.getAttribute("src") !== url ||
+    if (!element || document.hidden || !timeline || element.getAttribute("src") !== url ||
       !validQuestionPrompt(clip, timeline.sha256, element.duration, timeline.duration)) return;
     stop();
     const attempt = ++playAttempt.current;
@@ -330,11 +330,18 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
     void element.play().catch(() => { if (attempt === playAttempt.current && prompt.current) stop(); });
   }
 
-  useEffect(() => {
-    const hide = () => { if (document.hidden && prompt.current) stop(); };
-    document.addEventListener("visibilitychange", hide);
-    return () => document.removeEventListener("visibilitychange", hide);
-  });
+  function interrupt() {
+    if (prompt.current) { stop(); return; }
+    if (!active.current) return;
+    // Keep the current cue and native position. A page delay runs while
+    // the element is already paused, so its timer needs a separate hold.
+    playAttempt.current++;
+    clearEndTimer();
+    pausePageDelay(pagePause.current);
+    audio.current?.pause();
+    setPlaying(false);
+  }
+  useLessonInterruption(interrupt);
 
   function ended() {
     if (prompt.current) { stop(); return; }
@@ -364,7 +371,7 @@ function AudioControls({ controls, topicId, url, reviewedTimeline, steps, visual
   return <>
     <audio ref={audio} data-testid="lesson-audio" preload="none" hidden
       onPlaying={sync} onRateChange={sync} onTimeUpdate={sync} onSeeking={onSeeking} onSeeked={sync} onLoadedMetadata={sync} onDurationChange={sync} onEnded={ended}
-      onPlay={() => { setPlaying(true); sync(); }} onPause={event => { if (event.currentTarget.paused && !pagePause.current) { clearEndTimer(); setPlaying(false); if (active.current && !prompt.current) sync(); } }}
+      onPlay={event => { if (!event.currentTarget.paused) { setPlaying(true); sync(); } }} onPause={event => { if (event.currentTarget.paused && !pagePause.current) { clearEndTimer(); setPlaying(false); if (active.current && !prompt.current) sync(); } }}
       onError={() => { if (active.current) { stop(); onError("Lyden kunne ikke indlæses. Du kan fortsætte uden lyd."); } }} />
     {renderFooter(visible && <View style={styles.buttons}>
       <Pressable testID="lesson-play-pause" accessibilityRole="button"

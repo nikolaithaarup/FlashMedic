@@ -33,6 +33,7 @@ import { respirationCards } from "./anatomi_fysiologi/respiration";
 // EKG
 import { ekgAvanceretCards } from "./ekg/avancerede_diagnoser";
 import { ekgBillederCards } from "./ekg/billeder";
+import { isHeldEkgRecordingCard } from "./ekg/recordingHold";
 import { ekgGenereltCards } from "./ekg/generelt";
 
 // Farmakologi
@@ -203,6 +204,6 @@ export const allFlashcards: Flashcard[] = Object.entries(allDecks).flatMap(
       // Skip broken decks so the app still loads
       return [];
     }
-    return deck;
+    return deck.filter(card => !isHeldEkgRecordingCard(card));
   }
 );

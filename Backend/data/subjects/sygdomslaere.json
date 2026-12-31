@@ -1116,7 +1116,7 @@
     "subject": "Sygdomslære",
     "topic": "Karsygdomme",
     "question": "Hvilke præhospitale tiltag ved mistanke om karlæsion?",
-    "answer": "ABCDE, direkte blødningskontrol ved ydre blødning, neurovaskulær dokumentation, varme, smertelindring og relevant transport efter gældende traume- og visitationsinstruks.",
+    "answer": "Prioritér livstruende blødning og ABCDE. Brug direkte tryk ved ydre blødning. Vurdér blodforsyning og nervefunktion distalt, forebyg varmetab og følg lokal traumeinstruks for smertelindring og visitation.",
     "difficulty": "medium",
     "tags": [
       "prehospital",
@@ -1126,19 +1126,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.karsygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved en karskade kan patienten både miste blod og miste blodforsyningen til vævet neden for skaden. En tiltagende hævelse kan skjule fortsat blødning.",
+    "prehospitalRelevance": "Ved en ekstremitetsskade sammenlignes puls, følesans og bevægelighed på de to sider. Notér tidspunkt og ændringer efter håndtering.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Major trauma (NG39) · afsnit 1.5, 1.6 og 1.7 om blødning, varmetab og smerter",
+        "publisher": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Fractures (complex) (NG37) · karskade og neurovaskulær status, 1.2 og 1.3.7",
+        "publisher": "NICE",
+        "url": "https://www.nice.org.uk/guidance/ng37/resources/fractures-complex-assessment-and-managementpdf-1837397402053",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "akut_001",
@@ -1289,7 +1295,7 @@
     "subject": "Sygdomslære",
     "topic": "Akut medicin",
     "question": "Hvilke ABC-tiltag er centrale ved anafylaktisk reaktion?",
-    "answer": "Genkend anafylaksi, håndtér luftvej, respiration og kredsløb og giv førstevalgsbehandling og støtte efter gældende anafylaksiinstruks. Ilt, væske og lejring individualiseres.",
+    "answer": "Genkend anafylaksi tidligt, og håndtér truet luftvej, respiration og kredsløb. Adrenalin intramuskulært er førstevalg. Behandling, lejring og supplerende støtte følger tilstand, kompetence og lokal instruks.",
     "difficulty": "medium",
     "tags": [
       "anafylaksi",
@@ -1299,19 +1305,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.akut-medicin.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved anafylaksi kan hævelse i svælget, bronkospasme og udvidede blodkar true flere vitale funktioner samtidig. Adrenalin modvirker både luftvejsforsnævring og blodtryksfald.",
+    "prehospitalRelevance": "Lyt efter ændret stemme eller stridor, og følg respirationsarbejde, blodtryk og bevidsthed. Meld mulig udløser og tidsforløb.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Anafylaksi · symptomer og akut behandling",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/hjerte-kar/anafylaksi/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "akut_007",
@@ -1376,7 +1382,7 @@
     "subject": "Sygdomslære",
     "topic": "Akut medicin",
     "question": "Hvad er målet med præhospital håndtering af mistænkt stroke?",
-    "answer": "Fastlæg debut eller sidst kendt rask, dokumentér neurologiske fund og glukose, håndtér ABC-problemer og følg gældende strokevisitation. EKG må ikke forsinke tidskritisk transport.",
+    "answer": "Afklar symptomdebut eller tidspunktet, hvor patienten sidst var som vanligt. Dokumentér neurologiske udfald og blodglukose. Håndtér ABC-problemer, og følg regional strokevisitation uden unødig forsinkelse.",
     "difficulty": "medium",
     "tags": [
       "stroke",
@@ -1386,19 +1392,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.akut-medicin.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Hypoglykæmi kan give lammelser og taleproblemer, der ligner stroke. Tidspunktet for symptomdebut eller sidste sikre observation uden udfald har betydning for hospitalets vurdering af behandlingsmuligheder.",
+    "prehospitalRelevance": "Ved symptomer efter opvågning angives både tidspunktet for opdagelsen og hvornår patienten sidst var som vanligt. Notér, hvem der kan bekræfte forløbet.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Apopleksi, akut · tidsforløb og akut vurdering",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/foerstehjaelp/akutte-medicinske-tilstande/apopleksi-akut",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Canadian Stroke Best Practices · præhospital vurdering, afsnit 3",
+        "publisher": "Heart & Stroke Canada",
+        "url": "https://prod.strokebestpractices.ca/-/media/1-stroke-best-practices/acute-stroke-management/csbpr7-acute-stroke-management-module-final-eng-2022.pdf?rev=44cca46747ed4f4c8870b8a135184f5a#page=35",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hypoglykæmi, akut behandling · bevidsthed og risiko for tilbagefald",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "akut_010",
@@ -1433,8 +1451,8 @@
     "id": "akut_011",
     "subject": "Sygdomslære",
     "topic": "Akut medicin",
-    "question": "Hvad er vigtigste første tiltag ved hypoglykæmi med bevidsthedspåvirkning præhospitalt?",
-    "answer": "ABCDE, bekræft glukose og behandl dokumenteret hypoglykæmi med en sikker administrationsvej efter kompetence og instruks. Revurdér og søg årsag, også efter klinisk bedring.",
+    "question": "Hvad prioriteres ved mistanke om hypoglykæmi med bevidsthedspåvirkning?",
+    "answer": "Prioritér ABCDE og mål straks blodglukose. Behandl påvist hypoglykæmi efter instruks og kompetence. Undlad indgift gennem munden ved usikker synkning. Revurdér og afklar årsagen.",
     "difficulty": "medium",
     "tags": [
       "hypoglykæmi"
@@ -1443,19 +1461,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.akut-medicin.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Hjernen er afhængig af glukose. Når bevidstheden falder, kan synkeevnen samtidig være svækket, så sukkerholdig drik kan ende i luftvejene.",
+    "prehospitalRelevance": "Vurdér bevidsthed og mål glukose igen efter behandling. Ved vedvarende udfald trods korrigeret glukose skal andre årsager fortsat overvejes.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Hypoglykæmi, akut behandling · bevidsthed og risiko for tilbagefald",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "First Aid Guidelines (2025) · hypoglykæmi og synkefunktion",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "akut_012",
@@ -1519,8 +1543,8 @@
     "id": "akut_014",
     "subject": "Sygdomslære",
     "topic": "Akut medicin",
-    "question": "Hvad er målet med smertebehandling i akutmedicin præhospitalt?",
-    "answer": "At reducere smerte og stressrespons, forbedre respiration og samarbejde, uden at kompromittere kredsløb og bevidsthed unødigt.",
+    "question": "Hvad er målet med præhospital smertebehandling?",
+    "answer": "Målet er tålelige smerter og bedre funktion med bevaret ventilation, kredsløb og kontakt. Vurdér løbende både effekt og bivirkninger.",
     "difficulty": "medium",
     "tags": [
       "smertebehandling"
@@ -1529,26 +1553,38 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.akut-medicin.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved ribbensbrud kan det gøre så ondt at trække vejret dybt, at patienten kun tager små åndedrag. Effektiv lindring kan gøre dybere vejrtrækning mulig, mens for kraftig sedation kan hæmme respirationen.",
+    "prehospitalRelevance": "Sammenlign smerte ved bevægelse eller indånding før og efter lindring. Vurdér også respirationsdybde, vågenhed og blodtryk.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
+        "title": "Ribbensbrud · smerter og ventilation",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/ortopaedi/tilstande-og-sygdomme/knoglebrud/ribbensbrud-costafraktur/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Major trauma (NG39) · afsnit 1.5, 1.6 og 1.7 om blødning, varmetab og smerter",
         "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng39/resources/major-trauma-assessment-and-initial-management-pdf-1837400761285",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Smerteguide · bivirkninger ved opioider og særlige hensyn til ældre",
+        "publisher": "Sundhedsstyrelsen",
+        "url": "https://www.sst.dk/media/yzkisavk/smerteguide.pdf#page=22",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "akut_015",
     "subject": "Sygdomslære",
     "topic": "Akut medicin",
     "question": "Hvorfor er lejring vigtig ved akut dyspnø?",
-    "answer": "En stilling valgt af patienten kan reducere respirationsarbejde og angst. Oprejst lejring kan hjælpe ved visse dyspnøtilstande, men hypotension, traume eller bevidsthedspåvirkning kræver anden tilpasning.",
+    "answer": "En vågen patient kan ofte selv finde en stilling, der letter vejrtrækningen. Tilpas lejringen efter luftvej, kredsløb, bevidsthed og eventuelle skader.",
     "difficulty": "easy",
     "tags": [
       "dyspnø",
@@ -1558,19 +1594,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.akut-medicin.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved et astmaanfald vælger mange at sidde let foroverbøjet med støtte til armene. Her kan de bruge hjælpemusklerne til vejrtrækningen. En patient med svækket bevidsthed kan have svært ved at holde stillingen og luftvejen fri.",
+    "prehospitalRelevance": "Spørg den vågne patient, hvilken stilling der letter vejrtrækningen. Følg talefunktion, respirationsarbejde og kredsløb ved ændret lejring.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Astma, førstehjælp · stilling ved åndenød",
+        "publisher": "Patienthåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/borger/patienthaandbogen/akutte-sygdomme/foerstehjaelp/akutte-medicinske-tilstande/astma-foerstehjaelp/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE Approach · revurdering, respiration og kredsløb",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "akut_016",
@@ -1691,8 +1733,8 @@
     "id": "akut_020",
     "subject": "Sygdomslære",
     "topic": "Akut medicin",
-    "question": "Hvorfor er tidlig ilt ikke altid gavnligt i akutmedicin?",
-    "answer": "Supplerende ilt gives ved hypoksæmi eller anden indikation og titreres efter den konkrete tilstand og instruks. Både hypoksi og unødig hyperoksi kan være skadelige; ét målinterval passer ikke alle.",
+    "question": "Hvorfor får alle akut syge voksne ikke rutinemæssigt ilt?",
+    "answer": "Supplerende ilt gives ved hypoksæmi eller anden konkret indikation. Både iltmangel og unødig høj ilttilførsel kan skade. Mål og revurdering afhænger af tilstand og gældende instruks.",
     "difficulty": "hard",
     "tags": [
       "ilt",
@@ -1702,19 +1744,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.akut-medicin.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Når hæmoglobinet allerede er næsten fuldt mættet, kan mere ilt kun øge den bundne iltmængde lidt. Ved fx akut koronart syndrom uden hypoksæmi er der ikke påvist gevinst ved rutinemæssigt ilttilskud.",
+    "prehospitalRelevance": "Notér både SpO₂ og den iltstøtte, målingen er taget under. Samme mætning med stigende iltbehov kan dække over forværring.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Akut iltbehandling af voksne medicinske patienter",
+        "publisher": "Dansk Lungemedicinsk Selskab",
+        "url": "https://lungemedicin.dk/iltbehandling-af-voksne-patienter-akut/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
+        "publisher": "European Society of Cardiology",
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "end_001",
@@ -1920,7 +1968,7 @@
     "subject": "Sygdomslære",
     "topic": "Endokrinologi",
     "question": "Hvordan behandles hypoglykæmi præhospitalt?",
-    "answer": "ABCDE og måling, derefter hurtig glukosebehandling via en sikker vej efter bevidsthed, synkefunktion, adgang, kompetence og gældende instruks. Årsag og risiko for recidiv vurderes.",
+    "answer": "Vurdér ABCDE og mål blodglukose. Behandl hurtigt efter instruks og kompetence. Valget afhænger bl.a. af bevidsthed og synkeevne. Kontrollér effekten og risikoen for tilbagefald.",
     "difficulty": "medium",
     "tags": [
       "hypoglykæmi",
@@ -1930,19 +1978,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.endokrinologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En hurtig korrektion kan virke kortere end det lægemiddel, der udløste hypoglykæmien. Særligt sulfonylurinstoffer kan give langvarigt eller tilbagevendende lavt blodsukker.",
+    "prehospitalRelevance": "Afklar præparat, seneste indtag, måltider og tidligere episoder. Overlevér glukoseværdier med klokkeslæt og patientens reaktion på behandlingen.",
     "references": [
       {
-        "title": "Standards of Care in Diabetes—2026",
-        "publisher": "American Diabetes Association",
-        "url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
-        "accessedAt": "2026-07-13"
+        "title": "Hypoglykæmi, akut behandling · bevidsthed og risiko for tilbagefald",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "First Aid Guidelines (2025) · hypoglykæmi og synkefunktion",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "end_009",
@@ -2033,7 +2087,7 @@
     "subject": "Sygdomslære",
     "topic": "Endokrinologi",
     "question": "Hvorfor er væskebehandling vigtig ved DKA?",
-    "answer": "Osmotisk diurese giver betydeligt væske- og elektrolyttab. Væske er centralt på hospital, men type, hastighed og præhospital indikation kræver individuel vurdering og instruks.",
+    "answer": "Ved diabetisk ketoacidose (DKA) kan osmotisk diurese medføre store vand- og salttab. Væske indgår i hospitalsbehandlingen. Præhospital indikation, type og hastighed afhænger af patient og instruks.",
     "difficulty": "medium",
     "tags": [
       "DKA",
@@ -2043,19 +2097,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.endokrinologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Når glukose udskilles i urinen, følger vand og salte med. Blodvolumen falder, og nyrernes gennemblødning kan blive dårligere. Væske kan bedre perfusionen, men standser ikke i sig selv ketondannelsen.",
+    "prehospitalRelevance": "Spørg til tørst, store vandladninger og opkast. Ved mistanke om ketoacidose er dyb vejrtrækning og ændret bevidsthed vigtige fund at melde.",
     "references": [
       {
-        "title": "Standards of Care in Diabetes—2026",
-        "publisher": "American Diabetes Association",
-        "url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
-        "accessedAt": "2026-07-13"
+        "title": "Diabetisk ketoacidose · væske og elektrolytter",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/endokrinologi/tilstande-og-sygdomme/diabetes-mellitus/diabetisk-ketoacidose/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hyperglycemic Crises in Adults With Diabetes · konsensusrapport (2024)",
+        "publisher": "Diabetes Care",
+        "url": "https://diabetesjournals.org/care/article/doi/10.2337/dci24-0032/156808/Hyperglycemic-Crises-in-Adults-With-Diabetes-A",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "end_013",
@@ -2264,7 +2324,7 @@
     "subject": "Sygdomslære",
     "topic": "Endokrinologi",
     "question": "Hvad er præhospitalt vigtigt ved endokrine krisetilstande?",
-    "answer": "ABCDE, glukose og temperatur, relevant anamnese og målrettet støtte med gentagen vurdering. Adgang, væske og specifik medicin følger tilstand og instruks.",
+    "answer": "Vurdér ABCDE, glukose og temperatur. Afklar grundsygdom, medicin og nylig belastning. Gentag vurderingen, og følg den relevante instruks for støtte og specifik behandling.",
     "difficulty": "medium",
     "tags": [
       "præhospital",
@@ -2274,19 +2334,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.endokrinologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Opkast og kredsløbspåvirkning kan ses ved både Addisonkrise og ketoacidose. Kendt binyrebarksvigt eller diabetes kan derfor ændre fortolkningen af de samme symptomer.",
+    "prehospitalRelevance": "Spørg til fast hormonbehandling og om patienten har kunnet tage den under sygdom. Meld medicinanamnese sammen med glukose, blodtryk og udvikling i bevidsthed.",
     "references": [
       {
-        "title": "Standards of Care in Diabetes—2026",
-        "publisher": "American Diabetes Association",
-        "url": "https://diabetesjournals.org/care/issue/49/Supplement_1",
-        "accessedAt": "2026-07-13"
+        "title": "Akut binyrebarkinsufficiens · Addisonkrise",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/addison-krise/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Diabetisk ketoacidose · væske og elektrolytter",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/endokrinologi/tilstande-og-sygdomme/diabetes-mellitus/diabetisk-ketoacidose/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hypoglykæmi, akut behandling · bevidsthed og risiko for tilbagefald",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "gastro_001",
@@ -2725,8 +2797,8 @@
     "id": "gastro_016",
     "subject": "Sygdomslære",
     "topic": "Gastroenterologi",
-    "question": "Hvordan håndteres mavesmerter med påvirket vitalstatus?",
-    "answer": "Som en tidskritisk tilstand med ABCDE, målrettet støtte, gentagen vurdering og relevant transport/varsling efter instruks uden at antage en bestemt kirurgisk diagnose.",
+    "question": "Hvordan prioriteres mavesmerter med påvirkede vitalparametre?",
+    "answer": "Mavesmerter med påvirkede vitalparametre kan være tidskritiske. Prioritér ABCDE, gentagen vurdering og tidlig varsling og transport efter instruks, selv om årsagen er uafklaret.",
     "difficulty": "medium",
     "tags": [
       "akut abdomen"
@@ -2735,26 +2807,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.gastroenterologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Mavesmerter med kredsløbspåvirkning kan fx skyldes en skjult blødning ved et bristet aortaaneurisme. Fravær af synligt blod udelukker derfor ikke alvorligt blodtab.",
+    "prehospitalRelevance": "Meld smerternes debut og placering sammen med gentagne målinger af puls og blodtryk samt ændringer i hud og bevidsthed.",
     "references": [
       {
-        "title": "NICE guidance: digestive tract conditions",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/conditions-and-diseases/digestive-tract-conditions",
-        "accessedAt": "2026-07-13"
+        "title": "Mavesmerter hos voksne, akutte · alarmsymptomer og indlæggelse",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/mave-tarm/symptomer-og-tegn/mavesmerter-hos-voksne-akutte/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "The ABCDE Approach · revurdering, respiration og kredsløb",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "gastro_017",
     "subject": "Sygdomslære",
     "topic": "Gastroenterologi",
-    "question": "Skal alle med mistænkt akut abdomen nægtes mad og drikke?",
-    "answer": "Oral indtagelse vurderes efter aspiration, mulig procedure, dehydrering og gældende instruks. Et absolut forbud alene på grund af mulig operation er for upræcist.",
+    "question": "Hvilke forhold er vigtige for beslutningen om mad og drikke ved mistanke om akut abdomen?",
+    "answer": "Vurdér risiko for opkast og aspiration, bevidsthed og mulig akut procedure. Ved fx mistænkt ileus er faste relevant. Følg den konkrete instruks for indtag gennem munden.",
     "difficulty": "easy",
     "tags": [
       "operation",
@@ -2764,19 +2842,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.gastroenterologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved tarmobstruktion kan maveindhold ophobes og føre til opkast trods lang tid siden sidste måltid. Patienten kan samtidig være dehydreret. Tørst alene afgør derfor ikke, om det er sikkert at drikke.",
+    "prehospitalRelevance": "Afklar opkast, sidste indtag og påvirket bevidsthed. Ved tvivl om faste eller en mulig akut procedure afklares planen efter den konkrete lokale instruks.",
     "references": [
       {
-        "title": "NICE guidance: digestive tract conditions",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/conditions-and-diseases/digestive-tract-conditions",
-        "accessedAt": "2026-07-13"
+        "title": "Tarmobstruktion, akut · opkastning, faste og akut indlæggelse",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/mave-tarm/tilstande-og-sygdomme/tyndtarm/tarmobstruktion-akut/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Bevidstløs patient · luftvej, respiration og overvågning",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/kliniske-procedurer/akut-og-skader/bevidstloes-patient/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "gastro_018",
@@ -3184,8 +3268,8 @@
     "id": "geri_012",
     "subject": "Sygdomslære",
     "topic": "Geriatri",
-    "question": "Hvorfor bør man være varsom med opiater til ældre?",
-    "answer": "De har øget følsomhed for respirationsdepression, konfusion og obstipation.",
+    "question": "Hvorfor kræver opioider hos ældre særlig opmærksomhed?",
+    "answer": "Ældre kan være mere følsomme for opioiders sløvende virkning og udvikle konfusion, faldtendens eller respirationsdepression. Obstipation er også en hyppig bivirkning.",
     "difficulty": "medium",
     "tags": [
       "opiater",
@@ -3195,19 +3279,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.geriatri.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Hos en ældre patient kan ny sløvhed eller forvirring være en opioidbivirkning. Påvirkningen kan gøre det vanskeligt at vurdere både smerte og udviklingen i den underliggende sygdom.",
+    "prehospitalRelevance": "Spørg til vanligt funktionsniveau, faste opioider og anden sløvende medicin. Følg vågenhed og respirationsdybde sammen med smertelindringen.",
     "references": [
       {
-        "title": "Integrated care for older people (ICOPE), 2nd edition",
-        "publisher": "World Health Organization",
-        "url": "https://www.who.int/publications/b/71300",
-        "accessedAt": "2026-07-13"
+        "title": "Smerteguide · bivirkninger ved opioider og særlige hensyn til ældre",
+        "publisher": "Sundhedsstyrelsen",
+        "url": "https://www.sst.dk/media/yzkisavk/smerteguide.pdf#page=22",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "geri_013",
@@ -3871,8 +3955,8 @@
     "id": "haem_016",
     "subject": "Sygdomslære",
     "topic": "Hæmatologi",
-    "question": "Hvilke blodprodukter gives typisk ved DIC?",
-    "answer": "Behandlingen retter sig mod årsagen og kan omfatte trombocytter, plasma, fibrinogen eller andre produkter styret af blødning og laboratorie-/viskoelastiske fund. Det er en specialistbeslutning.",
+    "question": "Hvilke blodprodukter kan indgå i hospitalsbehandling af DIC med blødning?",
+    "answer": "Behandling af årsagen er central. Ved relevant blødning kan fx trombocytter, plasma eller fibrinogen komme på tale afhængigt af klinik og koagulationsprøver. Det er en specialistbeslutning.",
     "difficulty": "hard",
     "tags": [
       "DIC",
@@ -3882,19 +3966,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.h-matologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved dissemineret intravaskulær koagulation (DIC) aktiveres koagulationen mange steder i kroppen. Forbruget af blodplader og koagulationsfaktorer kan udløse blødning, samtidig med at der dannes små tromber.",
+    "prehospitalRelevance": "Meld fx diffuse blødninger fra indstikssteder hos en alvorligt syg patient. Valg af blodprodukter kræver hospitalsvurdering.",
     "references": [
       {
-        "title": "NICE guidance: blood and immune system conditions",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/conditions-and-diseases/blood-and-immune-system-conditions",
-        "accessedAt": "2026-07-13"
+        "title": "Dissemineret intravaskulær koagulation · koagulation og behandling",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/blod/tilstande-og-sygdomme/koagulationsforstyrrelser/dissemineret-intravaskulaer-koagulation/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "haem_017",
@@ -4566,8 +4650,8 @@
     "id": "inf_020",
     "subject": "Sygdomslære",
     "topic": "Infektion",
-    "question": "Hvad er den vigtigste præhospitale behandling ved mistanke om sepsis?",
-    "answer": "Genkend mulig infektion med organdysfunktion, behandl konkrete ABC-problemer, følg trends og varsle/transportér efter gældende instruks. Væske og ilt gives ved indikation.",
+    "question": "Hvad prioriteres præhospitalt ved mistanke om sepsis?",
+    "answer": "Genkend mulig infektion med organpåvirkning. Håndtér ABC-problemer, følg udviklingen og sørg for varsling og transport efter gældende instruks. Væske og ilt kræver konkret indikation.",
     "difficulty": "easy",
     "tags": [
       "behandling",
@@ -4577,19 +4661,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.infektion.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Hos en patient med mulig infektion kan ny konfusion, hurtig respiration eller faldende blodtryk være tegn på organpåvirkning. Alvorligheden afgøres ikke af feberens højde.",
+    "prehospitalRelevance": "Sammenlign med patientens vanlige mentale tilstand. Meld muligt fokus, tidspunkter og ændringer i respiration, kredsløb og bevidsthed.",
     "references": [
       {
-        "title": "Suspected sepsis in people aged 16 or over",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng253",
-        "accessedAt": "2026-07-13"
+        "title": "Sepsis · tegn på organpåvirkning og henvisning",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/infektioner/tilstande-og-sygdomme/bakteriesygdomme/sepsis/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Voksne med sepsis og septisk shock · kredsløbsstøtte og væskerespons (2026)",
+        "publisher": "Surviving Sepsis Campaign",
+        "url": "https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "lung_001",
@@ -4663,7 +4753,7 @@
     "subject": "Sygdomslære",
     "topic": "Lungesygdomme",
     "question": "Hvorfor skal iltbehandling hos patienter med risiko for hyperkapni titreres og revurderes?",
-    "answer": "For at behandle hypoksæmi uden at overse tiltagende CO₂-retention; hypoksi må ikke efterlades ubehandlet.",
+    "answer": "Hypoksæmi skal behandles. Afpas ilt efter tilstanden og gældende mål, og revurdér ventilationen, fordi CO₂ kan stige trods bedre iltmætning.",
     "difficulty": "hard",
     "tags": [
       "KOL",
@@ -4681,21 +4771,27 @@
       "At sidestille normal SpO₂ med normal ventilation",
       "At overse udtrætning, når respirationslydene bliver svagere"
     ],
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "prehospitalRelevance": "Hold øje med ændret vågenhed og vejrtrækning, også når SpO₂ stiger. Oplys vanlig iltbehandling, aktuelle målinger og givet ilt. En blodgas kan afklare CO₂ og pH.",
     "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
     "redFlag": "Faldende respirationsarbejde sammen med tiltagende træthed, stille thorax eller ændret bevidsthed kan være forværring—ikke bedring.",
     "references": [
       {
-        "title": "Global Strategy for Prevention, Diagnosis and Management of COPD",
-        "publisher": "GOLD",
-        "url": "https://goldcopd.org/2026-gold-report/",
-        "accessedAt": "2026-07-13"
+        "title": "KOL – exacerbation og NIV · afsnit 1.5.1 om iltbehandling",
+        "publisher": "Dansk Lungemedicinsk Selskab",
+        "url": "https://lungemedicin.dk/kol-exacerbation-og-niv/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Akut iltbehandling af voksne medicinske patienter",
+        "publisher": "Dansk Lungemedicinsk Selskab",
+        "url": "https://lungemedicin.dk/iltbehandling-af-voksne-patienter-akut/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere."
+    "contentRevision": 3,
+    "rationale": "Pulsoximeteret viser, hvor stor en del af hæmoglobinet der er mættet med ilt. CO₂ kan ophobes trods en pæn mætning, og ved svær KOL kan for meget ilt forværre denne ophobning."
   },
   {
     "id": "lung_004",
@@ -4934,8 +5030,8 @@
     "id": "lung_011",
     "subject": "Sygdomslære",
     "topic": "Lungesygdomme",
-    "question": "Hvorfor gives CPAP ved lungeødem?",
-    "answer": "Positivt luftvejstryk kan rekruttere alveoler, forbedre gasudveksling og reducere venøst tilbageløb og venstre ventrikels afterload. Det 'skubber' ikke bogstaveligt væske ud af alveolerne.",
+    "question": "Hvordan kan CPAP forbedre vejrtrækningen ved kardiogent lungeødem?",
+    "answer": "CPAP kan holde alveoler åbne, forbedre iltningen og mindske respirationsarbejdet ved kardiogent lungeødem. Det positive tryk påvirker også kredsløbet.",
     "difficulty": "hard",
     "tags": [
       "CPAP",
@@ -4945,19 +5041,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.lungesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved lungeødem er nogle alveoler dårligt luftfyldte. Det vedvarende positive tryk kan holde flere åbne under udåndingen, så blodet passerer flere områder med effektiv gasudveksling.",
+    "prehospitalRelevance": "Følg respirationsarbejde, talefunktion, mætning og blodtryk. Tiltagende træthed kræver revurdering, også hvis SpO₂ er steget.",
     "references": [
       {
-        "title": "Global Strategy for Prevention, Diagnosis and Management of COPD",
-        "publisher": "GOLD",
-        "url": "https://goldcopd.org/2026-gold-report/",
-        "accessedAt": "2026-07-13"
+        "title": "Bello m.fl. · Non-invasive ventilation in cardiogenic pulmonary edema (2018)",
+        "publisher": "Annals of Translational Medicine",
+        "url": "https://atm.amegroups.org/article/view/19394",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
+        "publisher": "European Society of Cardiology",
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "lung_012",
@@ -5088,8 +5190,8 @@
     "id": "lung_017",
     "subject": "Sygdomslære",
     "topic": "Lungesygdomme",
-    "question": "Hvad tyder bradypnø og lav respons ved hypoksi på?",
-    "answer": "Mulig udtrætning og truende respirationsstop; ventilation og luftvej skal vurderes straks efter gældende instruks.",
+    "question": "Hvad kan langsom vejrtrækning og aftagende respons hos en hypoksisk patient betyde?",
+    "answer": "Det kan være tegn på utilstrækkelig ventilation, udtrætning eller truende respirationsstop. Vurdér straks luftvej, vejrtrækning og kredsløb.",
     "difficulty": "hard",
     "tags": [
       "insufficiens",
@@ -5106,21 +5208,33 @@
       "At sidestille normal SpO₂ med normal ventilation",
       "At overse udtrætning, når respirationslydene bliver svagere"
     ],
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "prehospitalRelevance": "Se efter brystkassens bevægelser, mærk luftskifte og vurder respons. Ved bevidstløshed uden normal vejrtrækning følges genoplivningsalgoritmen.",
     "examTip": "Begrund svaret med ABCDE, klinisk helhed og udvikling over tid.",
     "redFlag": "Faldende respirationsarbejde sammen med tiltagende træthed, stille thorax eller ændret bevidsthed kan være forværring—ikke bedring.",
     "references": [
       {
-        "title": "Global Strategy for Prevention, Diagnosis and Management of COPD",
-        "publisher": "GOLD",
-        "url": "https://goldcopd.org/2026-gold-report/",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE Approach · revurdering, respiration og kredsløb",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Bevidstløs patient · luftvej, respiration og overvågning",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/kliniske-procedurer/akut-og-skader/bevidstloes-patient/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult basic life support (2025) · erkendelse, kompressioner og hjertestarter",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 2,
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere."
+    "contentRevision": 3,
+    "rationale": "En patient, der efter udtalt åndenød bliver stille, døsig og trækker vejret langsomt og overfladisk, kan være ved at miste evnen til at ventilere. Færre åndedrag er derfor ikke nødvendigvis en bedring."
   },
   {
     "id": "lung_018",
@@ -5185,7 +5299,7 @@
     "subject": "Sygdomslære",
     "topic": "Lungesygdomme",
     "question": "Hvad er de vigtigste præhospitale interventioner ved respirationssvigt?",
-    "answer": "Støt luftvej og ventilation, giv målrettet ilt, overvej positivt tryk eller lægemidler efter årsag og instruks, og revurdér kontinuerligt under relevant transport.",
+    "answer": "Prioritér fri luftvej, tilstrækkelig ventilation og målrettet ilttilførsel. Behov for yderligere støtte eller lægemidler afhænger af årsag og instruks. Revurdér under transport.",
     "difficulty": "medium",
     "tags": [
       "behandling",
@@ -5195,19 +5309,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.lungesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En delvist blokeret luftvej, utilstrækkelige åndedrag og nedsat iltoptagelse i lungerne kan alle give lav mætning. Ekstra ilt alene kan hverken åbne luftvejen eller sikre luftskifte ved svag vejrtrækning.",
+    "prehospitalRelevance": "Beskriv respirationens frekvens og dybde, brug af hjælpemuskler, bevidsthed og respons på den givne støtte ved overlevering.",
     "references": [
       {
-        "title": "Global Strategy for Prevention, Diagnosis and Management of COPD",
-        "publisher": "GOLD",
-        "url": "https://goldcopd.org/2026-gold-report/",
-        "accessedAt": "2026-07-13"
+        "title": "The ABCDE Approach · revurdering, respiration og kredsløb",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/library/abcde-approach",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Akut iltbehandling af voksne medicinske patienter",
+        "publisher": "Dansk Lungemedicinsk Selskab",
+        "url": "https://lungemedicin.dk/iltbehandling-af-voksne-patienter-akut/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "KOL – exacerbation og NIV · afsnit 1.5.1 om iltbehandling",
+        "publisher": "Dansk Lungemedicinsk Selskab",
+        "url": "https://lungemedicin.dk/kol-exacerbation-og-niv/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "syg_neuro_001",
@@ -5387,8 +5513,8 @@
     "id": "syg_neuro_007",
     "subject": "Sygdomslære",
     "topic": "Neurologi",
-    "question": "Hvad er status epilepticus?",
-    "answer": "Konvulsiv status behandles typisk som anfald, der varer mindst 5 minutter, eller gentagne anfald uden normalisering. Definitioner varierer med anfaldstype, og behandlingen følger gældende instruks.",
+    "question": "Hvornår mistænkes konvulsiv status epilepticus?",
+    "answer": "Ved konvulsiv status epilepticus varer kramperne i mindst fem minutter, eller anfald gentager sig uden genvundet bevidsthed imellem. Akut håndtering følger gældende instruks.",
     "difficulty": "hard",
     "tags": [
       "status",
@@ -5398,26 +5524,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.neurologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Jo længere et generaliseret krampeanfald varer, desto mindre sandsynligt er det, at det stopper af sig selv. Fem minutter er en grænse for akut handling ved denne anfaldstype. Andre former for status kan se anderledes ud.",
+    "prehospitalRelevance": "Tag tid fra anfaldets begyndelse, hvis den kendes. Spørg vidner, om patienten nåede tilbage til sit vanlige bevidsthedsniveau mellem anfaldene.",
     "references": [
       {
-        "title": "Stroke and transient ischaemic attack in over 16s",
+        "title": "Epilepsies (NG217) · afsnit 7.1 om konvulsiv status epilepticus",
         "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng128",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng217/resources/epilepsies-in-children-young-people-and-adults-pdf-66143780239813#page=118",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Status epilepticus · definition, årsager og akut behandling",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/tilstande-og-sygdomme/kramper/status-epilepticus/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "syg_neuro_008",
     "subject": "Sygdomslære",
     "topic": "Neurologi",
-    "question": "Hvordan behandles kramper præhospitalt?",
-    "answer": "ABCDE, frie luftveje, ilt, benzodiazepiner efter ordination, monitorering og hurtig transport.",
+    "question": "Hvad prioriteres præhospitalt ved et krampeanfald?",
+    "answer": "Beskyt mod skade, tag tid, vurder ABCDE og mål blodglukose. Støt respirationen ved behov. Ved langvarige eller gentagne anfald følges lokal krampeinstruks for behandling og visitation.",
     "difficulty": "medium",
     "tags": [
       "kramper",
@@ -5427,19 +5559,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.neurologi.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Et kort anfald kan være ophørt ved ankomst, mens vedvarende kramper kan kræve anfaldsbrydende behandling. Hypoglykæmi kan udløse kramper og kræver særskilt vurdering.",
+    "prehospitalRelevance": "Afklar varighed, tidligere anfald og eventuel akutmedicin givet før ankomst. Følg især respiration og bevidsthed efter anfald og eventuel medicin.",
     "references": [
       {
-        "title": "Stroke and transient ischaemic attack in over 16s",
+        "title": "Status epilepticus · definition, årsager og akut behandling",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/neurologi/tilstande-og-sygdomme/kramper/status-epilepticus/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Epilepsies (NG217) · afsnit 7.1 om konvulsiv status epilepticus",
         "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng128",
-        "accessedAt": "2026-07-13"
+        "url": "https://www.nice.org.uk/guidance/ng217/resources/epilepsies-in-children-young-people-and-adults-pdf-66143780239813#page=118",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hypoglykæmi, akut behandling · bevidsthed og risiko for tilbagefald",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/endokrinologi/hypoglykaemi-akut-behandling/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "syg_neuro_009",
@@ -6170,8 +6314,8 @@
     "id": "nyre_014",
     "subject": "Sygdomslære",
     "topic": "Nyrer og urinveje",
-    "question": "Hvordan behandles hyperkaliæmi præhospitalt?",
-    "answer": "Membranstabilisering og midlertidig flytning af kalium ind i celler følger EKG, kalium, adgang, kompetence og lokal lægemiddelinstruks. Præparatvalg og dosis må ikke generaliseres.",
+    "question": "Hvorfor har akut behandling ved svær hyperkaliæmi flere mål?",
+    "answer": "Ved alvorlig hyperkaliæmi kan det være nødvendigt både at beskytte hjertet og at sænke kalium i blodet. Akut vurdering bygger på klinik, EKG og målt kalium, når det foreligger. Præhospital behandling afhænger af instruks og kompetence.",
     "difficulty": "hard",
     "tags": [
       "hyperkaliæmi",
@@ -6181,19 +6325,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.nyrer-og-urinveje.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Calcium kan dæmpe kaliums farlige virkning på hjertet uden at sænke kaliumkoncentrationen. Flytning af kalium ind i cellerne kan sænke koncentrationen midlertidigt, mens den samlede mængde i kroppen er uændret.",
+    "prehospitalRelevance": "Meld kendt nyresvigt, seneste dialyse, relevante lægemidler og EKG-forandringer. Skeln mellem mistanke og en faktisk målt kaliumværdi.",
     "references": [
       {
-        "title": "KDIGO 2024 Clinical Practice Guideline for CKD",
-        "publisher": "KDIGO",
-        "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/kdigo-2024-ckd-guideline/",
-        "accessedAt": "2026-07-13"
+        "title": "Hyperkaliæmi · EKG og akut behandling",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "nyre_015",
@@ -6256,8 +6400,8 @@
     "id": "nyre_017",
     "subject": "Sygdomslære",
     "topic": "Nyrer og urinveje",
-    "question": "Hvorfor må man være forsigtig med væskebehandling ved nyresvigtpatienter?",
-    "answer": "Ved oliguri, hjertesvigt eller væskeoverbelastning kan yderligere væske forværre ødem og respiration. Samtidig kan prærenal AKI kræve volumen; små målrettede tiltag med revurdering følger årsag og instruks.",
+    "question": "Hvorfor kræver væskebehandling ved nyresvigt individuel vurdering?",
+    "answer": "Ved nedsat udskillelse og væskeophobning kan yderligere væske forværre ødem og respiration. Væskemangel kan også udløse akut nyreskade. Afklar årsagen, og revurdér efter tiltag i henhold til instruks.",
     "difficulty": "medium",
     "tags": [
       "væske",
@@ -6267,19 +6411,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.nyrer-og-urinveje.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En nyre med lav gennemblødning ved væsketab kan have brug for bedre perfusion. Ved væskeophobning og pumpeproblemer kan mere væske derimod øge trykket i lungekredsløbet og forværre åndenød.",
+    "prehospitalRelevance": "Spørg både til væsketab og til vægtstigning, ødemer eller tiltagende åndenød i liggende stilling. Følg respiration og kredsløb ved enhver ændring i behandlingen.",
     "references": [
       {
-        "title": "KDIGO 2024 Clinical Practice Guideline for CKD",
-        "publisher": "KDIGO",
-        "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/kdigo-2024-ckd-guideline/",
-        "accessedAt": "2026-07-13"
+        "title": "Nyresvigt, akut · diurese, årsager og væskestatus",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/nyrer-og-urinveje/tilstande-og-sygdomme/nyresygdomme/nyresvigt-akut/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
+        "publisher": "European Society of Cardiology",
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "nyre_018",
@@ -6314,8 +6464,8 @@
     "id": "nyre_019",
     "subject": "Sygdomslære",
     "topic": "Nyrer og urinveje",
-    "question": "Hvad er de vigtigste præhospitale prioriteter ved mistanke om AKI?",
-    "answer": "ABCDE, medicin- og væskeanamnese, vurdering af perfusion og overbelastning, EKG ved hyperkaliæmimistanke samt relevant transport. Urinproduktion kan sjældent vurderes sikkert uden tidsdata.",
+    "question": "Hvad prioriteres præhospitalt ved mistanke om akut nyreskade (AKI)?",
+    "answer": "Vurdér ABCDE, gennemblødning og tegn på væskeophobning. Afklar medicin, væsketab og diurese over tid. Ved mistanke om hyperkaliæmi er EKG relevant. Følg lokal visitation.",
     "difficulty": "medium",
     "tags": [
       "AKI",
@@ -6325,19 +6475,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.nyrer-og-urinveje.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En enkelt lille vandladning siger lidt uden en tidsperiode og et sammenligningsgrundlag. Akut nyreskade kan desuden forekomme med bevaret urinproduktion og alligevel give alvorlige elektrolytforstyrrelser.",
+    "prehospitalRelevance": "Spørg, hvornår og hvor meget patienten sidst har ladet vandet, og om der har været diarré, opkast eller ændret medicin. Meld mistanke om hyperkaliæmi.",
     "references": [
       {
-        "title": "KDIGO 2024 Clinical Practice Guideline for CKD",
-        "publisher": "KDIGO",
-        "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/kdigo-2024-ckd-guideline/",
-        "accessedAt": "2026-07-13"
+        "title": "Nyresvigt, akut · diurese, årsager og væskestatus",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/nyrer-og-urinveje/tilstande-og-sygdomme/nyresygdomme/nyresvigt-akut/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hyperkaliæmi · EKG og akut behandling",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "nyre_020",
@@ -6516,7 +6672,7 @@
     "subject": "Sygdomslære",
     "topic": "Pædiatri",
     "question": "Hvordan vurderer man kapillærrespons korrekt hos børn?",
-    "answer": "Kapillærrespons måles med standardiseret tryk og sted efter lokal metode. Forlængelse omkring 2 sekunder kan støtte hypoperfusion, men temperatur, lys, sted og alder påvirker målingen; den er ikke alene patologisk.",
+    "answer": "Tryk på det valgte sted, til huden blegner. Mål tiden fra trykket slippes, til farven er tilbage. Brug samme målested og trykvarighed efter lokal metode. Forlænget kapillærrespons kan være tegn på nedsat perfusion.",
     "difficulty": "easy",
     "tags": [
       "circulation"
@@ -6525,26 +6681,32 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.p-diatri.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En kold finger kan få farven tilbage langsomt på grund af lokal karkontraktion. Målested og trykvarighed påvirker også tiden. En måling på foden kan derfor ikke uden videre sammenlignes med en måling på fingeren.",
+    "prehospitalRelevance": "Notér målested, tid i sekunder og om barnet er koldt. Gentag med samme metode, og sammenhold med puls, hud og kontakt til barnet.",
     "references": [
       {
-        "title": "Suspected sepsis in under 16s",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng254",
-        "accessedAt": "2026-07-13"
+        "title": "Fleming m.fl. · systematisk oversigt over kapillærrespons hos børn (2015)",
+        "publisher": "Archives of Disease in Childhood",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/25260515/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af børn (2025) · ABCDE",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "paed_007",
     "subject": "Sygdomslære",
     "topic": "Pædiatri",
     "question": "Hvad er feberkramper, og hvad er vigtigst præhospitalt?",
-    "answer": "Et feberassocieret anfald hos et typisk neurologisk raskt barn i relevant aldersgruppe. Simple og komplekse forløb skelnes; præhospitalt prioriteres sikkerhed, ABC, varighed, glukose og gældende krampeinstruks.",
+    "answer": "Feberkramper ses typisk fra cirka seks måneder til fem år i forbindelse med feber uden infektion i centralnervesystemet eller anden forklaring på kramperne. Prioritér sikkerhed, ABCDE, varighed og glukosevurdering efter krampeinstruks.",
     "difficulty": "medium",
     "tags": [
       "feberkramper"
@@ -6553,19 +6715,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.p-diatri.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Et kort, generaliseret anfald adskiller sig fra et fokalt, langvarigt eller gentaget anfald. Feber med kramper kan også ses ved alvorlig infektion, og barnets tilstand efter anfaldet er vigtig.",
+    "prehospitalRelevance": "Bed vidner beskrive, om begge sider af kroppen var involveret, om anfaldet gentog sig, og om barnet igen har sin vanlige kontakt.",
     "references": [
       {
-        "title": "Suspected sepsis in under 16s",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng254",
-        "accessedAt": "2026-07-13"
+        "title": "Feberkramper · simple og komplekse anfald",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/paediatri/tilstande-og-sygdomme/oevrige-sygdomme/feberkramper/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af børn (2025) · ABCDE",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "paed_008",
@@ -6909,8 +7077,8 @@
     "id": "paed_020",
     "subject": "Sygdomslære",
     "topic": "Pædiatri",
-    "question": "Hvad er vigtigt ved transport af kritisk sygt barn?",
-    "answer": "Kontinuerlig ABCDE-støtte, temperaturkontrol, alderspassende udstyr, sikker fastspænding, forældreinddragelse og tidlig kontakt til modtagested. Nødvendig transport må ikke forsinkes af et uopnåeligt mål om fuld stabilisering.",
+    "question": "Hvad er vigtigt ved transport af et kritisk sygt barn?",
+    "answer": "Planlæg transporten efter barnets aktuelle behov og regional instruks. Sørg for alderssvarende udstyr, sikker fastspænding, fortsat ABCDE-støtte, temperaturkontrol og tidlig kontakt til modtagestedet. Inddrag forældrene, hvor det er muligt.",
     "difficulty": "easy",
     "tags": [
       "transport",
@@ -6920,19 +7088,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.p-diatri.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Flytning og skift af udstyr kan afbryde støtte eller overvågning. Hvis adgangen til barnets ansigt og brystkasse er dårlig under kørslen, kan en ændring i vejrtrækningen være sværere at opdage.",
+    "prehospitalRelevance": "Aftal, hvem der følger barnet under flytning, og gentag ABCDE bagefter. Meld alder, anslået eller målt vægt, udvikling og aktuel støtte til modtagestedet.",
     "references": [
       {
-        "title": "Suspected sepsis in under 16s",
-        "publisher": "NICE",
-        "url": "https://www.nice.org.uk/guidance/ng254",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af børn (2025) · ABCDE",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Kritisk syge børn · transport mellem hospitaler",
+        "publisher": "Dansk Selskab for Anæstesiologi og Intensiv Medicin",
+        "url": "https://dasaim.dk/wp-content/uploads/2025/06/NBV-Kritisk-syge-boern.pdf#page=131",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ami_001",
@@ -7175,8 +7349,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Akut Myokardieinfarkt",
-    "question": "Hvorfor bør MONA ikke bruges som fast AMI-algoritme?",
-    "answer": "Morfin, ilt, nitrat og ASA har forskellige indikationer, kontraindikationer og evidens. Ilt gives ikke rutinemæssigt ved normal mætning, og behandlingen følger aktuel AKS-instruks.",
+    "question": "Hvorfor bør MONA ikke bruges som en fast rækkefølge ved mistanke om akut myokardieinfarkt?",
+    "answer": "Morfin, ilt, nitrat og acetylsalicylsyre har forskellige indikationer og risici. Ilt gives fx ikke rutinemæssigt ved normal mætning. Følg aktuel AKS-instruks.",
     "difficulty": "medium",
     "tags": [
       "MONA",
@@ -7186,27 +7360,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "MONA samler midler med forskellige formål. Acetylsalicylsyre hæmmer blodpladerne, mens fx nitrat kan lindre iskæmiske symptomer. Et behov for det ene afgør ikke behovet for det andet.",
+    "prehospitalRelevance": "Knyt hvert lægemiddel til en konkret indikation, og afklar kontraindikationer og allerede taget medicin. Spørg fx, om patienten selv har brugt nitrat.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Akut koronart syndrom · præhospital vurdering og EKG",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/koronarsygdom/akut-koronart-syndrom/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ami_010",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Akut Myokardieinfarkt",
-    "question": "Hvorfor må nitroglycerin ikke gives ved lavt blodtryk?",
-    "answer": "Nitrat kan sænke venøst tilbageløb og blodtryk og forværre perfusion ved hypotension, højre ventrikelpåvirkning eller visse lægemiddelinteraktioner. Konkrete grænser følger instruks.",
+    "question": "Hvorfor er nitroglycerin risikabelt ved mistænkt infarkt og hypotension?",
+    "answer": "Nitrat kan reducere det venøse tilbageløb og sænke blodtrykket yderligere. Hypotension er derfor en kontraindikation. Den konkrete vurdering følger AKS-instruksen.",
     "difficulty": "hard",
     "tags": [
       "nitro",
@@ -7216,19 +7396,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Nitroglycerin udvider bl.a. venerne, så mindre blod vender tilbage til hjertet. Ved lavt fyldningstryk kan slagvolumen og blodtryk dermed falde yderligere. En påvirket højre ventrikel kan være særlig følsom.",
+    "prehospitalRelevance": "Se både på blodtrykkets udvikling og på tegn på dårlig perfusion som kold hud og påvirket bevidsthed. Meld mistanke om højre ventrikelinfarkt.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
+        "publisher": "European Society of Cardiology",
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ami_012",
@@ -7442,8 +7628,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Akut Myokardieinfarkt",
-    "question": "Hvordan håndteres AMI præhospitalt?",
-    "answer": "ABCDE, serielle 12-aflednings-EKG'er, relevant medicin efter gældende AKS-instruks, monitorering og tidskritisk visitation. En enkelt blodtryksgrænse er ikke tilstrækkelig for nitratvalg.",
+    "question": "Hvad prioriteres præhospitalt ved mistanke om akut myokardieinfarkt?",
+    "answer": "Prioritér ABCDE, tidligt 12-aflednings-EKG, rytmeovervågning og tidskritisk visitation. Gentag EKG ved fortsat mistanke eller ændrede symptomer. Medicin og varsling følger regional AKS-instruks.",
     "difficulty": "medium",
     "tags": [
       "prehospital",
@@ -7453,27 +7639,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Iskæmiske EKG-forandringer kan udvikle sig, mens patienten har symptomer. Et tidligt EKG uden karakteristiske forandringer udelukker derfor ikke akut myokardieinfarkt.",
+    "prehospitalRelevance": "Notér, om smerterne er til stede ved hver optagelse. Overlevér ændringer i både symptomer og EKG med klokkeslæt.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "Akut koronart syndrom · præhospital vurdering og EKG",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/koronarsygdom/akut-koronart-syndrom/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 3–5 om EKG, initial behandling og reperfusion",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ami_020",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Akut Myokardieinfarkt",
-    "question": "Hvorfor skal STEMI-patienter ofte til PCI og ikke trombolyse?",
-    "answer": "Primær PCI foretrækkes ofte, når den kan udføres rettidigt. Fibrinolyse kan være relevant ved STEMI, når PCI-forsinkelsen bliver for lang og kontraindikationer er udelukket; strategi følger regionalt system.",
+    "question": "Hvorfor har tiden til primær PCI betydning ved STEMI?",
+    "answer": "Primær PCI foretrækkes, når den kan udføres rettidigt. Ved for lang forsinkelse kan fibrinolyse være relevant for udvalgte patienter efter faglig vurdering af tidsforløb og kontraindikationer. Følg regional visitation.",
     "difficulty": "medium",
     "tags": [
       "PCI",
@@ -7483,19 +7675,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved primær PCI kan man lokalisere og åbne den lukkede kranspulsåre. Fibrinolyse kan påbegyndes uden et kateterlaboratorium, men indebærer blødningsrisiko. Gevinsten ved at vente på PCI afhænger af forsinkelsen.",
+    "prehospitalRelevance": "Symptomdebut, tidspunkt for diagnostisk EKG og forventet transporttid er centrale oplysninger ved kontakt til det regionale hjerteteam.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 5 om reperfusion",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Akut koronart syndrom · præhospital vurdering og EKG",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/koronarsygdom/akut-koronart-syndrom/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ang_001",
@@ -7740,8 +7938,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Angina pectoris",
-    "question": "Hvilken medicin bruges akut mod angina?",
-    "answer": "Nitrat kan lindre nogle iskæmiske symptomer ved at reducere belastning, men bruges efter blodtryk, interaktioner og gældende instruks. Smertelindring bekræfter ikke angina.",
+    "question": "Hvordan kan nitrat lindre anginasmerter, og hvad fortæller lindring om diagnosen?",
+    "answer": "Nitrat kan lindre iskæmiske brystsmerter. Blodtryk, interaktioner, øvrige kontraindikationer og lokal instruks afgør anvendelsen. Lindring bekræfter ikke angina.",
     "difficulty": "easy",
     "tags": [
       "nitro"
@@ -7750,27 +7948,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Når nitrat mindsker hjertets fyldning og vægspænding, kan hjertemusklens iltbehov falde. Brystsmerter kan dog også aftage af andre grunde. En positiv smerterespons kan derfor ikke afgøre årsagen.",
+    "prehospitalRelevance": "Registrér, hvornår patienten tog nitrat, og hvordan smerter og blodtryk ændrede sig. Nyopståede eller tiltagende symptomer kræver fortsat AKS-vurdering.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
+        "publisher": "European Society of Cardiology",
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ang_010",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Angina pectoris",
-    "question": "Hvorfor skal nitroglycerin ikke gives ved SBP < 100?",
-    "answer": "Nitrat kan forværre hypotension. Den konkrete systoliske grænse, fald fra baseline, højre ventrikelpåvirkning og lægemiddelinteraktioner vurderes efter instruks.",
+    "question": "Hvorfor er én systolisk blodtryksgrænse utilstrækkelig ved vurdering af nitroglycerin?",
+    "answer": "Hypotension taler imod nitrat. Blodtrykkets udvikling, mulig højre ventrikelpåvirkning og interaktioner har også betydning. Den konkrete trykgrænse følger den gældende lokale instruks.",
     "difficulty": "medium",
     "tags": [
       "hypotension",
@@ -7780,27 +7984,27 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Et enkelt blodtryk afslører ikke, om patienten har taget en PDE5-hæmmer som sildenafil. Samtidig nitratvirkning kan da medføre et markant blodtryksfald, selv om udgangstrykket virker acceptabelt.",
+    "prehospitalRelevance": "Spørg konkret til præparat og tidspunkt for seneste indtag. Afklar også mulig højre ventrikelpåvirkning og kendt svær aortastenose efter instruks.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ang_011",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Angina pectoris",
-    "question": "Hvordan håndteres ustabil angina præhospitalt?",
-    "answer": "Håndteres som mulig NSTE-AKS med ABCDE, EKG og risikovurdering samt medicin og visitation efter aktuel AKS-instruks; ilt og nitrat er ikke rutinemæssige uden indikation.",
+    "question": "Hvordan håndteres mistanke om ustabil angina præhospitalt?",
+    "answer": "Håndtér som muligt akut koronart syndrom uden vedvarende ST-elevation. Prioritér ABCDE, EKG, overvågning og hurtig vurdering efter regional AKS-instruks. Ilt og nitrat kræver konkret indikation.",
     "difficulty": "hard",
     "tags": [
       "præhospital",
@@ -7810,19 +8014,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ustabil angina og NSTEMI kan begge give hvilesmerter uden vedvarende ST-elevation. Skellet afhænger bl.a. af tegn på akut hjertemuskelskade ved troponinmålinger, som et EKG ikke kan erstatte.",
+    "prehospitalRelevance": "Meld om smerterne er nye, kommer i hvile eller opstår ved mindre belastning end tidligere. Angiv også nyligt ophørte symptomer.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "Akut koronart syndrom · præhospital vurdering og EKG",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/koronarsygdom/akut-koronart-syndrom/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ang_012",
@@ -8243,8 +8453,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Arytmier",
-    "question": "Hvordan behandles AFLI præhospitalt?",
-    "answer": "ABCDE, 12-aflednings-EKG og vurdering af hæmodynamisk påvirkning og debut. Ilt og frekvens-/rytmebehandling gives kun ved indikation og efter kompetence og instruks.",
+    "question": "Hvad er afgørende i den præhospitale vurdering af atrieflimren?",
+    "answer": "Prioritér ABCDE, 12-aflednings-EKG og vurdering af kredsløb og debut. Afklar om arytmien kan forklare ustabilitet. Ilt og eventuel rytme- eller frekvensbehandling følger indikation, kompetence og instruks.",
     "difficulty": "medium",
     "tags": [
       "præhospital",
@@ -8254,19 +8464,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En hurtig og uregelmæssig rytme kan reducere ventriklernes fyldning. Det haster især, hvis rytmen ledsages af fx shock, iskæmi eller akut hjertesvigt. En høj puls alene beskriver ikke kredsløbspåvirkningen.",
+    "prehospitalRelevance": "Dokumentér symptomdebut, eventuel kendt atrieflimren og blodfortyndende behandling. Sammenhold EKG med puls, blodtryk, bevidsthed og åndenød.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren · EKG og akut vurdering",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support (2025) · defibrillering, lægemidler og arytmier",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ary_007",
@@ -8333,8 +8549,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Arytmier",
-    "question": "Hvordan behandles VF præhospitalt?",
-    "answer": "Højkvalitets-HLR og defibrillering efter algoritmen samt luftvej, lægemidler og reversible årsager efter gældende genoplivningsinstruks.",
+    "question": "Hvad prioriteres ved hjertestop med ventrikelflimren (VF)?",
+    "answer": "Ved hjertestop med ventrikelflimren prioriteres HLR af høj kvalitet og hurtig defibrillering. Luftvej, lægemidler og reversible årsager håndteres efter genoplivningsalgoritmen.",
     "difficulty": "hard",
     "tags": [
       "defibrillering",
@@ -8344,19 +8560,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved ventrikelflimren er den elektriske aktivitet så uorganiseret, at ventriklerne ikke pumper effektivt. Et stød kan afbryde flimren, mens kompressionerne opretholder en del af blodstrømmen.",
+    "prehospitalRelevance": "Koordinér påsætning af elektroder og sikker rytmeanalyse med kompressionerne. Genoptag HLR straks efter stød som angivet i algoritmen.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support (2025) · defibrillering, lægemidler og arytmier",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult basic life support (2025) · erkendelse, kompressioner og hjertestarter",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ary_010",
@@ -8629,8 +8857,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Arytmier",
-    "question": "Hvad er forskellen på shockbar og ikke-shockbar rytme?",
-    "answer": "Ved hjertestop er VF og pulsløs VT stødbare; PEA og asystoli er ikke-stødbare. VT med puls vurderes efter en anden algoritme.",
+    "question": "Hvilke rytmer er stødbare ved hjertestop, og hvorfor er puls relevant ved VT?",
+    "answer": "Ved hjertestop er ventrikelflimren og pulsløs VT stødbare. Pulsløs elektrisk aktivitet (PEA) og asystoli er ikke stødbare. VT med puls følger en anden algoritme.",
     "difficulty": "medium",
     "tags": [
       "shockbar",
@@ -8640,19 +8868,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Den samme brede, hurtige rytme kan forekomme med eller uden et effektivt kredsløb. Ved ventrikulær takykardi (VT) er det derfor afgørende at skelne mellem hjertestop og en patient med puls.",
+    "prehospitalRelevance": "Sammenhold rytmen med patientens tilstand. En monitorfrekvens viser kun registreret elektrisk aktivitet og beviser ikke, at der er puls.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support (2025) · defibrillering, lægemidler og arytmier",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ary_020",
@@ -8660,7 +8894,7 @@
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Arytmier",
     "question": "Hvorfor skal man ikke defibrillere asystoli?",
-    "answer": "Et usynkroniseret stød kan ikke genstarte fraværende ventrikulær aktivitet og kan forsinke HLR og årsagsbehandling. 'Kun adrenalin hjælper' er også forkert; HLR og reversible årsager er centrale.",
+    "answer": "Asystoli er en ikke-stødbar rytme. Prioritér HLR af høj kvalitet, lægemidler efter gældende algoritme og søgning efter reversible årsager.",
     "difficulty": "medium",
     "tags": [
       "asystoli",
@@ -8670,19 +8904,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Defibrillering skal afbryde en stødbar arytmi. Ved reel asystoli er der ingen sådan rytme at afbryde. En unødig pause i kompressionerne afbryder samtidig den blodstrøm, HLR skaber.",
+    "prehospitalRelevance": "Ved en flad kurve kontrolleres elektrode- og kabelforbindelser, så et teknisk problem ikke forveksles med asystoli. Undgå ekstra pauser i HLR.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support (2025) · defibrillering, lægemidler og arytmier",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_001",
@@ -8808,8 +9048,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvad er anbefalet kompressionsdybde og kompressionsfrekvens hos voksne?",
-    "answer": "Hos voksne anbefaler aktuelle genoplivningsretningslinjer typisk 100–120 kompressioner/min og 5–6 cm dybde med fuld recoil og minimale pauser; praktisk anvendelse følger gældende algoritme.",
+    "question": "Hvilken dybde og frekvens anbefales ved brystkompressioner hos voksne?",
+    "answer": "Hos voksne anbefales 100–120 kompressioner i minuttet og en dybde på 5–6 cm. Lad brystkassen hæve sig helt mellem trykkene, og minimér pauserne.",
     "difficulty": "medium",
     "tags": [
       "HLR",
@@ -8819,27 +9059,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Kompressionen driver blod frem, og når trykket slippes helt, kan brystkassen udvide sig, så hjertet fyldes igen. Vedvarende vægt på brystkassen mellem trykkene hæmmer denne fyldning.",
+    "prehospitalRelevance": "Brug feedback fra træningsdukken til at kontrollere dybde, frekvens og aflastning hver for sig. Et korrekt tempo kan skjule for overfladiske kompressioner.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Basal genoplivning af voksne (2025) · figur 7, HLR trin for trin",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/10/ERC-BLS-Guideline-2025-final-2.pdf#page=12",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult basic life support (2025) · erkendelse, kompressioner og hjertestarter",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_006",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvorfor er tidlig defibrillering vigtig ved VF/VT?",
-    "answer": "Ved stødbar rytme falder sandsynligheden for succes med tiden, men faste procenttal varierer med HLR, vidner, rytme og system. Pointen er hurtig defibrillering uden unødige pauser.",
+    "question": "Hvorfor er tidlig defibrillering vigtig ved VF eller pulsløs VT?",
+    "answer": "Tidlig defibrillering øger chancen for at afbryde en stødbar rytme. HLR frem til stødet og korte pauser er afgørende. Der findes ikke ét fast procenttab pr. minut for alle forløb.",
     "difficulty": "medium",
     "tags": [
       "defibrillering",
@@ -8850,19 +9096,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved ventrikelflimren og pulsløs ventrikulær takykardi får hjertemusklen meget lidt ilt. Jo længere rytmen består uden effektivt kredsløb, desto vanskeligere bliver det at genoprette en pumpefunktion med stød.",
+    "prehospitalRelevance": "Træn arbejdsdelingen, så én fortsætter HLR, mens en anden gør hjertestarteren klar. Hold pauser til nødvendig analyse og sikker afgivelse af stød.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Adult basic life support (2025) · erkendelse, kompressioner og hjertestarter",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_007",
@@ -8901,7 +9153,7 @@
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
     "question": "Hvorfor må man ikke defibrillere PEA eller asystoli?",
-    "answer": "PEA og asystoli behandles ikke med defibrillering, fordi der ikke er en stødbar ventrikulær rytme. HLR, lægemidler efter algoritmen og hurtig behandling af reversible årsager prioriteres.",
+    "answer": "Hverken PEA eller asystoli har en stødbar ventrikulær rytme. Fortsæt HLR, følg algoritmen for ikke-stødbare rytmer, og søg reversible årsager.",
     "difficulty": "medium",
     "tags": [
       "PEA",
@@ -8911,27 +9163,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved PEA ses elektrisk aktivitet uden mærkbart kredsløb. En årsag kan være svært blodtab, hvor hjertet mangler fyldning. Et stød kan hverken erstatte blodtabet eller afhjælpe asystoli.",
+    "prehospitalRelevance": "Brug forløbet før kollapset og fund under HLR til at prioritere mulige årsager. Fx peger nyligt traume mod blødning eller trykpneumothorax.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances (2025) · hjertestop ved hypotermi og graviditet",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_009",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvad står H’s og T’s for i forbindelse med hjertestop?",
-    "answer": "Hypoxi, Hypovolæmi, Hypo/Hyperkaliæmi og andre metaboliske forstyrrelser, Hypotermi, Tamponade, Trykpneumothorax, Tromboemboli, Toksiner.",
+    "question": "Hvilke reversible årsager dækker de fire H’er og fire T’er ved hjertestop hos voksne?",
+    "answer": "De fire H’er er hypoksi, hypovolæmi, hypo- eller hyperkaliæmi og andre metaboliske forstyrrelser samt hypo- eller hypertermi. De fire T’er er trombose i krans- eller lungekredsløbet, trykpneumothorax, tamponade og toksiner.",
     "difficulty": "hard",
     "tags": [
       "reversible årsager",
@@ -8941,27 +9199,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Huskereglen samler årsager, som kan kræve anden behandling ud over HLR. Fx kan både trykpneumothorax og hjertetamponade hindre hjertets fyldning, mens hypoksi svækker hjertemusklen gennem iltmangel.",
+    "prehospitalRelevance": "Knyt hvert punkt til tilgængelige oplysninger fra hændelsen. Ved mulig forgiftning kan emballage, vidneudsagn og tidspunkt være nyttige for teamet.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Special circumstances (2025) · hjertestop ved hypotermi og graviditet",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_010",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvornår gives adrenalin ved ikke-shockbar rytme ifølge ERC-retningslinjer?",
-    "answer": "Ved ikke-stødbar rytme gives adrenalin så tidligt som muligt og gentages efter den aktuelle genoplivningsalgoritme. Dosis og interval skal afstemmes mod gældende ERC/dansk instruks.",
+    "question": "Hvornår anbefaler ERC adrenalin ved ikke-stødbar rytme hos voksne med hjertestop?",
+    "answer": "Ved hjertestop med ikke-stødbar rytme hos voksne anbefales adrenalin så tidligt som muligt. Administration og gentagelse følger genoplivningsalgoritmen, den lokale instruks og behandlerens kompetence.",
     "difficulty": "medium",
     "tags": [
       "adrenalin",
@@ -8971,19 +9235,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved ikke-stødbar rytme er der ingen defibrillering at prioritere først. Adrenalin kan via karkontraktion øge trykket, der driver blod gennem kranspulsårerne under HLR.",
+    "prehospitalRelevance": "Meld rytmekategori og registrér tidspunktet for hver indgift. Undgå at forsinke kompressionerne, mens teamet gør medicin klar.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support (2025) · defibrillering, lægemidler og arytmier",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_011",
@@ -9049,8 +9319,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvordan vurderes respiration hos en bevidstløs person i mulig hjertestop?",
-    "answer": "Åbn luftvejen og vurder i højst 10 sekunder, om vejrtrækningen er normal; gasping er ikke normal. Den konkrete lægmands- og professionelle algoritme følges.",
+    "question": "Hvordan vurderes vejrtrækningen hos en bevidstløs voksen ved muligt hjertestop?",
+    "answer": "Ved manglende reaktion alarmeres straks. Åbn luftvejen, og se, lyt og føl efter normal vejrtrækning i højst 10 sekunder. Gisp er unormale. Ved manglende normal vejrtrækning påbegyndes HLR.",
     "difficulty": "medium",
     "tags": [
       "respiration",
@@ -9060,19 +9330,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Enkelte langsomme eller støjende gisp kan forekomme tidligt ved hjertestop. De kan ligne forsøg på at trække vejret og forsinke HLR, hvis de opfattes som normal vejrtrækning.",
+    "prehospitalRelevance": "Beskriv for alarmcentralen, om personen reagerer, og om vejrtrækningen er regelmæssig og normal. Følg vejledningen fra 1-1-2.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Basal genoplivning af voksne (2025) · figur 7, HLR trin for trin",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2025/10/ERC-BLS-Guideline-2025-final-2.pdf#page=12",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult basic life support (2025) · erkendelse, kompressioner og hjertestarter",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_014",
@@ -9109,8 +9385,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvilke post-ROSC-tiltag er vigtige præhospitalt?",
-    "answer": "Stabilisér ventilation, iltning og kredsløb, tag 12-aflednings-EKG, behandl årsag og forebyg feber efter gældende post-ROSC-algoritme. Mål for saturation og blodtryk individualiseres.",
+    "question": "Hvad prioriteres efter genvundet spontant kredsløb hos voksne?",
+    "answer": "Støt luftvej, ventilation, iltning og kredsløb. Overvåg rytmen, tag 12-aflednings-EKG og søg årsagen. Følg gældende retningslinjer for temperaturkontrol og øvrige behandlingsmål, især ved fortsat bevidstløshed.",
     "difficulty": "hard",
     "tags": [
       "post-ROSC",
@@ -9120,19 +9396,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Selv efter genvundet spontant kredsløb (ROSC) kan svækket pumpefunktion eller utilstrækkelig ventilation forringe hjernens iltforsyning. Et 12-aflednings-EKG kan samtidig pege på en koronar årsag til stoppet.",
+    "prehospitalRelevance": "Meld tidspunkt for ROSC, eventuelle nye hjertestop og udviklingen i blodtryk, respiration, iltning og bevidsthed under transporten.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Adult post-resuscitation care (2025) · algoritme efter genoplivning",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/sites/default/files/2025-12/Adult%20post-resuscitation%20care%202025%20Nov%20V2.pdf",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Avanceret genoplivning af voksne (2025) · rytmer og reversible årsager",
+        "publisher": "Dansk Råd for Genoplivning",
+        "url": "https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf#page=2",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_016",
@@ -9169,8 +9451,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvordan påvirker hypotermi behandlingen af hjertestop?",
-    "answer": "Hypotermi ændrer defibrillering, lægemiddelinterval og varighed af genoplivning efter temperatur og algoritme. 'Fortsæt længere' er utilstrækkeligt som operationel regel.",
+    "question": "Hvordan påvirker utilsigtet hypotermi behandling ved hjertestop?",
+    "answer": "Ved svær utilsigtet hypotermi kan vurdering af livstegn, gentagne stød, medicin og valg af modtagested afvige fra standardforløbet. Følg den særlige hypotermialgoritme og regional instruks.",
     "difficulty": "hard",
     "tags": [
       "hypotermi"
@@ -9179,19 +9461,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Svær afkøling kan gøre puls og vejrtrækning vanskelige at erkende. Kropstemperaturen har også betydning for hjertets elektriske respons og kroppens omsætning af lægemidler.",
+    "prehospitalRelevance": "Afklar kuldeeksponering og tidsforløb. Meld målt kernetemperatur og målemetode, når de foreligger, og angiv tydeligt, hvis temperaturen er ukendt.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Special circumstances (2025) · hjertestop ved hypotermi og graviditet",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_018",
@@ -9199,7 +9481,7 @@
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
     "question": "Hvad er særlige overvejelser ved hjertestop hos gravide?",
-    "answer": "Reducer aortocaval kompression efter gældende metode, fortsæt høj-kvalitets-HLR og aktivér tidligt relevant team. Resuscitativ hysterotomi er en tidskritisk specialistprocedure, ikke blot 'perimortem sectio'.",
+    "answer": "Prioritér HLR af høj kvalitet og tidlig specialhjælp. Aflast aortokaval kompression ved fremskreden graviditet efter gældende algoritme. Resuscitativ hysterotomi er en tidskritisk specialistopgave.",
     "difficulty": "hard",
     "tags": [
       "graviditet",
@@ -9209,19 +9491,19 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Senere i graviditeten kan livmoderen i rygleje komprimere store kar og mindske det venøse tilbageløb. Aflastning kan forbedre fyldningen af hjertet under kompressionerne.",
+    "prehospitalRelevance": "Meld kendt graviditetsuge eller omtrentligt graviditetsstadium tidligt. Fordel opgaver, så HLR fortsætter, mens relevant specialhjælp aktiveres.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Special circumstances (2025) · hjertestop ved hypotermi og graviditet",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hs_019",
@@ -9258,8 +9540,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertestop",
-    "question": "Hvornår kan det være rimeligt at stoppe HLR præhospitalt?",
-    "answer": "Ophør kræver gældende lov, behandlingsinstruks, kompetence, årsag, forløb og lægelig beslutning, hvor påkrævet. Ingen generisk kombination af varighed og rytme kan stå alene.",
+    "question": "Hvad skal afklares, før et præhospitalt genoplivningsforsøg kan afsluttes uden genvundet kredsløb?",
+    "answer": "Følg danske regler om genoplivning, gældende instrukser og den konkrete lægelige beslutning, hvor den kræves. Ved tvivl fortsættes genoplivningsforsøget, mens beslutningsgrundlaget afklares.",
     "difficulty": "hard",
     "tags": [
       "ophør",
@@ -9269,19 +9551,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Et gyldigt fravalg af genoplivning og en lægelig vurdering af udsigtsløshed i den aktuelle situation er forskellige beslutningsgrundlag. Hjertestoppets varighed eller en bestemt rytme kan ikke erstatte den afklaring.",
+    "prehospitalRelevance": "Videregiv identitet, kendte beslutninger, forløb, rytmer og reversible årsager. Dokumentér, hvem der traf beslutningen, tidspunktet og grundlaget efter gældende instruks.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Vejledning nr. 9921 af 2024 om genoplivning og fravalg af genoplivningsforsøg",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://www.retsinformation.dk/eli/retsinfo/2024/9921",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Spørgsmål og svar om genoplivning · ansvar ved fravalg og ophør",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/sundhedsfaglig/ansvar-og-retningslinjer/sundhedsfaglig-vejledning/fravalg-af-genoplivning-og-livsforlaengende-behandling/spoergsmaal-og-svar-om-genoplivning",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjsv_001",
@@ -9525,8 +9813,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertesvigt",
-    "question": "Hvorfor bruges CPAP ved lungeødem?",
-    "answer": "Positivt luftvejstryk kan rekruttere alveoler, forbedre gasudveksling og reducere preload og venstre ventrikels afterload. Indikation og kontraindikation følger respirations- og CPAP-instruks.",
+    "question": "Hvordan påvirker CPAP kredsløbet ved kardiogent lungeødem?",
+    "answer": "CPAP kan forbedre iltningen og mindske venstre ventrikels belastning ved kardiogent lungeødem. Det kan samtidig reducere venøst tilbageløb. Indikation og kontraindikationer følger lokal instruks.",
     "difficulty": "hard",
     "tags": [
       "CPAP",
@@ -9536,27 +9824,33 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Det positive tryk i brystkassen kan mindske det tryk, venstre ventrikel skal udvikle for at tømme sig. Samtidig kan mindre blod vende tilbage til hjertet. Den samme behandling kan derfor aflaste venstre ventrikel og sænke blodtrykket.",
+    "prehospitalRelevance": "Sammenhold effekten på åndenød med blodtryk og perifer perfusion. Bedre vejrtrækning udelukker ikke samtidig kredsløbspåvirkning.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Bello m.fl. · Non-invasive ventilation in cardiogenic pulmonary edema (2018)",
+        "publisher": "Annals of Translational Medicine",
+        "url": "https://atm.amegroups.org/article/view/19394",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjsv_010",
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertesvigt",
-    "question": "Hvorfor skal man være forsigtig med nitroglycerin hos hjertesvigtpatienter?",
-    "answer": "Nitrat kan reducere preload og blodtryk og forværre perfusion ved hypotension eller visse shocktilstande. Det er ikke generelt farligt ved hjertesvigt; valg følger fysiologi og instruks.",
+    "question": "Hvorfor afhænger brug af nitroglycerin ved akut hjertesvigt af kredsløbet?",
+    "answer": "Nitrat kan sænke fyldningstryk og blodtryk. Effekten afhænger af kredsløbet og kan være skadelig ved hypotension eller shock. Behandlingsvalg følger lokal instruks.",
     "difficulty": "hard",
     "tags": [
       "nitro",
@@ -9566,19 +9860,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "Ved højt blodtryk og lungestase kan karudvidelse aflaste hjertet. Hvis blodtrykket allerede er lavt, kan samme karudvidelse sænke fyldningen og forringe blodforsyningen til organerne.",
+    "prehospitalRelevance": "Vurdér tegn på stase og dårlig perfusion hver for sig. Afklar medicin, interaktioner og blodtryksudvikling ved kontakt med behandlingsansvarlig.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "ESC 2023 · akut koronart syndrom, afsnit 4.2 om ilt, nitrater og analgesi",
+        "publisher": "European Society of Cardiology",
+        "url": "https://academic.oup.com/ehjacc/article/13/1/55/7280662",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjsv_011",
@@ -9819,8 +10119,8 @@
     "subject": "Sygdomslære",
     "topic": "Hjertesygdomme",
     "subtopic": "Hjertesygdomme::Hjertesvigt",
-    "question": "Hvordan behandles akut hjertesvigt præhospitalt?",
-    "answer": "ABCDE, passende lejring, målrettet ilt/ventilationsstøtte og eventuelt vasoaktiv behandling efter blodtryk og instruks. Rutinemæssig morfin eller en fast nitratgrænse er ikke en generel algoritme.",
+    "question": "Hvad prioriteres præhospitalt ved akut hjertesvigt?",
+    "answer": "Prioritér ABCDE, hensigtsmæssig lejring og målrettet ilt- eller ventilationsstøtte. Afklar stase og kredsløbspåvirkning før valg af yderligere behandling efter instruks. Morfin er ikke rutine.",
     "difficulty": "medium",
     "tags": [
       "behandling",
@@ -9830,19 +10130,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.sygdomslaere.hjertesygdomme.grundlag",
-    "rationale": "Sygdomsmekanismer og mønstre understøtter klinisk ræsonnering, men præhospitale fund er sjældent diagnostiske alene og flere tilstande kan sameksistere.",
-    "prehospitalRelevance": "ABCDE, debut, risikofaktorer, serielle fund og respons på målrettede tiltag bruges til at opdage tidskritisk sygdom og begrunde visitation.",
+    "rationale": "En svært forpustet patient med højt blodtryk og lungestase har andre behov end en patient med kold hud, lavt blodtryk og svækket pumpefunktion. Begge kan have akut hjertesvigt.",
+    "prehospitalRelevance": "Overlevér ændringer i respirationsarbejde, mætning, iltbehov og blodtryk sammen med mulige udløsere som brystsmerter eller ny arytmi.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for acute coronary syndromes",
+        "title": "ESC 2021 · akut hjertesvigt, afsnit 11.3 om ventilationsstøtte og lægemidler",
         "publisher": "European Society of Cardiology",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "url": "https://academic.oup.com/eurheartj/article/42/36/3599/6358045",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Akut iltbehandling af voksne medicinske patienter",
+        "publisher": "Dansk Lungemedicinsk Selskab",
+        "url": "https://lungemedicin.dk/iltbehandling-af-voksne-patienter-akut/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "hjsv_020",

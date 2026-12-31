@@ -13,6 +13,8 @@ class FakeAudio extends EventTarget {
   readyState = 0;
   paused = true;
   ended = false;
+  seeking = false;
+  emitPlaying = true;
   preload = "";
   autoMetadata = true;
   playCalls = 0;
@@ -68,7 +70,7 @@ class FakeAudio extends EventTarget {
     if (this.rejectPlay) return Promise.reject(this.rejectPlay);
     this.paused = false;
     this.ended = false;
-    this.emit("playing");
+    if (this.emitPlaying) this.emit("playing");
     return this.playPromise ?? Promise.resolve();
   }
   pause() {
@@ -388,6 +390,53 @@ test("a stalled download does not mislabel still-buffered playback as loading", 
   audio.clock(2.1, "playing");
   assert.equal(controller.getSnapshot().status, "playing");
   assert.equal(controller.getSnapshot().stage, "atria");
+  controller.dispose();
+});
+
+test("WebKit replay recovers from native clock movement without playing or a settled play promise", async () => {
+  const { controller, elements } = harness();
+  await controller.play();
+  const audio = elements[0];
+  audio.clock(8, "ended");
+  const delayed = deferred<void>();
+  audio.emitPlaying = false;
+  audio.playPromise = delayed.promise;
+  let completed = false;
+  const replay = controller.replay().then(() => { completed = true; });
+  audio.seeking = true;
+  audio.emit("seeking");
+  audio.clock(0.001);
+  assert.equal(controller.getSnapshot().status, "loading", "A seek alone is not playback");
+  audio.seeking = false;
+  audio.emit("seeked");
+  audio.emit("timeupdate");
+  await flush();
+  assert.equal(completed, false);
+  assert.equal(controller.getSnapshot().status, "loading");
+  audio.clock(0.36);
+  await flush();
+  assert.equal(completed, true, "The active play request no longer has a timeout");
+  await replay;
+  const restarted = controller.getSnapshot();
+  assert.equal(restarted.status, "playing");
+  assert.equal(restarted.stage, "overview");
+  assert.equal(restarted.currentTime, audio.currentTime);
+  assert.equal(elements.length, 1);
+  delayed.reject(new Error("Late rejection after proven playback"));
+  await flush();
+  assert.equal(controller.getSnapshot(), restarted);
+  audio.emit("waiting");
+  audio.emit("timeupdate");
+  assert.equal(controller.getSnapshot().status, "loading");
+  controller.seek(3.2);
+  audio.emit("timeupdate");
+  assert.equal(controller.getSnapshot().status, "loading", "Manual jumps cannot end a stall");
+  audio.clock(3.5);
+  assert.equal(controller.getSnapshot().status, "playing");
+  assert.equal(controller.getSnapshot().stage, "av");
+  controller.pause();
+  audio.clock(3.6);
+  assert.equal(controller.getSnapshot().status, "paused");
   controller.dispose();
 });
 

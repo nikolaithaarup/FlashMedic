@@ -99,6 +99,51 @@ async function updateStoredItem<T extends string | null>(
     };
   });
 }
+// Backup import is a single transaction over an explicit owner-specific
+// allowlist. A malformed record, changed account or full disk aborts it all.
+async function updateItems(
+  keys: readonly string[],
+  merge: (current: ReadonlyMap<string, string | null>) => ReadonlyMap<string, string>,
+) {
+  if (!keys.length) return;
+  if (new Set(keys).size !== keys.length) throw Error("Duplicate backup destination");
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    const current = new Map<string, string | null>();
+    let changed: ReadonlyMap<string, string> | undefined;
+    let cause: unknown;
+    for (const key of new Set(keys)) {
+      const request = store.get(key);
+      request.onsuccess = () => {
+        try {
+          current.set(key, typeof request.result === "string" ? request.result : window.localStorage.getItem(key));
+          if (current.size !== keys.length) return;
+          changed = merge(current);
+          for (const [name, value] of changed) {
+            if (!current.has(name) || typeof value !== "string") throw Error("Unexpected backup destination");
+            store.put(value, name);
+          }
+        } catch (error) {
+          cause = error;
+          transaction.abort();
+        }
+      };
+    }
+    transaction.oncomplete = () => {
+      database.close();
+      for (const key of changed?.keys() ?? []) {
+        try { window.localStorage.removeItem(key); } catch { /* IndexedDB is authoritative. */ }
+      }
+      resolve();
+    };
+    transaction.onerror = transaction.onabort = () => {
+      database.close();
+      reject(cause ?? transaction.error ?? new Error("Atomic backup restore failed."));
+    };
+  });
+}
 export const appStorage = {
   updateItem: (key: string, update: (current: string | null) => string) => updateStoredItem(key, update),
   async getItem(key: string): Promise<string | null> {
@@ -118,6 +163,7 @@ export const appStorage = {
   },
 
   setItems,
+  updateItems,
 
   async removeItem(key: string) {
     await runRequest("readwrite", (store) => store.delete(key));

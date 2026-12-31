@@ -135,10 +135,18 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.administration.grundlag",
     "explanation": "Valg af lægemiddel, injektionssted og indikation afhænger af produktinformation og gældende instruks.",
-    "rationale": "Administrationsvej og formulering er en del af både farmakokinetik og lægemiddelsikkerhed.",
-    "prehospitalRelevance": "Administrationsvejen påvirker indsættende virkning, eksponering og risiko og skal vurderes sammen med patientens tilstand og gældende instruks.",
+    "rationale": "Ved IM-indgift skal stoffet normalt passere fra muskelvævet til blodet. Ved IV-indgift er det allerede i blodbanen.",
+    "prehospitalRelevance": "Oplys administrationsvejen sammen med tidspunktet, så den næste behandler kan vurdere det forventede virkningsforløb.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Medication Routes of Administration",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK568677/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "administration_006",
@@ -216,10 +224,18 @@
     "kind": "applied",
     "learningObjectiveId": "lo.farmakologi.administration.grundlag",
     "explanation": "Peroral administration er ikke generelt uegnet præhospitalt; valget afhænger af patient, lægemiddel og instruks.",
-    "rationale": "Administrationsvej og formulering er en del af både farmakokinetik og lægemiddelsikkerhed.",
-    "prehospitalRelevance": "Administrationsvejen påvirker indsættende virkning, eksponering og risiko og skal vurderes sammen med patientens tilstand og gældende instruks.",
+    "rationale": "En patient med svækket synkefunktion kan få væske eller tabletter i luftvejene. Opkast gør desuden den optagne mængde usikker.",
+    "prehospitalRelevance": "Afklar, om patienten kan synke sikkert og har kunnet beholde eventuel tidligere medicin.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Medication Routes of Administration",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK568677/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "administration_010",
@@ -267,10 +283,18 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.administration.grundlag",
     "explanation": "Absorptionen kan være variabel, og anvendelsen afhænger af produkt og klinisk situation.",
-    "rationale": "Administrationsvej og formulering er en del af både farmakokinetik og lægemiddelsikkerhed.",
-    "prehospitalRelevance": "Administrationsvejen påvirker indsættende virkning, eksponering og risiko og skal vurderes sammen med patientens tilstand og gældende instruks.",
+    "rationale": "Indgiftssted og virkningssted kan være forskellige. Et stof, som optages gennem slimhinden, kan virke andre steder i kroppen.",
+    "prehospitalRelevance": "Spørg også til medicin givet som stikpille, så den indgår i det samlede overblik.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Medication Routes of Administration",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK568677/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "administration_012",
@@ -407,10 +431,25 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.administration.grundlag",
     "explanation": "Indikation, teknik og anvendelse er instruks- og kompetenceafhængig.",
-    "rationale": "Administrationsvej og formulering er en del af både farmakokinetik og lægemiddelsikkerhed.",
-    "prehospitalRelevance": "Administrationsvejen påvirker indsættende virkning, eksponering og risiko og skal vurderes sammen med patientens tilstand og gældende instruks.",
+    "rationale": "Knoglemarvens kar har forbindelse til venekredsløbet. Adgangen udnytter denne forbindelse, når rettidig intravenøs adgang er vanskelig.",
+    "prehospitalRelevance": "Forklar forskellen på IV og IO i en øvelse. Placering og håndtering kræver praktisk instruktion.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Major Trauma · Assessment and management of haemorrhage, vascular access",
+        "publisher": "NICE · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK368100/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Adult advanced life support guidelines 2025 · Vascular access",
+        "publisher": "Resuscitation Council UK",
+        "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines",
+        "accessedAt": "2026-12-30",
+        "note": "Afsnittet angår voksne med hjertestop. Det fastlægger ingen dansk kompetence."
+      }
+    ]
   },
   {
     "id": "administration_017",
@@ -486,17 +525,31 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.administration.grundlag",
-    "rationale": "Administrationsvej og formulering er en del af både farmakokinetik og lægemiddelsikkerhed.",
-    "prehospitalRelevance": "Administrationsvejen påvirker indsættende virkning, eksponering og risiko og skal vurderes sammen med patientens tilstand og gældende instruks.",
+    "rationale": "Volumen og hastighed er to forskellige oplysninger. Den samme væskemængde kan løbe ind over kort eller lang tid.",
+    "prehospitalRelevance": "Ved overlevering af en igangværende infusion er det relevant at skelne mellem planlagt volumen og det, der faktisk er løbet ind.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Definition of infusion",
+        "publisher": "National Cancer Institute",
+        "url": "https://www.cancer.gov/publications/dictionaries/cancer-terms/def/infusion",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Medication Routes of Administration",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK568677/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "administration_020",
     "subject": "Farmakologi",
     "topic": "Administration",
-    "question": "Hvilke grundprincipper skal kontrolleres før lægemiddeladministration?",
-    "answer": "Kontrollér mindst patient, lægemiddel, styrke, beregning, dosis, administrationsvej, tidspunkt, allergi, holdbarhed og relevant monitorering efter lokal procedure.",
+    "question": "Hvilke oplysninger sammenholder du før administration af et lægemiddel?",
+    "answer": "Sammenhold patient, ordination, præparat, styrke, dosis, administrationsvej og tidspunkt. Afklar relevante forhold som allergi og opfølgning efter lokal instruks.",
     "difficulty": "hard",
     "tags": [
       "IV",
@@ -507,10 +560,26 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.administration.grundlag",
     "explanation": "Den konkrete kontrolprocedure og eventuelle dobbeltkontrol følger arbejdsstedets instrukser.",
-    "rationale": "Administrationsvej og formulering er en del af både farmakokinetik og lægemiddelsikkerhed.",
-    "prehospitalRelevance": "Administrationsvejen påvirker indsættende virkning, eksponering og risiko og skal vurderes sammen med patientens tilstand og gældende instruks.",
+    "rationale": "En korrekt beregning kan stadig føre til en fejl, hvis den gælder et andet præparat eller en anden patient. Kontrollér ordination og mærkning hver for sig.",
+    "prehospitalRelevance": "Ved tvivl om identitet, styrke eller ordination skal uoverensstemmelsen afklares før indgift.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Administration af medicin",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/sundhedsfaglig/ansvar-og-retningslinjer/sundhedsfaglig-vejledning/haandtering-af-medicin/administration-af-medicin",
+        "accessedAt": "2026-12-30",
+        "note": "Generelle principper for sikkerhed og opfølgning. Kontrollér den gældende præhospitale instruks."
+      },
+      {
+        "title": "Korrekt håndtering af medicin, 4. udgave",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/Media/638869598619199687/Korrekt%20h%C3%A5ndtering%20af%20medicin%204.%20udgave.pdf",
+        "accessedAt": "2026-12-30",
+        "note": "Bruges til begreberne styrke, dosis og lægemiddelform. Vejledningen er målrettet plejeområdet."
+      }
+    ]
   },
   {
     "id": "bivirkning_001",
@@ -660,7 +729,7 @@
     "subject": "Farmakologi",
     "topic": "Bivirkninger",
     "question": "Hvilke fund kan give mistanke om opioidudløst respirationsdepression?",
-    "answer": "Faldende respirationsfrekvens og -dybde, tiltagende sløvhed og eventuelt miose; SpO₂ kan være sent eller misvisende, især ved ilttilskud.",
+    "answer": "Tiltagende sløvhed, langsom eller overfladisk respiration og eventuelt små pupiller.",
     "difficulty": "medium",
     "tags": [
       "opioid",
@@ -670,10 +739,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "SpO₂ beskriver iltmætning. Især ved ilttilskud kan en tilsyneladende god måling skjule et fald i ventilationen.",
+    "prehospitalRelevance": "Beskriv bevidsthed, respirationsdybde og frekvens over tid. Fravær af miose afkræfter ikke en opioidpåvirkning.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Opioid Toxicity",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK470415/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Monitoring for Opioid-Induced Respiratory Depression",
+        "publisher": "Anesthesia Patient Safety Foundation",
+        "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
+        "accessedAt": "2026-12-30",
+        "note": "Målebegrænsninger ved ilttilskud. Artiklen beskriver det postoperative miljø."
+      }
+    ]
   },
   {
     "id": "bivirkning_007",
@@ -690,10 +774,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "ACE medvirker til at nedbryde bradykinin. Ophobning af bradykinin kan øge følsomheden i luftvejene og bidrage til hoste.",
+    "prehospitalRelevance": "Afklar, hvornår hosten og behandlingen begyndte. Sammenfald i tid er et spor og udelukker ikke andre årsager.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Angiotensin-Converting Enzyme Inhibitors (ACEI)",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK431051/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "bivirkning_008",
@@ -710,17 +802,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "Langvarig repolarisering kan gøre ventriklerne elektrisk ustabile. Risikoen kan stige, hvis flere lægemidler forlænger QT samtidig.",
+    "prehospitalRelevance": "Afklar samtidig medicin ved synkope eller mistanke om rytmeforstyrrelse. QT-forlængelse og en aktuel takykardi er forskellige fund.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Torsade de Pointes",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK459388/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "bivirkning_009",
     "subject": "Farmakologi",
     "topic": "Bivirkninger",
     "question": "Hvilke uønskede virkninger ses ofte ved beta₂-agonister?",
-    "answer": "Tremor, palpitationer og takykardi kan forekomme; risikoen påvirkes blandt andet af dosis, administrationsvej og patientfaktorer.",
+    "answer": "Rysten, hjertebanken og takykardi kan forekomme. Risikoen påvirkes blandt andet af dosis og administrationsvej.",
     "difficulty": "easy",
     "tags": [
       "salbutamol",
@@ -730,10 +830,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "Selv ved inhalation kan stoffet optages i blodet og påvirke væv uden for bronkierne. Tremor kan skyldes stimulation i skeletmuskulatur.",
+    "prehospitalRelevance": "Spørg til antal inhalationer og tidsforløbet. Sammenhold hjertebanken med tegn på fortsat respirationsbesvær.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Beta2-Receptor Agonists and Antagonists",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK559069/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "bivirkning_010",
@@ -750,10 +858,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "Ved lavt cirkulerende volumen hjælper prostaglandiner med at holde den tilførende arteriole åben. Hvis effekten dæmpes, kan filtrationen falde.",
+    "prehospitalRelevance": "Spørg også til håndkøbsmedicin hos en patient med opkast, diarré eller andet væsketab.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "NSAIDs and Acute Kidney Injury",
+        "publisher": "Medsafe, New Zealand",
+        "url": "https://www.medsafe.govt.nz/profs/PUArticles/June2013NSAIDS.htm",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "bivirkning_011",
@@ -971,10 +1087,24 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "Nedsat opmærksomhed og usikker koordination kan optræde samtidig. Selv en mindre forringelse af balancen kan få betydning hos en i forvejen gangusikker patient.",
+    "prehospitalRelevance": "Afklar sædvanligt funktionsniveau, medicinændringer og andre mulige årsager til fald eller ny konfusion.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Midazolam · Adverse Effects",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK537321/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Risk and Protective Factors and Interventions · Health and Medical Factors",
+        "publisher": "National Academies Press · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK316194/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "bivirkning_020",
@@ -992,18 +1122,18 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.bivirkninger.grundlag",
     "explanation": "Tilstanden er en klinisk vurdering; enkeltfund er ikke diagnostiske alene.",
-    "rationale": "En observeret reaktion bør beskrives før mekanisme eller årsag konkluderes.",
-    "prehospitalRelevance": "Præcis observation og beskrivelse af mulige lægemiddelreaktioner understøtter sikker vurdering og overlevering.",
+    "rationale": "Sved og uro er uspecifikke fund. Klonus eller udtalt hyperrefleksi sammen med nylig serotonerg eksponering gør mistanken mere målrettet.",
+    "prehospitalRelevance": "Spørg til ny medicin, dosisændring og kombinationer. Videregiv tidsforløb, temperatur og de konkrete neuromuskulære fund.",
     "references": [
       {
-        "title": "Serotonin Syndrome",
-        "publisher": "NCBI Bookshelf (StatPearls)",
-        "url": "https://www.ncbi.nlm.nih.gov/books/NBK482377/",
-        "accessedAt": "2026-07-13"
+        "title": "Serotonergt syndrom · symptomer og diagnose",
+        "publisher": "Lægehåndbogen, sundhed.dk",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/psykiatri/tilstande-og-sygdomme/medikamentrelaterede/serotonergt-syndrom/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3
   },
   {
     "id": "farmakodynamik_001",
@@ -1326,8 +1456,8 @@
     "id": "farmakodynamik_012",
     "subject": "Farmakologi",
     "topic": "Farmakodynamik",
-    "question": "Hvilke hjerteeffekter forbindes med stimulering af beta₁-receptorer?",
-    "answer": "Øget hjertefrekvens, kontraktilitet og AV-ledning kan forekomme.",
+    "question": "Hvilke hjerteeffekter kan stimulation af β₁-receptorer give?",
+    "answer": "Pulsen og kontraktionskraften kan stige, og impulser kan ledes hurtigere gennem AV-knuden.",
     "difficulty": "medium",
     "tags": [
       "beta-1",
@@ -1337,16 +1467,24 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.farmakodynamik.grundlag",
-    "rationale": "Begrebet hjælper med at skelne receptorbinding, dosis-respons og klinisk effekt.",
-    "prehospitalRelevance": "Farmakodynamik forklarer forventet effekt, uønskede effekter og hvorfor responsen kan variere.",
+    "rationale": "Frekvens, kraft og ledningshastighed beskriver forskellige egenskaber. De forbindes henholdsvis med sinusknuden, arbejdsmuskulaturen og AV-knuden.",
+    "prehospitalRelevance": "En hurtigere rytme siger ikke i sig selv, hvor kraftigt ventriklerne trækker sig sammen.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Beta 1 Receptors",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/sites/books/NBK532904/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "farmakodynamik_013",
     "subject": "Farmakologi",
     "topic": "Farmakodynamik",
-    "question": "Hvad er den centrale effekt af beta₂-receptoraktivering i bronkierne?",
+    "question": "Hvad er den vigtigste virkning af β₂-receptorstimulation i bronkierne?",
     "answer": "Afslapning af glat muskulatur og dermed bronkodilatation.",
     "difficulty": "easy",
     "tags": [
@@ -1357,10 +1495,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.farmakodynamik.grundlag",
-    "rationale": "Begrebet hjælper med at skelne receptorbinding, dosis-respons og klinisk effekt.",
-    "prehospitalRelevance": "Farmakodynamik forklarer forventet effekt, uønskede effekter og hvorfor responsen kan variere.",
+    "rationale": "Når den glatte muskulatur afslappes, øges bronkiernes indre diameter. Det mindsker den del af luftvejsmodstanden, der skyldes bronkospasme.",
+    "prehospitalRelevance": "Sammenhold ændringer i respirationsarbejde, talefunktion og luftskifte. Bronkodilatation fjerner ikke nødvendigvis andre årsager til åndenød.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Beta2-Receptor Agonists and Antagonists",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK559069/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "farmakodynamik_014",
@@ -1377,10 +1523,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.farmakodynamik.grundlag",
-    "rationale": "Begrebet hjælper med at skelne receptorbinding, dosis-respons og klinisk effekt.",
-    "prehospitalRelevance": "Farmakodynamik forklarer forventet effekt, uønskede effekter og hvorfor responsen kan variere.",
+    "rationale": "ACE har to relevante funktioner her. Enzymet danner angiotensin II fra angiotensin I og medvirker til at nedbryde bradykinin.",
+    "prehospitalRelevance": "Den første mekanisme kan bidrage til et lavere blodtryk. Den anden kan være med til at forklare tør hoste.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Angiotensin-Converting Enzyme Inhibitors (ACEI)",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK431051/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "farmakodynamik_015",
@@ -1539,10 +1693,24 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.farmakodynamik.grundlag",
     "explanation": "Klinisk anvendelse, dosis og administrationsvej følger gældende instruks.",
-    "rationale": "Begrebet hjælper med at skelne receptorbinding, dosis-respons og klinisk effekt.",
-    "prehospitalRelevance": "Farmakodynamik forklarer forventet effekt, uønskede effekter og hvorfor responsen kan variere.",
+    "rationale": "Naloxon konkurrerer om de samme bindingssteder uden at fremkalde agonistens virkning. Det modvirker receptorpåvirkningen, mens opioidet stadig kan findes i kroppen.",
+    "prehospitalRelevance": "Ved ny sløvhed efter en kort bedring er det relevant, at opioidet kan virke længere end naloxon.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Opioid Antagonists",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/NBK537079/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Fentanyl · Produktresumé, afsnit 4.4 og 4.9",
+        "publisher": "electronic medicines compendium, Storbritannien",
+        "url": "https://www.medicines.org.uk/emc/product/3387/smpc",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "farmakokinetik_001",
@@ -1963,17 +2131,25 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.farmakokinetik.grundlag",
-    "rationale": "ADME-begreberne forbinder administrationsvej og patientfaktorer med lægemiddeleksponering.",
-    "prehospitalRelevance": "Farmakokinetik forklarer variation i indsættende virkning, varighed, ophobning og eksponering.",
+    "rationale": "Hvis leveren omsætter mindre stof pr. tidsenhed, kan eksponeringen stige. Ændret proteinbinding kan samtidig påvirke forholdet mellem fri og samlet koncentration.",
+    "prehospitalRelevance": "Notér kendt leversygdom sammen med præparat og tidsforløb. Sygdommens betydning må vurderes for det konkrete stof.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Effects of Liver Disease on Drug Metabolism",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/drugs-and-the-liver/effects-of-liver-disease-on-drug-metabolism",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "farmakokinetik_016",
     "subject": "Farmakologi",
     "topic": "Farmakokinetik",
     "question": "Hvordan kan nedsat nyrefunktion påvirke lægemiddelelimination?",
-    "answer": "Renal clearance kan falde, så stof eller aktive metabolitter ophobes; konkret dosisjustering er lægemiddelspecifik.",
+    "answer": "Renal clearance kan falde, så lægemidlet eller aktive metabolitter ophobes. Betydningen afhænger af stoffets udskillelsesvej.",
     "difficulty": "medium",
     "tags": [
       "nyresvigt",
@@ -1983,10 +2159,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.farmakokinetik.grundlag",
-    "rationale": "ADME-begreberne forbinder administrationsvej og patientfaktorer med lægemiddeleksponering.",
-    "prehospitalRelevance": "Farmakokinetik forklarer variation i indsættende virkning, varighed, ophobning og eksponering.",
+    "rationale": "Når mindre stof udskilles mellem to doser, kan en større rest være tilbage ved næste indgift. Det gælder især stoffer, der udskilles gennem nyrerne.",
+    "prehospitalRelevance": "Ved ny sløvhed kan en tidligere veltolereret behandling være relevant, hvis nyrefunktionen er forværret.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Drug Excretion",
+        "publisher": "MSD Manual Professional",
+        "url": "https://www.msdmanuals.com/professional/clinical-pharmacology/pharmacokinetics/drug-excretion",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "farmakokinetik_017",
@@ -2370,8 +2554,8 @@
     "id": "lægemiddelregning_010",
     "subject": "Farmakologi",
     "topic": "Lægemiddelregning",
-    "question": "Hvilken koncentration svarer forholdet 1:1.000 til?",
-    "answer": "1 g i 1.000 ml, svarende til 1 mg/ml.",
+    "question": "I en regneøvelse betyder 1:1.000 ét gram i 1.000 ml færdig opløsning. Hvad er styrken i mg/ml?",
+    "answer": "1 mg/ml.",
     "difficulty": "hard",
     "tags": [
       "koncentration",
@@ -2382,10 +2566,19 @@
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.l-gemiddelregning.grundlag",
     "explanation": "Forholdsangivelser er fejludsatte; anvend den entydige enhed på det konkrete produkt og følg lokal instruks.",
-    "rationale": "Regneøvelserne viser matematikken og er ikke behandlingsanvisninger.",
-    "prehospitalRelevance": "Enhedskontrol og rimelighedstjek reducerer risikoen for regne- og administrationsfejl.",
+    "rationale": "1 g er 1.000 mg. Fordelt på 1.000 ml bliver det 1 mg/ml. Resultatet er en styrke og siger intet om den ordinerede mængde.",
+    "prehospitalRelevance": "Læs produktets enhed direkte. Forveksling af mg og ml kan give en fejl, selv når en omregning er regnet korrekt.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Adrenaline Injection BP 1/1000 (1mg/1ml) · afsnit 2",
+        "publisher": "electronic medicines compendium, Storbritannien",
+        "url": "https://www.medicines.org.uk/emc/medicine/22030",
+        "accessedAt": "2026-12-30",
+        "note": "Bruges udelukkende til at illustrere massen pr. volumen."
+      }
+    ]
   },
   {
     "id": "lægemiddelregning_011",
@@ -2419,8 +2612,8 @@
     "id": "lægemiddelregning_012",
     "subject": "Farmakologi",
     "topic": "Lægemiddelregning",
-    "question": "Hvilke oplysninger skal indgå i et sikkert kontroltjek før lægemiddeladministration?",
-    "answer": "Blandt andet patient, aktivt stof og produkt, styrke, beregning, dosis, vej, tidspunkt, allergi, holdbarhed og plan for observation efter lokal procedure.",
+    "question": "Hvad skal en dosisberegning for en opløsning kontrolleres mod før indgift?",
+    "answer": "Sammenhold ordinationen for den konkrete patient med produkt, styrke, enheder, dosis, beregnet volumen, administrationsvej og tidspunkt.",
     "difficulty": "medium",
     "tags": [
       "sikkerhed"
@@ -2429,10 +2622,26 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.l-gemiddelregning.grundlag",
-    "rationale": "Regneøvelserne viser matematikken og er ikke behandlingsanvisninger.",
-    "prehospitalRelevance": "Enhedskontrol og rimelighedstjek reducerer risikoen for regne- og administrationsfejl.",
+    "rationale": "Sæt enheder på hvert tal i beregningen. For en væske med styrke i mg/ml skal en dosis i mg divideres med styrken for at få ml.",
+    "prehospitalRelevance": "Sammenhold det beregnede volumen med det faktiske produkt, og få uoverensstemmelser afklaret før administration.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Korrekt håndtering af medicin, 4. udgave",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/Media/638869598619199687/Korrekt%20h%C3%A5ndtering%20af%20medicin%204.%20udgave.pdf",
+        "accessedAt": "2026-12-30",
+        "note": "Bruges til begreberne styrke, dosis og lægemiddelform. Vejledningen er målrettet plejeområdet."
+      },
+      {
+        "title": "Administration af medicin",
+        "publisher": "Styrelsen for Patientsikkerhed",
+        "url": "https://stps.dk/sundhedsfaglig/ansvar-og-retningslinjer/sundhedsfaglig-vejledning/haandtering-af-medicin/administration-af-medicin",
+        "accessedAt": "2026-12-30",
+        "note": "Generelle principper for sikkerhed og opfølgning. Kontrollér den gældende præhospitale instruks."
+      }
+    ]
   },
   {
     "id": "lægemiddelregning_013",
@@ -2561,16 +2770,24 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.l-gemiddelregning.grundlag",
-    "rationale": "Regneøvelserne viser matematikken og er ikke behandlingsanvisninger.",
-    "prehospitalRelevance": "Enhedskontrol og rimelighedstjek reducerer risikoen for regne- og administrationsfejl.",
+    "rationale": "En depottablet kan frigive stoffet for hurtigt, hvis den knuses. En enterotablet kan miste den beskyttelse, der skal bevare indholdet gennem mavesækken.",
+    "prehospitalRelevance": "Slå det konkrete præparat og den konkrete formulering op. To tabletter med samme aktive stof kan have forskellige egenskaber.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Checking if tablets can be crushed or capsules opened",
+        "publisher": "NHS Specialist Pharmacy Service",
+        "url": "https://sps.nhs.uk/articles/checking-if-tablets-can-be-crushed-or-capsules-opened/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "lægemiddelregning_018",
     "subject": "Farmakologi",
     "topic": "Lægemiddelregning",
-    "question": "Hvorfor kan samme mængde ikke uden videre flyttes fra IM til IV?",
+    "question": "Hvorfor kan man ikke uden videre anvende samme dosis IM og IV?",
     "answer": "Administrationsvejen kan ændre biotilgængelighed, koncentrationsforløb og risiko. Dosis og vej skal derfor verificeres for det konkrete produkt.",
     "difficulty": "medium",
     "tags": [
@@ -2581,10 +2798,18 @@
     "schemaVersion": 2,
     "kind": "recall",
     "learningObjectiveId": "lo.farmakologi.l-gemiddelregning.grundlag",
-    "rationale": "Regneøvelserne viser matematikken og er ikke behandlingsanvisninger.",
-    "prehospitalRelevance": "Enhedskontrol og rimelighedstjek reducerer risikoen for regne- og administrationsfejl.",
+    "rationale": "Et IV-præparat når blodbanen direkte. Efter IM-indgift skal det aktive stof først optages fra muskelvævet, så koncentrationen over tid kan se anderledes ud.",
+    "prehospitalRelevance": "En ordination med uklar administrationsvej skal afklares. En korrekt beregning i mg er ikke tilstrækkelig til at vælge vej.",
     "reviewStatus": "draft",
-    "contentRevision": 2
+    "contentRevision": 3,
+    "references": [
+      {
+        "title": "Medication Routes of Administration",
+        "publisher": "StatPearls · NCBI Bookshelf",
+        "url": "https://ncbi.nlm.nih.gov/books/NBK568677/",
+        "accessedAt": "2026-12-30"
+      }
+    ]
   },
   {
     "id": "lægemiddelregning_019",

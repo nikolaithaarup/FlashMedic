@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useWindowDimensions } from "react-native";
 import { mediaBase } from "./batchPreview";
+import { listenForLessonHide } from "./lessonInterruption";
 import type { LessonOpeningProps } from "./LessonOpening.types";
 
 const { createPortal } = require("react-dom") as {
@@ -23,6 +24,11 @@ export function LessonOpening({ readClock, onCovered, onDone }: LessonOpeningPro
       if (!covered) callbacks.current.onCovered();
       callbacks.current.onDone();
     };
+    // If playback is interrupted, expose the manual controls immediately.
+    // The muted overlay otherwise covers them until a paused clock advances.
+    const videoElement = clip.current;
+    const unlisten = listenForLessonHide(complete);
+    if (document.hidden) complete();
     const timeout = setTimeout(complete, 8000);
     function tick() {
       if (done) return;
@@ -48,7 +54,7 @@ export function LessonOpening({ readClock, onCovered, onDone }: LessonOpeningPro
       else frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
-    return () => { done = true; clearTimeout(timeout); cancelAnimationFrame(frame); };
+    return () => { done = true; unlisten(); videoElement?.pause(); clearTimeout(timeout); cancelAnimationFrame(frame); };
   }, []);
 
   if (typeof document === "undefined") return null;

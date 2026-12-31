@@ -30,12 +30,13 @@ export async function assertClinicalPharmacologyBrowser(browser, origin) {
       assert.equal(await explanation.count(), 0, "Explanations must not reveal answers early");
       await button("Vis svar").click();
       await page.getByText(card.answer, { exact: true }).waitFor();
+      assert.notEqual(card.reviewStatus, "reviewed");
+      await page.getByText("Under faglig gennemgang · kun til øvelse", { exact:true }).waitFor();
       await explanation.click();
       const dialog = page.getByTestId("flashcard-explanation-dialog");
       await dialog.getByText(card.rationale, { exact: true }).waitFor();
       await dialog.getByText(card.prehospitalRelevance, { exact: true }).waitFor();
       assert.equal(await dialog.getByRole("link").count(), card.references.length);
-      await dialog.getByText("Indhold under faglig gennemgang.", { exact: true }).waitFor();
       const box = await dialog.boundingBox();
       assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, "Dialog fits the viewport");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "No horizontal page overflow");

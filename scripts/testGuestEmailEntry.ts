@@ -19,12 +19,12 @@ assert.match(app, /profileIsAnonymous=\{auth\.currentUser\?\.isAnonymous \?\? !!
 assert.match(profile, /const isAnonymous = auth\.currentUser\?\.isAnonymous \?\? profile\?\.isAnonymous \?\? true;/);
 assert.doesNotMatch(profile, /nickname: name,\s*isAnonymous: false/);
 
-// One tap must expose the real existing email challenge form before long stats.
-const header = profile.indexOf('title="Min læring"');
+// One tap must expose the real existing email challenge form before backup controls.
+const header = profile.indexOf('title="Indstillinger"');
 const login = profile.indexOf('>Log ind med e-mail</Text>');
 const form = profile.indexOf('<SynapseEmailLogin');
-const stats = profile.indexOf('>OVERBLIK</Text>');
-assert(header >= 0 && login > header && form > login && stats > form);
+const backup = profile.indexOf('testID="flash-settings-data"');
+assert(header >= 0 && login > header && form > login && backup > form);
 assert.equal(profile.match(/<SynapseEmailLogin\b/g)?.length, 1);
 
 // No authentication side effects, redirects, or logout are introduced by the CTA.

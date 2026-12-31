@@ -18,6 +18,14 @@ function isUncacheableAudioPath(pathname) {
     /(?:^|\/)private-narration(?:\/|$)/i.test(decodedPath);
 }
 
+// Block the old direct recording URLs before any cache lookup, even if a stale
+// cache or same-origin path still exists. Separately licensed subdirectories remain.
+function isHeldEkgAssetPath(pathname) {
+  let decoded = pathname;
+  try { decoded = decodeURIComponent(decoded); } catch { /* use raw path */ }
+  return /(?:^|\/)ekg\/[^/]+\.(?:jpg|jpeg|png|gif|webp|svg|avif)$/i.test(decoded);
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PRECACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)));
 });
@@ -109,6 +117,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (isUncacheableAudioPath(url.pathname)) return;
   if (url.origin !== self.location.origin) return;
+  if (isHeldEkgAssetPath(url.pathname)) {
+    event.respondWith(new Response("ECG example withheld", { status: 410, headers: { "Cache-Control": "no-store" } }));
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(networkFirstNavigation(request, event));
     return;

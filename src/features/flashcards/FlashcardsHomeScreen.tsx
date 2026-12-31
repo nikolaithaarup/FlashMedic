@@ -36,6 +36,7 @@ type FlashcardsHomeScreenProps = {
   disableAllSubjectsQuiz: boolean;
   onBack: () => void;
   onStartQuiz: () => void;
+  onStartExam: () => void;
   pendingMistakeCount: number;
   weakestTopics: TopicStats[];
   onStartMistakeReview: () => void;
@@ -84,6 +85,7 @@ export default function FlashcardsHomeScreen({
   disableAllSubjectsQuiz,
   onBack,
   onStartQuiz,
+  onStartExam,
   pendingMistakeCount,
   weakestTopics,
   onStartMistakeReview,
@@ -112,6 +114,7 @@ export default function FlashcardsHomeScreen({
     {id:"mistakes",title:"Forkerte svar",description:pendingMistakeCount===0?"Ingen kort venter på repetition.":pendingMistakeCount+" kort venter på repetition.",disabled:pendingMistakeCount===0||loadingCards,onPress:onStartMistakeReview},
     {id:"weak",title:"Svage emner",description:weakestTopics.length===0?"Ikke nok data endnu.":weakestTopics.length+" svage emner er klar.",disabled:weakestTopics.length===0||loadingCards,onPress:onStartWeakTopics},
     {id:"choose",title:"Vælg selv",onPress:()=>setSetupView(selectedSubject?"topics":"subjects")},
+    {id:"exam",title:"Mundtlig prøve",description:"Selvvurdering · op til 20 gennemgåede kort",disabled:loadingCards || disableAllSubjectsQuiz,onPress:onStartExam},
   ];
 
   return (
@@ -126,7 +129,7 @@ export default function FlashcardsHomeScreen({
       {desktop ? <View style={styles.landingColumns}>
         <View style={styles.landingColumn}>
           <SectionHeader compact label="START TRÆNING" />
-          <MenuGroup items={[modes[0], modes[3]]} />
+          <MenuGroup items={[modes[0], modes[3], modes[4]]} />
         </View>
         <View style={styles.landingColumn}>
           <SectionHeader compact label="REPETITION" />

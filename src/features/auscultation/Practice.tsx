@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import React, { useRef, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { Chip, PrimaryButton, Screen, SelectableChoice, SetupDialog, ToolPageHeader } from "../../ui/primitives";
@@ -27,6 +28,7 @@ function Task({ trial, index, total, onBack, onNext, record, notice, level }: Pi
   const [heard, setHeard] = useState(false);
   const [answer, setAnswer] = useState<Finding>();
   const [submitted, setSubmitted] = useState(false);
+  useExerciseExit(!submitted && Boolean(answer));
   const [hint, setHint] = useState(false);
   const player = useSound();
   const locked = useRef(false);

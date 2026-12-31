@@ -64,9 +64,11 @@ function mergeBaselineMistake(
   };
 }
 
-export function foldProgressEvents(events: readonly ProgressEvent[]): SyncedProgress {
-  let stats: StatsMap = {};
-  let mistakes: MistakeReviewItem[] = [];
+export function foldProgressEvents(
+  events: readonly ProgressEvent[],
+  initial: SyncedProgress = { stats: {}, mistakes: [] },
+): SyncedProgress {
+  let { stats, mistakes } = initial;
   const sorted = [...new Map(events.map((event) => [event.eventId, event])).values()].sort((left, right) =>
     left.occurredAt.localeCompare(right.occurredAt) || left.eventId.localeCompare(right.eventId),
   );
@@ -78,13 +80,14 @@ export function foldProgressEvents(events: readonly ProgressEvent[]): SyncedProg
     }
     if (!event.cardId) continue;
     if (event.type === "baseline") {
-      const current = stats[event.cardId] ?? { seen: 0, correct: 0, incorrect: 0, lastSeen: null };
-      stats[event.cardId] = {
+      const current = Object.hasOwn(stats, event.cardId)
+        ? stats[event.cardId] : { seen: 0, correct: 0, incorrect: 0, lastSeen: null };
+      stats = { ...stats, [event.cardId]: {
         seen: current.seen + (event.seen ?? 0),
         correct: current.correct + (event.correct ?? 0),
         incorrect: current.incorrect + (event.incorrect ?? 0),
         lastSeen: [current.lastSeen, event.lastSeen].filter(Boolean).sort().at(-1) ?? null,
-      };
+      } };
       const mergedMistake = mergeBaselineMistake(
         mistakes.find((item) => item.cardId === event.cardId),
         event,

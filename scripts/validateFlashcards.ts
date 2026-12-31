@@ -162,7 +162,7 @@ async function main() {
   require.extensions[".png"] = imageStub;
 
   const flashcardsModule = await import("../src/data/flashcards");
-  const imageModule = await import("../src/data/ekg/imageLookup");
+  const imageModule = await import("../src/data/ekg/legacyRecordings");
   const localCards: LocatedCard[] = Object.entries(flashcardsModule.allDecks)
     .flatMap(([deckId, deck]) =>
       (deck ?? []).map((card, index) => ({
@@ -171,7 +171,7 @@ async function main() {
       })),
     );
   const backendCards = loadBackendCards();
-  const mediaKeys = new Set(Object.keys(imageModule.ekgImageLookup));
+  const mediaKeys = new Set(Object.keys(imageModule.legacyEkgRecordingPaths));
 
   const localDuplicates = findLocalSourceDuplicateIds();
   const backendDuplicates = findDuplicateIds(backendCards);

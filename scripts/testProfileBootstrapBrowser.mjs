@@ -150,6 +150,17 @@ export async function assertProfileBootstrapBrowser(browser, origin, engine = "c
         assert.ok(timing.completedAt < timing.releasedAt && timing.releasedAt - timing.requestedAt < 2300,
           fixture.name + ": delay exercises the catch race, not the unchanged 2500 ms fallback");
 
+        if (fixture.profile && !fixture.profile.isAnonymous) {
+          // A cached nickname without a restored Firebase session must never
+          // open this person's course, reveal settings or record new views.
+          await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).waitFor();
+          await page.waitForURL(/#\/welcome$/);
+          assert.equal(await page.getByTestId("learning-step").count(), 0);
+          assert.equal(await page.getByTestId("flash-settings").count(), 0);
+          assert.ok(!(await page.locator("body").innerText()).includes(fixture.profile.nickname));
+          assert.deepEqual(await snapshot(), { [profileKey]: JSON.stringify(fixture.profile), ...seededProgress });
+          continue;
+        }
         if (!fixture.profile) {
           await page.getByRole("button", { name: "Fortsæt som gæst", exact: true }).waitFor({ state: "visible" });
           assert.equal(new URL(page.url()).hash, "#/welcome", "An empty profile still requires an explicit guest/account choice");
@@ -211,7 +222,7 @@ export async function assertProfileBootstrapBrowser(browser, origin, engine = "c
     }
   }
   assert.deepEqual(report.errors, [], "No profile-bootstrap runtime errors");
-  console.log(`Profile bootstrap ${engine}: delayed local profile after anonymous-network failure, guest and two synthetic cached accounts on open/reload, owner preservation and explicit first-use choice passed (${report.cases.length} states).`);
+  console.log(`Profile bootstrap ${engine}: delayed local profile after anonymous-network failure, guest recovery and two cached accounts gated on open/reload, owner preservation and explicit first-use choice passed (${report.cases.length} states).`);
 }
 
 async function standalone() {

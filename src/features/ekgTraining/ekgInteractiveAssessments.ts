@@ -21,6 +21,8 @@ export type EkgStepAssessment = {
 };
 
 export type EkgInteractiveAssessment = {
+  // A reviewed flashcard alone cannot certify these seven separate answers.
+  reviewed?: true;
   cardId: string;
   imageKey?: string;
   title: string;
@@ -134,7 +136,7 @@ export const ekgStepOptions: Record<EkgAssessmentStep, EkgStepOption[]> = {
 };
 
 const sourceNote =
-  "Lokal EKG-4C metadata baseret på eksisterende billedkorttitel og konservativ rytmefortolkning.";
+  "Foreløbigt forslag baseret på billedkortets titel. Gennemgå kurven og målingerne med din underviser.";
 
 function step(
   stepName: EkgAssessmentStep,
@@ -524,13 +526,13 @@ function makeAtrialFibrillationWithLbbbAssessment(): EkgInteractiveAssessment {
     imageKey: "ekg_img_lbbb_af",
     title: "Atrieflimren med LBBB",
     rhythmName: "Atrieflimren med venstresidigt grenblok (LBBB)",
-    sourceNote,
+    sourceNote: "Ed Burns og Robert Buttner, litfl.com, Left Bundle Branch Block, eksempel 2 (2021), CC BY-NC-SA 4.0. Se også Lægehåndbogen, Atrieflimren og -flagren.",
     steps: {
       rate: step("rate", "uncertain", "Ventrikelfrekvensen ved atrieflimren skal tælles på den konkrete optagelse."),
       regularity: step("regularity", "irregularly-irregular", "Atrieflimren giver typisk uregelmæssigt uregelmæssige RR-intervaller."),
       pWaves: step("pWaves", "none-clear", "Ved atrieflimren ses der ikke sikre, ensartede P-takker før hvert QRS."),
       prInterval: step("prInterval", "not-assessable", "PR-intervallet kan ikke vurderes sikkert uden organiserede P-takker."),
-      qrsWidth: step("qrsWidth", "wide", "Det samtidige LBBB giver brede QRS-komplekser oven i den uregelmæssige atrierytme."),
+      qrsWidth: step("qrsWidth", "wide", "Se det brede QRS med dybt negativt udslag i V1 og brede R-takker i V5 og V6. Det passer med venstresidigt grenblok."),
       rhythm: step("rhythm", "atrial-fibrillation-with-lbbb", "Kombinationen af et AF-mønster og bred LBBB-forenelig morfologi bevarer begge fund i fortolkningen."),
       clinicalMeaning: step("clinicalMeaning", "needs-12-lead", "Vurder frekvens, symptomer, hæmodynamik, 12-afledning og om grenblokken er kendt fra tidligere."),
     },

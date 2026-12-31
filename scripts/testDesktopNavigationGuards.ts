@@ -88,3 +88,49 @@ async function main() {
 }
 
 void main().catch(error => { console.error(error); process.exitCode = 1; });
+
+import { createGuardedPop } from "../src/navigation/guardedPop";
+function guardedTraversal(){
+ const registry=createNavigationGuardRegistry();
+ const go:number[]=[];
+ const pop=createGuardedPop(registry,d=>go.push(d),()=>assert.fail("Unexpected history replacement"));
+ const from={href:"/#/weekly/mcq",depth:2}, to={href:"/#/weekly",depth:1};
+ let approve:NavigationProceed|undefined;
+ const unregister=registry.register(proceed=>{approve=proceed;});
+ assert.equal(pop.consume(from,to),true);
+ assert.deepEqual(go,[1]);
+ assert.equal(pop.consume(from,from),true);
+ assert.equal(pop.consume(from,to),true);
+ approve!();approve!();
+ assert.equal(pop.consume(from,from),true);
+ assert.deepEqual(go,[1,1,-1]);
+ assert.equal(pop.consume(from,to),false);
+ assert.equal(pop.consume(to,from),true);
+ assert.equal(pop.consume(to,to),true);
+ unregister();
+ approve!();
+ assert.deepEqual(go,[1,1,-1,-1]);
+ assert.equal(pop.consume(to,from),false);
+ console.log("Back, Forward, deferred consent, cancellation and stale guard passed.");
+}
+guardedTraversal();
+
+// A hash pasted in a new tab has no depth. A deferred exit must not prompt
+// twice when the synthetic popstate is dispatched for that same depth.
+{
+  const registry = createNavigationGuardRegistry();
+  const from = {href:"/#/weekly/mcq",depth:0};
+  const to = {href:"/#/weekly",depth:0};
+  let allow: NavigationProceed | undefined;
+  let requests = 0;
+  registry.register(proceed=>{ requests++; allow=proceed; });
+  const restored:string[] = [];
+  const pop=createGuardedPop(registry,()=>assert.fail("Unexpected traversal"),entry=>{
+    restored.push(entry.href);
+    if(entry.href===to.href)assert.equal(pop.consume(from,to),false);
+  });
+  assert.equal(pop.consume(from,to),true);
+  allow!();
+  assert.equal(requests,1);
+  assert.deepEqual(restored,[from.href,to.href]);
+}

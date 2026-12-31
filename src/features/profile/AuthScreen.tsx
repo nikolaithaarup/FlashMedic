@@ -26,7 +26,6 @@ type Props = {
   authError?: string | null;
   onRetryAuth?: () => void;
   onContinueAnonymous: (nickname: string) => void;
-  onAuthenticated: (nickname: string, syncConfirmed: boolean) => void | Promise<void>;
 };
 
 export default function AuthScreen({
@@ -34,7 +33,6 @@ export default function AuthScreen({
   authError,
   onRetryAuth,
   onContinueAnonymous,
-  onAuthenticated,
 }: Props) {
   const defaultAnon = useMemo(
     () => suggestedAnonName ?? makeRandomAnonName(),
@@ -49,9 +47,7 @@ export default function AuthScreen({
       </View>
 
       <View style={styles.form}>
-        <SynapseEmailLogin
-          onAuthenticated={({ syncConfirmed }) => onAuthenticated(defaultAnon, syncConfirmed)}
-        />
+        <SynapseEmailLogin />
       </View>
 
       {authError ? <View style={styles.form}><Text accessibilityLiveRegion="polite" style={{ color: ColorTokens.text.secondary }}>{authError}</Text>{onRetryAuth ? <SecondaryButton label="Prøv forbindelsen igen" onPress={onRetryAuth} /> : null}</View> : null}

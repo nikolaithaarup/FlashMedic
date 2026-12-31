@@ -101,6 +101,12 @@ function mergeActivity(topic: TopicProgress, remote: Activity): TopicProgress {
     bookmark: bookmark.bookmark, bookmarkAt: bookmark.bookmarkAt };
 }
 
+// A label or revision link can change while a second device is offline.
+// They do not turn one submitted outcome into two independent attempts.
+function sameOutcome(a: QuestionResult, b: QuestionResult) {
+  return a.questionId === b.questionId && a.correct === b.correct && a.selfAssessed === b.selfAssessed;
+}
+
 function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt, forkPrefix?: (id: string) => string) {
   const incoming: AssessmentAttempt = { id: doc.attemptId, startedAt: iso(doc.startedAt), results: doc.results,
     ...(doc.completedAt !== null ? { completedAt: iso(doc.completedAt) } : {}) };
@@ -108,15 +114,24 @@ function mergeAttempt(attempts: Map<string, AssessmentAttempt>, doc: Attempt, fo
   if (!existing) { attempts.set(doc.attemptId, incoming); return; }
   const shared = Math.min(existing.results.length, incoming.results.length);
   const prefix = Date.parse(existing.startedAt) === doc.startedAt &&
-    existing.results.slice(0, shared).every((item, index) => same(resultFields(item), incoming.results[index]));
-  if (prefix && existing.results.length >= incoming.results.length && !incoming.completedAt) return;
-  if (prefix && existing.results.length === incoming.results.length && existing.completedAt && incoming.completedAt) {
-    attempts.set(doc.attemptId, { ...existing, completedAt: incoming.completedAt });
-    return;
-  }
-  if (prefix && incoming.results.length >= existing.results.length && !existing.completedAt) {
-    attempts.set(doc.attemptId, { ...existing, ...incoming, results: [...existing.results, ...incoming.results.slice(shared)] });
-    return;
+    existing.results.slice(0, shared).every((item, index) => sameOutcome(item, incoming.results[index]));
+  if (prefix) {
+    // Keep acknowledged metadata on the common prefix, including when
+    // extending an unfinished round. Preserve private local extensions.
+    const results = existing.results.map((item, index) =>
+      index < shared ? { ...item, ...incoming.results[index] } : item);
+    if (existing.results.length >= incoming.results.length && !incoming.completedAt) {
+      attempts.set(doc.attemptId, { ...existing, results });
+      return;
+    }
+    if (existing.results.length === incoming.results.length && existing.completedAt && incoming.completedAt) {
+      attempts.set(doc.attemptId, { ...existing, completedAt: incoming.completedAt, results });
+      return;
+    }
+    if (incoming.results.length >= existing.results.length && !existing.completedAt) {
+      attempts.set(doc.attemptId, { ...existing, ...incoming, results: [...results, ...incoming.results.slice(shared)] });
+      return;
+    }
   }
   // Two devices independently answered a resumed test differently. Preserve
   // both histories. Never synthesize a score by picking the "better" answers.
@@ -172,4 +187,58 @@ export function reconcileLearningProgress(raw: string | null, remote: LearningDo
     }
   }
   return { raw: JSON.stringify(progress), changed };
+}
+
+// A local backup also carries listening exercises (more than 32 clips), so
+// Firestore's bounded document format cannot be used as its wire format.
+export function mergeSavedCourse(raw: string | null, incoming: string) {
+  const local = decodeLearningProgress(raw);
+  const other = decodeLearningProgress(incoming);
+  // The tolerant local codec must preserve future extensions. An imported
+  // document needs an exact schema before any untrusted field is persisted.
+  function fields(row: object, ...allowed: string[]) {
+    requireValid(Object.keys(row).every(key => allowed.includes(key)));
+  }
+  fields(other, "version", "topics", "lastTopicId");
+  requireValid(other.lastTopicId === undefined || Object.hasOwn(other.topics, other.lastTopicId));
+  for (const [id, topic] of Object.entries(other.topics)) {
+    fields(topic, "viewedStepIds", "completedStepIds", "updatedAt", "lastStepId",
+      "bookmark", "bookmarkAt", "lastStepAt", "attempts");
+    requireValid(topic.lastStepId === undefined || topic.viewedStepIds.includes(topic.lastStepId));
+    requireValid([topic.lastStepAt, topic.bookmarkAt].every(time => time === undefined || time <= Date.parse(topic.updatedAt)));
+    for (const attempt of topic.attempts) {
+      fields(attempt, "id", "startedAt", "completedAt", "results");
+      requireValid(!attempt.completedAt || attempt.results.length);
+      for (const result of attempt.results) fields(result, "questionId", "correct", "selfAssessed", "revisitStepId", "concept");
+    }
+    requireValid(id && !Object.hasOwn(Object.prototype, id));
+    requireValid(topic.completedStepIds.every(step => topic.viewedStepIds.includes(step)));
+    const existing = local.topics[id] ?? blankTopic(iso(0));
+    const merged = mergeActivity(existing, activity(id, topic));
+    const attempts = new Map(existing.attempts.map(attempt => [attempt.id, attempt]));
+    for (const next of topic.attempts) {
+      const saved = attempts.get(next.id);
+      if (!saved) { attempts.set(next.id, next); continue; }
+      // Never replace a completed local ID with a divergent answer sequence.
+      // Let the sync merge place the imported version on its own branch.
+      const prefix = /^(?:t-|r(?:d2-)?\d{1,16}-m\d{1,3}-)/.exec(next.id)?.[0] ?? "";
+      const equivalent = (attempt: AssessmentAttempt) => attempt.startedAt === next.startedAt &&
+        attempt.completedAt === next.completedAt && attempt.results.length === next.results.length &&
+        attempt.results.every((result, index) => sameOutcome(result, next.results[index]));
+      if (equivalent(saved) || [...attempts.values()].some(a => a.id.startsWith(prefix + "fork-") && equivalent(a))) continue;
+      const pair = new Map([[next.id, next]]);
+      mergeAttempt(pair, {
+        version: 1, topicId: id, attemptId: next.id, startedAt: Date.parse(saved.startedAt),
+        completedAt: saved.completedAt ? Date.parse(saved.completedAt) : null,
+        results: saved.results.map(resultFields),
+      }, () => prefix);
+      for (const [key, row] of pair) attempts.set(key, row);
+    }
+    merged.attempts = [...attempts.values()].sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt)
+      || (a.completedAt ? Date.parse(a.completedAt) : Infinity) - (b.completedAt ? Date.parse(b.completedAt) : Infinity));
+    local.topics[id] = merged;
+    const previous = local.lastTopicId ? local.topics[local.lastTopicId] : undefined;
+    if (!previous || Date.parse(merged.updatedAt) > Date.parse(previous.updatedAt)) local.lastTopicId = id;
+  }
+  return JSON.stringify(local);
 }

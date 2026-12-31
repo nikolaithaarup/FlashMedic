@@ -28,7 +28,7 @@ export function useProfile() {
 
   useEffect(() => {
     (async () => {
-      const stored = await loadStoredProfile();
+      const stored = await loadStoredProfile(auth.currentUser);
 
       if (stored) {
         setProfile({

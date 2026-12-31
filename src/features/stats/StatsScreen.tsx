@@ -1,3 +1,5 @@
+import { LearningOverview } from "./LearningOverview";
+import type { LearningRoute } from "../theory/learning/catalogue";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -17,6 +19,8 @@ import { getPersonalTotals } from "./statsSelectors";
 import { loadSyncedModuleProgress, type ModuleProgress, type TrainingModule } from "./moduleProgress";
 
 type Props = {
+  progressOwner?: string|null;
+  onLesson?:(route:LearningRoute)=>void;
   moduleOwner?: string | null;
   headingFont: number;
   buttonFont: number;
@@ -33,8 +37,8 @@ function asStatsMap(value: unknown): StatsMap {
   return value as StatsMap;
 }
 
-export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics, footer, moduleOwner }: Props) {
-  const { personalStats, mistakes } = useStats();
+export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWeakTopics, footer, moduleOwner, progressOwner, onLesson }: Props) {
+  const { personalStats, mistakes } = useStats(progressOwner);
   const statsMap = useMemo(() => asStatsMap(personalStats), [personalStats]);
   const { totalSeen, totalCorrect, totalIncorrect, accuracy } = useMemo(
     () => getPersonalTotals(statsMap),
@@ -98,7 +102,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
   const moduleProgress = currentModules?.progress ?? {};
   const moduleScope = currentModules?.scope ?? "local";
   const moduleError = currentModules?.error ?? false;
-  const moduleLabels: Record<TrainingModule, string> = { drug: "Lægemiddelregning", ekg: "EKG-analyse", vgas: "VGAS & CRP", cases: "Patientcases" };
+  const moduleLabels: Record<TrainingModule, string> = { drug: "Lægemiddelregning", ekg: "EKG-analyse og rytmespil", vgas: "VGAS & CRP", cases: "Patientcases" };
   const percent = (value:number)=>Math.round(Math.min(100,Math.max(0,value)));
   const progress = (value:number) => <View style={styles.track}><View style={[styles.fill,{width:`${percent(value)}%`}]}/></View>;
 
@@ -112,22 +116,26 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
         title="Statistik"
       />
 
+      {moduleOwner&&<LearningOverview key={moduleOwner} owner={moduleOwner} guest={!progressOwner}
+        cards={selectMistakeReviewCards(mistakes,cards).cards} onLesson={onLesson}/>}
+      <SectionHeader compact label="BEDØMTE ØVELSESSVAR" />
+      <View><Text style={styles.subjectMeta}>{moduleScope === "cloud" ? "Resultater på tværs af synkroniserede enheder" : moduleScope === "pending" ? "Resultater på denne enhed · synkronisering afventer" : "Resultater på denne enhed"}</Text>{moduleScope === "pending" ? <SecondaryButton label="Prøv synkronisering igen" onPress={() => setModuleRetry(n => n + 1)} /> : null}{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</View>
       <View style={styles.overviewGrid}>
       <View style={styles.overviewColumn}>
-        <SectionHeader compact label="FLASHCARDS" />
+        <SectionHeader compact label="FLASHCARDS · SELVVURDERING" />
         <View style={styles.summaryCard}>
         <View style={styles.summaryTop}>
-          <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Besvarede spørgsmål</Text><Text style={styles.summaryValue}>{totalSeen}</Text></View>
-          <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Træfsikkerhed</Text><Text style={styles.summaryValue}>{totalSeen>0?percent(safeAccuracy)+"%":"—"}</Text></View>
+          <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Vurderinger</Text><Text style={styles.summaryValue}>{totalSeen}</Text></View>
+          <View style={styles.subjectCopy}><Text style={styles.summaryLabel}>Andel »kunne«</Text><Text style={styles.summaryValue}>{totalSeen>0?percent(safeAccuracy)+"%":"—"}</Text></View>
         </View>
         {progress(totalSeen>0?safeAccuracy:0)}
         <View style={styles.metricRow}>
           <View style={styles.metric}>
-            <Text style={styles.metricLabel}>Korrekte</Text>
+            <Text style={styles.metricLabel}>Kunne</Text>
             <Text style={[styles.metricValue, styles.success]}>{totalCorrect}</Text>
           </View>
           <View style={styles.metric}>
-            <Text style={styles.metricLabel}>Forkerte</Text>
+            <Text style={styles.metricLabel}>Kunne ikke</Text>
             <Text style={[styles.metricValue, styles.danger]}>{totalIncorrect}</Text>
           </View>
           <View style={styles.metric}><Text style={styles.metricLabel}>Øvede emner</Text><Text style={[styles.metricValue,styles.info]}>{topics.length}</Text></View>
@@ -140,7 +148,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
         <View style={styles.learningCard}>
         <View style={styles.learningRow}>
           <View style={styles.subjectCopy}>
-            <Text style={styles.subjectTitle}>Forkerte svar</Text>
+            <Text style={styles.subjectTitle}>Kort til repetition</Text>
             <Text style={styles.subjectMeta}>{pendingMistakes} kort venter på repetition</Text>
           </View>
           <PrimaryButton
@@ -173,7 +181,7 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
       </View>
       </View>
 
-      <SectionHeader compact label="PR. FAG" />
+      <SectionHeader compact label="FLASHCARDS PR. FAG" />
       <View>
         {subjectStats.length === 0 ? (
           <EmptyState
@@ -197,8 +205,6 @@ export default function StatsScreen({ cards, onBack, onTrainMistakes, onTrainWea
         )}
       </View>
 
-      <SectionHeader compact label="ØVRIG TRÆNING" />
-      <View><Text style={styles.subjectMeta}>{moduleScope === "cloud" ? "Resultater på tværs af synkroniserede enheder" : moduleScope === "pending" ? "Resultater på denne enhed · synkronisering afventer" : "Resultater på denne enhed"}</Text>{moduleScope === "pending" ? <SecondaryButton label="Prøv synkronisering igen" onPress={() => setModuleRetry(n => n + 1)} /> : null}{moduleError ? <Text style={styles.subjectMeta}>Kunne ikke indlæse øvelsesresultater.</Text> : (Object.keys(moduleLabels) as TrainingModule[]).map(module => { const value = moduleProgress[module]; return <View key={module} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{moduleLabels[module]}</Text><Text style={styles.subjectMeta}>{value ? value.total + " svar" : "Ingen registrerede svar"}</Text>{value ? progress(100 * value.correct / value.total) : null}</View><Text style={styles.subjectAccuracy}>{value ? percent(100 * value.correct / value.total) + "%" : "—"}</Text></View>; })}</View>
       {recentTopics.length>0&&<>
         <SectionHeader compact label="SENEST ØVET" />
         <View>{recentTopics.map(topic=><View key={topic.key} style={styles.subjectRow}><View style={styles.subjectCopy}><Text style={styles.subjectTitle}>{topic.topic}{topic.subtopic?" · "+topic.subtopic:""}</Text><Text style={styles.subjectMeta}>{topic.subject}</Text></View><Text style={styles.subjectMeta}>{new Date(topic.lastPracticedAt!).toLocaleDateString("da-DK",{day:"numeric",month:"short"})}</Text></View>)}</View>

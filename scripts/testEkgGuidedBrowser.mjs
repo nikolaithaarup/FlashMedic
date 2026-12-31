@@ -43,7 +43,11 @@ export async function assertEkgGuidedBrowser(browser,origin,engine="chromium",en
       const entry=page.getByTestId("start-ekg-guided");
       if(!enabled) {assert.equal(await entry.count(),0);continue;}
       await entry.click();
-      await page.getByTestId("ekg-rhythm-trainer-screen").waitFor();
+      const exercise = page.getByTestId("ekg-rhythm-trainer-screen");
+      const silent = page.getByTestId("lesson-start-silent");
+      await exercise.or(silent).waitFor();
+      if (await silent.isVisible()) await silent.click();
+      await exercise.waitFor();
       assert.equal(new URL(page.url()).hash,"#/ekg/rhythm");
       const full = viewport.width===390||viewport.width===1280;
       const count = full ? 11 : 1;

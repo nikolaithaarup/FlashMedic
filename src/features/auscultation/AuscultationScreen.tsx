@@ -120,7 +120,7 @@ export function AuscultationScreen({ owner, view, lesson, open, onBack }: Props)
           { id: "library", title: "Lydeksempler", description: "Sammenlign hjerte- og lungelyde", testID: "open-reference", onPress: () => open("auscultationLibrary") },
           { id: "practice", title: "Lydtræning", description: "Vælg 6, 12 eller alle træningsklip", testID: "sound-practice", onPress: () => open("auscultationPractice") },
         ]}/>
-        <Text style={s.detail}>Brug hovedtelefoner ved lav lydstyrke.</Text>
+        <Text style={s.detail}>Brug hovedtelefoner ved lav lydstyrke. Lydklip kræver internet, hvis de ikke er gemt på enheden.</Text>
         {(started || sounds.length > 0 || cases.length > 0) && <View style={s.line}>
           {summary}
           {started && !complete && <QuietAction icon="play-circle" label={"Fortsæt · " + next.title} onPress={() => open("auscultationLearn", next)} />}

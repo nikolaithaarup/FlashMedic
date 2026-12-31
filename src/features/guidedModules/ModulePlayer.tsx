@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import React, { useEffect, useRef, useState } from "react";
 import { Feather } from "@expo/vector-icons";
 import { Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
@@ -117,6 +118,7 @@ export function ModulePlayer({ moduleTitle, lesson, nextLesson, learning, onBack
   const [privateRegions,setPrivateRegions]=useState<readonly string[]>();
   const [answer, setAnswer] = useState<Answer>(null);
   const [submitted, setSubmitted] = useState(false);
+  useExerciseExit(!submitted && answer!==null);
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   const scroller = useRef<ScrollView>(null);
