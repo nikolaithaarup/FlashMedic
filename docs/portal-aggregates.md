@@ -34,7 +34,14 @@ Module totals cover synced answers, including individual questions within a
 case. Flashcard totals count synced attempt events. Weekly counts use only
 the current Copenhagen ISO week. The support count covers new requests.
 
-The adapter uses at most nine Firestore aggregate queries per overview.
+The production route defaults to Auth-only reporting. Firestore activity,
+weekly and support counts remain unavailable without attempting queries until
+`FM_PORTAL_FIRESTORE_COUNTS=enabled` is separately configured after verifying
+existing IAM and required indexes. This does not disable the transactional
+backend replay guard or alter the native owner overview. No additional
+permission or index is required for Auth-only reporting.
+
+When separately enabled, the adapter uses at most nine Firestore aggregate queries per overview.
 Each query limits matching rows to 10,001. Row 10,001 makes that metric
 unavailable. The adapter returns a module sum only when every stored device
 has a numeric counter within the permitted range. An empty device group,

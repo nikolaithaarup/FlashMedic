@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
 import { claimWindow, servePortalAggregates, serveReviewAggregates } from "../src/server/portalAggregates";
 import type { Firestore } from "@google-cloud/firestore";
+import type { UserRecord } from "firebase-admin/auth";
 import { readPortalOverview } from "../src/server/adminStore";
 
 async function testReadLimits() {
@@ -29,7 +30,22 @@ async function testReadLimits() {
     return { users: [], pageToken: String(++pages) };
   } };
   const time = new Date("2027-01-03T23:15:00Z");
-  const exact = await readPortalOverview(auth, db, time);
+  const inaccessible = await readPortalOverview({
+    listUsers: async () => ({ users: [{
+      uid: "auth-only-fixture", email: "private-fixture@example.invalid", providerData: [],
+      disabled: false, metadata: { creationTime: "2026-12-15T00:00:00Z", lastSignInTime: "2027-01-01T00:00:00Z" },
+    } as unknown as UserRecord] }),
+  }, new Proxy({} as Firestore, { get() { throw Error("Firestore used for Auth-only reporting"); } }), time);
+  assert.equal(reads.length, 0); // No known-denied Firestore aggregate calls.
+  assert.deepEqual(inaccessible.accounts, {
+    registered: 1, likelyAnonymous: 0, unknown: 0, disabled: 0,
+    newRegistered30d: 1, signedInRegistered30d: 1, partial: false,
+  });
+  assert.deepEqual(inaccessible.activity, { drug: null, vgas: null, ekg: null, cases: null, flashcards: null });
+  assert.deepEqual(inaccessible.weeks, [{ weekKey: "2027-W01", participants: null, submissions: null }]);
+  assert.equal(inaccessible.supportNew, null);
+  assert.doesNotMatch(JSON.stringify(inaccessible), /private-fixture|auth-only-fixture/);
+  const exact = await readPortalOverview(auth, db, time, true);
   assert.equal(pages, 10);
   assert.equal(exact.accounts?.partial, true);
   assert.deepEqual(exact.weeks, [{ weekKey: "2027-W01", participants: 10_000, submissions: 10_000 }]);
@@ -37,13 +53,13 @@ async function testReadLimits() {
   assert.deepEqual(exact.activity, { drug: 0, ekg: 0, vgas: 0, cases: 0, flashcards: 10_000 });
   assert.equal(reads.length, 9);
   matches = 10_001;
-  const overflow = await readPortalOverview(auth, db, time);
+  const overflow = await readPortalOverview(auth, db, time, true);
   assert.equal(overflow.supportNew, null);
   assert.deepEqual(overflow.weeks, [{ weekKey: "2027-W01", participants: null, submissions: null }]);
   assert.ok(Object.values(overflow.activity).every(value => value === null));
   assert.equal(reads.length, 14); // No per-module queries for an oversized device group.
   matches = 0;
-  const empty = await readPortalOverview(auth, db, time);
+  const empty = await readPortalOverview(auth, db, time, true);
   assert.equal(empty.supportNew, 0);
   assert.equal(empty.activity.drug, null); // No device fields to sum.
 }

@@ -28,7 +28,9 @@ export async function POST(request: Request) {
         tx.set(ref, { window });
         return true;
       }, { maxAttempts: 2 }),
-      overview: () => readPortalOverview(auth, db),
+      // Existing product IAM may permit the replay guard but not aggregate
+      // queries. Keep those separate and do not probe known-denied sources.
+      overview: () => readPortalOverview(auth, db, new Date(), process.env.FM_PORTAL_FIRESTORE_COUNTS === "enabled"),
     };
   });
 }

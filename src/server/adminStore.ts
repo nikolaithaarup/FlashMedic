@@ -172,8 +172,21 @@ export function readAdminOverview(auth: AuthDirectory, db: Firestore, now = new 
   return overview(auth, db, now, "admin");
 }
 
-export function readPortalOverview(auth: AuthDirectory, db: Firestore, now = new Date()) {
-  return overview(auth, db, now, "portal");
+export async function readPortalOverview(
+  auth: AuthDirectory, db: Firestore, now = new Date(), includeFirestore = false,
+): Promise<AdminOverview> {
+  if (includeFirestore) return overview(auth, db, now, "portal");
+
+  // Authorization to read the Firebase Auth directory is independent of
+  // authorization to aggregate Firestore collections. The production route
+  // explicitly opts in to the latter only after its existing IAM is verified.
+  return {
+    generatedAt: now.toISOString(),
+    accounts: await optional(async () => (await scanAccounts(auth, now)).counts),
+    activity: { drug: null, vgas: null, ekg: null, cases: null, flashcards: null },
+    weeks: recentWeekKeys(1, now).map(weekKey => ({ weekKey, participants: null, submissions: null })),
+    supportNew: null,
+  };
 }
 
 // Dec 28 is always in the last ISO week of its year (52 or 53). Count

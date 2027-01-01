@@ -53,10 +53,10 @@ async function main() {
     assert.doesNotMatch(JSON.stringify(result), /Secret|admin-fixture/);
     // The operator reads only this Copenhagen week. The two valid device
     // rows include a genuine zero in cases, and both rows contribute to ECG.
-    const portal = await readPortalOverview(auth, db, time);
+    const portal = await readPortalOverview(auth, db, time, true);
     assert.deepEqual(portal, { ...result, weeks: result.weeks.slice(0, 1) });
     await db.doc(fixtures[0][0]).update({ drug: { correct: 0 }, vgas: { total: "invalid" } });
-    const incomplete = await readPortalOverview(auth, db, time);
+    const incomplete = await readPortalOverview(auth, db, time, true);
     assert.deepEqual(incomplete.activity, { ...result.activity, drug: null, vgas: null });
     assert.doesNotMatch(JSON.stringify(incomplete), /Secret|admin-fixture/);
     const history = await readAdminHistory(db, 1, time);
