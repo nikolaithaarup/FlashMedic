@@ -18,7 +18,7 @@ import { allFilters, categories, categoriesFor, matchesTopic, medicineGroups, ty
 
 import type { Flashcard } from "../../../types/Flashcard";
 import { RelatedPracticeMenu } from "./RelatedPracticeMenu";
-import { respirationSubjectId, type RelatedActivity } from "./relatedPractice";
+import { hasSubjectPractice, practiceTitle, type RelatedActivity } from "./relatedPractice";
 
 type Props = { practiceCards: readonly Flashcard[]; onRelatedPractice: (activity: RelatedActivity, origin: LearningRoute) => void; subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void; position: LibraryPosition; onPosition: (position: LibraryPosition) => void };
 const areas = [...new Set(learningSubjects.map(item => item.area))];
@@ -245,7 +245,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
             <Text accessibilityLiveRegion="polite" style={s.count}>{count} {byCategory ? count === 1 ? "emne" : "emner" : "fag"}</Text>
           </View>}
         </View>
-        {subject?.id === respirationSubjectId && <Pressable accessibilityRole="button" testID="respiration-practice-open" onPress={()=>setDialog("related")} style={({pressed})=>[s.resume, pressed&&s.pressed]}><Feather name="target" color={C.accent.focus} size={22}/><View style={s.grow}><Text style={s.rowTitle}>Træn respiration</Text><Text style={s.meta}>Øvelser og spørgsmål til hele faget</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus}/></Pressable>}
+        {subject && hasSubjectPractice(subject.id) && <Pressable accessibilityRole="button" testID={subject.id + "-practice-open"} onPress={()=>setDialog("related")} style={({pressed})=>[s.resume, pressed&&s.pressed]}><Feather name="target" color={C.accent.focus} size={22}/><View style={s.grow}><Text style={s.rowTitle}>{practiceTitle(subject.id)}</Text><Text style={s.meta}>Øvelser og spørgsmål til hele faget</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus}/></Pressable>}
         {showTopics && <View style={columns === 2 && grouped ? s.dual : s.stack}>
           {grouped && <View style={[s.toolbar, columns === 2 && s.half]}>
             <TheorySelect label="Lægemiddelgruppe" testID="learning-group-select" value={current.group} options={groupOptions} onChange={group => filter({ group })} />
@@ -276,9 +276,9 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       </ScrollView>
     </View>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
-      title={dialog === "related" ? "Træn respiration" : dialog === "search" ? (subject && within ? "Søg i " + subject.title : "Søg i faglig teori") : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
+      title={dialog === "related" ? practiceTitle(subject?.id ?? "") : dialog === "search" ? (subject && within ? "Søg i " + subject.title : "Søg i faglig teori") : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
       testID="learning-library-dialog">
-      {dialog === "related" ? <RelatedPracticeMenu key={subject?.id} subjectId={respirationSubjectId} cards={practiceCards} onOpen={activity => { setDialog(null); onRelatedPractice(activity, { view: "subject", subject: respirationSubjectId }); }} /> : dialog === "search" ? <>
+      {dialog === "related" ? subject && <RelatedPracticeMenu key={subject.id} subjectId={subject.id} cards={practiceCards} onOpen={activity => { setDialog(null); onRelatedPractice(activity, { view: "subject", subject: subject.id }); }} /> : dialog === "search" ? <>
         {subject && <View style={s.switcher}>
           {toggle("I dette fag", within, () => changeSearch(query, true), "learning-scope-local")}
           {toggle("Alle fag", !within, () => changeSearch(query, false), "learning-scope-all")}
