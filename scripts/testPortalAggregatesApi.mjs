@@ -42,7 +42,10 @@ const bundle=await build({
   stdin:{resolveDir:process.cwd(),contents:'export { POST } from "./api/portal-aggregates";'},
   plugins:[{name:"portal-fixture",setup(context){
     context.onResolve({filter:/server\/firebaseAdmin$/},()=>({namespace:"fixture",path:"firebaseAdmin"}));
-    context.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:"export const getAdminServices = () => globalThis.portalAggregateFixture;"}));
+    context.onResolve({filter:/^@google-cloud\/firestore$/},()=>({namespace:"fixture",path:"firestore"}));
+    context.onLoad({filter:/.*/,namespace:"fixture"},({path})=>({contents:path==="firebaseAdmin"
+      ? "export const getAdminServices = () => globalThis.portalAggregateFixture;"
+      : "export const AggregateField = {count(){throw Error(\"Unexpected query\")},sum(){throw Error(\"Unexpected query\")}};"}));
   }}],
 });
 const {POST}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].contents).toString("base64"));
