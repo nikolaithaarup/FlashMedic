@@ -1,3 +1,4 @@
+import { assertRespirationPracticeBrowser } from "./testRespirationPracticeBrowser.mjs";
 import { assertEkgContainmentBrowser } from "./testEkgContainmentBrowser.mjs";
 import { assertFocusedFeedback } from "./testFocusedFeedback.mjs";
 import assert from "node:assert/strict";
@@ -64,6 +65,7 @@ async function assertVisibleInViewport(locator, viewport) {
 async function runWebKit() {
   const safariEngine = await webkit.launch({ headless: true });
   try {
+    if (theoryEnabled) await assertRespirationPracticeBrowser(safariEngine, origin, { width:390, height:844 });
     await assertEkgContainmentBrowser(safariEngine, origin, 390, false);
     if (process.argv.includes("--ecg-containment")) return;
     await assertGuardBrowser(safariEngine, origin);
@@ -102,7 +104,8 @@ async function run() {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
     if (process.argv.includes("--ecg-containment")) {
-      await assertEkgContainmentBrowser(browser, origin);
+      if (theoryEnabled) for (const viewport of [{width:390,height:844}, {width:1280,height:800}]) await assertRespirationPracticeBrowser(browser, origin, viewport);
+    await assertEkgContainmentBrowser(browser, origin);
       await assertEkgContainmentBrowser(browser, origin, 1280);
       return;
     }

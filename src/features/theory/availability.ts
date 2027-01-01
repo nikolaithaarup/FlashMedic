@@ -8,7 +8,7 @@ export function publicLearningHash(hash: string): string {
   if (!THEORY_ENABLED) {
     if (route === "#/theory") return "";
     if (route === "#/ekg/intro") return "#/ekg";
-    if (route === "#/question-bank" && new URLSearchParams(query ?? "").has("lesson")) return route;
+    if (route === "#/question-bank" && (new URLSearchParams(query ?? "").has("lesson") || new URLSearchParams(query ?? "").has("practiceSubject"))) return route;
   }
   if (!NARRATION_PREVIEW_ENABLED && route === "#/theory" && new URLSearchParams(query ?? "").has("pilot")) {
     return "#/theory?subject=heart";
