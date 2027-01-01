@@ -1019,7 +1019,7 @@
     "topic": "Billeder",
     "subtopic": "Blokke og ledning",
     "question": "Hvilken rytme/tilstand ses på dette EKG?",
-    "answer": "LBBB 2",
+    "answer": "Venstresidigt grenblok med atrieflimren",
     "difficulty": "medium",
     "tags": [
       "ekg",
@@ -1051,7 +1051,7 @@
     "topic": "Billeder",
     "subtopic": "Blokke og ledning",
     "question": "Hvilken rytme/tilstand ses på dette EKG?",
-    "answer": "LBBB with AF",
+    "answer": "Venstresidigt grenblok med atrieflimren",
     "difficulty": "hard",
     "tags": [
       "ekg",

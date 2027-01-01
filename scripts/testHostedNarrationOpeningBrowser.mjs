@@ -56,6 +56,13 @@ try{
     const nextReady=old=>page.waitForFunction(old=>{const a=document.querySelector('[data-testid="lesson-audio"]');return a&&a.src&&a.src!==old&&a.readyState>=1&&a.duration>1;},old);
     const playing=()=>page.waitForFunction(()=>{const a=document.querySelector('[data-testid="lesson-audio"]');return a&&!a.paused&&a.currentTime>1;});
     const paused=()=>page.waitForFunction(()=>document.querySelector('[data-testid="lesson-audio"]')?.paused);
+    // Mobile lifecycle events are simulated. All audio still uses the real
+    // element, downloaded bytes and browser media clock.
+    const hidden=async value=>page.evaluate(value=>{
+      if(value)Object.defineProperty(document,"hidden",{configurable:true,value:true});
+      else delete document.hidden;
+      document.dispatchEvent(new Event("visibilitychange"));
+    },value);
     const checkFooter=async()=>{
       for(const id of ["lesson-play-pause","lesson-seek-toggle","lesson-settings-toggle","lesson-text-mode","guided-audio-next"]){
         const box=await el(id).boundingBox();
@@ -65,6 +72,18 @@ try{
     await page.goto(origin);
     await page.getByRole("button",{name:"Fortsæt som gæst",exact:true}).click();
     await el("flash-home-menu").waitFor();
+    if(width===390){
+      // Missing remote narration must leave the lesson usable in reading mode.
+      const manifest="**/runtime-manifest.json";
+      await page.route(manifest,route=>route.abort());
+      await page.goto(origin+"/#/theory?subject=pharmacology&topic=pharm-inhalers");
+      await el("lesson-start-menu").getByText("Oplæsningen kunne ikke kontrolleres.",{exact:true}).waitFor();
+      assert.ok(await el("lesson-start-audio").isDisabled());
+      await el("lesson-start-silent").click();await el("learning-step").waitFor();await paused();
+      await page.getByRole("button",{name:"Tilbage til emner",exact:true}).click();
+      await el("learning-player").waitFor({state:"detached"});
+      await page.unroute(manifest);
+    }
     await page.goto(origin+"/#/theory?subject=pharmacology&topic=pharm-beta-blockers");
     await el("lesson-start-menu").waitFor();
     await ready();await paused();
@@ -85,12 +104,27 @@ try{
     await el("lesson-seek-panel").getByRole("slider").fill("8");
     await page.waitForFunction(()=>document.querySelector('[data-testid="lesson-audio"]').currentTime>=8);
     await el("lesson-seek-toggle").click();
+    if(width===390){
+      await hidden(true);
+      await page.getByRole("button",{name:"Afspil lyd",exact:true}).waitFor();
+      const position=await audio.evaluate(a=>a.currentTime);
+      await hidden(false);await page.waitForTimeout(300);
+      assert.ok(await audio.evaluate((a,t)=>a.paused&&Math.abs(a.currentTime-t)<.1,position));
+      await el("lesson-play-pause").click();
+      await page.waitForFunction(t=>{
+        const a=document.querySelector('[data-testid="lesson-audio"]');
+        return a&&!a.paused&&a.currentTime>t+.1&&a.playbackRate===1.5;
+      },position);
+    }
     // Verified per-segment clock drives the natural page dwell.
     const firstSource=await audio.evaluate(a=>{window.__initialLessonAudio=a;a.currentTime=a.duration-.1;return a.src;});
     await page.getByText("Næste trin…",{exact:true}).waitFor();
     await page.waitForTimeout(500);assert.doesNotMatch(page.url(),/step=pharm-bb-selectivity/);
     // Pause inside the intentional dwell, not just during a spoken clip.
-    await el("lesson-play-pause").click();await page.waitForTimeout(2300);
+    if(width===390)await hidden(true);
+    else await el("lesson-play-pause").click();
+    await page.waitForTimeout(2300);
+    if(width===390)await hidden(false);
     assert.doesNotMatch(page.url(),/step=pharm-bb-selectivity/);
     await el("lesson-play-pause").click();await page.waitForURL(/step=pharm-bb-selectivity/,{timeout:10000});
     await nextReady(firstSource);await playing();assert.equal(await audio.evaluate(a=>a.playbackRate),1.5);
@@ -239,8 +273,10 @@ try{
       await el("guided-audio-next").click();await page.waitForURL(new RegExp("step="+step));
       if(step.endsWith("return")){
         await page.waitForFunction(()=>{const a=document.querySelector('[data-testid="lesson-audio"]');return a&&(!a.getAttribute("src")||a.readyState<1);});
-        await page.getByRole("button",{name:"Sæt lyd på pause",exact:true}).click();
+        if(width===390)await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+        else await page.getByRole("button",{name:"Sæt lyd på pause",exact:true}).click();
         releaseSlow();await nextReady(previousSource);await paused();
+        if(width===390)await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
         await page.waitForTimeout(300);assert.ok(await audio.evaluate(a=>a.paused),"Cancelled pending autoplay must stay cancelled");
         await el("lesson-play-pause").click();
       }else await nextReady(previousSource);
@@ -305,7 +341,12 @@ try{
     // separately rendered ECG walkthroughs against real released media.
     await page.goto(origin+"/#/theory?subject=heart&topic=heart-anatomy");
     await el("lesson-start-menu").waitFor(); await el("lesson-start-audio").click(); await playing();
-    await audio.evaluate(a=>{window.__legacyAudio=a;a.currentTime=34.8;});
+    // The released chamber page runs from 11.69 to 35.074 s. Seeking only
+    // 0.274 s before its end could finish after the boundary on a slower
+    // WebKit runner, testing an explicit seek instead of automatic advance.
+    // Start well inside the preceding page and confirm the seek has settled.
+    await audio.evaluate(a=>{window.__legacyAudio=a;a.currentTime=29;});
+    await page.waitForFunction(()=>{const a=document.querySelector('[data-testid="lesson-audio"]');return a&&!a.seeking&&!a.paused&&a.currentTime>=28.9&&a.currentTime<34.5;});
     await paused(); const legacyPause=Date.now();
     await page.waitForTimeout(1000); assert.ok(await audio.evaluate(a=>a.paused));
     await page.getByRole("heading",{name:"Hvorfor er venstre væg tykkere?",exact:true}).waitFor();
@@ -313,7 +354,12 @@ try{
     // ECG audio uses a separate renderer but the same continuous controller.
     for (const [route, current, boundary, next, testTimes] of [["intro","conduction",29.54,"waves",[19,23.5,28.5]],["rhythm","rate",23.85,"regularity",[11,15,20]]]) {
       await page.goto(origin+"/#/ekg/"+route);
-      await el("ekg-open-narration").click(); await page.getByRole("button",{name:"Afspil med lyd",exact:true}).click(); await playing();
+      await el("lesson-start-menu").waitFor();
+      await el("lesson-start-silent").click();
+      await el(route === "intro" ? "ekg-intro-screen" : "ekg-rhythm-trainer-screen").waitFor();
+      assert.equal(await el("lesson-audio").count(), 0);
+      await el("ekg-open-narration").click();
+      await el("lesson-start-audio").click(); await playing();
       await el("lesson-play-pause").click(); await paused();
       while(!(await el("lesson-text-mode").getAttribute("aria-label"))?.includes("Punkter"))await el("lesson-text-mode").click();
       const testSamples=[];
@@ -343,7 +389,7 @@ try{
     assert.equal(await page.evaluate(()=>window.__deniedMediaElements??0),0);
     console.log("Fentanyl cue layout",JSON.stringify(snapshots),"caption footer Y",captionYs);
     assert.deepEqual(errors,[]);
-    console.log(engine,width,"passed real hosted segmented and legacy narration opening, explicit silence, controls, speed/CC persistence, seek/dwell, resume and manual question");
+    console.log(engine,width,"passed real hosted segmented and legacy narration opening, explicit silence, controls, speed/CC persistence, seek/dwell, resume and manual question",width===390?"plus missing manifest, visibility and pending playback interruption":"");
     await context.close();
    }
   }finally{await browser.close();}

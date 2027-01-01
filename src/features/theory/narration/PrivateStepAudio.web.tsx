@@ -6,6 +6,7 @@ import {captionAt, highlightAt} from "./batchTimeline";
 import {fetchRuntimeAudio, fetchRuntimeManifest, privateRuntimeEnabled, runtimeClip, type RuntimeClip, type RuntimeIdentity} from "./privateRuntime";
 import NarrationSeek from "./NarrationSeek";
 import {lessonTextLabels, nextLessonTextMode} from "./presentation";
+import {useLessonInterruption, pausePageDelay, type PageDelay} from "./lessonInterruption";
 import type {PrivateStepAudioProps} from "./PrivateStepAudio";
 
 const seconds = (n: number) => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
@@ -46,7 +47,7 @@ function ClipControl({identity, nextIdentity, auto, suspended, onMode, onRegions
   const setCaptions=(shown:boolean)=>theory?theory.onCaptions(shown):setLocalCaptions(shown);
   const setRate=(value:number)=>theory?theory.onRate(value):setLocalRate(value);
   const [dwell,setDwell]=useState(false);
-  const gap=useRef<{remaining:number; deadline:number; timer?:ReturnType<typeof setTimeout>} | undefined>(undefined);
+  const gap=useRef<PageDelay | undefined>(undefined);
   const active=useRef(false);
   const generation=useRef(0);
   const playAttempt=useRef(0);
@@ -130,7 +131,7 @@ function ClipControl({identity, nextIdentity, auto, suspended, onMode, onRegions
     setError(message);callbacks.current.onReady?.(false,message);
   }
   function play(){
-    if(!prepared || suspended || !el.current || !clip || !url || el.current.src!==url || error)return false;
+    if(!prepared || suspended || document.hidden || !el.current || !clip || !url || el.current.src!==url || error)return false;
     const currentGeneration=generation.current;const currentAttempt=++playAttempt.current;
     attempted.current=true;setHint("");setCaptionClock(true);
     const audio=el.current;
@@ -155,17 +156,30 @@ function ClipControl({identity, nextIdentity, auto, suspended, onMode, onRegions
     return true;
   }
   useImperativeHandle(controls,()=>({play}));
-  useEffect(()=>{if(prepared && auto && !identity.manual && !attempted.current && !suspended && !hidden){play();}},[prepared,auto,suspended,hidden]); // eslint-disable-line react-hooks/exhaustive-deps
+  function interrupt(){
+    // Also cancel a play pending metadata or the dismissal of a dialog.
+    resumeSuspended.current=false;
+    attempted.current=true;
+    ++playAttempt.current;
+    pausePageDelay(gap.current);
+    active.current=!!gap.current;
+    el.current?.pause();
+    setPlaying(false);
+    callbacks.current.onMode(false);
+  }
+  useLessonInterruption(interrupt);
+  useEffect(()=>{
+    if(!auto)return;
+    if(document.hidden){interrupt();return;}
+    if(prepared && !identity.manual && !attempted.current && !suspended && !hidden)play();
+  },[prepared,auto,suspended,hidden,identityKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{if(error&&auto)callbacks.current.onMode(false);},[error,auto]);
   useEffect(()=>{
     if(suspended){
       // Opening details is a temporary pause, not a switch to reading.
       // Manual question prompts never resume automatically.
       resumeSuspended.current=!identity.manual && active.current && (playing || gap.current?.timer!==undefined);
-      if(gap.current?.timer!==undefined){
-        clearTimeout(gap.current.timer);gap.current.timer=undefined;
-        gap.current.remaining=Math.max(0,gap.current.deadline-performance.now());
-      }
+      pausePageDelay(gap.current);
       ++playAttempt.current;el.current?.pause();setPlaying(false);
       if(identity.manual){active.current=false;clearGap();setDwell(false);setCaptionClock(false);}
     } else if(resumeSuspended.current){
@@ -185,6 +199,7 @@ function ClipControl({identity, nextIdentity, auto, suspended, onMode, onRegions
     g.deadline=performance.now()+g.remaining;
     g.timer=setTimeout(()=>{
       if(gap.current!==g||!active.current)return;
+      if(document.hidden){interrupt();return;}
       clearGap();setDwell(false);setPlaying(false);active.current=false;
       callbacks.current.onRegions(undefined); callbacks.current.onAdvance();
     },g.remaining);
@@ -201,8 +216,7 @@ function ClipControl({identity, nextIdentity, auto, suspended, onMode, onRegions
     if(waiting){callbacks.current.onMode(false);setPlaying(false);return;}
     if(gap.current){
       if(gap.current.timer!==undefined){
-        clearTimeout(gap.current.timer);gap.current.timer=undefined;
-        gap.current.remaining=Math.max(0,gap.current.deadline-performance.now());
+        pausePageDelay(gap.current);
         setPlaying(false);callbacks.current.onMode(false);
       } else {
         startGap(gap.current);setPlaying(true);callbacks.current.onMode(true);
@@ -233,7 +247,7 @@ function ClipControl({identity, nextIdentity, auto, suspended, onMode, onRegions
         else {setPrepared(true);callbacks.current.onReady?.(true);}
       }}
       onDurationChange={()=>{if(prepared&&matching()&&clip&&el.current&&el.current.readyState>=1&&Math.abs(el.current.duration-clip.duration)>.2)fail();}}
-      onPlay={()=>{if(matching())setPlaying(true);}} onPause={()=>{if(!gap.current&&el.current?.paused)setPlaying(false);}}
+      onPlay={()=>{if(matching()&&!el.current?.paused)setPlaying(true);}} onPause={()=>{if(!gap.current&&el.current?.paused)setPlaying(false);}}
       onEnded={()=>{if(matching()&&el.current?.ended)ended();}} onError={()=>{if(matching())fail();}}
       onSeeked={()=>{if(matching()&&el.current){setTime(el.current.currentTime);regionsAt(el.current.currentTime);}}}/>;
   const caption=clip?captionAt(clip,time):"";

@@ -10,6 +10,7 @@ import FullscreenEkgImageModal from "../flashcards/components/FullscreenEkgImage
 import { ekgIntroSteps, ekgIntroSources, type IntroVisual } from "./ekgIntroContent";
 import { ekgIntroVisuals } from "./ekgIntroVisuals";
 import { TeachingPointList } from "../theory/narration/TeachingPointList";
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import { EkgNarration, ekgStepMap, useEkgNarrationTimeline } from "./EkgNarration";
 
 const introNarrationSteps = ekgStepMap(["intro", ...ekgIntroSteps.map(step => step.id), "outro"], { conduction: ["sinus", "contraction"], waves: ["qrs"] });
@@ -83,7 +84,7 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [sources, setSources] = useState(false);
-  const [narrating, setNarrating] = useState(false);
+  const [narration, setNarration] = useState<"intro" | "exercise" | "replay">("intro");
   const scroller = useRef<ScrollView>(null);
   useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [index]);
   const done = index === ekgIntroSteps.length;
@@ -92,10 +93,14 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
   const selected = answer === undefined ? undefined : step?.check?.options[answer];
   const canAdvance = !step?.check || selected?.correct === true;
   const next = () => { if (!done && canAdvance) setIndex(i => i + 1); };
-  const timeline = useEkgNarrationTimeline("ekg-grundlaeggende", introNarrationSteps);
-  if (narrating && timeline) return <EkgNarration id="ekg-grundlaeggende" title="Grundlæggende EKG"
-    steps={introNarrationSteps} timeline={timeline} onClose={() => setNarrating(false)}
-    introduction="Lyt til gennemgangen. Du kan tage spørgsmålene bagefter."
+  const requestExit = useExerciseExit(!done && (index > 0 || Object.keys(answers).length > 0),
+    "Dine svar i denne øvelse gemmes ikke, hvis du forlader den. Vil du fortsætte?");
+  const { timeline, offer, unavailable } = useEkgNarrationTimeline("ekg-grundlaeggende", introNarrationSteps);
+  if (narration !== "exercise" && offer) return <EkgNarration
+    onBack={narration === "intro" ? onBack : undefined} unavailable={unavailable}
+    id="ekg-grundlaeggende" title="Grundlæggende EKG"
+    steps={introNarrationSteps} timeline={timeline} onClose={() => setNarration("exercise")}
+    introduction="Følg impulsen gennem hjertet, og lær at måle på en kurve. Svar selv på spørgsmålene efter gennemgangen."
     renderStep={(id, regions, mode, points) => {
       const current = ekgIntroSteps.find(item => item.id === id);
       if (!current) return <View style={s.lesson}>
@@ -124,7 +129,7 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
         <Feather name="arrow-left" size={22} color={C.text.primary} />
       </Pressable>
       {timeline && !done && <Pressable accessibilityRole="button" accessibilityLabel="Lyt til gennemgangen"
-        onPress={() => setNarrating(true)} testID="ekg-open-narration" style={s.audioButton}>
+        onPress={() => setNarration("replay")} testID="ekg-open-narration" style={s.audioButton}>
         <Feather name="headphones" size={20} color={C.accent.focus} />
         {wide && <Text style={s.topicLabel}>Lyt til gennemgangen</Text>}
       </Pressable>}
@@ -135,7 +140,7 @@ export function EkgIntroScreen({ onBack, onStartRhythmTrainer }: { onBack: () =>
         </Pressable>}
     </View>}>
     <View style={s.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til EKG-træning" onPress={onBack} style={s.back}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Tilbage til EKG-træning" onPress={() => requestExit(onBack)} style={s.back}>
         <Feather name="chevron-left" size={22} color={C.accent.focus} />
         <Text numberOfLines={1} style={s.backText}>EKG-træning</Text>
       </Pressable>

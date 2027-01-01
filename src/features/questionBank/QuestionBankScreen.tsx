@@ -1,3 +1,9 @@
+import { Feather } from "@expo/vector-icons";
+import { confirmReplacement, useExerciseExit } from "../../ui/useExerciseExit";
+import { questionLesson } from "../theory/learning/topicPractice";
+import { recoverPractice, savePractice } from "./practiceReceipt";
+import type { appStorage as WebStore } from "../../storage/appStorage.web";
+import { encodeSession, sessionKey, type Session } from "./session";
 import React, { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Borders, ColorTokens, Radii, Spacing, Typography } from "../../../constants/theme";
@@ -14,9 +20,11 @@ const modes: {id:Mode;label:string;description:string}[]=[
   {id:"exam",label:"Eksamen",description:"Samlet gennemgang til sidst"},
   {id:"review",label:"Repetition",description:"Spørgsmål du sidst svarede forkert på"}
 ];
-type Recommendation = "ekg" | "vgas" | "flashcards";
 type LessonFocus={id:string;title:string;questionIds:readonly string[];level?:Level};
-export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFocus}:{owner:string;onBack:()=>void;onOpenTraining?:(module:Recommendation)=>void;lessonFocus?:LessonFocus}){
+export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocus}:{owner:string;onOpenLesson?:(route:NonNullable<ReturnType<typeof questionLesson>>)=>void;onBack:()=>void;lessonFocus?:LessonFocus}){
+  const scratch=sessionKey(owner,lessonFocus?JSON.stringify([lessonFocus.id,lessonFocus.questionIds]):"general");
+  const [paused,setPaused]=useState<Session|null>(null);
+  const [resumeError,setResumeError]=useState(false);
   const [dialog,setDialog]=useState<"setup"|"topics"|"stats"|null>(null);
   const [showReview,setShowReview]=useState(false);
   const [progress,setProgress]=useState<Progress>({});
@@ -29,23 +37,54 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
   const [confirmed,setConfirmed]=useState(false),[done,setDone]=useState(false),[reviewIndex,setReviewIndex]=useState<number|null>(null);
   const [busy,setBusy]=useState(false),[saveError,setSaveError]=useState(false);
   const lock=useRef(false),active=useRef(true);
+  const requestExit=useExerciseExit(!done&&Boolean(deck.length)&&(busy||mode==="exam"||(selectedAnswer!==null&&!confirmed)||resumeError),
+    mode==="exam"?"Prøven er ikke afsluttet. Vil du forlade den uden at gemme svarene?":"Din øvelse er ikke afsluttet. Vil du forlade den?");
+  function resume(saved:Session){
+    setPaused(null);setMode(saved.mode);setDeck(saved.deck);setAnswers(saved.answers);
+    setIndex(saved.index);setSelectedAnswer(saved.selected);setConfirmed(saved.confirmed);
+  }
+  function forget(){
+    setPaused(null);
+    try{if(typeof sessionStorage!=="undefined")sessionStorage.removeItem(scratch);}catch{setResumeError(true);}
+  }
+  useEffect(()=>{
+    if(!ready||busy||!deck.length||mode==="exam"||typeof window==="undefined")return;
+    try{
+      if(done)window.sessionStorage.removeItem(scratch);
+      else window.sessionStorage.setItem(scratch,encodeSession({mode,deck,index,selected:selectedAnswer,answers,confirmed}));
+    }catch{setResumeError(true);}
+  },[scratch,mode,deck,index,selectedAnswer,answers,confirmed,done,ready,busy]);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   useEffect(()=>{let mounted=true;setReady(false);setError(false);
-    appStorage.getItem(keyFor(owner)).then(raw=>{if(mounted){const saved=decodeProgress(raw);setProgress(saved);if(lessonFocus){const scoped=questions.filter(q=>lessonFocus.questionIds.includes(q.id));setMode("training");setDeck(makeSession(scoped,scoped.length,"training",saved));}setReady(true);}}).catch(()=>{if(mounted)setError(true);});
+    appStorage.getItem(keyFor(owner)).then(async raw=>{if(mounted){const saved=decodeProgress(raw);setProgress(saved);
+    let interrupted:Session|null=null;
+    if(typeof window!=="undefined"){
+      let journal:Storage|undefined;
+      try{journal=window.sessionStorage;}catch{setResumeError(true);}
+      if(journal)interrupted=await recoverPractice(appStorage as typeof WebStore,journal,owner,scratch,lessonFocus?.questionIds);
+    }
+    if(!mounted)return;
+    if(interrupted&&lessonFocus)resume(interrupted);
+    else if(interrupted)setPaused(interrupted);
+    else if(lessonFocus){const scoped=questions.filter(q=>lessonFocus.questionIds.includes(q.id));setMode("training");setDeck(makeSession(scoped,scoped.length,"training",saved));}setReady(true);}}).catch(()=>{if(mounted)setError(true);});
     return()=>{mounted=false;};
-  },[owner,retry,lessonFocus]);
+  },[owner,retry,lessonFocus,scratch]);
   const pool=eligible(selected,level,mode,progress);
   const current=deck[index];
   const total=Object.values(progress).reduce((sum,p)=>sum+p.attempts,0);
   const correct=Object.values(progress).reduce((sum,p)=>sum+p.correct,0);
-  const reset=()=>{setDeck([]);setIndex(0);setAnswers([]);setSelectedAnswer(null);setConfirmed(false);setDone(false);setReviewIndex(null);setShowReview(false);setSaveError(false);};
+  const reset=()=>{forget();setDeck([]);setIndex(0);setAnswers([]);setSelectedAnswer(null);setConfirmed(false);setDone(false);setReviewIndex(null);setShowReview(false);setSaveError(false);};
+  function replacePaused(begin:()=>void){
+    if(paused)confirmReplacement("Vil du erstatte runden på pause? Allerede gemte svar bliver bevaret.",begin);
+    else begin();
+  }
   const start=(quick=false)=>{
     if(!ready||lock.current)return;
     const nextMode=quick||lessonFocus?"training":mode;
     const scoped=lessonFocus?questions.filter(q=>lessonFocus.questionIds.includes(q.id)):null;
     const list=makeSession(scoped??(quick?eligible([...categories],"Alle",nextMode,progress):pool),scoped?scoped.length:quick?10:count,nextMode,progress);
     if(!list.length)return;
-    reset();setDialog(null);setMode(nextMode);setDeck(list);
+    replacePaused(()=>{reset();setDialog(null);setMode(nextMode);setDeck(list);});
   };
   async function persist(items:Answer[]){
     const raw=await appStorage.updateItem(keyFor(owner),old=>JSON.stringify(applyAnswers(decodeProgress(old),items)));
@@ -57,7 +96,11 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
     const item={id:current.id,correct:selectedAnswer===current.correct,option:selectedAnswer};
     const next=[...answers,item];
     try{
-      if(mode!=="exam")await persist([item]);
+      if(mode!=="exam" && typeof window!=="undefined" && !resumeError && "updateItems" in appStorage){
+        const saved=await savePractice(appStorage as typeof WebStore,window.sessionStorage,owner,scratch,keyFor(owner),
+          {mode,deck,index,selected:selectedAnswer,confirmed:false,answers});
+        if(active.current)setProgress(saved);
+      }else if(mode!=="exam")await persist([item]);
       else if(index===deck.length-1)await persist(next);
       if(!active.current)return;
       setAnswers(next);
@@ -69,25 +112,37 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
     finally{lock.current=false;if(active.current)setBusy(false);}
   }
   function next(){if(!confirmed||lock.current)return;if(index===deck.length-1){setDone(true);return;}setIndex(index+1);setSelectedAnswer(null);setConfirmed(false);}
-  const source=(q:SessionQuestion)=><Pressable accessibilityRole="button" accessibilityLabel="Åbn faglig kilde" onPress={()=>{void Linking.openURL(q.reference).catch(()=>undefined);}} style={({pressed})=>[styles.textAction,pressed&&styles.textPressed]}><Text style={styles.sourceLink}>Faglig kilde ↗</Text></Pressable>;
-  const feedback=(q:SessionQuestion,isCorrect:boolean)=><View testID="question-bank-feedback" accessibilityLiveRegion="polite" style={[styles.feedback,{borderLeftColor:isCorrect?ColorTokens.semantic.success:ColorTokens.semantic.danger}]}><Text style={[styles.feedbackTitle,{color:isCorrect?ColorTokens.semantic.success:ColorTokens.semantic.danger}]}>{isCorrect?"✓ Korrekt":"× Ikke korrekt"}</Text><Text style={styles.explanation}>{q.explanation}</Text>{source(q)}</View>;
+  const source=(q:SessionQuestion)=>(
+    <Pressable accessibilityRole="link" accessibilityLabel="Åbn faglig kilde"
+      onPress={()=>{void Linking.openURL(q.reference).catch(()=>undefined);}}
+      style={({pressed})=>[styles.textAction,styles.sourceRow,pressed&&styles.textPressed]}>
+      <Text style={styles.sourceLink}>Faglig kilde</Text>
+      <Feather name="external-link" size={14} color={ColorTokens.accent.focus} />
+    </Pressable>
+  );
+  const support=(q:SessionQuestion)=>{
+    const route=onOpenLesson&&questionLesson(q.id);
+    return route?<SecondaryButton label={"Læs om "+route.title} onPress={()=>onOpenLesson?.(route)}/>:
+      <Text style={styles.meta}>Du kan gentage spørgsmålet efter runden.</Text>;
+  };
+  const feedback=(q:SessionQuestion,isCorrect:boolean)=><View testID="question-bank-feedback" accessibilityLiveRegion="polite" style={[styles.feedback,{borderLeftColor:isCorrect?ColorTokens.semantic.success:ColorTokens.semantic.danger}]}><Text style={[styles.feedbackTitle,{color:isCorrect?ColorTokens.semantic.success:ColorTokens.semantic.danger}]}>{isCorrect?"✓ Korrekt":"× Ikke korrekt"}</Text><Text style={styles.explanation}>{q.explanation}</Text>{!isCorrect&&support(q)}{source(q)}</View>;
   if(!ready)return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Spørgsmålsbank" onBack={onBack}/><Text style={styles.body}>{error?"Statistik kunne ikke indlæses. Dine data er ikke nulstillet.":"Indlæser din træning…"}</Text>{error?<PrimaryButton label="Prøv igen" onPress={()=>setRetry(x=>x+1)}/>:null}</Screen>;
   if(done){
     const n=answers.filter(a=>a.correct).length;
     const bySubject=categories.map(category=>{const items=deck.map((question,i)=>({question,answer:answers[i]})).filter(x=>x.question.category===category);return {category,total:items.length,correct:items.filter(x=>x.answer?.correct).length};}).filter(x=>x.total>0);
-    const targets: {category:Category;module:Recommendation;title:string}[]=[{category:"EKG",module:"ekg",title:"EKG-træning"},{category:"VGAS og biokemi",module:"vgas",title:"VGAS & CRP"},{category:"Farmakologi",module:"flashcards",title:"Flashcards"}];
-    const recommendations=targets.filter(t=>bySubject.some(x=>x.category===t.category&&x.correct<x.total));
+    const missed=deck.filter((_,i)=>!answers[i]?.correct);
+    const retryMissed=()=>{reset();setMode("review");setDeck(makeSession(missed,missed.length,"review",progress));};
     return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Resultat" onBack={lessonFocus?onBack:reset} backLabel={lessonFocus?"Forlad resultat":"Tilbage"}/><View style={styles.stack}>
       <View style={styles.scoreBlock}><Text style={styles.score}>{Math.round(100*n/deck.length)}<Text style={styles.scoreUnit}> %</Text></Text><Text style={styles.body}>{n} af {deck.length} korrekte · {mode==="exam"?"Eksamen":"Træning"}</Text></View>
       <PrimaryButton label={lessonFocus?"Tilbage til lektion":"Ny træning"} onPress={lessonFocus?onBack:reset}/>
       {lessonFocus&&<SecondaryButton label="Træn igen" onPress={()=>start()}/> }
       <SectionHeader compact label="RESULTAT PR. EMNE"/>
       <GroupedRows flat>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</GroupedRows>
-      {onOpenTraining&&recommendations.length>0?<><SectionHeader compact label="TRÆN VIDERE"/><MenuGroup items={recommendations.map(r=>({id:r.module,title:r.title,description:r.category,onPress:()=>onOpenTraining(r.module)}))}/></>:null}
+      {missed.length>0&&<SecondaryButton testID="bank-retry-missed" label={"Gentag fejl ("+missed.length+")"} onPress={retryMissed}/>}
       <SecondaryButton label={showReview?"Skjul gennemgang":"Gennemgå svar"} onPress={()=>{setShowReview(v=>!v);setReviewIndex(null);}}/>
       {showReview&&<GroupedRows>{deck.map((question,i)=>
         <Accordion grouped key={question.id} title={question.prompt} subtitle={answers[i]?.correct?"Korrekt":"Forkert"} expanded={reviewIndex===i} onToggle={()=>setReviewIndex(reviewIndex===i?null:i)}>
-          <View style={styles.stack}><Text style={styles.body}>Dit svar: {question.choices[answers[i].option]}</Text>{!answers[i].correct?<Text style={styles.body}>Korrekt svar: {question.choices[question.correct]}</Text>:null}<Text style={styles.body}>{question.explanation}</Text>{source(question)}</View>
+          <View style={styles.stack}><Text style={styles.body}>Dit svar: {question.choices[answers[i].option]}</Text>{!answers[i].correct?<Text style={styles.body}>Korrekt svar: {question.choices[question.correct]}</Text>:null}<Text style={styles.body}>{question.explanation}</Text>{!answers[i].correct&&support(question)}{source(question)}</View>
         </Accordion>
       )}</GroupedRows>}
     </View></Screen>;
@@ -95,9 +150,10 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
   if(current)return <Screen key={current.id} testID="question-bank-session" backgroundVariant="quiet" footerPlacement="bottom"
     footer={<View style={styles.sessionFooter} testID="question-bank-actions">
       {confirmed?<PrimaryButton label={index+1===deck.length?"Se resultat":"Næste spørgsmål"} onPress={next}/>:<PrimaryButton label={mode==="exam"?(index+1===deck.length?"Afslut eksamen":"Næste spørgsmål"):"Tjek svar"} onPress={()=>{void submit();}} disabled={selectedAnswer===null||busy}/>}
+      {resumeError&&<Text style={styles.meta}>Øvelsen kan ikke gendannes efter genindlæsning.</Text>}
       {saveError?<Text style={styles.body}>Svaret kunne ikke gemmes. Prøv igen.</Text>:null}
     </View>}>
-    <ToolPageHeader compact title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)reset();}} backLabel="Tilbage til opsætning" action={<Pressable accessibilityRole="button" accessibilityLabel="Afslut træning" disabled={busy} onPress={reset} style={({pressed})=>[styles.textAction,pressed&&styles.textPressed]}><Text style={styles.meta}>Afslut</Text></Pressable>}/>
+    <ToolPageHeader compact title={mode==="exam"?"Eksamen":"Spørgsmålsbank"} onBack={()=>{if(!busy)requestExit(reset);}} backLabel="Tilbage til opsætning" action={<Pressable accessibilityRole="button" accessibilityLabel="Afslut træning" disabled={busy} onPress={()=>requestExit(reset)} style={({pressed})=>[styles.textAction,pressed&&styles.textPressed]}><Text style={styles.meta}>Afslut</Text></Pressable>}/>
     <View style={styles.session}>
       {lessonFocus&&<Text style={styles.meta} testID="question-bank-lesson-focus">{lessonFocus.title}</Text>}
       <View style={styles.progress} accessibilityRole="progressbar" accessibilityLabel={"Spørgsmål "+(index+1)+" af "+deck.length} accessibilityValue={{min:0,max:deck.length,now:index+1}}>
@@ -112,12 +168,18 @@ export default function QuestionBankScreen({owner,onBack,onOpenTraining,lessonFo
       {mode==="exam"?<Text style={styles.meta}>Resultater gemmes først, når eksamen gennemføres.</Text>:null}
     </View>
   </Screen>;
-  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Elev"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
+  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Flere niveauer"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
   return <Screen testID="question-bank-setup" backgroundVariant="quiet"><ToolPageHeader compact title="Spørgsmålsbank" onBack={onBack} backLabel="Til forsiden"/><View style={styles.stack}>
     <View style={styles.overview}>
       <Text style={styles.heading}>{questions.length} faglige spørgsmål</Text>
       <Text style={styles.body}>{total?Math.round(100*correct/total)+" % korrekte":"Ingen besvarelser endnu"}</Text>
     </View>
+    {paused&&<Text style={styles.meta}>Den afbrudte runde ligger i denne fane.</Text>}
+    {paused&&<SecondaryButton label={"Fortsæt runde · "+(paused.index+1)+" af "+paused.deck.length} onPress={()=>resume(paused)}/>}
+    {Object.values(progress).some(p=>!p.lastCorrect)&&<SecondaryButton label="Gentag seneste fejl" onPress={()=>replacePaused(()=>{
+      const missed=eligible([...categories],"Alle","review",progress);
+      reset();setMode("review");setDeck(makeSession(missed,10,"review",progress));
+    })}/>}
     <PrimaryButton label="Hurtig træning · 10 spørgsmål" onPress={()=>start(true)}/>
     <MenuGroup items={[
       {id:"setup",title:"Tilpas træning",onPress:()=>setDialog("setup")},
@@ -156,6 +218,7 @@ question:{color:ColorTokens.text.primary,fontSize:22,lineHeight:29,fontWeight:Ty
 sessionFooter:{paddingTop:Spacing.sm,paddingBottom:Spacing.md,gap:Spacing.xs,backgroundColor:ColorTokens.background.bottom,borderTopWidth:Borders.hairline,borderTopColor:ColorTokens.border.divider},
 textAction:{minHeight:44,justifyContent:"center",alignSelf:"flex-start",paddingHorizontal:Spacing.xs},
 textPressed:{opacity:0.65},
+sourceRow:{flexDirection:"row",alignItems:"center",gap:Spacing.xs},
 sourceLink:{color:ColorTokens.accent.focus,fontSize:Typography.sizes.label,fontWeight:Typography.weights.medium},
 feedback:{borderLeftWidth:3,paddingLeft:Spacing.md,paddingVertical:Spacing.xs,gap:Spacing.xs},
 feedbackTitle:{fontSize:Typography.sizes.body,fontWeight:Typography.weights.bold,lineHeight:Typography.lineHeights.body},

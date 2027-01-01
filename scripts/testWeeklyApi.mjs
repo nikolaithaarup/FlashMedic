@@ -140,6 +140,18 @@ try {
   const offline = { ...input, packVersion: scheduled.resolution.packVersion,
     evidence: { game, rounds: [...evidence.rounds, ...Array(3).fill({ elapsed: 30, choice: null })] } };
   assert.equal((await submit("carol", offline)).points, 500);
+  // Scoring for the original 0cea6746 calendar survives an offline retry
+  // after rollover. Another week, game, incorrect score or evidence must fail.
+  const queued = { ...offline, packVersion: "064690e8dae654ded5f0f2ca9eceb9131db72b7c88139bb6d52b36682ac368d0" };
+  assert.notEqual(queued.packVersion, offline.packVersion);
+  await submit("delayed", { ...queued, weekKey: "2027-W01" }, 422);
+  await submit("delayed", { ...queued, game: "match" }, 422);
+  await submit("delayed", { ...queued, score: 6000 }, 422);
+  await submit("delayed", { ...queued, evidence }, 422);
+  assert.equal((await submit("delayed", queued)).points, 500);
+  assert.equal((await submit("delayed", queued)).idempotent, true);
+  assert.equal((await read("weekly_score_submissions/2026-W53_delayed_mcq")).packVersion, queued.packVersion);
+  assert.equal((await read("weekly_all_time/delayed")).totalPoints, 500);
   // Unmodified pre-season attempts still sync during the four-week retry window.
   await db.doc("weekly_mcq_packs/2026-W52").set({ ...original, weekKey: "2026-W52", isActive: false });
   const legacy = { weekKey: "2026-W52", game, score: 3000 };

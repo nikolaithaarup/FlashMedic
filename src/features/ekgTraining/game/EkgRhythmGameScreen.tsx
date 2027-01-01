@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../../ui/useExerciseExit";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -16,7 +17,7 @@ import { EkgLiveMonitor } from "./EkgLiveMonitor";
 import { createAnswerOptions, type RhythmGameDifficulty } from "./ekgRhythmGameLogic";
 import { RHYTHMS, getRhythm, type RhythmId } from "./rhythmModel";
 
-type Props = { onBack: () => void };
+type Props = { onResult:(correct:boolean)=>void; onBack: () => void };
 type Mode = "rounds" | "timed";
 type Phase = "intro" | "playing" | "summary";
 type Difficulty = RhythmGameDifficulty;
@@ -33,7 +34,7 @@ function shuffle<T>(source: readonly T[]): T[] {
   return items;
 }
 
-export function EkgRhythmGameScreen({ onBack }: Props) {
+export function EkgRhythmGameScreen({ onBack,onResult }: Props) {
   const { width } = useWindowDimensions();
   const narrow = width < 350;
   const compactSetup = width < 350;
@@ -50,6 +51,8 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   const [answered, setAnswered] = useState(0);
   const [selected, setSelected] = useState<RhythmId | null>(null);
   const [options, setOptions] = useState<RhythmId[]>(["sinus", "af", "sinus_tachy", "sinus_brady"]);
+  const answeredRef=useRef(false);
+  const requestExit=useExerciseExit(phase==="playing"&&answered>0,"Vil du afslutte rytmespillet? Spillets stilling går tabt.");
   const [paused, setPaused] = useState(false);
   const [remaining, setRemaining] = useState(DURATION);
   const queue = useRef<RhythmId[]>([]);
@@ -86,6 +89,7 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
     setCorrect(0);
     setAnswered(0);
     setRemaining(DURATION);
+    answeredRef.current=false;
     setSelected(null);
     setPaused(false);
     setRhythmId(nextId);
@@ -111,6 +115,9 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   const answer = (choice: RhythmId) => {
     if (phase !== "playing" || selected !== null || (mode === "timed" && remaining === 0)) return;
     if (mode === "timed") feedbackOpenedAt.current = Date.now();
+    if(answeredRef.current)return;
+    answeredRef.current=true;
+    onResult(choice===rhythmId);
     setSelected(choice);
     setAnswered((n) => n + 1);
     if (choice === rhythmId) {
@@ -128,6 +135,7 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
     const nextId = nextFromQueue(active);
     setRhythmId(nextId);
     setOptions(createAnswerOptions(nextId, difficulty ?? "behandler", active));
+    answeredRef.current=false;
     setSelected(null);
     setPaused(false);
     setRound((n) => n + 1);
@@ -167,7 +175,7 @@ export function EkgRhythmGameScreen({ onBack }: Props) {
   return (
     <Screen backgroundVariant="quiet" focusNavigation={phase === "playing"} contentContainerStyle={styles.page} width={phase === "playing" ? "wide" : "reading"} testID="ekg-rhythm-game-screen">
       <StatusBar style="light" />
-      <ToolPageHeader compact backLabel="Tilbage til EKG-træning" onBack={onBack} title="Rytmespil" />
+      <ToolPageHeader compact backLabel="Tilbage til EKG-træning" onBack={()=>requestExit(onBack)} title="Rytmespil" />
 
       {phase === "intro" ? (
         <View style={styles.startWrap}>

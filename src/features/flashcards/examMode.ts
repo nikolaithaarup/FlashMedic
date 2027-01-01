@@ -1,6 +1,8 @@
+import { shuffle } from "../questionBank/model";
 import { updateMistakeForAttempt } from "../../storage/mistakes";
 import { updateStatsForCard } from "../../storage/stats";
 import type { Flashcard } from "../../types/Flashcard";
+import { isHeldEkgRecordingCard } from "../../data/ekg/recordingHold";
 import type {
   ExamAnswerResult,
   ExamBreakdownRow,
@@ -14,14 +16,13 @@ import { selectMistakeReviewCards, topicKey } from "./learningSelectors";
 
 export const EXAM_CARD_COUNT = 20;
 
-type ExamBucket = "weak" | "mistake" | "lowSeen" | "reviewed" | "varied";
-
 type SelectExamCardsInput = {
   cards: readonly Flashcard[];
   stats: StatsMap;
   mistakes: readonly MistakeReviewItem[];
   topicStats: readonly TopicStats[];
   limit?: number;
+  rng?: () => number;
 };
 
 type ApplyExamAnswersInput = {
@@ -31,88 +32,26 @@ type ApplyExamAnswersInput = {
   answers: readonly ExamSessionAnswer[];
 };
 
-const BUCKET_ORDER: ExamBucket[] = [
-  "weak",
-  "mistake",
-  "lowSeen",
-  "reviewed",
-  "varied",
+/** A rehearsal, not an official exam. See docs/EXAM_BLUEPRINT.md.
+ * Each entry sets the subject and difficulty of one slot in a 20-card draw.
+ * Column order spreads shorter rounds across subjects before repeating any. */
+const blueprint: readonly (readonly [string, Flashcard["difficulty"]])[] = [
+  ["Akutte tilstande", "medium"], ["Anatomi og fysiologi", "easy"],
+  ["Sygdomslære", "medium"], ["Traumatologi og ITLS", "hard"],
+  ["Farmakologi", "medium"], ["EKG", "medium"],
+  ["Kliniske parametre", "easy"], ["Mikrobiologi", "easy"],
+  ["Psykologi", "medium"], ["Kørekort", "medium"],
+  ["Akutte tilstande", "easy"], ["Anatomi og fysiologi", "hard"],
+  ["Sygdomslære", "easy"], ["Traumatologi og ITLS", "medium"],
+  ["Farmakologi", "hard"], ["EKG", "hard"],
+  ["Kliniske parametre", "medium"], ["Akutte tilstande", "hard"],
+  ["Anatomi og fysiologi", "medium"], ["Sygdomslære", "medium"],
 ];
 
-function stableCardScore(card: Flashcard): string {
-  const reviewedPrefix = card.schemaVersion === 2 && card.reviewStatus === "reviewed"
-    ? "0"
-    : "1";
-  return [
-    reviewedPrefix,
-    card.subject || "",
-    card.topic || "",
-    card.subtopic || "",
-    card.id,
-  ].join("::");
-}
-
-function uniqueCards(cards: readonly Flashcard[]): Flashcard[] {
-  const byId = new Map<string, Flashcard>();
-  for (const card of cards) {
-    if (!card.id || byId.has(card.id)) continue;
-    byId.set(card.id, card);
-  }
-  return [...byId.values()];
-}
-
-function sortCards(cards: readonly Flashcard[]): Flashcard[] {
-  return [...cards].sort((left, right) =>
-    stableCardScore(left).localeCompare(stableCardScore(right)),
-  );
-}
-
-function pushCard(
-  selected: Flashcard[],
-  seenIds: Set<string>,
-  card: Flashcard,
-  limit: number,
-): boolean {
-  if (selected.length >= limit || !card.id || seenIds.has(card.id)) {
-    return false;
-  }
-  selected.push(card);
-  seenIds.add(card.id);
-  return true;
-}
-
-function balancedPick(
-  buckets: Record<ExamBucket, Flashcard[]>,
-  limit: number,
-): Flashcard[] {
-  const selected: Flashcard[] = [];
-  const seenIds = new Set<string>();
-  const bucketIndexes: Record<ExamBucket, number> = {
-    weak: 0,
-    mistake: 0,
-    lowSeen: 0,
-    reviewed: 0,
-    varied: 0,
-  };
-
-  let progressed = true;
-  while (selected.length < limit && progressed) {
-    progressed = false;
-    for (const bucket of BUCKET_ORDER) {
-      const cards = buckets[bucket];
-      while (bucketIndexes[bucket] < cards.length) {
-        const candidate = cards[bucketIndexes[bucket]];
-        bucketIndexes[bucket] += 1;
-        if (pushCard(selected, seenIds, candidate, limit)) {
-          progressed = true;
-          break;
-        }
-      }
-      if (selected.length >= limit) break;
-    }
-  }
-
-  return selected;
+export function isExamCard(card: Flashcard): boolean {
+  return !isHeldEkgRecordingCard(card) && !!card.id && card.schemaVersion === 2 && card.reviewStatus === "reviewed" &&
+    !!card.reviewedAt && Number.isFinite(Date.parse(card.reviewedAt)) &&
+    !!card.learningObjectiveId && !!card.references?.some(entry => entry.title.trim());
 }
 
 export function selectExamCards({
@@ -121,37 +60,52 @@ export function selectExamCards({
   mistakes,
   topicStats,
   limit = EXAM_CARD_COUNT,
+  rng = Math.random,
 }: SelectExamCardsInput): Flashcard[] {
-  const safeLimit = Math.max(0, Math.floor(limit));
-  if (safeLimit === 0) return [];
+  const available = [...new Map(cards.filter(isExamCard).map(card => [card.id, card])).values()];
+  const count = Math.min(available.length, Math.max(0, Math.floor(limit)));
+  const missed = new Set(selectMistakeReviewCards(mistakes, available).cards.map(card => card.id));
+  const weak = new Set(topicStats
+    .filter(topic => topic.dataQuality === "usable" && topic.incorrect > 0)
+    .slice(0, 4).map(topic => topic.key));
+  const selected: Flashcard[] = [];
+  const topicUse = new Map<string, number>();
+  const subjectUse = new Map<string, number>();
 
-  const allCards = sortCards(uniqueCards(cards));
-  const cardsById = new Map(allCards.map((card) => [card.id, card]));
-  const weakKeys = new Set(
-    topicStats
-      .filter(({ dataQuality }) => dataQuality === "usable")
-      .slice(0, 4)
-      .map(({ key }) => key),
-  );
-  const mistakeCards = selectMistakeReviewCards(mistakes, allCards).cards;
-
-  const weak = allCards.filter((card) => weakKeys.has(topicKey(card)));
-  const lowSeen = allCards.filter((card) => (stats[card.id]?.seen ?? 0) <= 1);
-  const reviewed = allCards.filter(
-    (card) => card.schemaVersion === 2 && card.reviewStatus === "reviewed",
-  );
-  const varied = allCards.filter((card) => cardsById.has(card.id));
-
-  return balancedPick(
-    {
-      weak: sortCards(weak),
-      mistake: sortCards(mistakeCards),
-      lowSeen: sortCards(lowSeen),
-      reviewed: sortCards(reviewed),
-      varied: sortCards(varied),
-    },
-    Math.min(safeLimit, allCards.length),
-  );
+  // Resolve a slot against the current pool. Subject coverage takes precedence
+  // over difficulty if an offline/partial catalogue lacks the exact combination.
+  // Random ties prevent the same alphabetically first ID winning every draw.
+  for (let index = 0; index < count; index++) {
+    const [subject, difficulty] = blueprint[index % blueprint.length];
+    const priority = (card: Flashcard) => {
+      const key = topicKey(card);
+      return [
+        Number(card.subject !== subject),
+        subjectUse.get(card.subject) ?? 0,
+        Number(card.difficulty !== difficulty),
+        topicUse.get(key) ?? 0,
+        Number(!missed.has(card.id)),
+        Number(!weak.has(key)),
+        stats[card.id]?.seen ?? 0,
+      ];
+    };
+    let best: number[] | undefined;
+    let tied: number[] = [];
+    for (let i = 0; i < available.length; i++) {
+      const rank = priority(available[i]);
+      const difference = best ? rank.findIndex((value, j) => value !== best![j]) : -1;
+      if (!best || (difference >= 0 && rank[difference] < best[difference])) {
+        best = rank;
+        tied = [i];
+      } else if (difference < 0) tied.push(i);
+    }
+    const [choice] = available.splice(tied[Math.floor(rng() * tied.length)], 1);
+    selected.push(choice);
+    const key = topicKey(choice);
+    topicUse.set(key, (topicUse.get(key) ?? 0) + 1);
+    subjectUse.set(choice.subject, (subjectUse.get(choice.subject) ?? 0) + 1);
+  }
+  return shuffle(selected, rng);
 }
 
 export function createExamAnswer(
@@ -243,8 +197,8 @@ export function applyExamAnswersToLearningState({
   mistakes: MistakeReviewItem[];
   summary: ExamSummary;
 } {
-  const cardById = new Map(cards.map((card) => [card.id, card]));
-  const uniqueAnswers = [...new Map(answers.map((answer) => [answer.cardId, answer])).values()];
+  const cardById = new Map(cards.filter(isExamCard).map((card) => [card.id, card]));
+  const uniqueAnswers = [...new Map(answers.filter(answer => cardById.has(answer.cardId)).map((answer) => [answer.cardId, answer])).values()];
   const nextStats = uniqueAnswers.reduce<StatsMap>(
     (current, answer) =>
       updateStatsForCard(current, answer.cardId, answer.result === "correct"),

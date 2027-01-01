@@ -18,14 +18,16 @@ import { THEORY_ENABLED } from "../features/theory/availability";
 import { createLatestNavigationGuard, createNavigationGuardRegistry, type NavigationGuard } from "./navigationGuards";
 
 export type DesktopDestination =
-  | "home" | "theory" | "flashcards" | "qbank" | "cases"
+  | "home" | "skills" | "theory" | "flashcards" | "qbank" | "cases"
   | "ekg" | "auscultation" | "drug" | "vgas" | "challenges"
   | "stats" | "settings" | "contact";
 
 export type DesktopShellProps = {
+  guards: ReturnType<typeof createNavigationGuardRegistry>;
   children: ReactNode;
   enabled: boolean;
   active: DesktopDestination;
+  skillsEnabled?: boolean;
   focused?: boolean;
   onNavigate: (destination: DesktopDestination) => void;
 };
@@ -34,6 +36,7 @@ type ShellContext = {
   isActive: boolean;
   compact: boolean;
   registerTrainingFocus: () => () => void;
+  requestNavigation: NavigationGuard;
   registerNavigationGuard: (guard: NavigationGuard) => () => void;
 };
 
@@ -42,6 +45,7 @@ const DesktopShellContext = React.createContext<ShellContext>({
   isActive: false,
   compact: false,
   registerTrainingFocus: () => noop,
+  requestNavigation: proceed => proceed(),
   registerNavigationGuard: () => noop,
 });
 
@@ -51,11 +55,11 @@ export function useDesktopShell() {
 }
 
 /** Register once per mounted screen while reading its latest game state. */
-export function useDesktopNavigationGuard(requestExit: NavigationGuard) {
+export function useDesktopNavigationGuard(requestExit: NavigationGuard, enabled=true) {
   const { registerNavigationGuard } = useDesktopShell();
   const latest = React.useRef(createLatestNavigationGuard(requestExit)).current;
   React.useLayoutEffect(() => { latest.update(requestExit); }, [latest, requestExit]);
-  React.useEffect(() => registerNavigationGuard(latest.request), [registerNavigationGuard, latest]);
+  React.useLayoutEffect(() => enabled?registerNavigationGuard(latest.request):undefined, [registerNavigationGuard, latest, enabled]);
 }
 
 type DestinationItem = {
@@ -72,6 +76,7 @@ const groups: readonly { id: string; label: string; items: readonly DestinationI
       { id: "flashcards", label: "Flashcards" },
       { id: "qbank", label: "Spørgsmålsbank" },
       { id: "cases", label: "Patientcases" },
+      { id: "skills", label: "Skillsstationer" },
     ],
   },
   {
@@ -146,11 +151,10 @@ function NavigationButton({
 }
 
 /** Persistent desktop navigation. Mobile/native retain their existing layouts. */
-export function DesktopShell({ children, enabled, active, focused = false, onNavigate }: DesktopShellProps) {
+export function DesktopShell({ guards, skillsEnabled = false, children, enabled, active, focused = false, onNavigate }: DesktopShellProps) {
   const { width, height } = useWindowDimensions();
   const isActive = Platform.OS === "web" && enabled && width >= 1100;
   const focusRegistrations = React.useRef(new Set<symbol>());
-  const navigationGuards = React.useRef(createNavigationGuardRegistry());
   const [screenFocusCount, setScreenFocusCount] = React.useState(0);
   const trainingFocused = focused || screenFocusCount > 0;
   const [manualCompact, setManualCompact] = React.useState<boolean | null>(null);
@@ -170,10 +174,10 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
       if (focusRegistrations.current.delete(registration)) setScreenFocusCount(focusRegistrations.current.size);
     };
   }, []);
-  const registerNavigationGuard = React.useCallback((guard: NavigationGuard) => navigationGuards.current.register(guard), []);
+  const registerNavigationGuard = React.useCallback((guard: NavigationGuard) => guards.register(guard), [guards]);
   const navigate = React.useCallback((destination: DesktopDestination) => {
-    navigationGuards.current.request(() => onNavigate(destination));
-  }, [onNavigate]);
+    guards.request(() => onNavigate(destination));
+  }, [onNavigate,guards]);
 
   const hideTooltip = React.useCallback((label?: string) => {
     if (label && tooltipLabel.current !== label) return;
@@ -207,7 +211,8 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
     compact: isActive && compact,
     registerTrainingFocus,
     registerNavigationGuard,
-  }), [isActive, compact, registerTrainingFocus, registerNavigationGuard]);
+    requestNavigation: guards.request,
+  }), [isActive, compact, registerTrainingFocus, registerNavigationGuard, guards]);
   const toggleLabel = compact ? "Udvid sidemenu" : "Komprimér sidemenu";
   const navigationItem = (item: DestinationItem) => (
     <NavigationButton key={item.id} item={item} compact={compact} selected={active === item.id}
@@ -247,7 +252,7 @@ export function DesktopShell({ children, enabled, active, focused = false, onNav
             {navigationItem(home)}
             {groups.map(group => <View key={group.label} style={styles.group}>
               {compact ? <View style={styles.compactDivider} /> : <Text testID={"desktop-nav-group-"+group.id} style={styles.groupLabel}>{group.label}</Text>}
-              {group.items.filter(item=>THEORY_ENABLED||item.id!=="theory").map(navigationItem)}
+              {group.items.filter(item => (THEORY_ENABLED || item.id !== "theory") && (skillsEnabled || item.id !== "skills")).map(navigationItem)}
             </View>)}
             <View style={styles.challengeGroup}>{navigationItem(challenges)}</View>
             <View style={styles.utilities}>{utilities.map(navigationItem)}</View>

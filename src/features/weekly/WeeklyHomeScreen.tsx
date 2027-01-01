@@ -154,7 +154,7 @@ export function WeeklyHomeScreen({
             const length = id === "mcq" ? count + " spørgsmål" : count + (count === 1 ? " runde" : " runder");
             return {
               id, title, testID: "weekly-open-" + id, onPress, disabled: !lock.loaded || lock.locked || !count,
-              description: !count ? "Ikke tilgængelig" : lock.locked ? "Forsøg brugt" :
+              description: lock.failed ? "Lager utilgængeligt" : !count ? "Ikke tilgængelig" : lock.locked ? "Forsøg brugt" :
                 commonTopic || !week.topics[id] ? length : week.topics[id] + " · " + length,
               trailing: !count ? "–" : lock.locked ? "✓" : "›",
               accentLine: lock.locked ? ColorTokens.semantic.success : ColorTokens.accent.focus,

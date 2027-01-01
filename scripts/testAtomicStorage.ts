@@ -20,6 +20,12 @@ async function main(){
  assert.equal(await appStorage.getItem("legacy-race"),"5");
  await assert.rejects(appStorage.updateItem("counter",()=>{throw new Error("invalid");}));
  assert.equal(await appStorage.getItem("counter"),"30");
- console.log("Atomic IndexedDB counter and identity creation passed.");
+ await appStorage.updateItems(["counter", "other"], values=>new Map([
+   ["counter", String(Number(values.get("counter"))+2)], ["other", "preserved"],
+ ]));
+ await assert.rejects(appStorage.updateItems(["counter"], ()=>new Map([["counter","lost"],["other","unexpected"]])));
+ assert.equal(await appStorage.getItem("counter"), "32");
+ assert.equal(await appStorage.getItem("other"), "preserved");
+ console.log("Atomic IndexedDB updates, backup rollback and identity creation passed.");
 }
 void main().catch(error=>{console.error(error);process.exitCode=1;});

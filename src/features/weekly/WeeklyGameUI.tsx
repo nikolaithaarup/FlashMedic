@@ -52,6 +52,8 @@ type IntroProps = {
   topicLabel: string;
   topic: string;
   locked: boolean;
+  checking?: boolean;
+  failed?: boolean;
   onStart: () => void;
 };
 
@@ -61,6 +63,8 @@ export function WeeklyGameIntro({
   topicLabel,
   topic,
   locked,
+  checking,
+  failed,
   onStart,
 }: IntroProps) {
   const [rulesExpanded, setRulesExpanded] = useState(false);
@@ -77,8 +81,8 @@ export function WeeklyGameIntro({
           accessibilityHint={
             locked ? "Viser at ugens forsøg allerede er brugt" : undefined
           }
-          disabled={locked}
-          label={locked ? "Allerede spillet" : "Start spil"}
+          disabled={locked || checking}
+          label={failed ? "Lager utilgængeligt" : checking ? "Tjekker forsøg…" : locked ? "Allerede spillet" : "Start spil"}
           onPress={onStart}
         />
       </Surface>

@@ -1,4 +1,4 @@
-/** Additional reference entries. Images are already bundled in src/data/ekg/imageLookup.ts.
+/** Additional reference entries. Legacy example keys are retained for provenance; recordings are withheld.
  * These are teaching summaries, not stand-alone diagnoses or treatment instructions.
  */
 export const additionalEkgReferences = [

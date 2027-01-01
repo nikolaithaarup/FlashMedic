@@ -20,13 +20,26 @@ export function listenToHashHistory(listener: (event: PopStateEvent) => void): (
  */
 export function preserveHashHistoryMetadata(): () => void {
   const original = window.history.replaceState;
+  // Expo also replays the *original* URL on cold start, after FlashMedic has
+  // canonicalised an unavailable deep link. Remember that single replacement
+  // until the very next router write, never redirect subsequent navigation.
+  const initialUrl = window.location.href;
+  let first = true;
+  let canonicalUrl: string | undefined;
   function replace(this: History, data: unknown, unused: string, url?: string | URL | null) {
     const current = this.state;
     const routerMarker = data !== null && typeof data === "object" &&
       Object.keys(data).length === 1 && "id" in data && typeof data.id === "string";
-    const sameUrl = url == null || new URL(url, window.location.href).href === window.location.href;
-    const next = current?.flashMedic === true && routerMarker && sameUrl ? { ...current, ...data } : data;
-    original.call(this, next, unused, url);
+    const here = window.location.href;
+    const requested = url == null ? here : new URL(url, here).href;
+    const stale = routerMarker && current?.flashMedic === true && current.depth === 0 &&
+      canonicalUrl === here && requested === initialUrl;
+    canonicalUrl = first && requested !== initialUrl && here === initialUrl && data !== null &&
+      typeof data === "object" && "flashMedic" in data && data.flashMedic === true ? requested : undefined;
+    first = false;
+    const next = current?.flashMedic === true && routerMarker && (requested === here || stale)
+      ? { ...current, ...data } : data;
+    original.call(this, next, unused, stale ? here : url);
   }
   window.history.replaceState = replace;
   return () => { if (window.history.replaceState === replace) window.history.replaceState = original; };

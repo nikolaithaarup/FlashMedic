@@ -1,3 +1,7 @@
+import { bundledFlashcards } from "../src/data/bundledFlashcards";
+import { questions } from "../src/features/questionBank/questions";
+import { topicExercises } from "../src/features/theory/learning/topicExercises";
+import { topicPractice, questionLesson, flashcardLesson, resolvePracticeFocus } from "../src/features/theory/learning/topicPractice";
 import assert from "node:assert/strict";
 import { lessonById } from "../src/features/theory/lessons";
 import { lessonPracticePath } from "../src/features/theory/catalogue";
@@ -78,3 +82,53 @@ assert.equal(ownedPracticeReturn(null, accountA.owner), undefined);
 assert.ok(!theoryPracticePath(lesson, restored).includes(accountA.owner), "Public route context contains no account identifier or learner evidence");
 
 console.log(`Theory practice return navigation passed: ${mappedRelations} curriculum relations, result/step reload routes, legacy fallback, malformed URLs and account/guest isolation.`);
+
+const questionIds = new Set(questions.map(q => q.id));
+const directQuestions = new Set<string>();
+let foundations = 0;
+const topics = learningSubjects.flatMap(s => s.topics);
+assert.deepEqual(Object.keys(topicExercises).sort(), topics.map(t => t.id).sort());
+for (const subject of learningSubjects) {
+  for (const topic of subject.topics) {
+    const practice = topicPractice(topic)!;
+    const origin: LearningRoute = { view: "topic", subject: subject.id, topic: topic.id, assessment: true };
+    const reloaded = practiceReturnFromHash(theoryPracticePath(practice.anchor, origin).slice(1));
+    const focus = resolvePracticeFocus(practice.anchor, reloaded)!;
+    assert.equal(focus.id, topic.id);
+    assert.deepEqual(focus.questionIds, practice.ids);
+    assert.ok(practice.ids.length && practice.ids.length === new Set(practice.ids).size);
+    assert.equal(focus.title.startsWith("Relateret grundviden"), practice.foundations);
+    if (practice.foundations) foundations++;
+    for (const id of practice.ids) {
+      assert.ok(questionIds.has(id), id);
+      if (practice.foundations) {
+        assert.notEqual(questionLesson(id)?.topic, topic.id);
+      } else {
+        assert.ok(!directQuestions.has(id), "Ambiguous primary topic for " + id);
+        directQuestions.add(id);
+        assert.equal(questionLesson(id)?.topic, topic.id);
+      }
+    }
+  }
+}
+for (const [topic, term] of [
+  ["pharm-beta-blockers","metoprolol"], ["pharm-fentanyl-naloxone","fentanyl"],
+  ["pharm-ondansetron","ondansetron"], ["pharm-benzodiazepines","midazolam"],
+] as const) {
+  const match = topicExercises[topic];
+  assert.equal(match.kind, "direct");
+  assert.ok(questions.some(q => match.ids.includes(q.id) && q.prompt.toLowerCase().includes(term)), topic);
+}
+assert.equal(resolvePracticeFocus(lesson), lesson);
+assert.equal(resolvePracticeFocus(lesson, {view:"topic", subject:"skin", topic:"skin-layers"}), lesson);
+assert.equal(questionLesson("invalid"), undefined);
+assert.equal(flashcardLesson({id:"unmapped"}), undefined);
+assert.equal(flashcardLesson({id:"farmakodynamik_020", learningObjectiveId:"lo.farmakologi.farmakodynamik.grundlag"})?.topic, "pharm-fentanyl-naloxone");
+let linkedCards = 0;
+for (const card of bundledFlashcards) {
+  const link = flashcardLesson(card);
+  if (!link) continue;
+  assert.ok(topics.some(t => t.id === link.topic));
+  linkedCards++;
+}
+console.log("Practice links:", topics.length - foundations, "direct topics,", foundations, "related foundations,", directQuestions.size, "questions,", linkedCards, "cards.");

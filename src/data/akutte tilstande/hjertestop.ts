@@ -5,9 +5,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_001",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan defineres klinisk hjertestop præhospitalt?",
+    question: "Hvilke to observationer bør få dig til at mistænke hjertestop hos en voksen?",
     answer:
-      "Patienten er bevidstløs, uden normal vejrtrækning (eller har agonal gasping), og der er ingen tegn på liv. :contentReference[oaicite:1]{index=1}",
+      "Personen reagerer ikke og trækker ikke vejret normalt.",
     difficulty: "easy",
     tags: ["definition", "voksne"]
   },
@@ -15,9 +15,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_002",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvad er agonal vejrtrækning?",
+    question: "Hvordan kan agonal vejrtrækning se ud?",
     answer:
-      "Langsom, gispende eller støjende vejrtrækning, som kan forekomme de første minutter efter hjertestop. Ikke normal respiration. :contentReference[oaicite:2]{index=2}",
+      "Der kan være enkelte dybe, langsomme eller støjende gisp med pauser imellem. Det er unormal vejrtrækning.",
     difficulty: "easy",
     tags: ["respiration", "agonal"]
   },
@@ -25,9 +25,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_003",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan prioriteres BLS og ALS i præhospital behandling?",
+    question: "Hvordan hænger basal og avanceret genoplivning sammen hos en voksen?",
     answer:
-      "BLS 'ejer' HLR. ALS foregår parallelt uden afbrydelse af igangværende basale HLR. :contentReference[oaicite:3]{index=3}",
+      "HLR af høj kvalitet er grundlaget. Holdet koordinerer avancerede tiltag, så pauser i kompressionerne bliver så korte som muligt.",
     difficulty: "medium",
     tags: ["BLS", "ALS"]
   },
@@ -35,9 +35,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_004",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Nævn de vigtigste principper for højkvalitets-HLR.",
+    question: "Hvad kendetegner gode brystkompressioner hos en voksen?",
     answer:
-      "Frekvens 100–120/min, dybde 5–6 cm, fuld recoil, skift hver 2. minut, ventilation efter intubation 10/min, minimale pauser (<3–5 sek). :contentReference[oaicite:4]{index=4}",
+      "100–120 kompressioner i minuttet, 5–6 cm dybe, fuld aflastning mellem trykkene og så få afbrydelser som muligt.",
     difficulty: "medium",
     tags: ["HLR", "kvalitet"]
   },
@@ -45,9 +45,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_005",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvornår anvendes 3 'stacked shocks'?",
+    question: "Hvornår beskriver de britiske ALS-retningslinjer fra 2025 muligheden for flere hurtige stød i træk hos voksne?",
     answer:
-      "Ved overvågede hjertestop med stødbare rytmer (VF/pVT) og monitor på fra starten. Tre stød uden HLR imellem. :contentReference[oaicite:5]{index=5}",
+      "I særlige tilfælde ved et bevidnet, monitoreret hjertestop med initial VF eller pulsløs VT og en defibrillator straks tilgængelig.",
     difficulty: "hard",
     tags: ["defibrillering", "stødbare rytmer"]
   },
@@ -55,9 +55,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_006",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvilken defibrilleringsenergi bruges hos voksne?",
+    question: "Hvorfor kan man ikke angive én universel energi for første bifasiske stød hos en voksen?",
     answer:
-      "Bifasisk defibrillator: standard 200 J (kan variere efter model). Ved fortsat VF/pVT: samme eller stigende energi efter producentens anbefaling. :contentReference[oaicite:6]{index=6}",
+      "Den anbefalede energi afhænger blandt andet af apparatets bølgeform og producentens anvisning.",
     difficulty: "medium",
     tags: ["defibrillering", "energi"]
   },
@@ -65,9 +65,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_007",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvornår gives første dosis adrenalin ved stødbare rytmer?",
+    question: "Hvornår er første adrenalin placeret ved vedvarende VF eller pulsløs VT i den danske standardalgoritme for voksne?",
     answer:
-      "Efter tredje stød, samtidig med genoptagning af HLR. :contentReference[oaicite:7]{index=7}",
+      "Efter tredje stød, når HLR er genoptaget.",
     difficulty: "medium",
     tags: ["adrenalin", "stødbare rytmer"]
   },
@@ -75,9 +75,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_008",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan doseres adrenalin hos voksne i hjertestop?",
+    question: "Hvilken dosis og hvilket interval angiver den danske ALS-oversigt fra 2025 for adrenalin ved almindeligt hjertestop hos voksne?",
     answer:
-      "1 mg IV/IO hvert 3.–5. minut (hver anden cyklus). :contentReference[oaicite:8]{index=8}",
+      "Oversigten angiver 1 mg med 3–5 minutters interval. Tidspunktet for første dosis afhænger af rytmen.",
     difficulty: "easy",
     tags: ["medicin", "adrenalin"]
   },
@@ -85,9 +85,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_009",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvornår gives amiodaron ved ventrikelflimren/pVT?",
+    question: "Hvornår er amiodaron placeret i den danske voksenalgoritme ved vedvarende VF eller pulsløs VT?",
     answer:
-      "Første dosis (300 mg IV/IO) gives efter tredje stød. Evt. ekstra 150 mg efter femte stød. :contentReference[oaicite:9]{index=9}",
+      "Efter tredje og femte stød ved fortsat stødbar rytme.",
     difficulty: "hard",
     tags: ["amiodaron", "rytmer"]
   },
@@ -95,9 +95,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_010",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvad er de 4 H'er (reversible hjertestopårsager)?",
+    question: "Hvilke fire grupper af reversible årsager huskes som de fire H’er ved hjertestop hos voksne?",
     answer:
-      "Hypoksi, hypovolæmi, hypo-/hyperkaliæmi & metabolisk forstyrrelse, hypotermi. :contentReference[oaicite:10]{index=10}",
+      "Hypoksi, hypovolæmi, hypo- eller hyperkaliæmi og andre metaboliske forstyrrelser samt hypo- eller hypertermi.",
     difficulty: "medium",
     tags: ["reversible årsager"]
   },
@@ -105,9 +105,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_011",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvad er de 4 T'er (reversible hjertestopårsager)?",
+    question: "Hvilke fire grupper af reversible årsager huskes som de fire T’er ved hjertestop hos voksne?",
     answer:
-      "Trykpneumothorax, Tamponade (hjerte), Trombo-emboli, Toxicitet. :contentReference[oaicite:11]{index=11}",
+      "Toksiner, hjertetamponade, trykpneumothorax og trombose i koronar- eller lungekredsløbet.",
     difficulty: "medium",
     tags: ["reversible årsager"]
   },
@@ -115,9 +115,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_012",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan håndteres hjertestop hos børn ifølge Region H?",
+    question: "Hvordan indledes HLR i Dansk Råd for Genoplivnings avancerede børnealgoritme fra 2025, og hvad ændres ved endotrakealt rør?",
     answer:
-      "Start med 5 ventilationer, derefter 15:2 ved to reddere. Ved intubation: kontinuerlige kompressioner 100–120/min og ventilation 10/min. :contentReference[oaicite:12]{index=12}",
+      "Fem indblæsninger efterfulgt af HLR 15:2. Ved endotrakealt rør beskrives kontinuerlige kompressioner og aldersafhængig ventilation.",
     difficulty: "medium",
     tags: ["børn", "ventilation"]
   },
@@ -125,19 +125,19 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_013",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvad er første defibrillering i pædiatrisk hjertestop?",
+    question: "Hvilken energifaktor angiver den danske børnealgoritme fra 2025 for første manuelle stød ved VF eller pulsløs VT?",
     answer:
-      "4 J/kg legemsvægt, maks. 200 J. :contentReference[oaicite:13]{index=13}",
+      "Den angiver 4 J/kg. Den beregnede energi i joule afhænger af barnets vægt.",
     difficulty: "medium",
     tags: ["børn", "defibrillering"]
   },
   {
     id: "hjst_014",
     subject: "Akutte tilstande",
-    question: "Hvordan doseres adrenalin til børn ved hjertestop?",
+    question: "Hvordan udtrykkes adrenalin til børn ved hjertestop i den danske algoritme fra 2025?",
     topic: "Hjertestop",
     answer:
-      "0,01 mg/kg IV/IO (0,1 ml/kg af 0,1 mg/ml), gentages hvert 3.–5. minut. :contentReference[oaicite:14]{index=14}",
+      "Algoritmen angiver 10 mikrogram/kg med en maksimal enkeltdosis på 1 mg.",
     difficulty: "hard",
     tags: ["børn", "medicin"]
   },
@@ -145,9 +145,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_015",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan vurderes effekten af HLR præhospitalt?",
+    question: "Hvad kan kurvekapnografi vise under HLR hos en intuberet voksen?",
     answer:
-      "Kapnografi: ETCO₂ > 1,33 kPa tyder på effektiv HLR. Pludseligt fald under hjertemassage kan indikere ROSC. :contentReference[oaicite:15]{index=15}",
+      "Kurven bruges til at kontrollere tubens placering og følge ventilationen. Ved uændret ventilation kan en pludselig stigning i EtCO₂ pege på genoprettet cirkulation.",
     difficulty: "hard",
     tags: ["kapnografi", "monitorering"]
   },
@@ -155,9 +155,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_016",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvornår bør intubation under HLR overvejes?",
+    question: "Hvilke hensyn gælder ved overvejelse om intubation under HLR hos voksne?",
     answer:
-      "Kun hvis det kan ske uden afbrydelse af kompressioner. Ellers udsættes til efter ROSC. :contentReference[oaicite:16]{index=16}",
+      "Operatøren skal have høj succesrate. Afbrydelse af kompressioner skal begrænses, og placeringen kontrolleres med kontinuerlig kurvekapnografi.",
     difficulty: "medium",
     tags: ["intubation", "luftvej"]
   },
@@ -165,9 +165,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_017",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan håndteres traumatisk hjertestop anderledes?",
+    question: "Hvilke reversible årsager prioriteres ved et traumatisk hjertestop?",
     answer:
-      "ABC ændres til CABC, fokus på reversible årsager (hypovolæmi, trykpneumothorax, tamponade) og hæmostase frem for medicin. :contentReference[oaicite:17]{index=17}",
+      "Større blødning med hypovolæmi, hypoksi, trykpneumothorax og hjertetamponade.",
     difficulty: "hard",
     tags: ["traumatisk", "hjertestop"]
   },
@@ -175,9 +175,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_018",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvordan håndteres ROSC præhospitalt?",
+    question: "Hvad omfatter den første revurdering efter ROSC hos voksne?",
     answer:
-      "Sikring af luftvej, iltning (SpO₂ 94–98%), mål-MAP ≥ 65 mmHg, 12-aflednings-EKG, temperaturkontrol og hurtig transport.",
+      "En ny ABCDE-vurdering med fokus på iltning, ventilation, kredsløb, temperatur og årsag. Et 12-aflednings-EKG indgår.",
     difficulty: "medium",
     tags: ["ROSC"]
   },
@@ -185,9 +185,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_019",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvornår afsluttes genoplivningsforsøg normalt?",
+    question: "Kan ét fund som vedvarende asystoli eller en lav EtCO₂-værdi i sig selv afgøre, om et genoplivningsforsøg skal afsluttes?",
     answer:
-      "Ved vedvarende asystoli uden reversible årsager og ingen respons på HLR/ALS efter langvarig indsats. ",
+      "Nej. Der kræves en samlet faglig vurdering af blandt andet forløbet, responsen og mulige reversible årsager.",
     difficulty: "medium",
     tags: ["ophør", "prognose"]
   },
@@ -195,9 +195,9 @@ export const akuthjertestopCards: Flashcard[] = [
     id: "hjst_020",
     subject: "Akutte tilstande",
     topic: "Hjertestop",
-    question: "Hvad er paramedicinerens vigtigste rolle ved hjertestop?",
+    question: "Hvordan kan en paramediciner bidrage til samarbejdet ved hjertestop?",
     answer:
-      "Levere højkvalitets-HLR, teamledelse, ALS-interventioner, sikre kommunikation, identificere reversible årsager og forberede ROSC eller ophør. ",
+      "Afklar roller, koordinér HLR og rytmevurdering, og del fund og mistanke om reversible årsager med holdet.",
     difficulty: "easy",
     tags: ["paramediciner", "team"]
   }

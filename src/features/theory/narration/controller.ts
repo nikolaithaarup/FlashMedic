@@ -248,7 +248,22 @@ export function createNarrationController(options: ControllerOptions): Narration
       session.audio.addEventListener(event, guarded);
       handlers.push([event, guarded]);
     };
-    for (const event of ["timeupdate", "seeking", "seeked", "ratechange"]) listen(event, () => sync(session));
+    for (const event of ["seeking", "seeked", "ratechange"]) listen(event, () => sync(session));
+    listen("timeupdate", () => {
+      const { audio } = session;
+      // WebKit can replay from ended without another playing event or a
+      // settled play() promise. Require actual progress after any seek.
+      // seek(), seeking, seeked and waiting all sync the baseline clock.
+      if (session.ready && wantsPlay && state.status === "loading" &&
+        !audio.seeking && !audio.paused && !audio.ended && !audio.error &&
+        audio.currentTime > state.currentTime) {
+        // Stop waiting for the promise so its timeout cannot tear down
+        // active audio. This leaves the native element and wantsPlay intact.
+        cancelRequest();
+        sync(session, "playing");
+        startFrame(session);
+      } else sync(session);
+    });
     listen("playing", () => {
       if (!session.ready) return;
       if (!wantsPlay) {

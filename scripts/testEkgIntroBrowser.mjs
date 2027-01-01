@@ -25,7 +25,11 @@ export async function assertEkgIntroBrowser(browser, origin, engine = "chromium"
         continue;
       }
       await page.getByTestId("start-ekg-intro").click();
-      await page.getByTestId("ekg-intro-screen").waitFor();
+      const exercise = page.getByTestId("ekg-intro-screen");
+      const silent = page.getByTestId("lesson-start-silent");
+      await exercise.or(silent).waitFor();
+      if (await silent.isVisible()) await silent.click();
+      await exercise.waitFor();
       assert.equal(new URL(page.url()).hash,"#/ekg/intro");
       const next = page.getByTestId("ekg-intro-next");
       const progress = page.getByRole("progressbar", { name: "Trin i Grundlæggende EKG" });

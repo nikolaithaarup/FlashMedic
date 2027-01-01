@@ -24,3 +24,12 @@ Rapporten indeholder kun kort med et reelt, uafklaret behov for afstemning mod g
 | Tonsillektomi efterblødning | `tonsil_001`, `_006`, `_008`, `_009`, `_012`, `_014`, `_015`, `_016`, `_020` | Tidsvindue, lejring, sug, adgang/væske/lægemidler, luftvej og visitation. | Aktuel ØNH-, luftvejs-, lægemiddel- og visitationsinstruks. |
 
 Kort uden for tabellen har gennemført repositoryets interne redaktionelle workflow. Det indebærer ikke menneskelig klinisk verifikation, medicinsk godkendelse, guideline-endorsement eller formel kvalitetscertificering.
+
+## 30. december 2026 · Hjertestop
+
+Alle 20 kort i denne gruppe har nu egne forklaringer, øvelsespointer og direkte kilder. De står fortsat som kladder. Hverken dette arbejde eller en angivelse af en national algoritme erstatter en regional instruks eller en lægefaglig godkendelse.
+
+- `hjst_012` havde en udokumenteret tilskrivning til Region H og én ventilationsfrekvens til alle børn efter intubation. [Dansk Råd for Genoplivnings børnealgoritme 2025](https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_born_2025.pdf#page=2) skelner mellem aldersgrupper. `hjst_013` tester den vægtbaserede faktor frem for en generel grænse på 200 J. `hjst_014` præciserer enheder og maksimal enkeltdosis fra samme kilde. Ingen omregning til administrationsvolumen uden styrke.
+- `hjst_004` adskiller kompressionskvalitet hos voksne fra avanceret luftvej. `hjst_005` afgrænser [den britiske særregel om flere stød](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-advanced-life-support-guidelines) fra den danske standardalgoritme. `hjst_006` fjerner den generelle 200 J-indstilling. Tjek apparat og regional vejledning med instruktør.
+- `hjst_007`–`hjst_011` og `hjst_018` følger [den danske voksenoversigt 2025](https://genoplivning.dk/wp-content/uploads/2026/01/ALS_folder_voksen_2025.pdf). Kortene om reversible årsager omfatter også hypertermi og koronar trombose. `hjst_015` fraråder at standse kompressioner alene på grund af EtCO₂. `hjst_019` angiver ingen selvstændig beslutningsret eller grænse for ophør.
+- Kontrol før frigivelse bør omfatte regional algoritme, apparat, lægemidler og kompetenceramme, især børnebehandling og beslutninger om ophør. Ingen lyd- eller lektionsændring indgår i kortrettelserne.

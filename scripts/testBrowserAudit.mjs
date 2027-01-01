@@ -1,3 +1,5 @@
+import { assertEkgContainmentBrowser } from "./testEkgContainmentBrowser.mjs";
+import { assertFocusedFeedback } from "./testFocusedFeedback.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile, stat, mkdir } from "node:fs/promises";
@@ -33,6 +35,9 @@ import { assertWeeklySeasonBrowser } from "./testWeeklySeasonBrowser.mjs";
 import { assertGuidedModulesBrowser } from "./testGuidedModulesBrowser.mjs";
 import { assertSupportBrowser } from "./testSupportBrowser.mjs";
 
+import { assertGuardBrowser } from "./testGuardBrowser.mjs";
+import { assertProgressSettings } from "./testProgressSettings.mjs";
+
 const narrationPreview = process.env.EXPO_PUBLIC_THEORY_PREVIEW === "true";
 const theoryEnabled = narrationPreview || process.env.EXPO_PUBLIC_THEORY_RELEASE === "true";
 const root = resolve("dist");
@@ -56,15 +61,62 @@ async function assertVisibleInViewport(locator, viewport) {
   const box = await locator.boundingBox();
   assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, JSON.stringify({ box, viewport }));
 }
+async function runWebKit() {
+  const safariEngine = await webkit.launch({ headless: true });
+  try {
+    await assertEkgContainmentBrowser(safariEngine, origin, 390, false);
+    if (process.argv.includes("--ecg-containment")) return;
+    await assertGuardBrowser(safariEngine, origin);
+    await assertFocusedFeedback(safariEngine, origin);
+    await assertProgressSettings(safariEngine, origin);
+    await assertHomeRows(safariEngine, origin);
+    await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
+    await assertAdminBrowser(safariEngine);
+    await assertWeeklySeasonBrowser(safariEngine, origin);
+    await assertEkgIntroBrowser(safariEngine, origin, "webkit");
+    await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
+    await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
+    await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryEnabled);
+    await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
+    await assertLearningSearchBrowser(safariEngine, origin);
+    await assertTheoryDiscoveryBrowser(safariEngine, origin, "webkit");
+    if (narrationPreview) await assertNarrationBrowser(safariEngine, origin, "webkit");
+    await assertSupportBrowser(safariEngine, origin, "webkit");
+    await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
+    await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
+    await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
+    await assertTheoryMechanismsBrowser(safariEngine, origin, "webkit");
+    await assertTheoryDanishVisualsBrowser(safariEngine, origin, "webkit");
+    await assertTheoryCompleteVisualsBrowser(safariEngine, origin, "webkit");
+  }
+  finally { await safariEngine.close(); }
+}
 async function run() {
   await new Promise((ok, reject) => { server.once("error", reject); server.listen(port, "127.0.0.1", ok); });
+  const engine=process.env.FLASHMEDIC_AUDIT_ENGINE ?? "both";
+  assert.ok(["both","chromium","webkit"].includes(engine));
+  if(engine==="webkit"){
+    assert.ok(theoryEnabled);
+    return runWebKit();
+  }
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   try {
+    if (process.argv.includes("--ecg-containment")) {
+      await assertEkgContainmentBrowser(browser, origin);
+      await assertEkgContainmentBrowser(browser, origin, 1280);
+      return;
+    }
     if (process.argv.includes("--admin-weekly")) {
       await assertAdminBrowser(browser);
       await assertWeeklySeasonBrowser(browser, origin);
       return;
     }
+    await assertEkgContainmentBrowser(browser, origin);
+    await assertGuardBrowser(browser, origin);
+    if(theoryEnabled) await assertFocusedFeedback(browser, origin);
+    await assertProgressSettings(browser, origin);
+    await assertProgressSettings(browser, origin, 1280);
+    if(process.argv.includes("--quality")) return;
     await assertGuidedModulesBrowser(browser, origin, theoryEnabled);
     if (process.argv.includes("--guided-modules")) return;
     await assertAdminBrowser(browser);
@@ -99,7 +151,12 @@ async function run() {
       await page.screenshot({ path: "artifacts/contact-" + viewport.width + ".png" });
       await navigation("Statistik").click();
       await assertVisibleInViewport(page.getByTestId("flash-statistics").getByRole("heading", { name: "Statistik", exact: true }), viewport);
-      await assertVisibleInViewport(page.getByText("Besvarede spørgsmål", { exact: true }), viewport);
+      const overview = page.getByTestId("learning-overview");
+      await assertVisibleInViewport(overview.getByText("Spørgsmålsbank", { exact:true }), viewport);
+      for (const label of ["Patientcases","Auskultation","VGAS & CRP","Lægemiddelregning","Ugens udfordringer",...(theoryEnabled ? ["Faglig teori"] : [])]) {
+        await overview.getByText(label,{exact:true}).waitFor();
+      }
+      await page.getByTestId("flash-statistics").getByText("Andel »kunne«",{exact:true}).waitFor();
       await assertVisibleInViewport(nav, viewport);
       await navigation("Kontakt").click();
       assert.equal(await page.getByRole("textbox", { name: "Besked", exact: true }).inputValue(), "Lokal browser regressionstest");
@@ -350,31 +407,7 @@ async function run() {
     await assertClinicalPharmacologyBrowser(browser, origin);
     await assertHomeRows(browser, origin);
     await assertDesktopBrowser(browser, origin);
-    if (theoryEnabled) {
-      const safariEngine = await webkit.launch({ headless: true });
-      try {
-        await assertHomeRows(safariEngine, origin);
-        await assertGuidedModulesBrowser(safariEngine, origin, theoryEnabled);
-        await assertAdminBrowser(safariEngine);
-        await assertWeeklySeasonBrowser(safariEngine, origin);
-        await assertEkgIntroBrowser(safariEngine, origin, "webkit");
-        await assertEkgGuidedBrowser(safariEngine, origin, "webkit");
-        await assertTheoryMotionBrowser(safariEngine, origin, "webkit");
-        await assertProfileBootstrapBrowser(safariEngine, origin, "webkit", theoryEnabled);
-        await assertTheoryLibraryBrowser(safariEngine, origin, "webkit");
-        await assertLearningSearchBrowser(safariEngine, origin);
-        await assertTheoryDiscoveryBrowser(safariEngine, origin, "webkit");
-        if (narrationPreview) await assertNarrationBrowser(safariEngine, origin, "webkit");
-        await assertSupportBrowser(safariEngine, origin, "webkit");
-        await assertTheoryExpansionBrowser(safariEngine, origin, "webkit");
-        await assertTheoryScenarioBrowser(safariEngine, origin, "webkit");
-        await assertTheoryDepthBrowser(safariEngine, origin, "webkit");
-        await assertTheoryMechanismsBrowser(safariEngine, origin, "webkit");
-        await assertTheoryDanishVisualsBrowser(safariEngine, origin, "webkit");
-        await assertTheoryCompleteVisualsBrowser(safariEngine, origin, "webkit");
-      }
-      finally { await safariEngine.close(); }
-    }
+    if (theoryEnabled && engine !== "chromium") await runWebKit();
     console.log("Browser smoke tests passed.");
   } finally { await browser.close(); }
 }

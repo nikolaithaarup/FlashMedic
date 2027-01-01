@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import type { Firestore } from "firebase-admin/firestore";
+import calendarMcq2027 from "../src/server/calendarMcq2027.json";
+import { loadScorePack } from "../src/server/weeklyScorePacks";
 import {
   isWeeklyEvidence,
   recomputeWeeklyScore,
@@ -91,3 +94,22 @@ assert.throws(() => scoreWords(wordAnswer(words, "ÅRE", "ÅRE", 0)), /invalid_e
 assert.throws(() => scoreWords({ elapsed: 10, target: 0, guess: 4 }), /invalid_evidence/);
 assert.equal(isWeeklyEvidence({ game: "word", rounds: [{ ...unknownGuess, text: "do not send" }] }), false);
 console.log("Weekly evidence passed for all scheduled games, legacy draws, timings, mismatches and timeouts.");
+
+
+// No archived custom documents or published overrides should be needed to
+// verify a previously bundled attempt. A database read fails this fixture.
+async function testOriginalCalendar() {
+  const localOnly = { doc: () => ({ get: () => assert.fail("Unrecognised calendar version") }) } as unknown as Firestore;
+  assert.deepEqual(Object.keys(calendarMcq2027), seasonKeys);
+  for (const [weekKey, packVersion] of Object.entries(calendarMcq2027)) {
+    const pack = await loadScorePack(localOnly, { game: "mcq", weekKey, packVersion }, weekKey);
+    const rounds = Array.from({ length: 6 }, (_, index) => ({ choice: index % 2, elapsed: 0 }));
+    assert.equal(recomputeWeeklyScore("mcq", pack, { game: "mcq", rounds }), 3000, weekKey);
+    assert.equal(getRawScoreLimit("mcq", pack), 6000, weekKey);
+    assert.throws(() => recomputeWeeklyScore("mcq", pack, {
+      game: "mcq", rounds: [...rounds.slice(1), { choice: 4, elapsed: 0 }],
+    }), /invalid_evidence/);
+  }
+  console.log("Verified offline MCQ scoring for all original 53 season editions.");
+}
+void testOriginalCalendar();

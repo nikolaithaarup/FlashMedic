@@ -236,7 +236,12 @@ export async function assertDesktopBrowser(browser, origin) {
     await caseAnswer.fill("Blodsukker");
     await expectRail(72);
     await resizeSession(async () => assert.equal(await caseAnswer.inputValue(), "Blodsukker"));
-    await nav("ekg").click();
+    const confirmCaseExit=page.waitForEvent("dialog");
+    const leaving=nav("ekg").click();
+    const warning=await confirmCaseExit;
+    assert.match(warning.message(),/ikke gemt/);
+    await warning.accept();
+    await leaving;
     await expectRail(224);
 
     // EKG game is an internal view, so this covers Screen's focus registration.

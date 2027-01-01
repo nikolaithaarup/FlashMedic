@@ -6,7 +6,7 @@ import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui
 import { SlidePanel } from "../../../ui/SlidePanel";
 import { NarratedLessonStart } from "../narration/NarratedLessonStart";
 import type { Answer } from "../../patientCases/caseEngine";
-import { lessonById } from "../lessons";
+import { topicPractice } from "./topicPractice";
 import type { Lesson } from "../types";
 import { answerReady, assessAnswer } from "./assessment";
 import { PrivateStepAudio, type PrivateStepAudioControls } from "../narration/PrivateStepAudio";
@@ -305,7 +305,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
   const autoResults = finalAttempt?.results.filter(item => !item.selfAssessed) ?? [];
   const selfResults = finalAttempt?.results.filter(item => item.selfAssessed) ?? [];
   const missedSteps = topic.steps.filter(item => !saved?.completedStepIds.includes(item.id));
-  const legacy = topic.legacyLessonIds.map(id => lessonById(id)).find(item => !!item);
+  const practice = useMemo(() => topicPractice(topic), [topic]);
   const termList = topic.steps.flatMap(item => item.terms ?? []).filter((item, index, all) => all.findIndex(term => term.term === item.term) === index);
   const position = showingResult ? topic.steps.length + 1 : assessmentMode ? topic.steps.length : guidedIndex >= 0 ? guidedIndex : stepIndex;
   const actionDisabled = busy || (assessmentMode ? !storedResult : Boolean(((step.check && !checkResult) || (step.scenario && completedScenarioStep !== step.id)) && !saved?.completedStepIds.includes(step.id)));
@@ -392,7 +392,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     <Animated.View style={[s.stageFrame, { opacity }]}><ScrollView ref={scroller} onLayout={event => {
       const { width, height } = event.nativeEvent.layout;
       if (width > 0 && height > 0) setStageSize(previous => previous?.width === width && previous.height === height ? previous : { width, height });
-    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage, audioVisible && !mediaOnly && s.topStage]} showsVerticalScrollIndicator>
+    }} style={s.scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.stage, wide && s.desktopStage, (!wide || shortStage || (!audioVisible && !route.assessment && step.check?.kind === "anatomy")) && s.compactStage, width <= 375 && height <= 812 && s.tightStage, mediaOnly && s.centerStage, audioVisible && !mediaOnly && s.topStage]} showsVerticalScrollIndicator>
       {(saveError || status === "error") && <View style={s.saveNotice}><Text accessibilityLiveRegion="polite" style={s.note}>Fremgangen kunne ikke gemmes. Tidligere data er bevaret. Prøv igen, før du forlader emnet.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
       {audioVisible && audioError ? <Text accessibilityLiveRegion="polite" style={s.note}>{audioError}</Text> : null}
       {showMenu ? <NarratedLessonStart section={subject.title.toLocaleUpperCase("da-DK")+" · "+topic.level}
@@ -448,7 +448,8 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         {missedSteps.length > 0 && <View style={s.revision}><Text style={s.note}>Du mangler at gennemføre {missedSteps.length} læringstrin.</Text><SecondaryButton label="Fortsæt læringstrinene" onPress={() => moveToStep(topic.steps.findIndex(item => item.id === missedSteps[0].id))} /></View>}
         {practiceButton}
         <SecondaryButton label="Prøv emnetesten igen" onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
-        {legacy && <SecondaryButton label="Træn emnet i Spørgsmålsbanken" onPress={() => onPractice(legacy, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
+        {practice && practice.advanced.length > 0 && <Text style={s.note}>Denne øvelse indeholder også spørgsmål på højere niveau ({practice.advanced.join(" og ")}).</Text>}
+        {practice && <SecondaryButton label={practice.foundations ? "Træn relateret grundviden i Spørgsmålsbanken" : "Træn emnet i Spørgsmålsbanken"} onPress={() => onPractice(practice.anchor, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
         {saved?.attempts.some(item => item.id.startsWith("fork-")) && <Text style={s.note}>Du har svaret forskelligt på samme test på to enheder. Begge besvarelser er gemt som separate forsøg.</Text>}
         <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
       </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} scene={assessmentScene(currentQuestion.id)} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide}

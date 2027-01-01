@@ -1155,20 +1155,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Vurdér først variationen i R-R og led efter ensartede P-takker. Ved uregelmæssig rytme vurderes den gennemsnitlige ventrikelfrekvens over flere slag frem for ét kort interval.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_af_slow_vr",
@@ -1188,20 +1193,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "En langsom ventrikelfrekvens udelukker ikke atrieflimren. Se efter skiftende afstand mellem QRS og fravær af en tilbagevendende P-tak før hvert kompleks.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_atrial_fib_1",
@@ -1221,20 +1225,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Læg et stykke papir langs rytmestrimlen og afmærk R-takkerne. Uens afstande uden gentagende mønster støtter mistanken om atrieflimren, når sikre P-takker mangler.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_atrial_fib_2",
@@ -1254,20 +1257,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Skift afledning, hvis grundlinjen er urolig. Atrieaktivitet, der gentager sig regelmæssigt trods skiftende R-R, bør få dig til også at overveje atrieflagren.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_atrial_fib_3",
@@ -1287,20 +1289,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Se efter ensartede P-takker i flere afledninger. Et enkelt tidligt slag i en ellers regelmæssig rytme er ikke tilstrækkeligt til at kalde rytmen atrieflimren.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_aflutter_2_1",
@@ -1320,20 +1327,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved 2:1-overledning går der to atriecyklusser på ét QRS. Den ene flagrebølge kan være skjult i QRS eller T-takken, så undersøg især de inferiore afledninger.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflagren, EKG",
+        "url": "https://www.sundhed.dk/borger/patienthaandbogen/hjerte-og-blodkar/illustrationer/ekg/atrieflagren-ekg/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_aflutter_4_1",
@@ -1353,20 +1365,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Tæl atriecyklusser over flere R-R-intervaller. Ved stabil 4:1-overledning er ventrikelfrekvensen en fjerdedel af atriefrekvensen.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflagren, EKG",
+        "url": "https://www.sundhed.dk/borger/patienthaandbogen/hjerte-og-blodkar/illustrationer/ekg/atrieflagren-ekg/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_aflutter_variable",
@@ -1386,20 +1403,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Uens R-R kan skyldes skiftende overledning. Forsøg at følge regelmæssige flagrebølger gennem de både korte og lange pauser.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Atrieflimren og -flagren",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflagren, EKG",
+        "url": "https://www.sundhed.dk/borger/patienthaandbogen/hjerte-og-blodkar/illustrationer/ekg/atrieflagren-ekg/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_normal_sinus_1deg_av",
@@ -1419,20 +1441,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Følg hver P-tak hen til det tilhørende QRS. Ved førstegrads AV-blok er PR forlænget, men alle P-takker overledes.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_sinus_brady_1deg_av",
@@ -1452,20 +1473,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Skeln mellem sinusknudens tempo og AV-overledningen. P-P viser atriernes tempo, mens PR viser forsinkelsen frem til QRS.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, hjerterytmer",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-hjerterytmer/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_sinus_tachy_1",
@@ -1485,20 +1511,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved hurtig sinusrytme kan P-takken ligge tæt på den foregående T-tak. Se efter ens P-takker og en stabil relation til hvert QRS.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, hjerterytmer",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-hjerterytmer/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_svt_1",
@@ -1518,20 +1543,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "En regelmæssig takykardi med smalle komplekser peger ofte på et supraventrikulært udspring. Beskriv, om atrieaktiviteten kan ses, inden du foreslår en bestemt mekanisme.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Supraventrikulær takykardi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/supraventrikulaer-takykardi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_svt_avnrt_1",
@@ -1551,20 +1575,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved typisk AVNRT aktiveres atrier og ventrikler næsten samtidigt. En retrograd P-tak kan derfor være skjult i QRS.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Supraventrikulær takykardi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/supraventrikulaer-takykardi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_svt_avnrt_2",
@@ -1584,20 +1607,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenlign slutningen af QRS med et eventuelt sinus-EKG. En lille ekstra tak efter komplekset kan være retrograd atrieaktivitet, men dokumenterer ikke alene AVNRT.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Supraventrikulær takykardi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/supraventrikulaer-takykardi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_svt_avnrt_adenosin",
@@ -1617,20 +1639,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenlign rytme og atrieaktivitet før og efter overgangen. Et rytmeskift i en strimmel kan ikke i sig selv vise, hvilket lægemiddel der blev givet.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Supraventrikulær takykardi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/supraventrikulaer-takykardi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_monomorphic_vt_1",
@@ -1650,20 +1671,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved monomorf VT ligner QRS-komplekserne hinanden i samme afledning. Sammenlign flere slag i træk, før du beskriver formen.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ventricular Tachycardia (VT)",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/ventricular-tachycardia-vt",
+        "publisher": "MSD Manual",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ventricular Tachycardia – Monomorphic VT",
+        "url": "https://litfl.com/ventricular-tachycardia-monomorphic-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_monomorphic_vt_2",
@@ -1683,20 +1709,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Uafhængige P-takker under en bred takykardi støtter mistanken om VT. Manglende synlige P-takker er derimod ikke i sig selv bevis for AV-dissociation.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ventricular Tachycardia (VT)",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/ventricular-tachycardia-vt",
+        "publisher": "MSD Manual",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ventricular Tachycardia – Monomorphic VT",
+        "url": "https://litfl.com/ventricular-tachycardia-monomorphic-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_monomorphic_vt_3",
@@ -1716,20 +1747,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Se efter et enkelt afvigende kompleks blandt ens brede slag. Et indfangnings- eller fusionsslag kan støtte VT, men fraværet udelukker den ikke.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ventricular Tachycardia – Monomorphic VT",
+        "url": "https://litfl.com/ventricular-tachycardia-monomorphic-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_vf_1",
@@ -1749,20 +1779,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved ventrikelflimren kan du ikke følge organiserede QRS gennem kurven. Sammenhold straks monitorfund med patientens tilstand.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ventricular Fibrillation (VF)",
+        "url": "https://litfl.com/ventricular-fibrillation-vf-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_vf_2",
@@ -1782,20 +1811,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Prøv at følge en regelmæssig grundrytme gennem støjen i en anden afledning. Bevægelsesartefakter kan ligne en kaotisk ventrikelrytme.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ventricular Fibrillation (VF)",
+        "url": "https://litfl.com/ventricular-fibrillation-vf-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_vf_tdp",
@@ -1815,20 +1849,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Skeln mellem vekslende, men endnu genkendelige QRS ved polymorf VT og ophør af organiserede komplekser ved VF. Torsades kræver også holdepunkter for forlænget QT.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Torsades de Pointes Ventricular Tachycardia",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/torsades-de-pointes-ventricular-tachycardia",
+        "publisher": "MSD Manual",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ventricular Fibrillation (VF)",
+        "url": "https://litfl.com/ventricular-fibrillation-vf-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_tdp_hypokalaemia",
@@ -1848,20 +1887,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Se efter skift i QRS-akse og amplitude, og vurder QT i rytmen før anfaldet, hvis den findes. Årsagen til en mulig QT-forlængelse kan ikke bestemmes fra strimlen alene.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Torsades de Pointes Ventricular Tachycardia",
+        "url": "https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/torsades-de-pointes-ventricular-tachycardia",
+        "publisher": "MSD Manual",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_wpw",
@@ -1881,20 +1919,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved præeksitation kommer den første del af ventrikelaktiveringen tidligt. Mål PR og se efter en sløret begyndelse af QRS, den såkaldte deltatak.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Pre-excitation syndromes",
+        "url": "https://litfl.com/pre-excitation-syndromes-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_wpw_2",
@@ -1914,20 +1957,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Led efter deltatakken i flere afledninger. Den kan være diskret i én afledning og tydelig i en anden, selv om du undersøger det samme slag.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Pre-excitation syndromes",
+        "url": "https://litfl.com/pre-excitation-syndromes-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_wpw_3",
@@ -1947,20 +1989,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Skeln mellem et præeksitationsmønster i hvile og et klinisk syndrom med takykardianfald. Spørg til anfald, og sammenlign eventuelle tidligere EKG’er.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Pre-excitation syndromes",
+        "url": "https://litfl.com/pre-excitation-syndromes-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Supraventrikulær takykardi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/supraventrikulaer-takykardi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_chb_2",
@@ -1980,20 +2027,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Mål P-P og R-R hver for sig over en lang strimmel. Ved komplet AV-blok følger atrier og ventrikler hver sin rytme uden fast PR.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "AV block: 3rd degree (complete heart block)",
+        "url": "https://litfl.com/av-block-3rd-degree-complete-heart-block/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_chb_3",
@@ -2013,20 +2065,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Markér atriernes forventede næste slag. En P-tak kan være skjult i en T-tak og dukke op på den anden side af QRS længere fremme.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "AV block: 3rd degree (complete heart block)",
+        "url": "https://litfl.com/av-block-3rd-degree-complete-heart-block/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_chb_4",
@@ -2046,20 +2103,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "En langsom, regelmæssig erstatningsrytme er ikke nødvendigvis sinusrytme. Undersøg, om P-takkerne har en fast tidsmæssig relation til QRS.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "AV block: 3rd degree (complete heart block)",
+        "url": "https://litfl.com/av-block-3rd-degree-complete-heart-block/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_chb_isorhythmic",
@@ -2079,20 +2141,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "AV-dissociation er en observation, ikke i sig selv bevis for komplet blok. Ved næsten ens atrie- og ventrikelfrekvens kan der være behov for en længere strimmel.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "AV block: 3rd degree (complete heart block)",
+        "url": "https://litfl.com/av-block-3rd-degree-complete-heart-block/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_complete_heart_block",
@@ -2112,20 +2179,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved andengrads blok findes stadig overledte slag. Led efter tilbagevendende PR-forhold i stedet for at tolke enkelte tilfældige sammenfald som overledning.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "AV block: 3rd degree (complete heart block)",
+        "url": "https://litfl.com/av-block-3rd-degree-complete-heart-block/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_lbbb_1",
@@ -2145,20 +2217,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved mistanke om venstresidigt grenblok skal QRS-bredden vurderes sammen med formen. Sammenlign især de negative udslag i V1 med brede R-takker i de laterale afledninger.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_lbbb_2",
@@ -2166,7 +2237,7 @@
     "topic": "Billeder",
     "subtopic": "Blokke og ledning",
     "question": "Hvilken rytme/tilstand ses på dette EKG?",
-    "answer": "Venstresidigt grenblok",
+    "answer": "Venstresidigt grenblok med atrieflimren",
     "difficulty": "medium",
     "tags": [
       "ekg",
@@ -2178,20 +2249,26 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
+    "rationale": "Se på den lange II-afledning. R-R-intervallerne varierer uden fast mønster, og der ses ingen sikre, ensartede P-takker. Det taler for atrieflimren. De brede QRS-komplekser med dominerende negativt udslag i V1 og brede R-takker lateralt taler samtidig for venstresidigt grenblok.",
     "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Left Bundle Branch Block (LBBB) · Example 2",
+        "publisher": "litfl.com · Ed Burns og Robert Buttner · CC BY-NC-SA 4.0",
+        "editionOrDate": "2021-01-03",
+        "url": "https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflimren og -flagren · EKG",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "reviewedAt": "2026-12-30",
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_lbbb_3",
@@ -2211,20 +2288,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved venstresidigt grenblok kan repolariseringen ændres sekundært. Beskriv derfor QRS-retningen i den enkelte afledning, før du fortolker ST-T.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_lbbb_af",
@@ -2244,20 +2326,26 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
+    "rationale": "Skeln mellem rytme og ledning. Uregelmæssige R-R uden sikre P-takker peger mod atrieflimren. Bredt QRS med negativt udslag i V1 og brede laterale R-takker støtter samtidigt venstresidigt grenblok.",
     "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Left Bundle Branch Block (LBBB) · Example 2",
+        "publisher": "litfl.com · Ed Burns og Robert Buttner · CC BY-NC-SA 4.0",
+        "editionOrDate": "2021-01-03",
+        "url": "https://litfl.com/left-bundle-branch-block-lbbb-ecg-library/",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Atrieflimren og -flagren · EKG",
+        "publisher": "Lægehåndbogen",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/tilstande-og-sygdomme/arytmier/atrieflimren-og-flagren/",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
-    "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "reviewedAt": "2026-12-30",
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_rbbb",
@@ -2277,20 +2365,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Et sent positivt udslag i V1 skal vurderes sammen med QRS-bredde og en bred terminal S-tak i I eller V6 ved mistanke om højresidigt grenblok.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_rbbb_2",
@@ -2310,20 +2397,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Følg den sidste del af QRS fra højre mod venstre prækordialt. Et lille ekstra udslag i V1 alene er ikke nok til at afgøre, om der er komplet højresidigt grenblok.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_rbbb_lafb",
@@ -2343,20 +2429,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Vurdér først mønstret for højresidigt grenblok og derefter frontalaksen. Venstredrejet akse kan støtte en samtidig venstre anterior fascikelblok, når andre forklaringer er vurderet.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Bifascicular Block",
+        "url": "https://litfl.com/bifascicular-block-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_mobitz1_1",
@@ -2376,20 +2467,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Mål PR på flere overledte slag frem mod en ikke-overledt P-tak. En tiltagende forsinkelse og kortere PR efter pausen støtter Wenckebach.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_mobitz1_2",
@@ -2409,20 +2499,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Grupper af slag kan være et spor. Start efter pausen, og sammenlign PR på det første og det sidste overledte slag i hver gruppe.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_mobitz1_inferior_stemi_rv",
@@ -2442,20 +2531,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Vurdér overledning og ST-segmenter hver for sig. Inferiore forandringer kan rejse mistanke om højre ventrikelpåvirkning, som bør vurderes med relevante højresidige afledninger.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_mobitz2_hay",
@@ -2475,20 +2569,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Når kun hver anden P-tak overledes, mangler to på hinanden følgende overledte slag til sammenligning af PR. Angiv 2:1-overledning uden at gætte en Mobitz-type.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "AV block: 2nd degree, “fixed ratio” blocks",
+        "url": "https://litfl.com/av-block-2nd-degree-fixed-ratio-blocks/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_mobitz2",
@@ -2508,20 +2607,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved Mobitz II er PR stabilt omkring pludseligt manglende overledning. Kontrollér også, at den pågældende P-tak kommer til tiden og ikke er et tidligt ekstraslag.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "AV Block: 2nd degree, Mobitz II (Hay block)",
+        "url": "https://litfl.com/av-block-2nd-degree-mobitz-ii-hay-block/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_anterolateral_stemi",
@@ -2541,20 +2645,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Kortlæg forandringerne i brystafledningerne, og sammenhold med I og aVL. Anterolateral beskriver udbredelsen og afgør ikke alene, hvilket kar der er påvirket.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Anterior Myocardial Infarction",
+        "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_high_lateral_stemi_1",
@@ -2574,20 +2683,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Højlaterale forandringer kan være diskrete. Sammenlign I og aVL og kig efter modsatrettede ST-forandringer i de inferiore afledninger.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "High Lateral STEMI",
+        "url": "https://litfl.com/high-lateral-stemi-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_high_lateral_stemi_2",
@@ -2607,20 +2715,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "En ST-depression i III kan være et spejlfund. Kontrollér den højlaterale modpart i aVL, før du beskriver ændringen som isoleret.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "High Lateral STEMI",
+        "url": "https://litfl.com/high-lateral-stemi-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperacute_anteroseptal_1",
@@ -2640,20 +2753,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Vurdér T-takkens bredde og størrelse i forhold til det tilhørende QRS. En enkelt høj T-tak dokumenterer ikke akut iskæmi.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "T wave",
+        "url": "https://litfl.com/t-wave-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Anterior Myocardial Infarction",
+        "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperacute_anteroseptal_2",
@@ -2673,20 +2791,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenlign T-takkernes udbredelse. Et regionalt mønster og mere diffuse spidse T-takker rejser forskellige mistanker, men ingen af delene står alene.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "T wave",
+        "url": "https://litfl.com/t-wave-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hyperkaliæmi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperacute_anteroseptal_3",
@@ -2706,20 +2829,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Se på overgangen mellem ST og T i nabobrystafledninger. Nye, brede og fyldige T-takker kan være et tidligt iskæmisignal.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Anterior Myocardial Infarction",
+        "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "T wave",
+        "url": "https://litfl.com/t-wave-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperacute_anteroseptal_4",
@@ -2739,20 +2867,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenhold med et tidligere EKG ved samme kalibrering. En ny, uforholdsmæssigt stor T-tak kan være vigtig, selv om den absolutte højde er beskeden.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "T wave",
+        "url": "https://litfl.com/t-wave-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperacute_anteroseptal_5",
@@ -2772,20 +2905,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Et enkelt billede viser ikke udviklingen. Sammenlign serielle EKG’er for ændringer i T-takken, J-punktet og ST-segmentet i samme afledninger.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Anterior Myocardial Infarction",
+        "url": "https://litfl.com/anterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "T wave",
+        "url": "https://litfl.com/t-wave-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferior_stemi_1",
@@ -2805,20 +2943,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Vurdér II, III og aVF samlet, når du undersøger et muligt inferiort skademønster. Registrér præcis, i hvilke afledninger ST ligger over grundlinjen.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferior_stemi_2",
@@ -2838,20 +2981,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenlign inferiore ST-elevationer med I og aVL. Modsatrettede forandringer kan styrke mistanken om et regionalt mønster.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "High Lateral STEMI",
+        "url": "https://litfl.com/high-lateral-stemi-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferior_stemi_3",
@@ -2871,20 +3019,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Ved et inferiort mønster kan højresidige afledninger tilføre viden om højre ventrikel. Et almindeligt 12-aflednings-EKG viser ikke V4R direkte.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferior_stemi_4",
@@ -2904,20 +3051,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Se også efter ændret AV-overledning ved inferiore ST-forandringer. En rytmeforstyrrelse og en iskæmimistanke kan være til stede samtidig.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, ledningsforstyrrelser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-ledningsforstyrrelser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferior_stemi_5",
@@ -2937,20 +3089,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Undersøg, om de inferiore forandringer ledsages af vandret ST-depression fortil. Det kan give grund til at undersøge bagvæggen nærmere.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Posterior Myocardial Infarction",
+        "url": "https://litfl.com/posterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferolateral_stemi_1",
@@ -2970,20 +3127,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Markér først de inferiore afledninger og derefter de laterale. Beskriv begge områder, hvis forandringerne går på tværs af dem.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "High Lateral STEMI",
+        "url": "https://litfl.com/high-lateral-stemi-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Right Ventricular Infarction",
+        "url": "https://litfl.com/right-ventricular-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_inferolateral_stemi_2",
@@ -3003,20 +3165,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenlign V5 og V6 med I og aVL. Laterale forandringer kan være uens fordelt, så angiv hvilke afledninger der faktisk støtter en lateral komponent.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "High Lateral STEMI",
+        "url": "https://litfl.com/high-lateral-stemi-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_posterior_stemi",
@@ -3036,20 +3203,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Bagvæggen ses indirekte i V1-V3. Vandret ST-depression sammen med en fremtrædende R-tak fortil kan være spejlbilledet af en posterior forandring.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Posterior Myocardial Infarction",
+        "url": "https://litfl.com/posterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_posterior_stemi_2",
@@ -3069,20 +3235,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "V7-V9 ser mod bagvæggen fra en anden vinkel. Skeln mellem en mistanke ud fra spejlfund og direkte fund i de posteriore afledninger.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Posterior Myocardial Infarction",
+        "url": "https://litfl.com/posterior-myocardial-infarction-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_digoxin_1",
@@ -3102,20 +3267,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "En skålformet ST-sænkning kan ses ved digoxinbehandling. Den kan være en lægemiddeleffekt uden klinisk forgiftning.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Digoxin Effect",
+        "url": "https://litfl.com/digoxin-effect-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Digitalisforgiftning",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/digitalisforgiftning/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_digoxin_2",
@@ -3135,20 +3305,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenhold ST-formen med medicinlisten og tidligere kurver. Digitaliseffekt på EKG kan ikke bruges til at beregne koncentrationen i blodet.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Digoxin Effect",
+        "url": "https://litfl.com/digoxin-effect-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Digitalisforgiftning",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/digitalisforgiftning/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_digoxin_3",
@@ -3168,20 +3343,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Vurdér også rytme og overledning ved mistanke om digoxinforgiftning. Symptomer og klinisk sammenhæng er afgørende for at skelne effekt fra toksicitet.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Digitalisforgiftning",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/forgiftninger/digitalisforgiftning/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Digoxin Effect",
+        "url": "https://litfl.com/digoxin-effect-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperk_serum_7",
@@ -3201,20 +3381,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Høje, smalle T-takker kan støtte mistanken om hyperkaliæmi. En talværdi for kalium kræver en blodprøve og kan ikke aflæses af T-takkens højde.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Hyperkaliæmi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, abnorme takker eller komplekser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-abnorme-takker-eller-komplekser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperk_serum_9_3",
@@ -3234,20 +3419,19 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Svækket atrieaktivitet og bredere QRS kan være faresignaler ved svær hyperkaliæmi. Kurven kan hverken fastslå et præcist kaliumniveau eller erstatte prøvesvaret.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Hyperkaliæmi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_hyperk",
@@ -3267,20 +3451,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Sammenhold T-takker, P-takker og QRS med nyrefunktion og medicin. Fravær af typiske EKG-forandringer udelukker ikke en farlig kaliumforstyrrelse.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Hyperkaliæmi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/generelt/tilstande-og-sygdomme/elektrolytforstyrrelser/hyperkaliaemi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Ekg, abnorme takker eller komplekser",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-abnorme-takker-eller-komplekser/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_osborn_wave",
@@ -3300,20 +3489,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "En Osborn-bølge er et ekstra udslag omkring overgangen fra QRS til ST. Den kan støtte mistanke om hypotermi, men kernetemperaturen skal måles separat.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Osborn Wave (J Wave)",
+        "url": "https://litfl.com/osborn-wave-j-wave-ecg-library/",
+        "publisher": "Life in the Fast Lane",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "Hypotermi",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/akut-og-foerstehjaelp/tilstande-og-sygdomme/termiske-skader/hypotermi/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_img_takotsubu",
@@ -3333,20 +3527,25 @@
     "schemaVersion": 2,
     "kind": "media",
     "learningObjectiveId": "lo.ekg.billeder.grundlag",
-    "rationale": "Billedgenkendelse træner en systematisk beskrivelse af frekvens, rytme, intervaller, morfologi og ST-T-forandringer før diagnostisk etikettering.",
-    "prehospitalRelevance": "Præhospital EKG-tolkning bruges til at opdage tidskritiske rytmer og iskæmimønstre, men et enkelt mønster kan sjældent stå alene som endelig diagnose.",
+    "rationale": "Takotsubo kan ligne et akut koronart syndrom med ST- og T-forandringer. Et enkelt EKG adskiller ikke sikkert de to tilstande.",
+    "prehospitalRelevance": "Beskriv fundene, før du foreslår en tolkning. Kilderne forklarer mønstret. Facit til dette billede afventer klinisk kontrol.",
     "references": [
       {
-        "title": "2023 ESC Guidelines for the management of acute coronary syndromes",
-        "publisher": "European Society of Cardiology",
-        "editionOrDate": "2023",
-        "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes-acs-guidelines/",
-        "accessedAt": "2026-07-13"
+        "title": "Stressudløst hjertesvigt",
+        "url": "https://www.sundhed.dk/borger/patienthaandbogen/hjerte-og-blodkar/sygdomme/oevrige-tilstande/stressudloest-hjertesvigt/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
+      },
+      {
+        "title": "EKG, tjekliste",
+        "url": "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/hjerte-kar/undersoegelser/ekg-tjekliste/",
+        "publisher": "sundhed.dk",
+        "accessedAt": "2026-12-30"
       }
     ],
     "reviewStatus": "draft",
     "reviewedAt": "2026-07-13",
-    "contentRevision": 1
+    "contentRevision": 2
   },
   {
     "id": "ekg_021",

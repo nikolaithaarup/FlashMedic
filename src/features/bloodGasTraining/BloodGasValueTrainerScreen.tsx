@@ -1,3 +1,4 @@
+import { useExerciseExit } from "../../ui/useExerciseExit";
 import { gasReference } from "./gasReferences";
 import { practiceOrder } from "./practiceOrder";
 import { StatusBar } from "expo-status-bar";
@@ -155,6 +156,7 @@ export function BloodGasValueTrainerScreen({ related, backLabel, onBack, onResul
     useState<FeedbackSection | null>(null);
 
   const currentCase = deck[caseIndex];
+  useExerciseExit(!checked && Boolean(phStatus||primaryProcess||patternId||Object.keys(directions).length));
   const resetAnswers = () => {
     recorded.current = false;
     setDirections({});

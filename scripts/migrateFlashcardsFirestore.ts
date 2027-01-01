@@ -61,8 +61,8 @@ async function loadCanonicalCards(): Promise<CanonicalFirestoreCard[]> {
   require.extensions[".jpg"] = () => undefined;
   require.extensions[".jpeg"] = () => undefined;
   require.extensions[".png"] = () => undefined;
-  const { ekgImageLookup } = await import("../src/data/ekg/imageLookup");
-  const mediaKeys = new Set(Object.keys(ekgImageLookup));
+  const { legacyEkgRecordingPaths } = await import("../src/data/ekg/legacyRecordings");
+  const mediaKeys = new Set(Object.keys(legacyEkgRecordingPaths));
   const directory = path.join(process.cwd(), "Backend", "data", "subjects");
   const cards: CanonicalFirestoreCard[] = [];
   const seenIds = new Map<string, string>();

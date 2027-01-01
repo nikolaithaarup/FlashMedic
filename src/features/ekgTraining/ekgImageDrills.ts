@@ -1,6 +1,8 @@
 import type { ImageSourcePropType } from "react-native";
 
+import { replacementDrills } from "./replacementAssessments";
 import type { Flashcard } from "../../types/Flashcard";
+import { isHeldEkgRecordingCard } from "../../data/ekg/recordingHold";
 import {
   getEkgInteractiveAssessment,
   type EkgInteractiveAssessment,
@@ -51,6 +53,10 @@ export type EkgInteractiveImageDrillCard = EkgImageDrillCard & {
   interactiveAssessment: EkgInteractiveAssessment;
 };
 
+export function canScoreImageDrill(card: EkgInteractiveImageDrillCard | null) {
+  return !!card && !isHeldEkgRecordingCard(card) && card.reviewStatus === "reviewed" && card.interactiveAssessment.reviewed === true;
+}
+
 export type EkgImageAssessment = {
   source: "structured" | "flashcard-fallback";
   rateDescription: string;
@@ -68,6 +74,7 @@ export type EkgImageAssessment = {
 type SelectOptions = {
   imageLookup?: Record<string, ImageSourcePropType>;
   seed?: string | number;
+  replacementLookup?: Record<string, ImageSourcePropType>;
 };
 
 const missingStructuredField = "Ikke angivet i nuværende kortmetadata.";
@@ -140,7 +147,7 @@ export function buildEkgImageDrillPool(
   const pool: EkgImageDrillCard[] = [];
 
   for (const card of cards) {
-    if (!card.id || seenIds.has(card.id)) continue;
+    if (!card.id || seenIds.has(card.id) || isHeldEkgRecordingCard(card)) continue;
     if (!isEkgImageFocusedCard(card)) continue;
     const imageKey = card.imageKey?.trim();
     if (!imageKey) continue;
@@ -165,9 +172,9 @@ export function selectEkgImageDrillCards(
 
 export function buildEkgInteractiveImageDrillPool(
   cards: Flashcard[],
-  options: Pick<SelectOptions, "imageLookup"> = {},
+  options: Pick<SelectOptions, "imageLookup" | "replacementLookup"> = {},
 ) {
-  return buildEkgImageDrillPool(cards, options).flatMap((card) => {
+  return [...buildEkgImageDrillPool(cards, options).flatMap((card) => {
     const interactiveAssessment = getEkgInteractiveAssessment(card.id);
     if (!interactiveAssessment) return [];
     if (
@@ -177,7 +184,7 @@ export function buildEkgInteractiveImageDrillPool(
       return [];
     }
     return [{ ...card, interactiveAssessment }];
-  });
+  }), ...replacementDrills(options.replacementLookup)];
 }
 
 export function selectEkgInteractiveImageDrillCards(

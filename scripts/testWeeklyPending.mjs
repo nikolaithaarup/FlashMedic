@@ -24,7 +24,8 @@ const script = await build({
             import { createKeyedSerialExecutor } from "./src/sync/serialExecutor";
             const serial = createKeyedSerialExecutor();
             export const appStorage = {
-              raw: null,
+              raw: null, locks: new Map(),
+              async setItem(key, value) { this.locks.set(key, value); },
               async getItem() { return this.raw; },
               async setItems(entries) {
                 if (entries.length) throw new Error("The queue must be merged, not overwritten.");
@@ -76,6 +77,9 @@ try {
   assert.equal(retained.length, 1);
   assert.equal(retained[0].uid, "b");
   assert.equal(retained[0].nickname, "Ny");
+  assert.equal(appStorage.locks.size, 3);
+  assert.equal(appStorage.locks.get("flashmedic:weekly-lock:v2:account:a:weekly_lock_word_2027-W01"), "1");
+  assert.equal(appStorage.locks.has("flashmedic:weekly-lock:v2:account:b:weekly_lock_word_2027-W01"), false);
   auth.currentUser = user("b");
   assert.equal((await flush()).uploaded, 1);
   assert.ok(sent.every(r => r.path === "/api/weekly-score" && r.token === "Bearer " + r.submissionId.split(":")[1]));
@@ -129,8 +133,11 @@ try {
   appStorage.raw = JSON.stringify([anotherOwner, newer]);
   const incoming = backup([...both, api.createPendingWeeklyResult(input("a", "match"))]);
   const own = api.rebindProgressBackupUser(incoming, "b");
-  await api.restoreProgressBackup(own);
-  await api.restoreProgressBackup(own);
+  const mismatched = backup([{ ...both[0], attemptId: anotherOwner.attemptId }]);
+  await assert.rejects(api.restoreProgressBackup(mismatched, { uid: "b", guest: false }, () => true));
+  assert.deepEqual(await api.loadPendingWeeklyResults(), [anotherOwner, newer]);
+  await api.restoreProgressBackup(own, { uid: "b", guest: false }, () => auth.currentUser.uid === "b");
+  await api.restoreProgressBackup(own, { uid: "b", guest: false }, () => auth.currentUser.uid === "b");
   assert.deepEqual(await api.loadPendingWeeklyResults(), [anotherOwner, newer, both[0]]);
   assert.throws(() => backup([{ ...both[0], score: -1 }]));
   assert.throws(() => backup([{ ...both[0], evidence: { ...evidence, game: "word" } }]));

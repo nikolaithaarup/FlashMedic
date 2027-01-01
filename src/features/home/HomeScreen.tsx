@@ -51,6 +51,7 @@ type HomeScreenProps = {
   onOpenAdmin?: () => void;
   onOpenWeeklyHome: () => void;
   onOpenWeeklyDev?: () => void;
+  onOpenSkills?: () => void;
   onOpenTheory?: () => void;
   onOpenQuestionBank: () => void;
   onOpenFlashcardsHome: () => void;
@@ -79,6 +80,7 @@ export default function HomeScreen({
   onOpenAdmin,
   onOpenWeeklyHome,
   onOpenWeeklyDev,
+  onOpenSkills,
   onOpenTheory,
   onOpenQuestionBank,
   onOpenFlashcardsHome,
@@ -120,6 +122,7 @@ export default function HomeScreen({
       destination("flashcards", "Flashcards", "Gentag fag og emner", onOpenFlashcardsHome),
       destination("question-bank", "Spørgsmålsbank", "Forklaringer og eksamenstræning", onOpenQuestionBank),
       destination("cases", "Patientcases", "ABCDE og kliniske beslutninger", onOpenPatientCases),
+      ...(onOpenSkills ? [destination("skills", "Skillsstationer", "Mundtlig træning og praktik med vejleder", onOpenSkills)] : []),
     ] },
     { id: "specialised", label: "SPECIALISERET TRÆNING", items: [
       destination("ekg", "EKG-træning", "Rytmer og EKG-analyse", onOpenEkgTraining),

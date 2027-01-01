@@ -7,14 +7,20 @@ import {
   validateWeeklyMcqPack,
   validateWeeklyWordPack,
 } from "../src/services/weeklyPackValidation";
+import { normalizeWeeklyGuess, scrambleWord } from "../src/features/weekly/weeklyData";
+import {
+  elapsedRoundSeconds, remainingRoundSeconds, quizAnswerPoints, matchRoundPoints,
+  emptyMatchBoard, selectMatchTile, wordAnswerPoints,
+} from "../src/features/weekly/weeklyRoundLogic";
 import { mergeWeeklyResult } from "../src/services/weeklyResultMerge";
 import {
   applyWeeklyAttemptEvent,
+  scopedWeeklyLockKey, ownsWeeklyAttempt, claimWeeklyAttempt,
   getWeeklyLockKey,
   persistWeeklyAttemptLock,
   readWeeklyAttemptLock,
   shouldIgnoreWeeklyLocks,
-} from "../src/features/weekly/useWeeklyLock";
+} from "../src/features/weekly/weeklyLockModel";
 import {
   createPendingWeeklyResult,
   parsePendingWeeklyResults,
@@ -67,6 +73,36 @@ const storageValidation = (async () => {
       simulatedStorageValues.set(key, value);
     },
   };
+  const alice = scopedWeeklyLockKey(lockKeys[0], "alice");
+  const bob = scopedWeeklyLockKey(lockKeys[0], "bob");
+  const guest = scopedWeeklyLockKey(lockKeys[0], null);
+  if (new Set([alice, bob, guest, lockKeys[0]]).size !== 4) throw Error("Weekly scopes collided");
+  const atomic = {
+    updateItem: async (key: string, update: (raw: string | null) => string) => {
+      const next = update(simulatedStorageValues.get(key) ?? null);
+      simulatedStorageValues.set(key, next);
+      return next;
+    },
+  };
+  let rejected = false;
+  try {
+    await claimWeeklyAttempt(atomic, alice, () => false);
+  } catch {
+    rejected = true;
+  }
+  if (!rejected || simulatedStorageValues.size) throw Error("A stale weekly screen consumed an attempt after account change");
+  const races = await Promise.all([1, 2].map(() => claimWeeklyAttempt(atomic, alice, () => true)));
+  if (races.filter(Boolean).length !== 1 || !await claimWeeklyAttempt(atomic, bob, () => true)
+      || !await claimWeeklyAttempt(atomic, guest, () => true)) throw Error("Attempt isolation failed");
+  const board = { uid: "alice", weekKey: "2026-W27", gamePoints: { mcq: 0 } };
+  if (!ownsWeeklyAttempt(lockKeys[0], "alice", [], board)
+      || ownsWeeklyAttempt(lockKeys[0], "bob", [], board)
+      || ownsWeeklyAttempt(lockKeys[1], "alice", [], board)
+      || ownsWeeklyAttempt(lockKeys[3], "alice", [], board)
+      || ownsWeeklyAttempt(lockKeys[0], null, [], board)
+      || !ownsWeeklyAttempt(lockKeys[0], "bob", [], undefined, { uid: "bob", mcqScore: 0 })) {
+    throw Error("Incorrect weekly history reconciliation");
+  }
   await persistWeeklyAttemptLock(simulatedStorage, lockKeys[0]);
   if (!(await readWeeklyAttemptLock(simulatedStorage, lockKeys[0]))) {
     throw new Error("Started attempt lock did not survive a simulated reload.");
@@ -189,11 +225,9 @@ storageValidation
     process.exitCode = 1;
   });
 
-import { normalizeWeeklyGuess, scrambleWord } from '../src/features/weekly/weeklyData';
 if(normalizeWeeklyGuess('  KAPILLÆR  ')!=='kapillær'||normalizeWeeklyGuess('A\u030A')!=='å'||normalizeWeeklyGuess('Ø')!=='ø')throw new Error('Danish word input normalization failed');
 for(const word of ['RESPIRATION','KAPILLÆR','AAAA','']){const result=scrambleWord(word);if([...result].sort().join('')!==[...word].sort().join(''))throw new Error('Scramble changed letters');if(new Set(word).size>1&&result===word)throw new Error('Word not scrambled');}
 
-import {elapsedRoundSeconds,remainingRoundSeconds,quizAnswerPoints,matchRoundPoints,emptyMatchBoard,selectMatchTile} from '../src/features/weekly/weeklyRoundLogic';
 if(remainingRoundSeconds(1000,30,32000)!==0||remainingRoundSeconds(1000,30,6500)!==25||elapsedRoundSeconds(1000,66000)!==65||elapsedRoundSeconds(1000,500)!==0)throw new Error('Round clock must follow elapsed wall time');
 if(quizAnswerPoints(true,25,30)!==1000||quizAnswerPoints(true,24,30)!==968||quizAnswerPoints(true,0,30)!==0||quizAnswerPoints(false,30,30)!==0||quizAnswerPoints(true,1,90)!==200)throw new Error('Quiz scoring changed');
 if(matchRoundPoints(3,10)!==2500||matchRoundPoints(1,100)!==0)throw new Error('Match scoring changed');
@@ -207,5 +241,4 @@ if(Object.keys(board.matches).length)throw new Error('Selecting an existing pair
 board=selectMatchTile(board,'left','A');board=selectMatchTile(board,'left','A');if(board.left!==null)throw new Error('Selection cannot be cleared');
 console.log('Weekly elapsed clock, unchanged scoring, bidirectional pairing, reassignment and undo validated.');
 
-import {wordAnswerPoints} from '../src/features/weekly/weeklyRoundLogic';
 if(wordAnswerPoints(true,25,30)!==5000||wordAnswerPoints(true,24,30)!==4840||wordAnswerPoints(true,0,30)!==0||wordAnswerPoints(false,30,30)!==0)throw new Error('Word scoring changed');

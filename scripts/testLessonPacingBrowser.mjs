@@ -74,8 +74,7 @@ async function check(browser, engine, width, height) {
   async function start(topic, fast = false) {
     const subject = topic === radio ? "operations" : "heart";
     await page.goto(origin + (topic === ecg ? "/#/ekg/intro" : "/#/theory?subject=" + subject + "&topic=" + topic));
-    if (topic === ecg) await click("ekg-open-narration");
-    else await el("lesson-start-menu").waitFor();
+    await el("lesson-start-menu").waitFor();
     await audio.evaluate(a => {
       window.events = [];
       for (const type of ["pause", "play", "playing", "seeking"]) a.addEventListener(type, () => {

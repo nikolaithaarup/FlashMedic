@@ -1,34 +1,25 @@
+import { caseCounter, caseCounters } from "../patientCases/caseCounters";
+import { decodeProgress, progressKey, type CaseReceipt } from "../patientCases/caseProgress";
 import { appStorage } from "../../storage/appStorage";
 import { auth, db } from "../../firebase/firebase";
 import { collection, doc, getDocsFromServer, runTransaction } from "firebase/firestore";
-import { deviceCounters, dominates, sumDeviceCounters, type DeviceCounters } from "./moduleCounters";
+import { dominates, sumDeviceCounters, type DeviceCounters } from "./moduleCounters";
+import { decodeModuleProgress, keyFor, moduleDevices, valid } from "./moduleDevices";
 import { createKeyedSerialExecutor } from "../../sync/serialExecutor";
 export type TrainingModule = "drug" | "ekg" | "vgas" | "cases";
 type ModuleResult = { correct: number; total: number };
 export type ModuleProgress = Partial<Record<TrainingModule, ModuleResult>>;
 const modules: TrainingModule[] = ["drug", "ekg", "vgas", "cases"];
 const syncSerial = createKeyedSerialExecutor();
-const deviceKeyFor = (owner: string) => "flashmedic:module-device:v1:" + encodeURIComponent(owner);
 const canSync = (owner: string) => auth.currentUser?.uid === owner && !auth.currentUser.isAnonymous && (typeof navigator === "undefined" || navigator.onLine !== false);
-const keyFor = (owner: string) => "flashmedic:module-results:v1:" + encodeURIComponent(owner);
-function valid(value: unknown): value is ModuleResult {
-  if (!value || typeof value !== "object") return false;
-  const item = value as ModuleResult;
-  return Number.isSafeInteger(item.correct) && Number.isSafeInteger(item.total) && item.total > 0 && item.correct >= 0 && item.correct <= item.total;
+async function localCounters(owner: string) {
+  const [devices, cases] = await Promise.all([moduleDevices(owner), appStorage.getItem(progressKey(owner))]);
+  return [...devices, ...caseCounters(decodeProgress(cases))];
 }
-function decodeModuleProgress(raw: string | null): ModuleProgress {
-  if (!raw) return {};
-  const data = JSON.parse(raw);
-  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid module progress");
-  const result: ModuleProgress = {};
-  for (const module of modules) {
-    if (data[module] === undefined) continue;
-    if (!valid(data[module])) throw new Error("Invalid module result");
-    result[module] = data[module];
-  }
-  return result;
+
+export async function loadModuleProgress(owner: string): Promise<ModuleProgress> {
+  return sumDeviceCounters(await localCounters(owner));
 }
-export async function loadModuleProgress(owner: string): Promise<ModuleProgress> { return decodeModuleProgress(await appStorage.getItem(keyFor(owner))); }
 export async function recordModuleResult(owner: string, module: TrainingModule, correct: number, total: number) {
   if (!owner || !modules.includes(module) || !valid({ correct, total })) return;
   await appStorage.updateItem(keyFor(owner), raw => {
@@ -40,36 +31,67 @@ export async function recordModuleResult(owner: string, module: TrainingModule, 
   if (canSync(owner)) void uploadModuleCounters(owner).catch(() => undefined);
 }
 
-async function uploadModuleCounters(owner: string): Promise<void> {
+// Upload only the new contribution. A later statistics refresh reconciles
+// offline or unacknowledged writes, without replaying the old totals.
+export function syncCaseReceipt(owner: string, caseId: string, receipt: CaseReceipt) {
+  if (canSync(owner)) void uploadModuleCounters(owner, [caseCounter(caseId, receipt)]).catch(() => undefined);
+}
+
+function compareCounter(local: DeviceCounters, remote: DeviceCounters) {
+  const coversLocal = dominates(remote, local);
+  const coversRemote = dominates(local, remote);
+  if (local.deviceId.startsWith("case-")) return coversLocal && coversRemote ? "same" : "conflict";
+  return coversLocal ? "same" : coversRemote ? "update" : "conflict";
+}
+
+async function uploadModuleCounters(owner: string, rows?: DeviceCounters[]) {
   if (!canSync(owner)) throw new Error("Module sync unavailable");
-  await syncSerial(owner, async () => {
+  return syncSerial(owner, async () => {
+    let conflict = false;
     if (!canSync(owner)) throw new Error("Account changed");
-    const { deviceId, local } = await (async () => {
-      const deviceId = await appStorage.updateItem(deviceKeyFor(owner), existing => existing ?? ("device-" + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2))));
-      return { deviceId, local: deviceCounters(deviceId, await loadModuleProgress(owner)) };
-    })();
-    if (!canSync(owner)) throw new Error("Account changed");
-    const ref = doc(db, "flashmedic_users", owner, "moduleDevices", deviceId);
-    await runTransaction(db, async tx => {
-      const current = await tx.get(ref);
+    for (const local of rows ?? await moduleDevices(owner)) {
       if (!canSync(owner)) throw new Error("Account changed");
-      if (current.exists()) {
-        const remote = current.data() as DeviceCounters;
-        if (dominates(remote, local)) return;
-        if (!dominates(local, remote)) throw new Error("Divergent device counters; local results preserved");
-      }
-      tx.set(ref, local);
-    });
+      const ref = doc(db, "flashmedic_users", owner, "moduleDevices", local.deviceId);
+      const outcome = await runTransaction(db, async tx => {
+        const current = await tx.get(ref);
+        if (!canSync(owner)) throw new Error("Account changed");
+        if (current.exists()) {
+          const state = compareCounter(local, current.data() as DeviceCounters);
+          if (state !== "update") return state;
+        }
+        tx.set(ref, local);
+        return "updated";
+      });
+      // A second device may have finished the same run between snapshot
+      // and transaction. Preserve its score and still flush independent rows.
+      if (outcome === "conflict") conflict = true;
+    }
+    return { conflict };
   });
 }
 export async function loadSyncedModuleProgress(owner: string): Promise<{ progress: ModuleProgress; scope: "local" | "cloud" | "pending" }> {
-  const local = await loadModuleProgress(owner);
+  const rows = await localCounters(owner);
+  const local = sumDeviceCounters(rows);
   if (!canSync(owner)) return { progress: local, scope: auth.currentUser?.uid === owner && !auth.currentUser.isAnonymous ? "pending" : "local" };
   try {
-    await uploadModuleCounters(owner);
+    const counters = collection(db, "flashmedic_users", owner, "moduleDevices");
+    let snapshot = await getDocsFromServer(counters);
     if (!canSync(owner)) throw new Error("Account changed");
-    const snapshot = await getDocsFromServer(collection(db, "flashmedic_users", owner, "moduleDevices"));
-    if (!canSync(owner)) throw new Error("Account changed");
+    const known = new Map(snapshot.docs.map(item => [item.id, item.data() as DeviceCounters]));
+    let conflict = false;
+    const pending = rows.filter(row => {
+      const remote = known.get(row.deviceId);
+      if (!remote) return modules.some(key => row[key].total > 0);
+      const state = compareCounter(row, remote);
+      if (state === "conflict") conflict = true;
+      return state === "update";
+    });
+    if (pending.length) {
+      const result = await uploadModuleCounters(owner, pending);
+      if (result.conflict) conflict = true;
+      snapshot = await getDocsFromServer(counters);
+    }
+    if (conflict || !canSync(owner)) return {progress: local, scope: "pending"};
     return { progress: sumDeviceCounters(snapshot.docs.map(item => item.data() as DeviceCounters)), scope: "cloud" };
   } catch {
     // Never discard local progress if cloud rules or connectivity are unavailable.

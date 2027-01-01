@@ -44,12 +44,14 @@ async function bundle() {
         import HomeScreen from "./src/features/home/HomeScreen";
         import {useAdminAccess} from "./src/features/admin/useAdminAccess";
         import {DesktopShell} from "./src/ui/DesktopShell";
+        import {createNavigationGuardRegistry} from "./src/ui/navigationGuards";
+        const guards = createNavigationGuardRegistry();
         const root = createRoot(document.getElementById("root"));
         function Harness({ owner, surface = "admin", guest = false }) {
           const access = useAdminAccess(owner);
           return <>
             <span data-testid="access" hidden>{access}</span>
-            <DesktopShell enabled active={surface === "home" ? "home" : "settings"} onNavigate={() => {}}>
+            <DesktopShell guards={guards} enabled active={surface === "home" ? "home" : "settings"} onNavigate={() => {}}>
               {surface === "home" ? <HomeScreen
                 onSelectTab={() => {}} headingFont={24} subtitleFont={14} loadingCards={false}
                 loadError={null} profileIsAnonymous={guest} classLabel="Test" appLogo={null}

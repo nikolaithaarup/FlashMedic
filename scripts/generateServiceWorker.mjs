@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertNoHeldEkgAssets } from "./heldEkgAssets.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = path.resolve(projectRoot, process.argv[2] ?? "dist");
@@ -31,6 +32,8 @@ async function walk(directory) {
   }
   return files;
 }
+
+await assertNoHeldEkgAssets(outputDirectory, path.join(projectRoot, "assets/ekg"));
 
 const files = (await walk(outputDirectory))
   .filter((file) => !file.endsWith("sw.js") && !file.endsWith(".map"))

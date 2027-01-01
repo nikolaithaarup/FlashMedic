@@ -1,8 +1,8 @@
 # Guidet rytmeanalyse – beskyttet review
 
-Replaces the old text-only self-reveal exercise. In the review build the EKG
+The EKG
 landing page links directly to the existing `/#/ekg/rhythm` route; the
-introduction also leads there. Eleven cases (the ten existing IDs plus one
+[introduction](EKG_INTRODUCTION.md) also leads there. Both courses use the same sound choice when narration is available. The recording explains the example. Learners can choose silent practice to attempt the interpretation first. The replay control is available independently on each case with a reviewed timeline. Eleven cases (the ten existing IDs plus one
 separate first-degree AV-block example), seven observation steps per case.
 No scored assessment data, historical question IDs, storage or Firebase
 changes. A case's name is withheld until the rhythm question and conclusion.

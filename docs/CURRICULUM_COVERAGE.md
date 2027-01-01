@@ -8,7 +8,7 @@ Denne oversigt dokumenterer tematisk indhold i appen. Den er ikke en godkendelse
 
 - [x] 26 fagområder med 105 lektioner: 83 Elev, 19 Behandler og 3 Paramediciner.
 - [x] Læringsmål, korte afsnit, præhospital sammenhæng, mundtlig genkaldelse og målrettede spørgsmål i hver lektion.
-- [x] 343 forskellige QBank-spørgsmål knyttet til lektionerne; banken indeholder i alt 561 spørgsmål.
+- [x] 343 forskellige QBank-spørgsmål knyttet til lektionerne; banken indeholder i alt 566 spørgsmål.
 - [x] 157 forskellige kildelinks med synlig afgrænsning mellem almen faglig viden og danske/lokale regler.
 - [x] 5 interaktive modeller og 8 skematiske lokalisationsøvelser (anatomi, mikrobiologi og EKG) genbruger fælles komponenter.
 - [x] Eksisterende spørgsmål/ID'er, scoredannelse og læsestatusnøgler bevares. Læsestatus er lokal pr. ejer og adskilt fra kompetence- og quizresultater.
