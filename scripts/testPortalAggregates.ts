@@ -1,7 +1,7 @@
 import { nextFlashMedicAccessStep } from "../src/server/portalAccess";
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
-import { claimWindow, servePortalAggregates, serveReviewAggregates } from "../src/server/portalAggregates";
+import { claimWindow, servePortalAggregates, serveReviewAggregates, type AggregateDenialCategory } from "../src/server/portalAggregates";
 import type { Firestore } from "@google-cloud/firestore";
 import type { UserRecord } from "firebase-admin/auth";
 import { readPortalOverview } from "../src/server/adminStore";
@@ -164,4 +164,68 @@ export async function testPortalAggregates() {
   while (Object.keys(recent).length < 8) recent = claimWindow(recent, randomBytes(32).toString("hex"), 0)!;
   assert.equal(claimWindow(recent, "9".repeat(64), 100), null);
   assert.equal(Object.keys(claimWindow(recent, "9".repeat(64), 61_000)!).length, 1);
+
+  // The actual production protocol never discloses a reason to a caller.
+  // Only an authenticated MAC can cause one coarse operator log, without
+  // any identifiers, request material or provider exception messages.
+  const diagnostics: AggregateDenialCategory[] = [];
+  const report = (category: AggregateDenialCategory) => diagnostics.push(category);
+  const diagnosticProvider = () => ({ ...provider(), claim: async (_: string) => true });
+  const denied = async (
+    category: AggregateDenialCategory | null, input: Request,
+    settings: Parameters<typeof servePortalAggregates>[1] = config,
+    source: Parameters<typeof servePortalAggregates>[2] = diagnosticProvider,
+  ) => {
+    const before = diagnostics.length;
+    const rejected = await servePortalAggregates(input, settings, source, report);
+    assert.equal(rejected.status, 404);
+    assert.equal(await rejected.text(), "");
+    assert.equal(rejected.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(rejected.headers.get("X-Product-Mac"), null);
+    assert.deepEqual(diagnostics.slice(before), category ? [category] : []);
+  };
+  const rawRequest = (body: string) => new Request("https://flashmedic.synapsestudio.dk/api/portal-aggregates", {
+    method: "POST", body,
+    headers: { "Content-Type": "application/json", "X-Portal-Mac": mac("request", body) },
+  });
+  const throwFixture = () => { throw Error("private diagnostic fixture"); };
+
+  await denied(null, request({}, { "X-Portal-Mac": "invalid" }));
+  await denied(null, request({}, { Origin: "https://portal.synapsestudio.dk", "X-Portal-Mac": "invalid" }));
+  await denied(null, request(), { ...config, key: "invalid" });
+  await denied(null, request(), { ...config, environment: "preview" });
+  await denied("configuration", request(), { ...config, enabled: undefined });
+  await denied("configuration", request(), { ...config, ownerUid: undefined });
+  await denied("configuration", request(), { ...config, projectId: "other" });
+  await denied("request_target", new Request("https://flashmedic.invalid/api/portal-aggregates", request()));
+  await denied("request_headers", request({}, { Origin: "https://portal.synapsestudio.dk" }));
+  await denied("request_headers", request({}, { Cookie: "private diagnostic fixture" }));
+  await denied("request_headers", request({}, { "Content-Type": "application/json; charset=utf-8" }));
+  await denied("request_payload", rawRequest("private diagnostic fixture"));
+  await denied("request_contract", request({ role: "ADMIN" }));
+  await denied("request_contract", request({ nonce: "private diagnostic fixture" }));
+  await denied("owner_proof", request({ owner: mac("owner", "some-other-account") }));
+  await denied("request_clock", request({ issued: Date.now() - 21_000 }));
+  await denied("source_initialization", request(), config, throwFixture);
+  await denied("source_project", request(), config, () => ({ ...diagnosticProvider(), projectId: "other" }));
+  await denied("claim_denied", request(), config, () => ({ ...diagnosticProvider(), claim: async () => false }));
+  await denied("claim_exception", request(), config, () => ({ ...diagnosticProvider(), claim: async () => throwFixture() }));
+  await denied("owner_inactive", request(), config, () => ({ ...diagnosticProvider(), isOwnerActive: async () => false }));
+  await denied("owner_exception", request(), config, () => ({ ...diagnosticProvider(), isOwnerActive: async () => throwFixture() }));
+  await denied("overview_exception", request(), config, () => ({ ...diagnosticProvider(), overview: async () => throwFixture() }));
+  await denied("deadline", request(), config, () => ({
+    ...diagnosticProvider(), claim: () => new Promise<boolean>(() => { /* Intentionally pending. */ }),
+  }));
+  await denied("internal", request(), config, () => ({
+    ...diagnosticProvider(), get projectId() { return throwFixture(); },
+  }));
+  assert.doesNotMatch(JSON.stringify(diagnostics), /private diagnostic fixture|owner-fixture|private-fixture/);
+  const beforeSuccess = diagnostics.length;
+  assert.equal((await servePortalAggregates(request(), config, diagnosticProvider, report)).status, 200);
+  assert.equal(diagnostics.length, beforeSuccess);
+  const afterThrowingLogger = await servePortalAggregates(
+    request({ role: "ADMIN" }), config, diagnosticProvider, throwFixture,
+  );
+  assert.equal(afterThrowingLogger.status, 404);
+  assert.equal(await afterThrowingLogger.text(), "");
 }
