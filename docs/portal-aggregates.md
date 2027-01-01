@@ -27,6 +27,11 @@ most eight random nonce digests and expiry times. Expired entries have
 no effect and are pruned on the next accepted request. No UID is stored.
 There is no automatic retry. The response MAC binds the request nonce and
 the aggregate projection. Product reads time out after 3.5 seconds.
+Production logs may contain at most one fixed `portal_aggregates_denied_*`
+category per valid request MAC when access is denied. They never contain
+identities, MACs, keys, nonces, raw headers, request bodies, URLs, source
+counts, or provider error messages. Invalid-MAC, preview and review requests
+do not log a category; all denial responses remain the same empty 404.
 
 Account counts cover at most ten pages of 1,000 Auth records. A continuation
 token marks the result as partial. Sign-ins and creation use 30 rolling days.
