@@ -53,6 +53,7 @@ type QuizScreenProps = {
   trainingMode?: FlashcardTrainingMode;
   onPrevious: () => void;
   onHome: () => void;
+  returnToTheory?: boolean;
   onPause?: () => void;
   onMarkKnown: () => void;
   onMarkUnknown: () => void;
@@ -95,6 +96,7 @@ export default function QuizScreen({
   trainingMode = "normal",
   onPrevious,
   onHome,
+  returnToTheory,
   onPause,
   onMarkKnown,
   onMarkUnknown,
@@ -253,11 +255,11 @@ export default function QuizScreen({
 
         {completed ? (
           <ResultSummary
-            message="Det sidste kort er registreret. Du kan nu vende tilbage til forsiden."
+            message={returnToTheory ? "Det sidste kort er registreret. Du kan nu vende tilbage til faglig teori." : "Det sidste kort er registreret. Du kan nu vende tilbage til forsiden."}
             style={styles.completionCard}
             title={isDailyTen ? "Dagens 10 er gennemført" : "Træningen er gennemført"}
           >
-            <PrimaryButton label="Tilbage til forsiden" onPress={onHome} />
+            <PrimaryButton label={returnToTheory ? "Tilbage til faglig teori" : "Tilbage til forsiden"} onPress={onHome} />
           </ResultSummary>
         ) : !showAnswer ? (
           <PrimaryButton

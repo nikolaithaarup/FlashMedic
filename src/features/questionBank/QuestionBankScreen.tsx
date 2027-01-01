@@ -21,7 +21,7 @@ const modes: {id:Mode;label:string;description:string}[]=[
   {id:"review",label:"Repetition",description:"Spørgsmål du sidst svarede forkert på"}
 ];
 type LessonFocus={id:string;title:string;questionIds:readonly string[];level?:Level};
-export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocus}:{owner:string;onOpenLesson?:(route:NonNullable<ReturnType<typeof questionLesson>>)=>void;onBack:()=>void;lessonFocus?:LessonFocus}){
+export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocus,focusReturnLabel="Tilbage til lektion"}:{focusReturnLabel?:string;owner:string;onOpenLesson?:(route:NonNullable<ReturnType<typeof questionLesson>>)=>void;onBack:()=>void;lessonFocus?:LessonFocus}){
   const scratch=sessionKey(owner,lessonFocus?JSON.stringify([lessonFocus.id,lessonFocus.questionIds]):"general");
   const [paused,setPaused]=useState<Session|null>(null);
   const [resumeError,setResumeError]=useState(false);
@@ -134,7 +134,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
     const retryMissed=()=>{reset();setMode("review");setDeck(makeSession(missed,missed.length,"review",progress));};
     return <Screen backgroundVariant="quiet"><ToolPageHeader compact title="Resultat" onBack={lessonFocus?onBack:reset} backLabel={lessonFocus?"Forlad resultat":"Tilbage"}/><View style={styles.stack}>
       <View style={styles.scoreBlock}><Text style={styles.score}>{Math.round(100*n/deck.length)}<Text style={styles.scoreUnit}> %</Text></Text><Text style={styles.body}>{n} af {deck.length} korrekte · {mode==="exam"?"Eksamen":"Træning"}</Text></View>
-      <PrimaryButton label={lessonFocus?"Tilbage til lektion":"Ny træning"} onPress={lessonFocus?onBack:reset}/>
+      <PrimaryButton label={lessonFocus?focusReturnLabel:"Ny træning"} onPress={lessonFocus?onBack:reset}/>
       {lessonFocus&&<SecondaryButton label="Træn igen" onPress={()=>start()}/> }
       <SectionHeader compact label="RESULTAT PR. EMNE"/>
       <GroupedRows flat>{bySubject.map(x=><View key={x.category} style={styles.statRow}><Text style={[styles.body,styles.grow]}>{x.category}</Text><Text style={styles.meta}>{x.correct}/{x.total} korrekte</Text></View>)}</GroupedRows>
@@ -168,7 +168,7 @@ export default function QuestionBankScreen({owner,onBack,onOpenLesson,lessonFocu
       {mode==="exam"?<Text style={styles.meta}>Resultater gemmes først, når eksamen gennemføres.</Text>:null}
     </View>
   </Screen>;
-  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel="Tilbage til lektion"/><View style={styles.stack}><Text style={styles.heading}>Træn lektionen</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Flere niveauer"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
+  if(lessonFocus)return <Screen testID="question-bank-lesson-setup" backgroundVariant="quiet"><ToolPageHeader compact title={lessonFocus.title} onBack={onBack} backLabel={focusReturnLabel}/><View style={styles.stack}><Text style={styles.heading}>{focusReturnLabel==="Tilbage til lektion"?"Træn lektionen":"Træn faget"}</Text><Text style={styles.body}>{lessonFocus.questionIds.length} spørgsmål · {lessonFocus.level ?? "Flere niveauer"}</Text><PrimaryButton label="Start træning" onPress={()=>start()}/></View></Screen>;
   return <Screen testID="question-bank-setup" backgroundVariant="quiet"><ToolPageHeader compact title="Spørgsmålsbank" onBack={onBack} backLabel="Til forsiden"/><View style={styles.stack}>
     <View style={styles.overview}>
       <Text style={styles.heading}>{questions.length} faglige spørgsmål</Text>

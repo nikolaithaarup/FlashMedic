@@ -16,7 +16,11 @@ import { privateRuntimeLesson } from "../narration/privateRuntime";
 import { createLearningSearch } from "./search";
 import { allFilters, categories, categoriesFor, matchesTopic, medicineGroups, type Category, type Filters, type LibraryPosition } from "./classification";
 
-type Props = { subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void; position: LibraryPosition; onPosition: (position: LibraryPosition) => void };
+import type { Flashcard } from "../../../types/Flashcard";
+import { RelatedPracticeMenu } from "./RelatedPracticeMenu";
+import { respirationSubjectId, type RelatedActivity } from "./relatedPractice";
+
+type Props = { practiceCards: readonly Flashcard[]; onRelatedPractice: (activity: RelatedActivity, origin: LearningRoute) => void; subject?: LearningSubject; navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>; onBack: () => void; position: LibraryPosition; onPosition: (position: LibraryPosition) => void };
 const areas = [...new Set(learningSubjects.map(item => item.area))];
 const areaOptions = [{ value: "all" as const, label: "Alle fag" }, ...areas.map(value => ({ value, label: value }))];
 const hasNarration = (id: string) => Platform.OS === "web" && Boolean(lessonPlaybackUrl(id) || privateRuntimeLesson(id));
@@ -44,10 +48,10 @@ const audioOptions = [
   { value: "all", label: "Lyd · Alle" }, { value: "with", label: "Med lyd" }, { value: "without", label: "Uden lyd" },
 ] as const;
 
-export function LearningLibrary({ subject, navigate, learning, onBack, position, onPosition }: Props) {
+export function LearningLibrary({ subject, navigate, learning, onBack, position, onPosition, practiceCards, onRelatedPractice }: Props) {
   const windowSize = useWindowDimensions();
   const [layout, setLayout] = useState<{ width: number; height: number } | null>(null);
-  const [dialog, setDialog] = useState<"info" | "bookmarks" | "practice" | "credits" | "search" | null>(null);
+  const [dialog, setDialog] = useState<"info" | "bookmarks" | "practice" | "related" | "credits" | "search" | null>(null);
   const byCategory = !subject && position.category !== undefined;
   const showTopics = !!subject || byCategory;
   const scope = subject?.id ?? (byCategory ? "category-" + position.category : "library");
@@ -241,6 +245,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
             <Text accessibilityLiveRegion="polite" style={s.count}>{count} {byCategory ? count === 1 ? "emne" : "emner" : "fag"}</Text>
           </View>}
         </View>
+        {subject?.id === respirationSubjectId && <Pressable accessibilityRole="button" testID="respiration-practice-open" onPress={()=>setDialog("related")} style={({pressed})=>[s.resume, pressed&&s.pressed]}><Feather name="target" color={C.accent.focus} size={22}/><View style={s.grow}><Text style={s.rowTitle}>Træn respiration</Text><Text style={s.meta}>Øvelser og spørgsmål til hele faget</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus}/></Pressable>}
         {showTopics && <View style={columns === 2 && grouped ? s.dual : s.stack}>
           {grouped && <View style={[s.toolbar, columns === 2 && s.half]}>
             <TheorySelect label="Lægemiddelgruppe" testID="learning-group-select" value={current.group} options={groupOptions} onChange={group => filter({ group })} />
@@ -271,9 +276,9 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       </ScrollView>
     </View>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
-      title={dialog === "search" ? (subject && within ? "Søg i " + subject.title : "Søg i faglig teori") : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
+      title={dialog === "related" ? "Træn respiration" : dialog === "search" ? (subject && within ? "Søg i " + subject.title : "Søg i faglig teori") : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
       testID="learning-library-dialog">
-      {dialog === "search" ? <>
+      {dialog === "related" ? <RelatedPracticeMenu key={subject?.id} subjectId={respirationSubjectId} cards={practiceCards} onOpen={activity => { setDialog(null); onRelatedPractice(activity, { view: "subject", subject: respirationSubjectId }); }} /> : dialog === "search" ? <>
         {subject && <View style={s.switcher}>
           {toggle("I dette fag", within, () => changeSearch(query, true), "learning-scope-local")}
           {toggle("Alle fag", !within, () => changeSearch(query, false), "learning-scope-all")}
