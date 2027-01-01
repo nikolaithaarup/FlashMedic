@@ -18,8 +18,10 @@ export async function assertRespirationPracticeBrowser(browser, origin, viewport
     };
     await open("resp-effective-ventilation");
     await page.getByTestId("related-practice-questions").click();
-    await page.getByTestId("question-bank-lesson-setup").waitFor();
-    assert.match(await page.getByTestId("question-bank-lesson-setup").innerText(),/8 spørgsmål/);
+    await page.getByTestId("question-bank-session").waitFor();
+    assert.match(await page.getByTestId("question-bank-session").innerText(),/1 \/ 8/);
+    assert.equal(await page.getByTestId("question-bank-lesson-focus").innerText(),"Hvor meget luft når frem?");
+    await page.getByRole("button", { name: "Afslut træning", exact: true }).click();
     await page.getByRole("button", { name: "Tilbage til lektion", exact: true }).click();
     await page.getByTestId("respiration-practice-open").waitFor();
     await open("resp-effective-ventilation");
