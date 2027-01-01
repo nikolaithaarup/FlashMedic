@@ -33,6 +33,37 @@ identities, MACs, keys, nonces, raw headers, request bodies, URLs, source
 counts, or provider error messages. Invalid-MAC, preview and review requests
 do not log a category; all denial responses remain the same empty 404.
 
+For replay-guard exceptions only, the production adapter now reports a fixed
+`portal_aggregates_denied_claim_exception_<phase>_<known-status>` category.
+The phase is the last observed stage of the existing SDK transaction:
+`initialize` (before callback), `read` (document reference and transactional
+read, including the SDK's lazy transaction start), `prepare` (bounded guard
+validation/queuing), or `finish` (the SDK's final commit/rollback or retry
+bookkeeping). It is not a trace of a provider RPC and retries can reset the
+phase. The suffix is one of `grpc_1`–`grpc_16`, selected known HTTP statuses
+(`http_400`, `http_401`, `http_403`, `http_404`, `http_408`, `http_409`,
+`http_412`, `http_429`, `http_500`, `http_502`, `http_503`, `http_504`) or
+`unknown`. It is derived exclusively from an own numeric status/code value
+or a known HTTP status value on the error's response, never from a message,
+stack or arbitrary provider string. No error object is passed to the logger.
+A deadline still wins over a late exception; the response and security gates
+are unchanged; no transaction failure is converted to success.
+
+The [Native Firestore IAM table](https://docs.cloud.google.com/firestore/native/docs/security/iam#required_permissions_for_api_methods)
+lists document get, transaction begin/rollback, and commit create/update as
+the required permissions for the guard. Aggregate queries require get and
+list separately. A successful WIF token alone does not establish that the
+transaction reached Firestore or was authorized. The pinned Firestore 7.11.6
+[client transport](https://raw.githubusercontent.com/googleapis/nodejs-firestore/v7.11.6/dev/src/index.ts)
+and [transaction implementation](https://raw.githubusercontent.com/googleapis/nodejs-firestore/v7.11.6/dev/src/transaction.ts)
+support REST transactions, with the initial read opening a lazy transaction.
+The same product client also serves support and weekly score transactions;
+source inspection does not prove a successful production operation. No
+credential, role, transport, permission or rule is changed here. The actual
+POST entry point is tested using only a synthetic SDK connection; the pinned
+REST transaction is checked against the local demo Firestore emulator,
+never a real project or WIF token.
+
 Account counts cover at most ten pages of 1,000 Auth records. A continuation
 token marks the result as partial. Sign-ins and creation use 30 rolling days.
 Module totals cover synced answers, including individual questions within a
