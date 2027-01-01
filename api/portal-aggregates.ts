@@ -32,5 +32,5 @@ export async function POST(request: Request) {
       // queries. Keep those separate and do not probe known-denied sources.
       overview: () => readPortalOverview(auth, db, new Date(), process.env.FM_PORTAL_FIRESTORE_COUNTS === "enabled"),
     };
-  });
+  }, category => console.warn("portal_aggregates_denied_" + category));
 }

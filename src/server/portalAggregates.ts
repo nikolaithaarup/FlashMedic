@@ -81,8 +81,17 @@ export function projectOverview(overview: AdminOverview) {
 
 type Config = { key?: string; ownerUid?: string; enabled?: string; environment?: string; projectId?: string };
 
-export function servePortalAggregates(request: Request, config: Config, services: () => Services) {
-  return handleAggregates(request, config, services, "production");
+export type AggregateDenialCategory =
+  | "configuration" | "request_target" | "request_headers" | "request_payload"
+  | "request_contract" | "owner_proof" | "request_clock" | "source_initialization"
+  | "source_project" | "claim_denied" | "claim_exception" | "owner_inactive"
+  | "owner_exception" | "overview_exception" | "deadline" | "internal";
+type ReportDenial = (category: AggregateDenialCategory) => void;
+
+export function servePortalAggregates(
+  request: Request, config: Config, services: () => Services, reportDenial?: ReportDenial,
+) {
+  return handleAggregates(request, config, services, "production", reportDenial);
 }
 
 // Only callable by the synthetic integration harness. The real POST route
@@ -94,40 +103,84 @@ export function serveReviewAggregates(request: Request, config: Config, services
 
 async function handleAggregates(
   request: Request, config: Config, services: () => Services, environment: "production" | "review",
+  reportDenial?: ReportDenial,
 ): Promise<Response> {
   const review = environment === "review";
   const project = review ? "demo-flashmedic" : "flashmedic-edf96";
   const portal = review ? "urn:synapse:portal:review" : "https://portal.synapsestudio.dk";
   const endpoint = review ? "https://flashmedic.invalid/api/portal-aggregates"
     : "https://flashmedic.synapsestudio.dk/api/portal-aggregates";
-  const deny = () => new Response(null, { status: 404, headers });
+  let authenticated = false;
+  let reported = false;
+  const deny = (category?: AggregateDenialCategory) => {
+    // All callers see exactly the same empty, private denial. Only an
+    // independently verified MAC can produce one fixed-category operator log.
+    // Preview/review environments and unauthenticated callers never log.
+    if (category && authenticated && !reported && !review && config.environment === "production") {
+      reported = true;
+      try { reportDenial?.(category); } catch { /* Diagnostics cannot affect access. */ }
+    }
+    return new Response(null, { status: 404, headers });
+  };
   const { key: credential, ownerUid } = config;
-  if (config.enabled !== "enabled" || config.environment !== environment || config.projectId !== project ||
-      !credential || !/^[0-9a-f]{64}$/.test(credential) || !ownerUid || ownerUid === "local-guest" ||
-      request.method !== "POST" || request.url !== endpoint ||
-      request.headers.has("origin") || request.headers.has("sec-fetch-site") || request.headers.has("cookie") ||
-      request.headers.get("content-type") !== "application/json" || Number(request.headers.get("content-length")) > 1_024 ||
+  // Keep the method, key and size checks before reading any body. The other
+  // checks still precede JSON parsing or product access where applicable; they
+  // follow MAC validation only so authenticated denials can be diagnosed.
+  if (!credential || !/^[0-9a-f]{64}$/.test(credential) || request.method !== "POST" ||
+      Number(request.headers.get("content-length")) > 1_024 ||
       !request.headers.has("x-portal-mac")) return deny();
 
   let expired = false;
   const handle = async () => {
     const key = Buffer.from(credential, "hex");
     const text = await readBody(request);
-    if (!text || !verified(request.headers.get("x-portal-mac"), sign(key, "request", text))) return deny();
-    const data = JSON.parse(text);
-    if (!data || typeof data !== "object" || Array.isArray(data) || Object.keys(data).length !== 11 ||
+    if (text === null || !verified(request.headers.get("x-portal-mac"), sign(key, "request", text))) return deny();
+    authenticated = true;
+    if (expired) return deny("deadline");
+    if (config.enabled !== "enabled" || config.environment !== environment || config.projectId !== project ||
+        !ownerUid || ownerUid === "local-guest") return deny("configuration");
+    if (request.url !== endpoint) return deny("request_target");
+    if (request.headers.has("origin") || request.headers.has("sec-fetch-site") || request.headers.has("cookie") ||
+        request.headers.get("content-type") !== "application/json") return deny("request_headers");
+
+    let parsed: unknown;
+    try { parsed = JSON.parse(text); } catch { return deny("request_payload"); }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return deny("request_contract");
+    const data = parsed as Record<string, unknown>;
+    if (Object.keys(data).length !== 11 ||
         data.v !== 1 || data.issuer !== portal || data.audience !== audience || data.environment !== environment ||
         data.project !== project || data.role !== "PLATFORM_OPERATOR" || data.scope !== "overview.read" ||
-        !verified(data.owner, sign(key, "owner", ownerUid)) || typeof data.nonce !== "string" ||
-        !/^[0-9a-f]{48}$/.test(data.nonce) || ![7, 30, 90].includes(data.days) ||
-        !Number.isSafeInteger(data.issued) || Math.abs(Date.now() - data.issued) > 20_000 || expired) return deny();
+        typeof data.nonce !== "string" || !/^[0-9a-f]{48}$/.test(data.nonce) ||
+        typeof data.days !== "number" || ![7, 30, 90].includes(data.days)) {
+      return deny("request_contract");
+    }
+    if (!verified(data.owner, sign(key, "owner", ownerUid))) return deny("owner_proof");
+    if (typeof data.issued !== "number" || !Number.isSafeInteger(data.issued) ||
+        Math.abs(Date.now() - data.issued) > 20_000) {
+      return deny("request_clock");
+    }
+    if (expired) return deny("deadline");
 
-    const source = services();
-    if (source.projectId !== project ||
-        !await source.claim(createHash("sha256").update(data.nonce).digest("hex")) || expired ||
-        !await source.isOwnerActive(ownerUid) || expired) return deny();
+    let source: Services;
+    try { source = services(); } catch { return deny("source_initialization"); }
+    if (source.projectId !== project) return deny("source_project");
 
-    const result = projectOverview(await source.overview());
+    let claimed: boolean;
+    try { claimed = await source.claim(createHash("sha256").update(data.nonce).digest("hex")); }
+    catch { return deny(expired ? "deadline" : "claim_exception"); }
+    if (expired) return deny("deadline");
+    if (!claimed) return deny("claim_denied");
+
+    let active: boolean;
+    try { active = await source.isOwnerActive(ownerUid); }
+    catch { return deny(expired ? "deadline" : "owner_exception"); }
+    if (expired) return deny("deadline");
+    if (!active) return deny("owner_inactive");
+
+    let result: ReturnType<typeof projectOverview>;
+    try { result = projectOverview(await source.overview()); }
+    catch { return deny(expired ? "deadline" : "overview_exception"); }
+    if (expired) return deny("deadline");
     const body = JSON.stringify({
       v: 1, project, environment, audience: portal, issuer: audience, nonce: data.nonce, ...result,
     });
@@ -139,8 +192,8 @@ async function handleAggregates(
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([handle(), new Promise<Response>(resolve => {
-      timer = setTimeout(() => { expired = true; resolve(deny()); }, deadlineMs);
+      timer = setTimeout(() => { expired = true; resolve(deny("deadline")); }, deadlineMs);
     })]);
-  } catch { return deny(); }
+  } catch { return deny(expired ? "deadline" : "internal"); }
   finally { clearTimeout(timer); }
 }
