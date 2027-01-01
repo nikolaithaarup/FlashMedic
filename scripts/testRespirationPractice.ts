@@ -16,6 +16,8 @@ const counts = topics.map(topic => {
   console.log(topic.id, options.questions!.ids.length, options.cards.length, options.cases.length, options.gas.map(x => x.id));
   return options;
 });
+assert.equal(counts.reduce((sum, item) => sum + item.cards.length, 0), 29);
+assert.equal(new Set(counts.flatMap(item => item.cards.map(card => card.id))).size, 23);
 assert.ok(counts.some(x => x.cases.length));
 assert.ok(counts.some(x => x.gas.length));
 assert.deepEqual(relatedPracticeCards([], topics[0].id), []);

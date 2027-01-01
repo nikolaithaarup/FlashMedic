@@ -1,3 +1,4 @@
+import { assertRespirationOpeningBrowser } from "./testRespirationPracticeBrowser.mjs";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {readFile,stat} from "node:fs/promises";
@@ -26,6 +27,8 @@ try{
  for(const engine of engines){
   const browser=await ({chromium,webkit})[engine].launch({headless:true,...(engine==="chromium"&&process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}: {})});
   try{
+   await assertRespirationOpeningBrowser(browser, origin, { width:390, height:844 });
+   if(engine==="chromium") await assertRespirationOpeningBrowser(browser, origin, { width:1280, height:800 });
    for(const width of process.env.FLASHMEDIC_OPENING_WIDTH?[Number(process.env.FLASHMEDIC_OPENING_WIDTH)]:[320,390]){
     const context=await browser.newContext({viewport:{width,height:width===320?568:844},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});
     await context.route("**/*",route=>{

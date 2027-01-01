@@ -22,7 +22,7 @@ export function RelatedPracticeMenu({ cards, initialTopic, onOpen }: { cards: re
       const count = options.cards.filter(card => card.difficulty === difficulty).length;
       return count ? [{ id: "cards-" + difficulty, title: "Flashcards · " + difficultyLabels[difficulty], description: `${count} kort`, testID: "related-practice-cards-" + difficulty, onPress: () => onOpen({ kind: "flashcards", topicId, difficulty }) }] : [];
     }),
-    ...(options.cases.length ? [{ id: "cases", title: "Patientcases", description: `${options.cases.length} relevante cases · vælg niveau`, testID: "related-practice-cases", onPress: () => onOpen({ kind: "cases", topicId }) }] : []),
+    ...(options.cases.length ? [{ id: "cases", title: "Patientcases", description: `${options.cases.length} ${options.cases.length === 1 ? "relevant case" : "relevante cases"} · vælg niveau`, testID: "related-practice-cases", onPress: () => onOpen({ kind: "cases", topicId }) }] : []),
     ...options.gas.map(lesson => ({ id: lesson.id, title: "VGAS · " + lesson.title, description: "Guidet træning", testID: "related-practice-" + lesson.id, onPress: () => onOpen({ kind: "vgas", topicId, lessonId: lesson.id }) })),
   ];
   return <>
