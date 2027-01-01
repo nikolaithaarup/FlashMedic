@@ -76,6 +76,58 @@ export async function assertRespirationPracticeBrowser(browser, origin, viewport
     await page.getByRole("button",{name:"Til alle fag",exact:true}).click();
     await page.getByTestId("learning-subject-heart").click();
     assert.equal(await page.getByTestId("respiration-practice-open").count(),0);
+    // Every existing subject opens its own honest broad method menu, on this viewport.
+    const expected = [["foundations", 9, 18, 0, 0, 0, 0, false], ["skin", 6, 0, 0, 0, 0, 0, false], ["heart", 36, 44, 3, 0, 0, 2, true], ["musculoskeletal", 13, 23, 0, 0, 0, 0, false], ["respiration", 26, 23, 4, 3, 0, 0, false], ["nervous", 23, 81, 5, 0, 0, 0, false], ["endocrine", 15, 77, 13, 0, 0, 0, false], ["renal", 19, 42, 11, 1, 0, 0, false], ["digestion", 12, 62, 4, 0, 0, 0, false], ["assessment", 21, 47, 1, 1, 1, 2, false], ["cardiology", 27, 128, 8, 0, 0, 0, true], ["respiratory-emergencies", 17, 42, 5, 0, 0, 2, false], ["resuscitation", 16, 12, 0, 0, 0, 0, true], ["infection", 30, 154, 29, 1, 0, 0, false], ["trauma", 22, 103, 8, 0, 0, 0, false], ["environment", 14, 0, 3, 0, 1, 0, false], ["pharmacology", 44, 102, 6, 0, 11, 0, false], ["poisoning", 13, 18, 1, 0, 0, 0, false], ["paediatrics", 16, 19, 2, 0, 0, 0, false], ["obstetrics", 22, 39, 3, 0, 0, 0, false], ["geriatrics", 19, 21, 1, 0, 0, 0, false], ["psychiatry", 13, 24, 1, 0, 0, 0, false], ["communication", 20, 96, 1, 1, 0, 0, false], ["law", 21, 0, 0, 0, 0, 0, false], ["operations", 15, 0, 0, 0, 0, 0, false], ["transport", 12, 0, 0, 0, 0, 0, false], ["research", 13, 24, 0, 0, 0, 0, false]];
+    for (const [id,questions,cards,cases,gas,drug,aus,ekg] of expected) {
+      await page.goto(origin+"/#/theory?subject="+id);
+      await page.getByTestId(id+"-practice-open").click();
+      const menu=page.getByTestId("related-practice-activities");
+      await menu.waitFor();
+      assert.match(await page.getByTestId("related-practice-questions").innerText(), new RegExp(questions+" spørgsmål"));
+      for(const [kind,count,label] of [["cards",cards,"kort"],["cases",cases,"relevant"],["vgas",gas,"relatere"],["drug",drug,"relatere"],["auscultation",aus,"relatere"]]){
+        const row=page.getByTestId("related-practice-"+kind);
+        assert.equal(await row.count(),count?1:0,id+" "+kind);
+        if(count) assert.match(await row.innerText(),new RegExp(count+" "+label));
+      }
+      assert.equal(await page.getByTestId("related-practice-ekg").count(),ekg?1:0);
+      if(ekg) assert.match(await page.getByTestId("related-practice-ekg").innerText(),/ikke filtreret/);
+      await page.getByTestId("learning-library-dialog").getByRole("button",{name:"Luk",exact:true}).click();
+    }
+    await page.goto(origin+"/#/theory?subject=cardiology");
+    await page.getByTestId("cardiology-practice-open").click();
+    await page.getByTestId("related-practice-ekg").click();
+    await page.getByTestId("ekg-training-screen").waitFor();
+    assert.match(new URL(page.url()).hash,/practiceSubject=cardiology/);
+    await page.reload();
+    await page.getByTestId("ekg-training-screen").waitFor();
+    await page.getByRole("button",{name:"Tilbage til forsiden",exact:true}).click();
+    await page.getByTestId("cardiology-practice-open").waitFor();
+    // A second subject has its own QBank focus and correct dynamic return label.
+    await page.getByTestId("cardiology-practice-open").click();
+    await page.getByTestId("related-practice-questions").click();
+    await page.getByTestId("question-bank-session").waitFor();
+    assert.match(await page.getByTestId("question-bank-session").innerText(),/1 \/ 27/);
+    await page.getByRole("button",{name:"Afslut træning",exact:true}).click();
+    await page.getByRole("button",{name:"Tilbage til akut hjertesygdom",exact:true}).click();
+    await page.getByTestId("cardiology-practice-open").waitFor();
+    await page.goto(origin+"/#/theory?subject=heart");
+    await page.getByTestId("heart-practice-open").click();
+    await page.getByTestId("related-practice-auscultation").click();
+    await page.getByTestId("related-practice-aus-cycle").click();
+    assert.match(new URL(page.url()).hash,/practiceSubject=heart/);
+    await page.reload();
+    await page.getByText("Hjertets lytteområder og toner",{exact:false}).first().waitFor();
+    await page.goBack();
+    await page.getByTestId("heart-practice-open").waitFor();
+    await page.goto(origin+"/#/theory?subject=pharmacology");
+    await page.getByTestId("pharmacology-practice-open").click();
+    await page.getByTestId("related-practice-drug").click();
+    await page.getByTestId("related-practice-drug-dose").click();
+    assert.match(new URL(page.url()).hash,/practiceSubject=pharmacology/);
+    await page.reload();
+    await page.getByText("Dosis, styrke og volumen",{exact:true}).first().waitFor();
+    await page.goBack();
+    await page.getByTestId("pharmacology-practice-open").waitFor();
     await page.goto(origin+"/#/question-bank");
     await page.getByTestId("question-bank-setup").waitFor();
     assert.equal(await page.getByTestId("question-bank-lesson-focus").count(),0);

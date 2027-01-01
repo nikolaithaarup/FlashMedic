@@ -1,15 +1,17 @@
 import type { Flashcard } from "../../../types/Flashcard";
+import { isHeldEkgRecordingCard } from "../../../data/ekg/recordingHold";
 import { patientCases } from "../../patientCases/cases";
-import { caseTopics, moduleTopics } from "../../stats/objectives";
+import { relatedTheory } from "../../patientCases/relatedTheory";
 import { gasLessons } from "../../bloodGasTraining/guidedGas";
+import { drugLessons } from "../../drugCalc/guidedDrug";
+import { auscultationLessons } from "../../auscultation/lessons";
 import { subjectById, type LearningRoute } from "./catalogue";
 import { questions } from "../../questionBank/questions";
-import { topicPractice } from "./topicPractice";
+import { subjectPracticeRegistry } from "./subjectPracticeRegistry";
 
-// Authored stable IDs, keyed by activity rather than copied content. One card
-// may support several topics; the same ID is never duplicated within a deck.
-// This limited pilot maps only released Respiration theory topics.
-const tags: Readonly<Record<string, readonly string[]>> = {
+// Original approved Respiration pilot multi-tags (29 placements, 23 cards).
+// Broad practice uses the frozen subject registry, not automatic title matching.
+export const respirationCardTopicTags: Readonly<Record<string, readonly string[]>> = {
   resp_001: ["resp-effective-ventilation", "resp-gas-exchange"],
   resp_002: ["resp-gas-exchange", "resp-airway-structure"],
   resp_003: ["resp-gas-exchange"],
@@ -34,73 +36,105 @@ const tags: Readonly<Record<string, readonly string[]>> = {
   resp_022: ["resp-effective-ventilation", "resp-oxygen-carbon-dioxide"],
   resp_023: ["resp-oxygen-carbon-dioxide"],
 };
-export const respirationSubjectId = "respiration";
 export const practiceDifficulties = ["easy", "medium", "hard"] as const;
 export const difficultyLabels = { easy: "Let", medium: "Mellem", hard: "Svær" };
+export type GuidedActivity = { kind: "vgas" | "drug" | "auscultation"; subjectId: string; lessonId: string };
 export type RelatedActivity =
   | { kind: "questions"; subjectId: string }
   | { kind: "flashcards"; subjectId: string; difficulty?: Flashcard["difficulty"] }
   | { kind: "cases"; subjectId: string }
-  | { kind: "vgas"; subjectId: string; lessonId: string };
+  | { kind: "ekg"; subjectId: string }
+  | GuidedActivity;
 
-export function respirationTopic(topicId: string) {
-  return subjectById(respirationSubjectId)?.topics.find(topic => topic.id === topicId);
+function entryFor(subjectId: string) {
+  return Object.prototype.hasOwnProperty.call(subjectPracticeRegistry, subjectId) && subjectById(subjectId)
+    ? subjectPracticeRegistry[subjectId] : undefined;
 }
-export function relatedPracticeCards(cards: readonly Flashcard[], topicId: string) {
-  if (!respirationTopic(topicId)) return [];
-  return [...new Map(cards.filter(card => card.subject === "Anatomi og fysiologi" && card.topic === "Respiration" &&
-    card.reviewStatus === "reviewed" && !card.imageKey && !card.image && !card.media && tags[card.id]?.includes(topicId))
-    .map(card => [card.id, card])).values()];
+export function hasSubjectPractice(subjectId?: string) {
+  return !!subjectId && !!entryFor(subjectId);
 }
-export function relatedPracticeCases(topicId: string) {
-  if (!respirationTopic(topicId)) return [];
-  // Reuse the canonical relatedTheory case-family mapping; omit any case with
-  // a recording step entirely, irrespective of its existing standalone hold.
-  return patientCases.filter(c => caseTopics[c.familyId ?? c.id] === topicId && !c.steps.some(step => step.imageKey));
+export function practiceSubjectName(subjectId: string) {
+  return hasSubjectPractice(subjectId) ? subjectById(subjectId)?.title : undefined;
 }
-export function relatedPracticeGas(topicId: string) {
-  return respirationTopic(topicId) ? gasLessons.filter(lesson => moduleTopics[lesson.id] === topicId) : [];
+export function practiceTitle(subjectId: string) {
+  const name = practiceSubjectName(subjectId);
+  return name ? "Træn " + name.charAt(0).toLocaleLowerCase("da-DK") + name.slice(1) : "Træn faget";
 }
-export function relatedPracticeOptions(cards: readonly Flashcard[], topicId: string) {
-  const topic = respirationTopic(topicId);
-  if (!topic) return undefined;
-  return { topic, questions: topicPractice(topic), cards: relatedPracticeCards(cards, topicId),
-    cases: relatedPracticeCases(topicId), gas: relatedPracticeGas(topicId) };
+function fromIds<T extends { id: string }>(items: readonly T[], ids: readonly string[]): T[] {
+  const byId = new Map(items.map(item => [item.id, item]));
+  return [...new Set(ids)].flatMap(id => { const item = byId.get(id); return item ? [item] : []; });
 }
-// Aggregate the authored subtopic links, then deduplicate by stable activity ID.
-// A future approved subject can reuse this mechanism without linking titles by
-// substring or inventing a medical relationship.
-function uniqueById<T extends { id: string }>(items: readonly T[]): T[] {
-  return [...new Map(items.map(item => [item.id, item])).values()];
+export function eligibleRelatedCard(card: Flashcard) {
+  return card.reviewStatus === "reviewed" && !card.imageKey && !card.image && !card.media &&
+    !isHeldEkgRecordingCard(card);
+}
+export function eligibleRelatedCase(c: (typeof patientCases)[number]) {
+  // Existing published educational cases, not clinician approval. Exclude all
+  // recording-bearing variants (even simulatable ones), missing source links,
+  // and missing mapped reading. Never reopen held ECG or discussion content.
+  return !c.steps.some(step => step.imageKey) && c.sources.length > 0 && !relatedTheory(c).missing;
 }
 export function subjectPracticeOptions(cards: readonly Flashcard[], subjectId: string) {
-  if (subjectId !== respirationSubjectId) return undefined;
-  const subject = subjectById(subjectId);
-  if (!subject) return undefined;
-  const topics = subject.topics.flatMap(topic => {
-    const options = relatedPracticeOptions(cards, topic.id);
-    return options ? [options] : [];
-  });
-  const questionIds = [...new Set(topics.flatMap(item => item.questions?.ids ?? []))];
-  const questionLevels = new Set(questions.filter(q => questionIds.includes(q.id)).map(q => q.level));
+  const entry = entryFor(subjectId);
+  const subject = entry && subjectById(subjectId);
+  if (!entry || !subject) return undefined;
+  const selectedQuestions = fromIds(questions, entry.questionIds);
+  const questionLevels = new Set(selectedQuestions.map(q => q.level));
   return {
-    subject, questionFocus: { id: "subject-practice-" + subject.id, title: subject.title, questionIds,
-      ...(questionLevels.size === 1 ? { level: [...questionLevels][0] } : {}) },
-    advanced: [...new Set(topics.flatMap(item=>item.questions?.advanced ?? []))],
-    cards: uniqueById(topics.flatMap(item=>item.cards)), cases: uniqueById(topics.flatMap(item=>item.cases)),
-    gas: uniqueById(topics.flatMap(item=>item.gas)),
+    subject, questionFocus: { id: "subject-practice-" + subject.id, title: subject.title,
+      questionIds: selectedQuestions.map(q => q.id), ...(questionLevels.size === 1 ? { level: [...questionLevels][0] } : {}) },
+    cards: fromIds(cards, entry.cardIds).filter(eligibleRelatedCard),
+    cases: fromIds(patientCases, entry.caseIds).filter(eligibleRelatedCase),
+    gas: fromIds(gasLessons, entry.vgasIds), drug: fromIds(drugLessons, entry.drugIds),
+    auscultation: fromIds(auscultationLessons, entry.auscultationIds),
+    generalEkg: entry.generalEkg,
   };
+}
+function registeredActivity(activity: RelatedActivity) {
+  const entry = entryFor(activity.subjectId);
+  if (!entry) return false;
+  switch (activity.kind) {
+    case "questions": return entry.questionIds.length > 0;
+    case "flashcards": return entry.cardIds.length > 0 && (activity.difficulty === undefined || practiceDifficulties.includes(activity.difficulty));
+    case "cases": return entry.caseIds.length > 0;
+    case "vgas": return entry.vgasIds.includes(activity.lessonId);
+    case "drug": return entry.drugIds.includes(activity.lessonId);
+    case "auscultation": return entry.auscultationIds.includes(activity.lessonId);
+    case "ekg": return entry.generalEkg;
+  }
 }
 export type RelatedPracticeContext = { owner: string; origin: LearningRoute; activity: RelatedActivity };
 export function ownedRelatedPractice(context: RelatedPracticeContext | null, owner: string | null) {
-  return owner && context?.owner === owner && context.activity.subjectId === respirationSubjectId &&
-    context.origin.view === "subject" && context.origin.subject === respirationSubjectId ? context : undefined;
+  return owner && context?.owner === owner && registeredActivity(context.activity) &&
+    context.origin.view === "subject" && context.origin.subject === context.activity.subjectId &&
+    !context.origin.topic && !context.origin.step && !context.origin.assessment ? context : undefined;
 }
-// URL only carries the public subject ID, never a learner's identity or answers.
+const entryRoutes = {
+  questionBank: { path: "#/question-bank", kind: "questions" }, patientCases: { path: "#/patient-cases", kind: "cases" },
+  bloodGasLearn: { path: "#/vgas/learn", kind: "vgas" }, drugCalcLearn: { path: "#/drug-calculation/learn", kind: "drug" },
+  auscultationLearn: { path: "#/auskultation/teori", kind: "auscultation" }, ekgTrainingHome: { path: "#/ekg", kind: "ekg" },
+} as const;
+// URL only carries the public subject and approved lesson IDs, never a learner's identity or answers.
+export function practiceActivityFromHash(hash: string, screen: string): RelatedActivity | undefined {
+  if (!Object.prototype.hasOwnProperty.call(entryRoutes, screen)) return undefined;
+  const route=entryRoutes[screen as keyof typeof entryRoutes];
+  const parts=hash.split("?");
+  if (parts.length !== 2 || parts[0] !== route.path) return undefined;
+  const params = new URLSearchParams(parts[1]);
+  const subjectId = params.get("practiceSubject");
+  if (!subjectId || params.getAll("practiceSubject").length !== 1) return undefined;
+  const kind=route.kind;
+  let activity:RelatedActivity;
+  if (kind === "vgas" || kind === "drug" || kind === "auscultation") {
+    const lessonId=params.get("lesson");
+    if (!lessonId || params.size !== 2 || params.getAll("lesson").length !== 1) return undefined;
+    activity={kind,subjectId,lessonId};
+  } else {
+    if(params.size !== 1) return undefined;
+    activity={kind,subjectId};
+  }
+  return registeredActivity(activity) ? activity : undefined;
+}
 export function practiceSubjectFromHash(hash: string, screen: string) {
-  if (!["questionBank","patientCases"].includes(screen)) return undefined;
-  const [path, query] = hash.split("?");
-  if (path !== (screen === "questionBank" ? "#/question-bank" : "#/patient-cases")) return undefined;
-  const params = new URLSearchParams(query);
-  return params.size === 1 && params.get("practiceSubject") === respirationSubjectId ? respirationSubjectId : undefined;
+  return practiceActivityFromHash(hash,screen)?.subjectId;
 }
