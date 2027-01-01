@@ -13,9 +13,13 @@ import type { Lesson } from "./types";
 import { NarratedHeartPilot } from "./narration/NarratedHeartPilot";
 import { NARRATION_PREVIEW_ENABLED, publicLearningHash } from "./availability";
 
+import type { Flashcard } from "../../types/Flashcard";
+import type { RelatedActivity } from "./learning/relatedPractice";
+
 const safeRoute = (route: LearningRoute): LearningRoute => route.view === "narrated" && !NARRATION_PREVIEW_ENABLED ? { view: "subject", subject: "heart" } : route;
 
-type Props = { learning: ReturnType<typeof useLearningProgress>; owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
+
+type Props = { practiceCards: readonly Flashcard[]; onRelatedPractice: (activity: RelatedActivity, origin: LearningRoute) => void; learning: ReturnType<typeof useLearningProgress>; owner: string; initialLessonId?: string; initialRoute?: LearningRoute; onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 export default function TheoryScreen(props: Props) {
   const [route, setRoute] = useState<LearningRoute>(() => Platform.OS === "web" && typeof window !== "undefined"
     ? parseLearningRoute(publicLearningHash(window.location.hash)) : safeRoute(props.initialRoute ?? { view: props.initialLessonId ? "legacy" : "home" }));
@@ -80,6 +84,6 @@ export default function TheoryScreen(props: Props) {
   const backTitle = topic && position.returnTo?.topic === topic.id
     ? subjectById(position.returnTo.subject)?.title ?? categories.find(c => c.id === position.category)?.label ?? "Faglig teori"
     : undefined;
-  if (route.view === "topic" && subject && topic) return <LearningPlayer backTitle={backTitle} key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
-  return <LearningLibrary subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
+  if (route.view === "topic" && subject && topic) return <LearningPlayer practiceCards={props.practiceCards} onRelatedPractice={props.onRelatedPractice} backTitle={backTitle} key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
+  return <LearningLibrary practiceCards={props.practiceCards} onRelatedPractice={props.onRelatedPractice} subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
 }

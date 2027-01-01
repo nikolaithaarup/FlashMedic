@@ -6,6 +6,9 @@ import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui
 import { SlidePanel } from "../../../ui/SlidePanel";
 import { NarratedLessonStart } from "../narration/NarratedLessonStart";
 import type { Answer } from "../../patientCases/caseEngine";
+import type { Flashcard } from "../../../types/Flashcard";
+import { RelatedPracticeMenu } from "./RelatedPracticeMenu";
+import { respirationSubjectId, type RelatedActivity } from "./relatedPractice";
 import { topicPractice } from "./topicPractice";
 import type { Lesson } from "../types";
 import { answerReady, assessAnswer } from "./assessment";
@@ -42,11 +45,12 @@ import type { useLearningProgress } from "./useLearningProgress";
 
 const sourceScopeLabels: Record<Source["scope"], string> = { anatomy: "Almen anatomi", physiology: "Almen fysiologi", clinical: "Kliniske principper", national: "National vejledning", regional: "Regional instruks", methodology: "Metode og evidens", law: "Dansk lovgivning", professional: "Professionel praksis" };
 
-type Props = { backTitle?: string; subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
+type Props = { practiceCards: readonly Flashcard[]; onRelatedPractice: (activity: RelatedActivity, origin: LearningRoute) => void; backTitle?: string; subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
   navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>;
   onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 
-export function LearningPlayer({ backTitle, subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
+export function LearningPlayer({ backTitle, subject, topic, route, navigate, learning, onBack, onPractice, practiceCards, onRelatedPractice }: Props) {
+  const [relatedOpen, setRelatedOpen] = useState(false);
   const { width, height } = useWindowDimensions();
   const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
   const availableWidth = stageSize?.width ?? width - 32;
@@ -450,6 +454,8 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         <SecondaryButton label="Prøv emnetesten igen" onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
         {practice && practice.advanced.length > 0 && <Text style={s.note}>Denne øvelse indeholder også spørgsmål på højere niveau ({practice.advanced.join(" og ")}).</Text>}
         {practice && <SecondaryButton label={practice.foundations ? "Træn relateret grundviden i Spørgsmålsbanken" : "Træn emnet i Spørgsmålsbanken"} onPress={() => onPractice(practice.anchor, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
+        {subject.id === respirationSubjectId && <SecondaryButton label="Andre måder at træne emnet" onPress={() => setRelatedOpen(true)} />}
+        {subject.id === respirationSubjectId && <SetupDialog testID="lesson-related-practice-dialog" visible={relatedOpen} onClose={() => setRelatedOpen(false)} title="Træn emnet"><RelatedPracticeMenu cards={practiceCards} initialTopic={topic.id} onOpen={activity => { setRelatedOpen(false); onRelatedPractice(activity, { view: "topic", subject: subject.id, topic: topic.id, assessment: true }); }} /></SetupDialog>}
         {saved?.attempts.some(item => item.id.startsWith("fork-")) && <Text style={s.note}>Du har svaret forskelligt på samme test på to enheder. Begge besvarelser er gemt som separate forsøg.</Text>}
         <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
       </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} scene={assessmentScene(currentQuestion.id)} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide}

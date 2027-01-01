@@ -90,7 +90,7 @@ function Question({step,caseId,edition,onNext,last}:{step:Step;caseId:string;edi
 function Chip({label,onPress,selected=false,disabled=false,done=false}:{label:string;onPress:()=>void;selected?:boolean;disabled?:boolean;done?:boolean}){
  return <Pressable accessibilityRole="button" accessibilityState={{selected,disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.chip,selected&&s.selected,disabled&&s.disabled,pressed&&s.pressed]}><Text style={[s.chipText,selected&&s.activeText]}>{label}</Text>{done&&<Feather name="check" color={C.semantic.success} size={14}/>}</Pressable>;
 }
-export default function PatientCasesScreen({onBack,userId=null,onLesson}:{onLesson?:(route:LearningRoute)=>void;onBack:()=>void;userId?:string|null}){
+export default function PatientCasesScreen({onBack,userId=null,onLesson,allowedIds}:{allowedIds?: readonly string[];onLesson?:(route:LearningRoute)=>void;onBack:()=>void;userId?:string|null}){
  const [encounter,setEncounter]=useState(false);
  const owner=userId??'local-guest';
  const {progress,status,saveError,complete}=useCaseProgress(owner);
@@ -107,7 +107,8 @@ export default function PatientCasesScreen({onBack,userId=null,onLesson}:{onLess
  const [openMonitor,setOpenMonitor]=useState<string|null>(null);
  const [showContext,setShowContext]=useState(false);const [showReview,setShowReview]=useState(false);const [onlyMissed,setOnlyMissed]=useState(true);const [showLearning,setShowLearning]=useState(false);const [visibleCount,setVisibleCount]=useState(12);
  const [subject,setSubject]=useState('Alle');const [query,setQuery]=useState('');const [showFilters,setShowFilters]=useState(false);
- const levelPool=patientCases.filter(c=>c.difficulty===difficulty);
+ const availableCases=allowedIds ? patientCases.filter(c=>allowedIds.includes(c.id)) : patientCases;
+ const levelPool=availableCases.filter(c=>c.difficulty===difficulty);
  const summary=summarizeProgress(levelPool,monthlyProgress);
  const learning=subjectProgress(levelPool,progress);
  const recommendation=recommendedCase(levelPool,progress,monthlyProgress,previous);
@@ -160,13 +161,13 @@ export default function PatientCasesScreen({onBack,userId=null,onLesson}:{onLess
   const c=patientCases.find(c=>c.id===id);
   if(c){setEncounter(false);setDifficulty(c.difficulty);start(c);}
  }}/>;
- return <Screen backgroundVariant="quiet" focusNavigation={!!selected} key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader compact title={difficulty??"Patientcases"} backLabel={selected?'Cases':difficulty?'Niveau':'Forside'} onBack={()=>selected?requestNavigation(back):back()}/>
+ return <Screen backgroundVariant="quiet" focusNavigation={!!selected} key={selected?`${attempt}:${index}`:"library"} testID="patient-cases-screen" keyboardAware contentContainerStyle={s.container}><StatusBar style="light"/><ToolPageHeader compact title={difficulty??(allowedIds?"Relaterede patientcases":"Patientcases")} backLabel={selected?'Cases':difficulty?'Niveau':allowedIds?'Faglig teori':'Forside'} onBack={()=>selected?requestNavigation(back):back()}/>
  {!selected&&checkpoint.value?<View style={s.stack}>{recovered?<><Button primary label={`Fortsæt case: ${recovered.case.title} (${recovered.results.length+1}/${recovered.case.steps.length})`} onPress={resume} disabled={status==='loading'||checkpoint.loading}/>{recovered.legacyImagesSkipped&&<Text style={s.meta}>Tidligere besvarede EKG-billedtrin i denne pause medregnes ikke i den nye bedømmelse. Andre svar bevares.</Text>}<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>:<><Text style={s.meta}>Den gemte case er ændret siden sidste forsøg. Start en ny case.</Text><Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/></>}</View>:null}
   {checkpoint.error?<View style={s.stack}><Text style={s.meta} accessibilityLiveRegion="polite">Den gemte case kunne ikke indlæses eller gemmes.</Text>{!selected&&<Button label="Fjern gemt case" onPress={()=>checkpoint.write(null)}/>}</View>:null}
   {!difficulty?<View style={s.library}>
-  {EncounterReview&&<MenuGroup items={[{id:"encounters",title:"Patientforløb",description:"Fra melding til ISBAR · til gennemgang",disabled:!!checkpoint.value||checkpoint.loading,onPress:()=>setEncounter(true)}]}/>}
+  {!allowedIds&&EncounterReview&&<MenuGroup items={[{id:"encounters",title:"Patientforløb",description:"Fra melding til ISBAR · til gennemgang",disabled:!!checkpoint.value||checkpoint.loading,onPress:()=>setEncounter(true)}]}/>}
   <SectionHeader compact label="VÆLG NIVEAU" />
-  <MenuGroup items={levels.map(level=>{const cases=patientCases.filter(c=>c.difficulty===level);const count=cases.filter(c=>monthlyProgress[c.id]).length;return {id:level,title:level,description:count+"/"+cases.length+" gennemført",disabled:checkpoint.loading,onPress:()=>{resetFilters();setDifficulty(level);}};})}/>
+  <MenuGroup items={levels.filter(level=>availableCases.some(c=>c.difficulty===level)).map(level=>{const cases=availableCases.filter(c=>c.difficulty===level);const count=cases.filter(c=>monthlyProgress[c.id]).length;return {id:level,title:level,description:count+"/"+cases.length+" gennemført",disabled:checkpoint.loading,onPress:()=>{resetFilters();setDifficulty(level);}};})}/>
   <Text style={s.educationNote}>Fiktive undervisningscases. Ikke fagligt godkendte kliniske instrukser.</Text>
  </View>:!selected?<View style={s.library}>
   <View style={s.summaryRow}>
