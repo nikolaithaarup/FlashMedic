@@ -6,9 +6,6 @@ import { PrimaryButton, Screen, SecondaryButton, SetupDialog } from "../../../ui
 import { SlidePanel } from "../../../ui/SlidePanel";
 import { NarratedLessonStart } from "../narration/NarratedLessonStart";
 import type { Answer } from "../../patientCases/caseEngine";
-import type { Flashcard } from "../../../types/Flashcard";
-import { RelatedPracticeMenu } from "./RelatedPracticeMenu";
-import { respirationSubjectId, respirationTopic, type RelatedActivity } from "./relatedPractice";
 import { topicPractice } from "./topicPractice";
 import type { Lesson } from "../types";
 import { answerReady, assessAnswer } from "./assessment";
@@ -45,12 +42,11 @@ import type { useLearningProgress } from "./useLearningProgress";
 
 const sourceScopeLabels: Record<Source["scope"], string> = { anatomy: "Almen anatomi", physiology: "Almen fysiologi", clinical: "Kliniske principper", national: "National vejledning", regional: "Regional instruks", methodology: "Metode og evidens", law: "Dansk lovgivning", professional: "Professionel praksis" };
 
-type Props = { practiceCards: readonly Flashcard[]; onRelatedPractice: (activity: RelatedActivity, origin: LearningRoute) => void; backTitle?: string; subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
+type Props = { backTitle?: string; subject: LearningSubject; topic: LearningTopic; route: LearningRoute;
   navigate: (route: LearningRoute, replace?: boolean) => void; learning: ReturnType<typeof useLearningProgress>;
   onBack: () => void; onPractice: (lesson: Lesson, returnTo?: LearningRoute) => void };
 
-export function LearningPlayer({ backTitle, subject, topic, route, navigate, learning, onBack, onPractice, practiceCards, onRelatedPractice }: Props) {
-  const [relatedOpen, setRelatedOpen] = useState(false);
+export function LearningPlayer({ backTitle, subject, topic, route, navigate, learning, onBack, onPractice }: Props) {
   const { width, height } = useWindowDimensions();
   const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
   const availableWidth = stageSize?.width ?? width - 32;
@@ -318,7 +314,6 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
     <Text style={s.eyebrow}>NÆSTE LEKTION</Text><Text style={s.nextTitle}>{nextTopic.title}</Text>
     <PrimaryButton testID="lesson-open-next" label="Fortsæt til næste lektion" onPress={openNext} />
   </View>;
-  const relatedAvailable = subject.id === respirationSubjectId && !!respirationTopic(topic.id);
   const practiceButton = hasPractice && !guidedStep && <SecondaryButton label="Billedøvelser" testID="open-visual-practice"
     onPress={() => setDialog("practice")} />;
   const audioVisible = hasNarration && !showMenu && !assessmentMode && !showAudioFinish;
@@ -403,7 +398,7 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
       {showMenu ? <NarratedLessonStart section={subject.title.toLocaleUpperCase("da-DK")+" · "+topic.level}
         title={topic.title} objective={topic.objective}
         resume={segmented && stepIndex > 0 ? `Fortsæt fra trin ${stepIndex+1} af ${topic.steps.length}: ${step.title}` : undefined}
-        onStart={startLesson} audioReady={!segmented||privateReady} audioError={privateLoadError}>{relatedAvailable && <SecondaryButton label="Træn emnet" testID="lesson-related-practice-open" onPress={() => setRelatedOpen(true)} />}{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
+        onStart={startLesson} audioReady={!segmented||privateReady} audioError={privateLoadError}>{practiceButton}</NarratedLessonStart> : showAudioFinish ? <View style={s.result} testID="lesson-assessment-transition" accessibilityLiveRegion="polite">
         {handoffFailed || status === "error" ? <>
           <Text style={s.note}>Opgaverne kunne ikke åbnes.</Text>
           <SecondaryButton label="Gå til opgaverne" onPress={() => void startAssessment()} disabled={status !== "ready" || busy} />
@@ -455,7 +450,6 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         <SecondaryButton label="Prøv emnetesten igen" onPress={() => void startAssessment()} disabled={status !== "ready"} loading={busy} />
         {practice && practice.advanced.length > 0 && <Text style={s.note}>Denne øvelse indeholder også spørgsmål på højere niveau ({practice.advanced.join(" og ")}).</Text>}
         {practice && <SecondaryButton label={practice.foundations ? "Træn relateret grundviden i Spørgsmålsbanken" : "Træn emnet i Spørgsmålsbanken"} onPress={() => onPractice(practice.anchor, { view: "topic", subject: subject.id, topic: topic.id, assessment: true })} />}
-        {relatedAvailable && <SecondaryButton label="Andre måder at træne emnet" testID="lesson-related-practice-results" onPress={() => setRelatedOpen(true)} />}
         {saved?.attempts.some(item => item.id.startsWith("fork-")) && <Text style={s.note}>Du har svaret forskelligt på samme test på to enheder. Begge besvarelser er gemt som separate forsøg.</Text>}
         <Text style={s.note}>{saved?.attempts.filter(item => item.completedAt).length ?? 0} afsluttede forsøg er gemt. Et nyt forsøg overskriver ikke de tidligere.</Text>
       </View> : currentQuestion ? <LearningQuestionView key={currentQuestion.id} question={currentQuestion} scene={assessmentScene(currentQuestion.id)} answer={visibleAnswer} submitted={!!storedResult} correct={storedResult?.correct} onChange={setAnswer} compact={!wide}
@@ -507,7 +501,6 @@ export function LearningPlayer({ backTitle, subject, topic, route, navigate, lea
         {step.check && <SlidePanel testID="learning-check-motion" identity={step.check.id} order={stepIndex} scope={topic.id} style={s.inlineCheck}><LearningQuestionView key={step.check.id} question={step.check} scene={supplement} inline={!wide} smallFigure={smallFigure} answer={answer} submitted={!!checkResult} correct={checkResult?.correct} onChange={setAnswer} compact={!wide} /></SlidePanel>}
       </View>}
     </ScrollView></Animated.View>
-    {relatedAvailable && <SetupDialog testID="lesson-related-practice-dialog" visible={relatedOpen} onClose={() => setRelatedOpen(false)} title="Træn emnet"><RelatedPracticeMenu cards={practiceCards} initialTopic={topic.id} onOpen={activity => { setRelatedOpen(false); onRelatedPractice(activity, { ...route }); }} /></SetupDialog>}
     {dialog === "practice" && <SetupDialog visible title="Billedøvelser" maxWidth={760} testID="visual-practice-dialog" onClose={() => setDialog(null)}>
       <VisualPractice topicId={topic.id} onClose={() => setDialog(null)} />
     </SetupDialog>}

@@ -38,7 +38,7 @@ import { lessonById } from "../src/features/theory/lessons";
 import { questionBankLessonFromHash, theoryPath } from "../src/features/theory/catalogue";
 import { useLearningProgress } from "../src/features/theory/learning/useLearningProgress";
 import { learningConnector } from "../src/features/theory/learning/learningSync";
-import { ownedRelatedPractice, relatedPracticeOptions, relatedPracticeCases, type RelatedActivity, type RelatedPracticeContext } from "../src/features/theory/learning/relatedPractice";
+import { ownedRelatedPractice, subjectPracticeOptions, practiceSubjectFromHash, type RelatedActivity, type RelatedPracticeContext } from "../src/features/theory/learning/relatedPractice";
 import { resolvePracticeFocus } from "../src/features/theory/learning/topicPractice";
 import { learningPath, type LearningRoute } from "../src/features/theory/learning/catalogue";
 import { ownedPracticeReturn, practiceReturnFromHash, theoryPracticePath, validatedPracticeReturn, type TheoryPracticeContext } from "../src/features/theory/learning/practiceNavigation";
@@ -385,7 +385,7 @@ export default function Index() {
     window.history.replaceState(
       { flashMedic: true, screen: initialScreen, depth: 0 },
       "",
-      initialScreen === "theory" || initialScreen === "questionBank" ? window.location.pathname + publicLearningHash(window.location.hash)
+      initialScreen === "theory" || initialScreen === "questionBank" || (THEORY_ENABLED && practiceSubjectFromHash(window.location.hash,initialScreen)) ? window.location.pathname + publicLearningHash(window.location.hash)
         : SCREEN_PATHS[initialScreen] + (initialLesson ? lessonQuery(initialLesson) : ""),
     );
     historyReadyRef.current = true;
@@ -493,7 +493,13 @@ export default function Index() {
   const learning = useLearningProgress(courseOwner, NARRATION_PREVIEW_ENABLED && courseOwner && profile?.isAnonymous === false ? syncLearning : undefined);
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [relatedContext, setRelatedContext] = useState<RelatedPracticeContext | null>(null);
-  const related = ownedRelatedPractice(relatedContext, trainingOwner);
+  const scopedSubject = THEORY_ENABLED && trainingOwner && Platform.OS === "web" ? practiceSubjectFromHash(window.location.hash, screen) : undefined;
+  const related = ownedRelatedPractice(relatedContext, trainingOwner) ?? (scopedSubject && trainingOwner ? {
+    owner: trainingOwner, origin: { view: "subject" as const, subject: scopedSubject },
+    activity: { kind: screen === "questionBank" ? "questions" as const : "cases" as const, subjectId: scopedSubject },
+  } : undefined);
+  const relatedQuestionSubject = related?.activity.kind === "questions" ? related.activity.subjectId : undefined;
+  const relatedCasesSubject = related?.activity.kind === "cases" ? related.activity.subjectId : undefined;
   useEffect(() => { if (relatedContext && (relatedContext.owner !== trainingOwner || !["theory", "questionBank", "quiz", "contact", "patientCases", "bloodGasLearn", "bloodGasRound", "bloodGasValueTrainer", "bloodGasPatternTrainer"].includes(screen))) setRelatedContext(null); }, [screen, trainingOwner, relatedContext]);
   useEffect(() => { if (screen === "theory" && relatedContext) setRelatedContext(null); }, [screen, relatedContext]);
   const returnToRelated = useCallback((fallback: Screen) => {
@@ -557,7 +563,7 @@ export default function Index() {
     if (!THEORY_ENABLED || !activeTheoryLesson) return undefined;
     return explicitBankRoute ? practiceReturnFromHash(theoryBrowserHash) : ownedPracticeReturn(lessonPractice, trainingOwner);
   }, [activeTheoryLesson, explicitBankRoute, theoryBrowserHash, lessonPractice, trainingOwner]);
-  const bankFocus = useMemo(()=>resolvePracticeFocus(activeTheoryLesson,activePracticeReturn),[activeTheoryLesson,activePracticeReturn]);
+  const bankFocus = useMemo(()=>relatedQuestionSubject ? subjectPracticeOptions([], relatedQuestionSubject)?.questionFocus : resolvePracticeFocus(activeTheoryLesson,activePracticeReturn),[relatedQuestionSubject,activeTheoryLesson,activePracticeReturn]);
   const openLesson = (route:LearningRoute)=>{
     if(!THEORY_ENABLED)return;
     setLessonPractice(null);
@@ -590,7 +596,8 @@ export default function Index() {
     }
     const basePath = SCREEN_PATHS[screen];
     if (`${window.location.pathname}${window.location.hash.split("?")[0]}` === basePath) return;
-    const nextPath = activeTheoryLesson && screen === "questionBank" ? theoryPracticePath(activeTheoryLesson, activePracticeReturn)
+    const practiceSubject = screen === "questionBank" ? relatedQuestionSubject : screen === "patientCases" ? relatedCasesSubject : undefined;
+    const nextPath = practiceSubject ? basePath + "?practiceSubject=" + encodeURIComponent(practiceSubject) : activeTheoryLesson && screen === "questionBank" ? theoryPracticePath(activeTheoryLesson, activePracticeReturn)
       : activeTheoryLesson && screen === "theory" ? activePracticeReturn ? learningPath(activePracticeReturn) : theoryPath({ course: activeTheoryLesson.course, lesson: activeTheoryLesson.id }) : basePath;
     historyDepthRef.current = window.history.state?.depth ?? historyDepthRef.current;
     // The welcome screen is a gate, not an additional Back destination.
@@ -600,7 +607,7 @@ export default function Index() {
     }
     historyDepthRef.current += 1;
     window.history.pushState({ flashMedic: true, screen, depth: historyDepthRef.current }, "", nextPath);
-  }, [screen, activeTheoryLesson, activePracticeReturn]);
+  }, [screen, activeTheoryLesson, activePracticeReturn, relatedQuestionSubject, relatedCasesSubject]);
   useLayoutEffect(()=>{
     if(Platform.OS==="web"&&historyReadyRef.current){
       previousEntry.current={href:window.location.href,depth:window.history.state?.depth??0};
@@ -1092,16 +1099,15 @@ export default function Index() {
 
   const openRelatedPractice = (activity: RelatedActivity, origin: LearningRoute) => {
     if (!trainingOwner || !THEORY_ENABLED) return;
-    const options = relatedPracticeOptions(cards, activity.topicId);
+    const options = subjectPracticeOptions(cards, activity.subjectId);
     if (!options) return;
     const context: RelatedPracticeContext = { owner: trainingOwner, origin, activity };
     if (activity.kind === "flashcards") {
-      const deck = options.cards.filter(card => card.difficulty === activity.difficulty);
+      const deck = activity.difficulty ? options.cards.filter(card => card.difficulty === activity.difficulty) : options.cards;
       if (deck.length) beginQuizSession(deck, "normal", { related: context });
-    } else if (activity.kind === "questions" && options.questions) {
+    } else if (activity.kind === "questions" && options.questionFocus.questionIds.length) {
       setRelatedContext(context);
-      const returnTo: LearningRoute = origin.view === "topic" ? origin : { view: "topic", subject: "respiration", topic: activity.topicId };
-      setLessonPractice({ owner: trainingOwner, lessonId: options.questions.anchor.id, returnTo: validatedPracticeReturn(options.questions.anchor.id, returnTo) });
+      setLessonPractice(null);
       setScreen("questionBank");
     } else if (activity.kind === "cases" && options.cases.length) {
       setRelatedContext(context);
@@ -1709,13 +1715,13 @@ export default function Index() {
     return <TheoryScreen learning={learning} key={session} owner={trainingOwner} initialLessonId={activeTheoryLesson?.id} initialRoute={related?.origin ?? activePracticeReturn} practiceCards={cards} onRelatedPractice={openRelatedPractice} onBack={()=>navigateDesktop("home")} onPractice={(lesson, returnTo)=>{setLessonPractice({owner:trainingOwner,lessonId:lesson.id,returnTo:validatedPracticeReturn(lesson.id,returnTo)});setScreen("questionBank");}}/>;
   }
   if (screen === "questionBank" && trainingOwner) {
-    return <QuestionBankScreen key={JSON.stringify([trainingOwner,activeTheoryLesson?.id,activePracticeReturn?.topic])}
-      owner={trainingOwner} lessonFocus={bankFocus} onBack={related?.activity.kind === "questions" ? () => returnToRelated("theory") : returnFromQuestionBank}
+    return <QuestionBankScreen key={JSON.stringify([trainingOwner,activeTheoryLesson?.id,activePracticeReturn?.topic,relatedQuestionSubject])}
+      owner={trainingOwner} lessonFocus={bankFocus} focusReturnLabel={relatedQuestionSubject ? "Tilbage til respiration" : undefined} onBack={related?.activity.kind === "questions" ? () => returnToRelated("theory") : returnFromQuestionBank}
       onOpenLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} />;
   }
 
   if (screen === "patientCases") {
-    return <PatientCasesScreen onLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} key={JSON.stringify([profile?.userId ?? "guest", related?.activity.kind === "cases" ? related.activity.topicId : null])} userId={profile?.userId ?? null} allowedIds={related?.activity.kind === "cases" ? relatedPracticeCases(related.activity.topicId).map(c => c.id) : undefined} onBack={() => related?.activity.kind === "cases" ? returnToRelated("theory") : navigateBack("home")} />;
+    return <PatientCasesScreen onLesson={THEORY_ENABLED && Platform.OS==="web"?openLesson:undefined} key={JSON.stringify([profile?.userId ?? "guest", relatedCasesSubject ?? null])} userId={profile?.userId ?? null} allowedIds={relatedCasesSubject ? subjectPracticeOptions([],relatedCasesSubject)?.cases.map(c=>c.id) : undefined} onBack={() => related?.activity.kind === "cases" ? returnToRelated("theory") : navigateBack("home")} />;
   }
 
   if (trainingOwner && (screen === "drugCalcHome" || screen === "drugCalcLearn" || screen === "drugCalcRound" ||

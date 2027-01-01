@@ -84,6 +84,6 @@ export default function TheoryScreen(props: Props) {
   const backTitle = topic && position.returnTo?.topic === topic.id
     ? subjectById(position.returnTo.subject)?.title ?? categories.find(c => c.id === position.category)?.label ?? "Faglig teori"
     : undefined;
-  if (route.view === "topic" && subject && topic) return <LearningPlayer practiceCards={props.practiceCards} onRelatedPractice={props.onRelatedPractice} backTitle={backTitle} key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
+  if (route.view === "topic" && subject && topic) return <LearningPlayer backTitle={backTitle} key={topic.id} subject={subject} topic={topic} route={route} navigate={navigate} learning={learning} onBack={back} onPractice={props.onPractice} />;
   return <LearningLibrary practiceCards={props.practiceCards} onRelatedPractice={props.onRelatedPractice} subject={subject} navigate={navigate} learning={learning} onBack={back} position={position} onPosition={setPosition} />;
 }

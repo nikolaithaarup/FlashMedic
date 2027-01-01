@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { Firestore } from "@google-cloud/firestore";
-import { readAdminHistory, readAdminOverview } from "../src/server/adminStore";
+import { readAdminHistory, readAdminOverview, readPortalOverview } from "../src/server/adminStore";
+import { testPortalAggregates } from "./testPortalAggregates";
 
 async function main() {
   if (!["127.0.0.1:8087", "localhost:8087"].includes(process.env.FIRESTORE_EMULATOR_HOST ?? "")) {
     throw new Error("Isolated Firestore emulator required");
   }
+  await testPortalAggregates();
   const db = new Firestore({ projectId: "demo-flashmedic" });
   const auth = { listUsers: async () => ({ users: [] }) };
   const time = new Date("2027-01-03T23:15:00Z");
@@ -49,6 +51,14 @@ async function main() {
       flashcards: before.activity.flashcards! + 1,
     });
     assert.doesNotMatch(JSON.stringify(result), /Secret|admin-fixture/);
+    // The operator reads only this Copenhagen week. The two valid device
+    // rows include a genuine zero in cases, and both rows contribute to ECG.
+    const portal = await readPortalOverview(auth, db, time, true);
+    assert.deepEqual(portal, { ...result, weeks: result.weeks.slice(0, 1) });
+    await db.doc(fixtures[0][0]).update({ drug: { correct: 0 }, vgas: { total: "invalid" } });
+    const incomplete = await readPortalOverview(auth, db, time, true);
+    assert.deepEqual(incomplete.activity, { ...result.activity, drug: null, vgas: null });
+    assert.doesNotMatch(JSON.stringify(incomplete), /Secret|admin-fixture/);
     const history = await readAdminHistory(db, 1, time);
     assert.deepEqual(history.weeks.map(week => week.state), ["recorded", "none", "legacy", "missing", "unavailable", "missing"]);
     assert.deepEqual(history.weeks[0], {

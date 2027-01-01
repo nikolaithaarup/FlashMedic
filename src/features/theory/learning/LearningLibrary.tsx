@@ -220,7 +220,6 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
         <ToolPageHeader compact title={subject?.title ?? "Faglig teori"} onBack={onBack} backLabel={subject ? "Til alle fag" : "Til forsiden"} action={<View style={s.headerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel={subject ? "Om faget" : "Om faglig teori"} testID="learning-library-info" onPress={() => setDialog("info")} style={s.icon}><Feather name="info" size={21} color={C.accent.focus} /></Pressable>
         </View>} />
-        {subject?.id === respirationSubjectId && utility("Træn emnet", "target", () => setDialog("related"), "respiration-practice-open")}
         {status === "error" && <View style={s.notice}><Text style={s.body}>Din fremgang kunne ikke indlæses. De gemte data er bevaret. Du kan læse videre, men nye resultater kan ikke gemmes endnu.</Text><SecondaryButton label="Indlæs fremgang igen" onPress={reload} /></View>}
         {canResume && <Pressable accessibilityRole="button" testID="learning-resume" accessibilityLabel={"Fortsæt: " + lastTopic.title} onPress={() => openTopic(lastTopic, lastSubject)} style={s.resume}>
           <Feather name="play-circle" size={23} color={C.accent.focus} /><View style={s.grow}><Text style={s.eyebrow}>FORTSÆT</Text><Text style={s.rowTitle}>{lastTopic.title}</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus} />
@@ -246,6 +245,7 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
             <Text accessibilityLiveRegion="polite" style={s.count}>{count} {byCategory ? count === 1 ? "emne" : "emner" : "fag"}</Text>
           </View>}
         </View>
+        {subject?.id === respirationSubjectId && <Pressable accessibilityRole="button" testID="respiration-practice-open" onPress={()=>setDialog("related")} style={({pressed})=>[s.resume, pressed&&s.pressed]}><Feather name="target" color={C.accent.focus} size={22}/><View style={s.grow}><Text style={s.rowTitle}>Træn respiration</Text><Text style={s.meta}>Øvelser og spørgsmål til hele faget</Text></View><Feather name="chevron-right" size={18} color={C.accent.focus}/></Pressable>}
         {showTopics && <View style={columns === 2 && grouped ? s.dual : s.stack}>
           {grouped && <View style={[s.toolbar, columns === 2 && s.half]}>
             <TheorySelect label="Lægemiddelgruppe" testID="learning-group-select" value={current.group} options={groupOptions} onChange={group => filter({ group })} />
@@ -276,9 +276,9 @@ export function LearningLibrary({ subject, navigate, learning, onBack, position,
       </ScrollView>
     </View>
     <SetupDialog visible={dialog !== null} onClose={() => setDialog(null)}
-      title={dialog === "related" ? "Træn emnet" : dialog === "search" ? (subject && within ? "Søg i " + subject.title : "Søg i faglig teori") : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
+      title={dialog === "related" ? "Træn respiration" : dialog === "search" ? (subject && within ? "Søg i " + subject.title : "Søg i faglig teori") : dialog === "bookmarks" ? "Gemte emner" : dialog === "practice" ? "Øv videre" : dialog === "credits" ? "Illustrationer og licenser" : subject ? "Om faget" : "Om faglig teori"}
       testID="learning-library-dialog">
-      {dialog === "related" ? <RelatedPracticeMenu cards={practiceCards} onOpen={activity => { setDialog(null); onRelatedPractice(activity, { view: "subject", subject: respirationSubjectId }); }} /> : dialog === "search" ? <>
+      {dialog === "related" ? <RelatedPracticeMenu key={subject?.id} subjectId={respirationSubjectId} cards={practiceCards} onOpen={activity => { setDialog(null); onRelatedPractice(activity, { view: "subject", subject: respirationSubjectId }); }} /> : dialog === "search" ? <>
         {subject && <View style={s.switcher}>
           {toggle("I dette fag", within, () => changeSearch(query, true), "learning-scope-local")}
           {toggle("Alle fag", !within, () => changeSearch(query, false), "learning-scope-all")}
