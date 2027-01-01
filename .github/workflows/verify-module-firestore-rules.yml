@@ -23,6 +23,8 @@ on:
       - 'src/server/portalAggregates.ts'
       - 'src/server/portalAccess.ts'
       - 'scripts/testPortalAggregates.ts'
+      - 'scripts/testPortalAggregatesApi.mjs'
+      - 'scripts/testPortalGuardRest.ts'
       - 'src/server/adminStore.ts'
       - 'scripts/testAdminStore.ts'
       - 'api/weekly-score.ts'
@@ -72,8 +74,10 @@ jobs:
           npx tsx scripts/testAtomicStorage.ts
           npx tsx scripts/testCaseAtomic.ts
           npx tsx scripts/testPracticeReceipt.ts
+      - name: Verify actual Portal aggregate POST with synthetic SDK only
+        run: node scripts/testPortalAggregatesApi.mjs
       - name: Test only against isolated Firestore emulator
-        run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testAdminStore.ts && npx tsx scripts/testFirestoreRules.ts && npx tsx scripts/testSupportStore.ts"
+        run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testAdminStore.ts && npx tsx scripts/testFirestoreRules.ts && npx tsx scripts/testSupportStore.ts && npx tsx scripts/testPortalGuardRest.ts"
       # Rules tests seed some of the same users. Start a fresh demo database.
       - name: Verify weekly scoring and rollover in isolation
         run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testWeeklyScoreStore.ts && node scripts/testWeeklyApi.mjs"
