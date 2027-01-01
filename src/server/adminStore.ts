@@ -119,23 +119,74 @@ async function moduleTotals(db: Firestore): Promise<Totals> {
   return totals;
 }
 
-async function weeklyTotals(db: Firestore, weekKey: string) {
+// A sentinel row distinguishes a complete aggregate from a truncated prefix.
+// Portal never falls back to retrieving device or progress documents.
+const PORTAL_LIMIT = 10_000;
+async function portalCount(query: Query) {
+  const rows = await count(query.limit(PORTAL_LIMIT + 1));
+  return rows !== null && validCount(rows) && rows <= PORTAL_LIMIT ? rows : null;
+}
+
+async function portalModuleTotals(db: Firestore): Promise<Totals> {
+  const totals: Totals = { drug: null, vgas: null, ekg: null, cases: null };
+  const devices = db.collectionGroup("moduleDevices");
+  const expected = await portalCount(devices);
+  if (!expected) return totals;
+  await Promise.all(modules.map(async key => {
+    // A sum ignores absent and nonnumeric fields. Require every device to
+    // have a counter in the range enforced by the module-device rules.
+    const field = key + ".total";
+    totals[key] = await optional(async () => {
+      const result = await devices.where(field, ">=", 0).where(field, "<=", 10_000_000)
+        .limit(PORTAL_LIMIT + 1)
+        .aggregate({ rows: AggregateField.count(), total: AggregateField.sum(field) }).get();
+      const { rows, total } = result.data();
+      return rows === expected && validCount(total) ? total : null;
+    });
+  }));
+  return totals;
+}
+
+async function weeklyTotals(db: Firestore, weekKey: string, readCount = count) {
   const [participants, submissions] = await Promise.all([
-    count(db.collection("weekly_leaderboards/" + weekKey + "/users")),
-    count(db.collection("weekly_score_submissions").where("weekKey", "==", weekKey)),
+    readCount(db.collection("weekly_leaderboards/" + weekKey + "/users")),
+    readCount(db.collection("weekly_score_submissions").where("weekKey", "==", weekKey)),
   ]);
   return { weekKey, participants, submissions };
 }
 
-export async function readAdminOverview(auth: AuthDirectory, db: Firestore, now = new Date()): Promise<AdminOverview> {
+async function overview(auth: AuthDirectory, db: Firestore, now: Date, scope: "admin" | "portal"): Promise<AdminOverview> {
+  const readCount = scope === "portal" ? portalCount : count;
+  const keys = recentWeekKeys(scope === "portal" ? 1 : 4, now);
   const [accounts, totals, flashcards, supportNew, weeks] = await Promise.all([
     optional(async () => (await scanAccounts(auth, now)).counts),
-    moduleTotals(db),
-    count(db.collectionGroup("progressEvents").where("type", "==", "attempt")),
-    count(db.collection("support_messages").where("status", "==", "new")),
-    Promise.all(recentWeekKeys(4, now).map(key => weeklyTotals(db, key))),
+    scope === "portal" ? portalModuleTotals(db) : moduleTotals(db),
+    readCount(db.collectionGroup("progressEvents").where("type", "==", "attempt")),
+    readCount(db.collection("support_messages").where("status", "==", "new")),
+    Promise.all(keys.map(key => weeklyTotals(db, key, readCount))),
   ]);
   return { generatedAt: now.toISOString(), accounts, activity: { ...totals, flashcards }, weeks, supportNew };
+}
+
+export function readAdminOverview(auth: AuthDirectory, db: Firestore, now = new Date()) {
+  return overview(auth, db, now, "admin");
+}
+
+export async function readPortalOverview(
+  auth: AuthDirectory, db: Firestore, now = new Date(), includeFirestore = false,
+): Promise<AdminOverview> {
+  if (includeFirestore) return overview(auth, db, now, "portal");
+
+  // Authorization to read the Firebase Auth directory is independent of
+  // authorization to aggregate Firestore collections. The production route
+  // explicitly opts in to the latter only after its existing IAM is verified.
+  return {
+    generatedAt: now.toISOString(),
+    accounts: await optional(async () => (await scanAccounts(auth, now)).counts),
+    activity: { drug: null, vgas: null, ekg: null, cases: null, flashcards: null },
+    weeks: recentWeekKeys(1, now).map(weekKey => ({ weekKey, participants: null, submissions: null })),
+    supportNew: null,
+  };
 }
 
 // Dec 28 is always in the last ISO week of its year (52 or 53). Count
