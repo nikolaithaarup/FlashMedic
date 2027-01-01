@@ -493,13 +493,22 @@ export default function Index() {
   const learning = useLearningProgress(courseOwner, NARRATION_PREVIEW_ENABLED && courseOwner && profile?.isAnonymous === false ? syncLearning : undefined);
   const [lessonPractice,setLessonPractice] = useState<TheoryPracticeContext|null>(null);
   const [relatedContext, setRelatedContext] = useState<RelatedPracticeContext | null>(null);
-  const scopedActivity = THEORY_ENABLED && trainingOwner && Platform.OS === "web" ? practiceActivityFromHash(window.location.hash, screen) : undefined;
-  const related = ownedRelatedPractice(relatedContext, trainingOwner) ?? (scopedActivity && trainingOwner ? {
-    owner: trainingOwner, origin: { view: "subject" as const, subject: scopedActivity.subjectId },
-    activity: scopedActivity,
-  } : undefined);
+  const scopedEntryHash = Platform.OS === "web" && typeof window !== "undefined" ? window.location.hash : "";
+  const scopedEntry = useMemo<RelatedPracticeContext | undefined>(() => {
+    const activity=THEORY_ENABLED && trainingOwner ? practiceActivityFromHash(scopedEntryHash, screen) : undefined;
+    return activity && trainingOwner ? {owner:trainingOwner,origin:{view:"subject",subject:activity.subjectId},activity} : undefined;
+  },[scopedEntryHash,screen,trainingOwner]);
+  const related = scopedEntry ?? ownedRelatedPractice(relatedContext, trainingOwner);
+  // A scoped entry may have been reloaded before the learner starts a round.
+  // Retain only the validated public activity under the current owner, so a
+  // nested route that replaces the entry cannot lose its subject return.
+  useEffect(() => {
+    if (scopedEntry) setRelatedContext(current => current?.owner === scopedEntry.owner &&
+      JSON.stringify(current.activity) === JSON.stringify(scopedEntry.activity) ? current : scopedEntry);
+  },[scopedEntry]);
   const relatedQuestionSubject = related?.activity.kind === "questions" ? related.activity.subjectId : undefined;
   const relatedCasesSubject = related?.activity.kind === "cases" ? related.activity.subjectId : undefined;
+  const relatedEkgSubject = related?.activity.kind === "ekg" ? related.activity.subjectId : undefined;
   useEffect(() => { if (relatedContext && (relatedContext.owner !== trainingOwner || !["theory", "questionBank", "quiz", "contact", "patientCases", "bloodGasLearn", "bloodGasRound", "bloodGasValueTrainer", "bloodGasPatternTrainer", "bloodGasFinal", "bloodGasReference", "drugCalcLearn", "drugCalcRound", "drugCalcPractice", "drugCalcTraining", "drugCalcFinal", "drugCalcTheory", "auscultationLearn", "auscultationPractice", "auscultationLibrary", "auscultationScope", "auscultationCredits", "ekgTrainingHome", "ekgRhythmTrainer", "ekgImageDrill", "ekgIntro"].includes(screen))) setRelatedContext(null); }, [screen, trainingOwner, relatedContext]);
   useEffect(() => { if (screen === "theory" && relatedContext) setRelatedContext(null); }, [screen, relatedContext]);
   const returnToRelated = useCallback((fallback: Screen) => {
@@ -536,8 +545,9 @@ export default function Index() {
       const depth = (window.history.state?.depth ?? historyDepthRef.current) + (replace ? 0 : 1);
       historyDepthRef.current = depth;
       const ordinaryPath = SCREEN_PATHS[target] + (lesson ? lessonQuery(lesson) : "");
-      const scopedPath = scopeSubject && lesson ? ordinaryPath + "&practiceSubject=" + encodeURIComponent(scopeSubject) : ordinaryPath;
-      const path = scopeSubject && practiceActivityFromHash(scopedPath.slice(1),target) ? scopedPath : ordinaryPath;
+      const subject = scopeSubject ?? related?.activity.subjectId;
+      const scopedPath = subject && lesson ? ordinaryPath + "&practiceSubject=" + encodeURIComponent(subject) : ordinaryPath;
+      const path = subject && practiceActivityFromHash(scopedPath.slice(1),target) ? scopedPath : ordinaryPath;
       const state = { flashMedic: true, screen: target, depth };
       if (replace) window.history.replaceState(state, "", path);
       else window.history.pushState(state, "", path);
@@ -598,7 +608,7 @@ export default function Index() {
     }
     const basePath = SCREEN_PATHS[screen];
     if (`${window.location.pathname}${window.location.hash.split("?")[0]}` === basePath) return;
-    const practiceSubject = screen === "questionBank" ? relatedQuestionSubject : screen === "patientCases" ? relatedCasesSubject : screen === "ekgTrainingHome" && related?.activity.kind === "ekg" ? related.activity.subjectId : undefined;
+    const practiceSubject = screen === "questionBank" ? relatedQuestionSubject : screen === "patientCases" ? relatedCasesSubject : screen === "ekgTrainingHome" ? relatedEkgSubject : undefined;
     const nextPath = practiceSubject ? basePath + "?practiceSubject=" + encodeURIComponent(practiceSubject) : activeTheoryLesson && screen === "questionBank" ? theoryPracticePath(activeTheoryLesson, activePracticeReturn)
       : activeTheoryLesson && screen === "theory" ? activePracticeReturn ? learningPath(activePracticeReturn) : theoryPath({ course: activeTheoryLesson.course, lesson: activeTheoryLesson.id }) : basePath;
     historyDepthRef.current = window.history.state?.depth ?? historyDepthRef.current;
@@ -609,7 +619,7 @@ export default function Index() {
     }
     historyDepthRef.current += 1;
     window.history.pushState({ flashMedic: true, screen, depth: historyDepthRef.current }, "", nextPath);
-  }, [screen, activeTheoryLesson, activePracticeReturn, relatedQuestionSubject, relatedCasesSubject]);
+  }, [screen, activeTheoryLesson, activePracticeReturn, relatedQuestionSubject, relatedCasesSubject, relatedEkgSubject]);
   useLayoutEffect(()=>{
     if(Platform.OS==="web"&&historyReadyRef.current){
       previousEntry.current={href:window.location.href,depth:window.history.state?.depth??0};

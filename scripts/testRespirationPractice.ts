@@ -48,4 +48,7 @@ assert.equal(practiceActivityFromHash("#/vgas/learn?lesson=gas-patterns&practice
 assert.equal(practiceActivityFromHash("#/vgas/learn?lesson=gas-patterns&lesson=gas-method&practiceSubject=respiration","bloodGasLearn"),undefined);
 assert.deepEqual(practiceActivityFromHash("#/ekg?practiceSubject=cardiology","ekgTrainingHome"),{kind:"ekg",subjectId:"cardiology"});
 assert.equal(practiceActivityFromHash("#/ekg?practiceSubject=respiration","ekgTrainingHome"),undefined);
+assert.deepEqual(practiceActivityFromHash("#/drug-calculation/round?lesson=drug-dose&practiceSubject=pharmacology","drugCalcRound"),{kind:"drug",lessonId:"drug-dose",subjectId:"pharmacology"});
+assert.equal(practiceActivityFromHash("#/drug-calculation/round?lesson=gas-patterns&practiceSubject=pharmacology","drugCalcRound"),undefined);
+assert.equal(practiceActivityFromHash("#/vgas/values?lesson=gas-patterns&practiceSubject=respiration","bloodGasValueTrainer"),undefined);
 console.log("All 27 whole-subject mappings, deduplication, and scope passed");

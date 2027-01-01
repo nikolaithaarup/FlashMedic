@@ -4,6 +4,7 @@ import { patientCases } from "../../patientCases/cases";
 import { relatedTheory } from "../../patientCases/relatedTheory";
 import { gasLessons } from "../../bloodGasTraining/guidedGas";
 import { drugLessons } from "../../drugCalc/guidedDrug";
+import { routeLesson } from "../../guidedModules/navigation";
 import { auscultationLessons } from "../../auscultation/lessons";
 import { subjectById, type LearningRoute } from "./catalogue";
 import { questions } from "../../questionBank/questions";
@@ -113,6 +114,12 @@ const entryRoutes = {
   questionBank: { path: "#/question-bank", kind: "questions" }, patientCases: { path: "#/patient-cases", kind: "cases" },
   bloodGasLearn: { path: "#/vgas/learn", kind: "vgas" }, drugCalcLearn: { path: "#/drug-calculation/learn", kind: "drug" },
   auscultationLearn: { path: "#/auskultation/teori", kind: "auscultation" }, ekgTrainingHome: { path: "#/ekg", kind: "ekg" },
+  bloodGasRound: { path: "#/vgas/round", kind: "vgas" },
+  bloodGasValueTrainer: { path: "#/vgas/values", kind: "vgas" },
+  bloodGasPatternTrainer: { path: "#/vgas/patterns", kind: "vgas" },
+  drugCalcRound: { path: "#/drug-calculation/round", kind: "drug" },
+  drugCalcPractice: { path: "#/drug-calculation/practice", kind: "drug" },
+  auscultationPractice: { path: "#/auskultation/traening", kind: "auscultation" },
 } as const;
 // URL only carries the public subject and approved lesson IDs, never a learner's identity or answers.
 export function practiceActivityFromHash(hash: string, screen: string): RelatedActivity | undefined {
@@ -127,7 +134,7 @@ export function practiceActivityFromHash(hash: string, screen: string): RelatedA
   let activity:RelatedActivity;
   if (kind === "vgas" || kind === "drug" || kind === "auscultation") {
     const lessonId=params.get("lesson");
-    if (!lessonId || params.size !== 2 || params.getAll("lesson").length !== 1) return undefined;
+    if (!lessonId || params.size !== 2 || params.getAll("lesson").length !== 1 || !routeLesson(screen,lessonId)) return undefined;
     activity={kind,subjectId,lessonId};
   } else {
     if(params.size !== 1) return undefined;

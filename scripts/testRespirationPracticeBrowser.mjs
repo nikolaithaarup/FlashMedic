@@ -128,12 +128,35 @@ export async function assertRespirationPracticeBrowser(browser, origin, viewport
     await page.getByText("Dosis, styrke og volumen",{exact:true}).first().waitFor();
     await page.goBack();
     await page.getByTestId("pharmacology-practice-open").waitFor();
+    // A reloaded finished lesson must retain its subject when a real guided
+    // round replaces that URL. Seed only synthetic local guest progress; do not
+    // answer any assessment or create production learner activity.
+    await page.evaluate(async()=>{
+      const db=await new Promise((resolve,reject)=>{const r=indexedDB.open("flashmedic",1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+      const ids=["dose-start","dose-example","dose-setup","dose-check"];
+      const raw=JSON.stringify({version:1,topics:{"drug-dose":{viewedStepIds:ids,completedStepIds:ids,lastStepId:"dose-check",updatedAt:"2026-12-30T12:00:00.000Z",bookmark:false,attempts:[]}},lastTopicId:"drug-dose"});
+      await new Promise((resolve,reject)=>{const tx=db.transaction("key-value","readwrite");tx.objectStore("key-value").put(raw,"flashmedic:guided-module:v1:drug:local-guest");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();
+    });
+    await page.getByTestId("pharmacology-practice-open").click();
+    await page.getByTestId("related-practice-drug").click();
+    await page.getByTestId("related-practice-drug-dose").click();
+    await page.reload();
+    await page.getByTestId("module-finish").waitFor();
+    await page.getByTestId("module-round").click();
+    await page.getByTestId("module-player").waitFor();
+    assert.match(new URL(page.url()).hash,/practiceSubject=pharmacology/);
+    await page.reload();
+    await page.getByTestId("module-exit").click();
+    await page.getByTestId("module-finish").waitFor();
+    assert.match(new URL(page.url()).hash,/practiceSubject=pharmacology/);
+    await page.getByTestId("module-exit").click();
+    await page.getByTestId("pharmacology-practice-open").waitFor();
     await page.goto(origin+"/#/question-bank");
     await page.getByTestId("question-bank-setup").waitFor();
     assert.equal(await page.getByTestId("question-bank-lesson-focus").count(),0);
     await page.goto(origin+"/#/patient-cases");
     await page.getByTestId("patient-cases-screen").waitFor();
     assert.doesNotMatch(await page.getByTestId("patient-cases-screen").innerText(),/Relaterede patientcases/);
-    console.log("Respiration whole-subject practice browser passed",viewport.width);
+    console.log("All 27 whole-subject menus and representative scoped practice routes passed",viewport.width);
   } finally {await context.close();}
 }
