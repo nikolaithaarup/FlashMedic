@@ -1,6 +1,6 @@
 import { getAdminServices } from "../src/server/firebaseAdmin";
 import { readPortalOverview } from "../src/server/adminStore";
-import { claimWindow, servePortalAggregates } from "../src/server/portalAggregates";
+import { claimPortalOverview, servePortalAggregates } from "../src/server/portalAggregates";
 
 // Separate from /api/admin. No Firebase credentials, directory, support text,
 // historical answers or write permissions are delegated to Portal.
@@ -20,14 +20,7 @@ export async function POST(request: Request) {
         const owner = await auth.getUser(uid);
         return owner.uid === uid && owner.emailVerified && !owner.disabled;
       },
-      claim: hash => db.runTransaction(async tx => {
-        const ref = db.doc("portalAggregateGuards/overview");
-        const current = await tx.get(ref);
-        const window = claimWindow(current.exists ? current.get("window") : {}, hash, Date.now());
-        if (!window) return false;
-        tx.set(ref, { window });
-        return true;
-      }, { maxAttempts: 2 }),
+      claim: hash => claimPortalOverview(db, hash),
       // Existing product IAM may permit the replay guard but not aggregate
       // queries. Keep those separate and do not probe known-denied sources.
       overview: () => readPortalOverview(auth, db, new Date(), process.env.FM_PORTAL_FIRESTORE_COUNTS === "enabled"),
