@@ -21,6 +21,9 @@ on:
       - 'api/admin.ts'
       - 'api/portal-aggregates.ts'
       - 'src/server/portalAggregates.ts'
+      - 'src/server/firebaseAdmin.ts'
+      - 'src/server/firestoreRestAuth.ts'
+      - 'scripts/testFirestoreRestAuth.cjs'
       - 'src/server/portalAccess.ts'
       - 'scripts/testPortalAggregates.ts'
       - 'scripts/testPortalAggregatesApi.mjs'
@@ -76,6 +79,8 @@ jobs:
           npx tsx scripts/testPracticeReceipt.ts
       - name: Verify actual Portal aggregate POST with synthetic SDK only
         run: node scripts/testPortalAggregatesApi.mjs
+      - name: Verify pinned Firestore REST authorization on loopback only
+        run: node --import tsx scripts/testFirestoreRestAuth.cjs
       - name: Test only against isolated Firestore emulator
         run: npx --yes --package=firebase-tools@14.0.0 firebase emulators:exec --only firestore --project demo-flashmedic "npx tsx scripts/testAdminStore.ts && npx tsx scripts/testFirestoreRules.ts && npx tsx scripts/testSupportStore.ts && npx tsx scripts/testPortalGuardRest.ts"
       # Rules tests seed some of the same users. Start a fresh demo database.
