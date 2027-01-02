@@ -64,6 +64,17 @@ POST entry point is tested using only a synthetic SDK connection; the pinned
 REST transaction is checked against the local demo Firestore emulator,
 never a real project or WIF token.
 
+The pinned authentication-library interoperability fault was reproduced locally:
+`google-auth-library` 11.3.4 returns WHATWG `Headers`, while `google-gax`
+4.6.1 (under Firestore 7.11.6) spreads auth headers as an object, dropping
+Authorization. The transport-only `createFirestoreRestAuth` adapter converts
+those headers into own enumerable string fields for the Firestore REST client.
+The original external account client, scope, Firebase Admin credential, token
+cache, project binding, IAM and guard transaction remain unchanged. The loopback
+regression reproduces the original read-stage grpc7 error and verifies an
+actual SDK guard read+commit with the adapter and a synthetic cached token.
+No external provider call or live permission test is part of that regression.
+
 Account counts cover at most ten pages of 1,000 Auth records. A continuation
 token marks the result as partial. Sign-ins and creation use 30 rolling days.
 Module totals cover synced answers, including individual questions within a

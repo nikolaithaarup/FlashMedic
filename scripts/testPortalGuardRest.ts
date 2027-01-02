@@ -1,18 +1,27 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { Firestore } from "@google-cloud/firestore";
-import { GoogleAuth, OAuth2Client } from "google-auth-library";
+import { ExternalAccountClient } from "google-auth-library";
+import { createFirestoreRestAuth } from "../src/server/firestoreRestAuth";
 import { claimPortalOverview } from "../src/server/portalAggregates";
 
 async function main() {
   const host=process.env.FIRESTORE_EMULATOR_HOST;
   assert.ok(/^127\.0\.0\.1:\d+$/.test(host ?? ""), "A local Firestore emulator is required.");
   const projectId="demo-flashmedic";
-  // A static emulator-only token, not WIF, user credentials or application
-  // default credentials. Same pinned GoogleAuth and preferRest SDK as product.
-  const client=new OAuth2Client();
-  client.setCredentials({access_token:"owner"});
-  const auth=new GoogleAuth({authClient:client,projectId});
+  // A cached emulator-only token, not WIF, user credentials or application
+  // default credentials. Exercise the same external account client and fixed
+  // REST adapter as product, with a supplier that cannot access any provider.
+  const client=ExternalAccountClient.fromJSON({
+    type:"external_account",
+    audience:"//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/demo/providers/demo",
+    subject_token_type:"urn:ietf:params:oauth:token-type:jwt",
+    token_url:"https://sts.googleapis.com/v1/token",
+    subject_token_supplier:{getSubjectToken:async()=>{throw new Error("External network forbidden");}},
+  });
+  assert.ok(client);
+  client.setCredentials({access_token:"owner",expiry_date:Date.now()+3_600_000});
+  const auth=createFirestoreRestAuth(client,projectId);
   const db=new Firestore({projectId,auth,preferRest:true});
   const ref=db.doc("portalAggregateGuards/overview");
   const nonce=()=>randomBytes(32).toString("hex");

@@ -2,7 +2,8 @@ import { getVercelOidcToken } from "@vercel/oidc";
 import { Firestore } from "@google-cloud/firestore";
 import { getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { ExternalAccountClient, GoogleAuth } from "google-auth-library";
+import { ExternalAccountClient } from "google-auth-library";
+import { createFirestoreRestAuth } from "./firestoreRestAuth";
 
 let cachedApp: App | null = null;
 let cachedFirestore: Firestore | null = null;
@@ -35,7 +36,7 @@ function getAdminApp(): App {
   } as never);
   if (!client) throw new Error("workload_identity_initialization_failed");
 
-  const googleAuth = new GoogleAuth({ authClient: client, projectId });
+  const googleAuth = createFirestoreRestAuth(client, projectId);
   cachedFirestore = new Firestore({
     projectId,
     auth: googleAuth,
