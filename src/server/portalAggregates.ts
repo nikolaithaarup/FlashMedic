@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import type { Firestore } from "@google-cloud/firestore";
 import type { AdminOverview } from "../features/admin/contract";
 
 const audience = "flashmedic:aggregates:v1";
@@ -36,6 +37,72 @@ export function claimWindow(raw: unknown, hash: string, now: number): Record<str
   if (Object.prototype.hasOwnProperty.call(retained, hash) || Object.keys(retained).length >= 8) return null;
   retained[hash] = now + 60_000;
   return retained;
+}
+
+// Report only a small, fixed, known status vocabulary. Never inspect a
+// provider's message, stack, details, payload or arbitrary string value.
+type ClaimPhase = "initialize" | "read" | "prepare" | "finish";
+type ClaimStatus =
+  | "grpc_1" | "grpc_2" | "grpc_3" | "grpc_4" | "grpc_5" | "grpc_6" | "grpc_7" | "grpc_8"
+  | "grpc_9" | "grpc_10" | "grpc_11" | "grpc_12" | "grpc_13" | "grpc_14" | "grpc_15" | "grpc_16"
+  | "http_400" | "http_401" | "http_403" | "http_404" | "http_408" | "http_409" | "http_412"
+  | "http_429" | "http_500" | "http_502" | "http_503" | "http_504" | "unknown";
+type ClaimExceptionCategory = `claim_exception_${ClaimPhase}_${ClaimStatus}`;
+const grpcCodes = new Map<number, ClaimStatus>([
+  [1,"grpc_1"],[2,"grpc_2"],[3,"grpc_3"],[4,"grpc_4"],[5,"grpc_5"],[6,"grpc_6"],[7,"grpc_7"],[8,"grpc_8"],
+  [9,"grpc_9"],[10,"grpc_10"],[11,"grpc_11"],[12,"grpc_12"],[13,"grpc_13"],[14,"grpc_14"],[15,"grpc_15"],[16,"grpc_16"],
+]);
+const httpCodes = new Map<number, ClaimStatus>([
+  [400,"http_400"],[401,"http_401"],[403,"http_403"],[404,"http_404"],[408,"http_408"],[409,"http_409"],
+  [412,"http_412"],[429,"http_429"],[500,"http_500"],[502,"http_502"],[503,"http_503"],[504,"http_504"],
+]);
+
+function ownData(value: unknown, key: string): unknown {
+  if (!value || typeof value !== "object") return undefined;
+  try { return Object.getOwnPropertyDescriptor(value, key)?.value; } catch { return undefined; }
+}
+
+function numericStatus(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) ? value
+    : typeof value === "string" && /^[1-9]\d{0,2}$/.test(value) ? Number(value) : -1;
+}
+
+function claimStatus(error: unknown): ClaimStatus {
+  const code = numericStatus(ownData(error, "code"));
+  return grpcCodes.get(code) ?? httpCodes.get(code)
+    ?? httpCodes.get(numericStatus(ownData(error, "status")))
+    ?? httpCodes.get(numericStatus(ownData(ownData(error, "response"), "status")))
+    ?? "unknown";
+}
+
+class PortalClaimFailure extends Error {
+  readonly category: ClaimExceptionCategory;
+  constructor(phase: ClaimPhase, status: ClaimStatus) {
+    super("Portal aggregate replay guard failed.");
+    this.category = `claim_exception_${phase}_${status}`;
+  }
+}
+
+// Track the last observed stage of the existing SDK transaction, not the
+// provider's inferred failing RPC. On retry the callback resets the stage.
+// The SDK still handles contention, commit and rollback exactly as before.
+export async function claimPortalOverview(db: Firestore, hash: string): Promise<boolean> {
+  let phase: ClaimPhase = "initialize";
+  try {
+    return await db.runTransaction(async tx => {
+      phase = "read";
+      const ref = db.doc("portalAggregateGuards/overview");
+      const current = await tx.get(ref);
+      phase = "prepare";
+      const window = claimWindow(current.exists ? current.get("window") : {}, hash, Date.now());
+      if (window) tx.set(ref, { window });
+      phase = "finish"; // SDK commit/rollback or final retry bookkeeping.
+      return !!window;
+    }, { maxAttempts: 2 });
+  } catch (error) {
+    // Sanitize only AFTER the SDK has completed its own retry handling.
+    throw new PortalClaimFailure(phase, claimStatus(error));
+  }
 }
 
 async function readBody(request: Request) {
@@ -85,7 +152,7 @@ export type AggregateDenialCategory =
   | "configuration" | "request_target" | "request_headers" | "request_payload"
   | "request_contract" | "owner_proof" | "request_clock" | "source_initialization"
   | "source_project" | "claim_denied" | "claim_exception" | "owner_inactive"
-  | "owner_exception" | "overview_exception" | "deadline" | "internal";
+  | "owner_exception" | "overview_exception" | "deadline" | "internal" | ClaimExceptionCategory;
 type ReportDenial = (category: AggregateDenialCategory) => void;
 
 export function servePortalAggregates(
@@ -167,7 +234,9 @@ async function handleAggregates(
 
     let claimed: boolean;
     try { claimed = await source.claim(createHash("sha256").update(data.nonce).digest("hex")); }
-    catch { return deny(expired ? "deadline" : "claim_exception"); }
+    catch (error) {
+      return deny(expired ? "deadline" : error instanceof PortalClaimFailure ? error.category : "claim_exception");
+    }
     if (expired) return deny("deadline");
     if (!claimed) return deny("claim_denied");
 
